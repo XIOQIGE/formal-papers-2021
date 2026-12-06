@@ -45,7 +45,7 @@ From `main.tex` (`arXiv:2105.05341v1`), Section 3.4:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function MeasureTheory PaperLib.ProbabilityTheory ProbabilityTheory Set
 open scoped BigOperators Topology

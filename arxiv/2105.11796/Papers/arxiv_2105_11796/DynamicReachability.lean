@@ -75,6 +75,34 @@ theorem linear_image_halfSpaceParallelotope {n : ℕ} (A Λ : Matrix (Fin n) (Fi
       exact hy i
     · rw [mulVec_mulVec, hmul_inv, one_mulVec]
 
+/-- **Row-vs-column template orientation witness (`algorithm_new.tex:29, 36, 38` vs
+`prelims.tex:43, 71`, `theory.tex:133`)**: if Example 1's template directions `[1, -1]` and `[0, 1]`
+were stacked as *columns* (`Λ = !![1, 0; -1, 1]`, representing `{x | 0 ≤ Λᵀ *ᵥ x ≤ 1}`), then
+applying Algorithm 2's right-multiplicative update `Λ ↦ Λ * A⁻¹` for the invertible map
+`A = !![2, 1; 0, 1]` maps the feasible point `x = ![1, 0]` to `A *ᵥ x = ![2, 0]`, which fails
+`0 ≤ ((Λ * A⁻¹)ᵀ *ᵥ (A *ᵥ x)) 1`. This witnesses why `updateLinearTemplate` and
+`dynamicReachStep` adopt the row-template convention `c_l ≤ Λ x ≤ c_u`. -/
+theorem column_template_mul_inv_counterexample :
+    let Λ : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; -1, 1]
+    let A : Matrix (Fin 2) (Fin 2) ℝ := !![2, 1; 0, 1]
+    let x : Fin 2 → ℝ := ![1, 0]
+    IsUnit A ∧
+      (∀ i : Fin 2, 0 ≤ (Λᵀ *ᵥ x) i ∧ (Λᵀ *ᵥ x) i ≤ 1) ∧
+      ((Λ * A⁻¹)ᵀ *ᵥ (A *ᵥ x)) 1 < 0 := by
+  intro Λ A x
+  have hA : IsUnit A := by
+    rw [Matrix.isUnit_iff_isUnit_det]
+    norm_num [A, Matrix.det_fin_two]
+  have hAinv : A⁻¹ = !![(1 / 2 : ℝ), -(1 / 2); 0, 1] := by
+    apply Matrix.inv_eq_left_inv
+    ext i j
+    fin_cases i <;> fin_cases j <;> norm_num [A]
+  refine ⟨hA, ?_, ?_⟩
+  · intro i
+    fin_cases i <;> norm_num [Λ, x, Matrix.mulVec, dotProduct]
+  · rw [hAinv]
+    norm_num [Λ, A, x, Matrix.mulVec, dotProduct]
+
 /-! ### Support Points, `Maximize`, `GetSupportPoints`, and `PropagatePointsOneStep` -/
 
 /-- A point `p ∈ S` is a *support point* of `S ⊆ ℝⁿ` in direction `v ∈ ℝⁿ` if `p` maximizes
@@ -349,6 +377,90 @@ theorem isUnit_updateLinearTemplate {n : ℕ} {Λ A : Matrix (Fin n) (Fin n) ℝ
   · rw [updateLinearTemplate_of_not_isUnit Λ hA]
     exact hΛ
 
+/-- In Mathlib's totalized matrix inverse, if `A : Matrix (Fin n) (Fin n) ℝ` is singular
+(`¬ IsUnit A`), then `A⁻¹ = 0` and the unguarded update `Λ * A⁻¹` collapses to `0`. -/
+theorem mul_inv_eq_zero_of_not_isUnit {n : ℕ} (Λ : Matrix (Fin n) (Fin n) ℝ)
+    {A : Matrix (Fin n) (Fin n) ℝ} (hA : ¬ IsUnit A) :
+    Λ * A⁻¹ = 0 := by
+  have hdet_not : ¬ IsUnit A.det := fun h ↦ hA ((Matrix.isUnit_iff_isUnit_det A).mpr h)
+  have hdet0 : A.det = 0 := by
+    by_contra hne
+    exact hdet_not (Ne.isUnit hne)
+  have hinv0 : A⁻¹ = 0 := by
+    simp [Matrix.inv_def, hdet0]
+  rw [hinv0, Matrix.mul_zero]
+
+/-- Whenever `n ≠ 0` and `A` is singular, the unguarded update `Λ * A⁻¹` is never invertible. -/
+theorem not_isUnit_mul_inv_of_not_isUnit {n : ℕ} [NeZero n] (Λ : Matrix (Fin n) (Fin n) ℝ)
+    {A : Matrix (Fin n) (Fin n) ℝ} (hA : ¬ IsUnit A) :
+    ¬ IsUnit (Λ * A⁻¹) := by
+  rw [mul_inv_eq_zero_of_not_isUnit Λ hA]
+  exact not_isUnit_zero
+
+/-- **Singular least-squares witness (`algorithm_new.tex:35-36`)**: for the non-degenerate unit box
+`P₀ = ⟨1, 0, 1⟩` in `ℝ¹` and the continuous constant dynamics `f(x) = 0`, `approxLinearTrans`
+returns `A = 0` (singular), so the unguarded update `P₀.template * A⁻¹ = 0` violates `IsUnit` and
+causes `toGenParallelotope_toSet_eq` to fail (`{0} ≠ Set.univ`), whereas `updateLinearTemplate`
+preserves invertibility (`IsUnit`). -/
+theorem approxLinearTrans_singular_breaks_unguarded_update :
+    let P₀ : HalfSpaceParallelotope 1 :=
+      { template := 1
+        lower := 0
+        upper := 1
+        lower_le_upper := fun _ ↦ zero_le_one }
+    let f : (Fin 1 → ℝ) → (Fin 1 → ℝ) := fun _ ↦ 0
+    let pSupp := getSupportPoints (compactBundleSupportOracle 1) ⟨[P₀]⟩
+    let matX := pointsToMatrix fun j : Fin pSupp.length ↦ pSupp[j]
+    let matX' := pointsToMatrix fun j : Fin pSupp.length ↦ f pSupp[j]
+    let matA := approxLinearTrans matX matX'
+    let Pbad : HalfSpaceParallelotope 1 :=
+      { template := P₀.template * matA⁻¹
+        lower := 0
+        upper := 0
+        lower_le_upper := fun _ ↦ le_rfl }
+    ¬ IsUnit matA ∧
+      ¬ IsUnit (P₀.template * matA⁻¹) ∧
+      Pbad.toGenParallelotope.toSet ≠ Pbad.toSet ∧
+      IsUnit (updateLinearTemplate P₀.template matA) := by
+  intro P₀ f pSupp matX matX' matA Pbad
+  have hX' : matX' = 0 := by
+    ext i j
+    simp [matX', f]
+  have hA0 : matA = 0 := by
+    dsimp only [matA]
+    rw [approxLinearTrans_def, hX', Matrix.zero_mul]
+  have hnot : ¬ IsUnit matA := by
+    rw [hA0]
+    exact not_isUnit_zero
+  have hbad0 : Pbad.template = 0 := by
+    simp [Pbad, hA0]
+  have hset_ne : Pbad.toGenParallelotope.toSet ≠ Pbad.toSet := by
+    intro heq
+    have hmem : (fun _ : Fin 1 ↦ (1 : ℝ)) ∈ Pbad.toSet := by
+      intro i
+      rw [hbad0]
+      simp [Pbad]
+    rw [← heq, GenParallelotope.mem_toSet_iff] at hmem
+    obtain ⟨α, _, hα⟩ := hmem
+    have hzero : Pbad.toGenParallelotope.anchor = 0 := by
+      rw [HalfSpaceParallelotope.toGenParallelotope_anchor, HalfSpaceParallelotope.vertexZero_def]
+      simp [Pbad]
+    have hgen : ∀ j, Pbad.toGenParallelotope.generators j = 0 := by
+      intro j
+      have hvo : Pbad.vertexOffset j = 0 := by
+        ext i
+        simp [Pbad]
+      rw [HalfSpaceParallelotope.toGenParallelotope_generators,
+        HalfSpaceParallelotope.vertexSucc_def, HalfSpaceParallelotope.vertexZero_def,
+        hvo, Matrix.mulVec_zero]
+      simp
+    rw [hzero] at hα
+    simp_rw [hgen, smul_zero, Finset.sum_const_zero, add_zero] at hα
+    have h1 := congr_fun hα 0
+    norm_num at h1
+  refine ⟨hnot, not_isUnit_mul_inv_of_not_isUnit P₀.template hnot, hset_ne, ?_⟩
+  exact isUnit_updateLinearTemplate isUnit_one
+
 /-! ### Principal Component Analysis (`PCA`, `theory.tex:137-140, 170`) -/
 
 /-- Sample mean `μ = (1 / k) ∑ j, pts j` of `k` sample vectors in `ℝⁿ` (with `0` when `k = 0`). -/
@@ -601,13 +713,14 @@ private lemma dynamicReachabilityState_invariants {n : ℕ} {f : (Fin n → ℝ)
     (hP₀ : IsUnit P₀.template) (L k : ℕ) :
     let st := dynamicReachabilityState f solver oracle P₀ L k
     reachableSet f Θ k ⊆ st.bundle.toSet ∧
+      st.bundle.parallelotopes ≠ [] ∧
       (∀ P ∈ st.bundle.parallelotopes, IsUnit P.template) ∧
       IsUnit st.linTemplate ∧
       (∀ Ts ∈ st.templateHistory, ∀ M ∈ Ts, IsUnit M) := by
   induction k with
   | zero =>
       dsimp only [dynamicReachabilityState_zero]
-      refine ⟨?_, ?_, hP₀, ?_⟩
+      refine ⟨?_, List.cons_ne_nil _ _, ?_, hP₀, ?_⟩
       · simpa [reachableSet_zero] using hΘ
       · intro P hP
         simp only [List.mem_singleton] at hP
@@ -615,7 +728,7 @@ private lemma dynamicReachabilityState_invariants {n : ℕ} {f : (Fin n → ℝ)
       · intro Ts hTs
         simp at hTs
   | succ k ih =>
-      obtain ⟨hsub, hinv, hlin, hhist⟩ := ih
+      obtain ⟨hsub, hne, hinv, hlin, hhist⟩ := ih
       let st := dynamicReachabilityState f solver oracle P₀ L k
       let pSupp := getSupportPoints oracle st.bundle
       let matX := pointsToMatrix fun j : Fin pSupp.length ↦ pSupp[j]
@@ -646,17 +759,18 @@ private lemma dynamicReachabilityState_invariants {n : ℕ} {f : (Fin n → ℝ)
         obtain ⟨Ts, hTs, hMTs⟩ := hM
         exact hnewHist Ts (List.mem_of_mem_take hTs) M hMTs
       dsimp only [dynamicReachabilityState_succ, dynamicReachStep]
-      split_ifs with hne
-      · refine ⟨?_, ?_, hnextLin, hnewHist⟩
-        · rw [ParallelotopeBundle.toSet_nil]
-          exact Set.subset_univ _
-        · intro P hP
-          simp at hP
-      · refine ⟨?_, ?_, hnextLin, hnewHist⟩
+      split_ifs with hne'
+      · exact absurd hne' hne
+      · refine ⟨?_, ?_, transformBundleBlocks_isUnit f solver st.bundle hactive, hnextLin, hnewHist⟩
         · rw [reachableSet_succ]
           exact (Set.image_mono hsub).trans
             (transformBundleBlocks_sound hf solver hne hinv activeTemplates)
-        · exact transformBundleBlocks_isUnit f solver st.bundle hactive
+        · intro hemp
+          simp only [transformBundleBlocks, List.flatMap_eq_nil_iff] at hemp
+          have hmem : nextLin ∈ activeTemplates := by
+            simp [activeTemplates, newHistory, curTemplates]
+          exact transformBundle_parallelotopes_ne_nil f solver st.bundle nextLin
+            (List.cons_ne_nil _ _) (hemp nextLin hmem)
 
 /-- **Soundness of Automatic Dynamic Reachability (`Algorithm 2`, `alg:new`,
 `theory.tex:117-190`)**: starting from an initial set `Θ ⊆ P₀` with nonsingular template

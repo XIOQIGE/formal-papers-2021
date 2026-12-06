@@ -53,7 +53,6 @@ and concrete BLS12-381 key parameters in *0* (`arXiv:2104.12255`):
 
 | Module | Contents |
 | :--- | :--- |
-| `Papers/arxiv_2104_12255.lean` | Root re-export umbrella for `Papers.arxiv_2104_12255`. |
 | `Papers/arxiv_2104_12255/Defs.lean` | `BilinearPairing`, pairing identities, BLS single/aggregate/PoP/`FastAggregateVerify` operations, correctness, and rogue public-key attack (§2). |
 | `Papers/arxiv_2104_12255/ZeroBugs.lean` | Zero-key universal verification, byte-level vs. decode-first `KeyValidate`, and concrete `py_ecc` 48-byte `[64, 0, …, 0]` bypass (§3, Appendix). |
 | `Papers/arxiv_2104_12255/SplittingZero.lean` | 2+1, reordered, subset, and delayed splitting-zero attacks, `sbAsigWin` refutation, `FastAggregateVerify` dilemma, key-binding vs. message-binding contrast, and §5 protocol equivocation (§4–§5). |

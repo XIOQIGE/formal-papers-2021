@@ -16,11 +16,11 @@ public import Papers.arxiv_2101_09081.Preliminaries
 /-!
 # Inertial Projection-Type Algorithm and Armijo Line Search
 
-This module formalizes Section 3 (`\label{Sec:Method}`) of Yekini Shehu, Olaniyi S. Iyiola,
-Xiao-Huan Li, and Qiao-Li Dong, *Convergence Analysis of Projection Method for Variational
-Inequalities* (`arXiv:2101.09081v1`), establishing the inertial parameter schedule and algebraic
-dissipation bounds, the projected residual mapping, termination and feasibility of the Armijo
-backtracking line search, the affine-feasible and ambient formulations of the inertial
+This module formalizes Section 3 (`YN_Weak-PseudoVI_012018__1_.tex:288-411`) of Yekini Shehu,
+Olaniyi S. Iyiola, Xiao-Huan Li, and Qiao-Li Dong, *Convergence Analysis of Projection Method for
+Variational Inequalities* (`arXiv:2101.09081v1`), establishing the inertial parameter schedule and
+algebraic dissipation bounds, the projected residual mapping, termination and feasibility of the
+Armijo backtracking line search, the affine-feasible and ambient formulations of the inertial
 projection-type iteration, the separating half-space properties of the Armijo anchor, and a
 two-dimensional counterexample witnessing how unconstrained half-space projection leaves a proper
 closed affine subspace and stalls the Armijo search.
@@ -28,153 +28,155 @@ closed affine subspace and stalls the Armijo search.
 ## Main declarations
 
 - **Inertial parameter schedule and dissipation algebra**:
-  - `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule`,
-    `Papers.«arxiv-2101.09081».isAdmissibleParamSchedule_def`,
-    `Papers.«arxiv-2101.09081».isAdmissibleParamSchedule_iff`,
-    `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.beta_pos`,
-    `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.delta_pos`,
-    `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.sigma_pos`,
-    `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.alphaSeq_nonneg`,
-    `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.alphaSeq_mono`,
-    `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.alphaSeq_le`,
-    `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.alpha_lt_one`,
-    `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.alpha_nonneg`,
-    `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.one_sub_alpha_pos`,
-    `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.alpha_add_delta_sigma_pos`,
-    `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.alphaSeq_add_delta_sigma_pos`,
-    `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.delta_bound`,
-    `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.beta_bound`,
-    `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.alpha_lt_one_third`: admissibility
+  - `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule`,
+    `Papers.arxiv_2101_09081.isAdmissibleParamSchedule_def`,
+    `Papers.arxiv_2101_09081.isAdmissibleParamSchedule_iff`,
+    `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.beta_pos`,
+    `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.delta_pos`,
+    `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.sigma_pos`,
+    `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.alphaSeq_nonneg`,
+    `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.alphaSeq_mono`,
+    `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.alphaSeq_le`,
+    `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.alpha_lt_one`,
+    `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.alpha_nonneg`,
+    `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.one_sub_alpha_pos`,
+    `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.alpha_add_delta_sigma_pos`,
+    `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.alphaSeq_add_delta_sigma_pos`,
+    `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.delta_bound`,
+    `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.beta_bound`,
+    `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.alpha_lt_one_third`: admissibility
     conditions on $\{\alpha_n\}, \alpha, \beta, \delta, \sigma$ and the sharp inertial upper
     bound $\alpha < 1 / 3$.
-  - `Papers.«arxiv-2101.09081».inertialRho`, `Papers.«arxiv-2101.09081».inertialRho_def`,
-    `Papers.«arxiv-2101.09081».inertialRho_apply`,
-    `Papers.«arxiv-2101.09081».inertialLambda`, `Papers.«arxiv-2101.09081».inertialLambda_def`,
-    `Papers.«arxiv-2101.09081».inertialLambda_apply`, `Papers.«arxiv-2101.09081».inertialLambda_eq`,
-    `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.inertialLambda_nonneg`,
-    `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.inertialLambda_le`,
-    `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.step_dissipation_le_neg_beta`,
-    `Papers.«arxiv-2101.09081».isAdmissibleParamSchedule_one_fifth`,
-    `Papers.«arxiv-2101.09081».isAdmissibleParamSchedule_zero`: auxiliary inertial coefficients
+  - `Papers.arxiv_2101_09081.inertialRho`, `Papers.arxiv_2101_09081.inertialRho_def`,
+    `Papers.arxiv_2101_09081.inertialRho_apply`,
+    `Papers.arxiv_2101_09081.inertialLambda`, `Papers.arxiv_2101_09081.inertialLambda_def`,
+    `Papers.arxiv_2101_09081.inertialLambda_apply`, `Papers.arxiv_2101_09081.inertialLambda_eq`,
+    `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.inertialLambda_nonneg`,
+    `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.inertialLambda_le`,
+    `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.step_dissipation_le_neg_beta`,
+    `Papers.arxiv_2101_09081.isAdmissibleParamSchedule_one_fifth`,
+    `Papers.arxiv_2101_09081.isAdmissibleParamSchedule_zero`: auxiliary inertial coefficients
     $\rho_n, \lambda_n$, uniform Lyapunov dissipation bound, and explicit parameter witnesses.
 - **Projected residual mapping**:
-  - `Papers.«arxiv-2101.09081».viResidual`, `Papers.«arxiv-2101.09081».viResidual_def`,
-    `Papers.«arxiv-2101.09081».viResidual_apply`,
-    `Papers.«arxiv-2101.09081».viResidual_eq_zero_iff_mem_viSolSet`,
-    `Papers.«arxiv-2101.09081».norm_viResidual_sq_le_inner`: residual $r(x) = x - P_C(x - F(x))$,
+  - `Papers.arxiv_2101_09081.viResidual`, `Papers.arxiv_2101_09081.viResidual_def`,
+    `Papers.arxiv_2101_09081.viResidual_apply`,
+    `Papers.arxiv_2101_09081.viResidual_eq_zero_iff_mem_viSolSet`,
+    `Papers.arxiv_2101_09081.norm_viResidual_sq_le_inner`: residual $r(x) = x - P_C(x - F(x))$,
     solution characterization $r(x) = 0 \iff x \in \mathrm{SOL}$, and inner-product lower bound
     $\|r(x)\|^2 \le \langle F(x), r(x)\rangle$ for $x \in C$.
 - **Armijo backtracking line search and separating half-spaces**:
-  - `Papers.«arxiv-2101.09081».armijoSet`, `Papers.«arxiv-2101.09081».armijoSet_def`,
-    `Papers.«arxiv-2101.09081».mem_armijoSet_iff_viResidual`,
-    `Papers.«arxiv-2101.09081».mem_armijoSet_iff`,
-    `Papers.«arxiv-2101.09081».armijoExp`, `Papers.«arxiv-2101.09081».armijoExp_def`,
-    `Papers.«arxiv-2101.09081».armijoStepSize`, `Papers.«arxiv-2101.09081».armijoStepSize_def`,
-    `Papers.«arxiv-2101.09081».armijoStepSize_apply`,
-    `Papers.«arxiv-2101.09081».armijoPoint`, `Papers.«arxiv-2101.09081».armijoPoint_def`,
-    `Papers.«arxiv-2101.09081».armijoPoint_apply`,
-    `Papers.«arxiv-2101.09081».armijoTrial_mem`, `Papers.«arxiv-2101.09081».armijoSet_nonempty`,
-    `Papers.«arxiv-2101.09081».armijoExp_mem_armijoSet`,
-    `Papers.«arxiv-2101.09081».armijoPoint_inner_ge`,
-    `Papers.«arxiv-2101.09081».lt_of_lt_armijoExp`, `Papers.«arxiv-2101.09081».armijoPoint_mem`,
-    `Papers.«arxiv-2101.09081».armijoStepSize_nonneg`,
-    `Papers.«arxiv-2101.09081».armijoStepSize_pos`,
-    `Papers.«arxiv-2101.09081».armijoStepSize_le_one`.
-  - `Papers.«arxiv-2101.09081».sepFunc`, `Papers.«arxiv-2101.09081».sepFunc_def`,
-    `Papers.«arxiv-2101.09081».sepFunc_apply`,
-    `Papers.«arxiv-2101.09081».sepHalfspaceAt`, `Papers.«arxiv-2101.09081».sepHalfspaceAt_def`,
-    `Papers.«arxiv-2101.09081».mem_sepHalfspaceAt_iff_sepFunc`,
-    `Papers.«arxiv-2101.09081».mem_sepHalfspaceAt_iff`,
-    `Papers.«arxiv-2101.09081».self_mem_sepHalfspaceAt`,
-    `Papers.«arxiv-2101.09081».sepHalfspaceAt_nonempty`,
-    `Papers.«arxiv-2101.09081».isClosed_sepHalfspaceAt`,
-    `Papers.«arxiv-2101.09081».convex_sepHalfspaceAt`,
-    `Papers.«arxiv-2101.09081».abs_sepFunc_sub_le`.
+  - `Papers.arxiv_2101_09081.armijoSet`, `Papers.arxiv_2101_09081.armijoSet_def`,
+    `Papers.arxiv_2101_09081.mem_armijoSet_iff_viResidual`,
+    `Papers.arxiv_2101_09081.mem_armijoSet_iff`,
+    `Papers.arxiv_2101_09081.armijoExp`, `Papers.arxiv_2101_09081.armijoExp_def`,
+    `Papers.arxiv_2101_09081.armijoStepSize`, `Papers.arxiv_2101_09081.armijoStepSize_def`,
+    `Papers.arxiv_2101_09081.armijoStepSize_apply`,
+    `Papers.arxiv_2101_09081.armijoPoint`, `Papers.arxiv_2101_09081.armijoPoint_def`,
+    `Papers.arxiv_2101_09081.armijoPoint_apply`,
+    `Papers.arxiv_2101_09081.armijoTrial_mem`, `Papers.arxiv_2101_09081.armijoSet_nonempty`,
+    `Papers.arxiv_2101_09081.armijoExp_mem_armijoSet`,
+    `Papers.arxiv_2101_09081.armijoPoint_inner_ge`,
+    `Papers.arxiv_2101_09081.lt_of_lt_armijoExp`, `Papers.arxiv_2101_09081.armijoPoint_mem`,
+    `Papers.arxiv_2101_09081.armijoStepSize_nonneg`,
+    `Papers.arxiv_2101_09081.armijoStepSize_pos`,
+    `Papers.arxiv_2101_09081.armijoStepSize_le_one`.
+  - `Papers.arxiv_2101_09081.sepFunc`, `Papers.arxiv_2101_09081.sepFunc_def`,
+    `Papers.arxiv_2101_09081.sepFunc_apply`,
+    `Papers.arxiv_2101_09081.sepHalfspaceAt`, `Papers.arxiv_2101_09081.sepHalfspaceAt_def`,
+    `Papers.arxiv_2101_09081.mem_sepHalfspaceAt_iff_sepFunc`,
+    `Papers.arxiv_2101_09081.mem_sepHalfspaceAt_iff`,
+    `Papers.arxiv_2101_09081.self_mem_sepHalfspaceAt`,
+    `Papers.arxiv_2101_09081.sepHalfspaceAt_nonempty`,
+    `Papers.arxiv_2101_09081.isClosed_sepHalfspaceAt`,
+    `Papers.arxiv_2101_09081.convex_sepHalfspaceAt`,
+    `Papers.arxiv_2101_09081.abs_sepFunc_sub_le`.
 - **Inertial projection-type iteration and separating half-space estimates**:
-  - `Papers.«arxiv-2101.09081».algSeq`, `Papers.«arxiv-2101.09081».algW`,
-    `Papers.«arxiv-2101.09081».algZ`, `Papers.«arxiv-2101.09081».algM`,
-    `Papers.«arxiv-2101.09081».algEta`, `Papers.«arxiv-2101.09081».algY`,
-    `Papers.«arxiv-2101.09081».algHalfspace`, `Papers.«arxiv-2101.09081».rawAlgSeq`,
-    `Papers.«arxiv-2101.09081».rawAlgW`,
-    `Papers.«arxiv-2101.09081».algSeq_univ_eq_rawAlgSeq`,
-    `Papers.«arxiv-2101.09081».algW_univ_eq_rawAlgW`, `Papers.«arxiv-2101.09081».algSeq_mem`,
-    `Papers.«arxiv-2101.09081».algW_mem`, `Papers.«arxiv-2101.09081».algZ_mem`,
-    `Papers.«arxiv-2101.09081».algY_mem`, `Papers.«arxiv-2101.09081».algSeq_congr_on`.
-  - `Papers.«arxiv-2101.09081».half_mul_norm_sub_sq_le_sepFunc_algW`,
-    `Papers.«arxiv-2101.09081».sepFunc_algW_pos_of_ne`,
-    `Papers.«arxiv-2101.09081».sepFunc_le_zero_of_mem_viSolSet_of_pseudoMonotone`,
-    `Papers.«arxiv-2101.09081».sepFunc_le_zero_of_mem_viSolSet`,
-    `Papers.«arxiv-2101.09081».mem_inter_algHalfspace_of_mem_viSolSet_of_pseudoMonotone`,
-    `Papers.«arxiv-2101.09081».mem_inter_algHalfspace_of_mem_viSolSet`,
-    `Papers.«arxiv-2101.09081».exists_counterexample_rawAlgSeq_proper_affine`.
+  - `Papers.arxiv_2101_09081.algSeq`, `Papers.arxiv_2101_09081.algW`,
+    `Papers.arxiv_2101_09081.algZ`, `Papers.arxiv_2101_09081.algM`,
+    `Papers.arxiv_2101_09081.algEta`, `Papers.arxiv_2101_09081.algY`,
+    `Papers.arxiv_2101_09081.algHalfspace`, `Papers.arxiv_2101_09081.rawAlgSeq`,
+    `Papers.arxiv_2101_09081.rawAlgW`,
+    `Papers.arxiv_2101_09081.algSeq_univ_eq_rawAlgSeq`,
+    `Papers.arxiv_2101_09081.algW_univ_eq_rawAlgW`, `Papers.arxiv_2101_09081.algSeq_mem`,
+    `Papers.arxiv_2101_09081.algW_mem`, `Papers.arxiv_2101_09081.algZ_mem`,
+    `Papers.arxiv_2101_09081.algY_mem`, `Papers.arxiv_2101_09081.algSeq_congr_on`.
+  - `Papers.arxiv_2101_09081.half_mul_norm_sub_sq_le_sepFunc_algW`,
+    `Papers.arxiv_2101_09081.sepFunc_algW_pos_of_ne`,
+    `Papers.arxiv_2101_09081.sepFunc_le_zero_of_mem_viSolSet_of_pseudoMonotone`,
+    `Papers.arxiv_2101_09081.sepFunc_le_zero_of_mem_viSolSet`,
+    `Papers.arxiv_2101_09081.mem_inter_algHalfspace_of_mem_viSolSet_of_pseudoMonotone`,
+    `Papers.arxiv_2101_09081.mem_inter_algHalfspace_of_mem_viSolSet`,
+    `Papers.arxiv_2101_09081.exists_counterexample_rawAlgSeq_proper_affine`.
 
 ## Source correspondence
 
 Anchored to `YN_Weak-PseudoVI_012018__1_.tex` (`arXiv:2101.09081v1`,
-Section 3 `\label{Sec:Method}`):
+Section 3 `YN_Weak-PseudoVI_012018__1_.tex:288-411`):
 
-- Assumption 3.1 (`\label{Ass:VI}`): represented directly on theorem signatures via a nonempty
-  closed affine subspace `C : AffineSubspace ℝ H`, monotonicity
+- Assumption 3.1 (`YN_Weak-PseudoVI_012018__1_.tex:293-301`): represented directly on theorem
+  signatures via a nonempty closed affine subspace `C : AffineSubspace ℝ H`, monotonicity
   (`GameTheory.IsMonotoneOperatorOn` or `GameTheory.IsPseudoMonotoneOperatorOn`),
-  `Papers.«arxiv-2101.09081».IsUniformContinuousOnBounded` / `ContinuousOn`, and
+  `Papers.arxiv_2101_09081.IsUniformContinuousOnBounded` / `ContinuousOn`, and
   `(GameTheory.viSolSet (C : Set H) F).Nonempty`.
-- Assumption 3.2 (`\label{Ass:Parameters}`, together with `\eqref{asu8}`, `\eqref{asu9}`,
-  `\eqref{asu11}`): `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule`,
-  `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.alpha_lt_one_third`,
-  `Papers.«arxiv-2101.09081».inertialRho`, `Papers.«arxiv-2101.09081».inertialLambda`,
-  `Papers.«arxiv-2101.09081».inertialLambda_eq`,
-  `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.inertialLambda_nonneg`,
-  `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.inertialLambda_le`,
-  `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.step_dissipation_le_neg_beta`,
-  `Papers.«arxiv-2101.09081».isAdmissibleParamSchedule_one_fifth`,
-  `Papers.«arxiv-2101.09081».isAdmissibleParamSchedule_zero`.
-- Residual equation and inequality (`\eqref{load2}`): `Papers.«arxiv-2101.09081».viResidual`,
-  `Papers.«arxiv-2101.09081».viResidual_eq_zero_iff_mem_viSolSet`,
-  `Papers.«arxiv-2101.09081».norm_viResidual_sq_le_inner`.
-- Algorithm 1 (`\label{Alg:AlgL}`, `\eqref{ee31}`, `\eqref{e31}`, `\eqref{ego}`) and Remark 3.3(c)
-  (`\label{Rem:Simple}`): `Papers.«arxiv-2101.09081».armijoSet`,
-  `Papers.«arxiv-2101.09081».armijoExp`, `Papers.«arxiv-2101.09081».armijoStepSize`,
-  `Papers.«arxiv-2101.09081».armijoPoint`, `Papers.«arxiv-2101.09081».armijoSet_nonempty`,
-  `Papers.«arxiv-2101.09081».armijoPoint_inner_ge`, `Papers.«arxiv-2101.09081».sepFunc`,
-  `Papers.«arxiv-2101.09081».sepHalfspaceAt`, `Papers.«arxiv-2101.09081».algSeq`,
-  `Papers.«arxiv-2101.09081».algW`, `Papers.«arxiv-2101.09081».algZ`,
-  `Papers.«arxiv-2101.09081».algM`, `Papers.«arxiv-2101.09081».algEta`,
-  `Papers.«arxiv-2101.09081».algY`, `Papers.«arxiv-2101.09081».algHalfspace`,
-  `Papers.«arxiv-2101.09081».rawAlgSeq`, `Papers.«arxiv-2101.09081».rawAlgW`,
-  `Papers.«arxiv-2101.09081».algSeq_univ_eq_rawAlgSeq`, `Papers.«arxiv-2101.09081».algSeq_mem`,
-  `Papers.«arxiv-2101.09081».algW_mem`, `Papers.«arxiv-2101.09081».algZ_mem`,
-  `Papers.«arxiv-2101.09081».algY_mem`, `Papers.«arxiv-2101.09081».algSeq_congr_on`.
-- Lemma 3.4 (`\label{new2}`): `Papers.«arxiv-2101.09081».half_mul_norm_sub_sq_le_sepFunc_algW`,
-  `Papers.«arxiv-2101.09081».sepFunc_algW_pos_of_ne`,
-  `Papers.«arxiv-2101.09081».sepFunc_le_zero_of_mem_viSolSet_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».sepFunc_le_zero_of_mem_viSolSet`,
-  `Papers.«arxiv-2101.09081».mem_inter_algHalfspace_of_mem_viSolSet_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».mem_inter_algHalfspace_of_mem_viSolSet`.
+- Assumption 3.2 (`YN_Weak-PseudoVI_012018__1_.tex:303-312`, together with Eqs. (22), (23), (25),
+  `YN_Weak-PseudoVI_012018__1_.tex:464-496`): `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule`,
+  `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.alpha_lt_one_third`,
+  `Papers.arxiv_2101_09081.inertialRho`, `Papers.arxiv_2101_09081.inertialLambda`,
+  `Papers.arxiv_2101_09081.inertialLambda_eq`,
+  `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.inertialLambda_nonneg`,
+  `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.inertialLambda_le`,
+  `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.step_dissipation_le_neg_beta`,
+  `Papers.arxiv_2101_09081.isAdmissibleParamSchedule_one_fifth`,
+  `Papers.arxiv_2101_09081.isAdmissibleParamSchedule_zero`.
+- Residual equation and inequality (Eq. (13), `YN_Weak-PseudoVI_012018__1_.tex:323`):
+  `Papers.arxiv_2101_09081.viResidual`,
+  `Papers.arxiv_2101_09081.viResidual_eq_zero_iff_mem_viSolSet`,
+  `Papers.arxiv_2101_09081.norm_viResidual_sq_le_inner`.
+- Algorithm 1 (Eqs. (14)–(16), `YN_Weak-PseudoVI_012018__1_.tex:328-354`) and Remark 3.3(c)
+  (`YN_Weak-PseudoVI_012018__1_.tex:364-379`): `Papers.arxiv_2101_09081.armijoSet`,
+  `Papers.arxiv_2101_09081.armijoExp`, `Papers.arxiv_2101_09081.armijoStepSize`,
+  `Papers.arxiv_2101_09081.armijoPoint`, `Papers.arxiv_2101_09081.armijoSet_nonempty`,
+  `Papers.arxiv_2101_09081.armijoPoint_inner_ge`, `Papers.arxiv_2101_09081.sepFunc`,
+  `Papers.arxiv_2101_09081.sepHalfspaceAt`, `Papers.arxiv_2101_09081.algSeq`,
+  `Papers.arxiv_2101_09081.algW`, `Papers.arxiv_2101_09081.algZ`,
+  `Papers.arxiv_2101_09081.algM`, `Papers.arxiv_2101_09081.algEta`,
+  `Papers.arxiv_2101_09081.algY`, `Papers.arxiv_2101_09081.algHalfspace`,
+  `Papers.arxiv_2101_09081.rawAlgSeq`, `Papers.arxiv_2101_09081.rawAlgW`,
+  `Papers.arxiv_2101_09081.algSeq_univ_eq_rawAlgSeq`, `Papers.arxiv_2101_09081.algSeq_mem`,
+  `Papers.arxiv_2101_09081.algW_mem`, `Papers.arxiv_2101_09081.algZ_mem`,
+  `Papers.arxiv_2101_09081.algY_mem`, `Papers.arxiv_2101_09081.algSeq_congr_on`.
+- Lemma 3.4 (`YN_Weak-PseudoVI_012018__1_.tex:382-388`):
+  `Papers.arxiv_2101_09081.half_mul_norm_sub_sq_le_sepFunc_algW`,
+  `Papers.arxiv_2101_09081.sepFunc_algW_pos_of_ne`,
+  `Papers.arxiv_2101_09081.sepFunc_le_zero_of_mem_viSolSet_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.sepFunc_le_zero_of_mem_viSolSet`,
+  `Papers.arxiv_2101_09081.mem_inter_algHalfspace_of_mem_viSolSet_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.mem_inter_algHalfspace_of_mem_viSolSet`.
 
 ## Formalization notes
 
-- **Statement discrepancy in Algorithm 1 Step 4 (`\label{Alg:AlgL}`, `\eqref{e31}`,
-  `arXiv:2101.09081v1`, lines 344–351)**:
+- **Statement discrepancy in Algorithm 1 Step 4 (Eq. (15), `arXiv:2101.09081v1`,
+  `YN_Weak-PseudoVI_012018__1_.tex:344-351`)**:
   Step 4 defines $x_{n+1} = P_{C_n}(w_n)$ where $C_n = \{x : \langle F(y_n), x - y_n\rangle \le 0\}$
   is an unconstrained closed half-space in the ambient Hilbert space $H$, while Assumption 3.1
-  (`\label{Ass:VI}`) allows $C$ to be any nonempty closed affine subset of $H$ and $F : C \to H$ to
-  be defined on $C$. When $C \subsetneq H$ is a proper closed affine subspace and $F(y_n)$ has a
-  nonzero component orthogonal to the direction of $C$, projecting $w_n \in C$ onto $C_n$ moves
-  $x_{n+1}$ out of $C$; consequently $w_{n+1}$ also leaves $C$, the feasible residual bound
-  `\eqref{load2}` ($\langle F(w), r(w)\rangle \ge \|r(w)\|^2$ for $w \in C$) no longer applies at
-  $w_{n+1}$, and the Armijo backtracking set in Step 3 (`\eqref{ee31}`) can be empty even when
-  $r(w_{n+1}) \neq 0$ and $F$ is globally monotone and Lipschitz continuous on $H$. This is
-  witnessed on `EuclideanSpace ℝ (Fin 2)` by
-  `Papers.«arxiv-2101.09081».exists_counterexample_rawAlgSeq_proper_affine` (`rawAlgSeq` leaves $C$
+  (`YN_Weak-PseudoVI_012018__1_.tex:293-301`) allows $C$ to be any nonempty closed affine subset of
+  $H$ and $F : C \to H$ to be defined on $C$. When $C \subsetneq H$ is a proper closed affine
+  subspace and $F(y_n)$ has a nonzero component orthogonal to the direction of $C$, projecting
+  $w_n \in C$ onto $C_n$ moves $x_{n+1}$ out of $C$; consequently $w_{n+1}$ also leaves $C$, the
+  feasible residual bound Eq. (13) ($\langle F(w), r(w)\rangle \ge \|r(w)\|^2$ for $w \in C$) no
+  longer applies at $w_{n+1}$, and the Armijo backtracking set in Step 3 (Eq. (14)) can be empty
+  even when $r(w_{n+1}) \neq 0$ and $F$ is globally monotone and Lipschitz continuous on $H$. This
+  is witnessed on `EuclideanSpace ℝ (Fin 2)` by
+  `Papers.arxiv_2101_09081.exists_counterexample_rawAlgSeq_proper_affine` (`rawAlgSeq` leaves $C$
   at $n = 2$ and `armijoSet` at $w_2$ is empty despite $r(w_2) \neq 0$). Replacing $P_{C_n}(w_n)$
   by the affine-constrained half-space projection $P_{C \cap C_n}(w_n)$
-  (`Papers.«arxiv-2101.09081».algSeq`) keeps all iterates, inertial points, and Armijo trial points
+  (`Papers.arxiv_2101_09081.algSeq`) keeps all iterates, inertial points, and Armijo trial points
   in $C$, depends on $F$ only through its values on $C$
-  (`Papers.«arxiv-2101.09081».algSeq_congr_on`), preserves every Fejér and sublevel-distance
+  (`Papers.arxiv_2101_09081.algSeq_congr_on`), preserves every Fejér and sublevel-distance
   inequality because $\mathrm{SOL} \subseteq C \cap C_n$ and
   $\mathrm{dist}(w_n, C \cap C_n) \ge \mathrm{dist}(w_n, C_n)$, and coincides with
-  `Papers.«arxiv-2101.09081».rawAlgSeq` when $C = H$
-  (`Papers.«arxiv-2101.09081».algSeq_univ_eq_rawAlgSeq`).
+  `Papers.arxiv_2101_09081.rawAlgSeq` when $C = H$
+  (`Papers.arxiv_2101_09081.algSeq_univ_eq_rawAlgSeq`).
 -/
 
 public section

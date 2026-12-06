@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin M. Smith and Margaret P. Chapman,
    "On Exponential Utility and Conditional Value-at-Risk as Risk-Averse Performance Criteria",
-   arXiv:2108.01771 (v1, 2021), https://arxiv.org/abs/2108.01771.
+   arXiv:2108.01771 (v2, 2023), https://arxiv.org/abs/2108.01771.
    Original paper copyright (c) 2021 Kevin M. Smith and Margaret P. Chapman, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ This module completes the theoretical CVaR-optimal control analysis of Section I
 and the Supplementary Material Proof of Theorem 1 Part 2 in Smith and Chapman (`arXiv:2108.01771`):
 
 1. **Conditional Tail Excess Expectation $\phi_t^\pi$ and Theorem 1 Part 2** (`supp_material.tex`
-   lines 133–180, `root.tex` lines 600–603):
+   lines 105–120, `main.tex` lines 381–383):
    defines `ControlSystemModel.augPhiFromEnd` ($\phi_{N-k}^\pi$), proves its base value at $t = N$,
    its one-step law-of-iterated-expectations recursion, lower-bound optimality $J_{N-k} \le
    \phi_{N-k}^\pi$ for all $\pi \in \Pi$, and attainment by the Borel-measurable selector policy
@@ -30,20 +30,20 @@ and the Supplementary Material Proof of Theorem 1 Part 2 in Smith and Chapman (`
    $J_0(x, s) = J^*(x, s) = E_{x, s}^{\pi^*}(\max\{Z' - s, 0\})$ for all $(x, s) \in S \times
    \mathbb{R}$ (and in particular on $S \times \mathcal{Z}$).
 2. **Outer Minimizer Attainment $s_{\alpha, x}^* \in [0, \bar{a}]$ and Remark 4 Policy Deployment**
-   (`root.tex` lines 565, 574–580, 607–626, `\eqref{WandV0}`):
+   (`main.tex` lines 354–402, Eq. (12)):
    proves continuity of $s \mapsto s + \alpha^{-1} J_0(x, s)$, extracts $s_{\alpha, x}^* \in
    [0, \bar{a}]$ attaining $W_\alpha^*(x)$ and $J_\alpha^*(x)$, proves optimality of $\pi^*$
-   deployed from $(x, s_{\alpha, x}^*)$ (and of `shiftAugPolicy (-sStar) π*` from $(x, 0)$), and
+   deployed from $(x, s_{\alpha, x}^*)$ (and of `shiftAugPolicy (-sStar) π*` from $(x, 0)$),
    proves almost-sure forward invariance of realized thresholds $S_t \in \mathcal{Z} =
-   [-\bar{a}, \bar{a}]$.
-3. **Upper-Bound Method on $S$ (`root.tex` Section III-B3, `\eqref{my23}`, lines 632–648)**:
+   [-\bar{a}, \bar{a}]$, and shows invariance under restricting policies to $S \times \mathcal{Z}$.
+3. **Upper-Bound Method on $S$ (`main.tex` Section III-B3, Eq. (16), lines 405–417)**:
    proves both the bounded-below extended-real inequality and the bounded real inequality
    $J_\alpha^*(x) \le \inf_{\mu \in \Pi'} \mathrm{CVaR}_{\alpha, x}^\mu(Z) \le
    \underline{b} + \alpha^{-1} J'(x)$.
 4. **Concrete Domain-Boundary Counterexample on $S \times [-\bar{a}, \bar{a}]$**:
    constructs an explicit `Assumption2` model (`cvarStateSetExitModel`) showing that transitioning
    from $(x, -\bar{a}) \in S \times \mathcal{Z}$ leaves $\mathcal{Z}$ with probability $1$,
-   explaining why Algorithm 2 and `\eqref{keyprobabilitymeasure}` require real-valued thresholds
+   explaining why Algorithm 2 and Eq. (42) require real-valued thresholds
    $S \times \mathbb{R}$ when $s$ is unrestricted in $\mathcal{Z}$.
 
 ## Main declarations
@@ -61,13 +61,13 @@ and the Supplementary Material Proof of Theorem 1 Part 2 in Smith and Chapman (`
 * `Papers.arxiv_2108_01771.ControlSystemModel.optimalCVaRValueEReal_le_markov_le_riskNeutral`,
   `Papers.arxiv_2108_01771.ControlSystemModel.optimalCVaRValue_le_markov_le_riskNeutral`,
   `Papers.arxiv_2108_01771.ControlSystemModel.optimalCVaRValue_le_riskNeutral`: Section III-B3
-  upper-bound inequality `\eqref{my23}`.
+  upper-bound inequality Eq. (16).
 * `Papers.arxiv_2108_01771.cvarStateSetExitModel`,
   `Papers.arxiv_2108_01771.cvarStateSetExitModel_augTrajMeasure_exit`: counterexample for the
   $S \times [-\bar{a}, \bar{a}]$ domain restriction.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set Topology
 open scoped ENNReal NNReal BigOperators
@@ -81,7 +81,7 @@ section Theorem1Part2
 variable {S A D : Type*} [MeasurableSpace S] [MeasurableSpace A] [MeasurableSpace D]
 
 /-- Policy tail exceedance expectation `\phi_{N-k}^\pi(x, s) := E_{x, s}^\pi(\max\{Y_{N-k} - s,
-0\})` under `augTrajFromEndKernel` (`supp_material.tex` eq. (156), (160)–(162)). -/
+0\})` under `augTrajFromEndKernel` (`supp_material.tex` lines 102, 113–116). -/
 noncomputable def ControlSystemModel.augPhiFromEnd (M : ControlSystemModel S A D)
     (π : AugPolicy S A) (hπ : IsMeasurableAugPolicy M.horizon π)
     (k : ℕ) (hk : k ≤ M.horizon) (x : S) (s : ℝ) : ℝ :=
@@ -92,10 +92,9 @@ theorem ControlSystemModel.augPhiFromEnd_def (M : ControlSystemModel S A D)
     (π : AugPolicy S A) (hπ : IsMeasurableAugPolicy M.horizon π)
     (k : ℕ) (hk : k ≤ M.horizon) (x : S) (s : ℝ) :
     M.augPhiFromEnd π hπ k hk x s =
-      ∫ ω, max (M.augTailCostToGo k ω - s) 0 ∂(augTrajFromEndKernel M π hπ k hk (x, s)) :=
-  rfl
+      ∫ ω, max (M.augTailCostToGo k ω - s) 0 ∂(augTrajFromEndKernel M π hπ k hk (x, s)) := by rfl
 
-/-- Base condition `\phi_N^\pi(x, s) = \max\{c_N'(x) - s, 0\}` (`supp_material.tex` line 162). -/
+/-- Base condition `\phi_N^\pi(x, s) = \max\{c_N'(x) - s, 0\}` (`main.tex` line 372). -/
 @[simp]
 theorem ControlSystemModel.augPhiFromEnd_zero (M : ControlSystemModel S A D)
     (π : AugPolicy S A) (hπ : IsMeasurableAugPolicy M.horizon π)
@@ -107,12 +106,11 @@ theorem ControlSystemModel.augPhiFromEnd_zero (M : ControlSystemModel S A D)
   simp [augTailCostToGo_def, augToTrajectory_def, tailTranslatedCost_def]
 
 /-- At `k = M.horizon`, `\phi_0^\pi(x, s) = E_{x, s}^\pi(\max\{Z' - s, 0\})`
-(`supp_material.tex` line 161). -/
+(`main.tex` lines 381–383). -/
 theorem ControlSystemModel.augPhiFromEnd_horizon (M : ControlSystemModel S A D)
     (π : AugPolicy S A) (hπ : IsMeasurableAugPolicy M.horizon π) (x : S) (s : ℝ) :
     M.augPhiFromEnd π hπ M.horizon le_rfl x s =
-      ∫ ω, max (M.augTranslatedCumulativeCost ω - s) 0 ∂(augTrajMeasure M π hπ x s) :=
-  rfl
+      ∫ ω, max (M.augTranslatedCumulativeCost ω - s) 0 ∂(augTrajMeasure M π hπ x s) := by rfl
 
 private lemma integrable_max_augTailCostToGo_sub (M : ControlSystemModel S A D)
     {dBar : ℝ} (hM : M.HasUpperCostBound dBar)
@@ -126,7 +124,7 @@ private lemma integrable_max_augTailCostToGo_sub (M : ControlSystemModel S A D)
     (max ((dBar - M.costLowerBound) * ((k : ℝ) + 1) - s) 0) hm.aemeasurable
     (Eventually.of_forall fun ω ↦ ?_)
   have hb := M.tailTranslatedCost_bounds hM k (augToTrajectory k ω)
-  dsimp only [ControlSystemModel.augTailCostToGo_def]
+  rw [ControlSystemModel.augTailCostToGo_def]
   exact ⟨max_le_max_right 0 (by linarith [hb.1]), max_le_max_right 0 (by linarith [hb.2])⟩
 
 /-- Slab bounds for `\phi_{N-k}^\pi(x, s)` under `M.HasUpperCostBound dBar`. -/
@@ -143,7 +141,7 @@ theorem ControlSystemModel.augPhiFromEnd_bounds (M : ControlSystemModel S A D)
       _ ≤ M.augPhiFromEnd π hπ k hk x s := by
           refine integral_mono (integrable_const _) hint fun ω ↦ ?_
           have hb := M.tailTranslatedCost_bounds hM k (augToTrajectory k ω)
-          dsimp only [ControlSystemModel.augTailCostToGo_def]
+          rw [ControlSystemModel.augTailCostToGo_def]
           exact max_le_max_right 0 (by linarith [hb.1])
   have h_hi : M.augPhiFromEnd π hπ k hk x s ≤
       max (((k : ℝ) + 1) * (dBar - M.costLowerBound) - s) 0 := by
@@ -152,7 +150,7 @@ theorem ControlSystemModel.augPhiFromEnd_bounds (M : ControlSystemModel S A D)
             ∂(augTrajFromEndKernel M π hπ k hk (x, s)) := by
           refine integral_mono hint (integrable_const _) fun ω ↦ ?_
           have hb := M.tailTranslatedCost_bounds hM k (augToTrajectory k ω)
-          dsimp only [ControlSystemModel.augTailCostToGo_def]
+          rw [ControlSystemModel.augTailCostToGo_def]
           exact max_le_max_right 0 (by linarith [hb.2])
       _ = max (((k : ℝ) + 1) * (dBar - M.costLowerBound) - s) 0 := by simp [integral_const]
   exact ⟨h_lo, h_hi⟩
@@ -168,7 +166,7 @@ theorem ControlSystemModel.measurable_augPhiFromEnd (M : ControlSystemModel S A 
       (measurable_snd.comp measurable_fst)).max measurable_const |>.stronglyMeasurable
   exact hG.integral_kernel_prod_right.measurable
 
-/-- One-step recursion for `\phi_{N-(k+1)}^\pi` (`supp_material.tex` line 173). -/
+/-- One-step recursion for `\phi_{N-(k+1)}^\pi` (`main.tex` line 373). -/
 theorem augPhiFromEnd_succ (M : ControlSystemModel S A D)
     {dBar : ℝ} (hM : M.HasUpperCostBound dBar)
     (π : AugPolicy S A) (hπ : IsMeasurableAugPolicy M.horizon π)
@@ -183,7 +181,8 @@ theorem augPhiFromEnd_succ (M : ControlSystemModel S A D)
   have hg_bdd : ∃ C : ℝ, ∀ ω, |g ω| ≤ C := by
     refine ⟨max ((dBar - M.costLowerBound) * (((k + 1 : ℕ) : ℝ) + 1) - s) 0, fun ω ↦ ?_⟩
     have hb := M.tailTranslatedCost_bounds hM (k + 1) (augToTrajectory (k + 1) ω)
-    dsimp only [g, ControlSystemModel.augTailCostToGo_def]
+    dsimp only [g]
+    rw [ControlSystemModel.augTailCostToGo_def]
     rw [abs_of_nonneg (le_max_right _ _)]
     exact max_le_max_right 0 (by linarith [hb.2])
   rw [ControlSystemModel.augPhiFromEnd_def,
@@ -201,7 +200,7 @@ theorem augPhiFromEnd_succ (M : ControlSystemModel S A D)
   rw [h_eq]
   rfl
 
-/-- **Theorem 1 Part 2 Lower Bound** (`supp_material.tex` line 176): under `M.HasUpperCostBound
+/-- **Theorem 1 Part 2 Lower Bound** (`main.tex` lines 381–383): under `M.HasUpperCostBound
 dBar` and measurable DP iterates, `J_{N-k}(x, s) ≤ \phi_{N-k}^\pi(x, s)` for every policy
 `π ∈ Π` and every `(x, s) ∈ S × ℝ`. -/
 theorem cvarDPFromEnd_le_augPhiFromEnd (M : ControlSystemModel S A D)
@@ -336,7 +335,7 @@ theorem cvarDPFromEnd_le_augPhiFromEnd (M : ControlSystemModel S A D)
           integral_mono (integrable_const _) h_outer_int h_pt_le
 
 /-- Deterministic Borel-measurable augmented policy constructed from selector functions
-`\kappa_t : S × \mathbb{R} \to A` (`root.tex` line 602). -/
+`\kappa_t : S × \mathbb{R} \to A` (`main.tex` line 382). -/
 noncomputable def augMarkovPolicy (M : ControlSystemModel S A D) [Nonempty A]
     (κ : ℕ → S × ℝ → A) (hκ : ∀ t < M.horizon, Measurable (κ t)) : AugPolicy S A :=
   fun t ↦
@@ -347,7 +346,7 @@ noncomputable def augMarkovPolicy (M : ControlSystemModel S A D) [Nonempty A]
 theorem isMeasurableAugPolicy_augMarkovPolicy (M : ControlSystemModel S A D) [Nonempty A]
     (κ : ℕ → S × ℝ → A) (hκ : ∀ t < M.horizon, Measurable (κ t)) :
     IsMeasurableAugPolicy M.horizon (augMarkovPolicy M κ hκ) := by
-  intro t ht
+  intro t (ht : t < M.horizon)
   simp only [augMarkovPolicy, ht, ↓reduceDIte]
   infer_instance
 
@@ -356,11 +355,11 @@ theorem augMarkovPolicy_apply_of_lt (M : ControlSystemModel S A D) [Nonempty A]
     (κ : ℕ → S × ℝ → A) (hκ : ∀ t < M.horizon, Measurable (κ t))
     {t : ℕ} (ht : t < M.horizon) (x : S) (s : ℝ) :
     augMarkovPolicy M κ hκ t (x, s) = Measure.dirac (κ t (x, s)) := by
-  simp only [augMarkovPolicy, ht, ↓reduceDIte]
+  simp only [augMarkovPolicy, (ht : t < M.horizon), ↓reduceDIte]
   exact Kernel.deterministic_apply (hκ t ht) (x, s)
 
 /-- Under a Bellman selector `\kappa_t`, the policy value `\phi_{N-k}^{\pi^*}` equals
-`M.cvarDPFromEnd k` identically on `S × \mathbb{R}` (`supp_material.tex` line 176). -/
+`M.cvarDPFromEnd k` identically on `S × \mathbb{R}` (`main.tex` lines 381–383). -/
 theorem augPhiFromEnd_augMarkovPolicy_eq_cvarDPFromEnd (M : ControlSystemModel S A D)
     [Nonempty A] [MeasurableSingletonClass A]
     {dBar : ℝ} (hM : M.HasUpperCostBound dBar)
@@ -399,8 +398,8 @@ theorem augPhiFromEnd_augMarkovPolicy_eq_cvarDPFromEnd (M : ControlSystemModel S
       M.cvarDPFromEnd (k + 1) x s
     exact hstep.symm
 
-/-- **Complete Theorem 1 (Analysis of Algorithm 2)** (`root.tex` lines 600–603,
-`supp_material.tex` lines 122–180): under Assumption 2 with continuous `c` and `c_N`:
+/-- **Complete Theorem 1 (Analysis of Algorithm 2)** (`main.tex` lines 381–383,
+`supp_material.tex` lines 105–120): under Assumption 2 with continuous `c` and `c_N`:
 1. Every `J_t` is jointly continuous on `S × \mathbb{R}` and bounded on `S × \mathcal{Z}`;
 2. For every `t < N`, there exists a Borel-measurable selector `\kappa_t : S × \mathbb{R} \to A`
    attaining `J_t(x, s) = v_{t+1}(x, s, \kappa_t(x, s))` for all `(x, s) \in S × \mathbb{R}`;
@@ -409,8 +408,10 @@ theorem augPhiFromEnd_augMarkovPolicy_eq_cvarDPFromEnd (M : ControlSystemModel S
    `J_0(x, s) = J^*(x, s) = E_{x, s}^{\pi^*}(\max\{Z' - s, 0\})`. -/
 theorem cvarTheorem1 (M : ControlSystemModel S A D)
     [TopologicalSpace S] [TopologicalSpace.PseudoMetrizableSpace S] [BorelSpace S]
-    [TopologicalSpace A] [PolishSpace A] [BorelSpace A] [Nonempty A]
-    [TopologicalSpace D] [PolishSpace D] [BorelSpace D]
+    [TopologicalSpace A] [T2Space A] [TopologicalSpace.PseudoMetrizableSpace A]
+    [BorelSpace A] [Nonempty A]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [BorelSpace D]
     {dBar : ℝ} (hAssump : M.Assumption2 dBar)
     (hc_cont : Continuous (Function.uncurry M.stageCost))
     (hcN_cont : Continuous M.terminalCost) :
@@ -650,7 +651,7 @@ private lemma isValidThresholdSeq_mem_cvarStateSet (M : ControlSystemModel S A D
       exact M.cvarState_mem_cvarStateSet_of_init_Icc hM hs₀ hm
         (fun t ↦ ((ω.1 t).1, (ω.1 t).2.2))
 
-/-- **Almost-Sure Forward Invariance of $S_t \in \mathcal{Z}$** (`root.tex` lines 552, 619–625):
+/-- **Almost-Sure Forward Invariance of $S_t \in \mathcal{Z}$** (`main.tex` lines 348, 395–400):
 when initialized at `(x, s₀)` with `s₀ ∈ [0, \bar{a}]`, every realized coordinate `S_t` (for
 `t < N`) and terminal coordinate `S_N` under `augTrajMeasure M π hπ x s₀` remains inside
 `\mathcal{Z} = [-\bar{a}, \bar{a}]` almost surely. -/
@@ -665,8 +666,78 @@ theorem ae_mem_cvarStateSet_augTrajMeasure (M : ControlSystemModel S A D)
   exact (augTrajFromEndKernel_ae_validThresholdSeq M π hπ le_rfl x s₀).mono fun ω hω ↦
     isValidThresholdSeq_mem_cvarStateSet M hM hs₀ le_rfl ω hω
 
-/-- **Outer Minimizer Attainment and Remark 4 Policy Deployment** (`root.tex` lines 565,
-574–580, 607–626, `\eqref{WandV0}`): under Assumption 2 with continuous `c` and `c_N`:
+/-- Agreement of augmented trajectory measures whenever policies agree on `S × \mathcal{Z}`:
+if `π₁` and `π₂` coincide on `S × [-ā, ā]` for all `t < N`, then `P_{x, s₀}^{π₁} = P_{x, s₀}^{π₂}`
+for every initial threshold `s₀ ∈ [0, ā]` (`main.tex` Remark 4). -/
+private theorem augTrajFromEndKernel_eq_of_eqOn_cvarStateSet (M : ControlSystemModel S A D)
+    {dBar : ℝ} (hM : M.HasUpperCostBound dBar) [Nonempty S]
+    (π₁ π₂ : AugPolicy S A) (hπ₁ : IsMeasurableAugPolicy M.horizon π₁)
+    (hπ₂ : IsMeasurableAugPolicy M.horizon π₂)
+    (heq : ∀ t < M.horizon, ∀ x : S, ∀ s ∈ M.cvarStateSet dBar,
+      π₁ t (x, s) = π₂ t (x, s)) :
+    ∀ {k : ℕ} (hk : k ≤ M.horizon) (x : S) {s : ℝ},
+      ((k : ℝ) * (dBar - M.costLowerBound) - M.cumCostSpan dBar ≤ s ∧
+        s ≤ M.cumCostSpan dBar) →
+      augTrajFromEndKernel M π₁ hπ₁ k hk (x, s) =
+        augTrajFromEndKernel M π₂ hπ₂ k hk (x, s)
+  | 0, _, x, s, _ => by
+    refine Measure.ext fun U hU ↦ ?_
+    have hg : Measurable (U.indicator (1 : AugTrajectory S A 0 → ℝ≥0∞)) :=
+      measurable_const.indicator hU
+    rw [← lintegral_indicator_one hU, ← lintegral_indicator_one hU,
+      lintegral_augTrajFromEndKernel_zero M π₁ hπ₁ hg x s,
+      lintegral_augTrajFromEndKernel_zero M π₂ hπ₂ hg x s]
+  | k + 1, hk, x, s, hs => by
+    have hcd : 0 ≤ dBar - M.costLowerBound :=
+      sub_nonneg.mpr (M.costLowerBound_le_of_hasUpperCostBound hM)
+    have hlow : -M.cumCostSpan dBar ≤ s := by
+      have hk_nn : (0 : ℝ) ≤ ((k + 1 : ℕ) : ℝ) * (dBar - M.costLowerBound) := by positivity
+      linarith [hs.1]
+    have hs_mem : s ∈ M.cvarStateSet dBar := ⟨hlow, hs.2⟩
+    have ht : M.horizon - (k + 1) < M.horizon := by omega
+    have hpi : π₁ (M.horizon - (k + 1)) (x, s) = π₂ (M.horizon - (k + 1)) (x, s) :=
+      heq _ ht x s hs_mem
+    refine Measure.ext fun U hU ↦ ?_
+    have hg : Measurable (U.indicator (1 : AugTrajectory S A (k + 1) → ℝ≥0∞)) :=
+      measurable_const.indicator hU
+    rw [← lintegral_indicator_one hU, ← lintegral_indicator_one hU,
+      lintegral_augTrajFromEndKernel_succ M π₁ hπ₁ hk hg x s,
+      lintegral_augTrajFromEndKernel_succ M π₂ hπ₂ hk hg x s, hpi]
+    refine lintegral_congr fun u ↦ lintegral_congr fun w ↦ ?_
+    have hc_low : 0 ≤ M.translatedStageCost x u := M.translatedStageCost_nonneg x u
+    have hc_up : M.translatedStageCost x u ≤ dBar - M.costLowerBound :=
+      M.translatedStageCost_le hM x u
+    have hs'_low : (k : ℝ) * (dBar - M.costLowerBound) - M.cumCostSpan dBar ≤
+        s - M.translatedStageCost x u := by
+      have h1 : (((k + 1 : ℕ) : ℝ) * (dBar - M.costLowerBound)) =
+          (k : ℝ) * (dBar - M.costLowerBound) + (dBar - M.costLowerBound) := by
+        push_cast; ring
+      linarith [hs.1]
+    have hs'_up : s - M.translatedStageCost x u ≤ M.cumCostSpan dBar := by linarith [hs.2]
+    rw [augTrajFromEndKernel_eq_of_eqOn_cvarStateSet M hM π₁ π₂ hπ₁ hπ₂ heq
+      (Nat.le_of_succ_le hk) (M.dynamics x u w) ⟨hs'_low, hs'_up⟩]
+
+/-- Two measurable augmented policies that agree on `S × \mathcal{Z}` induce the exact same
+trajectory measure `augTrajMeasure M π x s₀` whenever `s₀ ∈ [0, \bar{a}]`. -/
+theorem augTrajMeasure_eq_of_eqOn_cvarStateSet (M : ControlSystemModel S A D)
+    {dBar : ℝ} (hM : M.HasUpperCostBound dBar)
+    (π₁ π₂ : AugPolicy S A) (hπ₁ : IsMeasurableAugPolicy M.horizon π₁)
+    (hπ₂ : IsMeasurableAugPolicy M.horizon π₂)
+    (heq : ∀ t < M.horizon, ∀ x : S, ∀ s ∈ M.cvarStateSet dBar,
+      π₁ t (x, s) = π₂ t (x, s))
+    (x : S) {s₀ : ℝ} (hs₀ : s₀ ∈ Set.Icc 0 (M.cumCostSpan dBar)) :
+    augTrajMeasure M π₁ hπ₁ x s₀ = augTrajMeasure M π₂ hπ₂ x s₀ := by
+  let _ : Nonempty S := ⟨x⟩
+  have hcd : 0 ≤ dBar - M.costLowerBound :=
+    sub_nonneg.mpr (M.costLowerBound_le_of_hasUpperCostBound hM)
+  have hs₀_low : (M.horizon : ℝ) * (dBar - M.costLowerBound) - M.cumCostSpan dBar ≤ s₀ := by
+    rw [ControlSystemModel.cumCostSpan_def]
+    linarith [hs₀.1]
+  exact augTrajFromEndKernel_eq_of_eqOn_cvarStateSet M hM π₁ π₂ hπ₁ hπ₂ heq le_rfl x
+    ⟨hs₀_low, hs₀.2⟩
+
+/-- **Outer Minimizer Attainment and Remark 4 Policy Deployment** (`main.tex` lines 354–402,
+Eq. (12)): under Assumption 2 with continuous `c` and `c_N`:
 - for any `\alpha \in (0, 1]` and `x \in S`, there exists an attained threshold minimizer
   `s_{\alpha, x}^* \in [0, \bar{a}]` such that
   `W_\alpha^*(x) = s_{\alpha, x}^* + \alpha^{-1} J_0(x, s_{\alpha, x}^*)` and
@@ -677,8 +748,10 @@ theorem ae_mem_cvarStateSet_augTrajMeasure (M : ControlSystemModel S A D)
 - equivalently, `shiftAugPolicy (-s_{\alpha, x}^*) \pi^*` achieves `J_\alpha^*(x)` from `(x, 0)`. -/
 theorem exists_cvarThresholdMinimizer_and_remark4_optimal (M : ControlSystemModel S A D)
     [TopologicalSpace S] [TopologicalSpace.PseudoMetrizableSpace S] [BorelSpace S]
-    [TopologicalSpace A] [PolishSpace A] [BorelSpace A] [Nonempty A]
-    [TopologicalSpace D] [PolishSpace D] [BorelSpace D]
+    [TopologicalSpace A] [T2Space A] [TopologicalSpace.PseudoMetrizableSpace A]
+    [BorelSpace A] [Nonempty A]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [BorelSpace D]
     {dBar : ℝ} (hAssump : M.Assumption2 dBar)
     (hc_cont : Continuous (Function.uncurry M.stageCost))
     (hcN_cont : Continuous M.terminalCost) :
@@ -778,15 +851,94 @@ theorem exists_cvarThresholdMinimizer_and_remark4_optimal (M : ControlSystemMode
   refine ⟨sStar, hsStar_mem, hW_eq, hJ_eq, h_opt_at, h_opt_trans, h_opt_at.trans h_shift_eq.symm,
     ae_mem_cvarStateSet_augTrajMeasure M hM πStar hπStar x hsStar_mem⟩
 
+/-- **Policy Factoring Through `S × \mathcal{Z}`**: the Remark 4 optimal selector `κ` may be
+replaced by its clamping `fun t (x, s) ↦ κ t (x, max (-ā) (min ā s))`, which depends only on the
+restricted domain `S × \mathcal{Z}` while inducing the exact same trajectory measure and CVaR
+optimality for every `sStar ∈ [0, ā]`. -/
+theorem cvar_optimal_policy_factors_through_cvarStateSet (M : ControlSystemModel S A D)
+    [TopologicalSpace S] [TopologicalSpace.PseudoMetrizableSpace S] [BorelSpace S]
+    [TopologicalSpace A] [T2Space A] [TopologicalSpace.PseudoMetrizableSpace A]
+    [BorelSpace A] [Nonempty A]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [BorelSpace D]
+    {dBar : ℝ} (hAssump : M.Assumption2 dBar)
+    (hc_cont : Continuous (Function.uncurry M.stageCost))
+    (hcN_cont : Continuous M.terminalCost) :
+    ∃ (κ : ℕ → S × ℝ → A) (hκ : ∀ t : ℕ, Measurable (κ t)),
+      (∀ t : ℕ, ∀ x : S, ∀ s : ℝ,
+        κ t (x, s) = κ t (x, max (-M.cumCostSpan dBar) (min (M.cumCostSpan dBar) s))) ∧
+      let πStar := augMarkovPolicy M κ (fun t _ ↦ hκ t)
+      let hπStar := isMeasurableAugPolicy_augMarkovPolicy M κ (fun t _ ↦ hκ t)
+      ∀ {α : ℝ}, α ∈ Set.Ioc 0 1 → ∀ x : S,
+        ∃ sStar ∈ Set.Icc 0 (M.cumCostSpan dBar),
+          M.optimalCVaRValue α x = M.policyCVaRAt α πStar hπStar x sStar ∧
+          (∀ᵐ ω ∂(augTrajMeasure M πStar hπStar x sStar),
+            (∀ t : Fin M.horizon, (ω.1 t).2.1 ∈ M.cvarStateSet dBar) ∧
+              ω.2.2 ∈ M.cvarStateSet dBar) := by
+  obtain ⟨κ, hκ, hrem⟩ :=
+    exists_cvarThresholdMinimizer_and_remark4_optimal M hAssump hc_cont hcN_cont
+  let aBar : ℝ := M.cumCostSpan dBar
+  let clampZ : S × ℝ → S × ℝ := fun q ↦ (q.1, max (-aBar) (min aBar q.2))
+  have hclampZ_meas : Measurable clampZ :=
+    measurable_fst.prodMk
+      ((measurable_const.max (measurable_const.min measurable_snd)))
+  let κRes : ℕ → S × ℝ → A := fun t q ↦ κ t (clampZ q)
+  have hκRes_meas : ∀ t : ℕ, Measurable (κRes t) := fun t ↦ (hκ t).comp hclampZ_meas
+  have hκRes_idem : ∀ t : ℕ, ∀ x : S, ∀ s : ℝ,
+      κRes t (x, s) = κRes t (x, max (-aBar) (min aBar s)) := by
+    intro t x s
+    dsimp only [κRes, clampZ]
+    have h_idem : max (-aBar) (min aBar (max (-aBar) (min aBar s))) =
+        max (-aBar) (min aBar s) := by
+      rcases le_total (-aBar) aBar with ha | ha
+      · have h1 : -aBar ≤ max (-aBar) (min aBar s) := le_max_left _ _
+        have h2 : max (-aBar) (min aBar s) ≤ aBar := max_le ha (min_le_left _ _)
+        rw [min_eq_right h2, max_eq_right h1]
+      · have hmin : min aBar s ≤ aBar := min_le_left _ _
+        have hmax : max (-aBar) (min aBar s) = -aBar := max_eq_left (hmin.trans ha)
+        rw [hmax, min_eq_left ha, max_eq_left ha]
+    rw [h_idem]
+  have hκRes_eqOn : ∀ t < M.horizon, ∀ x : S, ∀ s ∈ M.cvarStateSet dBar,
+      κRes t (x, s) = κ t (x, s) := by
+    intro t _ x s hs
+    dsimp only [κRes, clampZ]
+    have hs1 : -aBar ≤ s := hs.1
+    have hs2 : s ≤ aBar := hs.2
+    rw [min_eq_right hs2, max_eq_right hs1]
+  refine ⟨κRes, hκRes_meas, hκRes_idem, ?_⟩
+  dsimp only
+  intro α hα x
+  obtain ⟨sStar, hsStar_mem, _, _, h_at, _, _, h_inv⟩ := hrem hα x
+  let πStar : AugPolicy S A := augMarkovPolicy M κ (fun t _ ↦ hκ t)
+  let hπStar : IsMeasurableAugPolicy M.horizon πStar :=
+    isMeasurableAugPolicy_augMarkovPolicy M κ (fun t _ ↦ hκ t)
+  let πRes : AugPolicy S A := augMarkovPolicy M κRes (fun t _ ↦ hκRes_meas t)
+  let hπRes : IsMeasurableAugPolicy M.horizon πRes :=
+    isMeasurableAugPolicy_augMarkovPolicy M κRes (fun t _ ↦ hκRes_meas t)
+  have h_policy_eq : ∀ t < M.horizon, ∀ y : S, ∀ s ∈ M.cvarStateSet dBar,
+      πRes t (y, s) = πStar t (y, s) := by
+    intro t ht y s hs
+    rw [augMarkovPolicy_apply_of_lt M κRes _ ht y s,
+      augMarkovPolicy_apply_of_lt M κ _ ht y s, hκRes_eqOn t ht y s hs]
+  have h_meas_eq : augTrajMeasure M πRes hπRes x sStar =
+      augTrajMeasure M πStar hπStar x sStar :=
+    augTrajMeasure_eq_of_eqOn_cvarStateSet M hAssump.hasUpperCostBound πRes πStar hπRes hπStar
+      h_policy_eq x hsStar_mem
+  refine ⟨sStar, hsStar_mem, ?_, ?_⟩
+  · rw [h_at, ControlSystemModel.policyCVaRAt_def, ControlSystemModel.policyCVaRAt_def,
+      h_meas_eq]
+  · rw [h_meas_eq]
+    exact h_inv
+
 end Remark4AndInvariance
 
-/-! ## Section III-B3: Upper-Bound Method (`\eqref{my23}`) -/
+/-! ## Section III-B3: Upper-Bound Method (Eq. (16)) -/
 
 section UpperBoundMethod
 
 variable {S A D : Type*} [MeasurableSpace S] [MeasurableSpace A] [MeasurableSpace D]
 
-/-- Single-policy translated-expectation upper bound in `EReal` (`root.tex` lines 635–644)
+/-- Single-policy translated-expectation upper bound in `EReal` (`main.tex` lines 409–413)
 requiring only bounded-below costs:
 `\mathrm{CVaR}_{\alpha, x}^\mu(Z) \le \underline{b} + \alpha^{-1} E_x^\mu(Z')` (allowing
 `+\infty` when `Z \notin L^1(P_x^\mu)`). -/
@@ -858,7 +1010,7 @@ private lemma paperCVaREReal_toAugPolicy_eq (M : ControlSystemModel S A D) [None
     simp only [paperCVaRObj_apply]
     have hg : Measurable (fun τ : Trajectory S A M.horizon ↦ max (M.cumulativeCost τ - r) 0) :=
       (M.measurable_cumulativeCost.sub measurable_const).max measurable_const
-    dsimp only [ControlSystemModel.augCumulativeCost_def]
+    simp_rw [ControlSystemModel.augCumulativeCost_def]
     rw [← hmap, integral_map (measurable_augToTrajectory M.horizon).aemeasurable
       hg.aestronglyMeasurable]
   by_cases hint : Integrable M.cumulativeCost (markovTrajMeasure M μ hμ x)
@@ -872,7 +1024,7 @@ private lemma paperCVaREReal_toAugPolicy_eq (M : ControlSystemModel S A D) [None
       paperCVaREReal_eq_top α hint
     exact h1.trans h2.symm
 
-/-- Extended-real Upper-Bound Method inequality (`\eqref{my23}`, `root.tex` lines 632–648):
+/-- Extended-real Upper-Bound Method inequality (Eq. (16), `main.tex` lines 408–416):
 requiring only bounded-below costs,
 `J_\alpha^*(x) \le \inf_{\mu \in \Pi'} \mathrm{CVaR}_{\alpha, x}^\mu(Z) \le
 \underline{b} + \alpha^{-1} \inf_{\mu \in \Pi'} E_x^\mu(Z')` in `EReal`. -/
@@ -955,7 +1107,7 @@ theorem ControlSystemModel.optimalCVaRValueEReal_le_markov_le_riskNeutral
       exact h_le_target
   exact ⟨h1, h2⟩
 
-/-- Real-valued Upper-Bound Method inequality (`\eqref{my23}`, `root.tex` lines 645–650):
+/-- Real-valued Upper-Bound Method inequality (Eq. (16), `main.tex` lines 414–418):
 under `M.HasUpperCostBound dBar` and `[Nonempty A]`,
 `J_\alpha^*(x) \le \inf_{\mu \in \Pi'} \mathrm{CVaR}_{\alpha, x}^\mu(Z) \le
 \underline{b} + \alpha^{-1} J'(x)`. -/
@@ -987,6 +1139,7 @@ theorem ControlSystemModel.optimalCVaRValue_le_markov_le_riskNeutral
           integral_mono (integrable_const _) hint M.cumCostLowerBound_le_cumulativeCost
   let lhs := ⨅ μ : PolM, paperCVaR (markovTrajMeasure M μ.1 μ.2 x) α M.cumulativeCost
   have h2_mul : α * (lhs - M.cumCostLowerBound) ≤ M.riskNeutralTranslatedValue x := by
+    rw [M.riskNeutralTranslatedValue_def]
     refine le_ciInf fun μ ↦ ?_
     have hint' : Integrable M.translatedCumulativeCost (markovTrajMeasure M μ.1 μ.2 x) :=
       Integrable.of_mem_Icc 0 (M.cumCostSpan dBar)
@@ -1015,7 +1168,7 @@ theorem ControlSystemModel.optimalCVaRValue_le_markov_le_riskNeutral
     linarith
   exact ⟨h1, h2⟩
 
-/-- Direct Section III-B3 upper bound (`\eqref{my23}`, `root.tex` line 646):
+/-- Direct Section III-B3 upper bound (Eq. (16), `main.tex` line 414):
 `J_\alpha^*(x) \le \underline{b} + \alpha^{-1} J'(x)`. -/
 theorem ControlSystemModel.optimalCVaRValue_le_riskNeutral
     (M : ControlSystemModel S A D) [Nonempty A]
@@ -1074,7 +1227,7 @@ theorem cvarStateSetExitModel_assumption2 :
 
 /-- For any initial threshold `s ∈ [-2, -1)` (in particular `s = -\bar{a} = -2 ∈ \mathcal{Z}`),
 every `(u, w)` forces `s - c'(x, u) = s - 1 ∉ \mathcal{Z} = [-2, 2]`, so Algorithm 2
-(`root.tex` lines 587–592) evaluates `J_1` outside `S × \mathcal{Z}` if restricted to
+(`main.tex` lines 371–377) evaluates `J_1` outside `S × \mathcal{Z}` if restricted to
 `S × \mathcal{Z}`. -/
 theorem cvarStateSetExitModel_next_not_mem (x : ℝ) {s : ℝ} (hs : s < -1)
     (u : Set.Icc (0 : ℝ) 1) :
@@ -1089,7 +1242,7 @@ theorem cvarStateSetExitModel_next_not_mem (x : ℝ) {s : ℝ} (hs : s < -1)
 /-- Under `cvarStateSetExitModel`, for every `x ∈ ℝ`, every `s ∈ [-2, -1)` (including
 `s = -\bar{a} = -2 ∈ \mathcal{Z}`), and EVERY measurable augmented policy `π ∈ \Pi`, the terminal
 threshold `S_1 = ω.2.2` exits `\mathcal{Z} = [-2, 2]` almost surely (so a trajectory measure
-restricted to `(S × \mathcal{Z} × A)^N × S × \mathcal{Z}` as in `\eqref{keyprobabilitymeasure}`
+restricted to `(S × \mathcal{Z} × A)^N × S × \mathcal{Z}` as in Eq. (42)
 assigns mass `0` to the entire space). -/
 theorem cvarStateSetExitModel_augTrajMeasure_exit
     (π : AugPolicy ℝ (Set.Icc (0 : ℝ) 1))

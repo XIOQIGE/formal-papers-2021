@@ -14,7 +14,7 @@ Lean 4 formalization of *Characteristics of almost conformal Ricci solitons on S
 
 ## Mathematical Scope and Canonical Carriers
 
-- **Canonical carriers**: Almost contact structures, smooth almost contact metric structures, Sasakian structures, Ricci operators, Lie derivatives of Riemannian metrics, conformal Ricci solitons, gradients, Hessians, and round-sphere models are reused directly from `TauCeti.Geometry.Manifold`, `PaperLib.Geometry.Contact`, `PaperLib.Geometry.TorseForming.Basic`, and `PaperLib.Geometry.Riemannian.ConformalRicciSoliton`.
+- **Canonical carriers**: Almost contact structures, smooth almost contact metric structures, Sasakian structures, Ricci operators, Lie derivatives of Riemannian metrics, conformal Ricci solitons, gradients, Hessians, and round-sphere models are reused directly from `TauCeti.Geometry.Manifold`, `PaperLib.Geometry.Contact`, `PaperLib.Geometry.DifferentialGeometry.RicciSoliton`, `PaperLib.Geometry.TorseForming.Basic`, and `PaperLib.Geometry.Riemannian.ConformalRicciSoliton`.
 - **Standard regularity hypotheses**: Lemma 2.1 (`Papers.arxiv_2104_04801.exists_compatible_metric`) assumes standard smooth-manifold background hypotheses (`[FiniteDimensional ℝ E] [T2Space M] [SigmaCompactSpace M]`) to obtain a background smooth Riemannian metric.
 
 ## Refuted Key Results
@@ -47,7 +47,7 @@ All counterexample, disproof, and repair theorems below use strictly standard Le
 
 ## Module Structure and Source Mapping
 
-All declarations live inside `namespace Papers.arxiv_2104_04801` across seven leaf modules re-exported by `Papers/arxiv_2104_04801.lean`:
+All declarations live inside `namespace Papers.arxiv_2104_04801` across seven leaf modules under `Papers/arxiv_2104_04801/`:
 
 | Module | Source correspondence (`main.tex`) | Key Lean declarations |
 | :--- | :--- | :--- |

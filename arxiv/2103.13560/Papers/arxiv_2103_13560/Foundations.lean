@@ -29,41 +29,41 @@ standard Lean axioms.
 ## Main declarations
 
 - **Block Euclidean carriers, norms, and nonnegative orthant projection**:
-  - `Papers.«arxiv-2103.13560».BlockVec`, `Papers.«arxiv-2103.13560».blockNormSq`: block decision
+  - `Papers.arxiv_2103_13560.BlockVec`, `Papers.arxiv_2103_13560.blockNormSq`: block decision
     vector $\prod_{i=1}^N \mathbb{R}^{n_i}$ and squared norm $\sum_{i=1}^N \lVert \mathbf{x}_i
     \rVert_2^2$.
-  - `Papers.«arxiv-2103.13560».toEuclideanCLM`, `Papers.«arxiv-2103.13560».linearCoupling`:
+  - `Papers.arxiv_2103_13560.toEuclideanCLM`, `Papers.arxiv_2103_13560.linearCoupling`:
     continuous linear operator induced by a rectangular matrix and block linear operator
     $\sum_{i=1}^N A_i \mathbf{x}_i$.
-  - `Papers.«arxiv-2103.13560».aMax`, `Papers.«arxiv-2103.13560».lMax`: maximal matrix spectral
+  - `Papers.arxiv_2103_13560.aMax`, `Papers.arxiv_2103_13560.lMax`: maximal matrix spectral
     norm $A_{\max}$ and maximal Lipschitz modulus $L_{\max}$.
-  - `Papers.«arxiv-2103.13560».nonnegOrthant`, `Papers.«arxiv-2103.13560».projNonneg`,
-    `Papers.«arxiv-2103.13560».projNonnegVec`,
-    `Papers.«arxiv-2103.13560».isMinOn_norm_sub_sq_projNonnegVec`.
+  - `Papers.arxiv_2103_13560.nonnegOrthant`, `Papers.arxiv_2103_13560.projNonneg`,
+    `Papers.arxiv_2103_13560.projNonnegVec`,
+    `Papers.arxiv_2103_13560.isMinOn_norm_sub_sq_projNonnegVec`.
 - **Coupled problem, Lagrangian saddle points, and Slater strong duality**:
-  - `Papers.«arxiv-2103.13560».coupledFeasibleSet`, `Papers.«arxiv-2103.13560».IsPrimalOptimal`,
-    `Papers.«arxiv-2103.13560».lagrangian`, `Papers.«arxiv-2103.13560».IsSaddlePoint`,
-    `Papers.«arxiv-2103.13560».HasSlaterCQ`.
-  - `Papers.«arxiv-2103.13560».IsSaddlePoint.isPrimalOptimal` and
-    `Papers.«arxiv-2103.13560».exists_isSaddlePoint_of_hasSlaterCQ_of_isPrimalOptimal`.
+  - `Papers.arxiv_2103_13560.coupledFeasibleSet`, `Papers.arxiv_2103_13560.IsPrimalOptimal`,
+    `Papers.arxiv_2103_13560.lagrangian`, `Papers.arxiv_2103_13560.IsSaddlePoint`,
+    `Papers.arxiv_2103_13560.HasSlaterCQ`.
+  - `Papers.arxiv_2103_13560.IsSaddlePoint.isPrimalOptimal` and
+    `Papers.arxiv_2103_13560.exists_isSaddlePoint_of_hasSlaterCQ_of_isPrimalOptimal`.
 - **Proximal three-point inequality and constrained proximal attainment**:
-  - `Papers.«arxiv-2103.13560».prox_min_three_point_le`,
-    `Papers.«arxiv-2103.13560».existsUnique_isMinOn_of_strongConvexOn`,
-    `Papers.«arxiv-2103.13560».existsUnique_isMinOn_prox`.
+  - `Papers.arxiv_2103_13560.prox_min_three_point_le`,
+    `Papers.arxiv_2103_13560.existsUnique_isMinOn_of_strongConvexOn`,
+    `Papers.arxiv_2103_13560.existsUnique_isMinOn_prox`.
 
 ## Source correspondence
 
-- Problem formulations `\label{eq: GP}` and `\label{eq: GP again}`: `coupledFeasibleSet`,
+- Problem formulations `eq: GP` and `eq: GP again`: `coupledFeasibleSet`,
   `IsPrimalOptimal`.
-- Slater's CQ `\label{assp: N-PCPM Slater}` and saddle-point assumption
-  `\label{assp: N-PCPM Saddle Point}` (`\label{eq: GP Lagrangian}`), plus strong duality:
+- Slater's CQ `assp: N-PCPM Slater` and saddle-point assumption
+  `assp: N-PCPM Saddle Point` (`eq: GP Lagrangian`), plus strong duality:
   `HasSlaterCQ`, `lagrangian`, `IsSaddlePoint`, `IsSaddlePoint.isPrimalOptimal`,
   `exists_isSaddlePoint_of_hasSlaterCQ_of_isPrimalOptimal`.
-- Proximal minimization inequality `\label{lem: Proximal Minimization}`:
+- Proximal minimization inequality `lem: Proximal Minimization`:
   `prox_min_three_point_le`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Matrix Metric Set Topology
 open scoped InnerProductSpace Matrix.Norms.L2Operator NNReal
@@ -74,9 +74,11 @@ namespace Papers.arxiv_2103_13560
 
 /-- Block vector carrier $\prod_{i=1}^N \mathbb{R}^{n_i}$ representing the $N$ primal decision
 blocks $(\mathbf{x}_1, \dots, \mathbf{x}_N)$. -/
+@[nolint defsWithUnderscore]
 abbrev BlockVec {N : ℕ} (n : Fin N → ℕ) := ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i))
 
 /-- Squared Euclidean block norm $\sum_{i=1}^N \lVert \mathbf{x}_i \rVert_2^2$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def blockNormSq {N : ℕ} {n : Fin N → ℕ} (x : BlockVec n) : ℝ :=
   ∑ i : Fin N, ‖x i‖ ^ 2
 
@@ -98,6 +100,7 @@ theorem blockNormSq_eq_zero_iff {N : ℕ} {n : Fin N → ℕ} {x : BlockVec n} :
 
 /-- Continuous linear operator $\mathbb{R}^n \to \mathbb{R}^m$ induced by a real matrix
 $A \in \mathbb{R}^{m \times n}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def toEuclideanCLM {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
     EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m) :=
   LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin A)
@@ -156,6 +159,7 @@ theorem opNorm_transpose_toEuclideanCLM {m n : ℕ} (A : Matrix (Fin m) (Fin n) 
   rw [← adjoint_toEuclideanCLM, ContinuousLinearMap.adjoint.norm_map]
 
 /-- Block linear coupling operator $\sum_{i=1}^N A_i \mathbf{x}_i \in \mathbb{R}^m$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def linearCoupling {N m : ℕ} {n : Fin N → ℕ}
     (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ) (x : BlockVec n) :
     EuclideanSpace ℝ (Fin m) :=
@@ -198,6 +202,7 @@ theorem inner_linearCoupling_right {N m : ℕ} {n : Fin N → ℕ}
   exact Finset.sum_congr rfl fun i _ ↦ inner_toEuclideanCLM_right (A i) y (x i)
 
 /-- Maximal spectral norm $A_{\max} = \max_{1 \le i \le N} \lVert A_i \rVert_2$ ($0$ if $N = 0$). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def aMax {N m : ℕ} {n : Fin N → ℕ}
     (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ) : ℝ :=
   NNReal.toReal (Finset.univ.sup fun i : Fin N ↦ ‖toEuclideanCLM (A i)‖₊)
@@ -237,6 +242,7 @@ theorem norm_transpose_toEuclideanCLM_apply_le_aMax {N m : ℕ} {n : Fin N → �
     exact mul_le_mul_of_nonneg_right (opNorm_toEuclideanCLM_le_aMax A i) (norm_nonneg y)
 
 /-- Maximal Lipschitz constant $L_{\max} = \max_{j, i} \max(L_{ji}, 0)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lMax {M N : ℕ} (L : Fin M → Fin N → ℝ) : ℝ :=
   NNReal.toReal (Finset.univ.sup fun p : Fin M × Fin N ↦ Real.toNNReal (L p.1 p.2))
 
@@ -255,6 +261,7 @@ theorem le_lMax {M N : ℕ} {L : Fin M → Fin N → ℝ} {j : Fin M} {i : Fin N
       (Finset.mem_univ (j, i)))
 
 /-- Nonnegative orthant $\mathbb{R}_+^M \subset \mathbb{R}^M$ in `EuclideanSpace ℝ (Fin M)`. -/
+@[expose, nolint defsWithUnderscore]
 def nonnegOrthant (M : ℕ) : Set (EuclideanSpace ℝ (Fin M)) := {μ | ∀ j : Fin M, 0 ≤ μ.ofLp j}
 
 theorem nonnegOrthant_def (M : ℕ) : nonnegOrthant M = {μ | ∀ j : Fin M, 0 ≤ μ.ofLp j} := rfl
@@ -278,7 +285,7 @@ theorem convex_nonnegOrthant (M : ℕ) : Convex ℝ (nonnegOrthant M) := fun _ h
   add_nonneg (mul_nonneg ha (hx j)) (mul_nonneg hb (hy j))
 
 /-- Scalar projection $\Pi_{\mathbb{R}_+}[t] = \max(t, 0)$ onto $[0, \infty)$. -/
-def projNonneg (t : ℝ) : ℝ := max t 0
+@[expose, nolint defsWithUnderscore] def projNonneg (t : ℝ) : ℝ := max t 0
 
 theorem projNonneg_def (t : ℝ) : projNonneg t = max t 0 := rfl
 
@@ -313,6 +320,7 @@ theorem isMinOn_sq_sub_projNonneg (t : ℝ) :
 
 /-- Coordinatewise Euclidean projection $\Pi_{\mathbb{R}_+^M}(\mathbf{v})$ onto `nonnegOrthant M`.
 -/
+@[expose, nolint defsWithUnderscore]
 def projNonnegVec {M : ℕ} (v : EuclideanSpace ℝ (Fin M)) : EuclideanSpace ℝ (Fin M) :=
   WithLp.toLp 2 (fun j ↦ projNonneg (v.ofLp j))
 
@@ -362,8 +370,10 @@ section ProblemAndSaddle
 
 variable {N m M : ℕ} {n : Fin N → ℕ}
 
-/-- Coupled feasible set of the $N$-block convex optimization problem with block constraints,
-affine equality coupling, and separable inequality coupling. -/
+/-- Coupled feasible set of the $N$-block convex optimization problem (`eq: GP`,
+`eq: GP again`, `main.tex:114-121,180-187`) with block constraints, affine equality
+coupling, and separable inequality coupling. -/
+@[expose, nolint defsWithUnderscore]
 def coupledFeasibleSet (X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i))))
     (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (g : Fin M → ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ) : Set (BlockVec n) :=
@@ -385,7 +395,9 @@ theorem mem_coupledFeasibleSet_iff {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (
       (∀ i : Fin N, x i ∈ X i) ∧ linearCoupling A x = b ∧
         ∀ j : Fin M, ∑ i : Fin N, g j i (x i) ≤ 0 := .rfl
 
-/-- Primal optimality for the $N$-block coupled optimization problem. -/
+/-- Primal optimality for the $N$-block coupled optimization problem (`eq: GP`,
+`eq: GP again`, `main.tex:114-121,180-187`). -/
+@[expose, nolint defsWithUnderscore]
 def IsPrimalOptimal (X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i))))
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
     (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ) (b : EuclideanSpace ℝ (Fin m))
@@ -412,8 +424,9 @@ theorem isPrimalOptimal_iff {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n 
         IsMinOn (fun x : BlockVec n ↦ ∑ i : Fin N, f i (x i))
           (coupledFeasibleSet X A b g) xStar := .rfl
 
-/-- Lagrangian function $\mathcal{L}(\mathbf{x}, \bm{\lambda}, \bm{\mu})$ of the $N$-block
-coupled optimization problem. -/
+/-- Lagrangian function $\mathcal{L}(\mathbf{x}, \bm{\lambda}, \bm{\mu})$
+(`eq: GP Lagrangian`, `main.tex:250-252`) of the $N$-block coupled optimization problem. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lagrangian (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
     (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (g : Fin M → ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ) (x : BlockVec n)
@@ -429,8 +442,9 @@ theorem lagrangian_def (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → �
       (∑ i : Fin N, f i (x i)) + ⟪lam, linearCoupling A x - b⟫_ℝ +
         ∑ j : Fin M, mu.ofLp j * ∑ i : Fin N, g j i (x i) := rfl
 
-/-- Saddle-point property for `lagrangian` on $\prod_{i=1}^N \mathcal{X}_i \times \mathbb{R}^m
-\times \mathbb{R}_+^M$. -/
+/-- Saddle-point property (Assumption 2.3, `assp: N-PCPM Saddle Point`, `main.tex:248-257`)
+for `lagrangian` on $\prod_{i=1}^N \mathcal{X}_i \times \mathbb{R}^m \times \mathbb{R}_+^M$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSaddlePoint (X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i))))
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
     (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ) (b : EuclideanSpace ℝ (Fin m))
@@ -572,7 +586,9 @@ theorem IsSaddlePoint.isPrimalOptimal {X : ∀ i : Fin N, Set (EuclideanSpace �
     Finset.sum_nonpos fun j _ ↦ mul_nonpos_of_nonneg_of_nonpos (hs.2.1 j) (hx.2.2 j)
   linarith
 
-/-- Slater's relative-interior constraint qualification for the $N$-block coupled problem. -/
+/-- Slater's relative-interior constraint qualification (Assumption 2.1,
+`assp: N-PCPM Slater`, `main.tex:191-197`) for the $N$-block coupled problem. -/
+@[expose, nolint defsWithUnderscore]
 def HasSlaterCQ (X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i))))
     (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (g : Fin M → ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ) : Prop :=
@@ -994,7 +1010,8 @@ end ProblemAndSaddle
 
 section ProximalMinimization
 
-/-- **Proximal three-point inequality**: if $\theta$ is convex on $\mathcal{Z}$, $\rho > 0$, and
+/-- **Proximal three-point inequality** (Lemma 2.1, `lem: Proximal Minimization`,
+`main.tex:261-266`): if $\theta$ is convex on $\mathcal{Z}$, $\rho > 0$, and
 $\widehat{z} \in \mathcal{Z}$ minimizes $z \mapsto \theta(z) + \frac{1}{2\rho}\lVert z - \bar{z}
 \rVert^2$ on $\mathcal{Z}$, then
 $2\rho(\theta(\widehat{z}) - \theta(z)) \le \lVert \bar{z} - z \rVert^2 -

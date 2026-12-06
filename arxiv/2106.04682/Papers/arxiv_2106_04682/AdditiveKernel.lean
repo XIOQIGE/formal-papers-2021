@@ -23,7 +23,7 @@ import Mathlib.RingTheory.MvPolynomial.Symmetric.NewtonIdentities
 /-!
 # Additive Hybrid Diffusion Kernels and Newton–Girard Recurrence
 
-Formalization of Section 4.3 (unnumbered `` and
+Formalization of Section 4.3 (the unnumbered $p$-th order interaction formula and
 `Eq. (4.9)–(4.11)`) and Appendix A.1 of *Bayesian Optimization over Hybrid Spaces*
 (`arXiv:2106.04682v1`), combining `Papers.arxiv_2106_04682.DiscreteDiffusion` and
 `Papers.arxiv_2106_04682.ContinuousDiffusion` under standard Lean axioms:
@@ -35,7 +35,7 @@ Formalization of Section 4.3 (unnumbered `` and
    `(∀ i : Fin m, α i) × EuclideanSpace ℝ (Fin n)`, together with joint continuity and positive
    semidefiniteness for arbitrary `β : Fin m → ℝ` and `σ : Fin n → ℝ`.
 2. **Additive hybrid diffusion kernel and Newton–Girard identity
-   (`` line 81 and `Eq. (4.9)–(4.11)` lines 85–90)**:
+   (`files/technical_section.tex:80-92`, lines 81 and 85–90)**:
    `p`-th order elementary symmetric interaction kernels
    `Papers.arxiv_2106_04682.unweightedAdditiveKernel` and
    `Papers.arxiv_2106_04682.additiveOrderKernel`, power-sum kernel
@@ -50,7 +50,7 @@ Formalization of Section 4.3 (unnumbered `` and
    `Papers.arxiv_2106_04682.additiveHybridKernel_three_dim_example`, and strictly positive
    hyperparameter counterexamples `Papers.arxiv_2106_04682.weighted_newton_girard_erratum`
    showing that substituting weighted `𝒦_{p-j}` directly inside the Newton–Girard sum
-   (`Eq. (4.11)` line 90) breaks both equality with `` and positive
+   (`Eq. (4.11)` line 90) breaks both equality with `additiveOrderKernel` and positive
    semidefiniteness.
 
 ## Main declarations
@@ -60,7 +60,8 @@ Formalization of Section 4.3 (unnumbered `` and
 * `Papers.arxiv_2106_04682.rbfCoordKernel`,
   `Papers.arxiv_2106_04682.rbfCoordKernel_posSemidef`,
   `Papers.arxiv_2106_04682.rbfCoordKernel_isStrictlyPosDef`
-* `Papers.arxiv_2106_04682.baseKernel`, `Papers.arxiv_2106_04682.prod_baseKernel_eq`,
+* `Papers.arxiv_2106_04682.baseKernel`, `Papers.arxiv_2106_04682.baseKernel_def`,
+  `Papers.arxiv_2106_04682.prod_baseKernel_eq`,
   `Papers.arxiv_2106_04682.prod_rbfCoordKernel_const_eq`,
   `Papers.arxiv_2106_04682.continuous_baseKernel`,
   `Papers.arxiv_2106_04682.baseKernel_posSemidef`
@@ -81,10 +82,10 @@ Formalization of Section 4.3 (unnumbered `` and
 ## Source correspondence
 
 * `files/technical_section.tex` (`arXiv:2106.04682v1`):
-  - Unnumbered equation line 81 (``):
+  - Unnumbered $p$-th order interaction equation (lines 80–82):
     `Papers.arxiv_2106_04682.unweightedAdditiveKernel`,
     `Papers.arxiv_2106_04682.additiveOrderKernel`.
-  - Eq. (4.9)–(4.10) lines 85–86 (``):
+  - Eq. (4.9)–(4.10) lines 85–86:
     `Papers.arxiv_2106_04682.additiveHybridKernel`,
     `Papers.arxiv_2106_04682.continuous_additiveHybridKernel`,
     `Papers.arxiv_2106_04682.additiveHybridKernel_posSemidef`.
@@ -234,6 +235,16 @@ noncomputable def baseKernel {m n : ℕ} {α : Fin m → Type*} [∀ i, Fintype 
     (x x' : (∀ i : Fin m, α i) × EuclideanSpace ℝ (Fin n)) : ℝ :=
   Fin.addCases (fun i ↦ discreteCoordKernel α β i (x.1 i) (x'.1 i))
     (fun j ↦ rbfCoordKernel σ j (x.2 j) (x'.2 j)) d
+
+/-- Definitional unfolding of `Papers.arxiv_2106_04682.baseKernel`. -/
+theorem baseKernel_def {m n : ℕ} {α : Fin m → Type*} [∀ i, Fintype (α i)]
+    [∀ i, DecidableEq (α i)] (β : Fin m → ℝ) (σ : Fin n → ℝ) (d : Fin (m + n))
+    (x x' : (∀ i : Fin m, α i) × EuclideanSpace ℝ (Fin n)) :
+    baseKernel β σ d x x' =
+      Fin.addCases (fun i ↦ discreteCoordKernel α β i (x.1 i) (x'.1 i))
+        (fun j ↦ rbfCoordKernel σ j (x.2 j) (x'.2 j)) d := by
+  unfold baseKernel
+  rfl
 
 /-- Left (discrete) index evaluation of `Papers.arxiv_2106_04682.baseKernel`. -/
 @[simp]
@@ -393,7 +404,7 @@ theorem powerSumKernel_def {m n : ℕ} {α : Fin m → Type*} [∀ i, Fintype (�
   unfold powerSumKernel
   rfl
 
-/-- Weighted `p`-th order additive hybrid kernel (``, line 81):
+/-- Weighted `p`-th order additive hybrid kernel (`files/technical_section.tex:80-82`):
 `𝒦_p(x, x') = θ_p^2 * ∑_{|S| = p} ∏_{d ∈ S} k_d(x, x')`. -/
 noncomputable def additiveOrderKernel {m n : ℕ} {α : Fin m → Type*} [∀ i, Fintype (α i)]
     [∀ i, DecidableEq (α i)] (θ : ℕ → ℝ) (β : Fin m → ℝ) (σ : Fin n → ℝ) (p : ℕ)
@@ -419,8 +430,8 @@ theorem additiveOrderKernel_def {m : ℕ} {n : ℕ} {α : Fin m → Type*} [∀ 
           ∏ d ∈ S, baseKernel β σ d x x' := by
   rw [additiveOrderKernel_eq_mul_unweighted, unweightedAdditiveKernel_def]
 
-/-- Additive hybrid diffusion kernel `𝒦_HYB` (`Eq. (4.9)–(4.10)`, lines 85–86,
-``): sum of all interaction orders `p = 1, ..., m + n`. -/
+/-- Additive hybrid diffusion kernel `𝒦_HYB` (`Eq. (4.9)–(4.10)`,
+`files/technical_section.tex:85-86`): sum of all interaction orders `p = 1, ..., m + n`. -/
 noncomputable def additiveHybridKernel {m n : ℕ} {α : Fin m → Type*} [∀ i, Fintype (α i)]
     [∀ i, DecidableEq (α i)] (θ : ℕ → ℝ) (β : Fin m → ℝ) (σ : Fin n → ℝ)
     (x x' : (∀ i : Fin m, α i) × EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -737,13 +748,28 @@ theorem paperNaiveRecKernel_succ {m n : ℕ} {α : Fin m → Type*} [∀ i, Fint
     (-1 : ℝ) ^ (j - 1) * paperNaiveRecKernel θ β σ (p + 1 - j) x x' *
       powerSumKernel β σ j x x']
 
+/-- Definitional unfolding of `Papers.arxiv_2106_04682.paperNaiveRecKernel` for all `p : ℕ`. -/
+theorem paperNaiveRecKernel_def {m n : ℕ} {α : Fin m → Type*} [∀ i, Fintype (α i)]
+    [∀ i, DecidableEq (α i)] (θ : ℕ → ℝ) (β : Fin m → ℝ) (σ : Fin n → ℝ) (p : ℕ)
+    (x x' : (∀ i : Fin m, α i) × EuclideanSpace ℝ (Fin n)) :
+    paperNaiveRecKernel θ β σ p x x' =
+      match p with
+      | 0 => 1
+      | q + 1 =>
+        (θ (q + 1)) ^ 2 * ((1 / ((q + 1 : ℕ) : ℝ)) *
+          ∑ j ∈ Finset.Icc 1 (q + 1),
+            (-1 : ℝ) ^ (j - 1) * paperNaiveRecKernel θ β σ (q + 1 - j) x x' *
+              powerSumKernel β σ j x x') := by
+  cases p with
+  | zero => exact paperNaiveRecKernel_zero θ β σ x x'
+  | succ q => exact paperNaiveRecKernel_succ θ β σ q x x'
+
 /-- **Source discrepancy witness for weighted Newton–Girard recursion (`Eq. (4.11)`, line 90, and
 `Appendix A.1`, lines 13–15)**:
 On the 3D hybrid space `(Fin 2 → Bool) × EuclideanSpace ℝ (Fin 1)` with `β = 1`, `σ = (2π)^(-1/2)`
 (so every diagonal base kernel `k₁ = k₂ = k₃ = 1`):
 1. Taking strictly positive weights `θ₁ 1 = 2` and `θ₁ p = 1` (`p ≠ 1`), the literal weighted
-   recurrence gives `33 / 2` for order `p = 2`, whereas `` gives
-   `3`.
+   recurrence gives `33 / 2` for order `p = 2`, whereas `additiveOrderKernel` gives `3`.
 2. Taking strictly positive weights `θ₂ 1 = 1 / 4` and `θ₂ p = 1` (`p ≠ 1`), the literal weighted
    recurrence gives negative diagonal value `-39 / 32 < 0`, violating positive semidefiniteness.
 -/

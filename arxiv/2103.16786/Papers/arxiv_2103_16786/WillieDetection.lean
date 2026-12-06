@@ -48,16 +48,16 @@ and missed detection probabilities, and covertness guarantees.
 
 ## Source correspondence
 
-- `Robust_covert.tex`, Section II (``), Section IV-C (``,
-  ``, equations (38)-(41b)).
+- `Robust_covert.tex`, Section II (`Robust_covert.tex:442-461`), Section IV-C
+  (`Robust_covert.tex:982-1028`).
 
 ## Formalization Notes
 
 None in this module (Section IV-C tacitly works in the $\lambda_1 > \lambda_0$ detection
-regime); see `README.md#formalization-notes` for Section III-B and Lemma 2.
+regime); see `README.md#formalization-notes` for Section III-B, Lemma 1, and Lemma 2.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal
 
@@ -70,7 +70,7 @@ section LikelihoodRatioThreshold
 /-- Willie's optimal energy detection threshold
 $\phi^* = \frac{\lambda_0 \lambda_1}{\lambda_1 - \lambda_0} \ln\frac{\lambda_1}{\lambda_0}$
 (`Robust_covert.tex:1007`). -/
-noncomputable def willieOptimalThreshold (lam0 lam1 : ℝ) : ℝ :=
+@[expose] noncomputable def willieOptimalThreshold (lam0 lam1 : ℝ) : ℝ :=
   (lam0 * lam1 / (lam1 - lam0)) * Real.log (lam1 / lam0)
 
 /-- Definitional expansion of `willieOptimalThreshold`. -/
@@ -90,7 +90,7 @@ theorem willieOptimalThreshold_pos {lam0 lam1 : ℝ} (h0 : 0 < lam0) (hlt : lam0
 /-- Likelihood ratio identity
 $\frac{p_1(y_w)}{p_0(y_w)} = \frac{\lambda_0}{\lambda_1}
 \exp\left(|y_w|^2 \frac{\lambda_1 - \lambda_0}{\lambda_0 \lambda_1}\right)$
-(`\eqref{criterion}`). -/
+(`Robust_covert.tex:997-1007`). -/
 theorem williePdf_ratio_eq {lam0 lam1 : ℝ} (h0 : 0 < lam0) (h1 : 0 < lam1) (y : ℂ) :
     williePdf lam1 y / williePdf lam0 y =
       (lam0 / lam1) * Real.exp (Complex.normSq y * ((lam1 - lam0) / (lam0 * lam1))) := by
@@ -113,7 +113,8 @@ theorem williePdf_ratio_eq {lam0 lam1 : ℝ} (h0 : 0 < lam0) (h1 : 0 < lam1) (y 
         field_simp [hpi, h0.ne', h1.ne']
 
 /-- Equivalence of Willie's likelihood ratio test $\frac{p_1(y_w)}{p_0(y_w)} > 1$ to the energy
-threshold test $|y_w|^2 > \phi^*$ for $0 < \lambda_0 < \lambda_1$ (`\eqref{criterion}`). -/
+threshold test $|y_w|^2 > \phi^*$ for $0 < \lambda_0 < \lambda_1$ (`Robust_covert.tex:997-1007`).
+-/
 theorem willieLikelihoodRatio_gt_one_iff {lam0 lam1 : ℝ} (h0 : 0 < lam0) (hlt : lam0 < lam1)
     (y : ℂ) :
     1 < williePdf lam1 y / williePdf lam0 y ↔
@@ -133,7 +134,7 @@ theorem willieLikelihoodRatio_gt_one_iff {lam0 lam1 : ℝ} (h0 : 0 < lam0) (hlt 
         field_simp [hdiff.ne', hprod.ne']
 
 /-- Strict reverse equivalence: $\frac{p_1(y_w)}{p_0(y_w)} < 1 \iff |y_w|^2 < \phi^*$ for
-$0 < \lambda_0 < \lambda_1$ (`\eqref{criterion}`). -/
+$0 < \lambda_0 < \lambda_1$ (`Robust_covert.tex:997-1007`). -/
 theorem willieLikelihoodRatio_lt_one_iff {lam0 lam1 : ℝ} (h0 : 0 < lam0) (hlt : lam0 < lam1)
     (y : ℂ) :
     williePdf lam1 y / williePdf lam0 y < 1 ↔
@@ -350,7 +351,7 @@ private lemma willieMeasure_real_eq_integral {lam : ℝ} (hlam : 0 < lam)
 
 /-- Exponential cumulative distribution function of received signal energy $|y_w|^2$ under
 $\mathcal{CN}(0, \lambda)$: $\Pr(|y_w|^2 \le t) = 1 - \exp(-t / \lambda)$ for $t \ge 0$
-(`\eqref{C_9}`). -/
+(`Robust_covert.tex:1011-1016`). -/
 theorem willieMeasure_real_energy_le_eq {lam t : ℝ} (hlam : 0 < lam) (ht : 0 ≤ t) :
     (willieMeasure lam).real {y : Fin 2 → ℝ | y 0 ^ 2 + y 1 ^ 2 ≤ t} =
       1 - Real.exp (-t / lam) := by
@@ -366,7 +367,7 @@ theorem willieMeasure_real_energy_le_eq {lam t : ℝ} (hlam : 0 < lam) (ht : 0 �
   exact radial_gaussian_disk_integral hlam ht
 
 /-- Complementary tail probability $\Pr(t < |y_w|^2) = \exp(-t / \lambda)$ under
-$\mathcal{CN}(0, \lambda)$ for $t \ge 0$ (`\eqref{C_9}`). -/
+$\mathcal{CN}(0, \lambda)$ for $t \ge 0$ (`Robust_covert.tex:1011-1016`). -/
 theorem willieMeasure_real_energy_gt_eq {lam t : ℝ} (hlam : 0 < lam) (ht : 0 ≤ t) :
     (willieMeasure lam).real {y : Fin 2 → ℝ | t < y 0 ^ 2 + y 1 ^ 2} =
       Real.exp (-t / lam) := by
@@ -387,8 +388,8 @@ section FalseAlarmMissedDetectionAndCovertness
 /-- Willie's closed-form false alarm probability under optimal energy detection:
 $P(\mathcal{D}_1 \mid \mathcal{H}_0) =
 (\lambda_1 / \lambda_0)^{-\frac{\lambda_1}{\lambda_1 - \lambda_0}}$
-(`Robust_covert.tex:1020`, equation (41a)). -/
-noncomputable def willieFalseAlarmProb (lam0 lam1 : ℝ) : ℝ :=
+(`Robust_covert.tex:1020`). -/
+@[expose] noncomputable def willieFalseAlarmProb (lam0 lam1 : ℝ) : ℝ :=
   (lam1 / lam0) ^ (-(lam1 / (lam1 - lam0)))
 
 /-- Definitional expansion of `willieFalseAlarmProb`. -/
@@ -400,8 +401,8 @@ lemma willieFalseAlarmProb_def (lam0 lam1 : ℝ) :
 /-- Willie's closed-form missed detection probability under optimal energy detection:
 $P(\mathcal{D}_0 \mid \mathcal{H}_1) =
 1 - (\lambda_1 / \lambda_0)^{-\frac{\lambda_0}{\lambda_1 - \lambda_0}}$
-(`Robust_covert.tex:1021`, equation (41b)). -/
-noncomputable def willieMissedDetectionProb (lam0 lam1 : ℝ) : ℝ :=
+(`Robust_covert.tex:1021`). -/
+@[expose] noncomputable def willieMissedDetectionProb (lam0 lam1 : ℝ) : ℝ :=
   1 - (lam1 / lam0) ^ (-(lam0 / (lam1 - lam0)))
 
 /-- Definitional expansion of `willieMissedDetectionProb`. -/
@@ -413,7 +414,7 @@ lemma willieMissedDetectionProb_def (lam0 lam1 : ℝ) :
 /-- Willie's minimum detection error probability
 $\xi^* = P(\mathcal{D}_1 \mid \mathcal{H}_0) + P(\mathcal{D}_0 \mid \mathcal{H}_1)$
 under optimal likelihood-ratio detection. -/
-noncomputable def willieMinDetectionErrorProb (lam0 lam1 : ℝ) : ℝ :=
+@[expose] noncomputable def willieMinDetectionErrorProb (lam0 lam1 : ℝ) : ℝ :=
   willieFalseAlarmProb lam0 lam1 + willieMissedDetectionProb lam0 lam1
 
 /-- Definitional expansion of `willieMinDetectionErrorProb`. -/
@@ -422,7 +423,7 @@ lemma willieMinDetectionErrorProb_def (lam0 lam1 : ℝ) :
       willieFalseAlarmProb lam0 lam1 + willieMissedDetectionProb lam0 lam1 :=
   rfl
 
-/-- Exact false alarm probability formula (`Robust_covert.tex:1020`, equation (41a)):
+/-- Exact false alarm probability formula (`Robust_covert.tex:1020`):
 for $0 < \lambda_0 < \lambda_1$,
 $\Pr(|y_w|^2 > \phi^* \mid \mathcal{H}_0) =
 (\lambda_1/\lambda_0)^{-\frac{\lambda_1}{\lambda_1-\lambda_0}}$. -/
@@ -438,7 +439,7 @@ theorem willieMeasure_falseAlarm_eq {lam0 lam1 : ℝ} (h0 : 0 < lam0) (hlt : lam
   congr 1
   field_simp [h0.ne', hdiff.ne']
 
-/-- Exact missed detection probability formula (`Robust_covert.tex:1021`, equation (41b)):
+/-- Exact missed detection probability formula (`Robust_covert.tex:1021`):
 for $0 < \lambda_0 < \lambda_1$,
 $\Pr(|y_w|^2 \le \phi^* \mid \mathcal{H}_1) =
 1 - (\lambda_1/\lambda_0)^{-\frac{\lambda_0}{\lambda_1-\lambda_0}}$. -/
@@ -584,10 +585,10 @@ private lemma willieMeasure_real_sub_le_optimal {lam0 lam1 : ℝ} (h0 : 0 < lam0
     · rw [Set.indicator_of_mem hq]; exact hdiff_nonpos
     · rw [Set.indicator_of_notMem hq]
 
-/-- **Neyman-Pearson optimality of Willie's energy threshold detector** (`\eqref{criterion}`):
-for $0 < \lambda_0 < \lambda_1$, the minimum detection error probability $\xi^*$ achieved by the
-likelihood-ratio / energy threshold rule $|y_w|^2 > \phi^*$ is at most the detection error
-probability $\xi$ of every measurable decision region $D_1$. -/
+/-- **Neyman-Pearson optimality of Willie's energy threshold detector**
+(`Robust_covert.tex:997-1008`): for $0 < \lambda_0 < \lambda_1$, the minimum detection error
+probability $\xi^*$ achieved by the likelihood-ratio / energy threshold rule $|y_w|^2 > \phi^*$
+is at most the detection error probability $\xi$ of every measurable decision region $D_1$. -/
 theorem willieMinDetectionErrorProb_le_detectionErrorProb {lam0 lam1 : ℝ}
     (h0 : 0 < lam0) (hlt : lam0 < lam1) {D₁ : Set (Fin 2 → ℝ)} (hD : MeasurableSet D₁) :
     willieMinDetectionErrorProb lam0 lam1 ≤
@@ -600,9 +601,9 @@ theorem willieMinDetectionErrorProb_le_detectionErrorProb {lam0 lam1 : ℝ}
     detectionErrorProb_eq_one_sub (willieMeasure lam0) (willieMeasure lam1) hD]
   linarith [willieMeasure_real_sub_le_optimal h0 hlt hD]
 
-/-- **Exact total-variation identity** (`\eqref{C_7}`): for $0 < \lambda_0 < \lambda_1$,
-Willie's minimum detection error probability achieved by the optimal likelihood-ratio / energy
-threshold detector equals $1 - V_T(p_0, p_1)$. -/
+/-- **Exact total-variation identity** (`Robust_covert.tex:456-459, 997-1023`): for
+$0 < \lambda_0 < \lambda_1$, Willie's minimum detection error probability achieved by the optimal
+likelihood-ratio / energy threshold detector equals $1 - V_T(p_0, p_1)$. -/
 theorem willieMinDetectionErrorProb_eq_one_sub_totalVarDist {lam0 lam1 : ℝ}
     (h0 : 0 < lam0) (hlt : lam0 < lam1) :
     willieMinDetectionErrorProb lam0 lam1 =
@@ -661,6 +662,7 @@ theorem exists_joint_covert_beamforming_witness :
       vecNormSq wc1 + vecNormSq wb ≤ Ptotal ∧
       rateCarolH1 hc wc1 wb σcSq = rateCarolH0 hc wc0 σcSq ∧
       0 < rateBob hb wc1 wb σbSq ∧
+      willieVarH0 hw wc0 σwSq < willieVarH1 hw wc1 wb σwSq ∧
       klDivReal (willieVarH0 hw wc0 σwSq) (willieVarH1 hw wc1 wb σwSq) ≤ 2 * ε ^ 2 ∧
       1 - ε ≤ willieMinDetectionErrorProb
         (willieVarH0 hw wc0 σwSq) (willieVarH1 hw wc1 wb σwSq) := by
@@ -676,7 +678,7 @@ theorem exists_joint_covert_beamforming_witness :
     norm_num [willieVarH1_def, channelGain_def, channelInner_apply, Fin.sum_univ_three,
       hw, wc1, wb]
   refine ⟨hb, hc, hw, wc0, wc1, wb, 1, 1, 1, 4, 1,
-    by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · norm_num [vecNormSq_def, Fin.sum_univ_three, wc0]
   · norm_num [vecNormSq_def, Fin.sum_univ_three, wc1, wb]
   · norm_num [rateCarolH1_def, rateCarolH0_def, channelGain_def, channelInner_apply,
@@ -684,6 +686,7 @@ theorem exists_joint_covert_beamforming_witness :
   · rw [rateBob_def]
     apply Real.logb_pos (by norm_num)
     norm_num [channelGain_def, channelInner_apply, Fin.sum_univ_three, hb, wc1, wb]
+  · linarith
   · rw [hv0, hv1, klDivReal_def]
     have hlog : Real.log ((5 / 4 : ℝ) / 1) ≤ (5 / 4 : ℝ) / 1 - 1 :=
       Real.log_le_sub_one_of_pos (by norm_num)

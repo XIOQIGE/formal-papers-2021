@@ -7,9 +7,10 @@ public import TauCeti.Probability.Distributions.Nakagami.Basic
 # Two-Component Nakagami-m Mixture and EM Parameter Updates
 
 Formalizes Section III-A (`Lopez_Martinez_WCL2021-0814.tex`, `arXiv:2103.13525v1`): the
-two-component Nakagami-`m` mixture PDF/measure approximation (compiled Eq. (9), ``)
-and the Expectation-Maximization (EM) parameter update iteration (compiled Eqs. (10)–(11),
-`` and ``, and Algorithm 1 ``).
+two-component Nakagami-`m` mixture PDF/measure approximation (compiled Eq. (9),
+`Lopez_Martinez_WCL2021-0814.tex:197-200`) and the Expectation-Maximization (EM) parameter update
+iteration (compiled Eqs. (10)–(11), `Lopez_Martinez_WCL2021-0814.tex:203-211`, and Algorithm 1,
+`Lopez_Martinez_WCL2021-0814.tex:219-244`).
 
 ## Main declarations
 
@@ -23,7 +24,7 @@ and the Expectation-Maximization (EM) parameter update iteration (compiled Eqs. 
 * `Papers.arxiv_2103_13525.emResponsibility`, `Papers.arxiv_2103_13525.emWeightUpdate`,
   `Papers.arxiv_2103_13525.emScaleUpdate`, `Papers.arxiv_2103_13525.emDelta`,
   `Papers.arxiv_2103_13525.emShapeUpdate`, `Papers.arxiv_2103_13525.emStep`,
-  `Papers.arxiv_2103_13525.emIterate`:
+  `Papers.arxiv_2103_13525.emIterate`, `Papers.arxiv_2103_13525.emRelTolStop`:
   E-step and M-step update maps (compiled Eqs. (10)–(11) and Algorithm 1), Greenwood–Durand
   quadratic and reciprocal identities (`emShapeUpdate_spec`, `emShapeUpdate_inv_eq`),
   one-step simplex/positivity invariance (`emStep_weights_simplex`, `emStep_weights_pos`,
@@ -33,19 +34,21 @@ and the Expectation-Maximization (EM) parameter update iteration (compiled Eqs. 
 
 ## Source correspondence
 
-* Section III-A (`Lopez_Martinez_WCL2021-0814.tex:193-244`, compiled Eqs. `(9)`–`(11)`
-  (``, ``, ``) and Algorithm 1 ``).
+* Section III-A (`Lopez_Martinez_WCL2021-0814.tex:193-244`): compiled Eq. `(9)` (lines 197–200),
+  compiled Eq. `(10)` (lines 203–206), compiled Eq. `(11)` (lines 208–211), and Algorithm 1
+  (lines 219–244).
 
 ## Source discrepancies
 
-* Compiled Eq. `(10)` (``, line 204) and Algorithm 1 line 230 write
+* Compiled Eq. `(10)` (`Lopez_Martinez_WCL2021-0814.tex:204`) and Algorithm 1 line 230 write
   `φ_l(h_j; m_i, Ω_i)` in the denominator rather than `φ_l(h_j; m_l, Ω_l)`, and Algorithm 1 omits
   the iteration index `k` on `ω_l`. `emResponsibility` uses the standard Bayesian posterior
   denominator `φ_l(h_j; m_l, Ω_l)` (see `Errata.lean` for counterexamples to the literal text).
-* Compiled Eq. `(11)` (``, line 210) writes `log(x_j^2)` for `log(h_j^2)` and leaves
-  `Ω_i` unindexed inside `Δ_i^k`; Algorithm 1 line 233 evaluates `Δ_i^k` at `Ω_i^k` rather than
-  `Ω_i^{k+1}`, writes `∑_l τ_{1l}^k` rather than `∑_l τ_{il}^k` in the denominator of `Δ_i^k`,
-  iterates `j < t` instead of `j ≤ t`, and reverses the `while` stopping inequality (`<` for `>`).
+* Compiled Eq. `(11)` (`Lopez_Martinez_WCL2021-0814.tex:210`) writes `log(x_j^2)` for `log(h_j^2)`
+  and leaves `Ω_i` unindexed inside `Δ_i^k`; Algorithm 1 line 233 evaluates `Δ_i^k` at `Ω_i^k`
+  rather than `Ω_i^{k+1}`, writes `∑_l τ_{1l}^k` rather than `∑_l τ_{il}^k` in the denominator
+  of `Δ_i^k`, iterates `j < t` instead of `j ≤ t`, and writes the stopping inequality `< ε` as
+  the `while`-loop continuation guard instead of its negation.
 -/
 
 public section
@@ -63,6 +66,7 @@ section NakagamiMixture
 
 /-- Algebraic single-component Nakagami-`m` density expression
 `m^m * r^(2m) * exp(-m * r^2 / Ω) / (2⁻¹ * Γ(m) * Ω^m * r)`. -/
+@[nolint defsWithUnderscore]
 def nakagamiTermPDF (m Ω r : ℝ) : ℝ :=
   m ^ m * r ^ (2 * m) * Real.exp (-(m * r ^ 2 / Ω)) / (2⁻¹ * Real.Gamma m * Ω ^ m * r)
 
@@ -91,6 +95,7 @@ theorem nakagamiTermPDF_eq_nakagamiPDFReal {m Ω r : ℝ} (hm : 0 < m) (hΩ : 0 
 
 /-- Two-component Nakagami-`m` mixture density
 `f_h(r) = ∑_{i=0}^1 ω_i * nakagamiTermPDF (m_i) (Ω_i) r`. -/
+@[nolint defsWithUnderscore]
 def nakagamiMixturePDF (ω m Ω : Fin 2 → ℝ) (r : ℝ) : ℝ :=
   ∑ i : Fin 2, ω i * nakagamiTermPDF (m i) (Ω i) r
 
@@ -110,6 +115,7 @@ theorem nakagamiMixturePDF_eq_mixtureDensity {ω m Ω : Fin 2 → ℝ}
   rw [nakagamiTermPDF_eq_nakagamiPDFReal (hm i) (hΩ i) hr]
 
 /-- Canonical two-component Nakagami-`m` mixture measure on `ℝ`. -/
+@[nolint defsWithUnderscore]
 def nakagamiMixtureMeasure (ω m Ω : Fin 2 → ℝ) : Measure ℝ :=
   mixtureMeasure ω (fun i ↦ nakagamiMeasure (m i) (Ω i))
 
@@ -244,8 +250,11 @@ end NakagamiMixture
 
 section EMUpdates
 
-/-- Bayesian E-step posterior membership responsibility `τ_{ij}` of mixture component `i` for
-sample `h j`, returning `0` if the mixture density denominator vanishes. -/
+/-- Bayesian E-step posterior membership responsibility `τ_{ij}` (compiled Eq. `(10)` and
+Algorithm 1, `Lopez_Martinez_WCL2021-0814.tex:203-206,230`, using component parameters `(m_l, Ω_l)`
+in the denominator) of mixture component `i` for sample `h j`, returning `0` if the mixture density
+denominator vanishes. -/
+@[nolint defsWithUnderscore]
 def emResponsibility {t : ℕ} (ω m Ω : Fin 2 → ℝ) (h : Fin t → ℝ) (i : Fin 2) (j : Fin t) : ℝ :=
   ω i * nakagamiPDFReal (m i) (Ω i) (h j) /
     ∑ l : Fin 2, ω l * nakagamiPDFReal (m l) (Ω l) (h j)
@@ -302,6 +311,7 @@ theorem emResponsibility_sum_eq_one {t : ℕ} {ω m Ω : Fin 2 → ℝ}
 
 /-- M-step mixture weight update `(1 / t) ∑_{j} τ_{ij}` averaging responsibilities across `t`
 samples. -/
+@[nolint defsWithUnderscore]
 def emWeightUpdate {t : ℕ} (τ : Fin 2 → Fin t → ℝ) (i : Fin 2) : ℝ :=
   (∑ j : Fin t, τ i j) / t
 
@@ -327,6 +337,7 @@ theorem emWeightUpdate_sum_eq_one {t : ℕ} (ht : 0 < t) {τ : Fin 2 → Fin t �
   exact div_self (Nat.cast_ne_zero.mpr ht.ne')
 
 /-- M-step responsibility-weighted second-moment update `(∑_j τ_{ij} h_j^2) / (∑_j τ_{ij})`. -/
+@[nolint defsWithUnderscore]
 def emScaleUpdate {t : ℕ} (τ : Fin 2 → Fin t → ℝ) (h : Fin t → ℝ) (i : Fin 2) : ℝ :=
   (∑ j : Fin t, τ i j * h j ^ 2) / ∑ j : Fin t, τ i j
 
@@ -355,6 +366,7 @@ theorem emScaleUpdate_pos {t : ℕ} {τ : Fin 2 → Fin t → ℝ} {i : Fin 2}
 
 /-- Responsibility-weighted log-moment gap
 `(∑_j τ_{ij} (log Ω_next - log (h_j^2))) / (∑_j τ_{ij})` for component `i`. -/
+@[nolint defsWithUnderscore]
 def emDelta {t : ℕ} (τ : Fin 2 → Fin t → ℝ) (Ω_next : ℝ) (h : Fin t → ℝ) (i : Fin 2) : ℝ :=
   (∑ j : Fin t, τ i j * (Real.log Ω_next - Real.log (h j ^ 2))) / ∑ j : Fin t, τ i j
 
@@ -462,6 +474,7 @@ theorem emDelta_pos_of_exists_ne {t : ℕ} {τ : Fin 2 → Fin t → ℝ} {i : F
 
 /-- Greenwood–Durand M-step shape estimator `(1 + √(1 + 4 Δ / 3)) / (4 Δ)` for the Nakagami
 fading parameter. -/
+@[nolint defsWithUnderscore]
 def emShapeUpdate (Δ : ℝ) : ℝ :=
   (1 + √(1 + 4 * Δ / 3)) / (4 * Δ)
 
@@ -525,7 +538,9 @@ theorem emShapeUpdate_inv_eq {Δ : ℝ} (hΔ : 0 < Δ) :
   exact mul_left_cancel₀ h12m hmul
 
 /-- Combined Expectation-Maximization update map `(ω, m, Ω) ↦ (ω', m', Ω')` for a two-component
-Nakagami-`m` mixture on sample vector `h`. -/
+Nakagami-`m` mixture on sample vector `h` (compiled Eqs. `(10)`–`(11)` and Algorithm 1,
+`Lopez_Martinez_WCL2021-0814.tex:203-244`). -/
+@[nolint defsWithUnderscore]
 def emStep {t : ℕ} (h : Fin t → ℝ) (ω m Ω : Fin 2 → ℝ) :
     (Fin 2 → ℝ) × (Fin 2 → ℝ) × (Fin 2 → ℝ) :=
   let τ : Fin 2 → Fin t → ℝ := fun i j ↦ emResponsibility ω m Ω h i j
@@ -620,6 +635,7 @@ theorem emStep_weights_pos {t : ℕ} (ht : 0 < t) {h : Fin t → ℝ} (hh : ∀ 
 
 /-- `k`-step EM parameter iteration starting from initial weights `ω`, shapes `m`, and mean powers
 `Ω` on sample vector `h`. -/
+@[nolint defsWithUnderscore]
 def emIterate {t : ℕ} (h : Fin t → ℝ) (k : ℕ) (ω m Ω : Fin 2 → ℝ) :
     (Fin 2 → ℝ) × (Fin 2 → ℝ) × (Fin 2 → ℝ) :=
   (fun p ↦ emStep h p.1 p.2.1 p.2.2)^[k] (ω, m, Ω)
@@ -669,6 +685,7 @@ theorem emIterate_pos_invariants {t : ℕ} (ht : 0 < t) {h : Fin t → ℝ} (hh 
 
 /-- Relative-tolerance stopping predicate requiring both component relative parameter changes
 `|(Ω'_i - Ω_i) / Ω_i|` and `|(m'_i - m_i) / m_i|` to be strictly below `ε`. -/
+@[nolint defsWithUnderscore]
 def emRelTolStop (ε : ℝ) (m Ω m_next Ω_next : Fin 2 → ℝ) : Prop :=
   ∀ i : Fin 2, |(Ω_next i - Ω i) / Ω i| < ε ∧ |(m_next i - m i) / m i| < ε
 

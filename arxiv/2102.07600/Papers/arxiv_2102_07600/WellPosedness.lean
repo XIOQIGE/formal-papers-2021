@@ -38,34 +38,34 @@ implicit function theorem, and existence and uniqueness of maximal classical sho
 
 ## Main declarations
 
-- `Papers.«arxiv-2102.07600».IsShockSolutionOn.toIco`,
-  `Papers.«arxiv-2102.07600».IsShockSolutionOn.congr`,
-  `Papers.«arxiv-2102.07600».IsShockSolutionOn.σ_deriv_eq_barChi`,
-  `Papers.«arxiv-2102.07600».IsShockSolutionOn.hasDerivWithinAt_σ_Ici`: ODE characterization and
+- `Papers.arxiv_2102_07600.IsShockSolutionOn.toIco`,
+  `Papers.arxiv_2102_07600.IsShockSolutionOn.congr`,
+  `Papers.arxiv_2102_07600.IsShockSolutionOn.σ_deriv_eq_barChi`,
+  `Papers.arxiv_2102_07600.IsShockSolutionOn.hasDerivWithinAt_σ_Ici`: ODE characterization and
   restriction/congruence utilities for classical shock solutions on `[0, T]`.
-- `Papers.«arxiv-2102.07600».IsShockSolutionOnIco.σ_strictMonoOn`,
-  `Papers.«arxiv-2102.07600».IsShockSolutionOnIco.σ_sub_t_ge`,
-  `Papers.«arxiv-2102.07600».IsShockSolutionOnIco.hasDerivAt_σ`,
-  `Papers.«arxiv-2102.07600».IsShockSolutionOnIco.deriv_σ_eq_barChi`,
-  `Papers.«arxiv-2102.07600».IsShockSolutionOnIco.deriv_σ_gt_one`,
-  `Papers.«arxiv-2102.07600».IsShockSolutionOnIco.barChi_partialS_bounds`: structural properties
+- `Papers.arxiv_2102_07600.IsShockSolutionOnIco.σ_strictMonoOn`,
+  `Papers.arxiv_2102_07600.IsShockSolutionOnIco.σ_sub_t_ge`,
+  `Papers.arxiv_2102_07600.IsShockSolutionOnIco.hasDerivAt_σ`,
+  `Papers.arxiv_2102_07600.IsShockSolutionOnIco.deriv_σ_eq_barChi`,
+  `Papers.arxiv_2102_07600.IsShockSolutionOnIco.deriv_σ_gt_one`,
+  `Papers.arxiv_2102_07600.IsShockSolutionOnIco.barChi_partialS_bounds`: structural properties
   of half-open solutions on `[0, T)`.
-- `Papers.«arxiv-2102.07600».shockSolutionOn_unique`,
-  `Papers.«arxiv-2102.07600».shockSolutionOnIco_unique`: arbitrary-horizon uniqueness of classical
+- `Papers.arxiv_2102_07600.shockSolutionOn_unique`,
+  `Papers.arxiv_2102_07600.shockSolutionOnIco_unique`: arbitrary-horizon uniqueness of classical
   shock solutions on `[0, T]` and `[0, T)`.
-- `Papers.«arxiv-2102.07600».local_shockSolution_exists`,
-  `Papers.«arxiv-2102.07600».extend_shockSolutionOn_at_time`,
-  `Papers.«arxiv-2102.07600».wellposedness`: local existence, local continuation at arbitrary
+- `Papers.arxiv_2102_07600.local_shockSolution_exists`,
+  `Papers.arxiv_2102_07600.extend_shockSolutionOn_at_time`,
+  `Papers.arxiv_2102_07600.wellposedness`: local existence, local continuation at arbitrary
   `T₀ < p.finalTime` via the implicit function theorem, and local well-posedness.
-- `Papers.«arxiv-2102.07600».maximal_shock_solution_exists`,
-  `Papers.«arxiv-2102.07600».IsMaximalShockSolution.unique`: existence and uniqueness of maximal
+- `Papers.arxiv_2102_07600.maximal_shock_solution_exists`,
+  `Papers.arxiv_2102_07600.IsMaximalShockSolution.unique`: existence and uniqueness of maximal
   classical shock solutions on `[0, T_+)`.
 
 ## Source correspondence
 
 - Local existence, arbitrary-horizon uniqueness, and maximal interval `[0, T_+)`:
-  `LongMotionSLStrings2.tex`, Section 3.2, Theorem
-  `\label{p:wellposedness}` and Proposition `\label{p:cont_criterion}`.
+  `LongMotionSLStrings2.tex`, Section 3.2, Theorem 3.3 (`p:wellposedness`)
+  and Proposition 3.4 (`p:cont_criterion`).
 
 ## Formalization Notes
 
@@ -1078,8 +1078,9 @@ theorem extend_shockSolutionOn_at_time {p : StringParams} {χ₀ χ₁ N₀ : �
     fun ⟨s, t⟩ ⟨hs0, ht⟩ ↦ (h_agree s t hs0 ht).1,
     fun ⟨s, t⟩ ⟨hs0, ht⟩ ↦ (h_agree s t hs0 ht).2⟩
 
-/-- Local well-posedness for classical shock front initial data: there exists `T > 0` and a
-unique classical shock solution `(χ, N, σ)` on `[0, T]`. -/
+/-- Theorem 3.3 (`p:wellposedness`, `LongMotionSLStrings2.tex:1025-1028`): local well-posedness for
+classical shock front initial data; there exists `T > 0` and a unique classical shock solution
+`(χ, N, σ)` on `[0, T]`. -/
 theorem wellposedness {p : StringParams} {χ₀ χ₁ N₀ : ℝ → ℝ} {σ₀ : ℝ}
     (hdata : IsShockFrontInitialData p χ₀ χ₁ N₀ σ₀) :
     ∃ T : ℝ, 0 < T ∧ ∃ χ N : ℝ × ℝ → ℝ, ∃ σ : ℝ → ℝ,

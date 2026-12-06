@@ -12,8 +12,8 @@ module
 
 public import Mathlib.Probability.Distributions.Binomial
 public import Papers.arxiv_2105_08478.ParamSpace
-public import Papers.arxiv_2105_08478.PriorRatioBounds
 
+import Papers.arxiv_2105_08478.PriorRatioBounds
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Tactic.FieldSimp
@@ -31,9 +31,9 @@ Formalizes the hierarchical prior normal form, the folded independent Bernoulli(
 space $\Theta_n$ for the planted bisection model (`arXiv:2105.08478v1`), together with their
 normalization identities and pairwise prior-ratio bounds under standard Lean axioms.
 
-While the generic display `\label{eq:normalformpriors}` writes
+While the generic display Eq. (5) (`withmorepriors.tex:633-638`) writes
 $m = 1, \ldots, \lfloor n / 2 \rfloor$, both the standing definition of $\Theta_n$ in Section 2
-and `\label{ex:uniformonm}` include the homogeneous stratum $m = 0$; accordingly
+and Example 3.3 (`withmorepriors.tex:667-669`) include the homogeneous stratum $m = 0$; accordingly
 `hierarchicalPrior` ranges over all strata $m \in \{0, \ldots, \lfloor n / 2 \rfloor\}$.
 
 ## Main declarations

@@ -39,21 +39,21 @@ Touchard polynomials and Stirling numbers* (`arXiv:2106.12935v1`,
 
 ## Source correspondence & errata
 
-- Def. 3.8 (``, Eq. (44) ``), Remark 3.9: `rpowMulPqDeriv`,
+- Def. 3.8 (Eq. (44)), Remark 3.9: `rpowMulPqDeriv`,
   `pqTouchard`, `rpowMulPqDeriv_one_left`, `pqTouchard_one_left`,
   `rpowMulPqDeriv_iter_pqExpLittle_eq`.
 - Examples 3.10: `pqTouchard_order_zero`, `pqTouchard_order_one`, `pqTouchard_order_one_Icc`.
-- Prop. 3.11 (``, Eq. (45) ``, Eq. (46) ``), Remark 3.12,
-  Thm. 3.13 (``, Eq. (47) ``): `pqDeriv_rpowMul_eq`,
+- Prop. 3.11 (Eqs. (45)–(46)), Remark 3.12,
+  Thm. 3.13 (Eq. (47)): `pqDeriv_rpowMul_eq`,
   `rpowMulPqDeriv_iter_apply`, `rpowMulPqDeriv_iter_one_eq`,
   `genPqStirlingTwoBaseReal_eq_single_le_two`, `pqTouchard_eq_rpow_mul_tildeGenPqBellPoly`,
   `pqTouchard_eq_rpow_mul_sum`.
-- Prop. 3.14 (Eq. (48) ``), Remark 3.15: `pqTouchard_succ`,
+- Prop. 3.14 (Eq. (48)), Remark 3.15: `pqTouchard_succ`,
   `pqTouchard_succ_one_left`.
-- **Errata**: (1) Prop. 3.11 Eq. (46) (Sec. 3 (3.14)) and Thm. 3.13 Eq. (47) (Sec. 3 (3.15))
-  require first base $p^m$ (not $p$);
+- **Errata**: (1) Prop. 3.11 Eq. (46) and Thm. 3.13 Eq. (47) require two-base parameters
+  $(p, p^m, q^m)$ rather than single-base $(p, q^m)$;
   (2) Examples 3.10 writes $E_{p,q}(-x)$ at $m = 0$ and starts at $k = 1$ for $m = 1$, $n = 0$;
-  (3) Prop. 3.14 Eq. (48) (Sec. 3 (3.16)) omits $p^n$ before $N_p T_{n;p,q}^{(m)}(x)$.
+  (3) Prop. 3.14 Eq. (48) omits $p^n$ before $N_p T_{n;p,q}^{(m)}(x)$.
 -/
 
 public section
@@ -209,7 +209,7 @@ end Examples310
 
 section Proposition311AndTheorem313
 
-/-- Eq. (45) (Sec. 3 Eq. (3.13), ``):
+/-- Eq. (45):
 $D_{p,q} X^m = q^m X^m D_{p,q} + [m]_{p,q} X^{m - 1} N_p$ on $(0, \infty)$. -/
 theorem pqDeriv_rpowMul_eq {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (hpq : p ≠ q) (m : ℝ)
     (f : ℝ → ℝ) {x : ℝ} (hx : 0 < x) :
@@ -218,8 +218,8 @@ theorem pqDeriv_rpowMul_eq {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (hpq : p ≠ q)
         QCalculus.pqNumber p q m * QCalculus.rpowMul (m - 1) (QCalculus.fibScale p f) x :=
   QCalculus.pqDeriv_rpowMul_of_pos hp hq hpq m f hx
 
-/-- Repaired Eq. (46) (Sec. 3 Eq. (3.14), ``): two-base normal ordering of
-$(X^m D_{p,q})^n$ on $(0, \infty)$ for $m \neq 0$, with first base $p^m$ (correcting $p$ in the
+/-- Repaired Eq. (46): two-base normal ordering of $(X^m D_{p,q})^n$ on $(0, \infty)$ for
+$m \neq 0$, with two-base parameters $(p, p^m, q^m)$ (correcting single-base $(p, q^m)$ in the
 paper). -/
 theorem rpowMulPqDeriv_iter_apply {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (hpq : p ≠ q)
     {m : ℝ} (hm : m ≠ 0) (n : ℕ) (f : ℝ → ℝ) {x : ℝ} (hx : 0 < x) :
@@ -347,7 +347,7 @@ theorem genPqStirlingTwoBaseReal_eq_single_le_two {p q : ℝ} (hp : 0 < p) (hq :
     · simp
   · omega
 
-/-- Repaired Theorem 3.13 (``, Eq. (47) / Sec. 3 (3.15) ``):
+/-- Repaired Theorem 3.13 (Eq. (47)):
 $T_{n; p, q}^{(m)}(x) = x^{n(m - 1)} \tilde{\mathfrak{B}}_{\frac{m-1}{m}; [m]_{p,q} \mid n;
 p, p^m, q^m}(x)$ on $(0, \infty)$. -/
 theorem pqTouchard_eq_rpow_mul_tildeGenPqBellPoly {p q x : ℝ} (hp : 0 < p) (hq : 0 < q)
@@ -375,7 +375,7 @@ theorem pqTouchard_eq_rpow_mul_tildeGenPqBellPoly {p q x : ℝ} (hp : 0 < p) (hq
       (x ^ ((n : ℝ) * (m - 1)) * (p ^ Nat.choose k 2 * genPqStirlingTwoBaseReal ((m - 1) / m)
         (QCalculus.pqNumber p q m) p (p ^ m) (q ^ m) n k * x ^ k)) by ring, hrec, one_mul]
 
-/-- Expanded-sum form of Theorem 3.13 (``). -/
+/-- Expanded-sum form of Theorem 3.13 (Eq. (47)). -/
 theorem pqTouchard_eq_rpow_mul_sum {p q x : ℝ} (hp : 0 < p) (hq : 0 < q) (hpq : p ≠ q)
     {m : ℝ} (hm : m ≠ 0) (n : ℕ) (hx : 0 < x)
     (hconv : max 1 (p ^ n) * |(p - q) * x| < max p q) :
@@ -389,7 +389,7 @@ end Proposition311AndTheorem313
 
 section Proposition314
 
-/-- Repaired Proposition 3.14 (Eq. (48) / Sec. 3 (3.16), ``):
+/-- Repaired Proposition 3.14 (Eq. (48)):
 $T_{n+1; p, q}^{(m)}(x) = x^m \bigl(p^n N_p + E_{p,q}(-p^{n+1} x) e_{p,q}(p^n q x)
 D_{p,q}\bigr) T_{n; p, q}^{(m)}(x)$ on $(0, \infty)$. -/
 theorem pqTouchard_succ {p q x : ℝ} (hp : 0 < p) (hq : 0 < q) (hpq : p ≠ q) (m : ℝ)

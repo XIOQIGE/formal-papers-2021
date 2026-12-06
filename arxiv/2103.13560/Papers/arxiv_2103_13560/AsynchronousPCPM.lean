@@ -21,40 +21,40 @@ minimization three-point inequality), in Lean with standard Lean axioms.
 ## Main declarations
 
 - **Linearly coupled problem and $M = 0$ bridge**:
-  - `Papers.«arxiv-2103.13560».linearFeasibleSet`,
-    `Papers.«arxiv-2103.13560».IsLinearPrimalOptimal`,
-    `Papers.«arxiv-2103.13560».linearLagrangian`,
-    `Papers.«arxiv-2103.13560».IsLinearSaddlePoint`,
-    `Papers.«arxiv-2103.13560».HasLinearSlaterCQ`,
-    `Papers.«arxiv-2103.13560».isLinearSaddlePoint_iff_isSaddlePoint_emptyIneq`,
-    `Papers.«arxiv-2103.13560».exists_isLinearSaddlePoint_of_hasLinearSlaterCQ`.
+  - `Papers.arxiv_2103_13560.linearFeasibleSet`,
+    `Papers.arxiv_2103_13560.IsLinearPrimalOptimal`,
+    `Papers.arxiv_2103_13560.linearLagrangian`,
+    `Papers.arxiv_2103_13560.IsLinearSaddlePoint`,
+    `Papers.arxiv_2103_13560.HasLinearSlaterCQ`,
+    `Papers.arxiv_2103_13560.isLinearSaddlePoint_iff_isSaddlePoint_emptyIneq`,
+    `Papers.arxiv_2103_13560.exists_isLinearSaddlePoint_of_hasLinearSlaterCQ`.
 - **Bounded delays and Asynchronous $N$-block PCPM (Algorithms 2–3)**:
-  - `Papers.«arxiv-2103.13560».HasBoundedDelay`,
-    `Papers.«arxiv-2103.13560».HasNonincreasingDelays`,
-    `Papers.«arxiv-2103.13560».HasPeriodicDelays`,
-    `Papers.«arxiv-2103.13560».AsyncPCPMState`,
-    `Papers.«arxiv-2103.13560».asyncPCPMInit`,
-    `Papers.«arxiv-2103.13560».asyncWorkerProxObj`,
-    `Papers.«arxiv-2103.13560».asyncWorkerProxStep`,
-    `Papers.«arxiv-2103.13560».asyncPCPMStep`,
-    `Papers.«arxiv-2103.13560».asyncPCPMIter`,
-    `Papers.«arxiv-2103.13560».asyncPCPMIter_univ_eq_pcpmIter`,
-    `Papers.«arxiv-2103.13560».asyncErgodicAvg`,
-    `Papers.«arxiv-2103.13560».linearCoupling_asyncErgodicAvg_sub_b`.
+  - `Papers.arxiv_2103_13560.HasBoundedDelay`,
+    `Papers.arxiv_2103_13560.HasNonincreasingDelays`,
+    `Papers.arxiv_2103_13560.HasPeriodicDelays`,
+    `Papers.arxiv_2103_13560.AsyncPCPMState`,
+    `Papers.arxiv_2103_13560.asyncPCPMInit`,
+    `Papers.arxiv_2103_13560.asyncWorkerProxObj`,
+    `Papers.arxiv_2103_13560.asyncWorkerProxStep`,
+    `Papers.arxiv_2103_13560.asyncPCPMStep`,
+    `Papers.arxiv_2103_13560.asyncPCPMIter`,
+    `Papers.arxiv_2103_13560.asyncPCPMIter_univ_eq_pcpmIter`,
+    `Papers.arxiv_2103_13560.asyncErgodicAvg`,
+    `Papers.arxiv_2103_13560.linearCoupling_asyncErgodicAvg_sub_b`.
 - **Strong convexity and Lemma 3.1**:
-  - `Papers.«arxiv-2103.13560».HasStrongConvexObjectives`,
-    `Papers.«arxiv-2103.13560».sigmaMin`,
-    `Papers.«arxiv-2103.13560».prox_min_strongConvex_three_point_le`.
+  - `Papers.arxiv_2103_13560.HasStrongConvexObjectives`,
+    `Papers.arxiv_2103_13560.sigmaMin`,
+    `Papers.arxiv_2103_13560.prox_min_strongConvex_three_point_le`.
 
 ## Source correspondence
 
-- Linearly coupled problem `\label{eq: N-LCP}`: `linearFeasibleSet`, `IsLinearPrimalOptimal`,
+- Linearly coupled problem `eq: N-LCP`: `linearFeasibleSet`, `IsLinearPrimalOptimal`,
   `linearLagrangian`, `IsLinearSaddlePoint`, `HasLinearSlaterCQ`.
-- Bounded delay `\label{def: bounded delay}` and Algorithms 2–3 (`\label{alg:AN-PCPM-M}`,
-  `\label{alg:AN-PCPM-W}`): `HasBoundedDelay`, `AsyncPCPMState`, `asyncPCPMInit`,
+- Bounded delay `def: bounded delay` and Algorithms 2–3 (`alg:AN-PCPM-M`,
+  `alg:AN-PCPM-W`): `HasBoundedDelay`, `AsyncPCPMState`, `asyncPCPMInit`,
   `asyncWorkerProxStep`, `asyncPCPMStep`, `asyncPCPMIter`.
-- Assumption 3.1 `\label{assp: strong convexity}` and Lemma 3.1
-  `\label{lem: Proximal Minimization Strong Convexity}`: `HasStrongConvexObjectives`, `sigmaMin`,
+- Assumption 3.1 `assp: strong convexity` and Lemma 3.1
+  `lem: Proximal Minimization Strong Convexity`: `HasStrongConvexObjectives`, `sigmaMin`,
   `prox_min_strongConvex_three_point_le`.
 
 ## Formalization Notes
@@ -68,7 +68,7 @@ minimization three-point inequality), in Lean with standard Lean axioms.
   $\bm{\lambda}^{k+1} + \rho(\sum_{i=1}^N A_i \mathbf{x}_i^{k+1} - \mathbf{b})$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Matrix Metric Set Topology
 open scoped InnerProductSpace Matrix.Norms.L2Operator NNReal
@@ -81,7 +81,9 @@ section LinearCoupledProblem
 
 variable {N m : ℕ} {n : Fin N → ℕ}
 
-/-- Feasible set for the linearly coupled $N$-block optimization problem. -/
+/-- Feasible set for the linearly coupled $N$-block optimization problem (`eq: N-LCP`,
+`main.tex:438-444`). -/
+@[expose, nolint defsWithUnderscore]
 def linearFeasibleSet (X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i))))
     (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ) (b : EuclideanSpace ℝ (Fin m)) :
     Set (BlockVec n) :=
@@ -103,7 +105,9 @@ theorem linearFeasibleSet_eq_coupledFeasibleSet_emptyIneq
     linearFeasibleSet X A b = coupledFeasibleSet X A b (emptyIneq n) := by
   ext x; simp
 
-/-- Primal optimality for the linearly coupled $N$-block optimization problem. -/
+/-- Primal optimality for the linearly coupled $N$-block optimization problem (`eq: N-LCP`,
+`main.tex:438-444`). -/
+@[expose, nolint defsWithUnderscore]
 def IsLinearPrimalOptimal (X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i))))
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
     (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ) (b : EuclideanSpace ℝ (Fin m))
@@ -141,7 +145,8 @@ theorem isLinearPrimalOptimal_iff_isPrimalOptimal_emptyIneq
 
 /-- Lagrangian $\mathcal{L}(\mathbf{x}, \bm{\lambda}) = \sum_{i=1}^N f_i(\mathbf{x}_i) +
 \langle \bm{\lambda}, \sum_{i=1}^N A_i \mathbf{x}_i - \mathbf{b} \rangle$ of the linearly coupled
-$N$-block problem. -/
+$N$-block problem (`eq: N-LCP`, `main.tex:438-444`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def linearLagrangian (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
     (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (x : BlockVec n) (lam : EuclideanSpace ℝ (Fin m)) : ℝ :=
@@ -163,6 +168,7 @@ theorem linearLagrangian_eq_lagrangian_emptyIneq
 
 /-- Saddle point $(\mathbf{x}^*, \bm{\lambda}^*)$ of `linearLagrangian` on
 $\prod_{i=1}^N \mathcal{X}_i \times \mathbb{R}^m$. -/
+@[expose, nolint defsWithUnderscore]
 def IsLinearSaddlePoint (X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i))))
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
     (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ) (b : EuclideanSpace ℝ (Fin m))
@@ -253,6 +259,7 @@ theorem IsLinearSaddlePoint.obj_add_inner_ge
 
 /-- Slater's relative-interior constraint qualification for the linearly coupled $N$-block
 problem. -/
+@[expose, nolint defsWithUnderscore]
 def HasLinearSlaterCQ (X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i))))
     (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ) (b : EuclideanSpace ℝ (Fin m)) : Prop :=
   ∃ xBar : BlockVec n, (∀ i : Fin N, xBar i ∈ intrinsicInterior ℝ (X i)) ∧ linearCoupling A xBar = b
@@ -302,8 +309,10 @@ section AsynchronousAlgorithm
 
 variable {N m : ℕ} {n : Fin N → ℕ}
 
-/-- Bounded delay schedule: with delay bound $\tau \ge 1$, every worker $i$ arrives at least once
-in $\{j \mid j \le k \land k < j + \tau\}$ for every iteration $k \ge 0$. -/
+/-- Bounded delay schedule (Definition 3.1, `def: bounded delay`, `main.tex:469-471`):
+with delay bound $\tau \ge 1$, every worker $i$ arrives at least once in
+$\{j \mid j \le k \land k < j + \tau\}$ for every iteration $k \ge 0$. -/
+@[expose, nolint defsWithUnderscore]
 def HasBoundedDelay (τ : ℕ) (active : ℕ → Finset (Fin N)) : Prop :=
   1 ≤ τ ∧ ∀ (k : ℕ) (i : Fin N), ∃ j : ℕ, j ≤ k ∧ k < j + τ ∧ i ∈ active j
 
@@ -336,6 +345,7 @@ theorem hasBoundedDelay_one_iff {active : ℕ → Finset (Fin N)} :
 
 /-- Bounded delay schedule with non-increasing inter-arrival intervals: `HasBoundedDelay τ active`
 together with non-increasing gaps between consecutive arrivals of each worker $i$. -/
+@[expose, nolint defsWithUnderscore]
 def HasNonincreasingDelays (τ : ℕ) (active : ℕ → Finset (Fin N)) : Prop :=
   HasBoundedDelay τ active ∧
     ∀ (i : Fin N) (k₁ k₂ k₃ : ℕ), k₁ < k₂ → k₂ ≤ k₃ → i ∈ active k₁ → i ∈ active k₂ →
@@ -362,6 +372,7 @@ theorem hasNonincreasingDelays_iff {τ : ℕ} {active : ℕ → Finset (Fin N)} 
 
 /-- Per-worker periodic arrival schedule where worker $i$ arrives exactly when $p_i \mid k$ with
 $1 \le p_i \le \tau$. -/
+@[expose, nolint defsWithUnderscore]
 def HasPeriodicDelays (τ : ℕ) (p : Fin N → ℕ) (active : ℕ → Finset (Fin N)) : Prop :=
   1 ≤ τ ∧ (∀ i : Fin N, 1 ≤ p i ∧ p i ≤ τ) ∧ ∀ (k : ℕ) (i : Fin N), i ∈ active k ↔ p i ∣ k
 
@@ -404,8 +415,9 @@ theorem hasNonincreasingDelays_of_hasPeriodicDelays {τ : ℕ} {p : Fin N → �
     exact hgap₂ (k₂ + p i) (by omega) hge ((hp.2.2 (k₂ + p i) i).mpr ⟨r₂ + 1, hk₂_add⟩)
   omega
 
-/-- Iterate state of asynchronous $N$-block PCPM, storing the master primal-dual pair together with
-each worker's local proximal center and most recently received predictor multiplier. -/
+/-- Iterate state of asynchronous $N$-block PCPM (Algorithm 2, `alg:AN-PCPM-M`,
+`main.tex:473-513`), storing the master primal-dual pair together with each worker's local proximal
+center and most recently received predictor multiplier. -/
 structure AsyncPCPMState (N m : ℕ) (n : Fin N → ℕ) where
   /-- Current master primal iterate $\mathbf{x}^k$. -/
   x : BlockVec n
@@ -416,13 +428,18 @@ structure AsyncPCPMState (N m : ℕ) (n : Fin N → ℕ) where
   /-- Last broadcast predictor $\hat{\bm{\gamma}}_i$ received by worker $i$. -/
   gamHat : Fin N → EuclideanSpace ℝ (Fin m)
 
+attribute [nolint defsWithUnderscore] AsyncPCPMState.x AsyncPCPMState.lam
+  AsyncPCPMState.xHat AsyncPCPMState.gamHat
+
 @[ext]
 theorem AsyncPCPMState.ext {s₁ s₂ : AsyncPCPMState N m n}
     (hx : s₁.x = s₂.x) (hlam : s₁.lam = s₂.lam) (hxHat : s₁.xHat = s₂.xHat)
     (hgamHat : s₁.gamHat = s₂.gamHat) : s₁ = s₂ := by
   cases s₁; cases s₂; congr
 
-/-- Initial state of asynchronous $N$-block PCPM from $(\mathbf{x}^0, \bm{\lambda}^0)$. -/
+/-- Initial state of asynchronous $N$-block PCPM (Algorithm 2, `alg:AN-PCPM-M`,
+`main.tex:477-484`) from $(\mathbf{x}^0, \bm{\lambda}^0)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def asyncPCPMInit (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (ρ : ℝ) (x₀ : BlockVec n)
     (lam₀ : EuclideanSpace ℝ (Fin m)) : AsyncPCPMState N m n where
@@ -461,7 +478,9 @@ theorem asyncPCPMInit_gamHat (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ)
     (lam₀ : EuclideanSpace ℝ (Fin m)) (i : Fin N) :
     (asyncPCPMInit A b ρ x₀ lam₀).gamHat i = lam₀ + ρ • (linearCoupling A x₀ - b) := rfl
 
-/-- Worker $i$'s local proximal objective in asynchronous $N$-block PCPM. -/
+/-- Worker $i$'s local proximal objective in asynchronous $N$-block PCPM
+(Algorithm 3, `alg:AN-PCPM-W`, `main.tex:515-530`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def asyncWorkerProxObj (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
     (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ) (ρ : ℝ)
     (gamHat_i : EuclideanSpace ℝ (Fin m)) (i : Fin N) (xHat_i : EuclideanSpace ℝ (Fin (n i)))
@@ -502,7 +521,9 @@ theorem existsUnique_isMinOn_asyncWorkerProxObj
     hfi_cont.add (Continuous.continuousOn (by fun_prop))
   exact existsUnique_isMinOn_prox hXi_ne hXi_closed hconv hcont hρ xHat_i
 
-/-- Worker $i$'s local proximal minimization step on $\mathcal{X}_i$. -/
+/-- Worker $i$'s local proximal minimization step on $\mathcal{X}_i$
+(Algorithm 3, `alg:AN-PCPM-W`, `main.tex:515-530`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def asyncWorkerProxStep
     (X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i))))
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
@@ -548,9 +569,11 @@ theorem asyncWorkerProxStep_eq_of_isMinOn
     hXi_ne hXi_closed hfi_conv hfi_cont hρ
   exact (huniq _ hstep).trans (huniq zHat ⟨hzHat_mem, hzHat_min⟩).symm
 
-/-- One iteration of asynchronous $N$-block PCPM for active worker set `active_k`, using the
-inhomogeneous predictor broadcast $\bm{\lambda}^{k+1} + \rho(\sum_{i=1}^N A_i \mathbf{x}_i^{k+1}
-- \mathbf{b}) = 2\bm{\lambda}^{k+1} - \bm{\lambda}^k$. -/
+/-- One iteration of asynchronous $N$-block PCPM (Algorithm 2, `alg:AN-PCPM-M`,
+`main.tex:473-513`) for active worker set `active_k`, using the inhomogeneous predictor broadcast
+$\bm{\lambda}^{k+1} + \rho(\sum_{i=1}^N A_i \mathbf{x}_i^{k+1} - \mathbf{b}) =
+2\bm{\lambda}^{k+1} - \bm{\lambda}^k$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def asyncPCPMStep
     (X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i))))
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
@@ -630,8 +653,9 @@ theorem asyncPCPMStep_gamBroadcast_eq (X : ∀ i : Fin N, Set (EuclideanSpace �
   rw [two_smul]
   abel
 
-/-- Trajectory $\{s^k\}_{k \ge 0}$ generated by asynchronous $N$-block PCPM along arrival schedule
-`active`. -/
+/-- Trajectory $\{s^k\}_{k \ge 0}$ generated by asynchronous $N$-block PCPM (Algorithm 2,
+`alg:AN-PCPM-M`, `main.tex:473-513`) along arrival schedule `active`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def asyncPCPMIter
     (X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i))))
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
@@ -734,6 +758,7 @@ theorem asyncPCPMIter_univ_eq_pcpmIter
 
 /-- 1-shifted ergodic primal average $\bar{\mathbf{x}}_i^K = \frac{1}{K} \sum_{k=0}^{K-1}
 \mathbf{x}_i^{k+1}$ of asynchronous $N$-block PCPM. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def asyncErgodicAvg
     (X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i))))
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
@@ -796,8 +821,9 @@ end AsynchronousAlgorithm
 
 section StrongConvexityAndLemma31
 
-/-- Blockwise strong convexity and continuity of each objective $f_i$ on $\mathcal{X}_i$ with
-strictly positive modulus $\sigma_i > 0$. -/
+/-- Blockwise strong convexity and continuity (Assumption 3.1, `assp: strong convexity`,
+`main.tex:535-537`) of each objective $f_i$ on $\mathcal{X}_i$ with modulus $\sigma_i > 0$. -/
+@[expose, nolint defsWithUnderscore]
 def HasStrongConvexObjectives {N : ℕ} {n : Fin N → ℕ}
     (X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i))))
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ) (σ : Fin N → ℝ) : Prop :=
@@ -819,6 +845,7 @@ theorem hasStrongConvexObjectives_iff {N : ℕ} {n : Fin N → ℕ}
   .rfl
 
 /-- Minimum strong-convexity modulus $\sigma_{\min} = \min_{i=1}^N \sigma_i$ ($0$ when $N = 0$). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sigmaMin {N : ℕ} (σ : Fin N → ℝ) : ℝ := by
   classical
   exact if _ : Nonempty (Fin N) then Finset.univ.inf' Finset.univ_nonempty σ else 0
@@ -891,10 +918,11 @@ private lemma strongConvexOn_min_growth {E : Type*} [NormedAddCommGroup E] [Norm
       _ < δ := by linarith
   linarith
 
-/-- **Strong-convexity proximal minimization three-point inequality**: if $F$ is $\sigma$-strongly
-convex on $\mathcal{Z}$, $\rho > 0$, and $\widehat{\mathbf{z}} \in \mathcal{Z}$ minimizes
-$\mathbf{z} \mapsto F(\mathbf{z}) + \frac{1}{2\rho}\lVert \mathbf{z} - \bar{\mathbf{z}} \rVert^2$
-on $\mathcal{Z}$, then for every $\mathbf{z} \in \mathcal{Z}$,
+/-- **Strong-convexity proximal minimization three-point inequality** (Lemma 3.1,
+`lem: Proximal Minimization Strong Convexity`, `main.tex:539-544`): if $F$ is
+$\sigma$-strongly convex on $\mathcal{Z}$, $\rho > 0$, and $\widehat{\mathbf{z}} \in \mathcal{Z}$
+minimizes $\mathbf{z} \mapsto F(\mathbf{z}) + \frac{1}{2\rho}\lVert \mathbf{z} - \bar{\mathbf{z}}
+\rVert^2$ on $\mathcal{Z}$, then for every $\mathbf{z} \in \mathcal{Z}$,
 $F(\widehat{\mathbf{z}}) - F(\mathbf{z}) \le
 \frac{1}{2\rho}\lVert \bar{\mathbf{z}} - \mathbf{z} \rVert^2 -
 \left(\frac{\sigma}{2} + \frac{1}{2\rho}\right)\lVert \widehat{\mathbf{z}} - \mathbf{z} \rVert^2 -

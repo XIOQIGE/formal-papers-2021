@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vojtech Dvorak, Ohad Klein, "Probability
-   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005,
+   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005v2,
    https://arxiv.org/abs/2104.10005, DOI: https://doi.org/10.1137/21m1428212. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import Mathlib.Tactic
 
 This module develops the foundational probabilistic setup, hypercube law bridge, moment and
 Chebyshev inequalities, weight normalization/sorting reduction, and prefix variable-elimination
-identities for `arXiv:2104.10005` under standard Lean axioms:
+identities for `arXiv:2104.10005v2` under standard Lean axioms:
 
 - **Canonical Rademacher families and hypercube law equivalence**: `IsRademacherFamily`,
   `cubeRademacherSum`, `cubeProb`, pushforward law equivalence with the uniform Boolean cube
@@ -39,12 +39,12 @@ identities for `arXiv:2104.10005` under standard Lean axioms:
 ## Source correspondence
 
 - `editedarxivjune.tex`:
-  - Section 2 (`\label{sec2}`, `\eqref{trivi0}`): `IsRademacherFamily`, `cubeRademacherSum`,
+  - Section 2 (Eq. (2)): `IsRademacherFamily`, `cubeRademacherSum`,
     `cubeProb`, `IsRademacherFamily.measureReal_sum_mem_eq_cubeProb`,
     `IsRademacherFamily.variance_sum_eq`, `cubeProb_ge_eq_half_abs_ge`,
     `cubeProb_abs_ge_le_sum_sq_div`, `IsNormalizedWeights`,
     `exists_isNormalizedWeights_eq_cubeProb`.
-  - Section 3.4 and Section 4.2.3 (`\eqref{eq:geq1-need}`):
+  - Section 3.4 and Section 4.2.3 (Eq. (38)):
     `takeWeights`, `dropWeights`, `cubeProb_elim_prefix`, `cubeProb_ge_elim_one`,
     `cubeProb_gt_elim_one`, `cubeProb_ge_elim_two`, `cubeProb_gt_elim_two`,
     `cubeProb_abs_ge_one_elim_two_ge`, `cubeProb_ge_elim_three`, `cubeProb_gt_elim_three`,
@@ -78,7 +78,7 @@ theorem isRademacherFamily_def {Ω ι : Type*} [MeasurableSpace Ω] (P : Measure
 
 /-- Characterization of `IsRademacherFamily` in terms of probability measure, mutual
 independence, and Rademacher marginals. -/
-@[simp, grind =]
+@[grind =]
 theorem isRademacherFamily_iff {Ω ι : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (ε : ι → Ω → ℝ) :
     IsRademacherFamily P ε ↔
@@ -650,7 +650,7 @@ theorem isNormalizedWeights_def {n : ℕ} (a : Fin n → ℝ) :
     IsNormalizedWeights a = (Antitone a ∧ (∀ i, 0 < a i) ∧ ∑ i, a i ^ 2 = 1) := by exact rfl
 
 /-- Characterization of `IsNormalizedWeights`. -/
-@[simp, grind =]
+@[grind =]
 theorem isNormalizedWeights_iff {n : ℕ} (a : Fin n → ℝ) :
     IsNormalizedWeights a ↔ Antitone a ∧ (∀ i, 0 < a i) ∧ ∑ i, a i ^ 2 = 1 := Iff.rfl
 

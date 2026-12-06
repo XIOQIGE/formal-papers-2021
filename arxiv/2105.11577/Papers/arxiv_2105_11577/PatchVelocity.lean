@@ -29,8 +29,8 @@ Formalization of the Appendix ("Velocity Changes at Patch Points") of Easton, An
   repaired vis-viva speed `conicSpeed`, polar velocity `conicVelocityPolar`, exact Kepler
   trajectory velocity matching, and patch impulse `patchDeltaV` with cosine-law norm squared.
 - Outward spiral patched conics `spiralParam`, `spiralOmega`, exact radius and Cartesian
-  continuity across all patch points, plus concrete Figure 10 (``) and exact spiral
-  witnesses.
+  continuity across all patch points, plus concrete Figure 10 (`main.tex:1054-1061`) and exact
+  spiral witnesses.
 
 ## Main declarations
 
@@ -71,7 +71,7 @@ From `main.tex` (`arXiv:2105.11577v1`, Appendix, lines 995-1061):
   `specificEnergy_eq_conicOrbitalEnergy`, `conicSpeed`, `norm_vel_eq_conicSpeed`,
   `conicVelocityPolar`, `kepler_velocity_eq_conicVelocityPolar`, `patchDeltaV`,
   `norm_sq_patchDeltaV`.
-- Outward spiral and Figure 10 (``, `main.tex:1050-1061`): `spiralParam`,
+- Outward spiral and Figure 10 (`main.tex:1050-1061`): `spiralParam`,
   `spiralOmega`, `conicRadius_spiral_start`, `conicRadius_spiral_end`, `conicPoint_spiral_patch`,
   `fig7_spiral_mem_ellipticParamInterior`, `exact_spiral_witness`.
 
@@ -98,6 +98,7 @@ section TangentAngle
 
 /-- Derivative `ṙ(θ) = (e / p) r(θ)^2 sin(θ - ω)` of `conicRadius p e ω` with respect to the
 polar angle `θ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def conicDerivRadius (p e ω θ : ℝ) : ℝ :=
   (e / p) * conicRadius p e ω θ ^ 2 * Real.sin (θ - ω)
 
@@ -145,6 +146,7 @@ theorem conicDerivRadius_div_conicRadius {p e ω θ : ℝ} (hp : p ≠ 0)
   field_simp [hp, hden]
 
 /-- Complex planar position `q(θ) = r(θ) exp(i θ)` along the conic `(p, e, ω)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def conicComplexPos (p e ω θ : ℝ) : ℂ :=
   (conicRadius p e ω θ : ℂ) * Complex.exp ((θ : ℂ) * Complex.I)
 
@@ -174,6 +176,7 @@ theorem hasDerivAt_conicComplexPos {p e ω θ : ℝ} (hp : p ≠ 0)
   ring
 
 /-- Polar-angle speed `s(θ) = √(ṙ(θ)^2 + r(θ)^2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def conicAngleSpeed (p e ω θ : ℝ) : ℝ :=
   Real.sqrt (conicDerivRadius p e ω θ ^ 2 + conicRadius p e ω θ ^ 2)
 
@@ -204,6 +207,7 @@ lemma conicAngleSpeed_pos {p e ω θ : ℝ} (hp : p ≠ 0) (hden : 1 + e * Real.
 
 /-- Uniform tangent angle `Φ(θ) = θ + arccos(ṙ(θ) / s(θ))` of the unit tangent vector to the
 conic `(p, e, ω)` at polar angle `θ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def conicTangentAngle (p e ω θ : ℝ) : ℝ :=
   θ + Real.arccos (conicDerivRadius p e ω θ / conicAngleSpeed p e ω θ)
 
@@ -373,9 +377,10 @@ theorem conicTangentAngle_eq_add_pi_sub_arcsin_trig {p e ω θ : ℝ} (hp : 0 < 
     ((conicDerivRadius_nonpos_iff hp hden.ne').mpr hesin),
     conicRadius_div_conicAngleSpeed hp hden]
 
-/-- For a circular orbit (`e = 0`), the tangent angle is `θ + π / 2`. -/
-lemma conicTangentAngle_zero_ecc (p ω θ : ℝ) :
+/-- For a circular orbit (`e = 0`, `p ≠ 0`), the tangent angle is `θ + π / 2`. -/
+lemma conicTangentAngle_zero_ecc {p : ℝ} (hp : p ≠ 0) (ω θ : ℝ) :
     conicTangentAngle p 0 ω θ = θ + Real.pi / 2 := by
+  have _ := hp
   have hdr : conicDerivRadius p 0 ω θ = 0 := by simp [conicDerivRadius_def]
   rw [conicTangentAngle_def, hdr, zero_div, Real.arccos_zero]
 
@@ -386,6 +391,7 @@ end TangentAngle
 section VisVivaAndDeltaV
 
 /-- Conic orbital specific mechanical energy `E = μ (e^2 - 1) / (2 p)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def conicOrbitalEnergy (μ p e : ℝ) : ℝ :=
   μ * (e ^ 2 - 1) / (2 * p)
 
@@ -405,6 +411,7 @@ theorem specificEnergy_eq_conicOrbitalEnergy {μ : ℝ} {r v : EuclideanSpace �
   ring
 
 /-- Repaired vis-viva orbital speed `s(μ, p, e, r) = √(μ ((e^2 - 1)/p + 2/r))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def conicSpeed (μ p e r : ℝ) : ℝ :=
   Real.sqrt (μ * ((e ^ 2 - 1) / p + 2 / r))
 
@@ -438,6 +445,7 @@ theorem norm_vel_eq_conicSpeed {μ : ℝ} {r v : EuclideanSpace ℝ (Fin 2)}
     conicSpeed_eq_sqrt_two_mul_energy hp_ne hr_ne]
 
 /-- Polar Cartesian velocity `s(r) (cos Φ, sin Φ)` on the conic `(p, e, ω)` at polar angle `θ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def conicVelocityPolar (μ p e ω θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   conicSpeed μ p e (conicRadius p e ω θ) •
     !₂[Real.cos (conicTangentAngle p e ω θ), Real.sin (conicTangentAngle p e ω θ)]
@@ -479,7 +487,7 @@ theorem conicVelocityPolar_zero_ecc {μ p ω θ : ℝ} (hp : 0 < p) :
     congr 1
     field_simp [hp.ne']
     ring
-  rw [conicVelocityPolar_def, hrad, hspd, conicTangentAngle_zero_ecc p ω θ,
+  rw [conicVelocityPolar_def, hrad, hspd, conicTangentAngle_zero_ecc hp.ne' ω θ,
     Real.cos_add_pi_div_two, Real.sin_add_pi_div_two]
 
 private lemma unit_tangent_frame_decomp {p e ω θ : ℝ} (hp : 0 < p)
@@ -613,6 +621,7 @@ theorem kepler_velocity_eq_circular
 
 /-- Impulse vector `Δv = v₂ - v₁` at a patch point `(r, θ)` between incoming `(p₁, e₁, ω₁)` and
 outgoing `(p₂, e₂, ω₂)` conics. -/
+@[nolint defsWithUnderscore]
 noncomputable def patchDeltaV (μ p₁ e₁ ω₁ p₂ e₂ ω₂ θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   conicVelocityPolar μ p₂ e₂ ω₂ θ - conicVelocityPolar μ p₁ e₁ ω₁ θ
 
@@ -642,11 +651,12 @@ theorem norm_sq_patchDeltaV (μ p₁ e₁ ω₁ p₂ e₂ ω₂ θ : ℝ) :
 
 end VisVivaAndDeltaV
 
-/-! ### Outward spiral patched conics and Figure 10 (``) witnesses -/
+/-! ### Outward spiral patched conics and Figure 10 (`main.tex:1054-1061`) witnesses -/
 
 section OutwardSpiral
 
 /-- Scale parameter `p_k = γ^k p₀` of the `k`-th arc in an outward spiral patched conic. -/
+@[nolint defsWithUnderscore]
 def spiralParam (γ p₀ : ℝ) (k : ℕ) : ℝ :=
   γ ^ k * p₀
 
@@ -667,6 +677,7 @@ lemma spiralParam_succ (γ p₀ : ℝ) (k : ℕ) :
 
 /-- Argument of periapse `ω_k = ω₀ + k Δν` of the `k`-th arc in an outward spiral patched
 conic. -/
+@[nolint defsWithUnderscore]
 def spiralOmega (ω₀ Δν : ℝ) (k : ℕ) : ℝ :=
   ω₀ + (k : ℝ) * Δν
 

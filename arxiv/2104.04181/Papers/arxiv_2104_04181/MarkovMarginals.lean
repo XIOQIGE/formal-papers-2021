@@ -21,34 +21,34 @@ import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 Computes the finite-time marginal distributions of discrete-time Markov chains induced by
 `Kernel.ofPMF` on `TauCeti.Probability.markovChainLaw`, proves single-sensor outcome
 marginalization formulas for `closedLoopStepPMF`, and packages uniform upper and divergent lower
-bounds for `avgMSE` (`\ref{longterm}`).
+bounds for `avgMSE` (`Definition 1, Eq. (13)`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2104.04181».iteratedPMF`,
-  `Papers.«arxiv-2104.04181».markovChainLaw_map_eval_ofPMF`: finite-time pushforward law of a
+- `Papers.arxiv_2104_04181.iteratedPMF`,
+  `Papers.arxiv_2104_04181.markovChainLaw_map_eval_ofPMF`: finite-time pushforward law of a
   `Kernel.ofPMF` chain on `TauCeti.Probability.markovChainLaw`.
-- `Papers.«arxiv-2104.04181».closedLoopDist`,
-  `Papers.«arxiv-2104.04181».closedLoopLaw_map_eval`: time-$t$ marginal PMF of the closed-loop
+- `Papers.arxiv_2104_04181.closedLoopDist`,
+  `Papers.arxiv_2104_04181.closedLoopLaw_map_eval`: time-$t$ marginal PMF of the closed-loop
   AoI-and-channel Markov chain.
-- `Papers.«arxiv-2104.04181».jointOutcomePMF_marginal_bool`,
-  `Papers.«arxiv-2104.04181».lintegral_closedLoopStepPMF_sensor`: single-sensor outcome
+- `Papers.arxiv_2104_04181.jointOutcomePMF_marginal_bool`,
+  `Papers.arxiv_2104_04181.lintegral_closedLoopStepPMF_sensor`: single-sensor outcome
   marginalization of the one-step closed-loop kernel.
-- `Papers.«arxiv-2104.04181».avgMSE_le_of_stepTraceMSE_le`,
-  `Papers.«arxiv-2104.04181».avgMSE_eq_top_of_tendsto_atTop`: upper-boundedness and divergence
+- `Papers.arxiv_2104_04181.avgMSE_le_of_stepTraceMSE_le`,
+  `Papers.arxiv_2104_04181.avgMSE_eq_top_of_tendsto_atTop`: upper-boundedness and divergence
   criteria for `avgMSE`.
 
 ## Source correspondence
 
-- `\label{eq:schedule_0}`, `\label{longterm}`: time-marginal and single-sensor transition
-  computations supporting the proofs of Theorem `\ref{theo:main}` and Section `\ref{sec:ext}`.
+- `Eq. (12)`, `Definition 1` (`Eq. (13)`): time-marginal and single-sensor transition
+  computations supporting the proofs of Theorem 1 and the `v1` Section IV extensions.
 
 ## Source notes
 
 None in this module (see `README.md#formalization-notes` for paper-level notes).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_04181
 
@@ -65,11 +65,11 @@ noncomputable def iteratedPMF {α : Type*} (step : α → PMF α) (μ₀ : PMF �
 
 @[simp]
 lemma iteratedPMF_zero {α : Type*} (step : α → PMF α) (μ₀ : PMF α) :
-    iteratedPMF step μ₀ 0 = μ₀ := rfl
+    iteratedPMF step μ₀ 0 = μ₀ := by rfl
 
 @[simp]
 lemma iteratedPMF_succ {α : Type*} (step : α → PMF α) (μ₀ : PMF α) (t : ℕ) :
-    iteratedPMF step μ₀ (t + 1) = (iteratedPMF step μ₀ t).bind step := rfl
+    iteratedPMF step μ₀ (t + 1) = (iteratedPMF step μ₀ t).bind step := by rfl
 
 /-- The time-`t` marginal measure of `markovChainLaw μ₀.toMeasure (Kernel.ofPMF step)` equals
 `(iteratedPMF step μ₀ t).toMeasure`. -/
@@ -163,18 +163,18 @@ noncomputable def closedLoopDist {S : Type*} [Fintype S] [DecidableEq S] {N M : 
 
 lemma closedLoopDist_def {S : Type*} [Fintype S] [DecidableEq S] {N M : ℕ}
     (ch : MarkovFadingChannel S M) (π : Policy N M S) (μ₀ : PMF ((Fin N → ℕ) × S)) :
-    closedLoopDist ch π μ₀ = iteratedPMF (closedLoopStepPMF ch π) μ₀ := rfl
+    closedLoopDist ch π μ₀ = iteratedPMF (closedLoopStepPMF ch π) μ₀ := by rfl
 
 @[simp]
 lemma closedLoopDist_zero {S : Type*} [Fintype S] [DecidableEq S] {N M : ℕ}
     (ch : MarkovFadingChannel S M) (π : Policy N M S) (μ₀ : PMF ((Fin N → ℕ) × S)) :
-    closedLoopDist ch π μ₀ 0 = μ₀ := rfl
+    closedLoopDist ch π μ₀ 0 = μ₀ := by rfl
 
 @[simp]
 lemma closedLoopDist_succ {S : Type*} [Fintype S] [DecidableEq S] {N M : ℕ}
     (ch : MarkovFadingChannel S M) (π : Policy N M S) (μ₀ : PMF ((Fin N → ℕ) × S)) (t : ℕ) :
     closedLoopDist ch π μ₀ (t + 1) =
-      (closedLoopDist ch π μ₀ t).bind (closedLoopStepPMF ch π) := rfl
+      (closedLoopDist ch π μ₀ t).bind (closedLoopStepPMF ch π) := by rfl
 
 /-- Chapman-Kolmogorov decomposition of `closedLoopDist` at time `t + k`. -/
 theorem closedLoopDist_add {S : Type*} [Fintype S] [DecidableEq S] {N M : ℕ}
@@ -195,6 +195,7 @@ theorem closedLoopLaw_map_eval {S : Type*} [Fintype S] [DecidableEq S] [Measurab
     [MeasurableSingletonClass S] {N M : ℕ} (ch : MarkovFadingChannel S M) (π : Policy N M S)
     (μ₀ : PMF ((Fin N → ℕ) × S)) (t : ℕ) :
     (closedLoopLaw ch π μ₀).map (fun ω ↦ ω t) = (closedLoopDist ch π μ₀ t).toMeasure := by
+  rw [closedLoopDist_def]
   exact markovChainLaw_map_eval_ofPMF (closedLoopStepPMF ch π) μ₀ t
 
 /-- Integral form of `stepTraceMSE` against `closedLoopDist`. -/
@@ -204,6 +205,7 @@ theorem stepTraceMSE_eq_lintegral_dist {S : Type*} [Fintype S] [DecidableEq S]
     (p : DiscreteLTI l r) (n : Fin N) (t : ℕ) :
     stepTraceMSE ch π μ₀ p n t =
       ∫⁻ st, ENNReal.ofReal (traceErr p (st.1 n)) ∂(closedLoopDist ch π μ₀ t).toMeasure := by
+  rw [stepTraceMSE_def, closedLoopDist_def]
   exact lintegral_markovChainLaw_eval_ofPMF (closedLoopStepPMF ch π) μ₀
     (fun st ↦ ENNReal.ofReal (traceErr p (st.1 n))) t
 
@@ -403,5 +405,7 @@ theorem avgMSE_eq_top_of_tendsto_atTop {S : Type*} [Fintype S] [DecidableEq S] [
   exact har.trans_le (Filter.le_limsup_of_frequently_le hev.frequently)
 
 end AvgMSEBounds
+
+attribute [nolint defsWithUnderscore] iteratedPMF closedLoopDist
 
 end Papers.arxiv_2104_04181

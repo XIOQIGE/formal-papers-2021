@@ -21,16 +21,16 @@ import Mathlib.Topology.Algebra.MulAction
 /-!
 # Flat-Polygon Patch Series Approximations and $p \to \infty$ Convergence ($L, L', M, M'$)
 
-Formalizes the 3D triangle-inequality phase bound (Eq. `(5)`), truncated $p$-term series
+Formalizes the 3D triangle-inequality phase bound (Eq. `(12)`), truncated $p$-term series
 approximations to all four single-patch Helmholtz layer potentials ($L_{k\Delta}$,
 $\mathbf{L}_{k\Delta}'$, $M_{k\Delta}$, $\mathbf{M}_{k\Delta}'$), unconditional $p \to \infty$
 convergence of `patchSingleLayerSeries` for all $\mathbf{r} \in \mathbb{R}^3$ (including $h = 0$
 and self-panel evaluation $\mathbf{r} \in \Delta$, with no nonvanishing $z_j' \ne 0$ restriction),
 and unconditional $p \to \infty$ convergence of the gradient and double-layer series away from the
-patch plane ($h \ne 0$) for Nail A. Gumerov and Ramani Duraiswami, *Analytical computation of
-boundary integrals for the Helmholtz equation in three dimensions*, `arXiv:2103.17196v1`
-(`BEM_Helmholtz_integrals.tex`, Eqs. `(4.1)`–`(4.4)`, `(5)`–`(6)`,
-`(H4.3)`–`(H4.8)`).
+patch plane ($h \ne 0$) and at off-patch in-plane points ($h = 0$, $\mathbf{r} \notin
+\overline{\Delta}$) for Nail A. Gumerov and Ramani Duraiswami, *Analytical computation of boundary
+integrals for the Helmholtz equation in three dimensions*, `arXiv:2103.17196v1`
+(`BEM_Helmholtz_integrals.tex`, Eqs. `(8)`–`(11)`, `(12)`–`(13)`, `(14)`–`(19)`).
 -/
 
 public section
@@ -61,8 +61,8 @@ theorem patchSingleLayerSeries_def (p : ℕ) {n : ℕ} [NeZero n]
           (localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r) (r₀ j)) := by
   unfold patchSingleLayerSeries; rfl
 
-/-- Truncated $p$-term series approximation to $\mathbf{L}_{k\Delta}'(\mathbf{r})$ for $h > 0$
-(Eqs. `(4.1)`–`(4.2)`). -/
+/-- Truncated $p$-term series approximation to $\mathbf{L}_{k\Delta}'(\mathbf{r})$ for $h \ge 0$
+(Eqs. `(8)`–`(9)`). -/
 noncomputable def patchGradSingleLayerSeriesPos (p : ℕ) {n : ℕ} [NeZero n]
     (P : BoundaryElement.FlatPolygonPatch n) (k : ℝ) (r : Vec3) (r₀ : Fin n → ℝ) : CVec3 :=
   ∑ j : Fin n,
@@ -92,7 +92,7 @@ theorem patchGradSingleLayerSeriesPos_def (p : ℕ) {n : ℕ} [NeZero n]
   unfold patchGradSingleLayerSeriesPos; rfl
 
 /-- Truncated $p$-term series approximation to $\mathbf{L}_{k\Delta}'(\mathbf{r})$ for $h < 0$
-(Eqs. `(4.3)`–`(4.4)`). -/
+(Eqs. `(10)`–`(11)`). -/
 noncomputable def patchGradSingleLayerSeriesNeg (p : ℕ) {n : ℕ} [NeZero n]
     (P : BoundaryElement.FlatPolygonPatch n) (k : ℝ) (r : Vec3) (r₀ : Fin n → ℝ) : CVec3 :=
   ∑ j : Fin n,
@@ -122,8 +122,8 @@ theorem patchGradSingleLayerSeriesNeg_def (p : ℕ) {n : ℕ} [NeZero n]
         (localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r) (r₀ j)) := by
   unfold patchGradSingleLayerSeriesNeg; rfl
 
-/-- Truncated $p$-term series approximation to $M_{k\Delta}(\mathbf{r})$ for $h > 0$
-(Eqs. `(4.1)`–`(4.2)`). -/
+/-- Truncated $p$-term series approximation to $M_{k\Delta}(\mathbf{r})$ for $h \ge 0$
+(Eqs. `(8)`–`(9)`). -/
 noncomputable def patchDoubleLayerSeriesPos (p : ℕ) {n : ℕ} [NeZero n]
     (P : BoundaryElement.FlatPolygonPatch n) (k : ℝ) (r : Vec3) (r₀ : Fin n → ℝ) : ℂ :=
   ∑ j : Fin n,
@@ -142,7 +142,7 @@ theorem patchDoubleLayerSeriesPos_def (p : ℕ) {n : ℕ} [NeZero n]
   unfold patchDoubleLayerSeriesPos; rfl
 
 /-- Truncated $p$-term series approximation to $M_{k\Delta}(\mathbf{r})$ for $h < 0$
-(Eqs. `(4.3)`–`(4.4)`). -/
+(Eqs. `(10)`–`(11)`). -/
 noncomputable def patchDoubleLayerSeriesNeg (p : ℕ) {n : ℕ} [NeZero n]
     (P : BoundaryElement.FlatPolygonPatch n) (k : ℝ) (r : Vec3) (r₀ : Fin n → ℝ) : ℂ :=
   ∑ j : Fin n,
@@ -160,8 +160,8 @@ theorem patchDoubleLayerSeriesNeg_def (p : ℕ) {n : ℕ} [NeZero n]
         (localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r) (r₀ j)) := by
   unfold patchDoubleLayerSeriesNeg; rfl
 
-/-- Truncated $p$-term series approximation to $\mathbf{M}_{k\Delta}'(\mathbf{r})$ for $h > 0$
-(Eqs. `(4.1)`–`(4.2)`). -/
+/-- Truncated $p$-term series approximation to $\mathbf{M}_{k\Delta}'(\mathbf{r})$ for $h \ge 0$
+(Eqs. `(8)`–`(9)`). -/
 noncomputable def patchGradDoubleLayerSeriesPos (p : ℕ) {n : ℕ} [NeZero n]
     (P : BoundaryElement.FlatPolygonPatch n) (k : ℝ) (r : Vec3) (r₀ : Fin n → ℝ) : CVec3 :=
   ∑ j : Fin n,
@@ -191,7 +191,7 @@ theorem patchGradDoubleLayerSeriesPos_def (p : ℕ) {n : ℕ} [NeZero n]
   unfold patchGradDoubleLayerSeriesPos; rfl
 
 /-- Truncated $p$-term series approximation to $\mathbf{M}_{k\Delta}'(\mathbf{r})$ for $h < 0$
-(Eqs. `(4.3)`–`(4.4)`). -/
+(Eqs. `(10)`–`(11)`). -/
 noncomputable def patchGradDoubleLayerSeriesNeg (p : ℕ) {n : ℕ} [NeZero n]
     (P : BoundaryElement.FlatPolygonPatch n) (k : ℝ) (r : Vec3) (r₀ : Fin n → ℝ) : CVec3 :=
   ∑ j : Fin n,
@@ -221,7 +221,7 @@ theorem patchGradDoubleLayerSeriesNeg_def (p : ℕ) {n : ℕ} [NeZero n]
         (localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r) (r₀ j)) := by
   unfold patchGradDoubleLayerSeriesNeg; rfl
 
-/-! ### 3D triangle-inequality phase bound along patch edges (Eq. `(5)`) -/
+/-! ### 3D triangle-inequality phase bound along patch edges (Eq. `(12)`) -/
 
 private lemma edgeTangent_vertex3D_eq {n : ℕ} [NeZero n]
     (P : BoundaryElement.FlatPolygonPatch n) (j : Fin n) :
@@ -243,7 +243,7 @@ theorem norm_sub_edgePoint_eq_r3D {n : ℕ} [NeZero n]
     norm_sub_segment_eq_r3D P.frame.norm_normal (P.vertex3D_ne_succ j) horth r s,
     localY'_def, patchLocalH_eq]
 
-/-- **Eq. `(5)`**: Reference vertex distance $r_0 = \|\mathbf{r} - \mathbf{v}_j\|$ in local
+/-- **Eq. `(12)`**: Reference vertex distance $r_0 = \|\mathbf{r} - \mathbf{v}_j\|$ in local
 coordinates $r(-x', |h|, z') = \sqrt{x'^2 + y'^2 + z'^2}$. -/
 theorem norm_sub_vertex3D_eq_r3D {n : ℕ} [NeZero n]
     (P : BoundaryElement.FlatPolygonPatch n) (j : Fin n) (r : Vec3) :
@@ -252,7 +252,7 @@ theorem norm_sub_vertex3D_eq_r3D {n : ℕ} [NeZero n]
         (localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r) := by
   simpa only [zero_smul, add_zero, zero_sub] using norm_sub_edgePoint_eq_r3D P j r 0
 
-/-- **Eq. `(5)`**: Triangle-inequality phase bound along the $j$-th edge of `P`:
+/-- **Eq. `(12)`**: Triangle-inequality phase bound along the $j$-th edge of `P`:
 $|k| |r(\mathbf{r}'(s)) - r_0| \le |k| l_j$ for $s \in [0, l_j]$. -/
 theorem patch_edge_phase_bound {n : ℕ}
     (P : BoundaryElement.FlatPolygonPatch n) (j : Fin n) (k : ℝ) (r : Vec3)
@@ -266,7 +266,7 @@ theorem patch_edge_phase_bound {n : ℕ}
   exact mul_le_mul_of_nonneg_left hs.2 (abs_nonneg k)
 
 /-- Radial variation bound $|r(t, |h|, z'_j) - \|\mathbf{r} - \mathbf{v}_j\|| \le l_j$ along the
-local segment interval $[-x'_j, l_j - x'_j]$ (Eqs. `(5)`–`(6)`). -/
+local segment interval $[-x'_j, l_j - x'_j]$ (Eqs. `(12)`–`(13)`). -/
 theorem abs_r3D_sub_vertex3D_le {n : ℕ} [NeZero n]
     (P : BoundaryElement.FlatPolygonPatch n) (j : Fin n) (r : Vec3)
     {t : ℝ} (ht : t ∈ Set.uIcc (-localX (P.vertex3D j) (P.vertex3D (j + 1)) r)
@@ -316,11 +316,9 @@ private lemma tendsto_seriesDy'H_sub (k x₁ x₂ y' z' r₀ : ℝ) :
       (tendsto_seriesDy'H_sub_atTop k x₁ x₂ y' hz r₀).add_const
         (exactDy'H k x₂ y' z' - exactDy'H k x₁ y' z')
 
-private lemma tendsto_seriesDz'H_sub (k x₁ x₂ : ℝ) {y' : ℝ} (hy : y' ≠ 0) (z' r₀ : ℝ) :
+private lemma tendsto_seriesDz'H_sub (k x₁ x₂ y' z' : ℝ) (hyz : y' ^ 2 + z' ^ 2 ≠ 0) (r₀ : ℝ) :
     Tendsto (fun p : ℕ ↦ seriesDz'H p k x₂ y' z' r₀ - seriesDz'H p k x₁ y' z' r₀) atTop
       (𝓝 (exactDz'H k x₂ y' z' - exactDz'H k x₁ y' z')) := by
-  have hyz : y' ^ 2 + z' ^ 2 ≠ 0 :=
-    (add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero hy) (sq_nonneg z')).ne'
   simpa only [sub_add_cancel, zero_add] using
     (tendsto_seriesDz'H_sub_atTop k x₁ x₂ y' z' hyz r₀).add_const
       (exactDz'H k x₂ y' z' - exactDz'H k x₁ y' z')
@@ -337,11 +335,9 @@ private lemma tendsto_seriesDy'2H_sub (k x₁ x₂ y' z' r₀ : ℝ) :
       (tendsto_seriesDy'2H_sub_atTop k x₁ x₂ y' hz r₀).add_const
         (exactDy'2H k x₂ y' z' - exactDy'2H k x₁ y' z')
 
-private lemma tendsto_seriesDz'y'H_sub (k x₁ x₂ : ℝ) {y' : ℝ} (hy : y' ≠ 0) (z' r₀ : ℝ) :
+private lemma tendsto_seriesDz'y'H_sub (k x₁ x₂ y' z' : ℝ) (hyz : y' ^ 2 + z' ^ 2 ≠ 0) (r₀ : ℝ) :
     Tendsto (fun p : ℕ ↦ seriesDz'y'H p k x₂ y' z' r₀ - seriesDz'y'H p k x₁ y' z' r₀) atTop
       (𝓝 (exactDz'y'H k x₂ y' z' - exactDz'y'H k x₁ y' z')) := by
-  have hyz : y' ^ 2 + z' ^ 2 ≠ 0 :=
-    (add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero hy) (sq_nonneg z')).ne'
   simpa only [sub_add_cancel, zero_add] using
     (tendsto_seriesDz'y'H_sub_atTop k x₁ x₂ y' z' hyz r₀).add_const
       (exactDz'y'H k x₂ y' z' - exactDz'y'H k x₁ y' z')
@@ -392,6 +388,35 @@ theorem tendsto_patchDoubleLayerSeriesPos_atTop {n : ℕ} [NeZero n]
   simp only [patchDoubleLayerSeriesPos_def, segmentJPos_eq]
   exact tendsto_finsetSum_loc Finset.univ fun j _ ↦ (tendsto_seriesDy'H_sub k _ _ _ _ (r₀ j)).neg
 
+/-- Unconditional $p \to \infty$ convergence of `patchDoubleLayerSeriesPos` to `patchDoubleLayer`
+at $h = 0$ away from the patch closure ($\mathbf{r} \notin \overline{\Delta}$). -/
+theorem tendsto_patchDoubleLayerSeriesPos_zero_offPatch_atTop {n : ℕ} [NeZero n]
+    (P : BoundaryElement.FlatPolygonPatch n) {k : ℝ} (hk : k ≠ 0) (r : Vec3)
+    (hh : patchHeight P r = 0)
+    (hout : patchOriginW P r ∉ TauCeti.filledHull
+      (BoundaryElement.polygonalLoop n P.hn P.vertices2D '' Set.Icc 0 (n : ℝ)))
+    (r₀ : Fin n → ℝ) :
+    Tendsto (fun p : ℕ ↦ patchDoubleLayerSeriesPos p P k r r₀) atTop
+      (𝓝 (patchDoubleLayer P k r)) := by
+  rw [patchDoubleLayer_eq_sum_zero_offPatch P hk r hh hout]
+  simp only [patchDoubleLayerSeriesPos_def, segmentJPos_eq]
+  exact tendsto_finsetSum_loc Finset.univ fun j _ ↦ (tendsto_seriesDy'H_sub k _ _ _ _ (r₀ j)).neg
+
+/-- Unconditional $p \to \infty$ convergence of `patchDoubleLayerSeriesPos` to `patchDoubleLayer`
+for $h \ge 0$ away from the patch closure ($h > 0$, or $h = 0$ with
+$\mathbf{r} \notin \overline{\Delta}$). -/
+theorem tendsto_patchDoubleLayerSeriesPos_nonneg_atTop {n : ℕ} [NeZero n]
+    (P : BoundaryElement.FlatPolygonPatch n) {k : ℝ} (hk : k ≠ 0) (r : Vec3)
+    (hnonneg : 0 ≤ patchHeight P r)
+    (hdom : patchHeight P r ≠ 0 ∨ patchOriginW P r ∉ TauCeti.filledHull
+      (BoundaryElement.polygonalLoop n P.hn P.vertices2D '' Set.Icc 0 (n : ℝ)))
+    (r₀ : Fin n → ℝ) :
+    Tendsto (fun p : ℕ ↦ patchDoubleLayerSeriesPos p P k r r₀) atTop
+      (𝓝 (patchDoubleLayer P k r)) := by
+  rw [patchDoubleLayer_eq_sum_nonneg P hk r hnonneg hdom]
+  simp only [patchDoubleLayerSeriesPos_def, segmentJPos_eq]
+  exact tendsto_finsetSum_loc Finset.univ fun j _ ↦ (tendsto_seriesDy'H_sub k _ _ _ _ (r₀ j)).neg
+
 /-- Unconditional $p \to \infty$ convergence of `patchDoubleLayerSeriesNeg` to `patchDoubleLayer`
 when $h < 0$. -/
 theorem tendsto_patchDoubleLayerSeriesNeg_atTop {n : ℕ} [NeZero n]
@@ -414,7 +439,48 @@ theorem tendsto_patchGradSingleLayerSeriesPos_atTop {n : ℕ} [NeZero n]
   simp only [patchGradSingleLayerSeriesPos_def, segmentGradI'Pos_eq, ← exactDxH_eq_seriesDxH]
   exact tendsto_finsetSum_loc Finset.univ fun j _ ↦
     (tendsto_const_nhds.add ((tendsto_seriesDy'H_sub k _ _ _ _ (r₀ j)).smul_const _)).add
-      ((tendsto_seriesDz'H_sub k _ _ hpos.ne' _ (r₀ j)).smul_const _)
+      ((tendsto_seriesDz'H_sub k _ _ _ _
+        (add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero hpos.ne') (sq_nonneg _)).ne'
+        (r₀ j)).smul_const _)
+
+/-- Unconditional $p \to \infty$ convergence of `patchGradSingleLayerSeriesPos` to
+`patchGradSingleLayer` at $h = 0$ away from the patch closure and extended edge lines
+($\mathbf{r} \notin \overline{\Delta}$ and $\forall j, z_j' \ne 0$). -/
+theorem tendsto_patchGradSingleLayerSeriesPos_zero_offPatch_atTop {n : ℕ} [NeZero n]
+    (P : BoundaryElement.FlatPolygonPatch n) {k : ℝ} (hk : k ≠ 0) (r : Vec3)
+    (hh : patchHeight P r = 0)
+    (hout : patchOriginW P r ∉ TauCeti.filledHull
+      (BoundaryElement.polygonalLoop n P.hn P.vertices2D '' Set.Icc 0 (n : ℝ)))
+    (hz : ∀ j : Fin n, localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r ≠ 0)
+    (r₀ : Fin n → ℝ) :
+    Tendsto (fun p : ℕ ↦ patchGradSingleLayerSeriesPos p P k r r₀) atTop
+      (𝓝 (patchGradSingleLayer P k r)) := by
+  rw [patchGradSingleLayer_eq_sum_zero_offPatch P hk r hh hout hz]
+  simp only [patchGradSingleLayerSeriesPos_def, segmentGradI'Pos_eq, ← exactDxH_eq_seriesDxH]
+  exact tendsto_finsetSum_loc Finset.univ fun j _ ↦
+    (tendsto_const_nhds.add ((tendsto_seriesDy'H_sub k _ _ _ _ (r₀ j)).smul_const _)).add
+      ((tendsto_seriesDz'H_sub k _ _ _ _
+        (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_ne_zero (hz j))).ne'
+        (r₀ j)).smul_const _)
+
+/-- Unconditional $p \to \infty$ convergence of `patchGradSingleLayerSeriesPos` to
+`patchGradSingleLayer` for $h \ge 0$ away from the patch closure and extended edge lines
+($h > 0$, or $h = 0$ with $\mathbf{r} \notin \overline{\Delta}$ and $\forall j, z_j' \ne 0$). -/
+theorem tendsto_patchGradSingleLayerSeriesPos_nonneg_atTop {n : ℕ} [NeZero n]
+    (P : BoundaryElement.FlatPolygonPatch n) {k : ℝ} (hk : k ≠ 0) (r : Vec3)
+    (hnonneg : 0 ≤ patchHeight P r)
+    (hdom : patchHeight P r ≠ 0 ∨
+      (patchOriginW P r ∉ TauCeti.filledHull
+        (BoundaryElement.polygonalLoop n P.hn P.vertices2D '' Set.Icc 0 (n : ℝ)) ∧
+       ∀ j : Fin n, localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r ≠ 0))
+    (r₀ : Fin n → ℝ) :
+    Tendsto (fun p : ℕ ↦ patchGradSingleLayerSeriesPos p P k r r₀) atTop
+      (𝓝 (patchGradSingleLayer P k r)) := by
+  rcases eq_or_lt_of_le hnonneg with hh0 | hpos
+  · rcases hdom with hne | ⟨hout, hz⟩
+    · exact absurd hh0.symm hne
+    · exact tendsto_patchGradSingleLayerSeriesPos_zero_offPatch_atTop P hk r hh0.symm hout hz r₀
+  · exact tendsto_patchGradSingleLayerSeriesPos_atTop P hk r hpos r₀
 
 /-- Unconditional $p \to \infty$ convergence of `patchGradSingleLayerSeriesNeg` to
 `patchGradSingleLayer` when $h < 0$. -/
@@ -427,7 +493,10 @@ theorem tendsto_patchGradSingleLayerSeriesNeg_atTop {n : ℕ} [NeZero n]
   simp only [patchGradSingleLayerSeriesNeg_def, segmentGradI'Neg_eq, ← exactDxH_eq_seriesDxH]
   exact tendsto_finsetSum_loc Finset.univ fun j _ ↦
     (tendsto_const_nhds.sub ((tendsto_seriesDy'H_sub k _ _ _ _ (r₀ j)).smul_const _)).add
-      ((tendsto_seriesDz'H_sub k _ _ (abs_ne_zero.mpr hneg.ne) _ (r₀ j)).smul_const _)
+      ((tendsto_seriesDz'H_sub k _ _ _ _
+        (add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero (abs_ne_zero.mpr hneg.ne))
+          (sq_nonneg _)).ne'
+        (r₀ j)).smul_const _)
 
 /-- Unconditional $p \to \infty$ convergence of `patchGradDoubleLayerSeriesPos` to
 `patchGradDoubleLayer` when $h > 0$. -/
@@ -440,7 +509,48 @@ theorem tendsto_patchGradDoubleLayerSeriesPos_atTop {n : ℕ} [NeZero n]
   simp only [patchGradDoubleLayerSeriesPos_def, segmentGradJ'Pos_eq, ← exactDxy'H_eq_seriesDxy'H]
   exact tendsto_finsetSum_loc Finset.univ fun j _ ↦
     (tendsto_const_nhds.sub ((tendsto_seriesDy'2H_sub k _ _ _ _ (r₀ j)).smul_const _)).sub
-      ((tendsto_seriesDz'y'H_sub k _ _ hpos.ne' _ (r₀ j)).smul_const _)
+      ((tendsto_seriesDz'y'H_sub k _ _ _ _
+        (add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero hpos.ne') (sq_nonneg _)).ne'
+        (r₀ j)).smul_const _)
+
+/-- Unconditional $p \to \infty$ convergence of `patchGradDoubleLayerSeriesPos` to
+`patchGradDoubleLayer` at $h = 0$ away from the patch closure and extended edge lines
+($\mathbf{r} \notin \overline{\Delta}$ and $\forall j, z_j' \ne 0$). -/
+theorem tendsto_patchGradDoubleLayerSeriesPos_zero_offPatch_atTop {n : ℕ} [NeZero n]
+    (P : BoundaryElement.FlatPolygonPatch n) {k : ℝ} (hk : k ≠ 0) (r : Vec3)
+    (hh : patchHeight P r = 0)
+    (hout : patchOriginW P r ∉ TauCeti.filledHull
+      (BoundaryElement.polygonalLoop n P.hn P.vertices2D '' Set.Icc 0 (n : ℝ)))
+    (hz : ∀ j : Fin n, localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r ≠ 0)
+    (r₀ : Fin n → ℝ) :
+    Tendsto (fun p : ℕ ↦ patchGradDoubleLayerSeriesPos p P k r r₀) atTop
+      (𝓝 (patchGradDoubleLayer P k r)) := by
+  rw [patchGradDoubleLayer_eq_sum_zero_offPatch P hk r hh hout hz]
+  simp only [patchGradDoubleLayerSeriesPos_def, segmentGradJ'Pos_eq, ← exactDxy'H_eq_seriesDxy'H]
+  exact tendsto_finsetSum_loc Finset.univ fun j _ ↦
+    (tendsto_const_nhds.sub ((tendsto_seriesDy'2H_sub k _ _ _ _ (r₀ j)).smul_const _)).sub
+      ((tendsto_seriesDz'y'H_sub k _ _ _ _
+        (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_ne_zero (hz j))).ne'
+        (r₀ j)).smul_const _)
+
+/-- Unconditional $p \to \infty$ convergence of `patchGradDoubleLayerSeriesPos` to
+`patchGradDoubleLayer` for $h \ge 0$ away from the patch closure and extended edge lines
+($h > 0$, or $h = 0$ with $\mathbf{r} \notin \overline{\Delta}$ and $\forall j, z_j' \ne 0$). -/
+theorem tendsto_patchGradDoubleLayerSeriesPos_nonneg_atTop {n : ℕ} [NeZero n]
+    (P : BoundaryElement.FlatPolygonPatch n) {k : ℝ} (hk : k ≠ 0) (r : Vec3)
+    (hnonneg : 0 ≤ patchHeight P r)
+    (hdom : patchHeight P r ≠ 0 ∨
+      (patchOriginW P r ∉ TauCeti.filledHull
+        (BoundaryElement.polygonalLoop n P.hn P.vertices2D '' Set.Icc 0 (n : ℝ)) ∧
+       ∀ j : Fin n, localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r ≠ 0))
+    (r₀ : Fin n → ℝ) :
+    Tendsto (fun p : ℕ ↦ patchGradDoubleLayerSeriesPos p P k r r₀) atTop
+      (𝓝 (patchGradDoubleLayer P k r)) := by
+  rcases eq_or_lt_of_le hnonneg with hh0 | hpos
+  · rcases hdom with hne | ⟨hout, hz⟩
+    · exact absurd hh0.symm hne
+    · exact tendsto_patchGradDoubleLayerSeriesPos_zero_offPatch_atTop P hk r hh0.symm hout hz r₀
+  · exact tendsto_patchGradDoubleLayerSeriesPos_atTop P hk r hpos r₀
 
 /-- Unconditional $p \to \infty$ convergence of `patchGradDoubleLayerSeriesNeg` to
 `patchGradDoubleLayer` when $h < 0$. -/
@@ -453,6 +563,9 @@ theorem tendsto_patchGradDoubleLayerSeriesNeg_atTop {n : ℕ} [NeZero n]
   simp only [patchGradDoubleLayerSeriesNeg_def, segmentGradJ'Neg_eq, ← exactDxy'H_eq_seriesDxy'H]
   exact tendsto_finsetSum_loc Finset.univ fun j _ ↦
     (tendsto_const_nhds.sub ((tendsto_seriesDy'2H_sub k _ _ _ _ (r₀ j)).smul_const _)).add
-      ((tendsto_seriesDz'y'H_sub k _ _ (abs_ne_zero.mpr hneg.ne) _ (r₀ j)).smul_const _)
+      ((tendsto_seriesDz'y'H_sub k _ _ _ _
+        (add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero (abs_ne_zero.mpr hneg.ne))
+          (sq_nonneg _)).ne'
+        (r₀ j)).smul_const _)
 
 end Papers.arxiv_2103_17196

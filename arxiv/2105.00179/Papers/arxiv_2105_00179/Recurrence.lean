@@ -12,7 +12,9 @@ no endorsement by the original author or copyright holder is implied.
 See README.md.
 -/
 
-public import Papers.arxiv_2105_00179.Preliminary
+public import Papers.arxiv_2105_00179.Defs
+import Papers.arxiv_2105_00179.Preliminary
+import Papers.arxiv_2105_00179.QRAndBenchmark
 
 /-!
 # Recurrence Coefficient Sequences and Theorem 3.1
@@ -20,7 +22,7 @@ public import Papers.arxiv_2105_00179.Preliminary
 This module constructs both the canonical `ε`-independent coefficient matrix `jungCoeff n`
 (`4, 7, 5, 5, …` on the first subdiagonal and minimal quadratic-recurrence diagonal entries) and
 the exact `ε`-dependent smallest-integer recurrence sequence `jungExactCoeff n ε` solving
-`\label{eq:diffeq1p}` and `\label{eq:diffeq2p}` in Section 3 of Soon-Mo Jung,
+eqs. (3.24) and (3.26) (main.tex:1364, 1432) in Section 3 of Soon-Mo Jung,
 *Hyers-Ulam stability of isometries on bounded domains*, `arXiv:2105.00179v1`:
 
 * `jungSubdiag`, `jungDiag`, `jungCoeff`: canonical `ε`-independent subdiagonal, diagonal, and
@@ -30,9 +32,9 @@ the exact `ε`-dependent smallest-integer recurrence sequence `jungExactCoeff n 
   `jungCoeff n` is an `IsJungCoeffSystem ε` for `n ≥ 2` and `0 < ε < jungEpsUpperBound _`,
   and `jungEpsUpperBound _ (jungCoeff n) = 1 / jungSigma (jungCoeff n)` for `n ≥ 3`.
 * `jungCoeff_preliminary_triangular_bounds`, `exists_preliminary_triangular_bounds`:
-  Theorem 3.1 (`\label{thm:ndlemma}`) for `jungCoeff n`.
+  Theorem 3.1 (main.tex:783) for `jungCoeff n`.
 * `jungExactPair`, `jungExactDiag`, `jungExactSubdiag`, `jungExactCoeff`: exact smallest-integer
-  recurrence solving `\label{eq:diffeq1p}` and `\label{eq:diffeq2p}` at tolerance `ε`, with
+  recurrence solving eqs. (3.24) and (3.26) at tolerance `ε`, with
   `isJungCoeffSystem_jungExactCoeff`, `jungExactCoeff_preliminary_triangular_bounds`, and
   `jungExactSubdiag_eq_four_of_small_eps`.
 -/
@@ -62,7 +64,7 @@ private lemma sum_fin_subdiag_sq {n : ℕ} {c : Fin n → Fin n → ℕ} {seq : 
 
 /-! ### 1. Canonical `ε`-independent subdiagonal and diagonal sequences -/
 
-/-- Canonical `ε`-independent subdiagonal sequence `4, 7, 5, 5, …` (`\label{eq:diffeq2p}`). -/
+/-- Canonical `ε`-independent subdiagonal sequence `4, 7, 5, 5, …` (eq. (3.26), main.tex:1432). -/
 def jungSubdiag : ℕ → ℕ
   | 0 => 4
   | 1 => 7
@@ -110,7 +112,7 @@ theorem jungSubdiag_pos (k : ℕ) : 0 < jungSubdiag k := (jungSubdiag_pos_and_le
 theorem jungSubdiag_le_nine (k : ℕ) : jungSubdiag k ≤ 9 := (jungSubdiag_pos_and_le_nine k).2
 
 /-- For every `S : ℕ`, there exists `c > 0` with `S ≤ (3 * c - 1) * (c - 1)`
-(`\label{eq:diffeq1p}`). -/
+(eq. (3.24), main.tex:1364). -/
 theorem exists_diag_quadratic_witness (S : ℕ) :
     ∃ c : ℕ, 0 < c ∧ S ≤ (3 * c - 1) * (c - 1) := by
   refine ⟨S + 2, by omega, ?_⟩
@@ -119,7 +121,7 @@ theorem exists_diag_quadratic_witness (S : ℕ) :
   nlinarith
 
 /-- Smallest positive integer `c_{jj}` satisfying `(3 c_{jj} - 1)(c_{jj} - 1) ≥ ∑_{r < j} s_r^2`
-for `jungSubdiag` (`\label{eq:diffeq1p}`). -/
+for `jungSubdiag` (eq. (3.24), main.tex:1364). -/
 noncomputable def jungDiag (j : ℕ) : ℕ :=
   Nat.find (exists_diag_quadratic_witness (∑ r ∈ Finset.range j, (jungSubdiag r) ^ 2))
 
@@ -133,18 +135,18 @@ theorem jungDiag_def (j : ℕ) :
 theorem jungDiag_pos (j : ℕ) : 0 < jungDiag j :=
   (Nat.find_spec (exists_diag_quadratic_witness _)).1
 
-/-- Every canonical diagonal coefficient `jungDiag j` satisfies `\label{eq:diffeq1p}`. -/
+/-- Every canonical diagonal coefficient `jungDiag j` satisfies eq. (3.24) (main.tex:1364). -/
 theorem jungDiag_spec (j : ℕ) :
     ∑ r ∈ Finset.range j, (jungSubdiag r) ^ 2 ≤ (3 * jungDiag j - 1) * (jungDiag j - 1) :=
   (Nat.find_spec (exists_diag_quadratic_witness _)).2
 
-/-- Minimality of `jungDiag j` among positive integers satisfying `\label{eq:diffeq1p}`. -/
+/-- Minimality of `jungDiag j` among positive integers satisfying eq. (3.24) (main.tex:1364). -/
 theorem jungDiag_min {j c : ℕ} (hc : 0 < c)
     (hquad : ∑ r ∈ Finset.range j, (jungSubdiag r) ^ 2 ≤ (3 * c - 1) * (c - 1)) :
     jungDiag j ≤ c :=
   Nat.find_min' _ ⟨hc, hquad⟩
 
-/-- Any positive integer `c < jungDiag j` fails `\label{eq:diffeq1p}`. -/
+/-- Any positive integer `c < jungDiag j` fails eq. (3.24) (main.tex:1364). -/
 theorem lt_sum_jungSubdiag_sq_of_lt_jungDiag {j c : ℕ} (hc : 0 < c) (hlt : c < jungDiag j) :
     (3 * c - 1) * (c - 1) < ∑ r ∈ Finset.range j, (jungSubdiag r) ^ 2 := by
   by_contra hle
@@ -204,7 +206,7 @@ theorem jungDiag_four : jungDiag 4 = 7 :=
 /-! ### 2. Canonical `ε`-independent coefficient matrix `jungCoeff` -/
 
 /-- Canonical `ε`-independent `n × n` lower-triangular coefficient matrix
-(`\label{thm:ndlemma}`). -/
+(Theorem 3.1, main.tex:783). -/
 noncomputable def jungCoeff (n : ℕ) (i j : Fin n) : ℕ :=
   if j < i then jungSubdiag j else if i = j then jungDiag i else 0
 
@@ -367,31 +369,31 @@ theorem jungEpsUpperBound_jungCoeff_eq {n : ℕ} (hn : 3 ≤ n) :
       exact Finset.sum_le_sum_of_subset (Finset.range_mono (by omega))
     omega
 
-/-- Evaluation `jungSigma (jungCoeff 4) = 90` (`\label{ex:1}`). -/
+/-- Evaluation `jungSigma (jungCoeff 4) = 90` (Example 5.1, main.tex:1752). -/
 @[simp, grind =]
 theorem jungSigma_jungCoeff_four : jungSigma (jungCoeff 4) = 90 := by
   rw [jungSigma_jungCoeff_eq_sum_range]; exact sum_range_sq_values.2.2.1
 
-/-- Evaluation `jungSigma (jungCoeff 5) = 115` (`\label{ex:2}`). -/
+/-- Evaluation `jungSigma (jungCoeff 5) = 115` (Example 5.2, main.tex:1828). -/
 @[simp, grind =]
 theorem jungSigma_jungCoeff_five : jungSigma (jungCoeff 5) = 115 := by
   rw [jungSigma_jungCoeff_eq_sum_range]; exact sum_range_sq_values.2.2.2
 
-/-- Evaluation `jungEpsUpperBound _ (jungCoeff 4) = 1 / 90` (`\label{ex:1}`). -/
+/-- Evaluation `jungEpsUpperBound _ (jungCoeff 4) = 1 / 90` (Example 5.1, main.tex:1752). -/
 @[simp, grind =]
 theorem jungEpsUpperBound_jungCoeff_four :
     jungEpsUpperBound (by decide : 2 ≤ 4) (jungCoeff 4) = 1 / 90 := by
   rw [jungEpsUpperBound_jungCoeff_eq (by decide), jungSigma_jungCoeff_four]; norm_num
 
-/-- Evaluation `jungEpsUpperBound _ (jungCoeff 5) = 1 / 115` (`\label{ex:2}`). -/
+/-- Evaluation `jungEpsUpperBound _ (jungCoeff 5) = 1 / 115` (Example 5.2, main.tex:1828). -/
 @[simp, grind =]
 theorem jungEpsUpperBound_jungCoeff_five :
     jungEpsUpperBound (by decide : 2 ≤ 5) (jungCoeff 5) = 1 / 115 := by
   rw [jungEpsUpperBound_jungCoeff_eq (by decide), jungSigma_jungCoeff_five]; norm_num
 
-/-! ### 3. Theorem 3.1 (`\label{thm:ndlemma}`) for `jungCoeff` -/
+/-! ### 3. Theorem 3.1 (main.tex:783) for `jungCoeff` -/
 
-/-- **Preliminary coordinate bounds** (Theorem 3.1, `\label{thm:ndlemma}`, `\label{eq:2021-1-22}`):
+/-- **Preliminary coordinate bounds** (Theorem 3.1, main.tex:783; eq. (3.2), main.tex:807):
 for `n ≥ 2`, `standardFrame n ⊆ D`, `f(0) = 0`, and `0 < ε < jungEpsUpperBound hn (jungCoeff n)`,
 upper-triangularized basis-image coordinates `e' i j` (`e' i i ≥ 0`) satisfy
 `-(jungCoeff n i j) * ε ≤ e' i j ≤ (jungCoeff n i j) * ε` for `j < i` and
@@ -417,9 +419,9 @@ theorem jungCoeff_preliminary_triangular_bounds {n : ℕ} (hn : 2 ≤ n)
   (isJungCoeffSystem_jungCoeff hn hε_pos hε_lt).triangular_coord_bounds
     hn hD hf0 hf hP he' hdiag_nonneg hε_pos hε_lt
 
-/-- **Existential form of Theorem 3.1** (`\label{thm:ndlemma}`): for `n ≥ 3` and
+/-- **Existential form of Theorem 3.1** (main.tex:783): for `n ≥ 3` and
 `0 < ε < 1 / jungSigma (jungCoeff n)`, there exist an orthogonal matrix `P` and upper-triangular
-basis-image coordinates `e'` satisfying `0 ≤ e' i i` and `\label{eq:2021-1-22}` with respect to
+basis-image coordinates `e'` satisfying `0 ≤ e' i i` and eq. (3.2) (main.tex:807) with respect to
 `jungCoeff n`. -/
 theorem exists_preliminary_triangular_bounds {n : ℕ} (hn : 3 ≤ n)
     {D : Set (EuclideanSpace ℝ (Fin n))} (hD : standardFrame n ⊆ D)
@@ -458,22 +460,22 @@ private noncomputable def jungExactSubdiagStep (ε : ℝ) (S d : ℕ) : ℕ := b
   else 9
 
 /-- Coupled strong-recursion step producing the smallest positive integers `(d_k, s_k)` solving
-`\label{eq:diffeq1p}` and `\label{eq:diffeq2p}` at index `k : ℕ` for tolerance `ε : ℝ`. -/
+eqs. (3.24) and (3.26) (main.tex:1364, 1432) at index `k : ℕ` for tolerance `ε : ℝ`. -/
 noncomputable def jungExactPair (ε : ℝ) : ℕ → ℕ × ℕ :=
   fun k ↦ @Nat.strongRecOn (fun _ ↦ ℕ × ℕ) k fun m ih ↦
     let S : ℕ := ∑ r ∈ Finset.attach (Finset.range m), (ih r.1 (Finset.mem_range.mp r.2)).2 ^ 2
     let d : ℕ := Nat.find (exists_diag_quadratic_witness S)
     (d, jungExactSubdiagStep ε S d)
 
-/-- Exact smallest-integer diagonal sequence `c_{kk}` solving `\label{eq:diffeq1p}` at `ε`. -/
+/-- Exact smallest-integer diagonal sequence `c_{kk}` solving eq. (3.24) (main.tex:1364) at `ε`. -/
 noncomputable def jungExactDiag (ε : ℝ) (k : ℕ) : ℕ := (jungExactPair ε k).1
 
-/-- Exact smallest-integer subdiagonal sequence `c_{(k+1)k}` solving `\label{eq:diffeq2p}`
+/-- Exact smallest-integer subdiagonal sequence `c_{(k+1)k}` solving eq. (3.26) (main.tex:1432)
 at `ε`. -/
 noncomputable def jungExactSubdiag (ε : ℝ) (k : ℕ) : ℕ := (jungExactPair ε k).2
 
-/-- Exact `ε`-dependent `n × n` lower-triangular coefficient matrix (`\label{eq:diffeq1p}`,
-`\label{eq:diffeq2p}`). -/
+/-- Exact `ε`-dependent `n × n` lower-triangular coefficient matrix (eqs. (3.24) and (3.26),
+main.tex:1364, 1432). -/
 noncomputable def jungExactCoeff (n : ℕ) (ε : ℝ) (i j : Fin n) : ℕ :=
   if j < i then jungExactSubdiag ε j else if i = j then jungExactDiag ε i else 0
 
@@ -534,13 +536,14 @@ private lemma jungExactSubdiag_eq (ε : ℝ) (k : ℕ) :
 theorem jungExactDiag_pos (ε : ℝ) (k : ℕ) : 0 < jungExactDiag ε k := by
   rw [jungExactDiag_eq]; exact (Nat.find_spec (exists_diag_quadratic_witness _)).1
 
-/-- Every exact diagonal entry `jungExactDiag ε k` satisfies `\label{eq:diffeq1p}`. -/
+/-- Every exact diagonal entry `jungExactDiag ε k` satisfies eq. (3.24) (main.tex:1364). -/
 theorem jungExactDiag_spec (ε : ℝ) (k : ℕ) :
     ∑ r ∈ Finset.range k, (jungExactSubdiag ε r) ^ 2 ≤
       (3 * jungExactDiag ε k - 1) * (jungExactDiag ε k - 1) := by
   rw [jungExactDiag_eq]; exact (Nat.find_spec (exists_diag_quadratic_witness _)).2
 
-/-- Minimality of `jungExactDiag ε k` among positive integers satisfying `\label{eq:diffeq1p}`. -/
+/-- Minimality of `jungExactDiag ε k` among positive integers satisfying
+eq. (3.24) (main.tex:1364). -/
 theorem jungExactDiag_min {ε : ℝ} {k c : ℕ} (hc : 0 < c)
     (hquad : ∑ r ∈ Finset.range k, (jungExactSubdiag ε r) ^ 2 ≤ (3 * c - 1) * (c - 1)) :
     jungExactDiag ε k ≤ c := by
@@ -643,7 +646,7 @@ theorem jungExactDiag_le_jungDiag {n : ℕ} (hn : 3 ≤ n) {ε : ℝ} (hε_pos :
   exact hS.trans (jungDiag_spec k)
 
 /-- For `n ≥ 3`, `0 < ε < 1 / jungSigma (jungCoeff n)`, and `k < n - 1`, `jungExactSubdiag ε k`
-satisfies `\label{eq:diffeq2p}`. -/
+satisfies eq. (3.26) (main.tex:1432). -/
 theorem jungExactSubdiag_spec {n : ℕ} (hn : 3 ≤ n) {ε : ℝ} (hε_pos : 0 < ε)
     (hε_lt : ε < 1 / (jungSigma (jungCoeff n) : ℝ)) {k : ℕ} (hk : k < n - 1) :
     0 < 1 - (jungExactDiag ε k : ℝ) * ε ∧
@@ -654,7 +657,7 @@ theorem jungExactSubdiag_spec {n : ℕ} (hn : 3 ≤ n) {ε : ℝ} (hε_pos : 0 <
     (jungExact_step_properties hn hε_pos hε_lt k hk).2.2.1⟩
 
 /-- Minimality of `jungExactSubdiag ε k` among positive integers satisfying
-`\label{eq:diffeq2p}`. -/
+eq. (3.26) (main.tex:1432). -/
 theorem jungExactSubdiag_min {n : ℕ} (hn : 3 ≤ n) {ε : ℝ} (hε_pos : 0 < ε)
     (hε_lt : ε < 1 / (jungSigma (jungCoeff n) : ℝ)) {k q : ℕ} (hk : k < n - 1) (hq : 0 < q)
     (hbound :
@@ -721,9 +724,9 @@ theorem isJungCoeffSystem_jungExactCoeff {n : ℕ} (hn : 3 ≤ n) {ε : ℝ} (h�
     rw [jungExactCoeff_self, jungExactCoeff_of_lt (by simp [Fin.lt_def]), hsum_eq]
     exact jungExactSubdiag_spec hn hε_pos hε_lt k.isLt
 
-/-- **Theorem 3.1 (`\label{thm:ndlemma}`) for `jungExactCoeff n ε`**: for `n ≥ 3` and
+/-- **Theorem 3.1 (main.tex:783) for `jungExactCoeff n ε`**: for `n ≥ 3` and
 `0 < ε < 1 / jungSigma (jungCoeff n)`, the upper-triangularized basis-image coordinates `e' i j`
-satisfy `\label{eq:2021-1-22}` with respect to `jungExactCoeff n ε`. -/
+satisfy eq. (3.2) (main.tex:807) with respect to `jungExactCoeff n ε`. -/
 theorem jungExactCoeff_preliminary_triangular_bounds {n : ℕ} (hn : 3 ≤ n)
     {D : Set (EuclideanSpace ℝ (Fin n))} (hD : standardFrame n ⊆ D)
     {ε : ℝ} {f : D → EuclideanSpace ℝ (Fin n)}

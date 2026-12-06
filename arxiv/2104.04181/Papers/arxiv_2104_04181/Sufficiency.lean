@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wanchun Liu, Daniel E. Quevedo, Karl H.
    Johansson, Branka Vucetic, Yonghui Li, "Stability Conditions for Remote State Estimation of
-   Multiple Systems over Multiple Markov Fading Channels", arXiv:2104.04181 (v1),
+   Multiple Systems over Multiple Markov Fading Channels", arXiv:2104.04181 (v3),
    https://arxiv.org/abs/2104.04181. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,37 +17,37 @@ public import Papers.arxiv_2104_04181.MarkovMarginals
 # Persistent Serial Scheduling Policy and Sufficiency of Theorem 1
 
 Constructs the deterministic stationary persistent serial scheduling policy
-(`\ref{sec:suf_policy}`, Fig. `\ref{fig:scheduling}`) from a finite-block channel-selection
+(`Section III-C`) from a finite-block channel-selection
 sequence $\mathbf{v}_1,\dots,\mathbf{v}_L$, establishes geometric tail bounds on no-reset streaks
 and AoI distributions across multi-sensor round-robin turns, and proves the sufficiency direction
-of Theorem 1 (`\ref{theo:main}`): $\rho_{\max}^2 \lambda_\infty < 1$ implies
+of Theorem 1 (): $\rho_{\max}^2 \lambda_\infty < 1$ implies
 `IsStabilizable ch proc`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2104.04181».minAoI`, `Papers.«arxiv-2104.04181».argMinLast`,
-  `Papers.«arxiv-2104.04181».scheduledSensor`, `Papers.«arxiv-2104.04181».turnPhase`: AoI-based
+- `Papers.arxiv_2104_04181.minAoI`, `Papers.arxiv_2104_04181.argMinLast`,
+  `Papers.arxiv_2104_04181.scheduledSensor`, `Papers.arxiv_2104_04181.turnPhase`: AoI-based
   recovery of the active sensor and intra-turn phase.
-- `Papers.«arxiv-2104.04181».persistentSerialPolicy`: deterministic stationary persistent serial
-  round-robin policy (`\ref{sec:suf_policy}`).
-- `Papers.«arxiv-2104.04181».turnsLeft`: remaining sensor turns before a target sensor is
+- `Papers.arxiv_2104_04181.persistentSerialPolicy`: deterministic stationary persistent serial
+  round-robin policy (`Section III-C`).
+- `Papers.arxiv_2104_04181.turnsLeft`: remaining sensor turns before a target sensor is
   scheduled.
-- `Papers.«arxiv-2104.04181».theorem_1_sufficiency`: sufficiency of
-  $\rho_{\max}^2 \lambda_\infty < 1$ for `IsStabilizable ch proc` (`\ref{theo:main}`).
+- `Papers.arxiv_2104_04181.theorem_1_sufficiency`: sufficiency of
+  $\rho_{\max}^2 \lambda_\infty < 1$ for `IsStabilizable ch proc` (`Theorem 1`).
 
 ## Source correspondence
 
-- `\label{sec:suf_policy}`, `\label{eq:policy_long}`, `\label{eq:policy_short}`,
-  `\label{eq:suf_rho}`: `minAoI`, `argMinLast`, `scheduledSensor`, `turnPhase`,
+- `Section III-C`, `Eq. (53)`, `Eq. (54)`,
+  `Eq. (56)`: `minAoI`, `argMinLast`, `scheduledSensor`, `turnPhase`,
   `persistentSerialPolicy`, `turnsLeft`.
-- `\label{theo:main}` (sufficiency): `theorem_1_sufficiency`.
+- `Theorem 1` (sufficiency): `theorem_1_sufficiency`.
 
 ## Formalization notes
 
-None in this module (see `README.md#formalization-notes` for paper-level errata).
+None in this module (see `README.md#formalization-notes` for paper-level discrepancy notes).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_04181
 
@@ -61,7 +61,7 @@ def minAoI {N : ℕ} [NeZero N] (φ : Fin N → ℕ) : ℕ :=
   Finset.univ.inf' Finset.univ_nonempty φ
 
 lemma minAoI_def {N : ℕ} [NeZero N] (φ : Fin N → ℕ) :
-    minAoI φ = Finset.univ.inf' Finset.univ_nonempty φ := rfl
+    minAoI φ = Finset.univ.inf' Finset.univ_nonempty φ := by rfl
 
 lemma minAoI_le {N : ℕ} [NeZero N] (φ : Fin N → ℕ) (i : Fin N) :
     minAoI φ ≤ φ i :=
@@ -84,7 +84,7 @@ def argMinLast {N : ℕ} [NeZero N] (φ : Fin N → ℕ) : Fin N :=
 
 lemma argMinLast_def {N : ℕ} [NeZero N] (φ : Fin N → ℕ) :
     argMinLast φ =
-      (Finset.univ.filter fun i ↦ φ i = minAoI φ).min' (minAoI_filter_nonempty φ) := rfl
+      (Finset.univ.filter fun i ↦ φ i = minAoI φ).min' (minAoI_filter_nonempty φ) := by rfl
 
 lemma argMinLast_spec {N : ℕ} [NeZero N] (φ : Fin N → ℕ) :
     φ (argMinLast φ) = minAoI φ :=
@@ -157,7 +157,7 @@ def scheduledSensor {N : ℕ} [NeZero N] (φ : Fin N → ℕ) : Fin N :=
   ⟨((argMinLast φ).1 + 1) % N, Nat.mod_lt _ (NeZero.pos N)⟩
 
 lemma scheduledSensor_def {N : ℕ} [NeZero N] (φ : Fin N → ℕ) :
-    scheduledSensor φ = ⟨((argMinLast φ).1 + 1) % N, Nat.mod_lt _ (NeZero.pos N)⟩ := rfl
+    scheduledSensor φ = ⟨((argMinLast φ).1 + 1) % N, Nat.mod_lt _ (NeZero.pos N)⟩ := by rfl
 
 lemma scheduledSensor_add_one {N : ℕ} [NeZero N] (φ : Fin N → ℕ) :
     scheduledSensor (fun i ↦ φ i + 1) = scheduledSensor φ := by
@@ -170,12 +170,12 @@ lemma scheduledSensor_update_reset {N : ℕ} [NeZero N] {φ : Fin N → ℕ}
   simp only [scheduledSensor_def, argMinLast_update_reset hpos k]
 
 /-- Periodic channel-selection phase `(φ (argMinLast φ) - 1) mod L` tracking the number of
-consecutive failed attempts in the current sensor's turn (`\ref{eq:suf_rho}`). -/
+consecutive failed attempts in the current sensor's turn (`Eq. (56)`). -/
 def turnPhase {N : ℕ} [NeZero N] (L : ℕ) [NeZero L] (φ : Fin N → ℕ) : Fin L :=
   ⟨(φ (argMinLast φ) - 1) % L, Nat.mod_lt _ (NeZero.pos L)⟩
 
 lemma turnPhase_def {N : ℕ} [NeZero N] (L : ℕ) [NeZero L] (φ : Fin N → ℕ) :
-    turnPhase L φ = ⟨(φ (argMinLast φ) - 1) % L, Nat.mod_lt _ (NeZero.pos L)⟩ := rfl
+    turnPhase L φ = ⟨(φ (argMinLast φ) - 1) % L, Nat.mod_lt _ (NeZero.pos L)⟩ := by rfl
 
 lemma turnPhase_add_one {N : ℕ} [NeZero N] (L : ℕ) [NeZero L] {φ : Fin N → ℕ}
     (hpos : ∀ i, 1 ≤ φ i) :
@@ -196,8 +196,8 @@ lemma turnPhase_update_reset {N : ℕ} [NeZero N] (L : ℕ) [NeZero L] {φ : Fin
   simp only [turnPhase_def, argMinLast_update_reset hpos k, ↓reduceIte, Nat.sub_self,
     Nat.zero_mod]
 
-/-- Persistent serial round-robin scheduling policy (`\ref{sec:suf_policy}`, `\ref{eq:policy_long}`,
-`\ref{eq:policy_short}`): persistently schedules `scheduledSensor φ` using the periodic channel
+/-- Persistent serial round-robin scheduling policy (`Section III-C`, `Eq. (53)`,
+`Eq. (54)`): persistently schedules `scheduledSensor φ` using the periodic channel
 selection rule `vSeq (turnPhase L φ)` until a packet succeeds, then advances to the next sensor. -/
 def persistentSerialPolicy {S : Type*} {N M : ℕ} [NeZero N] (L : ℕ) [NeZero L]
     (vSeq : Fin L → (S → Fin M)) : Policy N M S :=
@@ -206,7 +206,7 @@ def persistentSerialPolicy {S : Type*} {N M : ℕ} [NeZero N] (L : ℕ) [NeZero 
 lemma persistentSerialPolicy_def {S : Type*} {N M : ℕ} [NeZero N] (L : ℕ) [NeZero L]
     (vSeq : Fin L → (S → Fin M)) (φ : Fin N → ℕ) (s : S) :
     persistentSerialPolicy L vSeq φ s =
-      AdmissibleAction.single N M (scheduledSensor φ) (vSeq (turnPhase L φ) s) := rfl
+      AdmissibleAction.single N M (scheduledSensor φ) (vSeq (turnPhase L φ) s) := by rfl
 
 lemma persistentSerialPolicy_assign_scheduled {S : Type*} {N M : ℕ} [NeZero N] (L : ℕ) [NeZero L]
     (vSeq : Fin L → (S → Fin M)) (φ : Fin N → ℕ) (s : S) :
@@ -225,7 +225,7 @@ def turnsLeft {N : ℕ} [NeZero N] (φ : Fin N → ℕ) (n₀ : Fin N) : ℕ :=
   (n₀.1 + N - (scheduledSensor φ).1) % N
 
 lemma turnsLeft_def {N : ℕ} [NeZero N] (φ : Fin N → ℕ) (n₀ : Fin N) :
-    turnsLeft φ n₀ = (n₀.1 + N - (scheduledSensor φ).1) % N := rfl
+    turnsLeft φ n₀ = (n₀.1 + N - (scheduledSensor φ).1) % N := by rfl
 
 lemma turnsLeft_lt {N : ℕ} [NeZero N] (φ : Fin N → ℕ) (n₀ : Fin N) :
     turnsLeft φ n₀ < N :=
@@ -321,12 +321,12 @@ lemma noResetRowSum_def {S : Type*} [Fintype S] [DecidableEq S] {M L : ℕ} [NeZ
     noResetRowSum ch vSeq j r s =
       ∑ s' : S,
         wordProduct ch (fun t : Fin j ↦ vSeq ⟨(r.1 + t.1) % L, Nat.mod_lt _ (NeZero.pos L)⟩)
-          s s' := rfl
+          s s' := by rfl
 
 lemma noResetRowSum_zero {S : Type*} [Fintype S] [DecidableEq S] {M L : ℕ} [NeZero L]
     (ch : MarkovFadingChannel S M) (vSeq : Fin L → (S → Fin M)) (r : Fin L) (s : S) :
     noResetRowSum ch vSeq 0 r s = 1 := by
-  simp [noResetRowSum_def, wordProduct_zero, Matrix.one_apply]
+  simp [noResetRowSum_def ch, Matrix.one_apply]
 
 lemma noResetRowSum_nonneg {S : Type*} [Fintype S] [DecidableEq S] {M L : ℕ} [NeZero L]
     (ch : MarkovFadingChannel S M) (vSeq : Fin L → (S → Fin M))
@@ -1394,7 +1394,7 @@ private lemma stepTraceMSE_le_of_perronRoot_lt_one {S : Type*} [Fintype S] [Deci
         ENNReal.tsum_mul_right
     _ = ENNReal.ofReal B := by rw [(closedLoopDist ch π μ₀ t).tsum_coe, one_mul]
 
-/-- **Sufficiency of Theorem 1 (`\ref{theo:main}`)**: if $\rho_{\max}^2 \lambda_\infty < 1$,
+/-- **Sufficiency of Theorem 1 ()**: if $\rho_{\max}^2 \lambda_\infty < 1$,
 then there exists a finite-block persistent serial scheduling policy stabilizing all $N$ remote
 estimation loops in average mean-square error from every valid initial AoI and channel state. -/
 theorem theorem_1_sufficiency {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
@@ -1458,5 +1458,8 @@ theorem theorem_1_sufficiency {S : Type*} [Fintype S] [DecidableEq S] [Nonempty 
       exact lt_of_le_of_lt havg ENNReal.ofReal_lt_top
 
 end MainSufficiency
+
+attribute [nolint defsWithUnderscore]
+  minAoI argMinLast scheduledSensor turnPhase persistentSerialPolicy turnsLeft noResetRowSum
 
 end Papers.arxiv_2104_04181

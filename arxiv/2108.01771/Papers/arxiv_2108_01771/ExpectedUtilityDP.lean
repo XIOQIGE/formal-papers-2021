@@ -3,21 +3,23 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin M. Smith and Margaret P. Chapman,
    "On Exponential Utility and Conditional Value-at-Risk as Risk-Averse Performance Criteria",
-   arXiv:2108.01771 (v1, 2021), https://arxiv.org/abs/2108.01771.
+   arXiv:2108.01771 (v2, 2023), https://arxiv.org/abs/2108.01771.
    Original paper copyright (c) 2021 Kevin M. Smith and Margaret P. Chapman, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors or copyright holders is implied. See README.md. -/
 
-public import PaperLib.MeasureTheory.Constructions.UscMaximumSelection
+public import PaperLib.MeasureTheory.Constructions.SuslinSpace
+import PaperLib.MeasureTheory.Constructions.UscMaximumSelection
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.Topology.Semicontinuity.Basic
 public import Papers.arxiv_2108_01771.ControlModel
 public import Papers.arxiv_2108_01771.RiskAversion
 
 import PaperLib.MeasureTheory.Constructions.SuslinProbability
-import Mathlib.MeasureTheory.Measure.Prokhorov
+import PaperLib.MeasureTheory.Constructions.SuslinRadon
+import Mathlib.MeasureTheory.Measure.Portmanteau
 import Mathlib.Probability.Kernel.Composition.Comp
 import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 import Mathlib.Probability.Kernel.Composition.MapComap
@@ -34,22 +36,23 @@ $(\Omega, \mathcal{B}_\Omega)$ and proves the full measurable-selection and opti
 Exponential Utility optimal control (Section II-B, Section III-A, Assumption 1, Remark 1,
 Assumption 2, Algorithm 1, and Remark 3) of Smith and Chapman (2021), arXiv:2108.01771:
 
-1. **Markov Trajectory Kernels and Integral Bridges** (`root.tex` lines 274–286, 315):
+1. **Markov Trajectory Kernels and Integral Bridges** (`main.tex` lines 203–216, 230):
    constructs the trajectory Markov kernel `markovTrajFromEndKernel` and probability measure
    `markovTrajMeasure` ($P_x^\pi$) on `Trajectory S A M.horizon`, and proves that expectations
    and exponential moments against $P_x^\pi$ coincide with the backward recursions
    `policyExpMomentFromEnd`, `policyEU`, `policyTranslatedExpectation`, and `policyExpectation`.
-2. **Assumption 1 & Remark 1 Finiteness** (`root.tex` lines 296–303, 322, 418, 432–434):
+2. **Assumption 1 & Remark 1 Finiteness** (`main.tex` lines 218–225, 295–306):
    formalizes `ControlSystemModel.Assumption1EU` directly via integrable exponential moments,
    proves its `EReal` finiteness consequence for $V_\theta^*$ (`Remark 1`) without requiring
    upper cost bounds, and proves that `HasUpperCostBound` implies `Assumption1EU`.
-3. **Continuous Stochastic Kernels, Prokhorov Tightness, and L.S.C. Preservation**
-   (`root.tex` Footnote 9, Assumption 2, `supp_material.tex` Proof of Thm. 1 Part 1):
+3. **Continuous Stochastic Kernels, Suslin Inner Regularity, and L.S.C. Preservation**
+   (`main.tex` lines 201, 312–322, 381–383, Footnote 9, Assumption 2, Theorem 1):
    formalizes `IsContinuousKernel`, proves `continuous_integral_of_isContinuousKernel` for bounded
-   jointly continuous integrands via Prokhorov's tightness theorem, and proves
+   jointly continuous integrands on pseudometrizable Suslin Borel spaces via inner compact
+   regularity and Portmanteau open-set liminf, and proves
    `lowerSemicontinuous_integral_of_isContinuousKernel` for bounded lower semicontinuous integrands
    via monotone Yosida infimal-convolution approximation.
-4. **Assumption 2 and Full Algorithm 1 Optimality** (`root.tex` lines 440–475):
+4. **Assumption 2 and Full Algorithm 1 Optimality** (`main.tex` lines 312–336):
    proves that every Algorithm 1 iterate $V_t^\theta$ is lower semicontinuous, Borel measurable, and
    bounded, extracts Borel-measurable Bellman selectors $\mu_t^\theta : S \to A$ via
    `MeasureTheory.exists_measurable_mem_argmaxCorrespondence_of_upperSemicontinuous`, and proves
@@ -77,24 +80,24 @@ Assumption 2, Algorithm 1, and Remark 3) of Smith and Chapman (2021), arXiv:2108
 
 ## Source correspondence
 
-* Section II-B & II-C (`root.tex` lines 274–322, `\eqref{exputility}`):
+* Section II-B & II-C (`main.tex` lines 198–242, Eq. (5)):
   `trajSuccEquiv`, `ControlSystemModel.nextStateKernel`, `markovTrajFromEndKernel`,
   `markovTrajMeasure`, `integral_exp_cumulativeCost_eq_policyExpMoment`,
   `expUtility_markovTrajMeasure_eq_policyEU`,
   `integral_translatedCumulativeCost_eq_policyTranslatedExpectation`,
   `integral_cumulativeCost_eq_policyExpectation`.
-* Assumption 1 & Remark 1 (`root.tex` lines 296–303, 418, 432–434):
+* Assumption 1 & Remark 1 (`main.tex` lines 218–224, 295–306):
   `ControlSystemModel.Assumption1EU`, `hasUpperCostBound_imp_assumption1EU`,
   `policyEUEReal`, `ControlSystemModel.optimalEUValueEReal`,
   `cumCostLowerBound_le_optimalEUValueEReal_lt_top`.
-* Assumption 2, Algorithm 1, & Remark 3 (`root.tex` lines 440–475, Footnote 9):
+* Assumption 2, Algorithm 1, & Remark 3 (`main.tex` lines 312–336, Footnote 9):
   `IsContinuousKernel`, `continuous_integral_of_isContinuousKernel`,
   `lowerSemicontinuous_integral_of_isContinuousKernel`, `ControlSystemModel.Assumption2`,
   `ControlSystemModel.Assumption2.of_continuous`, `euDPFromEnd_lsc_and_bounds`,
   `lsc_uncurry_euDPActionValue`, `exists_euOptimalPolicy_of_assumption2`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set Topology
 open scoped ENNReal NNReal Topology BoundedContinuousFunction
@@ -107,6 +110,7 @@ section MarkovTrajectoryMeasure
 
 /-- Canonical measurable equivalence splitting off the initial `(x₀, u₀)` pair of a
 `(k + 1)`-step trajectory `Trajectory S A (k + 1) ≃ᵐ (S × A) × Trajectory S A k`. -/
+@[expose]
 def trajSuccEquiv (S A : Type*) [MeasurableSpace S] [MeasurableSpace A] (k : ℕ) :
     Trajectory S A (k + 1) ≃ᵐ (S × A) × Trajectory S A k where
   toFun ω := (ω.1 0, (Fin.tail ω.1, ω.2))
@@ -127,19 +131,18 @@ def trajSuccEquiv (S A : Type*) [MeasurableSpace S] [MeasurableSpace A] (k : ℕ
 @[simp, grind =]
 theorem trajSuccEquiv_apply {S A : Type*} [MeasurableSpace S] [MeasurableSpace A]
     (k : ℕ) (ω : Trajectory S A (k + 1)) :
-    trajSuccEquiv S A k ω = (ω.1 0, (Fin.tail ω.1, ω.2)) :=
-  rfl
+    trajSuccEquiv S A k ω = (ω.1 0, (Fin.tail ω.1, ω.2)) := by rfl
 
 @[simp, grind =]
 theorem trajSuccEquiv_symm_apply {S A : Type*} [MeasurableSpace S] [MeasurableSpace A]
     (k : ℕ) (p : (S × A) × Trajectory S A k) :
-    (trajSuccEquiv S A k).symm p = (Fin.cons p.1 p.2.1, p.2.2) :=
-  rfl
+    (trajSuccEquiv S A k).symm p = (Fin.cons p.1 p.2.1, p.2.2) := by rfl
 
 variable {S A D : Type*} [MeasurableSpace S] [MeasurableSpace A] [MeasurableSpace D]
 
 /-- One-step next-state Markov kernel `x ↦ (M.disturbanceKernel (x, μ x)).map (M.dynamics x (μ x))`
 induced by a Borel measurable feedback map `μ : S → A`. -/
+@[expose]
 noncomputable def ControlSystemModel.nextStateKernel (M : ControlSystemModel S A D)
     (μ : S → A) (hμ : Measurable μ) : Kernel S S where
   toFun x := (M.disturbanceKernel (x, μ x)).map (M.dynamics x (μ x))
@@ -160,8 +163,7 @@ noncomputable def ControlSystemModel.nextStateKernel (M : ControlSystemModel S A
 @[simp]
 theorem ControlSystemModel.nextStateKernel_apply (M : ControlSystemModel S A D)
     (μ : S → A) (hμ : Measurable μ) (x : S) :
-    M.nextStateKernel μ hμ x = (M.disturbanceKernel (x, μ x)).map (M.dynamics x (μ x)) :=
-  rfl
+    M.nextStateKernel μ hμ x = (M.disturbanceKernel (x, μ x)).map (M.dynamics x (μ x)) := by rfl
 
 instance ControlSystemModel.isMarkovKernel_nextStateKernel (M : ControlSystemModel S A D)
     (μ : S → A) (hμ : Measurable μ) :
@@ -180,6 +182,7 @@ theorem ControlSystemModel.integral_nextStateKernel (M : ControlSystemModel S A 
 
 /-- One-step trajectory Markov kernel lifting a tail trajectory kernel `K_tail` by prepending
 `(x, μ x)` and pushing forward along `M.nextStateKernel μ hμ`. -/
+@[expose]
 noncomputable def markovTrajStepKernel (M : ControlSystemModel S A D)
     (μ : S → A) (hμ : Measurable μ) {k : ℕ}
     (K_tail : Kernel S (Trajectory S A k)) [IsMarkovKernel K_tail] :
@@ -207,6 +210,7 @@ noncomputable def markovTrajStepKernel (M : ControlSystemModel S A D)
 
 /-- Inductive Markov kernel bundle constructing the last `k ≤ M.horizon` steps of a Markov
 policy trajectory kernel together with its `IsMarkovKernel` proof. -/
+@[expose]
 noncomputable def markovTrajFromEndBundle (M : ControlSystemModel S A D)
     (π : MarkovPolicy S A) (hπ : IsMeasurableMarkovPolicy M.horizon π) :
     (k : ℕ) → k ≤ M.horizon → {κ : Kernel S (Trajectory S A k) // IsMarkovKernel κ}
@@ -222,6 +226,7 @@ noncomputable def markovTrajFromEndBundle (M : ControlSystemModel S A D)
 
 /-- Markov trajectory kernel `x ↦ P_x^\pi` on `Trajectory S A k` for the last `k ≤ N` time steps
 of a Borel-measurable Markov policy `π ∈ Π'`. -/
+@[expose]
 noncomputable def markovTrajFromEndKernel (M : ControlSystemModel S A D)
     (π : MarkovPolicy S A) (hπ : IsMeasurableMarkovPolicy M.horizon π)
     (k : ℕ) (hk : k ≤ M.horizon) : Kernel S (Trajectory S A k) :=
@@ -235,7 +240,8 @@ instance isMarkovKernel_markovTrajFromEndKernel (M : ControlSystemModel S A D)
 
 /-- Trajectory probability measure `P_x^\pi` on `(Trajectory S A M.horizon, \mathcal{B}_\Omega)`
 induced by initial state `x ∈ S` and Borel-measurable Markov policy `π ∈ Π'`
-(Section II-B, `root.tex` line 286). -/
+(Section II-B, `main.tex` line 215). -/
+@[expose]
 noncomputable def markovTrajMeasure (M : ControlSystemModel S A D)
     (π : MarkovPolicy S A) (hπ : IsMeasurableMarkovPolicy M.horizon π) (x : S) :
     Measure (Trajectory S A M.horizon) :=
@@ -298,54 +304,53 @@ theorem integral_markovTrajFromEndKernel_zero (M : ControlSystemModel S A D)
     (π : MarkovPolicy S A) (hπ : IsMeasurableMarkovPolicy M.horizon π)
     {g : Trajectory S A 0 → ℝ} (hg : Measurable g) (x : S) :
     ∫ ω, g ω ∂(markovTrajFromEndKernel M π hπ 0 (Nat.zero_le _) x) = g (Fin.elim0, x) := by
-  dsimp only [markovTrajFromEndKernel, markovTrajFromEndBundle]
+  rw [show markovTrajFromEndKernel M π hπ 0 (Nat.zero_le _) =
+      Kernel.deterministic (fun s : S ↦ ((Fin.elim0 : Fin 0 → S × A), s))
+        (measurable_const.prodMk measurable_id) from rfl]
   exact Kernel.integral_deterministic' _ hg.stronglyMeasurable
 
 /-- Tail cumulative cost over the final `k` steps of a trajectory `Trajectory S A k`. -/
+@[expose]
 def ControlSystemModel.tailCost (M : ControlSystemModel S A D) :
     (k : ℕ) → Trajectory S A k → ℝ
   | k, ω => M.terminalCost ω.2 + ∑ t : Fin k, M.stageCost (ω.1 t).1 (ω.1 t).2
 
-@[simp, grind =]
 theorem ControlSystemModel.tailCost_def (M : ControlSystemModel S A D)
     (k : ℕ) (ω : Trajectory S A k) :
-    M.tailCost k ω = M.terminalCost ω.2 + ∑ t : Fin k, M.stageCost (ω.1 t).1 (ω.1 t).2 :=
-  rfl
+    M.tailCost k ω = M.terminalCost ω.2 + ∑ t : Fin k, M.stageCost (ω.1 t).1 (ω.1 t).2 := by rfl
 
 /-- At `k = M.horizon`, `M.tailCost M.horizon` coincides definitionally with `M.cumulativeCost`. -/
 @[simp, grind =]
 theorem ControlSystemModel.tailCost_horizon (M : ControlSystemModel S A D)
     (ω : Trajectory S A M.horizon) :
-    M.tailCost M.horizon ω = M.cumulativeCost ω :=
-  rfl
+    M.tailCost M.horizon ω = M.cumulativeCost ω := by rfl
 
 /-- Translated non-negative tail cumulative cost over the final `k` steps of a trajectory. -/
+@[expose]
 def ControlSystemModel.tailTranslatedCost (M : ControlSystemModel S A D) :
     (k : ℕ) → Trajectory S A k → ℝ
   | k, ω => M.translatedTerminalCost ω.2 +
       ∑ t : Fin k, M.translatedStageCost (ω.1 t).1 (ω.1 t).2
 
-@[simp, grind =]
 theorem ControlSystemModel.tailTranslatedCost_def (M : ControlSystemModel S A D)
     (k : ℕ) (ω : Trajectory S A k) :
     M.tailTranslatedCost k ω =
-      M.translatedTerminalCost ω.2 + ∑ t : Fin k, M.translatedStageCost (ω.1 t).1 (ω.1 t).2 :=
-  rfl
+      M.translatedTerminalCost ω.2 +
+        ∑ t : Fin k, M.translatedStageCost (ω.1 t).1 (ω.1 t).2 := by rfl
 
 /-- At `k = M.horizon`, `M.tailTranslatedCost M.horizon` coincides definitionally with
 `M.translatedCumulativeCost`. -/
 @[simp, grind =]
 theorem ControlSystemModel.tailTranslatedCost_horizon (M : ControlSystemModel S A D)
     (ω : Trajectory S A M.horizon) :
-    M.tailTranslatedCost M.horizon ω = M.translatedCumulativeCost ω :=
-  rfl
+    M.tailTranslatedCost M.horizon ω = M.translatedCumulativeCost ω := by rfl
 
 /-- Decomposition of `tailCost (k + 1)` along `(trajSuccEquiv S A k).symm`. -/
 theorem ControlSystemModel.tailCost_succ (M : ControlSystemModel S A D)
     (k : ℕ) (x : S) (u : A) (ω' : Trajectory S A k) :
     M.tailCost (k + 1) ((trajSuccEquiv S A k).symm ((x, u), ω')) =
       M.stageCost x u + M.tailCost k ω' := by
-  simp only [tailCost_def, trajSuccEquiv_symm_apply, Fin.sum_univ_succ, Fin.cons_zero,
+  simp only [M.tailCost_def, trajSuccEquiv_symm_apply, Fin.sum_univ_succ, Fin.cons_zero,
     Fin.cons_succ]
   ring
 
@@ -354,7 +359,7 @@ theorem ControlSystemModel.tailTranslatedCost_succ (M : ControlSystemModel S A D
     (k : ℕ) (x : S) (u : A) (ω' : Trajectory S A k) :
     M.tailTranslatedCost (k + 1) ((trajSuccEquiv S A k).symm ((x, u), ω')) =
       M.translatedStageCost x u + M.tailTranslatedCost k ω' := by
-  simp only [tailTranslatedCost_def, trajSuccEquiv_symm_apply, Fin.sum_univ_succ, Fin.cons_zero,
+  simp only [M.tailTranslatedCost_def, trajSuccEquiv_symm_apply, Fin.sum_univ_succ, Fin.cons_zero,
     Fin.cons_succ]
   ring
 
@@ -372,7 +377,7 @@ theorem ControlSystemModel.measurable_tailTranslatedCost (M : ControlSystemModel
   refine Finset.measurable_sum Finset.univ fun t _ ↦ ?_
   exact M.measurable_translatedStageCost.comp (measurable_pi_apply t |>.comp measurable_fst)
 
-/-- Borel measurability of `M.cumulativeCost` (Section II-B, `root.tex` line 274). -/
+/-- Borel measurability of `M.cumulativeCost` (Section II-B, `main.tex` line 203). -/
 theorem ControlSystemModel.measurable_cumulativeCost (M : ControlSystemModel S A D) :
     Measurable M.cumulativeCost :=
   M.measurable_tailCost M.horizon
@@ -496,7 +501,7 @@ theorem integral_exp_cumulativeCost_eq_policyExpMoment (M : ControlSystemModel S
   integral_exp_tailCost_eq_policyExpMomentFromEnd M hM θ hπ le_rfl x
 
 /-- Exact identity between `expUtility (markovTrajMeasure M π hπ x) θ M.cumulativeCost` and
-`M.policyEU θ π x` (`\eqref{exputility}`, `root.tex` line 315). -/
+`M.policyEU θ π x` (Eq. (5), `main.tex` line 230). -/
 theorem expUtility_markovTrajMeasure_eq_policyEU (M : ControlSystemModel S A D)
     {θ dBar : ℝ} (hθ : θ < 0) (hM : M.HasUpperCostBound dBar)
     {π : MarkovPolicy S A} (hπ : IsMeasurableMarkovPolicy M.horizon π) (x : S) :
@@ -528,7 +533,7 @@ private lemma integral_const_add_prob {Ω : Type*} [MeasurableSpace Ω]
   rw [integral_add (integrable_const c) hf, integral_const, probReal_univ, one_smul]
 
 /-- Exact identity between `expUtilityTranslated (markovTrajMeasure M π hπ x) θ b Z'` and
-`M.policyEU θ π x` (`\eqref{exputility}`, `root.tex` line 315). -/
+`M.policyEU θ π x` (Eq. (5), `main.tex` line 230). -/
 theorem expUtilityTranslated_markovTrajMeasure_eq_policyEU (M : ControlSystemModel S A D)
     {θ dBar : ℝ} (hθ : θ < 0) (hM : M.HasUpperCostBound dBar)
     {π : MarkovPolicy S A} (hπ : IsMeasurableMarkovPolicy M.horizon π) (x : S) :
@@ -596,7 +601,7 @@ theorem integral_tailTranslatedCost_eq_policyTranslatedFromEnd (M : ControlSyste
     rfl
 
 /-- Exact risk-neutral translated expectation identity
-`E_x^\pi(Z') = policyTranslatedExpectation` (`root.tex` lines 286, 650). -/
+`E_x^\pi(Z') = policyTranslatedExpectation` (`main.tex` lines 215, 418). -/
 theorem integral_translatedCumulativeCost_eq_policyTranslatedExpectation
     (M : ControlSystemModel S A D) {dBar : ℝ} (hM : M.HasUpperCostBound dBar)
     {π : MarkovPolicy S A} (hπ : IsMeasurableMarkovPolicy M.horizon π) (x : S) :
@@ -605,7 +610,7 @@ theorem integral_translatedCumulativeCost_eq_policyTranslatedExpectation
   integral_tailTranslatedCost_eq_policyTranslatedFromEnd M hM hπ le_rfl x
 
 /-- Exact risk-neutral expectation identity `E_x^\pi(Z) = policyExpectation`
-(Section II-B, `root.tex` lines 280, 286). -/
+(Section II-B, `main.tex` lines 208, 215). -/
 theorem integral_cumulativeCost_eq_policyExpectation (M : ControlSystemModel S A D)
     {dBar : ℝ} (hM : M.HasUpperCostBound dBar)
     {π : MarkovPolicy S A} (hπ : IsMeasurableMarkovPolicy M.horizon π) (x : S) :
@@ -630,26 +635,25 @@ section Assumption1AndRemark1
 
 variable {S A D : Type*} [MeasurableSpace S] [MeasurableSpace A] [MeasurableSpace D]
 
-/-- Assumption 1 (Condition 1) for Exponential Utility optimal control (`root.tex` lines 296–299):
+/-- Assumption 1 (Condition 1) for Exponential Utility optimal control (`main.tex` lines 218–221):
 there exists a non-empty parameter set `Θ ⊆ (-∞, 0)` such that for every `θ ∈ Θ`, some
 Borel-measurable Markov policy `π_θ ∈ Π'` satisfies `E_x^{\pi_θ}(exp((-\theta/2) Z')) < +∞`
 for every initial state `x ∈ S`. -/
+@[expose]
 def ControlSystemModel.Assumption1EU (M : ControlSystemModel S A D) (Θ : Set ℝ) : Prop :=
   Θ.Nonempty ∧ Θ ⊆ Set.Iio 0 ∧
     ∀ θ ∈ Θ, ∃ (π : MarkovPolicy S A) (hπ : IsMeasurableMarkovPolicy M.horizon π),
       ∀ x : S, Integrable (fun ω ↦ Real.exp ((-θ / 2) * M.translatedCumulativeCost ω))
         (markovTrajMeasure M π hπ x)
 
-@[simp, grind =]
 theorem ControlSystemModel.assumption1EU_iff (M : ControlSystemModel S A D) (Θ : Set ℝ) :
     M.Assumption1EU Θ ↔
       Θ.Nonempty ∧ Θ ⊆ Set.Iio 0 ∧
         ∀ θ ∈ Θ, ∃ (π : MarkovPolicy S A) (hπ : IsMeasurableMarkovPolicy M.horizon π),
           ∀ x : S, Integrable (fun ω ↦ Real.exp ((-θ / 2) * M.translatedCumulativeCost ω))
-            (markovTrajMeasure M π hπ x) :=
-  Iff.rfl
+            (markovTrajMeasure M π hπ x) := by rfl
 
-/-- Sufficient condition for Assumption 1 (`root.tex` line 303): if stage and terminal costs are
+/-- Sufficient condition for Assumption 1 (`main.tex` line 225): if stage and terminal costs are
 bounded above (`M.HasUpperCostBound dBar`) and `[Nonempty A]`, then `M.Assumption1EU (Iio 0)`
 holds. -/
 theorem hasUpperCostBound_imp_assumption1EU (M : ControlSystemModel S A D) [Nonempty A]
@@ -662,7 +666,8 @@ theorem hasUpperCostBound_imp_assumption1EU (M : ControlSystemModel S A D) [None
     integrable_exp_translatedCumulativeCost M (Set.mem_Iio.mp hθ) hM p₀.2 x⟩
 
 /-- Extended-real Exponential Utility `\rho_\theta(Z) \in \overline{\mathbb{R}}` matching
-`root.tex` Footnote on line 322 (`log(+∞) := +∞`, so `E(e^{(-\theta/2) Z'}) = +∞` gives `+∞`). -/
+standard extended convention (`log(+∞) := +∞`, so `E(e^{(-\theta/2) Z'}) = +∞` gives `+∞`). -/
+@[expose]
 noncomputable def policyEUEReal {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (θ b : ℝ) (Z' : Ω → ℝ) : EReal :=
   let I : ℝ≥0∞ := ∫⁻ ω, ENNReal.ofReal (Real.exp ((-θ / 2) * Z' ω)) ∂P
@@ -716,14 +721,15 @@ theorem coe_le_policyEUEReal {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
 /-- Extended-real optimal EU value function `V_\theta^*(x) \in \overline{\mathbb{R}}` over all
 Borel-measurable Markov policies `π ∈ Π'` (Section III, Problem 1 & Remark 1,
-`root.tex` lines 413, 433). -/
+`main.tex` lines 297, 304–306). -/
+@[expose]
 noncomputable def ControlSystemModel.optimalEUValueEReal (M : ControlSystemModel S A D)
     (θ : ℝ) (x : S) : EReal :=
   ⨅ p : {π : MarkovPolicy S A // IsMeasurableMarkovPolicy M.horizon π},
     policyEUEReal (markovTrajMeasure M p.1 p.2 x) θ M.cumCostLowerBound
       M.translatedCumulativeCost
 
-/-- Remark 1 (`root.tex` lines 418, 432–434): under `Assumption1EU M Θ` and `θ ∈ Θ`, the
+/-- Remark 1 (`main.tex` lines 304–306): under `Assumption1EU M Θ` and `θ ∈ Θ`, the
 optimal EU value `M.optimalEUValueEReal θ x` satisfies `\underline{b} ≤ V_\theta^*(x) < +∞`
 for every initial state `x ∈ S` (hence is finite in `ℝ` / `EReal`) without requiring upper cost
 bounds. -/
@@ -797,20 +803,19 @@ end Assumption1AndRemark1
 section ContinuousKernels
 
 /-- Continuity of a Markov stochastic kernel `κ : Kernel P D` wrt the narrow (weak) topology on
-`ProbabilityMeasure D` (Section III-A, Footnote 9 & Assumption 2(1), `root.tex` lines 271, 442). -/
+`ProbabilityMeasure D` (Section III-A, Footnote 9 & Assumption 2(1), `main.tex` lines 201, 314). -/
+@[expose]
 def IsContinuousKernel {P D : Type*} [TopologicalSpace P] [MeasurableSpace P] [TopologicalSpace D]
     [MeasurableSpace D] [OpensMeasurableSpace D] (κ : Kernel P D) [IsMarkovKernel κ] : Prop :=
   Continuous (fun p : P ↦ (κ p).toProbabilityMeasure)
 
-@[simp, grind =]
 theorem isContinuousKernel_iff {P D : Type*} [TopologicalSpace P] [MeasurableSpace P]
     [TopologicalSpace D] [MeasurableSpace D] [OpensMeasurableSpace D] (κ : Kernel P D)
     [IsMarkovKernel κ] :
-    IsContinuousKernel κ ↔ Continuous (fun p : P ↦ (κ p).toProbabilityMeasure) :=
-  Iff.rfl
+    IsContinuousKernel κ ↔ Continuous (fun p : P ↦ (κ p).toProbabilityMeasure) := by rfl
 
 /-- Any state/control-independent disturbance kernel `Kernel.const P μ` is a continuous stochastic
-kernel (`root.tex` Footnote 9). -/
+kernel (`main.tex` line 201, Footnote 9). -/
 theorem isContinuousKernel_const {P D : Type*} [TopologicalSpace P] [MeasurableSpace P]
     [TopologicalSpace D] [MeasurableSpace D] [OpensMeasurableSpace D] (μ : Measure D)
     [IsProbabilityMeasure μ] :
@@ -820,7 +825,7 @@ theorem isContinuousKernel_const {P D : Type*} [TopologicalSpace P] [MeasurableS
   exact continuous_const
 
 /-- Pulling back a continuous stochastic kernel along a continuous map yields a continuous
-stochastic kernel (e.g., `(x, s, u) ↦ p(· | x, u)`, `supp_material.tex` line 131). -/
+stochastic kernel (e.g., `(x, s, u) ↦ p(· | x, u)`, `main.tex` lines 201, 314). -/
 theorem isContinuousKernel_comap {P Q D : Type*} [TopologicalSpace P] [TopologicalSpace Q]
     [TopologicalSpace D] [MeasurableSpace P] [MeasurableSpace Q] [MeasurableSpace D]
     [OpensMeasurableSpace D] {κ : Kernel Q D} [IsMarkovKernel κ]
@@ -831,12 +836,13 @@ theorem isContinuousKernel_comap {P Q D : Type*} [TopologicalSpace P] [Topologic
   exact hκ.comp hφ_cont
 
 /-- **Continuous kernel integration (Bertsekas–Shreve Prop. 7.30)**: if `κ : Kernel P D` is a
-continuous Markov kernel into a Polish Borel space `D`, `P` is first-countable, and
-`g : P × D → ℝ` is jointly continuous and bounded, then `p ↦ ∫ w, g (p, w) ∂(κ p)` is
-continuous on `P`. -/
+continuous Markov kernel into a pseudometrizable Suslin Borel space `D` (in particular, any
+Bertsekas–Shreve Borel space), `P` is first-countable, and `g : P × D → ℝ` is jointly continuous
+and bounded, then `p ↦ ∫ w, g (p, w) ∂(κ p)` is continuous on `P`. -/
 theorem continuous_integral_of_isContinuousKernel {P D : Type*}
     [TopologicalSpace P] [FirstCountableTopology P] [MeasurableSpace P]
-    [TopologicalSpace D] [PolishSpace D] [MeasurableSpace D] [BorelSpace D]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [MeasurableSpace D] [BorelSpace D]
     {κ : Kernel P D} [IsMarkovKernel κ] (hκ : IsContinuousKernel κ)
     {g : P × D → ℝ} (hg_cont : Continuous g) (hg_bdd : ∃ M : ℝ, ∀ q : P × D, |g q| ≤ M) :
     Continuous (fun p : P ↦ ∫ w, g (p, w) ∂(κ p)) := by
@@ -844,31 +850,25 @@ theorem continuous_integral_of_isContinuousKernel {P D : Type*}
   let M₀ : ℝ := max M 0
   have hM₀_nonneg : 0 ≤ M₀ := le_max_right M 0
   have hM' : ∀ q : P × D, |g q| ≤ M₀ := fun q ↦ (hM q).trans (le_max_left M 0)
-  let _ : MetricSpace D := TopologicalSpace.completelyMetrizableMetric D
-  have _ : CompleteSpace D := TopologicalSpace.complete_completelyMetrizableMetric D
+  let _ : PseudoMetricSpace D := TopologicalSpace.pseudoMetrizableSpacePseudoMetric D
+  let _ : MetricSpace D := @MetricSpace.ofT0PseudoMetricSpace D _ inferInstance
   refine continuous_iff_seqContinuous.mpr fun pSeq p hp ↦ ?_
   let μSeq : ℕ → ProbabilityMeasure D := fun n ↦ (κ (pSeq n)).toProbabilityMeasure
   let μ : ProbabilityMeasure D := (κ p).toProbabilityMeasure
   have hμ_lim : Tendsto μSeq atTop (𝓝 μ) := (hκ.tendsto p).comp hp
-  let S : Set (ProbabilityMeasure D) := insert μ (Set.range μSeq)
-  have hS_compact : IsCompact S := hμ_lim.isCompact_insert_range
-  have hS_closure : IsCompact (closure S) := by
-    rw [hS_compact.isClosed.closure_eq]
-    exact hS_compact
-  have h_tight : IsTightMeasureSet {((ν : ProbabilityMeasure D) : Measure D) | ν ∈ S} :=
-    isTightMeasureSet_of_isCompact_closure hS_closure
   rw [Metric.tendsto_atTop]
   intro ε hε
-  let δ : ℝ := ε / (8 * (M₀ + 1))
-  have hδ_pos : 0 < δ := by positivity
-  obtain ⟨K, hK_compact, hK_tight⟩ :=
-    (isTightMeasureSet_iff_exists_isCompact_measure_compl_le.mp h_tight)
-      (ENNReal.ofReal δ) (ENNReal.ofReal_pos.mpr hδ_pos)
-  have hK_meas : MeasurableSet K := hK_compact.isClosed.measurableSet
-  have hK_real : ∀ n : ℕ, (μSeq n : Measure D).real Kᶜ ≤ δ := fun n ↦ by
-    have hle := hK_tight (μSeq n : Measure D) ⟨μSeq n, Or.inr ⟨n, rfl⟩, rfl⟩
-    exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top hle).trans_eq
-      (ENNReal.toReal_ofReal hδ_pos.le)
+  let δ : ℝ := min (ε / (8 * (M₀ + 1))) (1 / 2)
+  have hδ_pos : 0 < δ := lt_min (by positivity) (by norm_num)
+  have hδ_le_half : δ ≤ 1 / 2 := min_le_right _ _
+  have hδ_le_eps : δ ≤ ε / (8 * (M₀ + 1)) := min_le_left _ _
+  have hinner : (μ : Measure D).InnerRegular :=
+    IsSuslinSpace.innerRegular_of_isFiniteMeasure (μ : Measure D)
+  have hr_lt : ENNReal.ofReal (1 - δ / 2) < (μ : Measure D) Set.univ := by
+    rw [measure_univ]
+    exact ENNReal.ofReal_lt_one.mpr (by linarith)
+  obtain ⟨K, _, hK_compact, hK_lt⟩ :=
+    hinner.innerRegular MeasurableSet.univ (ENNReal.ofReal (1 - δ / 2)) hr_lt
   have h_loc : ∀ w : D, ∃ U : Set P, ∃ V : Set D, IsOpen U ∧ p ∈ U ∧ IsOpen V ∧
       (w ∈ K → w ∈ V ∧ ∀ p' ∈ U, ∀ w' ∈ V, |g (p', w') - g (p, w)| < ε / 8) := fun w ↦ by
     by_cases hwK : w ∈ K
@@ -884,11 +884,15 @@ theorem continuous_integral_of_isContinuousKernel {P D : Type*}
   obtain ⟨s, hs_sub, hs_fin, hs_cov⟩ := hK_compact.elim_finite_subcover_image
     (fun w _ ↦ hVo w) (fun w hw ↦ mem_biUnion hw (hUV_spec w hw).1)
   let U_tot : Set P := ⋂ w ∈ s, U w
+  let V_tot : Set D := ⋃ w ∈ s, V w
   have hU_tot_open : IsOpen U_tot := hs_fin.isOpen_biInter fun w _ ↦ hUo w
   have hpU_tot : p ∈ U_tot := mem_iInter₂.mpr fun w _ ↦ hpU w
-  have h_unif : ∀ p' ∈ U_tot, ∀ w' ∈ K, |g (p', w') - g (p, w')| < ε / 4 := by
+  have hV_tot_open : IsOpen V_tot := isOpen_biUnion fun w _ ↦ hVo w
+  have hV_tot_meas : MeasurableSet V_tot := hV_tot_open.measurableSet
+  have hK_sub_V_tot : K ⊆ V_tot := hs_cov
+  have h_unif : ∀ p' ∈ U_tot, ∀ w' ∈ V_tot, |g (p', w') - g (p, w')| < ε / 4 := by
     intro p' hp' w' hw'
-    obtain ⟨w, hws, hw'V⟩ := mem_iUnion₂.mp (hs_cov hw')
+    obtain ⟨w, hws, hw'V⟩ := mem_iUnion₂.mp hw'
     have hwK : w ∈ K := hs_sub hws
     have h1 := (hUV_spec w hwK).2 p' (mem_iInter₂.mp hp' w hws) w' hw'V
     have h2 := (hUV_spec w hwK).2 p (hpU w) w' hw'V
@@ -897,6 +901,31 @@ theorem continuous_integral_of_isContinuousKernel {P D : Type*}
       _ ≤ |g (p', w') - g (p, w)| + |g (p, w') - g (p, w)| := abs_sub _ _
       _ < ε / 8 + ε / 8 := add_lt_add h1 h2
       _ = ε / 4 := by ring
+  have hμ_V_tot : ENNReal.ofReal (1 - δ / 2) < (μ : Measure D) V_tot :=
+    hK_lt.trans_le (measure_mono hK_sub_V_tot)
+  have h_liminf : (μ : Measure D) V_tot ≤
+      liminf (fun n : ℕ ↦ (μSeq n : Measure D) V_tot) atTop :=
+    ProbabilityMeasure.le_liminf_measure_open_of_tendsto hμ_lim hV_tot_open
+  have h_ev_V_tot : ∀ᶠ n in atTop,
+      ENNReal.ofReal (1 - δ / 2) < (μSeq n : Measure D) V_tot :=
+    eventually_lt_of_lt_liminf (hμ_V_tot.trans_le h_liminf)
+  obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp h_ev_V_tot
+  have hV_real : ∀ n, N₀ ≤ n → (μSeq n : Measure D).real V_totᶜ ≤ δ := fun n hn ↦ by
+    have hlt := hN₀ n hn
+    have hcompl : (μSeq n : Measure D) V_totᶜ = 1 - (μSeq n : Measure D) V_tot := by
+      rw [measure_compl hV_tot_meas (measure_ne_top _ _), measure_univ]
+    have h_le_enn : (μSeq n : Measure D) V_totᶜ ≤ ENNReal.ofReal δ := by
+      rw [hcompl]
+      have h1 : 1 - (μSeq n : Measure D) V_tot ≤ 1 - ENNReal.ofReal (1 - δ / 2) :=
+        tsub_le_tsub_left hlt.le 1
+      refine h1.trans ?_
+      have h_sub : 1 - ENNReal.ofReal (1 - δ / 2) = ENNReal.ofReal (δ / 2) := by
+        rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_sub 1 (by linarith)]
+        ring_nf
+      rw [h_sub]
+      exact ENNReal.ofReal_le_ofReal (by linarith)
+    exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top h_le_enn).trans_eq
+      (ENNReal.toReal_ofReal hδ_pos.le)
   obtain ⟨N₁, hN₁⟩ := eventually_atTop.mp (hp (hU_tot_open.mem_nhds hpU_tot))
   let fp : D →ᵇ ℝ :=
     { toFun := fun w ↦ g (p, w)
@@ -912,9 +941,10 @@ theorem continuous_integral_of_isContinuousKernel {P D : Type*}
       (𝓝 (∫ w, g (p, w) ∂(μ : Measure D))) :=
     (ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.mp hμ_lim) fp
   obtain ⟨N₂, hN₂⟩ := Metric.tendsto_atTop.mp hfp_lim (ε / 2) (by positivity)
-  refine ⟨max N₁ N₂, fun n hn ↦ ?_⟩
-  have hn₁ : N₁ ≤ n := (le_max_left N₁ N₂).trans hn
-  have hn₂ : N₂ ≤ n := (le_max_right N₁ N₂).trans hn
+  refine ⟨max N₀ (max N₁ N₂), fun n hn ↦ ?_⟩
+  have hn₀ : N₀ ≤ n := (le_max_left N₀ _).trans hn
+  have hn₁ : N₁ ≤ n := ((le_max_left N₁ N₂).trans (le_max_right N₀ _)).trans hn
+  have hn₂ : N₂ ≤ n := ((le_max_right N₁ N₂).trans (le_max_right N₀ _)).trans hn
   have hint_n : Integrable (fun w ↦ g (pSeq n, w)) (μSeq n : Measure D) :=
     Integrable.of_mem_Icc (-M₀) M₀
       (hg_cont.comp (continuous_const.prodMk continuous_id)).measurable.aemeasurable
@@ -930,34 +960,36 @@ theorem continuous_integral_of_isContinuousKernel {P D : Type*}
     rw [← integral_sub hint_n hint_p, ← Real.norm_eq_abs]
     refine (norm_integral_le_integral_norm _).trans ?_
     simp only [Real.norm_eq_abs]
-    rw [← integral_add_compl hK_meas h_diff_int]
-    have h_on_K : ∫ w in K, |g (pSeq n, w) - g (p, w)| ∂(μSeq n : Measure D) ≤
-        (ε / 4) * (μSeq n : Measure D).real K := by
-      calc ∫ w in K, |g (pSeq n, w) - g (p, w)| ∂(μSeq n : Measure D)
-          ≤ ∫ _w in K, (ε / 4) ∂(μSeq n : Measure D) := by
-            refine setIntegral_mono_on h_diff_int.integrableOn (integrable_const _) hK_meas ?_
+    rw [← integral_add_compl hV_tot_meas h_diff_int]
+    have h_on_V : ∫ w in V_tot, |g (pSeq n, w) - g (p, w)| ∂(μSeq n : Measure D) ≤
+        (ε / 4) * (μSeq n : Measure D).real V_tot := by
+      calc ∫ w in V_tot, |g (pSeq n, w) - g (p, w)| ∂(μSeq n : Measure D)
+          ≤ ∫ _w in V_tot, (ε / 4) ∂(μSeq n : Measure D) := by
+            refine setIntegral_mono_on h_diff_int.integrableOn (integrable_const _) hV_tot_meas ?_
             exact fun w hw ↦ (h_unif (pSeq n) (hN₁ n hn₁) w hw).le
-        _ = (ε / 4) * (μSeq n : Measure D).real K := by
+        _ = (ε / 4) * (μSeq n : Measure D).real V_tot := by
             rw [setIntegral_const, smul_eq_mul, mul_comm]
-    have h_on_Kc : ∫ w in Kᶜ, |g (pSeq n, w) - g (p, w)| ∂(μSeq n : Measure D) ≤
-        (2 * M₀) * (μSeq n : Measure D).real Kᶜ := by
-      calc ∫ w in Kᶜ, |g (pSeq n, w) - g (p, w)| ∂(μSeq n : Measure D)
-          ≤ ∫ _w in Kᶜ, (2 * M₀) ∂(μSeq n : Measure D) := by
+    have h_on_Vc : ∫ w in V_totᶜ, |g (pSeq n, w) - g (p, w)| ∂(μSeq n : Measure D) ≤
+        (2 * M₀) * (μSeq n : Measure D).real V_totᶜ := by
+      calc ∫ w in V_totᶜ, |g (pSeq n, w) - g (p, w)| ∂(μSeq n : Measure D)
+          ≤ ∫ _w in V_totᶜ, (2 * M₀) ∂(μSeq n : Measure D) := by
             refine setIntegral_mono_on h_diff_int.integrableOn (integrable_const _)
-              hK_meas.compl fun w _ ↦ ?_
+              hV_tot_meas.compl fun w _ ↦ ?_
             calc |g (pSeq n, w) - g (p, w)|
                 ≤ |g (pSeq n, w)| + |g (p, w)| := abs_sub _ _
               _ ≤ M₀ + M₀ := add_le_add (hM' (pSeq n, w)) (hM' (p, w))
               _ = 2 * M₀ := by ring
-        _ = (2 * M₀) * (μSeq n : Measure D).real Kᶜ := by
+        _ = (2 * M₀) * (μSeq n : Measure D).real V_totᶜ := by
             rw [setIntegral_const, smul_eq_mul, mul_comm]
-    have hK_le1 : (μSeq n : Measure D).real K ≤ 1 := measureReal_le_one
-    have h_part1 : (ε / 4) * (μSeq n : Measure D).real K ≤ ε / 4 := by
-      simpa only [mul_one] using mul_le_mul_of_nonneg_left hK_le1 (by positivity)
-    have h_part2 : (2 * M₀) * (μSeq n : Measure D).real Kᶜ ≤ ε / 4 := by
-      calc (2 * M₀) * (μSeq n : Measure D).real Kᶜ
-          ≤ (2 * M₀) * δ := mul_le_mul_of_nonneg_left (hK_real n) (by positivity)
-        _ = (2 * M₀) / (8 * (M₀ + 1)) * ε := by simp only [δ]; ring
+    have hV_le1 : (μSeq n : Measure D).real V_tot ≤ 1 := measureReal_le_one
+    have h_part1 : (ε / 4) * (μSeq n : Measure D).real V_tot ≤ ε / 4 := by
+      simpa only [mul_one] using mul_le_mul_of_nonneg_left hV_le1 (by positivity)
+    have h_part2 : (2 * M₀) * (μSeq n : Measure D).real V_totᶜ ≤ ε / 4 := by
+      calc (2 * M₀) * (μSeq n : Measure D).real V_totᶜ
+          ≤ (2 * M₀) * δ := mul_le_mul_of_nonneg_left (hV_real n hn₀) (by positivity)
+        _ ≤ (2 * M₀) * (ε / (8 * (M₀ + 1))) :=
+            mul_le_mul_of_nonneg_left hδ_le_eps (by positivity)
+        _ = (2 * M₀) / (8 * (M₀ + 1)) * ε := by ring
         _ ≤ (2 * (M₀ + 1)) / (8 * (M₀ + 1)) * ε := by
             gcongr; linarith
         _ = ε / 4 := by
@@ -977,13 +1009,15 @@ theorem continuous_integral_of_isContinuousKernel {P D : Type*}
     _ = ε := by ring
 
 /-- **Lower semicontinuous kernel integration (Bertsekas–Shreve Prop. 7.31)**: if
-`κ : Kernel P D` is a continuous Markov kernel into a Polish Borel space `D`, `P` is a
-pseudometrizable Borel space, and `h : P × D → ℝ` is bounded and lower semicontinuous, then
-`p ↦ ∫ w, h (p, w) ∂(κ p)` is lower semicontinuous on `P`. -/
+`κ : Kernel P D` is a continuous Markov kernel into a pseudometrizable Suslin Borel space `D`
+(in particular, any Bertsekas–Shreve Borel space), `P` is a pseudometrizable Borel space, and
+`h : P × D → ℝ` is bounded and lower semicontinuous, then `p ↦ ∫ w, h (p, w) ∂(κ p)` is lower
+semicontinuous on `P`. -/
 theorem lowerSemicontinuous_integral_of_isContinuousKernel {P D : Type*}
     [TopologicalSpace P] [TopologicalSpace.PseudoMetrizableSpace P]
     [MeasurableSpace P] [BorelSpace P]
-    [TopologicalSpace D] [PolishSpace D] [MeasurableSpace D] [BorelSpace D]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [MeasurableSpace D] [BorelSpace D]
     {κ : Kernel P D} [IsMarkovKernel κ] (hκ : IsContinuousKernel κ)
     {h : P × D → ℝ} (hh_lsc : LowerSemicontinuous h)
     {a b : ℝ} (ha : ∀ q : P × D, a ≤ h q) (hb : ∀ q : P × D, h q ≤ b) :
@@ -992,12 +1026,12 @@ theorem lowerSemicontinuous_integral_of_isContinuousKernel {P D : Type*}
   · intro p
     exact isEmptyElim p
   rw [not_isEmpty_iff] at hP_empty
-  have _ : IsProbabilityMeasure (κ (Classical.arbitrary P)) :=
+  let _ : IsProbabilityMeasure (κ (Classical.arbitrary P)) :=
     IsMarkovKernel.isProbabilityMeasure _
   have hD_ne : Nonempty D := nonempty_of_isProbabilityMeasure (κ (Classical.arbitrary P))
   have hPD_ne : Nonempty (P × D) := inferInstance
   let _ : PseudoMetricSpace P := TopologicalSpace.pseudoMetrizableSpacePseudoMetric P
-  let _ : MetricSpace D := TopologicalSpace.completelyMetrizableMetric D
+  let _ : PseudoMetricSpace D := TopologicalSpace.pseudoMetrizableSpacePseudoMetric D
   let hSeq : ℕ → P × D → ℝ := fun k q ↦ ⨅ y : P × D, (h y + (k : ℝ) * dist q y)
   have h_bdd_inf : ∀ (k : ℕ) (q : P × D),
       BddBelow (Set.range fun y : P × D ↦ h y + (k : ℝ) * dist q y) := by
@@ -1120,7 +1154,7 @@ section Algorithm1Optimality
 
 variable {S A D : Type*} [MeasurableSpace S] [MeasurableSpace A] [MeasurableSpace D]
 
-/-- **Assumption 2 (Measurable Selection Condition)** (`root.tex` lines 440–445):
+/-- **Assumption 2 (Measurable Selection Condition)** (`main.tex` lines 312–318):
 1. `p(· | ·, ·)` is a continuous stochastic kernel on `D` given `S × A`;
 2. `f` is continuous, and `c`, `c_N` are lower semicontinuous and bounded between `costLowerBound`
    and `dBar`;
@@ -1166,7 +1200,8 @@ theorem ControlSystemModel.lsc_uncurry_euStepOp (M : ControlSystemModel S A D)
     [BorelSpace S]
     [TopologicalSpace A] [TopologicalSpace.PseudoMetrizableSpace A] [SecondCountableTopology A]
     [BorelSpace A]
-    [TopologicalSpace D] [PolishSpace D] [BorelSpace D]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [BorelSpace D]
     {θ a b dBar : ℝ} (hθ : θ < 0) (hAssump : M.Assumption2 dBar)
     {V : S → ℝ} (hV_lsc : LowerSemicontinuous V)
     (hV_low : ∀ y : S, a ≤ V y) (hV_high : ∀ y : S, V y ≤ b) :
@@ -1224,6 +1259,31 @@ theorem ControlSystemModel.lsc_uncurry_euStepOp (M : ControlSystemModel S A D)
     exact hφ_cont.comp_lowerSemicontinuous h_int_lsc hφ_mono
   exact hAssump.lsc_stageCost.add h_log_lsc
 
+private lemma polishSpace_of_compact_t2_pseudoMetrizable (A : Type*) [TopologicalSpace A]
+    [CompactSpace A] [T2Space A] [TopologicalSpace.PseudoMetrizableSpace A] :
+    PolishSpace A := by
+  let _ : PseudoMetricSpace A := TopologicalSpace.pseudoMetrizableSpacePseudoMetric A
+  let _ : MetricSpace A := @MetricSpace.ofT0PseudoMetricSpace A _ inferInstance
+  have hcov : ∀ n : ℕ, ∃ s : Finset A,
+      (Set.univ : Set A) ⊆ ⋃ x ∈ s, Metric.ball x (1 / (n + 1 : ℝ)) := by
+    intro n
+    refine isCompact_univ.elim_finite_subcover (fun x : A ↦ Metric.ball x (1 / (n + 1 : ℝ)))
+      (fun x ↦ Metric.isOpen_ball) (fun x _ ↦ Set.mem_iUnion.mpr ⟨x, ?_⟩)
+    exact Metric.mem_ball_self (by positivity)
+  choose s hs using hcov
+  have hsep : TopologicalSpace.SeparableSpace A := by
+    refine ⟨⟨⋃ n : ℕ, (s n : Set A), Set.countable_iUnion fun n ↦ (s n).countable_toSet, ?_⟩⟩
+    rw [Metric.dense_iff]
+    intro x r hr
+    obtain ⟨n, hn⟩ := exists_nat_one_div_lt hr
+    have hx := hs n (Set.mem_univ x)
+    simp only [Set.mem_iUnion, exists_prop] at hx
+    obtain ⟨a, ha, hax⟩ := hx
+    exact ⟨a, Metric.mem_ball.mpr (by rw [dist_comm]; exact lt_trans (Metric.mem_ball.mp hax) hn),
+      Set.mem_iUnion.mpr ⟨n, ha⟩⟩
+  let _ : SecondCountableTopology A := UniformSpace.secondCountable_of_separable A
+  exact PolishSpace.mk
+
 private theorem ciInf_eq_neg_correspondenceSup {S A : Type*} [Nonempty A] (f : S → A → ℝ)
     (hbdd : ∀ x : S, BddBelow (Set.range (f x))) (x : S) :
     (⨅ u : A, f x u) =
@@ -1244,12 +1304,14 @@ private theorem ciInf_eq_neg_correspondenceSup {S A : Type*} [Nonempty A] (f : S
 
 /-- Under `Assumption2`, every Algorithm 1 iterate `M.euDPFromEnd θ k` (`k : ℕ`) is lower
 semicontinuous, Borel measurable, and bounded in `[(k + 1) * dLow, (k + 1) * dBar]`
-(`root.tex` line 464). -/
+(`main.tex` lines 421–433). -/
 theorem euDPFromEnd_lsc_and_bounds (M : ControlSystemModel S A D)
     [TopologicalSpace S] [TopologicalSpace.PseudoMetrizableSpace S]
     [BorelSpace S]
-    [TopologicalSpace A] [PolishSpace A] [BorelSpace A] [Nonempty A]
-    [TopologicalSpace D] [PolishSpace D] [BorelSpace D]
+    [TopologicalSpace A] [T2Space A] [TopologicalSpace.PseudoMetrizableSpace A]
+    [BorelSpace A] [Nonempty A]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [BorelSpace D]
     {θ dBar : ℝ} (hθ : θ < 0) (hAssump : M.Assumption2 dBar) :
     ∀ k : ℕ, LowerSemicontinuous (M.euDPFromEnd θ k) ∧ Measurable (M.euDPFromEnd θ k) ∧
       ∀ x : S, ((k : ℝ) + 1) * M.costLowerBound ≤ M.euDPFromEnd θ k x ∧
@@ -1259,6 +1321,8 @@ theorem euDPFromEnd_lsc_and_bounds (M : ControlSystemModel S A D)
     simpa only [ControlSystemModel.euDPFromEnd_zero, CharP.cast_eq_zero, zero_add, one_mul] using
       ⟨M.le_terminalCost x, hAssump.hasUpperCostBound.2 x⟩
   | k + 1 => by
+    let _ : CompactSpace A := hAssump.compact_action
+    let _ : PolishSpace A := polishSpace_of_compact_t2_pseudoMetrizable A
     have ⟨h_ih_lsc, h_ih_meas, h_ih_bnds⟩ :=
       euDPFromEnd_lsc_and_bounds M hθ hAssump k
     have h_step_lsc := M.lsc_uncurry_euStepOp hθ hAssump h_ih_lsc
@@ -1266,7 +1330,6 @@ theorem euDPFromEnd_lsc_and_bounds (M : ControlSystemModel S A D)
     have h_usc : UpperSemicontinuous (Function.uncurry fun x u ↦
         -M.euStepOp θ (M.euDPFromEnd θ k) x u) :=
       h_step_lsc.neg
-    let _ : CompactSpace A := hAssump.compact_action
     let Γ : S → Set A := fun _ ↦ Set.univ
     have hΓ_ne : ∀ x : S, (Γ x).Nonempty := fun _ ↦ Set.univ_nonempty
     have hΓ_comp : ∀ x : S, IsCompact (Γ x) := fun _ ↦ isCompact_univ
@@ -1301,15 +1364,19 @@ jointly lower semicontinuous on `S × A`. -/
 theorem lsc_uncurry_euDPActionValue (M : ControlSystemModel S A D)
     [TopologicalSpace S] [TopologicalSpace.PseudoMetrizableSpace S]
     [BorelSpace S]
-    [TopologicalSpace A] [PolishSpace A] [BorelSpace A] [Nonempty A]
-    [TopologicalSpace D] [PolishSpace D] [BorelSpace D]
+    [TopologicalSpace A] [T2Space A] [TopologicalSpace.PseudoMetrizableSpace A]
+    [BorelSpace A] [Nonempty A]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [BorelSpace D]
     {θ dBar : ℝ} (hθ : θ < 0) (hAssump : M.Assumption2 dBar) (t : ℕ) :
     LowerSemicontinuous (Function.uncurry (M.euDPActionValue θ t)) := by
+  let _ : CompactSpace A := hAssump.compact_action
+  let _ : PolishSpace A := polishSpace_of_compact_t2_pseudoMetrizable A
   have ⟨h_lsc, _, h_bnds⟩ := euDPFromEnd_lsc_and_bounds M hθ hAssump (M.horizon - (t + 1))
   exact M.lsc_uncurry_euStepOp hθ hAssump h_lsc (fun y ↦ (h_bnds y).1) (fun y ↦ (h_bnds y).2)
 
 /-- **Full Algorithm 1 Existence, Measurable Selection, and Optimality (Section III-A & Remark 3,
-`root.tex` lines 464–475)**: under Assumption 2, for every `θ < 0`, there exists a Borel-measurable
+`main.tex` lines 421–433)**: under Assumption 2, for every `θ < 0`, there exists a Borel-measurable
 deterministic Markov policy `μ ∈ Π'` attaining `V_t^\theta(x) = v_{t+1}^\theta(x, \mu_t(x))`
 for all `t < N` and `x ∈ S`, and satisfying `M.IsOptimalForEU θ μ`,
 `V_\theta^*(x) = \rho_{\theta, x}^\mu(Z) = V_0^\theta(x) = \underline{b} + V_0'^\theta(x)`,
@@ -1317,8 +1384,10 @@ and `V_t^\theta` is lower semicontinuous and bounded for every `t ≤ N`. -/
 theorem exists_euOptimalPolicy_of_assumption2 (M : ControlSystemModel S A D)
     [TopologicalSpace S] [TopologicalSpace.PseudoMetrizableSpace S]
     [BorelSpace S]
-    [TopologicalSpace A] [PolishSpace A] [BorelSpace A] [Nonempty A]
-    [TopologicalSpace D] [PolishSpace D] [BorelSpace D]
+    [TopologicalSpace A] [T2Space A] [TopologicalSpace.PseudoMetrizableSpace A]
+    [BorelSpace A] [Nonempty A]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [BorelSpace D]
     {θ dBar : ℝ} (hθ : θ < 0) (hAssump : M.Assumption2 dBar) :
     ∃ (μ : MarkovPolicy S A) (hμ : IsMeasurableMarkovPolicy M.horizon μ),
       (∀ t < M.horizon, ∀ x : S, M.euDPValue θ t x = M.euDPActionValue θ t x (μ t x)) ∧
@@ -1331,6 +1400,7 @@ theorem exists_euOptimalPolicy_of_assumption2 (M : ControlSystemModel S A D)
         ∀ x : S, (((M.horizon - t : ℕ) : ℝ) + 1) * M.costLowerBound ≤ M.euDPValue θ t x ∧
           M.euDPValue θ t x ≤ (((M.horizon - t : ℕ) : ℝ) + 1) * dBar) := by
   let _ : CompactSpace A := hAssump.compact_action
+  let _ : PolishSpace A := polishSpace_of_compact_t2_pseudoMetrizable A
   let Γ : S → Set A := fun _ ↦ Set.univ
   have hΓ_ne : ∀ x : S, (Γ x).Nonempty := fun _ ↦ Set.univ_nonempty
   have hΓ_comp : ∀ x : S, IsCompact (Γ x) := fun _ ↦ isCompact_univ

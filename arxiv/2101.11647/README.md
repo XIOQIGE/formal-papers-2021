@@ -179,7 +179,7 @@ corresponding counterexamples and amended theorems formalized in
   Where compiled equations or optimization steps in `arXiv:2101.11647v1` contain sign, grouping,
   Jensen-direction, or active-schedule discrepancies, both explicit counterexamples on genuine
   domain carriers and sharp amended theorems are proved; see `## Formalization Notes`.
-- **Empirical simulation boundary**: Numerical Monte Carlo trajectory plots and empirical histograms
+- **Analytical Section V coverage**: Numerical Monte Carlo trajectory plots and empirical histograms
   in Section V (Figures 3–7, lines 561–676) are empirical evaluations rather than mathematical
   theorems; all analytical objects and properties in Section V (the four-dimensional linearized
   inverted-pendulum matrices, exact characteristic polynomial and four real eigenvalues, open-loop
@@ -191,7 +191,6 @@ corresponding counterexamples and amended theorems formalized in
 
 | Module | Paper Sections | Highlights |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2101_11647.lean` | Umbrella | Re-exports all six submodules of `Papers.arxiv_2101_11647`. |
 | `Papers/arxiv_2101_11647/ChannelEstimation.lean` | Secs. II-A–II-C, III-A–III-B | Discrete-time LTI plant (`plantNextState`), spectral open-loop instability (`IsOpenLoopUnstable`, `not_isSchurStable_of_isOpenLoopUnstable`), MIMO reception (`channelOutput`), Frobenius SNR (`channelSNR`), binary contention schedules (`IsBinarySchedule`, `IsAtMostOneScheduled`), AoI recursion and last reception epoch (`aoiStep`, `aoiSeq`, `lastRxEpoch_aoiSeq_eq`), linear MMSE estimator and Gauss–Markov trace/Loewner optimality (`mmseEstimate`, `mmseErrorCov`, `posSemidef_vecCov_linearEstimator_sub_mmseErrorCov`, `trace_mmseErrorCov_le_vecCov_linearEstimator`), logarithmic cost (`logCost`, `linkCommCost`), unit clamping (`clampUnit`), and Cesàro `limsup` (`cesaroMean`, `cesaroLimsup`, `cesaroLimsupReal`). |
 | `Papers/arxiv_2101_11647/FeedbackActuation.lean` | Secs. II-E, III-A | Indicator-switched controller state (`controllerState`), LQR state feedback (`lqrAction`, `closedLoopMatrix`), existence and uniqueness of positive-definite stabilizing DARE and discrete Stein Lyapunov solutions (`existsUnique_posDef_isStabilizingDARE`, `existsUnique_posDef_steinLyapunov`), actuator and mirror action observations (`actuatorAction`, `controllerActionObs`), and four-regime wireless LTI state evolution (`openLoopNextState`, `sensingLoopNextState`, `actuatingLoopNextState`, `closedLoopNextState`, `regimeNextState`) with exact error-residual expansions. |
 | `Papers/arxiv_2101_11647/GaussianProcess.lean` | Secs. II-C–II-D | Joint Gaussian MMSE conditional law, independence, and conditional expectation (`condDistrib_mmse_eq`, `indepFun_mmseError_channelOutput`, `condExp_mmse_eq`), squared-exponential plus periodic GPR covariance kernel (`seKernel`, `periodicKernel`, `gprKernel`) and Mercer positive semidefiniteness (`posSemidef_gprKernel`, `posDef_gprNoisyGramMatrix_gprKernel`), `IsGaussianProcess` joint law (`hasLaw_isGaussianProcess_gprJoint`), Gaussian posterior conditional law and conditional expectation (`gprPosteriorMean`, `gprPosteriorVar`, `condDistrib_gpr_eq`, `condExp_gpr_eq`), $L^2$ Gauss–Markov moments (`gprPredError_mean_variance_cov`), and diagonal error covariance (`gprPredCovDiag`, `vecCov_eq_gprPredCovDiag`). |

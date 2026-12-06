@@ -10,12 +10,14 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2104_12942.OddCharPcN
+public import Papers.arxiv_2104_12942.Defs
 
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Zify
+import Papers.arxiv_2104_12942.OddCharHelpers
+import Papers.arxiv_2104_12942.OddCharPcN
 
 /-!
 # Formalization Notes Verification for `arXiv:2104.12942v1`
@@ -23,15 +25,14 @@ import Mathlib.Tactic.Zify
 This module formalizes the counterexamples and repaired statements for the three source
 discrepancies recorded in `README.md#formalization-notes`:
 
-1. **Section 2, Lemma 3 (`\label{lem:pk+1div2}`, `arXiv:2104.12942v1`, `main.tex:268-270`)**:
+1. **Section 2, Lemma 3 (`arXiv:2104.12942v1`, `main.tex:268-270`)**:
    The paper states that for an odd prime $p$, integers $1 \le k < m$ with $m \ge 3$, and
    $c = -1$, $F(x) = x^{(p^k + 1)/2}$ is $\mathrm{PcN}$ over $\mathbb{F}_{p^m}$ if and only if
    $v_2(m) \le v_2(k) + 1$ (instead of the true criterion $v_2(m) < v_2(k)$). For
    $(p, k, m) = (3, 1, 3)$, all hypotheses hold with $v_2(3) = 0 \le 1 = v_2(1) + 1$, yet
    $(3^1 + 1)/2 = 2$ and $(0 + 1)^2 + 0^2 = 1 = (2 + 1)^2 + 2^2$ in characteristic $3$, so
    `¬ IsPcN K (-1) (fun x ↦ x ^ ((3 ^ 1 + 1) / 2))` (`erratum_section2_lemma3_counterexample`).
-2. **Section 4, Example 19 after Theorem 18 (`\label{Theorem2}`, `arXiv:2104.12942v1`,
-   `main.tex:793-797`)**:
+2. **Section 4, Example 19 after Theorem 18 (`arXiv:2104.12942v1`, `main.tex:793-797`)**:
    The paper states that for $c = -1$, $k = 1$, and $(p, m, d) = (17, 3, 111)$, the monomial
    $F(x) = x^{111}$ is $(-1)$-$\mathrm{PcN}$ over $\mathbb{F}_{17^3}$. In fact,
    $111 \cdot \frac{17^1 + 1}{2} = 999 \not\equiv 2457 = \frac{17^3 + 1}{2} \pmod{17^3 - 1}$, and
@@ -58,16 +59,16 @@ discrepancies recorded in `README.md#formalization-notes`:
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2, Lemma 3 (`\label{lem:pk+1div2}`, lines 268–270).
-  - Section 4, Example 19 after Theorem 18 (`\label{Theorem2}`, lines 793–797).
-  - Section 4, Theorem 22 (`\label{theorem2}`, Part 2, lines 818–823).
+  - Section 2, Lemma 3 (lines 268–270).
+  - Section 4, Example 19 after Theorem 18 (lines 793–797).
+  - Section 4, Theorem 22 (Part 2, lines 818–823).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_12942
 
-/-- **Counterexample to Section 2, Lemma 3 (`\label{lem:pk+1div2}`, `arXiv:2104.12942v1`)**:
+/-- **Counterexample to Section 2, Lemma 3 (`arXiv:2104.12942v1`)**:
 For $(p, k, m) = (3, 1, 3)$, we have $1 \le k < m$, $m \ge 3$, and $v_2(3) = 0 \le 1 = v_2(1) + 1$,
 yet $(3^1 + 1)/2 = 2$ and in any finite field $K$ of cardinality $3^3$ the distinct elements
 $0$ and $2$ satisfy $(0 + 1)^2 + 0^2 = 1 = (2 + 1)^2 + 2^2$, so $F(x) = x^{(3^1 + 1)/2}$ is not

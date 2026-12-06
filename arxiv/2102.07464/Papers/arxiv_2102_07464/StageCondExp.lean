@@ -18,8 +18,8 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 /-!
 # Stage Conditional Expectations and Kolmogorov–Chentsov Continuity Versions
 
-This module formalizes the conditional-expectation building blocks (`\label{eq:V4}`) and the
-local Hölder regularity condition (`\label{eq:Hoelder}`) from Section 4.1 of Paul Dommel and
+This module formalizes the conditional-expectation building blocks (Eq. (4.1)) and the
+local Hölder regularity condition (Eq. (4.4)) from Section 4.1 of Paul Dommel and
 Alois Pichler, *Foundations of Multistage Stochastic Programming* (`arXiv:2102.07464v1`),
 constructing jointly Borel-measurable, continuous, locally Hölder versions via the
 multidimensional Kolmogorov–Chentsov theorem.
@@ -31,7 +31,7 @@ multidimensional Kolmogorov–Chentsov theorem.
   `instIsProbabilityMeasurePrefixLaw`, `IsLocallyHolderInU`, `IsLocallyHolderInU.of_bound`,
   `IsLocallyHolderInU.of_lipschitz`, `IsLocallyHolderInU.continuous_u`,
   `integrable_concatPrefixSuffix_of_localHolder`.
-- **Conditional expectation factorization (`\label{eq:V4}`)**: `stageCondExpRV`,
+- **Conditional expectation factorization (Eq. (4.1))**: `stageCondExpRV`,
   `exists_stageCondExpFun`, `stageCondExpFun`, `measurable_stageCondExpFun`,
   `stageCondExpFun_comp_prefixVec`, `stageCondExpFun_local_bound_ae`,
   `bddBelow_stageCondExpFun_of_bddBelow`, `exists_lowerBound_stageCondExpFun_of_bddBelow`.
@@ -44,16 +44,16 @@ multidimensional Kolmogorov–Chentsov theorem.
 Source file: `dynamicEquations2021Feb.tex` (`arXiv:2102.07464v1`,
 Section 4.1):
 
-- Equation (`\label{eq:V4}`): `stageCondExpRV`, `stageCondExpFun`,
+- Eq. (4.1): `stageCondExpRV`, `stageCondExpFun`,
   `stageCondExpFun_comp_prefixVec`.
-- Local Hölder condition (`\label{eq:Hoelder}`): `IsLocallyHolderInU`,
+- Local Hölder condition (Eq. (4.4)): `IsLocallyHolderInU`,
   `stageCondExpFun_local_bound_ae`.
 
 ## Implementation notes
 
 See `Papers/arxiv-2102.07464/README.md` (`## Formalization Notes`, Note 3) for the domain
-dimension $x \in \mathbb{R}^{T+1}$ in `\label{eq:Hoelder}` and exponent scaling in Theorem 4.2
-(`\label{thm:21}`).
+dimension $x \in \mathbb{R}^{T+1}$ in Eq. (4.4) and exponent scaling in Theorem 4.2
+(Theorem 4.2).
 -/
 
 public section
@@ -244,7 +244,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {T : ℕ} (P : Measure Ω) (X : Ω �
   (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ))
 
 /-- Conditional expectation `𝔼[v(X, concat(uPre, u_{t+1:T}(X))) | σ(X₀, …, Xₜ)]`
-(eq. `\label{eq:V4}`). -/
+(Eq. (4.1)). -/
 @[expose]
 def stageCondExpRV : Ω → ℝ :=
   P[fun ω ↦ v (X ω) (concatPrefixSuffix ht uPre (suffixVec t ht (u (X ω)))) | processSigma X t ht]
@@ -252,19 +252,19 @@ def stageCondExpRV : Ω → ℝ :=
 theorem stageCondExpRV_def : stageCondExpRV P X v ht uPre u = P[fun ω ↦ v (X ω)
     (concatPrefixSuffix ht uPre (suffixVec t ht (u (X ω)))) | processSigma X t ht] := rfl
 
-/-- Existence of a Borel-measurable Doob–Dynkin factor for `stageCondExpRV` (`\label{eq:V4}`). -/
+/-- Existence of a Borel-measurable Doob–Dynkin factor for `stageCondExpRV` (Eq. (4.1)). -/
 theorem exists_stageCondExpFun : ∃ φ : (Fin (t + 1) → ℝ) → ℝ, Measurable φ ∧ stageCondExpRV P X v
     ht uPre u = φ ∘ (fun ω ↦ prefixVec t ht (X ω)) :=
   doobDynkin_exists_measurable_comp_real.mp stronglyMeasurable_condExp.measurable
 
 /-- Canonical Borel-measurable Doob–Dynkin factor representing `stageCondExpRV`
-(eq. `\label{eq:V4}`). -/
+(Eq. (4.1)). -/
 def stageCondExpFun : (Fin (t + 1) → ℝ) → ℝ := (exists_stageCondExpFun P X v ht uPre u).choose
 /-- `stageCondExpFun` is Borel-measurable. -/
 @[fun_prop]
 theorem measurable_stageCondExpFun : Measurable (stageCondExpFun P X v ht uPre u) :=
   (exists_stageCondExpFun P X v ht uPre u).choose_spec.1
-/-- `stageCondExpFun` on `prefixVec t ht (X ω)` equals `stageCondExpRV` (`\label{eq:V4}`). -/
+/-- `stageCondExpFun` on `prefixVec t ht (X ω)` equals `stageCondExpRV` (Eq. (4.1)). -/
 theorem stageCondExpFun_comp_prefixVec (ω : Ω) : stageCondExpFun P X v ht uPre u (prefixVec t ht
     (X ω)) = stageCondExpRV P X v ht uPre u ω :=
   (congrFun (exists_stageCondExpFun P X v ht uPre u).choose_spec.2 ω).symm

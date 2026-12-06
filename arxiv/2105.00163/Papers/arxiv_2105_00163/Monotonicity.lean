@@ -20,30 +20,44 @@ RIS link model in `Papers.arxiv_2105_00163` (`arXiv:2105.00163v1`, Section V):
 
 ## Main declarations
 
-- `Papers.arxiv_2105_00163.AutonomousRISLink.maxHarvestedPower_lt_of_risPerpDist_lt`: strict
-  decrease of maximum harvestable power $M_s H(r_{1,h})$ as the perpendicular RIS offset $y_s$
-  increases under $r_{1,h}^2 + (h_s - h_t)^2 \le 2 y_{s,1}^2$.
+- `Papers.arxiv_2105_00163.AutonomousRISLink.maxHarvestedPower_lt_of_risPerpDist_lt`,
+  `Papers.arxiv_2105_00163.AutonomousRISLink.maxHarvestedPower_lt_of_risPerpDist_lt_of_two_sq_le`:
+  strict decrease of maximum harvestable power $M_s H(r_{1,h})$ as the perpendicular RIS offset
+  $y_s$ increases under $r_{1,h}^2 + (h_s - h_t)^2 \le 2 y_{s,1}^2$, and strict increase under
+  the complementary regime $2 y_{s,2}^2 \le r_{1,h}^2 + (h_s - h_t)^2$.
 - `Papers.arxiv_2105_00163.AutonomousRISLink.reducedSnrFactor_lt_of_risPower_lt`: strict
   decrease of the reduced SNR placement objective $G(r_{1,h})$ as total RIS circuit power
   $P_{\mathrm{RIS}}$ increases.
 - `Papers.arxiv_2105_00163.AutonomousRISLink.max_snr_lt_of_risPower_lt`: strict decrease of the
   optimal end-to-end SNR $\rho_s^*$ as $P_{\mathrm{RIS}}$ increases.
 - `Papers.arxiv_2105_00163.AutonomousRISLink.optAmp_lt_of_risPower_lt`: strict decrease of the
-  optimal RU reflection amplitude $A_{p,l}^*(r_{1,h})$ as $P_{\mathrm{RIS}}$ increases.
-- `Papers.arxiv_2105_00163.AutonomousRISLink.optimal_placement_le_of_risPower_lt`: inward shift
-  of optimal horizontal placement $r_{1,h}^*$ toward the transmitter ($r_{1,h}^{*(2)} \le
+  optimal RU reflection amplitude $A_{p,l}^*(r_{1,h})$ as $P_{\mathrm{RIS}}$ increases at a fixed
+  feasible placement $r_{1,h}$.
+- `Papers.arxiv_2105_00163.AutonomousRISLink.optimal_placement_le_of_risPower_lt`,
+  `Papers.arxiv_2105_00163.AutonomousRISLink.optimal_placement_le_of_risPower_lt_univ`: inward
+  shift of optimal horizontal placement $r_{1,h}^*$ toward the transmitter ($r_{1,h}^{*(2)} \le
   r_{1,h}^{*(1)}$) as $P_{\mathrm{RIS}}$ increases.
 
 ## Source correspondence
 
 Anchored to `Paper.tex` (`arXiv:2105.00163v1`):
-- Section V (`maxHarvestedPower_lt_of_risPerpDist_lt`, `reducedSnrFactor_lt_of_risPower_lt`,
+- Section V (`maxHarvestedPower_lt_of_risPerpDist_lt`,
+  `maxHarvestedPower_lt_of_risPerpDist_lt_of_two_sq_le`, `reducedSnrFactor_lt_of_risPower_lt`,
   `max_snr_lt_of_risPower_lt`, `optAmp_lt_of_risPower_lt`, `optimal_placement_le_of_risPower_lt`,
-  corresponding to Fig. ``).
+  `optimal_placement_le_of_risPower_lt_univ`, corresponding to Fig. 3).
 
 ## Formalization Notes
 
-None.
+- `maxHarvestedPower_lt_of_risPerpDist_lt` includes the sharp threshold
+  $r_{1,h}^2 + (h_s - h_t)^2 \le 2 y_{s,1}^2$ (satisfied by Table 1 at $r_{1,h} = 0$, where
+  $(12 - 3)^2 = 81 \le 2 \cdot 20^2 = 800$), whose sharpness is witnessed by
+  `maxHarvestedPower_lt_of_risPerpDist_lt_of_two_sq_le`.
+- `optAmp_lt_of_risPower_lt` is proved at any fixed feasible placement $r_{1,h}$ (whereas the
+  Table 1 simulation curve Fig. 3(c) plots $A_{p,l}^*(r_{1,h}^*)$ at the varying optimal
+  placement $r_{1,h}^*$).
+- `optimal_placement_le_of_risPower_lt_univ` removes the `r1hStar2 ≤ L1.txRxHorizDist` side
+  condition of `optimal_placement_le_of_risPower_lt` unconditionally on $\mathbb{R}$ whenever
+  $L_2$ is feasible at $0$.
 -/
 
 public section
@@ -163,6 +177,113 @@ theorem AutonomousRISLink.maxHarvestedPower_lt_of_risPerpDist_lt
   rw [h2_eq, h1_eq]
   exact mul_lt_mul_of_pos_left
     (div_add_sq_rpow_three_halves_lt (by positivity) hgeom L1.risPerpDist_pos hy_lt) hpref_pos
+
+private lemma div_add_sq_rpow_three_halves_lt_of_two_sq_le {a y1 y2 : ℝ} (ha2 : 2 * y2 ^ 2 ≤ a)
+    (hy1 : 0 < y1) (hy12 : y1 < y2) :
+    y1 / (a + y1 ^ 2) ^ (3 / 2 : ℝ) < y2 / (a + y2 ^ 2) ^ (3 / 2 : ℝ) := by
+  have hy2 : 0 < y2 := hy1.trans hy12
+  have ha0 : 0 < a := by nlinarith [sq_pos_of_pos hy2]
+  have hd1 : 0 < a + y1 ^ 2 := by positivity
+  have hd2 : 0 < a + y2 ^ 2 := by positivity
+  have hsq1 : (y1 / (a + y1 ^ 2) ^ (3 / 2 : ℝ)) ^ 2 = y1 ^ 2 / (a + y1 ^ 2) ^ 3 := by
+    rw [div_pow, rpow_three_halves_sq_prop hd1.le]
+  have hsq2 : (y2 / (a + y2 ^ 2) ^ (3 / 2 : ℝ)) ^ 2 = y2 ^ 2 / (a + y2 ^ 2) ^ 3 := by
+    rw [div_pow, rpow_three_halves_sq_prop hd2.le]
+  have hpoly : y1 ^ 2 * (a + y2 ^ 2) ^ 3 < y2 ^ 2 * (a + y1 ^ 2) ^ 3 := by
+    have hdiff :
+        y2 ^ 2 * (a + y1 ^ 2) ^ 3 - y1 ^ 2 * (a + y2 ^ 2) ^ 3 =
+          (y2 ^ 2 - y1 ^ 2) *
+            (a ^ 3 - 3 * a * y1 ^ 2 * y2 ^ 2 - y1 ^ 2 * y2 ^ 2 * (y1 ^ 2 + y2 ^ 2)) := by
+      ring
+    have hy2_sq : y1 ^ 2 < y2 ^ 2 := sq_lt_sq' (by linarith) hy12
+    have hterm1 : 3 * a * y1 ^ 2 * y2 ^ 2 < 3 * a * y2 ^ 4 := by
+      have h : 3 * a * y2 ^ 2 > 0 := by positivity
+      nlinarith
+    have hterm2 : y1 ^ 2 * y2 ^ 2 * (y1 ^ 2 + y2 ^ 2) < 2 * y2 ^ 6 := by
+      have h1 : y1 ^ 2 * y2 ^ 2 < y2 ^ 4 := by nlinarith [sq_pos_of_pos hy2]
+      have h2 : y1 ^ 2 + y2 ^ 2 < 2 * y2 ^ 2 := by linarith
+      nlinarith [sq_pos_of_pos hy2]
+    have hcubic : 0 ≤ a ^ 3 - 3 * a * y2 ^ 4 - 2 * y2 ^ 6 := by
+      have hfac :
+          a ^ 3 - 3 * a * y2 ^ 4 - 2 * y2 ^ 6 =
+            (a - 2 * y2 ^ 2) * (a ^ 2 + 2 * a * y2 ^ 2 + y2 ^ 4) := by
+        ring
+      rw [hfac]
+      exact mul_nonneg (by linarith) (by positivity)
+    have hpos_inner :
+        0 < a ^ 3 - 3 * a * y1 ^ 2 * y2 ^ 2 - y1 ^ 2 * y2 ^ 2 * (y1 ^ 2 + y2 ^ 2) := by
+      linarith
+    have hpos_prod :
+        0 <
+          (y2 ^ 2 - y1 ^ 2) *
+            (a ^ 3 - 3 * a * y1 ^ 2 * y2 ^ 2 - y1 ^ 2 * y2 ^ 2 * (y1 ^ 2 + y2 ^ 2)) :=
+      mul_pos (by linarith) hpos_inner
+    linarith
+  have hdiv_lt : y1 ^ 2 / (a + y1 ^ 2) ^ 3 < y2 ^ 2 / (a + y2 ^ 2) ^ 3 := by
+    rw [div_lt_div_iff₀ (pow_pos hd1 3) (pow_pos hd2 3)]
+    exact hpoly
+  rw [← hsq1, ← hsq2] at hdiv_lt
+  exact lt_of_pow_lt_pow_left₀ 2 (by positivity) hdiv_lt
+
+/-- **Sharpness of Perpendicular-Distance Threshold (Section V)**:
+When $2 y_{s,2}^2 \le r_{1,h}^2 + (h_s - h_t)^2$ and $y_{s,1} < y_{s,2}$, increasing $y_s$
+strictly *increases* maximum harvestable power $M_s H(r_{1,h})$, showing that the threshold in
+`maxHarvestedPower_lt_of_risPerpDist_lt` is sharp. -/
+theorem AutonomousRISLink.maxHarvestedPower_lt_of_risPerpDist_lt_of_two_sq_le
+    (L1 L2 : AutonomousRISLink)
+    (hMs : L1.totalElements = L2.totalElements)
+    (hconv : L1.convEff = L2.convEff)
+    (hlam : L1.wavelength = L2.wavelength)
+    (hPt : L1.txPower = L2.txPower)
+    (hGt : L1.txMaxGain = L2.txMaxGain)
+    (hht : L1.risHeight - L1.txHeight = L2.risHeight - L2.txHeight)
+    (hy_lt : L1.risPerpDist < L2.risPerpDist)
+    {r1h : ℝ} (hgeom : 2 * L2.risPerpDist ^ 2 ≤ r1h ^ 2 + (L1.risHeight - L1.txHeight) ^ 2) :
+    L1.maxHarvestedPower r1h < L2.maxHarvestedPower r1h := by
+  rw [L1.maxHarvestedPower_eq, L2.maxHarvestedPower_eq]
+  have hMs1 : (0 : ℝ) < L1.totalElements := Nat.cast_pos.mpr L1.totalElements_pos
+  have hec1 := L1.convEff_pos
+  have hlam1 := L1.wavelength_pos
+  have hpi := Real.pi_pos
+  have hPt1 := L1.txPower_pos
+  have hGt1 := L1.txMaxGain_pos
+  have hpref_pos :
+      0 <
+        4 * (L1.totalElements : ℝ) * L1.convEff * (L1.wavelength / (4 * Real.pi)) ^ 2 *
+          L1.txPower * L1.txMaxGain := by
+    positivity
+  have hbase2 :
+      r1h ^ 2 + L2.risPerpDist ^ 2 + (L2.risHeight - L2.txHeight) ^ 2 =
+        (r1h ^ 2 + (L1.risHeight - L1.txHeight) ^ 2) + L2.risPerpDist ^ 2 := by
+    rw [hht]
+    ring
+  have h2_eq :
+      4 * (L2.totalElements : ℝ) * L2.convEff * (L2.wavelength / (4 * Real.pi)) ^ 2 *
+          L2.txPower * L2.txMaxGain * L2.risPerpDist /
+        (r1h ^ 2 + L2.risPerpDist ^ 2 + (L2.risHeight - L2.txHeight) ^ 2) ^ (3 / 2 : ℝ) =
+      (4 * (L1.totalElements : ℝ) * L1.convEff * (L1.wavelength / (4 * Real.pi)) ^ 2 *
+          L1.txPower * L1.txMaxGain) *
+        (L2.risPerpDist /
+          ((r1h ^ 2 + (L1.risHeight - L1.txHeight) ^ 2) + L2.risPerpDist ^ 2) ^ (3 / 2 : ℝ)) := by
+    rw [hbase2, hMs, hconv, hlam, hPt, hGt]
+    ring
+  have hbase1 :
+      r1h ^ 2 + L1.risPerpDist ^ 2 + (L1.risHeight - L1.txHeight) ^ 2 =
+        (r1h ^ 2 + (L1.risHeight - L1.txHeight) ^ 2) + L1.risPerpDist ^ 2 := by
+    ring
+  have h1_eq :
+      4 * (L1.totalElements : ℝ) * L1.convEff * (L1.wavelength / (4 * Real.pi)) ^ 2 *
+          L1.txPower * L1.txMaxGain * L1.risPerpDist /
+        (r1h ^ 2 + L1.risPerpDist ^ 2 + (L1.risHeight - L1.txHeight) ^ 2) ^ (3 / 2 : ℝ) =
+      (4 * (L1.totalElements : ℝ) * L1.convEff * (L1.wavelength / (4 * Real.pi)) ^ 2 *
+          L1.txPower * L1.txMaxGain) *
+        (L1.risPerpDist /
+          ((r1h ^ 2 + (L1.risHeight - L1.txHeight) ^ 2) + L1.risPerpDist ^ 2) ^ (3 / 2 : ℝ)) := by
+    rw [hbase1]
+    ring
+  rw [h1_eq, h2_eq]
+  exact mul_lt_mul_of_pos_left
+    (div_add_sq_rpow_three_halves_lt_of_two_sq_le hgeom L1.risPerpDist_pos hy_lt) hpref_pos
 
 /-- **Monotonicity of Reduced Objective $G(r_{1,h})$ wrt RIS Power Consumption (Section V)**:
 When two links share geometric, antenna, channel, and conversion parameters and
@@ -414,6 +535,166 @@ theorem AutonomousRISLink.optimal_placement_le_of_risPower_lt
   have hdiv_lt := div_lt_div_of_pos_left hnum_pos hd2_pos hd2_lt
   rw [← hdiff_eq r1hStar1, ← hdiff_eq r1hStar2] at hdiv_lt
   linarith
+
+private lemma reducedSnrFactor_lt_txRxHorizDist_of_gt (L : AutonomousRISLink)
+    (hris : 0 < L.risPower) {r1h : ℝ} (hgt : L.txRxHorizDist < r1h)
+    (hpos : 0 < L.reducedSnrFactor r1h) :
+    L.reducedSnrFactor r1h < L.reducedSnrFactor L.txRxHorizDist := by
+  have hrh := L.txRxHorizDist_pos
+  have hy := L.risPerpDist_pos
+  have hn := L.noisePowerWatts_pos
+  have hsq1 : L.txRxHorizDist ^ 2 < r1h ^ 2 := by nlinarith
+  have hsq2 : 0 < (L.txRxHorizDist - r1h) ^ 2 := by nlinarith
+  have hd1_lt :
+      L.txRxHorizDist ^ 2 + L.risPerpDist ^ 2 + (L.risHeight - L.txHeight) ^ 2 <
+        r1h ^ 2 + L.risPerpDist ^ 2 + (L.risHeight - L.txHeight) ^ 2 := by
+    linarith
+  have hd2_lt :
+      (L.txRxHorizDist - L.txRxHorizDist) ^ 2 + L.risPerpDist ^ 2 +
+          (L.risHeight - L.rxHeight) ^ 2 <
+        (L.txRxHorizDist - r1h) ^ 2 + L.risPerpDist ^ 2 + (L.risHeight - L.rxHeight) ^ 2 := by
+    nlinarith
+  have hr1_lt : L.txCenterDist L.txRxHorizDist < L.txCenterDist r1h := by
+    rw [L.txCenterDist_def, L.txCenterDist_def]
+    exact Real.sqrt_lt_sqrt (by positivity) hd1_lt
+  have hr2_lt : L.rxCenterDist L.txRxHorizDist < L.rxCenterDist r1h := by
+    rw [L.rxCenterDist_def, L.rxCenterDist_def]
+    exact Real.sqrt_lt_sqrt (by positivity) hd2_lt
+  have hcos_i :
+      Real.cos (L.incidenceAngle r1h) < Real.cos (L.incidenceAngle L.txRxHorizDist) := by
+    rw [L.cos_incidenceAngle_eq, L.cos_incidenceAngle_eq]
+    exact div_lt_div_of_pos_left hy (L.txCenterDist_pos L.txRxHorizDist) hr1_lt
+  have hcos_r :
+      Real.cos (L.departureAngle r1h) < Real.cos (L.departureAngle L.txRxHorizDist) := by
+    rw [L.cos_departureAngle_eq, L.cos_departureAngle_eq]
+    exact div_lt_div_of_pos_left hy (L.rxCenterDist_pos L.txRxHorizDist) hr2_lt
+  have hden_lt :
+      (L.txRxHorizDist ^ 2 + L.risPerpDist ^ 2 + (L.risHeight - L.txHeight) ^ 2) *
+          ((L.txRxHorizDist - L.txRxHorizDist) ^ 2 + L.risPerpDist ^ 2 +
+            (L.risHeight - L.rxHeight) ^ 2) *
+          L.noisePowerWatts <
+        (r1h ^ 2 + L.risPerpDist ^ 2 + (L.risHeight - L.txHeight) ^ 2) *
+          ((L.txRxHorizDist - r1h) ^ 2 + L.risPerpDist ^ 2 + (L.risHeight - L.rxHeight) ^ 2) *
+          L.noisePowerWatts := by
+    have hd1_pos : 0 < r1h ^ 2 + L.risPerpDist ^ 2 + (L.risHeight - L.txHeight) ^ 2 := by
+      positivity
+    exact mul_lt_mul_of_pos_right (mul_lt_mul' hd1_lt.le hd2_lt (by positivity) hd1_pos) hn
+  have hpref_lt :
+      Real.cos (L.incidenceAngle r1h) * Real.cos (L.departureAngle r1h) /
+          ((r1h ^ 2 + L.risPerpDist ^ 2 + (L.risHeight - L.txHeight) ^ 2) *
+            ((L.txRxHorizDist - r1h) ^ 2 + L.risPerpDist ^ 2 + (L.risHeight - L.rxHeight) ^ 2) *
+            L.noisePowerWatts) <
+        Real.cos (L.incidenceAngle L.txRxHorizDist) *
+            Real.cos (L.departureAngle L.txRxHorizDist) /
+          ((L.txRxHorizDist ^ 2 + L.risPerpDist ^ 2 + (L.risHeight - L.txHeight) ^ 2) *
+            ((L.txRxHorizDist - L.txRxHorizDist) ^ 2 + L.risPerpDist ^ 2 +
+              (L.risHeight - L.rxHeight) ^ 2) *
+            L.noisePowerWatts) := by
+    have hnum_lt :
+        Real.cos (L.incidenceAngle r1h) * Real.cos (L.departureAngle r1h) <
+          Real.cos (L.incidenceAngle L.txRxHorizDist) *
+            Real.cos (L.departureAngle L.txRxHorizDist) :=
+      mul_lt_mul' hcos_i.le hcos_r (L.cos_departureAngle_pos r1h).le
+        (L.cos_incidenceAngle_pos L.txRxHorizDist)
+    have hden2_pos :
+        0 <
+          (L.txRxHorizDist ^ 2 + L.risPerpDist ^ 2 + (L.risHeight - L.txHeight) ^ 2) *
+            ((L.txRxHorizDist - L.txRxHorizDist) ^ 2 + L.risPerpDist ^ 2 +
+              (L.risHeight - L.rxHeight) ^ 2) *
+            L.noisePowerWatts := by
+      positivity
+    exact div_lt_div₀ hnum_lt hden_lt.le
+      (mul_pos (L.cos_incidenceAngle_pos L.txRxHorizDist)
+        (L.cos_departureAngle_pos L.txRxHorizDist)).le
+      hden2_pos
+  have hmax_lt : L.maxHarvestedPower r1h < L.maxHarvestedPower L.txRxHorizDist := by
+    rw [L.maxHarvestedPower_eq, L.maxHarvestedPower_eq]
+    have hMs : (0 : ℝ) < L.totalElements := Nat.cast_pos.mpr L.totalElements_pos
+    have hec := L.convEff_pos
+    have hlam := L.wavelength_pos
+    have hpi := Real.pi_pos
+    have hPt := L.txPower_pos
+    have hGt := L.txMaxGain_pos
+    have hnum :
+        0 <
+          4 * (L.totalElements : ℝ) * L.convEff * (L.wavelength / (4 * Real.pi)) ^ 2 *
+            L.txPower * L.txMaxGain * L.risPerpDist := by
+      positivity
+    have hden0 :
+        0 <
+          (L.txRxHorizDist ^ 2 + L.risPerpDist ^ 2 + (L.risHeight - L.txHeight) ^ 2) ^
+            (3 / 2 : ℝ) := by
+      positivity
+    have hden32 :
+        (L.txRxHorizDist ^ 2 + L.risPerpDist ^ 2 + (L.risHeight - L.txHeight) ^ 2) ^
+            (3 / 2 : ℝ) <
+          (r1h ^ 2 + L.risPerpDist ^ 2 + (L.risHeight - L.txHeight) ^ 2) ^ (3 / 2 : ℝ) :=
+      Real.rpow_lt_rpow (by positivity) hd1_lt (by norm_num)
+    exact div_lt_div_of_pos_left hnum hden0 hden32
+  have hpref1_pos :
+      0 <
+        Real.cos (L.incidenceAngle r1h) * Real.cos (L.departureAngle r1h) /
+          ((r1h ^ 2 + L.risPerpDist ^ 2 + (L.risHeight - L.txHeight) ^ 2) *
+            ((L.txRxHorizDist - r1h) ^ 2 + L.risPerpDist ^ 2 + (L.risHeight - L.rxHeight) ^ 2) *
+            L.noisePowerWatts) := by
+    have hci := L.cos_incidenceAngle_pos r1h
+    have hcr := L.cos_departureAngle_pos r1h
+    positivity
+  have hsub_pos : 0 < 1 - L.risPower / L.maxHarvestedPower r1h := by
+    rw [L.reducedSnrFactor_eq] at hpos
+    exact (mul_pos_iff_of_pos_left hpref1_pos).mp hpos
+  have hsub_lt :
+      1 - L.risPower / L.maxHarvestedPower r1h <
+        1 - L.risPower / L.maxHarvestedPower L.txRxHorizDist := by
+    have hdiv := div_lt_div_of_pos_left hris (L.maxHarvestedPower_pos r1h) hmax_lt
+    linarith
+  have hpref2_pos :
+      0 <
+        Real.cos (L.incidenceAngle L.txRxHorizDist) *
+            Real.cos (L.departureAngle L.txRxHorizDist) /
+          ((L.txRxHorizDist ^ 2 + L.risPerpDist ^ 2 + (L.risHeight - L.txHeight) ^ 2) *
+            ((L.txRxHorizDist - L.txRxHorizDist) ^ 2 + L.risPerpDist ^ 2 +
+              (L.risHeight - L.rxHeight) ^ 2) *
+            L.noisePowerWatts) := by
+    have hci := L.cos_incidenceAngle_pos L.txRxHorizDist
+    have hcr := L.cos_departureAngle_pos L.txRxHorizDist
+    positivity
+  rw [L.reducedSnrFactor_eq, L.reducedSnrFactor_eq]
+  exact mul_lt_mul' hpref_lt.le hsub_lt hsub_pos.le hpref2_pos
+
+/-- **Unconstrained Monotonicity of Optimal Placement $r_{1,h}^*$ wrt $P_c$ / $P_{\mathrm{RIS}}$
+(Section V)**:
+When two links share geometric, antenna, channel, and conversion parameters,
+$P_{\mathrm{RIS}}^{(1)} < P_{\mathrm{RIS}}^{(2)}$, and $L_2$ is feasible at $0$, any global
+maximizer $r_{1,h}^{*(2)} \in \mathbb{R}$ of $G^{(2)}$ lies at least as close to TX as any
+global maximizer $r_{1,h}^{*(1)} \in \mathbb{R}$ of $G^{(1)}$ ($r_{1,h}^{*(2)} \le
+r_{1,h}^{*(1)}$), without requiring `r1hStar2 ≤ r_h` or $h_t = h_r$. -/
+theorem AutonomousRISLink.optimal_placement_le_of_risPower_lt_univ
+    (L1 L2 : AutonomousRISLink)
+    (hrh : L1.txRxHorizDist = L2.txRxHorizDist)
+    (hys : L1.risPerpDist = L2.risPerpDist)
+    (hht : L1.risHeight - L1.txHeight = L2.risHeight - L2.txHeight)
+    (hhr : L1.risHeight - L1.rxHeight = L2.risHeight - L2.rxHeight)
+    (hnoise : L1.noisePowerWatts = L2.noisePowerWatts)
+    (hmax : ∀ r1h, L1.maxHarvestedPower r1h = L2.maxHarvestedPower r1h)
+    (hris : L1.risPower < L2.risPower)
+    (hFeas2 : L2.IsFeasiblePlacement 0)
+    {r1hStar1 r1hStar2 : ℝ}
+    (hMax1 : IsMaxOn L1.reducedSnrFactor Set.univ r1hStar1)
+    (hMax2 : IsMaxOn L2.reducedSnrFactor Set.univ r1hStar2) :
+    r1hStar2 ≤ r1hStar1 := by
+  have hr2_le : r1hStar2 ≤ L1.txRxHorizDist := by
+    rw [hrh]
+    by_contra! hgt
+    have hFeas2' := (L2.isFeasiblePlacement_iff 0).mp hFeas2
+    have hr0_pos : 0 < L2.reducedSnrFactor 0 :=
+      (L2.reducedSnrFactor_pos_iff hFeas2'.1).mpr hFeas2
+    have hStar_pos : 0 < L2.reducedSnrFactor r1hStar2 :=
+      lt_of_lt_of_le hr0_pos (hMax2 (Set.mem_univ 0))
+    exact absurd (hMax2 (Set.mem_univ L2.txRxHorizDist))
+      (not_le_of_gt (reducedSnrFactor_lt_txRxHorizDist_of_gt L2 hFeas2'.1 hgt hStar_pos))
+  exact L1.optimal_placement_le_of_risPower_lt L2 hrh hys hht hhr hnoise hmax hris
+    Set.univ (Set.mem_univ r1hStar1) (Set.mem_univ r1hStar2) hr2_le hMax1 hMax2
 
 end Monotonicity
 

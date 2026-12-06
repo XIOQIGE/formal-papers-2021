@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin M. Smith and Margaret P. Chapman,
    "On Exponential Utility and Conditional Value-at-Risk as Risk-Averse Performance Criteria",
-   arXiv:2108.01771 (v1, 2021), https://arxiv.org/abs/2108.01771.
+   arXiv:2108.01771 (v2, 2023), https://arxiv.org/abs/2108.01771.
    Original paper copyright (c) 2021 Kevin M. Smith and Margaret P. Chapman, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -36,8 +36,8 @@ Smith and Chapman (2021), arXiv:2108.01771.
   `Papers.arxiv_2108_01771.ControlSystemModel.translatedTerminalCost`: non-negative translated
   costs $c' := c - \underline{d}$ and $c_N' := c_N - \underline{d}$ (Section II-B).
 * `Papers.arxiv_2108_01771.Trajectory`: trajectory sample space
-  $\Omega := (S \times A)^N \times S$, together with `cumulativeCost` ($Z$, eq. (1)) and
-  `translatedCumulativeCost` ($Z'$, eq. (2)).
+  $\Omega := (S \times A)^N \times S$, together with `cumulativeCost` ($Z$, Eq. (3)) and
+  `translatedCumulativeCost` ($Z'$, Eq. (4)).
 * `Papers.arxiv_2108_01771.ControlSystemModel.HasUpperCostBound` and
   `Papers.arxiv_2108_01771.ControlSystemModel.cumCostSpan`: upper cost bound $\bar{d}$ and
   cumulative span $\bar{a} := (\bar{d} - \underline{d})(N + 1)$ (Assumption 2 and Section III-B2).
@@ -48,7 +48,7 @@ Smith and Chapman (2021), arXiv:2108.01771.
   Exponential Utility (Algorithm 1).
 * `Papers.arxiv_2108_01771.ControlSystemModel.policyEUFromEnd`, `policyEUValue`, `policyEU`, and
   `policyExpMomentFromEnd`: policy evaluation $\rho_{\theta, x}^\pi(Z)$ and its exponential moment
-  representation $\frac{-2}{\theta} \log E_x^\pi(e^{\frac{-\theta}{2} Z})$ (eq. (3)).
+  representation $\frac{-2}{\theta} \log E_x^\pi(e^{\frac{-\theta}{2} Z})$ (Eq. (5)).
 * `Papers.arxiv_2108_01771.ControlSystemModel.optimalEUValue` and `IsOptimalForEU`: optimal EU
   value function $V_\theta^*(x) := \inf_{\pi \in \Pi'} \rho_{\theta, x}^\pi(Z)$ and policy
   optimality (Problem 1).
@@ -66,26 +66,26 @@ Smith and Chapman (2021), arXiv:2108.01771.
 
 ## Source correspondence
 
-* Section II-B (`\label{controlsysmodel}`, lines 268–308): `ControlSystemModel`,
+* Section II-B (`main.tex` lines 198–216): `ControlSystemModel`,
   `cumCostLowerBound`, `translatedStageCost`, `translatedTerminalCost`, `Trajectory`,
-  `cumulativeCost` (`\eqref{myZ}`), `translatedCumulativeCost` (`\eqref{zprime}`),
+  `cumulativeCost` (Eq. (3)), `translatedCumulativeCost` (Eq. (4)),
   `MarkovPolicy`, `IsMeasurableMarkovPolicy`.
-* Section II-C (`\label{euintro}`, lines 310–321): `policyEU`, `policyExpMomentFromEnd`,
-  `policyEUFromEnd_eq_log_policyExpMomentFromEnd` (`\eqref{exputility}`).
-* Section III, Problem 1 & Remark 1 (`\label{prob1}`, lines 410–434): `optimalEUValue`,
+* Section II-C (`main.tex` lines 227–242): `policyEU`, `policyExpMomentFromEnd`,
+  `policyEUFromEnd_eq_log_policyExpMomentFromEnd` (Eq. (5)).
+* Section III, Problem 1 & Remark 1 (`main.tex` lines 295–306): `optimalEUValue`,
   `IsOptimalForEU`, `cumCostLowerBound_le_policyEU`, `policyEU_le`,
   `cumCostLowerBound_le_optimalEUValue`.
-* Section III-A, Algorithm 1 (`\label{valalgwhittle}`, lines 456–464): `euStepOp`, `euDPFromEnd`,
+* Section III-A, Algorithm 1 (`main.tex` lines 325–331): `euStepOp`, `euDPFromEnd`,
   `euDPValue`, `euDPActionValue`, `euDPValue_horizon`, `euDPActionValue_apply`, `euDPValue_of_lt`,
   `euDPValue_le_policyEUValue`, `isOptimalForEU_of_selector`.
-* Section III-A, Remark 3 (`\label{remarkmod}`, lines 466–475): `euStepOpTranslated`,
+* Section III-A, Remark 3 (`main.tex` lines 334–336): `euStepOpTranslated`,
   `euDPFromEndTranslated`, `euDPValueTranslated`, `euDPActionValueTranslated`,
   `euDPFromEnd_eq_add_euDPFromEndTranslated`, `euDPValue_zero_eq_add_translated`.
-* Section III-B3 (`\label{upperboundmethod}`, line 650): `policyTranslatedFromEnd`,
+* Section III-B3 (`main.tex` lines 405–418): `policyTranslatedFromEnd`,
   `policyTranslatedExpectation`, `policyExpectation`, `riskNeutralTranslatedValue`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators
@@ -95,7 +95,7 @@ namespace Papers.arxiv_2108_01771
 /-! ## Section II-B: Control System Model and Trajectory Costs -/
 
 /-- Discrete-time finite-horizon stochastic control system model on Borel measurable state space
-$S$, control space $A$, and disturbance space $D$ (Section II-B, `root.tex` lines 268–283). -/
+$S$, control space $A$, and disturbance space $D$ (Section II-B, `main.tex` lines 198–212). -/
 structure ControlSystemModel (S A D : Type*)
     [MeasurableSpace S] [MeasurableSpace A] [MeasurableSpace D] where
   /-- Discrete time horizon length $N \in \mathbb{N}$. -/
@@ -125,7 +125,8 @@ structure ControlSystemModel (S A D : Type*)
 
 variable {S A D : Type*} [MeasurableSpace S] [MeasurableSpace A] [MeasurableSpace D]
 
-instance (M : ControlSystemModel S A D) : IsMarkovKernel M.disturbanceKernel :=
+instance instIsMarkovKernelDisturbanceKernel (M : ControlSystemModel S A D) :
+    IsMarkovKernel M.disturbanceKernel :=
   M.isMarkovKernel
 
 /-- For fixed $(x, u) \in S \times A$, the disturbance-to-next-state map $w \mapsto f(x, u, w)$ is
@@ -141,35 +142,32 @@ theorem ControlSystemModel.measurable_dynamics_prod (M : ControlSystemModel S A 
     (measurable_fst.fst.prodMk (measurable_fst.snd.prodMk measurable_snd))
 
 /-- Cumulative cost lower bound $\underline{b} := (N + 1)\underline{d}$
-(Section II-B, `root.tex` line 278). -/
+(Section II-B, `main.tex` line 207). -/
+@[expose]
 def ControlSystemModel.cumCostLowerBound (M : ControlSystemModel S A D) : ℝ :=
   ((M.horizon : ℝ) + 1) * M.costLowerBound
 
-@[simp, grind =]
 theorem ControlSystemModel.cumCostLowerBound_def (M : ControlSystemModel S A D) :
-    M.cumCostLowerBound = ((M.horizon : ℝ) + 1) * M.costLowerBound :=
-  rfl
+    M.cumCostLowerBound = ((M.horizon : ℝ) + 1) * M.costLowerBound := by rfl
 
 /-- Translated non-negative stage cost $c'(x, u) := c(x, u) - \underline{d}$
-(Section II-B, `root.tex` line 282). -/
+(Section II-B, `main.tex` line 211). -/
+@[expose]
 def ControlSystemModel.translatedStageCost (M : ControlSystemModel S A D) (x : S) (u : A) : ℝ :=
   M.stageCost x u - M.costLowerBound
 
-@[simp, grind =]
 theorem ControlSystemModel.translatedStageCost_def (M : ControlSystemModel S A D)
     (x : S) (u : A) :
-    M.translatedStageCost x u = M.stageCost x u - M.costLowerBound :=
-  rfl
+    M.translatedStageCost x u = M.stageCost x u - M.costLowerBound := by rfl
 
 /-- Translated non-negative terminal cost $c_N'(x) := c_N(x) - \underline{d}$
-(Section II-B, `root.tex` line 282). -/
+(Section II-B, `main.tex` line 211). -/
+@[expose]
 def ControlSystemModel.translatedTerminalCost (M : ControlSystemModel S A D) (x : S) : ℝ :=
   M.terminalCost x - M.costLowerBound
 
-@[simp, grind =]
 theorem ControlSystemModel.translatedTerminalCost_def (M : ControlSystemModel S A D) (x : S) :
-    M.translatedTerminalCost x = M.terminalCost x - M.costLowerBound :=
-  rfl
+    M.translatedTerminalCost x = M.terminalCost x - M.costLowerBound := by rfl
 
 /-- The translated stage cost $c'$ is non-negative everywhere. -/
 theorem ControlSystemModel.translatedStageCost_nonneg (M : ControlSystemModel S A D)
@@ -192,50 +190,49 @@ theorem ControlSystemModel.measurable_translatedTerminalCost (M : ControlSystemM
   M.measurable_terminalCost.sub measurable_const
 
 /-- Trajectory sample space $\Omega := (S \times A)^N \times S$
-(Section II-B, `root.tex` line 274). -/
+(Section II-B, `main.tex` line 203). -/
 abbrev Trajectory (S A : Type*) (N : ℕ) : Type _ :=
   (Fin N → S × A) × S
 
 /-- Cumulative trajectory cost $Z(\omega) := c_N(x_N) + \sum_{t=0}^{N-1} c(x_t, u_t)$
-(Section II-B, eq. (1), `root.tex` line 276). -/
+(Section II-B, Eq. (3), `main.tex` line 204). -/
+@[expose]
 def ControlSystemModel.cumulativeCost (M : ControlSystemModel S A D)
     (ω : Trajectory S A M.horizon) : ℝ :=
   M.terminalCost ω.2 + ∑ t : Fin M.horizon, M.stageCost (ω.1 t).1 (ω.1 t).2
 
-@[simp, grind =]
 theorem ControlSystemModel.cumulativeCost_def (M : ControlSystemModel S A D)
     (ω : Trajectory S A M.horizon) :
     M.cumulativeCost ω =
-      M.terminalCost ω.2 + ∑ t : Fin M.horizon, M.stageCost (ω.1 t).1 (ω.1 t).2 :=
-  rfl
+      M.terminalCost ω.2 + ∑ t : Fin M.horizon, M.stageCost (ω.1 t).1 (ω.1 t).2 := by rfl
 
 /-- Translated non-negative cumulative trajectory cost
 $Z'(\omega) := c_N'(x_N) + \sum_{t=0}^{N-1} c'(x_t, u_t)$
-(Section II-B, eq. (2), `root.tex` line 280). -/
+(Section II-B, Eq. (4), `main.tex` line 208). -/
+@[expose]
 def ControlSystemModel.translatedCumulativeCost (M : ControlSystemModel S A D)
     (ω : Trajectory S A M.horizon) : ℝ :=
   M.translatedTerminalCost ω.2 + ∑ t : Fin M.horizon, M.translatedStageCost (ω.1 t).1 (ω.1 t).2
 
-@[simp, grind =]
 theorem ControlSystemModel.translatedCumulativeCost_def (M : ControlSystemModel S A D)
     (ω : Trajectory S A M.horizon) :
     M.translatedCumulativeCost ω =
       M.translatedTerminalCost ω.2 +
-        ∑ t : Fin M.horizon, M.translatedStageCost (ω.1 t).1 (ω.1 t).2 :=
-  rfl
+        ∑ t : Fin M.horizon, M.translatedStageCost (ω.1 t).1 (ω.1 t).2 := by rfl
 
 /-- Identity $Z'(\omega) = Z(\omega) - \underline{b}$
-(Section II-B, eq. (2), `root.tex` line 280). -/
+(Section II-B, Eq. (4), `main.tex` line 208). -/
 theorem ControlSystemModel.translatedCumulativeCost_eq (M : ControlSystemModel S A D)
     (ω : Trajectory S A M.horizon) :
     M.translatedCumulativeCost ω = M.cumulativeCost ω - M.cumCostLowerBound := by
-  simp only [translatedCumulativeCost_def, translatedTerminalCost_def, translatedStageCost_def,
-    cumulativeCost_def, cumCostLowerBound_def, Finset.sum_sub_distrib, Finset.sum_const,
+  simp only [M.translatedCumulativeCost_def, M.translatedTerminalCost_def,
+    M.translatedStageCost_def, M.cumulativeCost_def, M.cumCostLowerBound_def,
+    Finset.sum_sub_distrib, Finset.sum_const,
     Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   ring
 
 /-- Identity $Z(\omega) = \underline{b} + Z'(\omega)$
-(Section II-B, eq. (2) and Section II-C, `root.tex` lines 280, 320). -/
+(Section II-B Eq. (4) & II-C, `main.tex` lines 208, 235). -/
 theorem ControlSystemModel.cumulativeCost_eq (M : ControlSystemModel S A D)
     (ω : Trajectory S A M.horizon) :
     M.cumulativeCost ω = M.cumCostLowerBound + M.translatedCumulativeCost ω := by
@@ -243,7 +240,7 @@ theorem ControlSystemModel.cumulativeCost_eq (M : ControlSystemModel S A D)
   ring
 
 /-- The translated cumulative cost $Z'$ is non-negative on every trajectory $\omega \in \Omega$
-(Section II-B, `root.tex` line 278). -/
+(Section II-B, `main.tex` line 207). -/
 theorem ControlSystemModel.translatedCumulativeCost_nonneg (M : ControlSystemModel S A D)
     (ω : Trajectory S A M.horizon) :
     0 ≤ M.translatedCumulativeCost ω :=
@@ -251,7 +248,7 @@ theorem ControlSystemModel.translatedCumulativeCost_nonneg (M : ControlSystemMod
     (Finset.sum_nonneg fun t _ ↦ M.translatedStageCost_nonneg (ω.1 t).1 (ω.1 t).2)
 
 /-- The cumulative cost $Z$ is bounded below by $\underline{b} = (N + 1)\underline{d}$ on every
-trajectory $\omega \in \Omega$ (Section II-B, eq. (1), `root.tex` line 276). -/
+trajectory $\omega \in \Omega$ (Section II-B, Eq. (3), `main.tex` line 204). -/
 theorem ControlSystemModel.cumCostLowerBound_le_cumulativeCost (M : ControlSystemModel S A D)
     (ω : Trajectory S A M.horizon) :
     M.cumCostLowerBound ≤ M.cumulativeCost ω := by
@@ -260,24 +257,22 @@ theorem ControlSystemModel.cumCostLowerBound_le_cumulativeCost (M : ControlSyste
 
 /-- Upper cost bound predicate $c \le \bar{d}$ and $c_N \le \bar{d}$
 (Section II-B, line 303; Assumption 2, line 443; Section III-B2, line 552). -/
+@[expose]
 def ControlSystemModel.HasUpperCostBound (M : ControlSystemModel S A D) (dBar : ℝ) : Prop :=
   (∀ x u, M.stageCost x u ≤ dBar) ∧ (∀ x, M.terminalCost x ≤ dBar)
 
-@[simp, grind =]
 theorem ControlSystemModel.hasUpperCostBound_iff (M : ControlSystemModel S A D) (dBar : ℝ) :
     M.HasUpperCostBound dBar ↔
-      (∀ x u, M.stageCost x u ≤ dBar) ∧ (∀ x, M.terminalCost x ≤ dBar) :=
-  Iff.rfl
+      (∀ x u, M.stageCost x u ≤ dBar) ∧ (∀ x, M.terminalCost x ≤ dBar) := by rfl
 
 /-- Upper span bound $\bar{a} := (\bar{d} - \underline{d})(N + 1)$ for the translated cumulative
-cost $Z'$ (Section III-B2, `root.tex` line 552). -/
+cost $Z'$ (Section III-B2, `main.tex` line 348). -/
+@[expose]
 def ControlSystemModel.cumCostSpan (M : ControlSystemModel S A D) (dBar : ℝ) : ℝ :=
   (dBar - M.costLowerBound) * ((M.horizon : ℝ) + 1)
 
-@[simp, grind =]
 theorem ControlSystemModel.cumCostSpan_def (M : ControlSystemModel S A D) (dBar : ℝ) :
-    M.cumCostSpan dBar = (dBar - M.costLowerBound) * ((M.horizon : ℝ) + 1) :=
-  rfl
+    M.cumCostSpan dBar = (dBar - M.costLowerBound) * ((M.horizon : ℝ) + 1) := by rfl
 
 /-- When the state space is non-empty and costs are bounded above by $\bar{d}$,
 $\underline{d} \le \bar{d}$. -/
@@ -310,7 +305,7 @@ theorem ControlSystemModel.translatedTerminalCost_le (M : ControlSystemModel S A
   sub_le_sub_right (hM.2 x) M.costLowerBound
 
 /-- Under `M.HasUpperCostBound dBar`, every trajectory satisfies $Z'(\omega) \le \bar{a}$
-(Section III-B2, `root.tex` line 552). -/
+(Section III-B2, `main.tex` line 348). -/
 theorem ControlSystemModel.translatedCumulativeCost_le_cumCostSpan (M : ControlSystemModel S A D)
     {dBar : ℝ} (hM : M.HasUpperCostBound dBar) (ω : Trajectory S A M.horizon) :
     M.translatedCumulativeCost ω ≤ M.cumCostSpan dBar := by
@@ -338,16 +333,16 @@ theorem ControlSystemModel.cumulativeCost_le (M : ControlSystemModel S A D)
 
 /-- A deterministic Markov policy $\pi = (\mu_0, \mu_1, \dots)$ assigns a control action
 $\mu_t(x) \in A$ to each time index $t \in \mathbb{N}$ and state $x \in S$
-(Section II-B, `root.tex` line 284). -/
+(Section II-B, `main.tex` line 213). -/
 abbrev MarkovPolicy (S A : Type*) : Type _ :=
   ℕ → S → A
 
 /-- A deterministic Markov policy $\pi \in \Pi'$ on horizon $N$ is Borel measurable if
-$\mu_t : S \to A$ is measurable for every $t < N$ (Section II-B, `root.tex` line 284). -/
+$\mu_t : S \to A$ is measurable for every $t < N$ (Section II-B, `main.tex` line 213). -/
+@[expose]
 def IsMeasurableMarkovPolicy (N : ℕ) (π : MarkovPolicy S A) : Prop :=
   ∀ t < N, Measurable (π t)
 
-@[simp, grind =]
 theorem isMeasurableMarkovPolicy_iff (N : ℕ) (π : MarkovPolicy S A) :
     IsMeasurableMarkovPolicy N π ↔ ∀ t < N, Measurable (π t) :=
   Iff.rfl
@@ -362,45 +357,42 @@ instance instNonemptySubtypeIsMeasurableMarkovPolicy [Nonempty A] (N : ℕ) :
 /-- One-step Exponential Utility Bellman action-value operator
 $c(x, u) + \frac{-2}{\theta} \log \int_D \exp(\frac{-\theta}{2} V(f(x, u, w))) \,
 p(\mathrm{d}w \mid x, u)$
-(Section III-A, Algorithm 1, `root.tex` lines 458–461). -/
+(Section III-A, Algorithm 1, `main.tex` lines 327–330). -/
+@[expose]
 noncomputable def ControlSystemModel.euStepOp (M : ControlSystemModel S A D) (θ : ℝ)
     (V : S → ℝ) (x : S) (u : A) : ℝ :=
   M.stageCost x u +
     (-2 / θ) * Real.log (∫ w, Real.exp ((-θ / 2) * V (M.dynamics x u w))
       ∂(M.disturbanceKernel (x, u)))
 
-@[simp, grind =]
 theorem ControlSystemModel.euStepOp_def (M : ControlSystemModel S A D) (θ : ℝ)
     (V : S → ℝ) (x : S) (u : A) :
     M.euStepOp θ V x u =
       M.stageCost x u +
         (-2 / θ) * Real.log (∫ w, Real.exp ((-θ / 2) * V (M.dynamics x u w))
-          ∂(M.disturbanceKernel (x, u))) :=
-  rfl
+          ∂(M.disturbanceKernel (x, u))) := by rfl
 
 /-- One-step Exponential Utility Bellman action-value operator using the translated non-negative
-stage cost $c'(x, u) = c(x, u) - \underline{d}$ (Section III-A, Remark 3, `root.tex` line 467). -/
+stage cost $c'(x, u) = c(x, u) - \underline{d}$ (Section III-A, Remark 3, `main.tex` line 335). -/
 noncomputable def ControlSystemModel.euStepOpTranslated (M : ControlSystemModel S A D) (θ : ℝ)
     (V : S → ℝ) (x : S) (u : A) : ℝ :=
   M.translatedStageCost x u +
     (-2 / θ) * Real.log (∫ w, Real.exp ((-θ / 2) * V (M.dynamics x u w))
       ∂(M.disturbanceKernel (x, u)))
 
-@[simp, grind =]
 theorem ControlSystemModel.euStepOpTranslated_def (M : ControlSystemModel S A D) (θ : ℝ)
     (V : S → ℝ) (x : S) (u : A) :
     M.euStepOpTranslated θ V x u =
       M.translatedStageCost x u +
         (-2 / θ) * Real.log (∫ w, Real.exp ((-θ / 2) * V (M.dynamics x u w))
-          ∂(M.disturbanceKernel (x, u))) :=
-  rfl
+          ∂(M.disturbanceKernel (x, u))) := by rfl
 
 /-- Shifting from `euStepOpTranslated` to `euStepOp` adds the stage cost lower bound
 $\underline{d}$. -/
 theorem ControlSystemModel.euStepOp_eq_add_euStepOpTranslated (M : ControlSystemModel S A D)
     (θ : ℝ) (V : S → ℝ) (x : S) (u : A) :
     M.euStepOp θ V x u = M.costLowerBound + M.euStepOpTranslated θ V x u := by
-  simp only [euStepOp_def, euStepOpTranslated_def, translatedStageCost_def]
+  simp only [M.euStepOp_def, M.euStepOpTranslated_def, M.translatedStageCost_def]
   ring
 
 /-- Measurability of $w \mapsto \exp(\frac{-\theta}{2} V(f(x, u, w)))$ for measurable $V$. -/
@@ -569,66 +561,60 @@ theorem ControlSystemModel.euStepOp_add_const (M : ControlSystemModel S A D)
 /-! ## Section III-A: Algorithm 1 (Dynamic Programming for Exponential Utility) -/
 
 /-- Backward dynamic programming iterates for Exponential Utility indexed by remaining steps
-$k = N - t$ from the terminal time $N$ (Section III-A, Algorithm 1, `root.tex` lines 456–462). -/
+$k = N - t$ from the terminal time $N$ (Section III-A, Algorithm 1, `main.tex` lines 325–331). -/
+@[expose]
 noncomputable def ControlSystemModel.euDPFromEnd (M : ControlSystemModel S A D) (θ : ℝ) :
     ℕ → S → ℝ
   | 0, x => M.terminalCost x
   | k + 1, x => ⨅ u : A, M.euStepOp θ (M.euDPFromEnd θ k) x u
 
-@[simp, grind =]
 theorem ControlSystemModel.euDPFromEnd_zero (M : ControlSystemModel S A D) (θ : ℝ) (x : S) :
-    M.euDPFromEnd θ 0 x = M.terminalCost x :=
-  rfl
+    M.euDPFromEnd θ 0 x = M.terminalCost x := by rfl
 
-@[simp, grind =]
 theorem ControlSystemModel.euDPFromEnd_succ (M : ControlSystemModel S A D) (θ : ℝ)
     (k : ℕ) (x : S) :
-    M.euDPFromEnd θ (k + 1) x = ⨅ u : A, M.euStepOp θ (M.euDPFromEnd θ k) x u :=
-  rfl
+    M.euDPFromEnd θ (k + 1) x = ⨅ u : A, M.euStepOp θ (M.euDPFromEnd θ k) x u := by rfl
 
 /-- Dynamic programming value function $V_t^\theta(x)$ at time $t$
-(Section III-A, Algorithm 1, `root.tex` line 457). -/
+(Section III-A, Algorithm 1, `main.tex` line 326). -/
+@[expose]
 noncomputable def ControlSystemModel.euDPValue (M : ControlSystemModel S A D) (θ : ℝ)
     (t : ℕ) (x : S) : ℝ :=
   M.euDPFromEnd θ (M.horizon - t) x
 
-@[simp, grind =]
 theorem ControlSystemModel.euDPValue_def (M : ControlSystemModel S A D) (θ : ℝ)
     (t : ℕ) (x : S) :
-    M.euDPValue θ t x = M.euDPFromEnd θ (M.horizon - t) x :=
-  rfl
+    M.euDPValue θ t x = M.euDPFromEnd θ (M.horizon - t) x := by rfl
 
 /-- Dynamic programming action-value function $v_{t+1}^\theta(x, u)$ at time $t$
-(Section III-A, Algorithm 1, `root.tex` lines 458–461). -/
+(Section III-A, Algorithm 1, `main.tex` lines 327–330). -/
+@[expose]
 noncomputable def ControlSystemModel.euDPActionValue (M : ControlSystemModel S A D) (θ : ℝ)
     (t : ℕ) (x : S) (u : A) : ℝ :=
   M.euStepOp θ (M.euDPValue θ (t + 1)) x u
 
-@[simp, grind =]
 theorem ControlSystemModel.euDPActionValue_def (M : ControlSystemModel S A D) (θ : ℝ)
     (t : ℕ) (x : S) (u : A) :
-    M.euDPActionValue θ t x u = M.euStepOp θ (M.euDPValue θ (t + 1)) x u :=
-  rfl
+    M.euDPActionValue θ t x u = M.euStepOp θ (M.euDPValue θ (t + 1)) x u := by rfl
 
 /-- Terminal boundary condition $V_N^\theta(x) = c_N(x)$ in Algorithm 1
-(Section III-A, `root.tex` line 457). -/
+(Section III-A, `main.tex` line 326). -/
 @[grind =]
 theorem ControlSystemModel.euDPValue_horizon (M : ControlSystemModel S A D) (θ : ℝ) (x : S) :
     M.euDPValue θ M.horizon x = M.terminalCost x := by
-  simp [euDPValue_def]
+  simp [M.euDPValue_def, M.euDPFromEnd_zero]
 
 /-- Explicit integral formula for the action-value function $v_{t+1}^\theta(x, u)$ in Algorithm 1
-(Section III-A, `root.tex` lines 458–461). -/
+(Section III-A, `main.tex` lines 327–330). -/
 theorem ControlSystemModel.euDPActionValue_apply (M : ControlSystemModel S A D) (θ : ℝ)
     (t : ℕ) (x : S) (u : A) :
     M.euDPActionValue θ t x u =
       M.stageCost x u +
         (-2 / θ) * Real.log (∫ w, Real.exp ((-θ / 2) * M.euDPValue θ (t + 1) (M.dynamics x u w))
-          ∂(M.disturbanceKernel (x, u))) :=
-  rfl
+          ∂(M.disturbanceKernel (x, u))) := by rfl
 
 /-- Backward Bellman recursion $V_t^\theta(x) = \inf_{u \in A} v_{t+1}^\theta(x, u)$ for $t < N$
-in Algorithm 1 (Section III-A, `root.tex` line 457). -/
+in Algorithm 1 (Section III-A, `main.tex` line 326). -/
 theorem ControlSystemModel.euDPValue_of_lt (M : ControlSystemModel S A D) (θ : ℝ)
     {t : ℕ} (ht : t < M.horizon) (x : S) :
     M.euDPValue θ t x = ⨅ u : A, M.euDPActionValue θ t x u := by
@@ -645,35 +631,29 @@ noncomputable def ControlSystemModel.policyEUFromEnd (M : ControlSystemModel S A
   | 0, x => M.terminalCost x
   | k + 1, x => M.euStepOp θ (M.policyEUFromEnd θ π k) x (π (M.horizon - (k + 1)) x)
 
-@[simp, grind =]
 theorem ControlSystemModel.policyEUFromEnd_zero (M : ControlSystemModel S A D) (θ : ℝ)
     (π : MarkovPolicy S A) (x : S) :
-    M.policyEUFromEnd θ π 0 x = M.terminalCost x :=
-  rfl
+    M.policyEUFromEnd θ π 0 x = M.terminalCost x := by rfl
 
-@[simp, grind =]
 theorem ControlSystemModel.policyEUFromEnd_succ (M : ControlSystemModel S A D) (θ : ℝ)
     (π : MarkovPolicy S A) (k : ℕ) (x : S) :
     M.policyEUFromEnd θ π (k + 1) x =
-      M.euStepOp θ (M.policyEUFromEnd θ π k) x (π (M.horizon - (k + 1)) x) :=
-  rfl
+      M.euStepOp θ (M.policyEUFromEnd θ π k) x (π (M.horizon - (k + 1)) x) := by rfl
 
 /-- Time-$t$ Exponential Utility value function of a deterministic Markov policy $\pi$. -/
 noncomputable def ControlSystemModel.policyEUValue (M : ControlSystemModel S A D) (θ : ℝ)
     (π : MarkovPolicy S A) (t : ℕ) (x : S) : ℝ :=
   M.policyEUFromEnd θ π (M.horizon - t) x
 
-@[simp, grind =]
 theorem ControlSystemModel.policyEUValue_def (M : ControlSystemModel S A D) (θ : ℝ)
     (π : MarkovPolicy S A) (t : ℕ) (x : S) :
-    M.policyEUValue θ π t x = M.policyEUFromEnd θ π (M.horizon - t) x :=
-  rfl
+    M.policyEUValue θ π t x = M.policyEUFromEnd θ π (M.horizon - t) x := by rfl
 
 @[grind =]
 theorem ControlSystemModel.policyEUValue_horizon (M : ControlSystemModel S A D) (θ : ℝ)
     (π : MarkovPolicy S A) (x : S) :
     M.policyEUValue θ π M.horizon x = M.terminalCost x := by
-  simp [policyEUValue_def]
+  simp [M.policyEUValue_def, M.policyEUFromEnd_zero]
 
 /-- Policy evaluation recursion at time $t < N$ under policy $\pi$. -/
 theorem ControlSystemModel.policyEUValue_of_lt (M : ControlSystemModel S A D) (θ : ℝ)
@@ -685,21 +665,19 @@ theorem ControlSystemModel.policyEUValue_of_lt (M : ControlSystemModel S A D) (�
   rfl
 
 /-- Exponential Utility $\rho_{\theta, x}^\pi(Z)$ of cumulative cost $Z$ under policy $\pi \in \Pi'$
-from initial state $x \in S$ (Section II-C, eq. (3), `root.tex` line 315). -/
+from initial state $x \in S$ (Section II-C, Eq. (5), `main.tex` line 230). -/
 noncomputable def ControlSystemModel.policyEU (M : ControlSystemModel S A D) (θ : ℝ)
     (π : MarkovPolicy S A) (x : S) : ℝ :=
   M.policyEUValue θ π 0 x
 
-@[simp, grind =]
 theorem ControlSystemModel.policyEU_def (M : ControlSystemModel S A D) (θ : ℝ)
     (π : MarkovPolicy S A) (x : S) :
-    M.policyEU θ π x = M.policyEUValue θ π 0 x :=
-  rfl
+    M.policyEU θ π x = M.policyEUValue θ π 0 x := by rfl
 
 theorem ControlSystemModel.policyEU_eq_policyEUFromEnd (M : ControlSystemModel S A D) (θ : ℝ)
     (π : MarkovPolicy S A) (x : S) :
     M.policyEU θ π x = M.policyEUFromEnd θ π M.horizon x := by
-  simp [policyEU_def, policyEUValue_def]
+  simp [M.policyEU_def, M.policyEUValue_def]
 
 /-- For any measurable Markov policy $\pi \in \Pi'$, the backward policy evaluation iterates
 `policyEUFromEnd` are Borel measurable at every step $k \le N$. -/
@@ -740,7 +718,7 @@ theorem ControlSystemModel.policyEUFromEnd_bounds (M : ControlSystemModel S A D)
 
 /-- The Exponential Utility $\rho_{\theta, x}^\pi(Z)$ of any measurable policy $\pi \in \Pi'$ is
 bounded below by $\underline{b} = (N + 1)\underline{d}$
-(Section III, Problem 1 & Remark 1, `root.tex` lines 418, 433). -/
+(Section III, Problem 1 & Remark 1, `main.tex` lines 295–306). -/
 theorem ControlSystemModel.cumCostLowerBound_le_policyEU (M : ControlSystemModel S A D)
     {θ dBar : ℝ} (hθ : θ < 0) (hM : M.HasUpperCostBound dBar)
     {π : MarkovPolicy S A} (hπ : IsMeasurableMarkovPolicy M.horizon π) (x : S) :
@@ -750,7 +728,7 @@ theorem ControlSystemModel.cumCostLowerBound_le_policyEU (M : ControlSystemModel
 
 /-- The Exponential Utility $\rho_{\theta, x}^\pi(Z)$ of any measurable policy $\pi \in \Pi'$ is
 bounded above by $(N + 1)\bar{d}$ under `M.HasUpperCostBound dBar`
-(Section III, Remark 1, `root.tex` line 433). -/
+(Section III, Remark 1, `main.tex` lines 304–306). -/
 theorem ControlSystemModel.policyEU_le (M : ControlSystemModel S A D)
     {θ dBar : ℝ} (hθ : θ < 0) (hM : M.HasUpperCostBound dBar)
     {π : MarkovPolicy S A} (hπ : IsMeasurableMarkovPolicy M.horizon π) (x : S) :
@@ -760,7 +738,8 @@ theorem ControlSystemModel.policyEU_le (M : ControlSystemModel S A D)
 
 /-- Backward recursion for the exponential moment $E_x^\pi[\exp(\frac{-\theta}{2} Z)]$ of
 cumulative cost under policy $\pi$, indexed by remaining steps $k = N - t$
-(Section II-C, eq. (3), `root.tex` line 315). -/
+(Section II-C, Eq. (5), `main.tex` line 230). -/
+@[expose]
 noncomputable def ControlSystemModel.policyExpMomentFromEnd (M : ControlSystemModel S A D)
     (θ : ℝ) (π : MarkovPolicy S A) : ℕ → S → ℝ
   | 0, x => Real.exp ((-θ / 2) * M.terminalCost x)
@@ -769,33 +748,28 @@ noncomputable def ControlSystemModel.policyExpMomentFromEnd (M : ControlSystemMo
     Real.exp ((-θ / 2) * M.stageCost x u) *
       ∫ w, M.policyExpMomentFromEnd θ π k (M.dynamics x u w) ∂(M.disturbanceKernel (x, u))
 
-@[simp, grind =]
 theorem ControlSystemModel.policyExpMomentFromEnd_zero (M : ControlSystemModel S A D)
     (θ : ℝ) (π : MarkovPolicy S A) (x : S) :
-    M.policyExpMomentFromEnd θ π 0 x = Real.exp ((-θ / 2) * M.terminalCost x) :=
-  rfl
+    M.policyExpMomentFromEnd θ π 0 x = Real.exp ((-θ / 2) * M.terminalCost x) := by rfl
 
-@[simp, grind =]
 theorem ControlSystemModel.policyExpMomentFromEnd_succ (M : ControlSystemModel S A D)
     (θ : ℝ) (π : MarkovPolicy S A) (k : ℕ) (x : S) :
     M.policyExpMomentFromEnd θ π (k + 1) x =
       Real.exp ((-θ / 2) * M.stageCost x (π (M.horizon - (k + 1)) x)) *
         ∫ w, M.policyExpMomentFromEnd θ π k
           (M.dynamics x (π (M.horizon - (k + 1)) x) w)
-          ∂(M.disturbanceKernel (x, π (M.horizon - (k + 1)) x)) :=
-  rfl
+          ∂(M.disturbanceKernel (x, π (M.horizon - (k + 1)) x)) := by rfl
 
 /-- Time-$t$ exponential moment $E_{x, t}^\pi[\exp(\frac{-\theta}{2} Z_{t:N})]$ under policy
 $\pi$. -/
+@[expose]
 noncomputable def ControlSystemModel.policyExpMoment (M : ControlSystemModel S A D)
     (θ : ℝ) (π : MarkovPolicy S A) (t : ℕ) (x : S) : ℝ :=
   M.policyExpMomentFromEnd θ π (M.horizon - t) x
 
-@[simp, grind =]
 theorem ControlSystemModel.policyExpMoment_def (M : ControlSystemModel S A D)
     (θ : ℝ) (π : MarkovPolicy S A) (t : ℕ) (x : S) :
-    M.policyExpMoment θ π t x = M.policyExpMomentFromEnd θ π (M.horizon - t) x :=
-  rfl
+    M.policyExpMoment θ π t x = M.policyExpMomentFromEnd θ π (M.horizon - t) x := by rfl
 
 /-- Exact tower-property relationship between the exponential moment recursion
 `policyExpMomentFromEnd` and the Exponential Utility recursion `policyEUFromEnd`:
@@ -838,7 +812,7 @@ theorem ControlSystemModel.policyExpMomentFromEnd_eq_exp_policyEUFromEnd
 
 /-- Exponential Utility representation $\text{policyEUFromEnd}(M, \theta, \pi, k, x) =
 \frac{-2}{\theta} \log \text{policyExpMomentFromEnd}(M, \theta, \pi, k, x)$
-(Section II-C, eq. (3), `root.tex` line 315). -/
+(Section II-C, Eq. (5), `main.tex` line 230). -/
 theorem ControlSystemModel.policyEUFromEnd_eq_log_policyExpMomentFromEnd
     (M : ControlSystemModel S A D) {θ dBar : ℝ} (hθ : θ < 0)
     (hM : M.HasUpperCostBound dBar) {π : MarkovPolicy S A}
@@ -851,7 +825,7 @@ theorem ControlSystemModel.policyEUFromEnd_eq_log_policyExpMomentFromEnd
 
 /-- At $t = 0$, the recursively evaluated policy Exponential Utility equals
 $\rho_{\theta, x}^\pi(Z) = \frac{-2}{\theta} \log E_x^\pi[\exp(\frac{-\theta}{2} Z)]$
-(Section II-C, eq. (3), `root.tex` line 315). -/
+(Section II-C, Eq. (5), `main.tex` line 230). -/
 theorem ControlSystemModel.policyEU_eq_log_policyExpMoment
     (M : ControlSystemModel S A D) {θ dBar : ℝ} (hθ : θ < 0)
     (hM : M.HasUpperCostBound dBar) {π : MarkovPolicy S A}
@@ -864,32 +838,30 @@ theorem ControlSystemModel.policyEU_eq_log_policyExpMoment
 
 /-- Optimal Exponential Utility value function
 $V_\theta^*(x) := \inf_{\pi \in \Pi'} \rho_{\theta, x}^\pi(Z)$
-(Section III, Problem 1, `root.tex` line 413). -/
+(Section III, Problem 1, `main.tex` line 297). -/
 noncomputable def ControlSystemModel.optimalEUValue (M : ControlSystemModel S A D)
     (θ : ℝ) (x : S) : ℝ :=
   ⨅ π : {π : MarkovPolicy S A // IsMeasurableMarkovPolicy M.horizon π}, M.policyEU θ π.1 x
 
-@[simp, grind =]
 theorem ControlSystemModel.optimalEUValue_def (M : ControlSystemModel S A D)
     (θ : ℝ) (x : S) :
     M.optimalEUValue θ x =
       ⨅ π : {π : MarkovPolicy S A // IsMeasurableMarkovPolicy M.horizon π},
-        M.policyEU θ π.1 x :=
-  rfl
+        M.policyEU θ π.1 x := by rfl
 
 /-- A policy $\pi_\theta^* \in \Pi'$ is optimal for $V_\theta^*$ if $\pi_\theta^*$ is a Borel
 measurable Markov policy and $V_\theta^*(x) = \rho_{\theta, x}^{\pi_\theta^*}(Z)$ for all $x \in S$
-(Section III, Problem 1, `root.tex` lines 413–415). -/
+(Section III, Problem 1, `main.tex` lines 297–298). -/
+@[expose]
 def ControlSystemModel.IsOptimalForEU (M : ControlSystemModel S A D) (θ : ℝ)
     (π : MarkovPolicy S A) : Prop :=
   IsMeasurableMarkovPolicy M.horizon π ∧ ∀ x : S, M.optimalEUValue θ x = M.policyEU θ π x
 
-@[simp, grind =]
 theorem ControlSystemModel.isOptimalForEU_iff (M : ControlSystemModel S A D) (θ : ℝ)
     (π : MarkovPolicy S A) :
     M.IsOptimalForEU θ π ↔
-      IsMeasurableMarkovPolicy M.horizon π ∧ ∀ x : S, M.optimalEUValue θ x = M.policyEU θ π x :=
-  Iff.rfl
+      IsMeasurableMarkovPolicy M.horizon π ∧
+        ∀ x : S, M.optimalEUValue θ x = M.policyEU θ π x := by rfl
 
 /-- For any measurable Markov policy $\pi \in \Pi'$, $V_\theta^*(x) \le \rho_{\theta, x}^\pi(Z)$. -/
 theorem ControlSystemModel.optimalEUValue_le_policyEU (M : ControlSystemModel S A D)
@@ -906,14 +878,14 @@ theorem ControlSystemModel.optimalEUValue_le_policyEU (M : ControlSystemModel S 
   exact ciInf_le h_bdd ⟨π, hπ⟩
 
 /-- Finiteness / lower bound of the optimal Exponential Utility value function:
-$\underline{b} \le V_\theta^*(x)$ (Section III, Problem 1 & Remark 1, `root.tex` lines 418, 433). -/
+$\underline{b} \le V_\theta^*(x)$ (Section III, Problem 1 & Remark 1, `main.tex` lines 295–306). -/
 theorem ControlSystemModel.cumCostLowerBound_le_optimalEUValue (M : ControlSystemModel S A D)
     [Nonempty A] {θ dBar : ℝ} (hθ : θ < 0) (hM : M.HasUpperCostBound dBar) (x : S) :
     M.cumCostLowerBound ≤ M.optimalEUValue θ x :=
   le_ciInf fun p ↦ M.cumCostLowerBound_le_policyEU hθ hM p.2 x
 
 /-- Finiteness / upper bound of the optimal Exponential Utility value function:
-$V_\theta^*(x) \le (N + 1)\bar{d}$ (Section III, Remark 1, `root.tex` line 433). -/
+$V_\theta^*(x) \le (N + 1)\bar{d}$ (Section III, Remark 1, `main.tex` lines 304–306). -/
 theorem ControlSystemModel.optimalEUValue_le (M : ControlSystemModel S A D)
     [Nonempty A] {θ dBar : ℝ} (hθ : θ < 0) (hM : M.HasUpperCostBound dBar) (x : S) :
     M.optimalEUValue θ x ≤ ((M.horizon : ℝ) + 1) * dBar := by
@@ -923,7 +895,7 @@ theorem ControlSystemModel.optimalEUValue_le (M : ControlSystemModel S A D)
 
 /-- Upper and lower bounds on the DP iterates `euDPFromEnd` after $k$ remaining steps:
 $(k + 1)\underline{d} \le \text{euDPFromEnd}(M, \theta, k, x) \le (k + 1)\bar{d}$
-(Section III-A, `root.tex` line 464). -/
+(Section III-A, Algorithm 1, `main.tex` line 331). -/
 theorem ControlSystemModel.euDPFromEnd_bounds (M : ControlSystemModel S A D)
     [Nonempty A] {θ dBar : ℝ} (hθ : θ < 0) (hM : M.HasUpperCostBound dBar) :
     ∀ (k : ℕ), (∀ j < k, Measurable (M.euDPFromEnd θ j)) → ∀ x : S,
@@ -1027,7 +999,8 @@ theorem ControlSystemModel.euDPValue_zero_le_policyEU (M : ControlSystemModel S 
   simpa [policyEU_def] using M.euDPValue_le_policyEUValue hθ hM hπ 0
     (by simpa using hMeas) x
 
-/-- At $t = 0$, $V_0^\theta(x) \le V_\theta^*(x)$ (Section III-A, `root.tex` line 464). -/
+/-- At $t = 0$, $V_0^\theta(x) \le V_\theta^*(x)$
+(Section III-A, Algorithm 1, `main.tex` line 331). -/
 theorem ControlSystemModel.euDPValue_zero_le_optimalEUValue (M : ControlSystemModel S A D)
     [Nonempty A] {θ dBar : ℝ} (hθ : θ < 0) (hM : M.HasUpperCostBound dBar)
     (hMeas : ∀ j < M.horizon, Measurable (M.euDPFromEnd θ j)) (x : S) :
@@ -1036,7 +1009,7 @@ theorem ControlSystemModel.euDPValue_zero_le_optimalEUValue (M : ControlSystemMo
 
 /-- If a Markov policy $\mu$ selects a minimizer $V_t^\theta(x) = v_{t+1}^\theta(x, \mu_t(x))$
 at every time step $t < N$, then `policyEUFromEnd` under $\mu$ coincides with `euDPFromEnd` for
-all $k \le N$ (Section III-A, `root.tex` line 464). -/
+all $k \le N$ (Section III-A, Algorithm 1, `main.tex` line 331). -/
 theorem ControlSystemModel.policyEUFromEnd_eq_euDPFromEnd_of_selector
     (M : ControlSystemModel S A D) (θ : ℝ) (μ : MarkovPolicy S A)
     (hsel : ∀ t < M.horizon, ∀ x : S, M.euDPValue θ t x = M.euDPActionValue θ t x (μ t x)) :
@@ -1068,7 +1041,7 @@ theorem ControlSystemModel.policyEUValue_eq_euDPValue_of_selector
     (M.policyEUFromEnd_eq_euDPFromEnd_of_selector θ μ hsel (Nat.sub_le M.horizon t)) x
 
 /-- At $t = 0$, a Bellman selector policy $\mu$ achieves the DP value function:
-$\rho_{\theta, x}^\mu(Z) = V_0^\theta(x)$ (Section III-A, `root.tex` line 464). -/
+$\rho_{\theta, x}^\mu(Z) = V_0^\theta(x)$ (Section III-A, Algorithm 1, `main.tex` line 331). -/
 theorem ControlSystemModel.policyEU_eq_euDPValue_zero_of_selector
     (M : ControlSystemModel S A D) (θ : ℝ) (μ : MarkovPolicy S A)
     (hsel : ∀ t < M.horizon, ∀ x : S, M.euDPValue θ t x = M.euDPActionValue θ t x (μ t x))
@@ -1090,7 +1063,7 @@ theorem ControlSystemModel.measurable_euDPFromEnd_of_selector
 /-- Dynamic programming verification theorem for Algorithm 1: if $\mu \in \Pi'$ is a measurable
 Markov policy satisfying $V_t^\theta(x) = v_{t+1}^\theta(x, \mu_t(x))$ for all $t < N$ and
 $x \in S$, then $V_\theta^*(x) = \rho_{\theta, x}^\mu(Z) = V_0^\theta(x)$ for all $x \in S$, and
-$\mu$ is optimal for $V_\theta^*$ (Section III-A, `root.tex` line 464). -/
+$\mu$ is optimal for $V_\theta^*$ (Section III-A, Algorithm 1, `main.tex` line 331). -/
 theorem ControlSystemModel.isOptimalForEU_of_selector
     (M : ControlSystemModel S A D) {θ dBar : ℝ} (hθ : θ < 0) (hM : M.HasUpperCostBound dBar)
     {μ : MarkovPolicy S A} (hμ : IsMeasurableMarkovPolicy M.horizon μ)
@@ -1111,49 +1084,41 @@ theorem ControlSystemModel.isOptimalForEU_of_selector
 /-! ## Section III-A, Remark 3: Algorithm 1 Restricted to Non-Negative Translated Costs -/
 
 /-- Backward dynamic programming iterates $V_{N-k}'^\theta$ defined in terms of the non-negative
-translated costs $c_N'$ and $c'$ (Section III-A, Remark 3, `root.tex` lines 466–475). -/
+translated costs $c_N'$ and $c'$ (Section III-A, Remark 3, `main.tex` lines 334–336). -/
 noncomputable def ControlSystemModel.euDPFromEndTranslated (M : ControlSystemModel S A D)
     (θ : ℝ) : ℕ → S → ℝ
   | 0, x => M.translatedTerminalCost x
   | k + 1, x => ⨅ u : A, M.euStepOpTranslated θ (M.euDPFromEndTranslated θ k) x u
 
-@[simp, grind =]
 theorem ControlSystemModel.euDPFromEndTranslated_zero (M : ControlSystemModel S A D)
     (θ : ℝ) (x : S) :
-    M.euDPFromEndTranslated θ 0 x = M.translatedTerminalCost x :=
-  rfl
+    M.euDPFromEndTranslated θ 0 x = M.translatedTerminalCost x := by rfl
 
-@[simp, grind =]
 theorem ControlSystemModel.euDPFromEndTranslated_succ (M : ControlSystemModel S A D)
     (θ : ℝ) (k : ℕ) (x : S) :
     M.euDPFromEndTranslated θ (k + 1) x =
-      ⨅ u : A, M.euStepOpTranslated θ (M.euDPFromEndTranslated θ k) x u :=
-  rfl
+      ⨅ u : A, M.euStepOpTranslated θ (M.euDPFromEndTranslated θ k) x u := by rfl
 
 /-- Translated DP value function $V_t'^\theta(x)$ at time $t$
-(Section III-A, Remark 3, `root.tex` line 467). -/
+(Section III-A, Remark 3, `main.tex` line 335). -/
 noncomputable def ControlSystemModel.euDPValueTranslated (M : ControlSystemModel S A D)
     (θ : ℝ) (t : ℕ) (x : S) : ℝ :=
   M.euDPFromEndTranslated θ (M.horizon - t) x
 
-@[simp, grind =]
 theorem ControlSystemModel.euDPValueTranslated_def (M : ControlSystemModel S A D)
     (θ : ℝ) (t : ℕ) (x : S) :
-    M.euDPValueTranslated θ t x = M.euDPFromEndTranslated θ (M.horizon - t) x :=
-  rfl
+    M.euDPValueTranslated θ t x = M.euDPFromEndTranslated θ (M.horizon - t) x := by rfl
 
 /-- Translated DP action-value function $v_{t+1}'^\theta(x, u)$ at time $t$
-(Section III-A, Remark 3, `root.tex` line 467). -/
+(Section III-A, Remark 3, `main.tex` line 335). -/
 noncomputable def ControlSystemModel.euDPActionValueTranslated (M : ControlSystemModel S A D)
     (θ : ℝ) (t : ℕ) (x : S) (u : A) : ℝ :=
   M.euStepOpTranslated θ (M.euDPValueTranslated θ (t + 1)) x u
 
-@[simp, grind =]
 theorem ControlSystemModel.euDPActionValueTranslated_def (M : ControlSystemModel S A D)
     (θ : ℝ) (t : ℕ) (x : S) (u : A) :
     M.euDPActionValueTranslated θ t x u =
-      M.euStepOpTranslated θ (M.euDPValueTranslated θ (t + 1)) x u :=
-  rfl
+      M.euStepOpTranslated θ (M.euDPValueTranslated θ (t + 1)) x u := by rfl
 
 omit [MeasurableSpace A] in
 private theorem ciInf_const_add [Nonempty A] (c a : ℝ) (f : A → ℝ) (hf : ∀ u, a ≤ f u) :
@@ -1175,7 +1140,7 @@ private theorem ciInf_const_add [Nonempty A] (c a : ℝ) (f : A → ℝ) (hf : �
 /-- Relationship between the unrestricted DP iterates `euDPFromEnd` and the non-negative translated
 DP iterates `euDPFromEndTranslated` after $k$ remaining steps:
 $\text{euDPFromEnd}(M, \theta, k, x) = (k + 1)\underline{d} +
-\text{euDPFromEndTranslated}(M, \theta, k, x)$ (Section III-A, Remark 3, `root.tex` line 467). -/
+\text{euDPFromEndTranslated}(M, \theta, k, x)$ (Section III-A, Remark 3, `main.tex` line 335). -/
 theorem ControlSystemModel.euDPFromEnd_eq_add_euDPFromEndTranslated
     (M : ControlSystemModel S A D) [Nonempty A] {θ dBar : ℝ} (hθ : θ < 0)
     (hM : M.HasUpperCostBound dBar) :
@@ -1233,7 +1198,7 @@ theorem ControlSystemModel.euDPFromEnd_eq_add_euDPFromEndTranslated
 
 /-- At $t = 0$, the unrestricted DP value function and the translated DP value function satisfy
 $V_0^\theta(x) = \underline{b} + V_0'^\theta(x)$
-(Section III-A, Remark 3, `root.tex` line 467). -/
+(Section III-A, Remark 3, `main.tex` line 335). -/
 theorem ControlSystemModel.euDPValue_zero_eq_add_translated
     (M : ControlSystemModel S A D) [Nonempty A] {θ dBar : ℝ} (hθ : θ < 0)
     (hM : M.HasUpperCostBound dBar)
@@ -1247,6 +1212,7 @@ theorem ControlSystemModel.euDPValue_zero_eq_add_translated
 /-- Backward recursion for the risk-neutral expected translated cumulative cost $E_x^\pi(Z')$ under
 a deterministic Markov policy $\pi$, indexed by remaining steps $k = N - t$
 (Section II-B, line 286; Section III-B3, lines 632–650). -/
+@[expose]
 noncomputable def ControlSystemModel.policyTranslatedFromEnd (M : ControlSystemModel S A D)
     (π : MarkovPolicy S A) : ℕ → S → ℝ
   | 0, x => M.translatedTerminalCost x
@@ -1255,68 +1221,62 @@ noncomputable def ControlSystemModel.policyTranslatedFromEnd (M : ControlSystemM
     M.translatedStageCost x u +
       ∫ w, M.policyTranslatedFromEnd π k (M.dynamics x u w) ∂(M.disturbanceKernel (x, u))
 
-@[simp, grind =]
 theorem ControlSystemModel.policyTranslatedFromEnd_zero (M : ControlSystemModel S A D)
     (π : MarkovPolicy S A) (x : S) :
-    M.policyTranslatedFromEnd π 0 x = M.translatedTerminalCost x :=
-  rfl
+    M.policyTranslatedFromEnd π 0 x = M.translatedTerminalCost x := by rfl
 
-@[simp, grind =]
 theorem ControlSystemModel.policyTranslatedFromEnd_succ (M : ControlSystemModel S A D)
     (π : MarkovPolicy S A) (k : ℕ) (x : S) :
     M.policyTranslatedFromEnd π (k + 1) x =
       M.translatedStageCost x (π (M.horizon - (k + 1)) x) +
         ∫ w, M.policyTranslatedFromEnd π k (M.dynamics x (π (M.horizon - (k + 1)) x) w)
-          ∂(M.disturbanceKernel (x, π (M.horizon - (k + 1)) x)) :=
-  rfl
+          ∂(M.disturbanceKernel (x, π (M.horizon - (k + 1)) x)) := by rfl
 
 /-- Risk-neutral expected translated cumulative cost $E_x^\pi(Z')$ from initial state $x \in S$
-under policy $\pi \in \Pi'$ (Section III-B3, `root.tex` lines 635–650). -/
+under policy $\pi \in \Pi'$ (Section III-B3, `main.tex` lines 408–418). -/
+@[expose]
 noncomputable def ControlSystemModel.policyTranslatedExpectation (M : ControlSystemModel S A D)
     (π : MarkovPolicy S A) (x : S) : ℝ :=
   M.policyTranslatedFromEnd π M.horizon x
 
-@[simp, grind =]
 theorem ControlSystemModel.policyTranslatedExpectation_def (M : ControlSystemModel S A D)
     (π : MarkovPolicy S A) (x : S) :
-    M.policyTranslatedExpectation π x = M.policyTranslatedFromEnd π M.horizon x :=
-  rfl
+    M.policyTranslatedExpectation π x = M.policyTranslatedFromEnd π M.horizon x := by rfl
 
 /-- Risk-neutral expected cumulative cost $E_x^\pi(Z) = \underline{b} + E_x^\pi(Z')$ from initial
-state $x \in S$ under policy $\pi \in \Pi'$ (Section II-B, `root.tex` lines 280, 286). -/
+state $x \in S$ under policy $\pi \in \Pi'$ (Section II-B, `main.tex` lines 208, 215). -/
 noncomputable def ControlSystemModel.policyExpectation (M : ControlSystemModel S A D)
     (π : MarkovPolicy S A) (x : S) : ℝ :=
   M.cumCostLowerBound + M.policyTranslatedExpectation π x
 
-@[simp, grind =]
 theorem ControlSystemModel.policyExpectation_def (M : ControlSystemModel S A D)
     (π : MarkovPolicy S A) (x : S) :
-    M.policyExpectation π x = M.cumCostLowerBound + M.policyTranslatedExpectation π x :=
-  rfl
+    M.policyExpectation π x = M.cumCostLowerBound + M.policyTranslatedExpectation π x := by rfl
 
 /-- Optimal risk-neutral translated value function
-$J'(x) := \inf_{\pi \in \Pi'} E_x^\pi(Z')$ (Section III-B3, `root.tex` line 650). -/
+$J'(x) := \inf_{\pi \in \Pi'} E_x^\pi(Z')$ (Section III-B3, `main.tex` line 418). -/
 noncomputable def ControlSystemModel.riskNeutralTranslatedValue (M : ControlSystemModel S A D)
     (x : S) : ℝ :=
   ⨅ π : {π : MarkovPolicy S A // IsMeasurableMarkovPolicy M.horizon π},
     M.policyTranslatedExpectation π.1 x
 
-@[simp, grind =]
 theorem ControlSystemModel.riskNeutralTranslatedValue_def (M : ControlSystemModel S A D)
     (x : S) :
     M.riskNeutralTranslatedValue x =
       ⨅ π : {π : MarkovPolicy S A // IsMeasurableMarkovPolicy M.horizon π},
-        M.policyTranslatedExpectation π.1 x :=
-  rfl
+        M.policyTranslatedExpectation π.1 x := by rfl
 
 /-- Every iterate `policyTranslatedFromEnd` is non-negative everywhere. -/
 theorem ControlSystemModel.policyTranslatedFromEnd_nonneg (M : ControlSystemModel S A D)
     (π : MarkovPolicy S A) :
-    ∀ (k : ℕ) (x : S), 0 ≤ M.policyTranslatedFromEnd π k x
-  | 0, x => M.translatedTerminalCost_nonneg x
-  | k + 1, x =>
-    add_nonneg (M.translatedStageCost_nonneg x _)
-      (integral_nonneg fun w ↦ M.policyTranslatedFromEnd_nonneg π k (M.dynamics x _ w))
+    ∀ (k : ℕ) (x : S), 0 ≤ M.policyTranslatedFromEnd π k x := by
+  intro k
+  induction k with
+  | zero => exact fun x ↦ M.translatedTerminalCost_nonneg x
+  | succ k ih =>
+    intro x
+    exact add_nonneg (M.translatedStageCost_nonneg x _)
+      (integral_nonneg fun w ↦ ih (M.dynamics x _ w))
 
 /-- The expected translated cumulative cost $E_x^\pi(Z')$ is non-negative for every policy $\pi$
 and initial state $x \in S$. -/
@@ -1333,7 +1293,7 @@ theorem ControlSystemModel.cumCostLowerBound_le_policyExpectation (M : ControlSy
   linarith [M.policyTranslatedExpectation_nonneg π x]
 
 /-- The optimal risk-neutral translated value $J'(x) = \inf_{\pi \in \Pi'} E_x^\pi(Z')$ is
-non-negative for every $x \in S$ (Section III-B3, `root.tex` line 650). -/
+non-negative for every $x \in S$ (Section III-B3, `main.tex` line 418). -/
 theorem ControlSystemModel.riskNeutralTranslatedValue_nonneg (M : ControlSystemModel S A D)
     (x : S) :
     0 ≤ M.riskNeutralTranslatedValue x :=

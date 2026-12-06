@@ -53,20 +53,20 @@ Formalization of Section 3.1 of Iverson–King–Mixon, *A note on tight project
 - `main.tex` (`arXiv:2101.11756v1`, Section 3.1 `L462-L895`):
   - `L464-L476`: symmetric tensor subspace $(\mathbb{F}_{q^2}^d)^{\otimes 2}_{\mathrm{sym}}$ and
     projection $\Pi_d^{(2)}$ (`ffSymTensorSubspace`, `ffSymProjMatrix`).
-  - Lemma 14 (``, `L479-L515`):
+  - Lemma 14 (`L479-L515`):
     `isFFNondegenerate_ffSymTensorSubspace`, `ffOrthProjMatrix_ffSymTensorSubspace`,
     `lem_symmetric_tensors_nondegenerate`.
   - Definition 15 (`L520-L530`): `IsFFProjectiveTwoDesign`, `IsFFSomeProjectiveTwoDesign`.
-  - Theorem 16 (``, `L534-L537`, proof `L593-L623`):
+  - Theorem 16 (`L534-L537`, proof `L593-L623`):
     `card_ge_sq_add_of_c₂_eq_zero`, `thm_finite_field_bound`, `thm_finite_field_bound_of_some`.
-  - Lemma 17 (``, `L541-L591`): `ffPartialTraceFirst`,
+  - Lemma 17 (`L541-L591`): `ffPartialTraceFirst`,
     `ffPartialTraceFirst_ffKronMatrix`, `lem_decomposition_of_A`.
-  - Theorem 18 (``, `L625-L647`, proof `L691-L895`):
+  - Theorem 18 (`L625-L647`, proof `L691-L895`):
     `IsFFTightDesignETF`, `IsFFSomeTightDesignETF`, `thm_tight_design_ac_imp_b`,
     `thm_tight_design_ab_imp_c_param`, `thm_tight_design_ab_imp_c`,
     `thm_tight_design_bc_imp_a_param`, `thm_tight_design_bc_imp_a`,
     `thm_characterization_of_tight_designs`.
-  - Lemma 19 (``, `L652-L689`): `ffEbrPsi`, `ffEbrPsiStar`,
+  - Lemma 19 (`L652-L689`): `ffEbrPsi`, `ffEbrPsiStar`,
     `lem_ebr_esque_move_ff`, `complexEbrPsi`, `lem_ebr_esque_move_complex`.
 
 ## Formalization Notes
@@ -74,7 +74,7 @@ Formalization of Section 3.1 of Iverson–King–Mixon, *A note on tight project
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -149,7 +149,7 @@ def ffTensorProd {E : Type*} [Mul E] {d : ℕ} (x y : Fin d → E) : Fin (d * d)
 
 theorem ffTensorProd_def {E : Type*} [Mul E] {d : ℕ} (x y : Fin d → E) :
     ffTensorProd x y =
-      fun idx ↦ x (finProdFinEquiv.symm idx).1 * y (finProdFinEquiv.symm idx).2 := rfl
+      fun idx ↦ x (finProdFinEquiv.symm idx).1 * y (finProdFinEquiv.symm idx).2 := by rfl
 
 @[simp, grind =]
 theorem ffTensorProd_finProdFinEquiv {E : Type*} [Mul E] {d : ℕ} (x y : Fin d → E)
@@ -162,7 +162,7 @@ def ffTensorSq {E : Type*} [Mul E] {d : ℕ} (x : Fin d → E) : Fin (d * d) →
   ffTensorProd x x
 
 theorem ffTensorSq_def {E : Type*} [Mul E] {d : ℕ} (x : Fin d → E) :
-    ffTensorSq x = ffTensorProd x x := rfl
+    ffTensorSq x = ffTensorProd x x := by rfl
 
 @[simp, grind =]
 theorem ffTensorSq_finProdFinEquiv {E : Type*} [Mul E] {d : ℕ} (x : Fin d → E) (i j : Fin d) :
@@ -179,14 +179,14 @@ def ffKronMatrix {E : Type*} [Mul E] {d : ℕ} (A B : Matrix (Fin d) (Fin d) E) 
 theorem ffKronMatrix_def {E : Type*} [Mul E] {d : ℕ} (A B : Matrix (Fin d) (Fin d) E) :
     ffKronMatrix A B = Matrix.of fun p q ↦
       A (finProdFinEquiv.symm p).1 (finProdFinEquiv.symm q).1 *
-        B (finProdFinEquiv.symm p).2 (finProdFinEquiv.symm q).2 := rfl
+        B (finProdFinEquiv.symm p).2 (finProdFinEquiv.symm q).2 := by rfl
 
 @[simp, grind =]
 theorem ffKronMatrix_apply {E : Type*} [Mul E] {d : ℕ} (A B : Matrix (Fin d) (Fin d) E)
     (p q : Fin (d * d)) :
     ffKronMatrix A B p q =
       A (finProdFinEquiv.symm p).1 (finProdFinEquiv.symm q).1 *
-        B (finProdFinEquiv.symm p).2 (finProdFinEquiv.symm q).2 := rfl
+        B (finProdFinEquiv.symm p).2 (finProdFinEquiv.symm q).2 := by rfl
 
 theorem ffKronMatrix_finProdFinEquiv {E : Type*} [Mul E] {d : ℕ} (A B : Matrix (Fin d) (Fin d) E)
     (i j k ℓ : Fin d) :
@@ -262,7 +262,7 @@ def ffSymTensorSubspace (E : Type*) [Field E] (d : ℕ) : Submodule E (Fin (d * 
 
 theorem mem_ffSymTensorSubspace_iff {E : Type*} [Field E] {d : ℕ} {v : Fin (d * d) → E} :
     v ∈ ffSymTensorSubspace E d ↔
-      ∀ i j : Fin d, v (finProdFinEquiv (i, j)) = v (finProdFinEquiv (j, i)) := Iff.rfl
+      ∀ i j : Fin d, v (finProdFinEquiv (i, j)) = v (finProdFinEquiv (j, i)) := by rfl
 
 theorem ffTensorSq_mem_ffSymTensorSubspace {E : Type*} [Field E] {d : ℕ} (x : Fin d → E) :
     ffTensorSq x ∈ ffSymTensorSubspace E d := fun i j ↦ by simp [mul_comm]
@@ -353,7 +353,7 @@ def ffSymProjMatrix (E : Type*) [Field E] (d : ℕ) : Matrix (Fin (d * d)) (Fin 
 theorem ffSymProjMatrix_def (E : Type*) [Field E] (d : ℕ) :
     ffSymProjMatrix E d = ((2 : E)⁻¹) • ∑ i : Fin d, ∑ j : Fin d,
       (ffKronMatrix (Matrix.single i i (1 : E)) (Matrix.single j j (1 : E)) +
-        ffKronMatrix (Matrix.single i j (1 : E)) (Matrix.single j i (1 : E))) := rfl
+        ffKronMatrix (Matrix.single i j (1 : E)) (Matrix.single j i (1 : E))) := by rfl
 
 theorem ffSymProjMatrix_finProdFinEquiv (E : Type*) [Field E] {d : ℕ} (i₀ j₀ k ℓ : Fin d) :
     ffSymProjMatrix E d (finProdFinEquiv (i₀, j₀)) (finProdFinEquiv (k, ℓ)) =
@@ -484,7 +484,7 @@ section ProjectiveTwoDesigns
 $a, c_1, c_2$ lie in the fixed subfield `FFBase σ`, $\langle x_k, x_k \rangle = a$ for all $k$,
 $\{x_k\}$ is a $c_1$-tight frame for $E^d$, and $\{x_k^{\otimes 2}\}$ is a $c_2$-tight frame for
 $(E^d)^{\otimes 2}_{\mathrm{sym}}$. -/
-def IsFFProjectiveTwoDesign {E : Type*} [Field E] (σ : E →+* E) {d n : ℕ}
+@[expose] def IsFFProjectiveTwoDesign {E : Type*} [Field E] (σ : E →+* E) {d n : ℕ}
     (a c₁ c₂ : E) (x : Fin n → Fin d → E) : Prop :=
   a ∈ FFBase σ ∧ c₁ ∈ FFBase σ ∧ c₂ ∈ FFBase σ ∧
     (∀ k : Fin n, ffInner σ (x k) (x k) = a) ∧
@@ -497,33 +497,31 @@ theorem isFFProjectiveTwoDesign_def {E : Type*} [Field E] (σ : E →+* E) {d n 
       (a ∈ FFBase σ ∧ c₁ ∈ FFBase σ ∧ c₂ ∈ FFBase σ ∧
         (∀ k : Fin n, ffInner σ (x k) (x k) = a) ∧
         IsFFTightFrame σ (⊤ : Submodule E (Fin d → E)) c₁ x ∧
-        IsFFTightFrame σ (ffSymTensorSubspace E d) c₂ (fun k ↦ ffTensorSq (x k))) := rfl
+        IsFFTightFrame σ (ffSymTensorSubspace E d) c₂ (fun k ↦ ffTensorSq (x k))) := by rfl
 
-@[simp, grind =]
 theorem isFFProjectiveTwoDesign_iff {E : Type*} [Field E] (σ : E →+* E) {d n : ℕ}
     (a c₁ c₂ : E) (x : Fin n → Fin d → E) :
     IsFFProjectiveTwoDesign σ a c₁ c₂ x ↔
       a ∈ FFBase σ ∧ c₁ ∈ FFBase σ ∧ c₂ ∈ FFBase σ ∧
         (∀ k : Fin n, ffInner σ (x k) (x k) = a) ∧
         IsFFTightFrame σ (⊤ : Submodule E (Fin d → E)) c₁ x ∧
-        IsFFTightFrame σ (ffSymTensorSubspace E d) c₂ (fun k ↦ ffTensorSq (x k)) := Iff.rfl
+        IsFFTightFrame σ (ffSymTensorSubspace E d) c₂ (fun k ↦ ffTensorSq (x k)) := by rfl
 
 /-- Unparameterized predicate: $\{x_k\}_{k \in [n]}$ is an $(a, c_1, c_2)$-projective $2$-design
 for some $a, c_1, c_2 \in \mathbb{F}_q$. -/
-def IsFFSomeProjectiveTwoDesign {E : Type*} [Field E] (σ : E →+* E) {d n : ℕ}
+@[expose] def IsFFSomeProjectiveTwoDesign {E : Type*} [Field E] (σ : E →+* E) {d n : ℕ}
     (x : Fin n → Fin d → E) : Prop :=
   ∃ a c₁ c₂ : E, IsFFProjectiveTwoDesign σ a c₁ c₂ x
 
 theorem isFFSomeProjectiveTwoDesign_def {E : Type*} [Field E] (σ : E →+* E) {d n : ℕ}
     (x : Fin n → Fin d → E) :
     IsFFSomeProjectiveTwoDesign σ x =
-      (∃ a c₁ c₂ : E, IsFFProjectiveTwoDesign σ a c₁ c₂ x) := rfl
+      (∃ a c₁ c₂ : E, IsFFProjectiveTwoDesign σ a c₁ c₂ x) := by rfl
 
-@[simp, grind =]
 theorem isFFSomeProjectiveTwoDesign_iff {E : Type*} [Field E] (σ : E →+* E) {d n : ℕ}
     (x : Fin n → Fin d → E) :
     IsFFSomeProjectiveTwoDesign σ x ↔
-      ∃ a c₁ c₂ : E, IsFFProjectiveTwoDesign σ a c₁ c₂ x := Iff.rfl
+      ∃ a c₁ c₂ : E, IsFFProjectiveTwoDesign σ a c₁ c₂ x := by rfl
 
 theorem IsFFProjectiveTwoDesign.toNTF {E : Type*} [Field E] {σ : E →+* E} {d n : ℕ}
     {a c₁ c₂ : E} {x : Fin n → Fin d → E} (hx : IsFFProjectiveTwoDesign σ a c₁ c₂ x) :
@@ -539,14 +537,14 @@ def ffPartialTraceFirst {E : Type*} [AddCommMonoid E] {d : ℕ}
 theorem ffPartialTraceFirst_def {E : Type*} [AddCommMonoid E] {d : ℕ}
     (M : Matrix (Fin (d * d)) (Fin (d * d)) E) :
     ffPartialTraceFirst M =
-      Matrix.of fun j₁ j₂ ↦ ∑ i : Fin d, M (finProdFinEquiv (i, j₁)) (finProdFinEquiv (i, j₂)) :=
+      Matrix.of fun j₁ j₂ ↦ ∑ i : Fin d, M (finProdFinEquiv (i, j₁)) (finProdFinEquiv (i, j₂)) := by
   rfl
 
 @[simp, grind =]
 theorem ffPartialTraceFirst_apply {E : Type*} [AddCommMonoid E] {d : ℕ}
     (M : Matrix (Fin (d * d)) (Fin (d * d)) E) (j₁ j₂ : Fin d) :
     ffPartialTraceFirst M j₁ j₂ =
-      ∑ i : Fin d, M (finProdFinEquiv (i, j₁)) (finProdFinEquiv (i, j₂)) := rfl
+      ∑ i : Fin d, M (finProdFinEquiv (i, j₁)) (finProdFinEquiv (i, j₂)) := by rfl
 
 theorem ffPartialTraceFirst_add {E : Type*} [AddCommMonoid E] {d : ℕ}
     (M N : Matrix (Fin (d * d)) (Fin (d * d)) E) :
@@ -751,13 +749,13 @@ def ffEbrPsi {E : Type*} [Field E] (σ : E →+* E) {d n : ℕ}
 theorem ffEbrPsi_def {E : Type*} [Field E] (σ : E →+* E) {d n : ℕ}
     (x : Fin n → Fin d → E) (A : Matrix (Fin d) (Fin d) E) :
     ffEbrPsi σ x A =
-      ∑ k : Fin n, ffOuter σ (x k) * A.sigmaConjTranspose σ * ffOuter σ (x k) := rfl
+      ∑ k : Fin n, ffOuter σ (x k) * A.sigmaConjTranspose σ * ffOuter σ (x k) := by rfl
 
 @[simp, grind =]
 theorem ffEbrPsi_apply {E : Type*} [Field E] (σ : E →+* E) {d n : ℕ}
     (x : Fin n → Fin d → E) (A : Matrix (Fin d) (Fin d) E) (a b : Fin d) :
     ffEbrPsi σ x A a b =
-      (∑ k : Fin n, ffOuter σ (x k) * A.sigmaConjTranspose σ * ffOuter σ (x k)) a b := rfl
+      (∑ k : Fin n, ffOuter σ (x k) * A.sigmaConjTranspose σ * ffOuter σ (x k)) a b := by rfl
 
 /-- Linear map $\Psi^*(A) = \sum_{k \in [n]} x_k x_k^* A x_k x_k^*$ on $d \times d$ matrices
 over $E$. -/
@@ -771,7 +769,7 @@ def ffEbrPsiStar {E : Type*} [Field E] (σ : E →+* E) {d n : ℕ}
 
 theorem ffEbrPsiStar_apply {E : Type*} [Field E] (σ : E →+* E) {d n : ℕ}
     (x : Fin n → Fin d → E) (A : Matrix (Fin d) (Fin d) E) :
-    ffEbrPsiStar σ x A = ∑ k : Fin n, ffOuter σ (x k) * A * ffOuter σ (x k) := rfl
+    ffEbrPsiStar σ x A = ∑ k : Fin n, ffOuter σ (x k) * A * ffOuter σ (x k) := by rfl
 
 private lemma sigmaConjTranspose_mul_comm {E : Type*} [CommSemiring E] (σ : E →+* E) {d : ℕ}
     (M N : Matrix (Fin d) (Fin d) E) :
@@ -844,7 +842,7 @@ theorem complexEbrPsi_def {d n : ℕ} (x : Fin n → CSpace d) (A : Matrix (Fin 
     complexEbrPsi x A =
       ∑ k : Fin n,
         Matrix.rankOneHermitian (starRingEnd ℂ) (fun i ↦ x k i) * Aᴴ *
-          Matrix.rankOneHermitian (starRingEnd ℂ) (fun i ↦ x k i) := rfl
+          Matrix.rankOneHermitian (starRingEnd ℂ) (fun i ↦ x k i) := by rfl
 
 /-- Tensor-Choi decomposition over $\mathbb{C}$:
 $\sum_{k \in [n]} (x_k^{\otimes 2})(x_k^{\otimes 2})^* =
@@ -906,7 +904,7 @@ section TightDesignCharacterization
 (i) $a^2 \neq b$, (ii) $a^2 - b = b c_1 / a$ when $a \neq 0$,
 (iii) $d \equiv -1 \pmod{\mathrm{ringChar}(E)}$ when $a = 0$, and
 (iv) $\{x_k\}_{k \in [n]}$ is an $(a, b, c_1)$-equiangular tight frame for $E^d$. -/
-def IsFFTightDesignETF {E : Type*} [Field E] (σ : E →+* E) (d : ℕ) {n : ℕ}
+@[expose] def IsFFTightDesignETF {E : Type*} [Field E] (σ : E →+* E) (d : ℕ) {n : ℕ}
     (a b c₁ : E) (x : Fin n → Fin d → E) : Prop :=
   a ∈ FFBase σ ∧ b ∈ FFBase σ ∧ c₁ ∈ FFBase σ ∧
     a ^ 2 ≠ b ∧
@@ -921,9 +919,8 @@ theorem isFFTightDesignETF_def {E : Type*} [Field E] (σ : E →+* E) (d : ℕ) 
         a ^ 2 ≠ b ∧
         (a ≠ 0 → a ^ 2 - b = b * c₁ / a) ∧
         (a = 0 → (d : ZMod (ringChar E)) = -1) ∧
-        IsFFETF σ (⊤ : Submodule E (Fin d → E)) a b c₁ x) := rfl
+        IsFFETF σ (⊤ : Submodule E (Fin d → E)) a b c₁ x) := by rfl
 
-@[simp, grind =]
 theorem isFFTightDesignETF_iff {E : Type*} [Field E] (σ : E →+* E) (d : ℕ) {n : ℕ}
     (a b c₁ : E) (x : Fin n → Fin d → E) :
     IsFFTightDesignETF σ d a b c₁ x ↔
@@ -931,22 +928,21 @@ theorem isFFTightDesignETF_iff {E : Type*} [Field E] (σ : E →+* E) (d : ℕ) 
         a ^ 2 ≠ b ∧
         (a ≠ 0 → a ^ 2 - b = b * c₁ / a) ∧
         (a = 0 → (d : ZMod (ringChar E)) = -1) ∧
-        IsFFETF σ (⊤ : Submodule E (Fin d → E)) a b c₁ x := Iff.rfl
+        IsFFETF σ (⊤ : Submodule E (Fin d → E)) a b c₁ x := by rfl
 
 /-- Existential form of the tight-design ETF conditions on $\{x_k\}_{k \in [n]}$ in $E^d$:
 there exist $a, b, c_1 \in \mathrm{FFBase}\,\sigma$ satisfying `IsFFTightDesignETF`. -/
-def IsFFSomeTightDesignETF {E : Type*} [Field E] (σ : E →+* E) (d : ℕ) {n : ℕ}
+@[expose] def IsFFSomeTightDesignETF {E : Type*} [Field E] (σ : E →+* E) (d : ℕ) {n : ℕ}
     (x : Fin n → Fin d → E) : Prop :=
   ∃ a b c₁ : E, IsFFTightDesignETF σ d a b c₁ x
 
 theorem isFFSomeTightDesignETF_def {E : Type*} [Field E] (σ : E →+* E) (d : ℕ) {n : ℕ}
     (x : Fin n → Fin d → E) :
-    IsFFSomeTightDesignETF σ d x = (∃ a b c₁ : E, IsFFTightDesignETF σ d a b c₁ x) := rfl
+    IsFFSomeTightDesignETF σ d x = (∃ a b c₁ : E, IsFFTightDesignETF σ d a b c₁ x) := by rfl
 
-@[simp, grind =]
 theorem isFFSomeTightDesignETF_iff {E : Type*} [Field E] (σ : E →+* E) (d : ℕ) {n : ℕ}
     (x : Fin n → Fin d → E) :
-    IsFFSomeTightDesignETF σ d x ↔ ∃ a b c₁ : E, IsFFTightDesignETF σ d a b c₁ x := Iff.rfl
+    IsFFSomeTightDesignETF σ d x ↔ ∃ a b c₁ : E, IsFFTightDesignETF σ d a b c₁ x := by rfl
 
 /-- Tight-design implication `(a) ∧ (c) ⇒ (b)`: in odd characteristic with $0 < d$, a projective
 $2$-design satisfying the tight-design ETF conditions has size $n = d^2$. -/

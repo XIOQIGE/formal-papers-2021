@@ -19,10 +19,10 @@ Formalization of Section 2.1.1 (`sec:pcip`, lines 356–398) of O. P. Ferreira, 
 L. F. Prudente, *"On the inexact scaled gradient projection method"* (`arXiv:2106.04786v1`),
 covering:
 
-- Lower-bound stopping criterion (`\eqref{def:clsc}`): soundness
-  (`mem_inexactProjP_of_lowerBound_criterion`) and repaired finite termination under
-  `\eqref{def:cl}` when $u \neq \mathcal{P}_C^D(v)$ (`exists_lowerBound_criterion`).
-- $D$-weighted Frank–Wolfe (conditional gradient) method (`Alg:CondG`): stopping soundness
+- Lower-bound stopping criterion (Eq. (14)): soundness
+  (`mem_inexactProjP_of_lowerBound_criterion`) and repaired finite termination under Eq. (13)
+  when $u \neq \mathcal{P}_C^D(v)$ (`exists_lowerBound_criterion`).
+- $D$-weighted Frank–Wolfe (conditional gradient) method (Algorithm 1): stopping soundness
   (`mem_inexactProjR_of_frankWolfe_stop`, plus Euclidean specialization
   `mem_inexactProjR_one_of_frankWolfe_stop`), trajectory structure `FrankWolfeWeightedRun`,
   duality-gap convergence and finite termination (`exists_frankWolfeWeighted_stop`), and an
@@ -42,21 +42,22 @@ covering:
 
 - `SGPMNonMon4Junho2021.tex` (`arXiv:2106.04786v1`),
   Section 2.1.1:
-  - `\eqref{def:cl}`, `\eqref{def:clsc}` (lines 360–373):
+  - Eqs. (13)–(14) (`SGPMNonMon4Junho2021.tex:360–373`):
     `mem_inexactProjP_of_lowerBound_criterion`, `exists_lowerBound_criterion`.
-  - ``, `\eqref{eq:CondG_{C}}`, `\eqref{eq:step size}` (lines 377–398):
+  - Algorithm 1, Eqs. (15)–(16) (`SGPMNonMon4Junho2021.tex:377–398`):
     `mem_inexactProjR_of_frankWolfe_stop`, `mem_inexactProjR_one_of_frankWolfe_stop`,
     `FrankWolfeWeightedRun`, `exists_frankWolfeWeighted_stop`.
 
 ## Formalization Notes
 
-- Equation `\eqref{def:clsc}` termination claim (line 364) and Frank–Wolfe stopping claim
-  (line 397): finite termination requires $u \neq \mathcal{P}_C^D(v)$ (not merely $v \notin C$),
-  and for general $D \in \mathcal{D}_\mu \setminus \{I\}$ Algorithm `\ref{Alg:CondG}` requires
-  the $D$-weighted objective $\frac{1}{2}\|z - v\|_D^2$ rather than the Euclidean objective.
+- Eq. (14) termination claim (`SGPMNonMon4Junho2021.tex:364`) and Frank–Wolfe stopping claim
+  (`SGPMNonMon4Junho2021.tex:397`): finite termination requires $u \neq \mathcal{P}_C^D(v)$ (not
+  merely $v \notin C$; or $w^0 = u$ in `exists_frankWolfeWeighted_stop`), and for general
+  $D \in \mathcal{D}_\mu \setminus \{I\}$ Algorithm 1 requires the $D$-weighted objective
+  $\frac{1}{2}\|z - v\|_D^2$ rather than the Euclidean objective.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped BigOperators InnerProductSpace Matrix MatrixOrder RealInnerProductSpace
@@ -65,7 +66,7 @@ namespace Papers.arxiv_2106_04786
 
 variable {n : ℕ}
 
-/-! ### 1. Practical Lower-Bound Criteria `\eqref{def:clsc}` and Weighted Frank–Wolfe (`Alg:CondG`)
+/-! ### 1. Practical Lower-Bound Criteria (Eq. (14)) and Weighted Frank–Wolfe (Algorithm 1)
 -/
 
 section PracticalCriteria
@@ -80,7 +81,7 @@ theorem mem_inexactProjP_of_lowerBound_criterion {C : Set (EuclideanSpace ℝ (F
     (hstop : Matrix.weightedNorm D (w - v) ^ 2 - Matrix.weightedNorm D (u - v) ^ 2 ≤
       ζ * (c - Matrix.weightedNorm D (u - v) ^ 2)) :
     w ∈ inexactProjP C D ζ u v := by
-  refine ⟨hw, ?_⟩
+  refine mem_inexactProjP_iff.mpr ⟨hw, ?_⟩
   have h1 : ζ * (c - Matrix.weightedNorm D (u - v) ^ 2) ≤
       ζ * (Matrix.weightedNorm D (exactProj C D v - v) ^ 2 -
         Matrix.weightedNorm D (u - v) ^ 2) :=
@@ -152,7 +153,7 @@ theorem mem_inexactProjR_of_frankWolfe_stop {C : Set (EuclideanSpace ℝ (Fin n)
     (hstop : -(⟪D.toEuclideanLin (w - v), zStar - w⟫_ℝ) ≤
       γ * Matrix.weightedNorm D (w - u) ^ 2) :
     w ∈ inexactProjR C D γ u v := by
-  refine ⟨hw, fun y hy ↦ ?_⟩
+  refine mem_inexactProjR_iff.mpr ⟨hw, fun y hy ↦ ?_⟩
   have hv_neg : D.toEuclideanLin (v - w) = -D.toEuclideanLin (w - v) := by
     rw [← map_neg]; congr 1; abel
   rw [hv_neg, inner_neg_left]
@@ -195,6 +196,9 @@ structure FrankWolfeWeightedRun (C : Set (EuclideanSpace ℝ (Fin n)))
       Matrix.weightedNorm D (z l - w l) ^ 2)
   /-- Update recurrence $w^{\ell+1} = w^\ell + \alpha_\ell (z^\ell - w^\ell)$. -/
   w_succ : ∀ l, w (l + 1) = w l + alpha l • (z l - w l)
+
+attribute [nolint defsWithUnderscore]
+  FrankWolfeWeightedRun.w FrankWolfeWeightedRun.z FrankWolfeWeightedRun.alpha
 
 /-- Unconditional duality-gap and iterate convergence of a $D$-weighted Frank–Wolfe run on a
 bounded nonempty closed convex set $C$: the duality gap

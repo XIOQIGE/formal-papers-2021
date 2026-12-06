@@ -36,13 +36,15 @@ This module formalizes the twist-improperness results of Sypherd, Nock, and Sank
    interior first-order stationarity in terms of `focalAux`, monotone decrease of the ratio
    `focalAux u γ / focalAux (1 - u) γ` on `γ ≥ 0` for `u ∈ (0, 1 / 2]`, and twist-improperness
    (`not_isTwistProper_focalLoss`).
-2. **Super Loss**: definition of the Super Loss wrapper `superLoss ℓ₁ ℓ₂ τ lam` via the
-   principal branch `Real.lambertW` of Lambert's `W` function, the Lambert-`W` identities and
-   supremum `sup_{z ≥ -e⁻¹} exp(-W(z)) = e`, stationarity and global optimality of
-   `superLossSigma`, everywhere differentiability `d/dy L*_λ(y) = σ*(y)` and strict monotonicity
-   of `superLossTransform`, interior first-order optimality, interior twist-improperness
-   (`not_interiorTwistProper_superLoss`), and unconditional twist-improperness
-   (`not_isTwistProper_superLoss`).
+2. **Super Loss**: definition of the Super Loss wrapper `superLoss ℓ τ lam` on extended-real
+   `CPELoss` partial losses (allowing `+∞` boundary divergences as in log loss) via
+   `superLossTransformEReal` and the principal branch `Real.lambertW` of Lambert's `W` function,
+   the Lambert-`W` identities and supremum `sup_{z ≥ -e⁻¹} exp(-W(z)) = e`, stationarity and
+   global optimality of `superLossSigma`, everywhere differentiability `d/dy L*_λ(y) = σ*(y)` and
+   strict monotonicity of `superLossTransform`, interior first-order optimality, interior
+   twist-improperness (`not_interiorTwistProper_superLoss`), unconditional twist-improperness
+   (`not_isTwistProper_superLoss`), and instantiations for log loss (`alphaLoss 1`),
+   `(1 / 2)`-loss (`alphaLoss (1 / 2)`), and finite real-valued partial losses.
 
 ## Main declarations
 
@@ -53,25 +55,26 @@ This module formalizes the twist-improperness results of Sypherd, Nock, and Sank
 * `Papers.arxiv_2106_09920.focalLoss_fermat_eq`, `focalLoss_fermat_div_eq`, `focalAux_div_le`,
   `not_isTwistProper_focalLoss`: first-order stationarity, ratio bound, and twist-improperness
   of focal loss.
-* `Papers.arxiv_2106_09920.superLossObj`, `superLossSigma`, `superLossTransform`, `superLoss`:
-  Super Loss objective, closed-form Lambert-`W` minimizer `σ*`, transformed partial loss `L*_λ`,
-  and wrapped `CPELoss`.
+* `Papers.arxiv_2106_09920.superLossObj`, `superLossSigma`, `superLossTransform`,
+  `superLossTransformEReal`, `superLoss`: Super Loss objective, closed-form Lambert-`W` minimizer
+  `σ*`, transformed partial loss `L*_λ` on `ℝ` and `EReal`, and wrapped `CPELoss`.
 * `Papers.arxiv_2106_09920.sSup_exp_neg_lambertW`, `hasDerivAt_superLossObj_superLossSigma`,
   `superLossTransform_le_superLossObj`, `hasDerivAt_superLossTransform`,
   `hasDerivAt_superLossTransform_comp`, `strictMono_superLossTransform`: Lambert-`W` supremum,
   variational optimality of `σ*`, exact chain-rule derivative, and strict monotonicity.
 * `Papers.arxiv_2106_09920.superLoss_fermat_eq`, `not_interiorTwistProper_superLoss`,
-  `not_isTwistProper_superLoss`: interior and full twist-improperness of Super Loss.
+  `not_isTwistProper_superLoss`, `not_isTwistProper_superLoss_alphaLoss_one`,
+  `not_isTwistProper_superLoss_alphaLoss_half`, `not_isTwistProper_superLoss_ofReal`:
+  interior and full twist-improperness of Super Loss for extended-real and real partial losses.
 
 ## Source correspondence
 
-* Section 4 (`\label{lemFocalLoss}`, `main.tex:408–410`) and Appendix A.2
-  (`\label{app-proof-lemFocalLoss}`, `main.tex:1065–1103`):
+* Section 4 (Lemma 6, `main.tex:408–410`) and Appendix A.3 (`main.tex:1065–1103`):
   `focalLossPos`, `focalLoss`, `focalAux`, `focalLoss_fermat_eq`, `focalLoss_fermat_div_eq`,
   `focalAux_div_le`, `not_isTwistProper_focalLoss`.
-* Appendix A.2 (`\label{eq-w-prop}`,
-  `main.tex:1106–1192`): `superLossObj`, `superLossSigma`, `superLossTransform`, `superLoss`,
-  `sSup_exp_neg_lambertW`, `hasDerivAt_superLossTransform`, `hasDerivAt_superLossTransform_comp`,
+* Appendix A.3 (Lemma 13, `main.tex:1106–1192`): `superLossObj`, `superLossSigma`,
+  `superLossTransform`, `superLossTransformEReal`, `superLoss`, `sSup_exp_neg_lambertW`,
+  `hasDerivAt_superLossTransform`, `hasDerivAt_superLossTransform_comp`,
   `strictMono_superLossTransform`, `superLoss_fermat_eq`, `not_interiorTwistProper_superLoss`,
   `not_isTwistProper_superLoss`.
 -/
@@ -509,26 +512,58 @@ noncomputable def superLossTransform (τ lam y : ℝ) : ℝ :=
 lemma superLossTransform_def (τ lam y : ℝ) :
     superLossTransform τ lam y = superLossObj y τ lam (superLossSigma τ lam y) := by rfl
 
-/-- Super Loss wrapper of real-valued partial losses `ℓ₁, ℓ₂ : ℝ → ℝ` with threshold `τ` and
-regularization parameter `λ`. -/
-noncomputable def superLoss (ℓ₁ ℓ₂ : ℝ → ℝ) (τ lam : ℝ) : CPELoss :=
-  CPELoss.ofReal (fun u ↦ superLossTransform τ lam (ℓ₁ u))
-    (fun u ↦ superLossTransform τ lam (ℓ₂ u))
+/-- Extended-real Super Loss transform `L*_λ : EReal → EReal`, extending `superLossTransform τ lam`
+to `±∞` by `⊥ ↦ ⊥` and `⊤ ↦ ⊤`. -/
+noncomputable def superLossTransformEReal (τ lam : ℝ) (y : EReal) : EReal :=
+  if y = ⊥ then ⊥
+  else if y = ⊤ then ⊤
+  else (superLossTransform τ lam y.toReal : EReal)
 
-lemma superLoss_def (ℓ₁ ℓ₂ : ℝ → ℝ) (τ lam : ℝ) :
-    superLoss ℓ₁ ℓ₂ τ lam =
+lemma superLossTransformEReal_def (τ lam : ℝ) (y : EReal) :
+    superLossTransformEReal τ lam y =
+      if y = ⊥ then ⊥
+      else if y = ⊤ then ⊤
+      else (superLossTransform τ lam y.toReal : EReal) := by rfl
+
+@[simp]
+lemma superLossTransformEReal_bot (τ lam : ℝ) :
+    superLossTransformEReal τ lam ⊥ = ⊥ := by
+  simp [superLossTransformEReal]
+
+@[simp]
+lemma superLossTransformEReal_top (τ lam : ℝ) :
+    superLossTransformEReal τ lam ⊤ = ⊤ := by
+  simp [superLossTransformEReal]
+
+@[simp]
+lemma superLossTransformEReal_coe (τ lam r : ℝ) :
+    superLossTransformEReal τ lam (r : EReal) = (superLossTransform τ lam r : EReal) := by
+  simp [superLossTransformEReal]
+
+/-- Super Loss wrapper of an extended-real `CPELoss` `ℓ` with threshold `τ` and regularization
+parameter `λ`. -/
+noncomputable def superLoss (ℓ : CPELoss) (τ lam : ℝ) : CPELoss where
+  lossPos u := superLossTransformEReal τ lam (ℓ.lossPos u)
+  lossNeg u := superLossTransformEReal τ lam (ℓ.lossNeg u)
+
+lemma superLoss_def (ℓ : CPELoss) (τ lam : ℝ) :
+    superLoss ℓ τ lam =
+      ⟨fun u ↦ superLossTransformEReal τ lam (ℓ.lossPos u),
+        fun u ↦ superLossTransformEReal τ lam (ℓ.lossNeg u)⟩ := by rfl
+
+@[simp]
+lemma superLoss_lossPos (ℓ : CPELoss) (τ lam u : ℝ) :
+    (superLoss ℓ τ lam).lossPos u = superLossTransformEReal τ lam (ℓ.lossPos u) := by rfl
+
+@[simp]
+lemma superLoss_lossNeg (ℓ : CPELoss) (τ lam u : ℝ) :
+    (superLoss ℓ τ lam).lossNeg u = superLossTransformEReal τ lam (ℓ.lossNeg u) := by rfl
+
+lemma superLoss_ofReal (ℓ₁ ℓ₂ : ℝ → ℝ) (τ lam : ℝ) :
+    superLoss (CPELoss.ofReal ℓ₁ ℓ₂) τ lam =
       CPELoss.ofReal (fun u ↦ superLossTransform τ lam (ℓ₁ u))
-        (fun u ↦ superLossTransform τ lam (ℓ₂ u)) := by rfl
-
-@[simp]
-lemma superLoss_lossPos (ℓ₁ ℓ₂ : ℝ → ℝ) (τ lam u : ℝ) :
-    (superLoss ℓ₁ ℓ₂ τ lam).lossPos u = (superLossTransform τ lam (ℓ₁ u) : EReal) := by
-  simp [superLoss]
-
-@[simp]
-lemma superLoss_lossNeg (ℓ₁ ℓ₂ : ℝ → ℝ) (τ lam u : ℝ) :
-    (superLoss ℓ₁ ℓ₂ τ lam).lossNeg u = (superLossTransform τ lam (ℓ₂ u) : EReal) := by
-  simp [superLoss]
+        (fun u ↦ superLossTransform τ lam (ℓ₂ u)) := by
+  ext u <;> simp [superLoss]
 
 /-- Derivative identity `W'(z) = 1 / (z + exp(W(z)))` on `(-e⁻¹, ∞)`. -/
 theorem hasDerivAt_lambertW_inv_add_exp {z : ℝ} (hz : -Real.exp (-1) < z) :
@@ -785,15 +820,37 @@ theorem strictMono_superLossTransform {τ lam : ℝ} (hlam : 0 < lam) :
   rw [(hasDerivAt_superLossTransform hlam y).deriv]
   exact superLossSigma_pos τ lam y
 
+private lemma superLoss_pointwiseRisk_eq_of_finite {ℓ : CPELoss} {τ lam x v : ℝ}
+    (hx_pos_bot : ℓ.lossPos x ≠ ⊥) (hx_pos_top : ℓ.lossPos x ≠ ⊤)
+    (hx_neg_bot : ℓ.lossNeg x ≠ ⊥) (hx_neg_top : ℓ.lossNeg x ≠ ⊤) :
+    (superLoss ℓ τ lam).pointwiseRisk x v =
+      ((v * superLossTransform τ lam (ℓ.lossPos x).toReal +
+        (1 - v) * superLossTransform τ lam (ℓ.lossNeg x).toReal : ℝ) : EReal) := by
+  have hpos : ℓ.lossPos x = ((ℓ.lossPos x).toReal : EReal) :=
+    (EReal.coe_toReal hx_pos_top hx_pos_bot).symm
+  have hneg : ℓ.lossNeg x = ((ℓ.lossNeg x).toReal : EReal) :=
+    (EReal.coe_toReal hx_neg_top hx_neg_bot).symm
+  rw [CPELoss.pointwiseRisk_def, superLoss_lossPos, superLoss_lossNeg]
+  conv_lhs => rw [hpos, hneg]
+  simp [EReal.coe_add, EReal.coe_mul]
+
 /-- Interior first-order optimality equation for the Super Loss at `u ∈ (0, 1)`. -/
-theorem superLoss_fermat_eq {ℓ₁ ℓ₂ : ℝ → ℝ} {τ lam u v : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1)
-    (hlam : 0 < lam) (hd₁ : DifferentiableAt ℝ ℓ₁ u) (hd₂ : DifferentiableAt ℝ ℓ₂ u)
-    (hmem : u ∈ (superLoss ℓ₁ ℓ₂ τ lam).bayesTiltedEstimate v) :
-    v * (deriv ℓ₁ u * superLossSigma τ lam (ℓ₁ u)) +
-      (1 - v) * (deriv ℓ₂ u * superLossSigma τ lam (ℓ₂ u)) = 0 := by
+theorem superLoss_fermat_eq {ℓ : CPELoss} {τ lam u v : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1)
+    (hlam : 0 < lam)
+    (hfin : ∀ x ∈ Ioo (0 : ℝ) 1,
+      ℓ.lossPos x ≠ ⊥ ∧ ℓ.lossPos x ≠ ⊤ ∧ ℓ.lossNeg x ≠ ⊥ ∧ ℓ.lossNeg x ≠ ⊤)
+    (hd₁ : DifferentiableAt ℝ (fun x ↦ (ℓ.lossPos x).toReal) u)
+    (hd₂ : DifferentiableAt ℝ (fun x ↦ (ℓ.lossNeg x).toReal) u)
+    (hmem : u ∈ (superLoss ℓ τ lam).bayesTiltedEstimate v) :
+    v * (deriv (fun x ↦ (ℓ.lossPos x).toReal) u *
+        superLossSigma τ lam (ℓ.lossPos u).toReal) +
+      (1 - v) * (deriv (fun x ↦ (ℓ.lossNeg x).toReal) u *
+        superLossSigma τ lam (ℓ.lossNeg u).toReal) = 0 := by
   have hmem_eq :
-      (superLoss ℓ₁ ℓ₂ τ lam).pointwiseRisk u v = (superLoss ℓ₁ ℓ₂ τ lam).bayesRiskEReal v :=
+      (superLoss ℓ τ lam).pointwiseRisk u v = (superLoss ℓ τ lam).bayesRiskEReal v :=
     ((CPELoss.mem_bayesTiltedEstimate_iff _ _ _).mp hmem).2
+  let ℓ₁ : ℝ → ℝ := fun x ↦ (ℓ.lossPos x).toReal
+  let ℓ₂ : ℝ → ℝ := fun x ↦ (ℓ.lossNeg x).toReal
   let R : ℝ → ℝ := fun x ↦
     v * superLossTransform τ lam (ℓ₁ x) + (1 - v) * superLossTransform τ lam (ℓ₂ x)
   have hdR : HasDerivAt R
@@ -801,20 +858,24 @@ theorem superLoss_fermat_eq {ℓ₁ ℓ₂ : ℝ → ℝ} {τ lam u v : ℝ} (hu
         (1 - v) * (deriv ℓ₂ u * superLossSigma τ lam (ℓ₂ u))) u :=
     ((hasDerivAt_superLossTransform_comp hlam hd₁.hasDerivAt).const_mul v).add
       ((hasDerivAt_superLossTransform_comp hlam hd₂.hasDerivAt).const_mul (1 - v))
+  have hufin := hfin u hu
   have hloc : IsLocalMin R u := by
     filter_upwards [isOpen_Ioo.mem_nhds hu] with x hx
     have hxIcc : x ∈ Icc (0 : ℝ) 1 := Ioo_subset_Icc_self hx
-    have hle : (superLoss ℓ₁ ℓ₂ τ lam).pointwiseRisk u v ≤
-        (superLoss ℓ₁ ℓ₂ τ lam).pointwiseRisk x v := by
+    have hxfin := hfin x hx
+    have hle : (superLoss ℓ τ lam).pointwiseRisk u v ≤
+        (superLoss ℓ τ lam).pointwiseRisk x v := by
       rw [hmem_eq, CPELoss.bayesRiskEReal_def]
       exact biInf_le _ hxIcc
-    simp only [superLoss, CPELoss.pointwiseRisk_ofReal, EReal.coe_le_coe_iff] at hle
+    rw [superLoss_pointwiseRisk_eq_of_finite hufin.1 hufin.2.1 hufin.2.2.1 hufin.2.2.2,
+      superLoss_pointwiseRisk_eq_of_finite hxfin.1 hxfin.2.1 hxfin.2.2.1 hxfin.2.2.2,
+      EReal.coe_le_coe_iff] at hle
     exact hle
   have hzero : deriv R u = 0 := hloc.deriv_eq_zero
   rwa [hdR.deriv] at hzero
 
 private lemma deriv_nonneg_of_monotoneOn_Ioo {f : ℝ → ℝ} {c : ℝ} (hc : c ∈ Ioo (0 : ℝ) 1)
-    (hmono : MonotoneOn f (Icc 0 1)) (hd : DifferentiableAt ℝ f c) :
+    (hmono : MonotoneOn f (Ioo 0 1)) (hd : DifferentiableAt ℝ f c) :
     0 ≤ deriv f c := by
   by_contra hlt
   push Not at hlt
@@ -823,7 +884,7 @@ private lemma deriv_nonneg_of_monotoneOn_Ioo {f : ℝ → ℝ} {c : ℝ} (hc : c
     (hlim.mono_left (nhdsWithin_mono c fun _ hx ↦ ne_of_gt hx)).eventually (gt_mem_nhds hlt)
   have hmem : Ioo c 1 ∈ 𝓝[>] c := Ioo_mem_nhdsGT hc.2
   obtain ⟨x, hslope, hcx, hx1⟩ := (hev.and hmem).exists
-  have hle : f c ≤ f x := hmono ⟨hc.1.le, hc.2.le⟩ ⟨(hc.1.trans hcx).le, hx1.le⟩ hcx.le
+  have hle : f c ≤ f x := hmono hc ⟨hc.1.trans hcx, hx1⟩ hcx.le
   have hnonneg : 0 ≤ slope f c x := by
     rw [slope_def_field]
     exact div_nonneg (sub_nonneg.mpr hle) (sub_pos.mpr hcx).le
@@ -841,14 +902,40 @@ private lemma exists_mem_Ioo_mul_lt {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
 
 /-- Interior twist-improperness of the Super Loss under interior differentiability: even when
 clean and twisted posteriors are restricted to `(0, 1)`, no parameter pair `(τ, λ)` (`λ > 0`) can
-realize all interior Bayes tilted estimates. -/
-theorem not_interiorTwistProper_superLoss {ℓ₁ ℓ₂ : ℝ → ℝ}
-    (h₁ : StrictAntiOn ℓ₁ (Icc 0 1)) (h₂ : StrictMonoOn ℓ₂ (Icc 0 1))
-    (hd₁ : DifferentiableOn ℝ ℓ₁ (Ioo 0 1)) (hd₂ : DifferentiableOn ℝ ℓ₂ (Ioo 0 1)) :
+realize all interior Bayes tilted estimates for any extended-real CPE loss `ℓ` with strictly
+decreasing `ℓ₁`, strictly increasing `ℓ₋₁`, and interior differentiability **(D)**. -/
+theorem not_interiorTwistProper_superLoss {ℓ : CPELoss}
+    (h₁ : StrictAntiOn ℓ.lossPos (Icc 0 1)) (h₂ : StrictMonoOn ℓ.lossNeg (Icc 0 1))
+    (hD : ℓ.IsDifferentiableOnOpen) :
     ¬ ∀ ηc ∈ Ioo (0 : ℝ) 1, ∀ ηt ∈ Ioo (0 : ℝ) 1,
       ∃ p : ℝ × {lam : ℝ // 0 < lam},
-        ηc ∈ (superLoss ℓ₁ ℓ₂ p.1 p.2.1).bayesTiltedEstimate ηt := by
+        ηc ∈ (superLoss ℓ p.1 p.2.1).bayesTiltedEstimate ηt := by
   intro hint
+  rw [CPELoss.isDifferentiableOnOpen_iff] at hD
+  let ℓ₁ : ℝ → ℝ := fun x ↦ (ℓ.lossPos x).toReal
+  let ℓ₂ : ℝ → ℝ := fun x ↦ (ℓ.lossNeg x).toReal
+  have hfin : ∀ x ∈ Ioo (0 : ℝ) 1,
+      ℓ.lossPos x ≠ ⊥ ∧ ℓ.lossPos x ≠ ⊤ ∧ ℓ.lossNeg x ≠ ⊥ ∧ ℓ.lossNeg x ≠ ⊤ := hD.1
+  have hd₁ : DifferentiableOn ℝ ℓ₁ (Ioo 0 1) := hD.2.1
+  have hd₂ : DifferentiableOn ℝ ℓ₂ (Ioo 0 1) := hD.2.2
+  have h₁_real : StrictAntiOn ℓ₁ (Ioo 0 1) := by
+    intro a ha b hb hab
+    have hlt : ℓ.lossPos b < ℓ.lossPos a :=
+      h₁ (Ioo_subset_Icc_self ha) (Ioo_subset_Icc_self hb) hab
+    have ha_f := hfin a ha
+    have hb_f := hfin b hb
+    rw [← EReal.coe_toReal hb_f.2.1 hb_f.1, ← EReal.coe_toReal ha_f.2.1 ha_f.1,
+      EReal.coe_lt_coe_iff] at hlt
+    exact hlt
+  have h₂_real : StrictMonoOn ℓ₂ (Ioo 0 1) := by
+    intro a ha b hb hab
+    have hlt : ℓ.lossNeg a < ℓ.lossNeg b :=
+      h₂ (Ioo_subset_Icc_self ha) (Ioo_subset_Icc_self hb) hab
+    have ha_f := hfin a ha
+    have hb_f := hfin b hb
+    rw [← EReal.coe_toReal ha_f.2.2.2 ha_f.2.2.1, ← EReal.coe_toReal hb_f.2.2.2 hb_f.2.2.1,
+      EReal.coe_lt_coe_iff] at hlt
+    exact hlt
   have hsubIcc : Icc (1 / 4 : ℝ) (3 / 4) ⊆ Ioo 0 1 :=
     fun x hx ↦ ⟨by linarith [hx.1], by linarith [hx.2]⟩
   have hcont₁ : ContinuousOn ℓ₁ (Icc (1 / 4) (3 / 4)) := (hd₁.mono hsubIcc).continuousOn
@@ -860,21 +947,22 @@ theorem not_interiorTwistProper_superLoss {ℓ₁ ℓ₂ : ℝ → ℝ}
   have hd1c_neg : deriv ℓ₁ c < 0 := by
     rw [hc_eq]
     have hlt : ℓ₁ (3 / 4) < ℓ₁ (1 / 4) :=
-      h₁ ⟨by norm_num, by norm_num⟩ ⟨by norm_num, by norm_num⟩ (by norm_num)
+      h₁_real ⟨by norm_num, by norm_num⟩ ⟨by norm_num, by norm_num⟩ (by norm_num)
     exact div_neg_of_neg_of_pos (sub_neg.mpr hlt) (by norm_num)
   have hd1At : DifferentiableAt ℝ ℓ₁ c := hd₁.differentiableAt (isOpen_Ioo.mem_nhds hc)
   have hd2At : DifferentiableAt ℝ ℓ₂ c := hd₂.differentiableAt (isOpen_Ioo.mem_nhds hc)
-  have hd2c_nonneg : 0 ≤ deriv ℓ₂ c := deriv_nonneg_of_monotoneOn_Ioo hc h₂.monotoneOn hd2At
+  have hd2c_nonneg : 0 ≤ deriv ℓ₂ c :=
+    deriv_nonneg_of_monotoneOn_Ioo hc h₂_real.monotoneOn hd2At
   rcases eq_or_lt_of_le hd2c_nonneg with hd2_zero | hd2_pos
   · obtain ⟨⟨τ, lam, hlam⟩, hmem⟩ := hint c hc (1 / 2) ⟨by norm_num, by norm_num⟩
-    have hf := superLoss_fermat_eq hc hlam hd1At hd2At hmem
+    have hf := superLoss_fermat_eq hc hlam hfin hd1At hd2At hmem
     rw [← hd2_zero] at hf
     have hσ1 : 0 < superLossSigma τ lam (ℓ₁ c) := superLossSigma_pos τ lam (ℓ₁ c)
     nlinarith
   · rcases le_or_gt (ℓ₂ c) (ℓ₁ c) with hle | hgt
     · obtain ⟨ηt, hηt, hlt⟩ := exists_mem_Ioo_mul_lt (neg_pos.mpr hd1c_neg) hd2_pos
       obtain ⟨⟨τ, lam, hlam⟩, hmem⟩ := hint c hc ηt hηt
-      have hf := superLoss_fermat_eq hc hlam hd1At hd2At hmem
+      have hf := superLoss_fermat_eq hc hlam hfin hd1At hd2At hmem
       have hσ_le : superLossSigma τ lam (ℓ₁ c) ≤ superLossSigma τ lam (ℓ₂ c) :=
         antitone_superLossSigma hlam hle
       have hσ2_pos : 0 < superLossSigma τ lam (ℓ₂ c) := superLossSigma_pos τ lam (ℓ₂ c)
@@ -892,7 +980,7 @@ theorem not_interiorTwistProper_superLoss {ℓ₁ ℓ₂ : ℝ → ℝ}
       set ηt : ℝ := 1 - w
       have hηt : ηt ∈ Ioo (0 : ℝ) 1 := ⟨sub_pos.mpr hw.2, sub_lt_self 1 hw.1⟩
       obtain ⟨⟨τ, lam, hlam⟩, hmem⟩ := hint c hc ηt hηt
-      have hf := superLoss_fermat_eq hc hlam hd1At hd2At hmem
+      have hf := superLoss_fermat_eq hc hlam hfin hd1At hd2At hmem
       have hσ_le : superLossSigma τ lam (ℓ₂ c) ≤ superLossSigma τ lam (ℓ₁ c) :=
         antitone_superLossSigma hlam hgt.le
       have hσ1_pos : 0 < superLossSigma τ lam (ℓ₁ c) := superLossSigma_pos τ lam (ℓ₁ c)
@@ -923,30 +1011,56 @@ private lemma superLossTransform_sub_eq_exists_sigma {τ lam a b : ℝ} (hlam : 
   rw [(hasDerivAt_superLossTransform hlam ξ).deriv, eq_div_iff (sub_ne_zero.mpr hab.ne')] at hslope
   exact ⟨ξ, hξ, hslope.symm⟩
 
-/-- Twist-improperness of the Super Loss: for any partial losses `ℓ₁, ℓ₂ : ℝ → ℝ` with `ℓ₁`
-strictly decreasing on `[0, 1]` and `ℓ₂` strictly increasing on `[0, 1]`, the Super Loss family
-`{(τ, λ) ↦ superLoss ℓ₁ ℓ₂ τ λ}_{τ ∈ ℝ, λ > 0}` is not twist-proper. -/
-theorem not_isTwistProper_superLoss {ℓ₁ ℓ₂ : ℝ → ℝ}
-    (h₁ : StrictAntiOn ℓ₁ (Icc 0 1)) (h₂ : StrictMonoOn ℓ₂ (Icc 0 1)) :
-    ¬ IsTwistProper (fun p : ℝ × {lam : ℝ // 0 < lam} ↦ superLoss ℓ₁ ℓ₂ p.1 p.2.1) := by
+/-- Twist-improperness of the Super Loss (`main.tex:1116–1118`, Lemma 13): for any extended-real
+CPE loss `ℓ` finite on `(0, 1)` (`main.tex:285`, allowing `+∞` boundary divergences as in log loss
+and Matusita loss) with `ℓ.lossPos` strictly decreasing on `[0, 1]` and `ℓ.lossNeg` strictly
+increasing on `[0, 1]`, the Super Loss family `{(τ, λ) ↦ superLoss ℓ τ λ}_{τ ∈ ℝ, λ > 0}` is not
+twist-proper. -/
+theorem not_isTwistProper_superLoss {ℓ : CPELoss}
+    (h₁ : StrictAntiOn ℓ.lossPos (Icc 0 1)) (h₂ : StrictMonoOn ℓ.lossNeg (Icc 0 1))
+    (hfin : ∀ u ∈ Ioo (0 : ℝ) 1,
+      ℓ.lossPos u ≠ ⊥ ∧ ℓ.lossPos u ≠ ⊤ ∧ ℓ.lossNeg u ≠ ⊥ ∧ ℓ.lossNeg u ≠ ⊤) :
+    ¬ IsTwistProper (fun p : ℝ × {lam : ℝ // 0 < lam} ↦ superLoss ℓ p.1 p.2.1) := by
   rw [isTwistProper_iff]
   intro htp
-  have h14 : (1 / 4 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
-  have h12 : (1 / 2 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
-  have h34 : (3 / 4 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
+  let ℓ₁ : ℝ → ℝ := fun u ↦ (ℓ.lossPos u).toReal
+  let ℓ₂ : ℝ → ℝ := fun u ↦ (ℓ.lossNeg u).toReal
+  have h14_oo : (1 / 4 : ℝ) ∈ Ioo (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
+  have h12_oo : (1 / 2 : ℝ) ∈ Ioo (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
+  have h34_oo : (3 / 4 : ℝ) ∈ Ioo (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
+  have h14 : (1 / 4 : ℝ) ∈ Icc (0 : ℝ) 1 := Ioo_subset_Icc_self h14_oo
+  have h12 : (1 / 2 : ℝ) ∈ Icc (0 : ℝ) 1 := Ioo_subset_Icc_self h12_oo
+  have h34 : (3 / 4 : ℝ) ∈ Icc (0 : ℝ) 1 := Ioo_subset_Icc_self h34_oo
+  have hf14 := hfin (1 / 4) h14_oo
+  have hf12 := hfin (1 / 2) h12_oo
+  have hf34 := hfin (3 / 4) h34_oo
+  have h₁_14_12 : ℓ₁ (1 / 2) < ℓ₁ (1 / 4) := by
+    have hlt : ℓ.lossPos (1 / 2) < ℓ.lossPos (1 / 4) := h₁ h14 h12 (by norm_num)
+    rwa [← EReal.coe_toReal hf12.2.1 hf12.1, ← EReal.coe_toReal hf14.2.1 hf14.1,
+      EReal.coe_lt_coe_iff] at hlt
+  have h₁_12_34 : ℓ₁ (3 / 4) < ℓ₁ (1 / 2) := by
+    have hlt : ℓ.lossPos (3 / 4) < ℓ.lossPos (1 / 2) := h₁ h12 h34 (by norm_num)
+    rwa [← EReal.coe_toReal hf34.2.1 hf34.1, ← EReal.coe_toReal hf12.2.1 hf12.1,
+      EReal.coe_lt_coe_iff] at hlt
+  have h₂_14_12 : ℓ₂ (1 / 4) < ℓ₂ (1 / 2) := by
+    have hlt : ℓ.lossNeg (1 / 4) < ℓ.lossNeg (1 / 2) := h₂ h14 h12 (by norm_num)
+    rwa [← EReal.coe_toReal hf14.2.2.2 hf14.2.2.1, ← EReal.coe_toReal hf12.2.2.2 hf12.2.2.1,
+      EReal.coe_lt_coe_iff] at hlt
+  have h₂_12_34 : ℓ₂ (1 / 2) < ℓ₂ (3 / 4) := by
+    have hlt : ℓ.lossNeg (1 / 2) < ℓ.lossNeg (3 / 4) := h₂ h12 h34 (by norm_num)
+    rwa [← EReal.coe_toReal hf12.2.2.2 hf12.2.2.1, ← EReal.coe_toReal hf34.2.2.2 hf34.2.2.1,
+      EReal.coe_lt_coe_iff] at hlt
   rcases le_or_gt (ℓ₂ (1 / 2)) (ℓ₁ (1 / 2)) with hle | hgt
-  · have hd₁ : 0 < ℓ₁ (1 / 4) - ℓ₁ (1 / 2) := sub_pos.mpr (h₁ h14 h12 (by norm_num))
-    have hd₂ : 0 < ℓ₂ (1 / 2) - ℓ₂ (1 / 4) := sub_pos.mpr (h₂ h14 h12 (by norm_num))
+  · have hd₁ : 0 < ℓ₁ (1 / 4) - ℓ₁ (1 / 2) := sub_pos.mpr h₁_14_12
+    have hd₂ : 0 < ℓ₂ (1 / 2) - ℓ₂ (1 / 4) := sub_pos.mpr h₂_14_12
     obtain ⟨ηt, hηtIoo, hlt⟩ := exists_mem_Ioo_mul_lt hd₁ hd₂
     obtain ⟨⟨τ, lam, hlam⟩, hmem⟩ := htp (1 / 2) h12 ηt (Ioo_subset_Icc_self hηtIoo)
     have hmem_eq :
-        (superLoss ℓ₁ ℓ₂ τ lam).pointwiseRisk (1 / 2) ηt =
-          (superLoss ℓ₁ ℓ₂ τ lam).bayesRiskEReal ηt :=
+        (superLoss ℓ τ lam).pointwiseRisk (1 / 2) ηt =
+          (superLoss ℓ τ lam).bayesRiskEReal ηt :=
       ((CPELoss.mem_bayesTiltedEstimate_iff _ _ _).mp hmem).2
-    obtain ⟨ξ₁, hξ₁, hdiff₁⟩ :=
-      superLossTransform_sub_eq_exists_sigma hlam (h₁ h14 h12 (by norm_num))
-    obtain ⟨ξ₂, hξ₂, hdiff₂⟩ :=
-      superLossTransform_sub_eq_exists_sigma hlam (h₂ h14 h12 (by norm_num))
+    obtain ⟨ξ₁, hξ₁, hdiff₁⟩ := superLossTransform_sub_eq_exists_sigma hlam h₁_14_12
+    obtain ⟨ξ₂, hξ₂, hdiff₂⟩ := superLossTransform_sub_eq_exists_sigma hlam h₂_14_12
     have hξ_le : ξ₂ ≤ ξ₁ := by linarith [hξ₁.1, hξ₂.2]
     have hσ_le : superLossSigma τ lam ξ₁ ≤ superLossSigma τ lam ξ₂ :=
       antitone_superLossSigma hlam hξ_le
@@ -954,11 +1068,14 @@ theorem not_isTwistProper_superLoss {ℓ₁ ℓ₂ : ℝ → ℝ}
           (1 - ηt) * superLossTransform τ lam (ℓ₂ (1 / 2)) ≤
         ηt * superLossTransform τ lam (ℓ₁ (1 / 4)) +
           (1 - ηt) * superLossTransform τ lam (ℓ₂ (1 / 4)) := by
-      have hmin : (superLoss ℓ₁ ℓ₂ τ lam).pointwiseRisk (1 / 2) ηt ≤
-          (superLoss ℓ₁ ℓ₂ τ lam).pointwiseRisk (1 / 4) ηt := by
+      have hmin : (superLoss ℓ τ lam).pointwiseRisk (1 / 2) ηt ≤
+          (superLoss ℓ τ lam).pointwiseRisk (1 / 4) ηt := by
         rw [hmem_eq, CPELoss.bayesRiskEReal_def]
         exact biInf_le _ h14
-      simpa only [superLoss, CPELoss.pointwiseRisk_ofReal, EReal.coe_le_coe_iff] using hmin
+      rw [superLoss_pointwiseRisk_eq_of_finite hf12.1 hf12.2.1 hf12.2.2.1 hf12.2.2.2,
+        superLoss_pointwiseRisk_eq_of_finite hf14.1 hf14.2.1 hf14.2.2.1 hf14.2.2.2,
+        EReal.coe_le_coe_iff] at hmin
+      exact hmin
     have hineq : (1 - ηt) * (superLossTransform τ lam (ℓ₂ (1 / 2)) -
           superLossTransform τ lam (ℓ₂ (1 / 4))) ≤
         ηt * (superLossTransform τ lam (ℓ₁ (1 / 4)) -
@@ -975,20 +1092,18 @@ theorem not_isTwistProper_superLoss {ℓ₁ ℓ₂ : ℝ → ℝ}
         _ = ηt * (ℓ₁ (1 / 4) - ℓ₁ (1 / 2)) * superLossSigma τ lam ξ₂ := by ring
     have hcancel := le_of_mul_le_mul_right hstep hσ₂_pos
     exact hlt.not_ge hcancel
-  · have hd₁ : 0 < ℓ₁ (1 / 2) - ℓ₁ (3 / 4) := sub_pos.mpr (h₁ h12 h34 (by norm_num))
-    have hd₂ : 0 < ℓ₂ (3 / 4) - ℓ₂ (1 / 2) := sub_pos.mpr (h₂ h12 h34 (by norm_num))
+  · have hd₁ : 0 < ℓ₁ (1 / 2) - ℓ₁ (3 / 4) := sub_pos.mpr h₁_12_34
+    have hd₂ : 0 < ℓ₂ (3 / 4) - ℓ₂ (1 / 2) := sub_pos.mpr h₂_12_34
     obtain ⟨w, hwIoo, hlt⟩ := exists_mem_Ioo_mul_lt hd₂ hd₁
     set ηt : ℝ := 1 - w
     have hηtIoo : ηt ∈ Ioo (0 : ℝ) 1 := ⟨sub_pos.mpr hwIoo.2, sub_lt_self 1 hwIoo.1⟩
     obtain ⟨⟨τ, lam, hlam⟩, hmem⟩ := htp (1 / 2) h12 ηt (Ioo_subset_Icc_self hηtIoo)
     have hmem_eq :
-        (superLoss ℓ₁ ℓ₂ τ lam).pointwiseRisk (1 / 2) ηt =
-          (superLoss ℓ₁ ℓ₂ τ lam).bayesRiskEReal ηt :=
+        (superLoss ℓ τ lam).pointwiseRisk (1 / 2) ηt =
+          (superLoss ℓ τ lam).bayesRiskEReal ηt :=
       ((CPELoss.mem_bayesTiltedEstimate_iff _ _ _).mp hmem).2
-    obtain ⟨ξ₁, hξ₁, hdiff₁⟩ :=
-      superLossTransform_sub_eq_exists_sigma hlam (h₁ h12 h34 (by norm_num))
-    obtain ⟨ξ₂, hξ₂, hdiff₂⟩ :=
-      superLossTransform_sub_eq_exists_sigma hlam (h₂ h12 h34 (by norm_num))
+    obtain ⟨ξ₁, hξ₁, hdiff₁⟩ := superLossTransform_sub_eq_exists_sigma hlam h₁_12_34
+    obtain ⟨ξ₂, hξ₂, hdiff₂⟩ := superLossTransform_sub_eq_exists_sigma hlam h₂_12_34
     have hξ_le : ξ₁ ≤ ξ₂ := by linarith [hξ₁.2, hξ₂.1]
     have hσ_le : superLossSigma τ lam ξ₂ ≤ superLossSigma τ lam ξ₁ :=
       antitone_superLossSigma hlam hξ_le
@@ -996,11 +1111,14 @@ theorem not_isTwistProper_superLoss {ℓ₁ ℓ₂ : ℝ → ℝ}
           (1 - ηt) * superLossTransform τ lam (ℓ₂ (1 / 2)) ≤
         ηt * superLossTransform τ lam (ℓ₁ (3 / 4)) +
           (1 - ηt) * superLossTransform τ lam (ℓ₂ (3 / 4)) := by
-      have hmin : (superLoss ℓ₁ ℓ₂ τ lam).pointwiseRisk (1 / 2) ηt ≤
-          (superLoss ℓ₁ ℓ₂ τ lam).pointwiseRisk (3 / 4) ηt := by
+      have hmin : (superLoss ℓ τ lam).pointwiseRisk (1 / 2) ηt ≤
+          (superLoss ℓ τ lam).pointwiseRisk (3 / 4) ηt := by
         rw [hmem_eq, CPELoss.bayesRiskEReal_def]
         exact biInf_le _ h34
-      simpa only [superLoss, CPELoss.pointwiseRisk_ofReal, EReal.coe_le_coe_iff] using hmin
+      rw [superLoss_pointwiseRisk_eq_of_finite hf12.1 hf12.2.1 hf12.2.2.1 hf12.2.2.2,
+        superLoss_pointwiseRisk_eq_of_finite hf34.1 hf34.2.1 hf34.2.2.1 hf34.2.2.2,
+        EReal.coe_le_coe_iff] at hmin
+      exact hmin
     have hineq : ηt * (superLossTransform τ lam (ℓ₁ (1 / 2)) -
           superLossTransform τ lam (ℓ₁ (3 / 4))) ≤
         (1 - ηt) * (superLossTransform τ lam (ℓ₂ (3 / 4)) -
@@ -1019,5 +1137,101 @@ theorem not_isTwistProper_superLoss {ℓ₁ ℓ₂ : ℝ → ℝ}
         _ = w * (ℓ₂ (3 / 4) - ℓ₂ (1 / 2)) * superLossSigma τ lam ξ₁ := by rw [hsub]; ring
     have hcancel := le_of_mul_le_mul_right hstep hσ₁_pos
     exact hlt.not_ge hcancel
+
+/-- Specialization of `not_isTwistProper_superLoss` to finite real-valued partial losses
+`ℓ₁, ℓ₂ : ℝ → ℝ`. -/
+theorem not_isTwistProper_superLoss_ofReal {ℓ₁ ℓ₂ : ℝ → ℝ}
+    (h₁ : StrictAntiOn ℓ₁ (Icc 0 1)) (h₂ : StrictMonoOn ℓ₂ (Icc 0 1)) :
+    ¬ IsTwistProper
+      (fun p : ℝ × {lam : ℝ // 0 < lam} ↦ superLoss (CPELoss.ofReal ℓ₁ ℓ₂) p.1 p.2.1) := by
+  refine not_isTwistProper_superLoss ?_ ?_ ?_
+  · intro a ha b hb hab
+    simp only [CPELoss.ofReal_lossPos, EReal.coe_lt_coe_iff]
+    exact h₁ ha hb hab
+  · intro a ha b hb hab
+    simp only [CPELoss.ofReal_lossNeg, EReal.coe_lt_coe_iff]
+    exact h₂ ha hb hab
+  · intro u _
+    simp only [CPELoss.ofReal_lossPos, CPELoss.ofReal_lossNeg]
+    exact ⟨EReal.coe_ne_bot _, EReal.coe_ne_top _, EReal.coe_ne_bot _, EReal.coe_ne_top _⟩
+
+private lemma strictAntiOn_alphaLoss_one_lossPos :
+    StrictAntiOn (alphaLoss 1).lossPos (Icc 0 1) := by
+  intro a ha b hb hab
+  rcases eq_or_lt_of_le ha.1 with rfl | ha_pos
+  · rw [alphaLoss_one_lossPos_of_nonpos le_rfl, alphaLoss_one_lossPos_of_pos hab]
+    exact EReal.coe_lt_top _
+  · rw [alphaLoss_one_lossPos_of_pos ha_pos, alphaLoss_one_lossPos_of_pos (ha_pos.trans hab),
+      EReal.coe_lt_coe_iff, neg_lt_neg_iff]
+    exact Real.log_lt_log ha_pos hab
+
+private lemma strictMonoOn_alphaLoss_one_lossNeg :
+    StrictMonoOn (alphaLoss 1).lossNeg (Icc 0 1) := by
+  intro a ha b hb hab
+  rw [alphaLoss_lossNeg, alphaLoss_lossNeg, ← alphaLoss_lossPos 1 (1 - a),
+    ← alphaLoss_lossPos 1 (1 - b)]
+  exact strictAntiOn_alphaLoss_one_lossPos
+    ⟨sub_nonneg.mpr hb.2, sub_le_self 1 hb.1⟩
+    ⟨sub_nonneg.mpr ha.2, sub_le_self 1 ha.1⟩
+    (sub_lt_sub_left hab 1)
+
+/-- The Super Loss applied to the extended-real logarithmic loss `alphaLoss 1` (diverging to `+∞`
+at the boundary) is not twist-proper (`main.tex:1119`). -/
+theorem not_isTwistProper_superLoss_alphaLoss_one :
+    ¬ IsTwistProper (fun p : ℝ × {lam : ℝ // 0 < lam} ↦ superLoss (alphaLoss 1) p.1 p.2.1) := by
+  refine not_isTwistProper_superLoss strictAntiOn_alphaLoss_one_lossPos
+    strictMonoOn_alphaLoss_one_lossNeg ?_
+  intro u hu
+  rw [alphaLoss_lossNeg, ← alphaLoss_lossPos 1 (1 - u), alphaLoss_one_lossPos_of_pos hu.1,
+    alphaLoss_one_lossPos_of_pos (sub_pos.mpr hu.2)]
+  exact ⟨EReal.coe_ne_bot _, EReal.coe_ne_top _, EReal.coe_ne_bot _, EReal.coe_ne_top _⟩
+
+private lemma strictAntiOn_alphaLoss_half_lossPos :
+    StrictAntiOn (alphaLoss ((1 / 2 : ℝ) : EReal)).lossPos (Icc 0 1) := by
+  intro a ha b hb hab
+  have h12_pos : (0 : ℝ) < 1 / 2 := by norm_num
+  have h12_lt : (1 / 2 : ℝ) < 1 := by norm_num
+  have h12_ne : (1 / 2 : ℝ) ≠ 1 := h12_lt.ne
+  rcases eq_or_lt_of_le ha.1 with rfl | ha_pos
+  · rw [alphaLoss_coe_lossPos_of_nonpos_of_lt_one h12_pos h12_lt le_rfl,
+      alphaLoss_coe_lossPos_of_pos h12_pos h12_ne hab]
+    exact EReal.coe_lt_top _
+  · have hb_pos : 0 < b := ha_pos.trans hab
+    rw [alphaLoss_coe_lossPos_of_pos h12_pos h12_ne ha_pos,
+      alphaLoss_coe_lossPos_of_pos h12_pos h12_ne hb_pos, EReal.coe_lt_coe_iff]
+    have hpow : b ^ (-1 : ℝ) < a ^ (-1 : ℝ) := by
+      rw [Real.rpow_neg_one, Real.rpow_neg_one]
+      exact inv_strictAnti₀ ha_pos hab
+    have hexp : ((1 / 2 : ℝ) - 1) / (1 / 2 : ℝ) = -1 := by norm_num
+    have hcoef : (1 / 2 : ℝ) / ((1 / 2 : ℝ) - 1) = -1 := by norm_num
+    rw [hexp, hcoef]
+    linarith
+
+private lemma strictMonoOn_alphaLoss_half_lossNeg :
+    StrictMonoOn (alphaLoss ((1 / 2 : ℝ) : EReal)).lossNeg (Icc 0 1) := by
+  intro a ha b hb hab
+  rw [alphaLoss_lossNeg, alphaLoss_lossNeg,
+    ← alphaLoss_lossPos ((1 / 2 : ℝ) : EReal) (1 - a),
+    ← alphaLoss_lossPos ((1 / 2 : ℝ) : EReal) (1 - b)]
+  exact strictAntiOn_alphaLoss_half_lossPos
+    ⟨sub_nonneg.mpr hb.2, sub_le_self 1 hb.1⟩
+    ⟨sub_nonneg.mpr ha.2, sub_le_self 1 ha.1⟩
+    (sub_lt_sub_left hab 1)
+
+/-- The Super Loss applied to the extended-real `α = 1 / 2` loss `alphaLoss (1 / 2)` (diverging to
+`+∞` at the boundary) is not twist-proper (`main.tex:1119`). -/
+theorem not_isTwistProper_superLoss_alphaLoss_half :
+    ¬ IsTwistProper
+      (fun p : ℝ × {lam : ℝ // 0 < lam} ↦
+        superLoss (alphaLoss ((1 / 2 : ℝ) : EReal)) p.1 p.2.1) := by
+  refine not_isTwistProper_superLoss strictAntiOn_alphaLoss_half_lossPos
+    strictMonoOn_alphaLoss_half_lossNeg ?_
+  intro u hu
+  have h12_pos : (0 : ℝ) < 1 / 2 := by norm_num
+  have h12_ne : (1 / 2 : ℝ) ≠ 1 := by norm_num
+  rw [alphaLoss_lossNeg, ← alphaLoss_lossPos ((1 / 2 : ℝ) : EReal) (1 - u),
+    alphaLoss_coe_lossPos_of_pos h12_pos h12_ne hu.1,
+    alphaLoss_coe_lossPos_of_pos h12_pos h12_ne (sub_pos.mpr hu.2)]
+  exact ⟨EReal.coe_ne_bot _, EReal.coe_ne_top _, EReal.coe_ne_bot _, EReal.coe_ne_top _⟩
 
 end Papers.arxiv_2106_09920

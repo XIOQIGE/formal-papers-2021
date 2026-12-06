@@ -25,20 +25,20 @@ synchronous $N$-block PCPM from `arXiv:2103.13560v1`, in Lean with standard Lean
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.13560».invSaddleMap`,
-  `Papers.«arxiv-2103.13560».mem_invSaddleMap_iff`,
-  `Papers.«arxiv-2103.13560».mem_invSaddleMap_zero_iff`,
-  `Papers.«arxiv-2103.13560».HasLipschitzInvSaddle`,
-  `Papers.«arxiv-2103.13560».pcpm_linear_convergence`.
+- `Papers.arxiv_2103_13560.invSaddleMap`,
+  `Papers.arxiv_2103_13560.mem_invSaddleMap_iff`,
+  `Papers.arxiv_2103_13560.mem_invSaddleMap_zero_iff`,
+  `Papers.arxiv_2103_13560.HasLipschitzInvSaddle`,
+  `Papers.arxiv_2103_13560.pcpm_linear_convergence`.
 
 ## Source correspondence
 
 - Lipschitz inverse saddle mapping and linear convergence rate
-  (`\label{assp: lip_inverse_mapping}`, `\label{thm: N-PCPM linear convergence}`,
+  (`assp: lip_inverse_mapping`, `thm: N-PCPM linear convergence`,
   Appendix A.3): `invSaddleMap`, `HasLipschitzInvSaddle`, `pcpm_linear_convergence`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Matrix Metric Set Topology
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator NNReal
@@ -51,12 +51,14 @@ section LinearConvergence
 
 variable {N m M : ℕ} {n : Fin N → ℕ}
 
-/-- Inverse saddle-point mapping $\mathcal{S}^{-1}(\mathbf{u}, \mathbf{v}, \mathbf{w})$:
+/-- Inverse saddle-point mapping $\mathcal{S}^{-1}(\mathbf{u}, \mathbf{v}, \mathbf{w})$
+(Assumption 2.4, `assp: lip_inverse_mapping`, `main.tex:317-333`):
 the set of primal-dual points $(\mathbf{x}, \bm{\lambda}, \bm{\mu}) \in \prod_{i=1}^N \mathcal{X}_i
 \times \mathbb{R}^m \times \mathbb{R}_+^M$ forming a saddle point of the linearly tilted Lagrangian
 $\mathcal{L}(\mathbf{x}', \bm{\lambda}', \bm{\mu}') - \sum_{i=1}^N \langle \mathbf{x}_i',
 \mathbf{u}_i \rangle + \langle \bm{\lambda}', \mathbf{v} \rangle +
 \langle \bm{\mu}', \mathbf{w} \rangle$. -/
+@[expose, nolint defsWithUnderscore]
 def invSaddleMap (X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i))))
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
     (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ) (b : EuclideanSpace ℝ (Fin m))
@@ -103,8 +105,10 @@ theorem mem_invSaddleMap_zero_iff
       IsSaddlePoint X f A b g x lam mu := by
   simp [mem_invSaddleMap_iff, isSaddlePoint_iff]
 
-/-- Local Lipschitz continuity of the inverse saddle mapping $\mathcal{S}^{-1}$ at the origin with
-modulus $a \ge 0$ on the $\tau$-ball ($\tau > 0$), together with uniqueness of the saddle point. -/
+/-- Local Lipschitz continuity of the inverse saddle mapping $\mathcal{S}^{-1}$ at the origin
+(Assumption 2.4, `assp: lip_inverse_mapping`, `main.tex:317-333`) with modulus $a \ge 0$ on
+the $\tau$-ball ($\tau > 0$), together with uniqueness of the saddle point. -/
+@[expose, nolint defsWithUnderscore]
 def HasLipschitzInvSaddle (X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i))))
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
     (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ) (b : EuclideanSpace ℝ (Fin m))
@@ -651,8 +655,9 @@ private lemma exists_subgrad_tilt_of_pcpmStep
     linarith
   exact ⟨hprimal_mem, hmuNext, hdual_max, hprimal_min⟩
 
-/-- **Linear convergence rate of synchronous $N$-block PCPM**: assuming local Lipschitz continuity
-of the inverse saddle mapping at the unique saddle point
+/-- **Linear convergence rate of synchronous $N$-block PCPM** (Theorem 2.5,
+`thm: N-PCPM linear convergence`, `main.tex:344-353`): assuming local Lipschitz
+continuity of the inverse saddle mapping at the unique saddle point
 $(\mathbf{x}^*, \bm{\lambda}^*, \bm{\mu}^*)$ (`HasLipschitzInvSaddle`), nonempty closed convex
 block sets $\mathcal{X}_i$, continuous convex block objectives, Lipschitz convex coupling
 functions, and an admissible step size $\rho$, the squared saddle-point distance contracts at rate

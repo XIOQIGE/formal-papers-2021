@@ -68,7 +68,7 @@ Quantification of Sea Ice Floes* (`arXiv:2105.13569`).
   `Papers.arxiv_2105_13569.abs_subgridContactTorque_le`,
   `Papers.arxiv_2105_13569.bareTruncation_subgridContactForce_zero`,
   `Papers.arxiv_2105_13569.exists_physical_subgridContactForce_nonzero_witness`,
-  `Papers.arxiv_2105_13569.section4_experiment_counts`: Section 4.2(b) (`\eqref{eq:cf}`,
+  `Papers.arxiv_2105_13569.section4_experiment_counts`: Section 4.2(b) (Eq. (4.1),
   lines 580–601) subgrid contact force/torque bounds, zero-force degeneracy of bare truncation
   contrasted with nonzero subgrid contact force and torque on `sampleTwoFloeGeom` at
   `sampleCollidingState`, and Section 4 parameter counts (`L = 18, 200`).
@@ -76,13 +76,13 @@ Quantification of Sea Ice Floes* (`arXiv:2105.13569`).
 ## Source correspondence
 
 In `superfloe_arXiv.tex`:
-* Section 4 preamble (``, line 526): experiment setup (`L = 18, 200`, `50 km × 50 km`,
+* Section 4 preamble (line 526): experiment setup (`L = 18, 200`, `50 km × 50 km`,
   26 ocean modes).
-* Section 4.1 (lines 531–549, Figure `\ref{fig:mom}`): short-term ensemble forecast momentum mean
+* Section 4.1 (lines 531–549, Figure 5): short-term ensemble forecast momentum mean
   and 1σ/2σ spread comparison across full, superfloe, and bare-truncation models.
-* Section 4.2(a) (lines 556–574, Figure `\ref{fig:uqpdfs}`): Gaussian velocity/spin statistics vs.
+* Section 4.2(a) (lines 556–574, Figure 6): Gaussian velocity/spin statistics vs.
   non-Gaussian fat-tailed linear/angular momentum statistics.
-* Section 4.2(b) (`\eqref{eq:cf}`, lines 580–601, Figure `\ref{fig:cf}`): subgrid contact force
+* Section 4.2(b) (Eq. (4.1), lines 580–601, Figure 7): subgrid contact force
   $\mathbf{f}_c^k$ and torque $f_\omega^k$ acting on large-scale floes.
 
 ## Formalization notes
@@ -90,7 +90,7 @@ In `superfloe_arXiv.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_13569
 
@@ -185,6 +185,7 @@ theorem superfloe_initial_ensemble_momentum_exact {ι ι' : Type*} {sFull : Fins
     sampleMean (fun _ : κ ↦ totalSpinAngularMomentum sRed geomRed stRed₀) =
       sampleMean (fun _ : κ ↦ totalSpinAngularMomentum sFull geomFull st₀) ∧
     sampleVariance (fun _ : κ ↦ totalSpinAngularMomentum sRed geomRed stRed₀) = 0 := by
+  rw [hasSuperfloePhysicsConstraints_iff] at hcons
   rw [hcons.2.2.1, hcons.2.2.2]; exact ⟨rfl, sampleVariance_const _, rfl, sampleVariance_const _⟩
 
 /-- **One-step Euler–Maruyama ensemble momentum decomposition**: starting from a common physical
@@ -703,13 +704,13 @@ theorem sampleExcessKurtosis_prod_mesokurtic_pos {m : ι → ℝ} {v : κ → �
   have hvar_m2 : sampleVariance (fun i ↦ m i ^ 2) =
       (∑ i : ι, m i ^ 4) / (Fintype.card ι : ℝ) - μ2 ^ 2 := by
     rw [sampleVariance_def, sampleCentralMoment_def]
-    have hmean_m2 : sampleMean (fun i ↦ m i ^ 2) = μ2 := rfl
+    have hmean_m2 : sampleMean (fun i ↦ m i ^ 2) = μ2 := by rfl
     rw [hmean_m2]
     have hexp : ∀ i : ι, (m i ^ 2 - μ2) ^ 2 = m i ^ 4 - 2 * μ2 * m i ^ 2 + μ2 ^ 2 :=
       fun _ ↦ by ring
     simp_rw [hexp, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
       Finset.sum_const, Finset.card_univ, nsmul_eq_mul, add_div, sub_div, mul_div_assoc]
-    have hμ2 : (∑ x : ι, m x ^ 2) / (Fintype.card ι : ℝ) = μ2 := rfl
+    have hμ2 : (∑ x : ι, m x ^ 2) / (Fintype.card ι : ℝ) = μ2 := by rfl
     rw [hμ2]; field_simp [hcard.ne']; ring
   have hratio : 1 < ((∑ i : ι, m i ^ 4) / (Fintype.card ι : ℝ)) / μ2 ^ 2 := by
     rw [one_lt_div (sq_pos_of_pos hm_sq_pos)]; linarith
@@ -720,8 +721,9 @@ end EmpiricalProductKurtosis
 private lemma sampleTwoFloeGeom_mass_sq_var_pos :
     0 < sampleVariance (fun i : Fin 2 ↦ (sampleTwoFloeGeom i).mass ^ 2) := by
   rw [sampleVariance_pos_iff]; refine ⟨0, 1, ?_⟩
-  have hlt : (sampleTwoFloeGeom 1).mass < (sampleTwoFloeGeom 0).mass :=
-    sampleSmallFloe_mass_lt_sampleLargeFloe
+  have hlt : (sampleTwoFloeGeom 1).mass < (sampleTwoFloeGeom 0).mass := by
+    rw [sampleTwoFloeGeom_def, sampleTwoFloeGeom_def]
+    exact sampleSmallFloe_mass_lt_sampleLargeFloe
   have hpos1 : 0 < (sampleTwoFloeGeom 1).mass :=
     @CylindricalFloe.mass_pos _ (isPhysicalFloe_sampleTwoFloeGeom 1)
   exact ((sq_lt_sq₀ hpos1.le (hpos1.trans hlt).le).mpr hlt).ne'
@@ -759,7 +761,7 @@ theorem exists_mesokurtic_vel_leptokurtic_momentum_sample :
       (m := fun i : Fin 2 ↦ (sampleTwoFloeGeom i).mass)
       (v := sampleMesokurticVel6) hv_mean hv_var hv_kurt sampleTwoFloeGeom_mass_sq_var_pos⟩
 
-/-! ### 4. Subgrid Contact Force & Torque Statistics (`\eqref{eq:cf}`, Section 4.2(b)) -/
+/-! ### 4. Subgrid Contact Force & Torque Statistics (Eq. (4.1), Section 4.2(b)) -/
 
 section SubgridContactForceUQ
 
@@ -909,6 +911,7 @@ theorem exists_physical_subgridContactForce_nonzero_witness :
   refine ⟨hf_ne, ?_⟩
   rw [subgridContactTorque_def, totalContactTorque_def, Finset.sum_singleton,
     pairwiseContactTorque_eq table2ContactParams hne, hr0]
+  rw [hr0] at hft_ne
   exact mul_ne_zero (by norm_num) hft_ne
 
 end Papers.arxiv_2105_13569

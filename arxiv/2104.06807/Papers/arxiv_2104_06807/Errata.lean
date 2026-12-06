@@ -25,26 +25,26 @@ counterexamples on genuine intended-domain carriers and sharp repaired theorems:
 1. **Channel vector path-loss exponent** (Section II-B, equation (2), `main.tex` line 152):
    $\mathbf{g}_{ij} = \mathbf{h}_{ij} r_{ij}^{-\alpha}$ vs amplitude scaling $r_{ij}^{-\alpha/2}$
    required by equations (3)–(4) (`main.tex` lines 183, 199) and Appendix A (`main.tex` line 460).
-2. **Gamma moment-matching parameters** (Section III, Proposition 2, `\label{moment_matching}`,
-   `main.tex` lines 265–279): mean mismatch $k_{N_j} s_{N_j} = \frac{1}{M N_j^2} \neq \frac{1}{N_j}$
+2. **Gamma moment-matching parameters** (Section III, Proposition 2,
+   `main.tex` lines 255–286): mean mismatch $k_{N_j} s_{N_j} = \frac{1}{M N_j^2} \neq \frac{1}{N_j}$
    for $N_j \ge 2$ and variance mismatch $\frac{4}{7} \neq \frac{2}{3}$ at $(N_j, M) = (1, 2)$,
    repaired by `gammaShapeExact` and `gammaScaleExact` (`gammaScaleMeasure_exact_moments`).
 3. **Spectral efficiency CDF vs CCDF** (Section III, `main.tex` line 338):
    $\mathcal{P}(2^\theta - 1) = \mathbb{P}[\mathrm{SE} > \theta]$ is the CCDF of
    $\mathrm{SE} = \log_2(1 + \mathrm{SINR})$, whereas the CDF is $1 - \mathcal{P}(2^\theta - 1)$.
 4. **Inner-interference conditional characteristic function** (Section III, Proposition 4,
-   equation (16), `\label{phi_T}`, `main.tex` lines 373, 377): infinite products over $n'_U$ and
+   equation (16), `main.tex` lines 373, 377): infinite products over $n'_U$ and
    $n'_R$ vanish at $t = 0$ ($\phi_T^{\mathrm{paper}}(0) = 0 \neq 1$), repaired by the expectation
    mixtures `phiTCorr` (`charFun_condInterfRRHMeasure_eq_phiTCorr`).
 5. **Outer-interference Gamma characteristic function exponent** (Section III, Proposition 5,
-   equation (19), `\label{outside}`, `main.tex` line 399, and Appendix E, equation (45),
+   equation (19), `main.tex` line 399, and Appendix E, equation (45),
    `main.tex` line 656): positive exponent $+k_m$ yields $|\phi_{Y, 1}^{\mathrm{paper}}(r, t)| > 1$
    for $M = 1, t \neq 0$, repaired by negative exponent $-k_m$ (`outerUserInterfCFCorr`,
    `outerInterferenceCFCorr_eq_cexp_tsum`).
-6. **Gil–Pelaez noise phase sign** (Appendix C, equation (29), `\label{proof_GP_corr}`, `main.tex`
+6. **Gil–Pelaez noise phase sign** (Appendix C, equation (29), `main.tex`
    lines 521–526): $+j t \theta N_0$ evaluates $\mathbb{P}[X > -\theta N_0]$ instead of
    $\mathbb{P}[X > \theta N_0]$, repaired by $-j t \theta N_0$ as in Proposition 3 equation (11).
-7. **Two-disk overlap areas and secant constants** (Appendix D, `\label{proof_corr2}`, equations
+7. **Two-disk overlap areas and secant constants** (Appendix D, `main.tex` line 534, equations
    (38)–(41) and unnumbered displays at `main.tex` lines 594–599, 619–624): swapped lens/crescent
    areas in lines 595–598 break PMF normalization
    ($\sum_{n'_U} p^{\mathrm{paper}}(n'_U \mid 0) =
@@ -84,7 +84,7 @@ counterexamples on genuine intended-domain carriers and sharp repaired theorems:
   `Papers.arxiv_2104_06807.erratum8_repaired_transmitPower`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -107,7 +107,7 @@ def channelVecPaper (α : ℝ) (M : ℕ) (h : Fin M → ℂ)
 /-- Definitional unfolding of `channelVecPaper`. -/
 theorem channelVecPaper_def (α : ℝ) (M : ℕ) (h : Fin M → ℂ)
     (x y : EuclideanSpace ℝ (Fin 2)) :
-    channelVecPaper α M h x y = fun k ↦ (pathLossPower α (dist x y) : ℂ) * h k := rfl
+    channelVecPaper α M h x y = fun k ↦ (pathLossPower α (dist x y) : ℂ) * h k := by rfl
 
 /-- Squared Euclidean norm of `channelVecPaper`: $\|\mathbf{g}_{ij}^{\mathrm{paper}}\|^2 =
 \|\mathbf{h}_{ij}\|^2 r_{ij}^{-2\alpha}$. -/
@@ -407,9 +407,12 @@ theorem erratum4_phiTPaper_zero_eq_zero :
     split_ifs with hn
     · subst hn
       exact (condRRHCountPMF_zero _ _ _ 1).symm
-    · rfl
-  have hpR_nn : ∀ nR' : ℕ, 1 ≤ nR' → 0 ≤ p_nR nR' := fun nR' _ ↦
-    condRRHCountPMF_nonneg hμR_α hμR_ε.le hμR_α 1 nR'
+    · dsimp only [p_nR]
+      rw [cranCondRRHPMF_def]
+  have hpR_nn : ∀ nR' : ℕ, 1 ≤ nR' → 0 ≤ p_nR nR' := fun nR' _ ↦ by
+    dsimp only [p_nR]
+    rw [cranCondRRHPMF_def]
+    exact condRRHCountPMF_nonneg hμR_α hμR_ε.le hμR_α 1 nR'
   have hpR_le_one : ∀ nR' : ℕ, 1 ≤ nR' → p_nR nR' ≤ 1 := by
     intro nR' hnR'
     have hne : nR' ≠ 0 := by omega
@@ -467,9 +470,14 @@ theorem erratum4_phiTPaper_zero_eq_zero :
     have hpi : 3 < Real.pi := Real.pi_gt_three
     rw [hr1, hr_val]
     nlinarith
-  have hpU_nn : ∀ nU' : ℕ, 0 ≤ p_nU nU' := fun nU' ↦
-    condUserCountPMF_nonneg hμU_α hμU_β hμU_α 1 nU'
-  have hpU_sum : HasSum p_nU 1 := hasSum_condUserCountPMF hμU_sum 1
+  have hpU_nn : ∀ nU' : ℕ, 0 ≤ p_nU nU' := fun nU' ↦ by
+    dsimp only [p_nU]
+    rw [cranCondUserPMF_def]
+    exact condUserCountPMF_nonneg hμU_α hμU_β hμU_α 1 nU'
+  have hpU_sum : HasSum p_nU 1 := by
+    dsimp only [p_nU]
+    exact (hasSum_condUserCountPMF (μ_γ := p.lambdaU * linearCrescentArea p.coopRadius r)
+      hμU_sum 1).congr_fun fun nU' ↦ cranCondUserPMF_def p r 1 nU'
   have hk_pos : ∀ nR' : ℕ, 1 ≤ nR' → 0 < k nR' := fun nR' hn ↦
     gammaShapeExact_pos hn p.numAntennas_pos
   have hs_pos : ∀ nR' : ℕ, 1 ≤ nR' → 0 < s nR' := fun nR' hn ↦
@@ -951,7 +959,7 @@ theorem condUserCountPMFPaper_def (p : CRANParameters) (r : ℝ) (nU nU' : ℕ) 
         poissonPMF (p.lambdaU * linearLensArea p.coopRadius r) (nU - k) *
           poissonPMF (p.lambdaU * (Real.pi * p.coopRadius ^ 2)) k *
           poissonPMF (p.lambdaU * linearLensArea p.coopRadius r) (nU' - k)) /
-        poissonPMF (p.lambdaU * (Real.pi * p.coopRadius ^ 2)) nU := rfl
+        poissonPMF (p.lambdaU * (Real.pi * p.coopRadius ^ 2)) nU := by rfl
 
 /-- **Erratum 7a counterexample (`main.tex` lines 594–599)**: under `benchmarkCRANParameters`
 at interior distance $r = 10 \in (r_0, r_1)$ and $n_U = 0$, we have
@@ -1096,8 +1104,10 @@ theorem erratum7_repaired_twoDisk_pmfs_and_linear_area (p : CRANParameters) {r :
     mul_nonneg p.lambdaR_pos.le (orthoMidpointLinearCrescentArea_nonneg hr₁ hr0 hr.2)
   have hR_ε : 0 < p.lambdaR * orthoMidpointLinearArea p.coopRadius r :=
     mul_pos p.lambdaR_pos (orthoMidpointLinearArea_pos hr₁ hr0 hr.2)
-  exact ⟨hasSum_condUserCountPMF hU_sum nU,
-    hasSum_condRRHCountPMF hR_α hR_ε hnR,
+  exact ⟨(hasSum_condUserCountPMF (μ_γ := p.lambdaU * linearCrescentArea p.coopRadius r)
+      hU_sum nU).congr_fun fun nU' ↦ cranCondUserPMF_def p r nU nU',
+    (hasSum_condRRHCountPMF (μ_δ := p.lambdaR * orthoMidpointLinearCrescentArea p.coopRadius r)
+      hR_α hR_ε hnR).congr_fun fun nR' ↦ cranCondRRHPMF_def p r nR nR',
     orthoMidpointLinearArea_at_zero hr₁,
     orthoMidpointLinearArea_at_outerRadius hr₁⟩
 
@@ -1119,7 +1129,7 @@ def transmitPowerPaperSumNormSq {p : CRANParameters} {nR nU : ℕ} (net : CRANNe
 theorem transmitPowerPaperSumNormSq_def {p : CRANParameters} {nR nU : ℕ}
     (net : CRANNetwork p nR nU) (j : Fin nU) (s : ℂ) :
     transmitPowerPaperSumNormSq net j s =
-      vecNormSq (∑ i ∈ net.coopSetUser j, fun k ↦ net.mrtBeamformer i j k * s) := rfl
+      vecNormSq (∑ i ∈ net.coopSetUser j, fun k ↦ net.mrtBeamformer i j k * s) := by rfl
 
 /-- Second published expression for the per-user transmit power $P_{tj}$ in Section II-E
 equation (6) (`main.tex` line 215):
@@ -1134,8 +1144,8 @@ def transmitPowerPaperDivNorm {p : CRANParameters} {nR nU : ℕ} (net : CRANNetw
 theorem transmitPowerPaperDivNorm_def {p : CRANParameters} {nR nU : ℕ}
     (net : CRANNetwork p nR nU) (j : Fin nU) :
     transmitPowerPaperDivNorm net j =
-      (net.userChannelNormSq j)⁻¹ * ∑ i ∈ net.coopSetUser j, vecNormSq (net.mrtBeamformer i j) :=
-  rfl
+      (net.userChannelNormSq j)⁻¹ *
+        ∑ i ∈ net.coopSetUser j, vecNormSq (net.mrtBeamformer i j) := by rfl
 
 /-- **Erratum 8 counterexample (`main.tex` line 215, eq. (6))**: on an explicit benchmark
 network `net : CRANNetwork benchmarkCRANParameters 2 1` with RRHs at $(10, 0)$ and $(30, 0)$,

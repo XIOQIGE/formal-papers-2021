@@ -23,20 +23,22 @@ import Papers.arxiv_2103_13619.NiederreiterFarey
 /-!
 # Main Box Asymptotics, Riemann Hypothesis Equivalence, and Second Main Term
 
-This module completes Theorem 2 (``, ``), Corollary 4 (``,
-``), and the conditional Section 3 second-main-term discussion for the balanced-word
-counting function `Papers.arxiv_2103_13619.balancedBoxCount`:
+This module completes Theorem 2 (`BalancedWords4.tex:106-121`, Eq. (2) at
+`BalancedWords4.tex:116-119`), Corollary 4 (`BalancedWords4.tex:179-187`, Eq. (3) at
+`BalancedWords4.tex:182-185`), and the conditional Section 3 second-main-term discussion for the
+balanced-word counting function `Papers.arxiv_2103_13619.balancedBoxCount`:
 
-1. **Theorem 2, part 2 (``, ``)**:
+1. **Theorem 2, part 2 (`BalancedWords4.tex:111-114`, Eq. (7) at `BalancedWords4.tex:376-379`)**:
    `Papers.arxiv_2103_13619.exists_balancedBoxCount_one_one_sub_isBigO` and
    `Papers.arxiv_2103_13619.exists_card_balancedWords_sub_isBigO` establish
    `B(n, 1, 1) = #(balancedWords n) = (n^3 + 3 n^2) / π^2 + O(n^2 exp(-c (log n)^{3/5}`
    `(log log n)^{-1/5}))`.
-2. **Theorem 2, part 3 (``, ``)**:
+2. **Theorem 2, part 3 (Eq. (2) at `BalancedWords4.tex:116-119`, Eq. (13) at
+   `BalancedWords4.tex:503-506`)**:
    `Papers.arxiv_2103_13619.exists_abs_balancedBoxCount_one_sub_le` and
    `Papers.arxiv_2103_13619.balancedBoxCount_one_sub_isBigO` prove
    `B(n, t, 1) = t n^3 / π^2 + O(n^2)` uniformly in `t ∈ [0, 1]`.
-3. **Corollary 4 (``, ``)**:
+3. **Corollary 4 (`BalancedWords4.tex:179-187`, Eq. (3) at `BalancedWords4.tex:182-185`)**:
    `Papers.arxiv_2103_13619.balancedBoxCount_one_one_error_iff_riemannHypothesis` and
    `Papers.arxiv_2103_13619.card_balancedWords_error_iff_riemannHypothesis` directly link the
    balanced-word `O(n^{3/2 + ε})` remainder to `RiemannHypothesis`.
@@ -62,10 +64,11 @@ counting function `Papers.arxiv_2103_13619.balancedBoxCount`:
 
 ## Source correspondence
 
-- `BalancedWords4.tex`, Section 1 (Theorem 2 ``,
-  ``, lines 111–121; Corollary 4 ``, ``, lines 179–187) and
-  Section 3 (lines 365–387, `` lines 458–506, conditional second main term lines
-  507–515, and Hecke Dirichlet series $Z_t(s)$ lines 523–527).
+- `BalancedWords4.tex`, Section 1 (Theorem 2, Eq. (2), `BalancedWords4.tex:111-121`;
+  Corollary 4, Eq. (3), `BalancedWords4.tex:179-187`) and Section 3 (`BalancedWords4.tex:365-387`,
+  Eq. (10)–(13) at `BalancedWords4.tex:458-506`, conditional second main term
+  `BalancedWords4.tex:507-515`, and Hecke Dirichlet series $Z_t(s)$ at
+  `BalancedWords4.tex:523-527`).
 
 ## Formalization Notes
 
@@ -91,8 +94,8 @@ theorem card_balancedWords_eq_totientTriangleSum (n : ℕ) :
     (balancedWords n).card = totientTriangleSum n := by
   rw [card_balancedWords, totientTriangleSum_def]
 
-/-- Korobov–Vinogradov contour-shift asymptotic for the full-square box count: there exists
-`c > 0` such that
+/-- **Theorem 2, part 2 (`BalancedWords4.tex:111-114`)**: Korobov–Vinogradov contour-shift
+asymptotic for the full-square box count: there exists `c > 0` such that
 `B(n, 1, 1) - (n^3 + 3 n^2) / π^2 = O(n^2 exp(-c (log n)^(3/5) (log log n)^(-1/5)))`. -/
 theorem exists_balancedBoxCount_one_one_sub_isBigO :
     ∃ c > (0 : ℝ),
@@ -104,9 +107,10 @@ theorem exists_balancedBoxCount_one_one_sub_isBigO :
   simpa only [balancedBoxCount_one_one_eq_totientTriangleSum] using
     exists_totientTriangleSum_sub_isBigO
 
-/-- Korobov–Vinogradov contour-shift asymptotic for the total count of balanced binary words of
-length `n`: there exists `c > 0` such that
-`#(balancedWords n) - (n^3 + 3 n^2) / π^2 = O(n^2 exp(-c (log n)^(3/5) (log log n)^(-1/5)))`. -/
+/-- **Theorem 2, part 2 (`BalancedWords4.tex:111-114`)**: Korobov–Vinogradov contour-shift
+asymptotic for the total count of balanced binary words of length `n`: there exists `c > 0` such
+that `#(balancedWords n) - (n^3 + 3 n^2) / π^2 =`
+`O(n^2 exp(-c (log n)^(3/5) (log log n)^(-1/5)))`. -/
 theorem exists_card_balancedWords_sub_isBigO :
     ∃ c > (0 : ℝ),
       (fun n : ℕ ↦
@@ -118,7 +122,8 @@ theorem exists_card_balancedWords_sub_isBigO :
   simpa only [card_balancedWords_eq_totientTriangleSum] using
     exists_totientTriangleSum_sub_isBigO
 
-/-- Equivalence between `RiemannHypothesis` and the `O(n^(3/2 + ε))` remainder bound for
+/-- **Corollary 4 (`BalancedWords4.tex:179-187`, Eq. (3) at `BalancedWords4.tex:182-185`)**:
+equivalence between `RiemannHypothesis` and the `O(n^(3/2 + ε))` remainder bound for
 `balancedBoxCount n 1 1`:
 `(∀ ε > 0, B(n, 1, 1) - (n^3 + 3 n^2) / π^2 = O(n^(3/2 + ε))) ↔ RiemannHypothesis`. -/
 theorem balancedBoxCount_one_one_error_iff_riemannHypothesis :
@@ -128,7 +133,8 @@ theorem balancedBoxCount_one_one_error_iff_riemannHypothesis :
   simpa only [balancedBoxCount_one_one_eq_totientTriangleSum] using
     totientTriangleSum_error_iff_riemannHypothesis
 
-/-- Equivalence between `RiemannHypothesis` and the `O(n^(3/2 + ε))` remainder bound for
+/-- **Corollary 4 (`BalancedWords4.tex:179-187`, Eq. (3) at `BalancedWords4.tex:182-185`)**:
+equivalence between `RiemannHypothesis` and the `O(n^(3/2 + ε))` remainder bound for
 `(balancedWords n).card`:
 `(∀ ε > 0, #(balancedWords n) - (n^3 + 3 n^2) / π^2 = O(n^(3/2 + ε))) ↔ RiemannHypothesis`. -/
 theorem card_balancedWords_error_iff_riemannHypothesis :
@@ -258,8 +264,9 @@ theorem abs_balancedBoxCount_one_sub_secondMain_le {n : ℕ} (hn : 1 ≤ n) {t :
             |(totientTriangleSum n : ℝ) - ((n : ℝ) ^ 3 + 3 * (n : ℝ) ^ 2) / Real.pi ^ 2| := by
           ring
 
-/-- Uniform quadratic remainder bound at `u = 1`: there exists `C > 0` such that for all
-`n ≥ 1` and all `t ∈ [0, 1]`, `|B(n, t, 1) - t n^3 / π^2| ≤ C n^2`. -/
+/-- **Theorem 2, part 3 (`BalancedWords4.tex:116-119`, Eq. (2), Eq. (13))**: uniform quadratic
+remainder bound at `u = 1`: there exists `C > 0` such that for all `n ≥ 1` and all `t ∈ [0, 1]`,
+`|B(n, t, 1) - t n^3 / π^2| ≤ C n^2`. -/
 theorem exists_abs_balancedBoxCount_one_sub_le :
     ∃ C > (0 : ℝ), ∀ (n : ℕ), 1 ≤ n → ∀ t ∈ Set.Icc (0 : ℝ) 1,
       |(balancedBoxCount n t 1 : ℝ) - t * (n : ℝ) ^ 3 / Real.pi ^ 2| ≤ C * (n : ℝ) ^ 2 := by
@@ -297,8 +304,8 @@ theorem exists_abs_balancedBoxCount_one_sub_le :
         · exact htri n hn
     _ = (C₁ + C₂ + 4) * (n : ℝ) ^ 2 := by ring
 
-/-- Asymptotic formula at `u = 1`: for every `t ∈ [0, 1]`,
-`B(n, t, 1) - t n^3 / π^2 = O(n^2)` as `n → ∞`. -/
+/-- **Theorem 2, part 3 (`BalancedWords4.tex:116-119`, Eq. (2), Eq. (13))**: asymptotic formula
+at `u = 1`: for every `t ∈ [0, 1]`, `B(n, t, 1) - t n^3 / π^2 = O(n^2)` as `n → ∞`. -/
 theorem balancedBoxCount_one_sub_isBigO {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
     (fun n : ℕ ↦ (balancedBoxCount n t 1 : ℝ) - t * (n : ℝ) ^ 3 / Real.pi ^ 2)
       =O[Filter.atTop] (fun n : ℕ ↦ (n : ℝ) ^ 2) := by
@@ -413,7 +420,7 @@ theorem balancedBoxCount_one_sub_isLittleO_of_moebiusFractCumul {t : ℝ} (ht : 
 
 /-- Hecke's fractional-part Dirichlet series
 $Z_t(s) = \sum_{b=1}^\infty (\{b t\} - 1 / 2) b^{-s}$. -/
-@[expose] noncomputable def heckeFractZeta (t : ℝ) (s : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore] noncomputable def heckeFractZeta (t : ℝ) (s : ℂ) : ℂ :=
   LSeries (fun b : ℕ ↦ ((Int.fract ((b : ℝ) * t) - 1 / 2 : ℝ) : ℂ)) s
 
 /-- Definitional unfolding of `Papers.arxiv_2103_13619.heckeFractZeta`. -/

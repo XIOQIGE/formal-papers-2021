@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin M. Smith and Margaret P. Chapman,
    "On Exponential Utility and Conditional Value-at-Risk as Risk-Averse Performance Criteria",
-   arXiv:2108.01771 (v1, 2021), https://arxiv.org/abs/2108.01771.
+   arXiv:2108.01771 (v2, 2023), https://arxiv.org/abs/2108.01771.
    Original paper copyright (c) 2021 Kevin M. Smith and Margaret P. Chapman, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,20 +23,20 @@ the Rockafellar–Uryasev threshold reduction to `[0, \bar{a}]`, Algorithm 2 dyn
 `S × \mathbb{R}`, and Theorem 1 Part 1 (continuity, boundedness on `S × \mathcal{Z}`, and Borel
 measurable selector existence) from Smith and Chapman (arXiv:2108.01771):
 
-1. **Assumption 1(2), Extended-Real CVaR, and Remark 1 Finiteness** (`root.tex` lines 296–303,
-   364–368, 423–434):
+1. **Assumption 1(2), Extended-Real CVaR, and Remark 1 Finiteness** (`main.tex` lines 218–225,
+   256–260, 301–306):
    defines `ControlSystemModel.Assumption1CVaR`, `paperCVaREReal`, `optimalCVaRValueEReal`, and
    proves `\underline{b} \le J_\alpha^*(x) < +\infty` without upper cost bounds.
-2. **Problem 2, Shift Invariance, and Step 3** (`root.tex` lines 423–431, 554–580, 646):
+2. **Problem 2, Shift Invariance, and Step 3** (`main.tex` lines 301–303, 350–365, 415):
    defines `policyCVaRAt`, `policyCVaR`, `optimalCVaRValue`, `translatedOptimalCVaRValue`,
    `IsOptimalForCVaRAt`, proves independence of initial threshold `s_0`, `W_\alpha^* = J_\alpha^*
    - \underline{b}`, and `J_\alpha^*(x) \le \inf_{\pi \in \Pi'} \mathrm{CVaR}_{\alpha, x}^\pi(Z)`.
-3. **Step 4 Inner Problem and `[0, \bar{a}]` Reduction** (`root.tex` lines 560–576,
-   `\eqref{innerproblem}`, `\eqref{WandV0}`):
+3. **Step 4 Inner Problem and `[0, \bar{a}]` Reduction** (`main.tex` lines 354–364,
+   Eq. (11), Eq. (12)):
    defines `cvarInnerValueAt`, `cvarInnerValue`, and proves
    `W_\alpha^*(x) = \inf_{s \in [0, \bar{a}]} (s + \alpha^{-1} J^*(x, s))`.
-4. **Algorithm 2 and Theorem 1 Part 1** (`root.tex` lines 587–603, `supp_material.tex` lines
-   108–132):
+4. **Algorithm 2 and Theorem 1 Part 1** (`main.tex` lines 371–383, Algorithm 2,
+   Theorem 1):
    defines `cvarStepOp`, `cvarDPFromEnd`, `cvarDPValue`, `cvarDPActionValue`, proves global slab
    bounds and `[-\bar{a}, \bar{a}]`-box bounds, proves joint continuity of `cvarDPFromEnd`,
    `cvarDPValue`, `cvarDPActionValue`, and extracts Borel measurable selectors
@@ -62,7 +62,7 @@ measurable selector existence) from Smith and Chapman (arXiv:2108.01771):
   boundedness on `S × \mathcal{Z}`, and Borel measurable selector extraction.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set Topology
 open scoped ENNReal NNReal BigOperators
@@ -75,18 +75,17 @@ section Assumption1CVaRAndRemark1
 
 variable {S A D : Type*} [MeasurableSpace S] [MeasurableSpace A] [MeasurableSpace D]
 
-/-- Assumption 1(2) for CVaR-optimal control (`root.tex` line 300): there exists a Borel
+/-- Assumption 1(2) for CVaR-optimal control (`main.tex` line 222): there exists a Borel
 measurable policy `\pi \in \Pi` such that `E_x^\pi(|Z|) < +\infty` for all `x \in S`. -/
+@[expose]
 def ControlSystemModel.Assumption1CVaR (M : ControlSystemModel S A D) : Prop :=
   ∃ (π : AugPolicy S A) (hπ : IsMeasurableAugPolicy M.horizon π),
     ∀ x : S, Integrable M.augCumulativeCost (augTrajMeasure M π hπ x 0)
 
-@[simp, grind =]
 theorem ControlSystemModel.assumption1CVaR_iff (M : ControlSystemModel S A D) :
     M.Assumption1CVaR ↔
       ∃ (π : AugPolicy S A) (hπ : IsMeasurableAugPolicy M.horizon π),
-        ∀ x : S, Integrable M.augCumulativeCost (augTrajMeasure M π hπ x 0) :=
-  Iff.rfl
+        ∀ x : S, Integrable M.augCumulativeCost (augTrajMeasure M π hπ x 0) := by rfl
 
 private lemma integrable_augCumulativeCost_of_bdd (M : ControlSystemModel S A D)
     {dBar : ℝ} (hM : M.HasUpperCostBound dBar) (π : AugPolicy S A)
@@ -104,7 +103,7 @@ private lemma integrable_augTranslatedCumulativeCost_of_bdd (M : ControlSystemMo
     M.measurable_augTranslatedCumulativeCost.aemeasurable (Eventually.of_forall fun ω ↦ ?_)
   exact M.augTranslatedCumulativeCost_bounds hM ω
 
-/-- Sufficient condition for Assumption 1(2) (`root.tex` line 303): if `c` and `c_N` are bounded
+/-- Sufficient condition for Assumption 1(2) (`main.tex` line 225): if `c` and `c_N` are bounded
 above by `dBar` and `[Nonempty A]`, then `M.Assumption1CVaR` holds. -/
 theorem hasUpperCostBound_imp_assumption1CVaR (M : ControlSystemModel S A D) [Nonempty A]
     {dBar : ℝ} (hM : M.HasUpperCostBound dBar) :
@@ -112,8 +111,9 @@ theorem hasUpperCostBound_imp_assumption1CVaR (M : ControlSystemModel S A D) [No
   let ⟨p₀⟩ := (inferInstance : Nonempty {π : AugPolicy S A // IsMeasurableAugPolicy M.horizon π})
   exact ⟨p₀.1, p₀.2, fun x ↦ integrable_augCumulativeCost_of_bdd M hM p₀.1 p₀.2 x 0⟩
 
-/-- Extended-real CVaR `\mathrm{CVaR}_\alpha(Z) \in \overline{\mathbb{R}}` matching `root.tex`
-line 368: equals `(paperCVaR P α Z : EReal)` when `Z \in L^1(P)` and `+∞` otherwise. -/
+/-- Extended-real CVaR `\mathrm{CVaR}_\alpha(Z) \in \overline{\mathbb{R}}` matching `main.tex`
+line 260: equals `(paperCVaR P α Z : EReal)` when `Z \in L^1(P)` and `+∞` otherwise. -/
+@[expose]
 noncomputable def paperCVaREReal {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (α : ℝ) (Z : Ω → ℝ) : EReal := by
   classical
@@ -151,13 +151,14 @@ theorem coe_le_paperCVaREReal {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   · exact le_top
 
 /-- Extended-real optimal CVaR value function `J_\alpha^*(x) \in \overline{\mathbb{R}}` over all
-history-dependent policies `\pi \in \Pi` (`root.tex` Problem 2 & Remark 1, lines 424–434). -/
+history-dependent policies `\pi \in \Pi` (`main.tex` Problem 2 & Remark 1, lines 301–306). -/
+@[expose]
 noncomputable def ControlSystemModel.optimalCVaRValueEReal (M : ControlSystemModel S A D)
     (α : ℝ) (x : S) : EReal :=
   ⨅ p : {π : AugPolicy S A // IsMeasurableAugPolicy M.horizon π},
     paperCVaREReal (augTrajMeasure M p.1 p.2 x 0) α M.augCumulativeCost
 
-/-- Remark 1 (`root.tex` lines 428, 432–434): under `Assumption1CVaR`, `J_\alpha^*(x)` satisfies
+/-- Remark 1 (`main.tex` lines 304–306): under `Assumption1CVaR`, `J_\alpha^*(x)` satisfies
 `\underline{b} \le J_\alpha^*(x) < +\infty` for all `x \in S` and `\alpha \in (0, 1]`. -/
 theorem ControlSystemModel.cumCostLowerBound_le_optimalCVaRValueEReal_lt_top
     (M : ControlSystemModel S A D) (hA1 : M.Assumption1CVaR)
@@ -184,23 +185,31 @@ section Problem2AndStep3
 variable {S A D : Type*} [MeasurableSpace S] [MeasurableSpace A] [MeasurableSpace D]
 
 /-- Policy CVaR `\mathrm{CVaR}_{\alpha, (x, s_0)}^\pi(Z)` under augmented trajectory measure
-`augTrajMeasure M π hπ x s₀` (`root.tex` line 345, `supp_material.tex` line 159). -/
+`augTrajMeasure M π hπ x s₀` (`main.tex` line 244, `supp_material.tex` lines 102, 113). -/
+@[expose]
 noncomputable def ControlSystemModel.policyCVaRAt (M : ControlSystemModel S A D)
     (α : ℝ) (π : AugPolicy S A) (hπ : IsMeasurableAugPolicy M.horizon π)
     (x : S) (s₀ : ℝ) : ℝ :=
   paperCVaR (augTrajMeasure M π hπ x s₀) α M.augCumulativeCost
 
+theorem ControlSystemModel.policyCVaRAt_def (M : ControlSystemModel S A D)
+    (α : ℝ) (π : AugPolicy S A) (hπ : IsMeasurableAugPolicy M.horizon π)
+    (x : S) (s₀ : ℝ) :
+    M.policyCVaRAt α π hπ x s₀ =
+      paperCVaR (augTrajMeasure M π hπ x s₀) α M.augCumulativeCost := by rfl
+
 /-- Policy CVaR `\mathrm{CVaR}_{\alpha, x}^\pi(Z)` evaluated from canonical threshold `s_0 = 0`. -/
+@[expose]
 noncomputable def ControlSystemModel.policyCVaR (M : ControlSystemModel S A D)
     (α : ℝ) (π : AugPolicy S A) (hπ : IsMeasurableAugPolicy M.horizon π) (x : S) : ℝ :=
   M.policyCVaRAt α π hπ x 0
 
 theorem ControlSystemModel.policyCVaR_def (M : ControlSystemModel S A D)
     (α : ℝ) (π : AugPolicy S A) (hπ : IsMeasurableAugPolicy M.horizon π) (x : S) :
-    M.policyCVaR α π hπ x = M.policyCVaRAt α π hπ x 0 :=
-  rfl
+    M.policyCVaR α π hπ x = M.policyCVaRAt α π hπ x 0 := by rfl
 
 /-- Translated policy CVaR `\mathrm{CVaR}_{\alpha, (x, s_0)}^\pi(Z')`. -/
+@[expose]
 noncomputable def ControlSystemModel.policyTranslatedCVaRAt (M : ControlSystemModel S A D)
     (α : ℝ) (π : AugPolicy S A) (hπ : IsMeasurableAugPolicy M.horizon π)
     (x : S) (s₀ : ℝ) : ℝ :=
@@ -210,18 +219,17 @@ theorem ControlSystemModel.policyTranslatedCVaRAt_def (M : ControlSystemModel S 
     (α : ℝ) (π : AugPolicy S A) (hπ : IsMeasurableAugPolicy M.horizon π)
     (x : S) (s₀ : ℝ) :
     M.policyTranslatedCVaRAt α π hπ x s₀ =
-      paperCVaR (augTrajMeasure M π hπ x s₀) α M.augTranslatedCumulativeCost :=
-  rfl
+      paperCVaR (augTrajMeasure M π hπ x s₀) α M.augTranslatedCumulativeCost := by rfl
 
 /-- Translated policy CVaR `\mathrm{CVaR}_{\alpha, x}^\pi(Z')` at `s_0 = 0`. -/
+@[expose]
 noncomputable def ControlSystemModel.policyTranslatedCVaR (M : ControlSystemModel S A D)
     (α : ℝ) (π : AugPolicy S A) (hπ : IsMeasurableAugPolicy M.horizon π) (x : S) : ℝ :=
   M.policyTranslatedCVaRAt α π hπ x 0
 
 theorem ControlSystemModel.policyTranslatedCVaR_def (M : ControlSystemModel S A D)
     (α : ℝ) (π : AugPolicy S A) (hπ : IsMeasurableAugPolicy M.horizon π) (x : S) :
-    M.policyTranslatedCVaR α π hπ x = M.policyTranslatedCVaRAt α π hπ x 0 :=
-  rfl
+    M.policyTranslatedCVaR α π hπ x = M.policyTranslatedCVaRAt α π hπ x 0 := by rfl
 
 /-- Lower bound `\underline{b} \le \mathrm{CVaR}_{\alpha, (x, s_0)}^\pi(Z)` under
 `M.HasUpperCostBound dBar`. -/
@@ -246,7 +254,7 @@ theorem ControlSystemModel.policyTranslatedCVaRAt_nonneg (M : ControlSystemModel
     (integral_le_paperCVaR hα hint)
 
 /-- Exact shift identity `policyTranslatedCVaRAt M α π hπ x s₀ + b = policyCVaRAt M α π hπ x s₀`
-(Footnote 11, `root.tex` line 554). -/
+(Footnote 11, `main.tex` line 350). -/
 theorem ControlSystemModel.policyCVaRAt_eq_add_policyTranslatedCVaRAt
     (M : ControlSystemModel S A D) {α dBar : ℝ} (hα : α ∈ Set.Ioc 0 1)
     (hM : M.HasUpperCostBound dBar) (π : AugPolicy S A) (hπ : IsMeasurableAugPolicy M.horizon π)
@@ -288,7 +296,7 @@ theorem ControlSystemModel.policyCVaRAt_shiftAugPolicy (M : ControlSystemModel S
       ((M.measurable_cumulativeCost.sub measurable_const).max measurable_const)
     have hint := integral_map_augToTrajectory_eq M (isMeasurableAugPolicy_shiftAugPolicy Δ hπ)
       hπ x (s₀ + Δ) s₀ hmarg hg
-    dsimp only [ControlSystemModel.augCumulativeCost_def]
+    simp_rw [ControlSystemModel.augCumulativeCost_def]
     rw [hint]
   simp only [policyCVaRAt, paperCVaR_apply, hobj]
 
@@ -311,12 +319,13 @@ theorem ControlSystemModel.policyTranslatedCVaRAt_shiftAugPolicy (M : ControlSys
       ((M.measurable_translatedCumulativeCost.sub measurable_const).max measurable_const)
     have hint := integral_map_augToTrajectory_eq M (isMeasurableAugPolicy_shiftAugPolicy Δ hπ)
       hπ x (s₀ + Δ) s₀ hmarg hg
-    dsimp only [ControlSystemModel.augTranslatedCumulativeCost_def]
+    simp_rw [ControlSystemModel.augTranslatedCumulativeCost_def]
     rw [hint]
   simp only [policyTranslatedCVaRAt, paperCVaR_apply, hobj]
 
 /-- Problem 2 optimal CVaR value function `J_\alpha^*(x) := \inf_{\pi \in \Pi}
-\mathrm{CVaR}_{\alpha, x}^\pi(Z)` (`root.tex` line 424). -/
+\mathrm{CVaR}_{\alpha, x}^\pi(Z)` (`main.tex` line 302). -/
+@[expose]
 noncomputable def ControlSystemModel.optimalCVaRValue (M : ControlSystemModel S A D)
     (α : ℝ) (x : S) : ℝ :=
   ⨅ p : {π : AugPolicy S A // IsMeasurableAugPolicy M.horizon π}, M.policyCVaR α p.1 p.2 x
@@ -324,11 +333,12 @@ noncomputable def ControlSystemModel.optimalCVaRValue (M : ControlSystemModel S 
 theorem ControlSystemModel.optimalCVaRValue_def (M : ControlSystemModel S A D)
     (α : ℝ) (x : S) :
     M.optimalCVaRValue α x =
-      ⨅ p : {π : AugPolicy S A // IsMeasurableAugPolicy M.horizon π}, M.policyCVaR α p.1 p.2 x :=
-  rfl
+      ⨅ p : {π : AugPolicy S A // IsMeasurableAugPolicy M.horizon π},
+        M.policyCVaR α p.1 p.2 x := by rfl
 
 /-- Step 3 translated optimal CVaR value function `W_\alpha^*(x) := \inf_{\pi \in \Pi}
-\mathrm{CVaR}_{\alpha, x}^\pi(Z')` (`root.tex` line 554). -/
+\mathrm{CVaR}_{\alpha, x}^\pi(Z')` (`main.tex` line 350). -/
+@[expose]
 noncomputable def ControlSystemModel.translatedOptimalCVaRValue (M : ControlSystemModel S A D)
     (α : ℝ) (x : S) : ℝ :=
   ⨅ p : {π : AugPolicy S A // IsMeasurableAugPolicy M.horizon π},
@@ -338,8 +348,7 @@ theorem ControlSystemModel.translatedOptimalCVaRValue_def (M : ControlSystemMode
     (α : ℝ) (x : S) :
     M.translatedOptimalCVaRValue α x =
       ⨅ p : {π : AugPolicy S A // IsMeasurableAugPolicy M.horizon π},
-        M.policyTranslatedCVaR α p.1 p.2 x :=
-  rfl
+        M.policyTranslatedCVaR α p.1 p.2 x := by rfl
 
 private lemma bddBelow_range_policyCVaRAt (M : ControlSystemModel S A D)
     {α dBar : ℝ} (hα : α ∈ Set.Ioc 0 1) (hM : M.HasUpperCostBound dBar) (x : S) (s₀ : ℝ) :
@@ -445,7 +454,7 @@ theorem ControlSystemModel.translatedOptimalCVaRValue_eq_iInf_at (M : ControlSys
     rw [hshift]
     exact ciInf_le h_bdds ⟨shiftAugPolicy s₀ p.1, isMeasurableAugPolicy_shiftAugPolicy s₀ p.2⟩
 
-/-- Step 3 (`root.tex` line 554): `W_\alpha^*(x) = J_\alpha^*(x) - \underline{b}` and equivalently
+/-- Step 3 (`main.tex` line 350): `W_\alpha^*(x) = J_\alpha^*(x) - \underline{b}` and equivalently
 `J_\alpha^*(x) = \underline{b} + W_\alpha^*(x)`. -/
 theorem ControlSystemModel.translatedOptimalCVaRValue_eq_sub (M : ControlSystemModel S A D)
     [Nonempty A] {α dBar : ℝ} (hα : α ∈ Set.Ioc 0 1) (hM : M.HasUpperCostBound dBar) (x : S) :
@@ -467,7 +476,7 @@ theorem ControlSystemModel.translatedOptimalCVaRValue_eq_sub (M : ControlSystemM
   linarith
 
 /-- Lower bound comparing Problem 2 over `\Pi` against any deterministic Markov policy
-`\mu \in \Pi'` (`root.tex` eq. `\eqref{my23}`, line 646):
+`\mu \in \Pi'` (`main.tex` Eq. (16), line 414):
 `J_\alpha^*(x) \le \mathrm{CVaR}_{\alpha, x}^\mu(Z)`. -/
 theorem ControlSystemModel.optimalCVaRValue_le_markovCVaR (M : ControlSystemModel S A D)
     [Nonempty A] {α dBar : ℝ} (hα : α ∈ Set.Ioc 0 1) (hM : M.HasUpperCostBound dBar)
@@ -485,7 +494,7 @@ theorem ControlSystemModel.optimalCVaRValue_le_markovCVaR (M : ControlSystemMode
       (M.measurable_cumulativeCost.sub measurable_const).max measurable_const
     have h_int : ∫ ω, max (M.augCumulativeCost ω - r) 0 ∂(augTrajMeasure M π hπ x 0) =
         ∫ τ, max (M.cumulativeCost τ - r) 0 ∂(markovTrajMeasure M μ hμ x) := by
-      dsimp only [ControlSystemModel.augCumulativeCost_def]
+      simp_rw [ControlSystemModel.augCumulativeCost_def]
       rw [← map_augToTrajectory_augTrajMeasure_toAugPolicy M μ hμ x 0,
         integral_map (measurable_augToTrajectory M.horizon).aemeasurable hg.aestronglyMeasurable]
     rw [h_int]
@@ -505,6 +514,7 @@ variable {S A D : Type*} [MeasurableSpace S] [MeasurableSpace A] [MeasurableSpac
 
 /-- Generalized inner optimization problem at initial threshold `s_0` and excess threshold `r`:
 `\inf_{\pi \in \Pi} E_{x, s_0}^\pi(\max\{Z' - r, 0\})`. -/
+@[expose]
 noncomputable def ControlSystemModel.cvarInnerValueAt (M : ControlSystemModel S A D)
     (x : S) (s₀ r : ℝ) : ℝ :=
   ⨅ p : {π : AugPolicy S A // IsMeasurableAugPolicy M.horizon π},
@@ -514,19 +524,18 @@ theorem ControlSystemModel.cvarInnerValueAt_def (M : ControlSystemModel S A D)
     (x : S) (s₀ r : ℝ) :
     M.cvarInnerValueAt x s₀ r =
       ⨅ p : {π : AugPolicy S A // IsMeasurableAugPolicy M.horizon π},
-        ∫ ω, max (M.augTranslatedCumulativeCost ω - r) 0 ∂(augTrajMeasure M p.1 p.2 x s₀) :=
-  rfl
+        ∫ ω, max (M.augTranslatedCumulativeCost ω - r) 0 ∂(augTrajMeasure M p.1 p.2 x s₀) := by rfl
 
 /-- Inner optimization problem `J^*(x, s) := \inf_{\pi \in \Pi} E_{x, s}^\pi(\max\{Z' - s, 0\})`
-(`root.tex` `\eqref{innerproblem}`, line 570). -/
+(`main.tex` Eq. (11), line 358). -/
+@[expose]
 noncomputable def ControlSystemModel.cvarInnerValue (M : ControlSystemModel S A D)
     (x : S) (s : ℝ) : ℝ :=
   M.cvarInnerValueAt x s s
 
 theorem ControlSystemModel.cvarInnerValue_def (M : ControlSystemModel S A D)
     (x : S) (s : ℝ) :
-    M.cvarInnerValue x s = M.cvarInnerValueAt x s s :=
-  rfl
+    M.cvarInnerValue x s = M.cvarInnerValueAt x s s := by rfl
 
 /-- `cvarInnerValueAt M x s₀ s` is independent of `s_0` and equals `M.cvarInnerValue x s`. -/
 theorem ControlSystemModel.cvarInnerValueAt_eq_cvarInnerValue (M : ControlSystemModel S A D)
@@ -584,7 +593,7 @@ private lemma zero_le_paperCVaRObj_of_nonneg {Ω : Type*} [MeasurableSpace Ω] {
   rw [paperCVaRObj_apply]
   linarith
 
-/-- Step 4 first equality (`root.tex` line 562):
+/-- Step 4 first equality (`main.tex` lines 354–364):
 `W_\alpha^*(x) = \inf_{s \in \mathbb{R}} (s + \alpha^{-1} J^*(x, s))`. -/
 theorem ControlSystemModel.translatedOptimalCVaRValue_eq_iInf (M : ControlSystemModel S A D)
     [Nonempty A] {α dBar : ℝ} (hα : α ∈ Set.Ioc 0 1) (hM : M.HasUpperCostBound dBar) (x : S) :
@@ -656,7 +665,7 @@ theorem ControlSystemModel.translatedOptimalCVaRValue_eq_iInf (M : ControlSystem
     _ = ⨅ s : ℝ, ⨅ p : Pol, f p s := h_comm
     _ = ⨅ s : ℝ, (s + α⁻¹ * M.cvarInnerValue x s) := by simp_rw [h_s_eq]
 
-/-- Step 4 reduction to the compact interval `[0, \bar{a}]` (`root.tex` line 563, `\eqref{WandV0}`):
+/-- Step 4 reduction to the compact interval `[0, \bar{a}]` (`main.tex` line 362, Eq. (12)):
 `W_\alpha^*(x) = \inf_{s \in [0, \bar{a}]} (s + \alpha^{-1} J^*(x, s))`. -/
 theorem ControlSystemModel.translatedOptimalCVaRValue_eq_sInf_Icc (M : ControlSystemModel S A D)
     [Nonempty A] {α dBar : ℝ} (hα : α ∈ Set.Ioc 0 1) (hM : M.HasUpperCostBound dBar) (x : S) :
@@ -788,7 +797,8 @@ variable {S A D : Type*} [MeasurableSpace S] [MeasurableSpace A] [MeasurableSpac
 
 /-- One-step Algorithm 2 Bellman operator
 `v(x, s, u) := \int_D J(f(x, u, w), s - c'(x, u)) \, p(\mathrm{d}w \mid x, u)`
-(`root.tex` eq. `\eqref{vtplus1}`, line 590; `supp_material.tex` line 111). -/
+(`main.tex` Algorithm 2, line 373; `supp_material.tex` line 110). -/
+@[expose]
 noncomputable def ControlSystemModel.cvarStepOp (M : ControlSystemModel S A D)
     (J : S → ℝ → ℝ) (x : S) (s : ℝ) (u : A) : ℝ :=
   ∫ w, J (M.dynamics x u w) (s - M.translatedStageCost x u) ∂(M.disturbanceKernel (x, u))
@@ -797,11 +807,12 @@ noncomputable def ControlSystemModel.cvarStepOp (M : ControlSystemModel S A D)
 theorem ControlSystemModel.cvarStepOp_def (M : ControlSystemModel S A D)
     (J : S → ℝ → ℝ) (x : S) (s : ℝ) (u : A) :
     M.cvarStepOp J x s u =
-      ∫ w, J (M.dynamics x u w) (s - M.translatedStageCost x u) ∂(M.disturbanceKernel (x, u)) :=
-  rfl
+      ∫ w, J (M.dynamics x u w) (s - M.translatedStageCost x u)
+        ∂(M.disturbanceKernel (x, u)) := by rfl
 
 /-- Backward Algorithm 2 iterates `J_{N-k}` on `S × \mathbb{R}` indexed by remaining steps
-`k = N - t` (`root.tex` lines 588–592, `supp_material.tex` lines 109–113). -/
+`k = N - t` (`main.tex` lines 371–377, `supp_material.tex` lines 109–113). -/
+@[expose]
 noncomputable def ControlSystemModel.cvarDPFromEnd (M : ControlSystemModel S A D) :
     ℕ → S → ℝ → ℝ
   | 0, x, s => max (M.translatedTerminalCost x - s) 0
@@ -809,16 +820,15 @@ noncomputable def ControlSystemModel.cvarDPFromEnd (M : ControlSystemModel S A D
 
 @[simp, grind =]
 theorem ControlSystemModel.cvarDPFromEnd_zero (M : ControlSystemModel S A D) (x : S) (s : ℝ) :
-    M.cvarDPFromEnd 0 x s = max (M.translatedTerminalCost x - s) 0 :=
-  rfl
+    M.cvarDPFromEnd 0 x s = max (M.translatedTerminalCost x - s) 0 := by rfl
 
 @[simp, grind =]
 theorem ControlSystemModel.cvarDPFromEnd_succ (M : ControlSystemModel S A D)
     (k : ℕ) (x : S) (s : ℝ) :
-    M.cvarDPFromEnd (k + 1) x s = ⨅ u : A, M.cvarStepOp (M.cvarDPFromEnd k) x s u :=
-  rfl
+    M.cvarDPFromEnd (k + 1) x s = ⨅ u : A, M.cvarStepOp (M.cvarDPFromEnd k) x s u := by rfl
 
-/-- Algorithm 2 value function `J_t(x, s)` at time `t` (`root.tex` line 588). -/
+/-- Algorithm 2 value function `J_t(x, s)` at time `t` (`main.tex` line 371). -/
+@[expose]
 noncomputable def ControlSystemModel.cvarDPValue (M : ControlSystemModel S A D)
     (t : ℕ) (x : S) (s : ℝ) : ℝ :=
   M.cvarDPFromEnd (M.horizon - t) x s
@@ -826,10 +836,10 @@ noncomputable def ControlSystemModel.cvarDPValue (M : ControlSystemModel S A D)
 @[grind =]
 theorem ControlSystemModel.cvarDPValue_def (M : ControlSystemModel S A D)
     (t : ℕ) (x : S) (s : ℝ) :
-    M.cvarDPValue t x s = M.cvarDPFromEnd (M.horizon - t) x s :=
-  rfl
+    M.cvarDPValue t x s = M.cvarDPFromEnd (M.horizon - t) x s := by rfl
 
-/-- Algorithm 2 action-value function `v_{t+1}(x, s, u)` at time `t` (`root.tex` line 590). -/
+/-- Algorithm 2 action-value function `v_{t+1}(x, s, u)` at time `t` (`main.tex` line 373). -/
+@[expose]
 noncomputable def ControlSystemModel.cvarDPActionValue (M : ControlSystemModel S A D)
     (t : ℕ) (x : S) (s : ℝ) (u : A) : ℝ :=
   M.cvarStepOp (M.cvarDPValue (t + 1)) x s u
@@ -837,13 +847,12 @@ noncomputable def ControlSystemModel.cvarDPActionValue (M : ControlSystemModel S
 @[grind =]
 theorem ControlSystemModel.cvarDPActionValue_def (M : ControlSystemModel S A D)
     (t : ℕ) (x : S) (s : ℝ) (u : A) :
-    M.cvarDPActionValue t x s u = M.cvarStepOp (M.cvarDPValue (t + 1)) x s u :=
-  rfl
+    M.cvarDPActionValue t x s u = M.cvarStepOp (M.cvarDPValue (t + 1)) x s u := by rfl
 
 /-- Terminal condition `J_N(x, s) = \max\{c_N'(x) - s, 0\}` of Algorithm 2. -/
 theorem ControlSystemModel.cvarDPValue_horizon (M : ControlSystemModel S A D) (x : S) (s : ℝ) :
     M.cvarDPValue M.horizon x s = max (M.translatedTerminalCost x - s) 0 := by
-  simp [cvarDPValue_def]
+  simp [M.cvarDPValue_def, M.cvarDPFromEnd_zero]
 
 /-- Backward recursion `J_t(x, s) = \inf_{u \in A} v_{t+1}(x, s, u)` for `t < N`. -/
 theorem ControlSystemModel.cvarDPValue_of_lt (M : ControlSystemModel S A D)
@@ -888,13 +897,14 @@ private lemma cvarStepOp_slab_bounds (M : ControlSystemModel S A D)
       _ = hi := by simp [integral_const]
   exact ⟨hlo.trans h_int_lo, h_int_hi.trans hhi⟩
 
-/-- **Theorem 1 Part 1, Kernel Continuity Step (`supp_material.tex` line 131)**: under Assumption 2
+/-- **Theorem 1 Part 1, Kernel Continuity Step (`main.tex` lines 314, 381)**: under Assumption 2
 with continuous `c` and `c_N`, if `J : S → ℝ → ℝ` is jointly continuous and bounded on every strip
 `S × [-R, R]`, then `(x, s, u) ↦ M.cvarStepOp J x s u` is jointly continuous on `(S × ℝ) × A`. -/
 theorem continuous_cvarStepOp (M : ControlSystemModel S A D)
     [TopologicalSpace S] [TopologicalSpace.PseudoMetrizableSpace S]
     [TopologicalSpace A] [TopologicalSpace.PseudoMetrizableSpace A]
-    [TopologicalSpace D] [PolishSpace D] [BorelSpace D]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [BorelSpace D]
     {dBar : ℝ} (hAssump : M.Assumption2 dBar)
     (hc_cont : Continuous (Function.uncurry M.stageCost))
     {J : S → ℝ → ℝ} (hJ_cont : Continuous (Function.uncurry J))
@@ -973,14 +983,15 @@ private lemma isContinuousCorrespondence_univ (X A : Type*) [TopologicalSpace X]
     lowerHemicontinuous_iff.mpr fun _ ↦ lowerHemicontinuousAt_iff.mpr fun _ _ ⟨a, _, haU⟩ ↦
       Eventually.of_forall fun _ ↦ ⟨a, trivial, haU⟩⟩
 
-/-- **Theorem 1 Part 1 (Continuity & Slab Bounds of Algorithm 2)** (`root.tex` line 600,
-`supp_material.tex` lines 129–132): under Assumption 2 with continuous `c` and `c_N`, every
+/-- **Theorem 1 Part 1 (Continuity & Slab Bounds of Algorithm 2)** (`main.tex` line 381,
+`main.tex` lines 381–383): under Assumption 2 with continuous `c` and `c_N`, every
 Algorithm 2 iterate `M.cvarDPFromEnd k` is jointly continuous on `S × ℝ` and satisfies global
 slab bounds `max (-s) 0 ≤ J_{N-k}(x, s) ≤ max ((k + 1)(dBar - dLow) - s) 0`. -/
 theorem cvarDPFromEnd_continuous_and_bounds (M : ControlSystemModel S A D)
     [TopologicalSpace S] [TopologicalSpace.PseudoMetrizableSpace S] [BorelSpace S]
     [TopologicalSpace A] [TopologicalSpace.PseudoMetrizableSpace A] [Nonempty A]
-    [TopologicalSpace D] [PolishSpace D] [BorelSpace D]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [BorelSpace D]
     {dBar : ℝ} (hAssump : M.Assumption2 dBar)
     (hc_cont : Continuous (Function.uncurry M.stageCost))
     (hcN_cont : Continuous M.terminalCost) :
@@ -1057,13 +1068,14 @@ theorem cvarDPFromEnd_continuous_and_bounds (M : ControlSystemModel S A D)
     rw [h_eq]
     exact h_sup_cont.neg
 
-/-- **Theorem 1 Part 1, Continuity and Box Boundedness of Algorithm 2 Iterates** (`root.tex` line
-600, `supp_material.tex` line 131): for every `t \in \mathbb{T}'`, `M.cvarDPValue t` is jointly
+/-- **Theorem 1 Part 1, Continuity and Box Boundedness of Algorithm 2 Iterates** (`main.tex` line
+381–383): for every `t \in \mathbb{T}'`, `M.cvarDPValue t` is jointly
 continuous on `S × \mathbb{R}` and bounded on `S × \mathcal{Z}` (`0 \le J_t(x, s) \le 2\bar{a}`). -/
 theorem cvarDPValue_continuous_and_boundedOn_cvarStateSet (M : ControlSystemModel S A D)
     [TopologicalSpace S] [TopologicalSpace.PseudoMetrizableSpace S] [BorelSpace S]
     [TopologicalSpace A] [TopologicalSpace.PseudoMetrizableSpace A] [Nonempty A]
-    [TopologicalSpace D] [PolishSpace D] [BorelSpace D]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [BorelSpace D]
     {dBar : ℝ} (hAssump : M.Assumption2 dBar)
     (hc_cont : Continuous (Function.uncurry M.stageCost))
     (hcN_cont : Continuous M.terminalCost) (t : ℕ) :
@@ -1100,7 +1112,8 @@ theorem cvarDPValue_continuous_and_boundedOn_cvarStateSet (M : ControlSystemMode
 theorem continuous_cvarDPActionValue (M : ControlSystemModel S A D)
     [TopologicalSpace S] [TopologicalSpace.PseudoMetrizableSpace S] [BorelSpace S]
     [TopologicalSpace A] [TopologicalSpace.PseudoMetrizableSpace A] [Nonempty A]
-    [TopologicalSpace D] [PolishSpace D] [BorelSpace D]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [BorelSpace D]
     {dBar : ℝ} (hAssump : M.Assumption2 dBar)
     (hc_cont : Continuous (Function.uncurry M.stageCost))
     (hcN_cont : Continuous M.terminalCost) (t : ℕ) :
@@ -1123,15 +1136,42 @@ theorem continuous_cvarDPActionValue (M : ControlSystemModel S A D)
       (le_max_right _ _))
   exact continuous_cvarStepOp M hAssump hc_cont hcont h_strip
 
-/-- **Theorem 1 Part 1 (Borel-Measurable Selectors `\kappa_t`)** (`root.tex` lines 600–602,
-`supp_material.tex` lines 129–132): under Assumption 2 with continuous `c` and `c_N`, for every
+private lemma polishSpace_of_compact_t2_pseudoMetrizable (A : Type*) [TopologicalSpace A]
+    [CompactSpace A] [T2Space A] [TopologicalSpace.PseudoMetrizableSpace A] :
+    PolishSpace A := by
+  let _ : PseudoMetricSpace A := TopologicalSpace.pseudoMetrizableSpacePseudoMetric A
+  let _ : MetricSpace A := @MetricSpace.ofT0PseudoMetricSpace A _ inferInstance
+  have hcov : ∀ n : ℕ, ∃ s : Finset A,
+      (Set.univ : Set A) ⊆ ⋃ x ∈ s, Metric.ball x (1 / (n + 1 : ℝ)) := by
+    intro n
+    refine isCompact_univ.elim_finite_subcover (fun x : A ↦ Metric.ball x (1 / (n + 1 : ℝ)))
+      (fun x ↦ Metric.isOpen_ball) (fun x _ ↦ Set.mem_iUnion.mpr ⟨x, ?_⟩)
+    exact Metric.mem_ball_self (by positivity)
+  choose s hs using hcov
+  have hsep : TopologicalSpace.SeparableSpace A := by
+    refine ⟨⟨⋃ n : ℕ, (s n : Set A), Set.countable_iUnion fun n ↦ (s n).countable_toSet, ?_⟩⟩
+    rw [Metric.dense_iff]
+    intro x r hr
+    obtain ⟨n, hn⟩ := exists_nat_one_div_lt hr
+    have hx := hs n (Set.mem_univ x)
+    simp only [Set.mem_iUnion, exists_prop] at hx
+    obtain ⟨a, ha, hax⟩ := hx
+    exact ⟨a, Metric.mem_ball.mpr (by rw [dist_comm]; exact lt_trans (Metric.mem_ball.mp hax) hn),
+      Set.mem_iUnion.mpr ⟨n, ha⟩⟩
+  let _ : SecondCountableTopology A := UniformSpace.secondCountable_of_separable A
+  exact PolishSpace.mk
+
+/-- **Theorem 1 Part 1 (Borel-Measurable Selectors `\kappa_t`)** (`main.tex` lines 381–383,
+`main.tex` lines 381–383): under Assumption 2 with continuous `c` and `c_N`, for every
 `t < N` there exists a Borel-measurable function `\kappa_t : S × \mathbb{R} \to A` attaining
 `J_t(x, s) = v_{t+1}(x, s, \kappa_t(x, s))` for all `(x, s) \in S × \mathbb{R}` (and hence on
 `S × \mathcal{Z}`). -/
 theorem exists_cvarDP_selector_of_assumption2 (M : ControlSystemModel S A D)
     [TopologicalSpace S] [TopologicalSpace.PseudoMetrizableSpace S] [BorelSpace S]
-    [TopologicalSpace A] [PolishSpace A] [BorelSpace A] [Nonempty A]
-    [TopologicalSpace D] [PolishSpace D] [BorelSpace D]
+    [TopologicalSpace A] [T2Space A] [TopologicalSpace.PseudoMetrizableSpace A]
+    [BorelSpace A] [Nonempty A]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [BorelSpace D]
     {dBar : ℝ} (hAssump : M.Assumption2 dBar)
     (hc_cont : Continuous (Function.uncurry M.stageCost))
     (hcN_cont : Continuous M.terminalCost) :
@@ -1140,6 +1180,7 @@ theorem exists_cvarDP_selector_of_assumption2 (M : ControlSystemModel S A D)
       (∀ t < M.horizon, ∀ x : S, ∀ s : ℝ,
         M.cvarDPValue t x s = M.cvarDPActionValue t x s (κ t (x, s))) := by
   let _ : CompactSpace A := hAssump.compact_action
+  let _ : PolishSpace A := polishSpace_of_compact_t2_pseudoMetrizable A
   have hΓ := isContinuousCorrespondence_univ (S × ℝ) A
   have h_sel_each : ∀ t : ℕ, t < M.horizon →
       ∃ σ : S × ℝ → A, Measurable σ ∧

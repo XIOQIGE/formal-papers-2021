@@ -21,7 +21,7 @@ import Mathlib.Analysis.Normed.Ring.Units
 # Neumann Resolvent Expansion and Power-Normalization Lipschitz Bounds
 
 Formalization of the second-order Neumann-series resolvent expansion with sharp `‖A⁻¹‖²`
-remainder bounds (Lemma 2.11 `\label{lem_as}`, lines 748–763) and local Lipschitz and `O(·)`
+remainder bounds (Lemma 2.11, lines 748–763) and local Lipschitz and `O(·)`
 stability bounds for total-power and per-antenna precoder normalizations, following Section 2.3.2
 of Bobrov, Chinyaev, Kuznetsov, Lu, Minenkov, Troshin, Yudakov, and Zaev (`arXiv:2107.00853v6`).
 
@@ -48,7 +48,7 @@ of Bobrov, Chinyaev, Kuznetsov, Lu, Minenkov, Troshin, Yudakov, and Zaev (`arXiv
 ## Source correspondence
 
 Corresponds to `interacttfssample_cond.tex`
-(`arXiv:2107.00853v6`), Section 2.3.2, Lemma 2.11 (`\label{lem_as}`, lines 749–763):
+(`arXiv:2107.00853v6`), Section 2.3.2, Lemma 2.11 (lines 749–763):
 - Perturbation invertibility of `A + ε B`: `isUnit_add_smul_of_norm_lt`.
 - Second-order left and right resolvent factorizations: `resolventLeftRem`, `resolventRightRem`,
   and `resolvent_add_smul_eq`.
@@ -58,7 +58,7 @@ Corresponds to `interacttfssample_cond.tex`
 
 ## Formalization notes
 
-In Lemma 2.11 (`\label{lem_as}`, lines 749–763), the source states
+In Lemma 2.11 (lines 749–763), the source states
 `‖Ξ₁‖ ~ ‖Ξ₂‖ ~ ε² ‖B‖² ‖A‖⁻²` as `ε → 0` (and assumes `A, B` Hermitian and full rank). Although
 `v6` fixed the proof coefficient sign `A₁ = -A⁻¹ B A⁻¹` at line 761, line 754 retains `‖A‖⁻²`.
 For non-scalar invertible `A`, `(ε⁻¹)² Ξ₁ → (B A⁻¹)²` has norm bounded by `‖B‖² ‖A⁻¹‖²` rather
@@ -68,7 +68,7 @@ yields the sharp bound `‖Ξ₁‖ ≤ ε² ‖B‖² ‖A⁻¹‖² / (1 - |ε
 `AsymptoticErrata.lean` for counterexamples in both the Frobenius norm and the `ℓ²` operator norm.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2107_00853
 
@@ -87,6 +87,7 @@ theorem frobenius_norm_mul_le {m n p : Type*} [Fintype m] [Fintype n] [Fintype p
 
 /-- Left-factored second-order Neumann remainder `Ξ₁(A, B, ε) = ε² (B A⁻¹)² (I + ε B A⁻¹)⁻¹`
 for `(A + ε B)⁻¹ = A⁻¹ (I - ε B A⁻¹ + Ξ₁(A, B, ε))`. -/
+@[expose]
 noncomputable def resolventLeftRem {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A B : Matrix ι ι ℂ) (ε : ℝ) : Matrix ι ι ℂ :=
   (ε : ℂ) ^ 2 • ((B * A⁻¹) ^ 2 * (1 + (ε : ℂ) • (B * A⁻¹))⁻¹)
@@ -106,6 +107,7 @@ theorem resolventLeftRem_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Right-factored second-order Neumann remainder `Ξ₂(A, B, ε) = ε² (A⁻¹ B)² (I + ε A⁻¹ B)⁻¹`
 for `(A + ε B)⁻¹ = (I - ε A⁻¹ B + Ξ₂(A, B, ε)) A⁻¹`. -/
+@[expose]
 noncomputable def resolventRightRem {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A B : Matrix ι ι ℂ) (ε : ℝ) : Matrix ι ι ℂ :=
   (ε : ℂ) ^ 2 • ((A⁻¹ * B) ^ 2 * (1 + (ε : ℂ) • (A⁻¹ * B))⁻¹)

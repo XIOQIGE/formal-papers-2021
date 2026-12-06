@@ -26,23 +26,22 @@ This file formalizes Section 2 (Theorems 2.1 and 2.2) of Addea Gupta,
 * `Papers.arxiv_2105_10710.PosSeq.shiftedFactorialProd`: shifted factorial product
   `(a₁ - 1)! ⋯ (aₙ - 1)!`.
 * `Papers.arxiv_2105_10710.factorial_prod_ge_of_majorizes` and
-  `Papers.arxiv_2105_10710.factorial_prod_eq_iff_of_majorizes`: Theorem 2.1
-  (``).
+  `Papers.arxiv_2105_10710.factorial_prod_eq_iff_of_majorizes`: Theorem 2.1.
 * `Papers.arxiv_2105_10710.factorial_prod_add_prod_eq_iff` and
-  `Papers.arxiv_2105_10710.factorial_prod_sub_prod_eq_iff`: Theorem 2.2 (``).
+  `Papers.arxiv_2105_10710.factorial_prod_sub_prod_eq_iff`: Theorem 2.2.
 
 ## Source correspondence
 
-* Section 2, Theorem 2.1 (``, `Project.tex`, lines 122–148):
+* Section 2, Theorem 2.1 (`Project.tex`, lines 122–148):
   `factorial_prod_ge_of_majorizes`, `factorial_prod_eq_iff_of_majorizes`.
-* Section 2, Theorem 2.2 (``, `Project.tex`, lines 150–176):
+* Section 2, Theorem 2.2 (`Project.tex`, lines 150–176):
   `factorial_prod_add_prod_eq_iff`, `factorial_prod_sub_prod_eq_iff`.
 
 ## Source notes
 
 In `Project.tex`, Section 1 defines `(a₁, …, aₙ) ≻ (b₁, …, bₖ)` without requiring `a` and `b` to
 be non-increasing (`a₁ ≥ ⋯ ≥ aₙ` and `b₁ ≥ ⋯ ≥ bₖ`), and omits that hypothesis from the
-statement of Theorem 2.1 (``), even though Case 2 of the proof explicitly uses
+statement of Theorem 2.1, even though Case 2 of the proof explicitly uses
 `a₁ = ⋯ = aⱼ > aⱼ₊₁ ≥ ⋯ ≥ aₙ` and `b₁ ≥ bₖ`. Without non-increasingness of both sequences,
 `[3, 2] ≻ [1, 4]` gives `3! * 2! = 12 < 24 = 1! * 4!` and `[2, 1] ≻ [1, 2]` gives equality for
 distinct sequences (see `Papers/arxiv_2105_10710/Errata.lean` and
@@ -60,6 +59,7 @@ namespace Papers.arxiv_2105_10710
 namespace PosSeq
 
 /-- The product `(a₁ - 1)! ⋯ (aₙ - 1)!` of shifted factorials. -/
+@[nolint defsWithUnderscore]
 def shiftedFactorialProd (a : PosSeq) : ℕ :=
   (a.toList.map fun x : ℕ+ ↦ ((x : ℕ) - 1)!).prod
 
@@ -148,7 +148,7 @@ private theorem sum_replace_last (l : List ℕ+) (y : ℕ+) (hy : 2 ≤ (y : ℕ
       (PosSeq.ofList (l ++ [y])).sum := by
   simpa using sum_replace_lastMax l [] y hy
 
-/-! ### Theorem 2.1 (``): Factorial Product Inequality -/
+/-! ### Theorem 2.1: Factorial Product Inequality -/
 
 private theorem factorial_prod_gt_of_majorizes_of_ne :
     ∀ (m : ℕ) {a b : PosSeq}, a.sum + b.sum = m →
@@ -268,7 +268,7 @@ private theorem factorial_prod_gt_of_majorizes_of_ne :
         _ = (PosSeq.ofList p₁).factorialProd *
               ((x : ℕ) * (x' : ℕ)! * (PosSeq.ofList p₂).factorialProd) := by ring
 
-/-- **Theorem 2.1 (``, inequality)**: If `(a₁, …, aₙ) ≻ (b₁, …, bₖ)` are
+/-- **Theorem 2.1 (inequality)**: If `(a₁, …, aₙ) ≻ (b₁, …, bₖ)` are
 non-increasing sequences of positive integers, then `a₁! ⋯ aₙ! ≥ b₁! ⋯ bₖ!`. -/
 theorem factorial_prod_ge_of_majorizes {a b : PosSeq}
     (ha : a.IsNonIncreasing) (hb : b.IsNonIncreasing) (hab : Majorizes a b) :
@@ -277,7 +277,7 @@ theorem factorial_prod_ge_of_majorizes {a b : PosSeq}
   · rw [hne]
   · exact le_of_lt (factorial_prod_gt_of_majorizes_of_ne (a.sum + b.sum) rfl ha hb hab hne)
 
-/-- **Theorem 2.1 (``, equality characterization)**: For non-increasing
+/-- **Theorem 2.1 (equality characterization)**: For non-increasing
 sequences of positive integers `(a₁, …, aₙ) ≻ (b₁, …, bₖ)`, equality `a₁! ⋯ aₙ! = b₁! ⋯ bₖ!`
 holds if and only if `a = b` (in particular `n = k` and `aⱼ = bⱼ` for all `j`). -/
 theorem factorial_prod_eq_iff_of_majorizes {a b : PosSeq}
@@ -291,7 +291,7 @@ theorem factorial_prod_eq_iff_of_majorizes {a b : PosSeq}
   · rintro rfl
     rfl
 
-/-! ### Theorem 2.2 (``): Equations `a₁! ⋯ aₙ! ± a₁ ⋯ aₙ = b₁! ⋯ bₖ! ± b₁ ⋯ bₖ` -/
+/-! ### Theorem 2.2: Equations `a₁! ⋯ aₙ! ± a₁ ⋯ aₙ = b₁! ⋯ bₖ! ± b₁ ⋯ bₖ` -/
 
 section SumDiffFactorial
 
@@ -641,7 +641,7 @@ private theorem shiftedFactorialProd_le_of_majorizes {a b : PosSeq}
 
 end SumDiffFactorial
 
-/-- **Theorem 2.2(i) (``)**: For non-increasing sequences of positive integers
+/-- **Theorem 2.2(i)**: For non-increasing sequences of positive integers
 `(a₁, …, aₙ) ≻ (b₁, …, bₖ)`, `a₁! ⋯ aₙ! + a₁ ⋯ aₙ = b₁! ⋯ bₖ! + b₁ ⋯ bₖ` holds if and only if
 `a = b` (`n = k` and `aᵢ = bᵢ` for all `i`). -/
 theorem factorial_prod_add_prod_eq_iff {a b : PosSeq}
@@ -660,7 +660,7 @@ theorem factorial_prod_add_prod_eq_iff {a b : PosSeq}
     omega
   · rintro rfl; rfl
 
-/-- **Theorem 2.2(ii) (``)**: For non-increasing sequences of positive integers
+/-- **Theorem 2.2(ii)**: For non-increasing sequences of positive integers
 `(a₁, …, aₙ) ≻ (b₁, …, bₖ)`, `a₁! ⋯ aₙ! - a₁ ⋯ aₙ = b₁! ⋯ bₖ! - b₁ ⋯ bₖ` holds if and only if
 either `a = b` or every entry of `a` and `b` belongs to `{1, 2}`. -/
 theorem factorial_prod_sub_prod_eq_iff {a b : PosSeq}

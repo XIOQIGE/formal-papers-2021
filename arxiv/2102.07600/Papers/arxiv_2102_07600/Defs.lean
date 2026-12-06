@@ -29,30 +29,29 @@ partial derivatives for longitudinal shock waves in semi-infinite stretch-limite
 
 ## Main declarations
 
-- `Papers.«arxiv-2102.07600».StringParams`: normalized standing parameters (`η, N₁, τ, ζ`),
+- `Papers.arxiv_2102_07600.StringParams`: normalized standing parameters (`η, N₁, τ, ζ`),
   `StringParams.blowupTime`, `StringParams.finalTime`, and concrete parameter witnesses
   `StringParams.exampleZeroZeta` and `StringParams.examplePosZeta`.
-- `Papers.«arxiv-2102.07600».storedEnergyDensity`,
-  `Papers.«arxiv-2102.07600».rankineHugoniotTension`,
-  `Papers.«arxiv-2102.07600».rankineHugoniot_tension_eq`,
-  `Papers.«arxiv-2102.07600».shock_speed_gt_wave_speed`,
-  `Papers.«arxiv-2102.07600».rankineHugoniotTension_unit_gt_iff`: stored energy density,
+- `Papers.arxiv_2102_07600.storedEnergyDensity`,
+  `Papers.arxiv_2102_07600.rankineHugoniotTension`,
+  `Papers.arxiv_2102_07600.rankineHugoniot_tension_eq`,
+  `Papers.arxiv_2102_07600.shock_speed_gt_wave_speed`,
+  `Papers.arxiv_2102_07600.rankineHugoniotTension_unit_gt_iff`: stored energy density,
   Rankine–Hugoniot tension jump formula, and generalized Lax entropy inequality.
-- `Papers.«arxiv-2102.07600».inextensibleRegion`,
-  `Papers.«arxiv-2102.07600».extensibleRegion`, `Papers.«arxiv-2102.07600».charDomain`,
-  `Papers.«arxiv-2102.07600».partialS`, `Papers.«arxiv-2102.07600».partialT`,
-  `Papers.«arxiv-2102.07600».uniqueDiffOn_extensibleRegion`,
-  `Papers.«arxiv-2102.07600».uniqueDiffOn_charDomain`,
-  `Papers.«arxiv-2102.07600».extensibleRegion_subset_charDomain`: space-time domains,
+- `Papers.arxiv_2102_07600.inextensibleRegion`,
+  `Papers.arxiv_2102_07600.extensibleRegion`, `Papers.arxiv_2102_07600.charDomain`,
+  `Papers.arxiv_2102_07600.partialS`, `Papers.arxiv_2102_07600.partialT`,
+  `Papers.arxiv_2102_07600.uniqueDiffOn_extensibleRegion`,
+  `Papers.arxiv_2102_07600.uniqueDiffOn_charDomain`,
+  `Papers.arxiv_2102_07600.extensibleRegion_subset_charDomain`: space-time domains,
   boundary-aware partial derivatives, unique differentiability, and domain inclusion.
 
 ## Source correspondence
 
 - Standing parameters and final time: `LongMotionSLStrings2.tex`,
-  Section 2 (`\label{eq:hooke}`, `\label{eq:bdy_cdns}`) and Section 4.1 (`T(\zeta)`).
+  Section 2 (`eq:hooke`, `eq:bdy_cdns`) and Section 4.1 (`T(\zeta)`).
 - Stored energy, Rankine–Hugoniot tension jump, and Lax entropy speed bound:
-  Section 2 (`\label{eq:RH_conditions}`, `\label{eq:tension_jump}`,
-  `\label{eq:shock_speed_bounds}`).
+  Section 2 (`eq:RH_conditions`, `eq:tension_jump`, `eq:shock_speed_bounds`).
 - Space-time domains: Section 2.2 (`\cl I_\sigma`, `\cl E_\sigma`) and
   Section 3.2 (`\cl D_{\sigma_0}`).
 

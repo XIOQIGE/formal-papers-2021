@@ -11,50 +11,55 @@ no endorsement by the original authors is implied. See README.md. -/
 public import Papers.arxiv_2102_07464.Interchangeability
 public import Papers.arxiv_2102_07464.ValueProcessBounds
 
+import Papers.arxiv_2102_07464.ConditionalEssInf
+
 /-!
 # Dynamic Equations Connecting Intermediate Value Processes
 
-This module formalizes Section 4.3 (initial value identity `\label{eq:V0inf}`, Theorem 4.9
-`\label{thm:8}`, Corollary 4.11 `\label{cor:Dynamic}`, and Remark 4.12 `\label{rem:19}`) of
-Paul Dommel and Alois Pichler, *Foundations of Multistage Stochastic Programming*
-(`arXiv:2102.07464v1`).
+This module formalizes Section 4.3 (initial value identity Eq. (4.9), Theorem 4.9,
+Corollary 4.11, and Remark 4.12) of Paul Dommel and Alois Pichler, *Foundations of Multistage
+Stochastic Programming* (`arXiv:2102.07464v1`).
 
 ## Main declarations
 
-- **Theorem 4.9 (`\label{thm:8}`, `\label{eq:17}`)**:
+- **Theorem 4.9 (Eq. (4.12))**:
   `thm8_second_le`, `thm8_second_eq_of_isTailDecomposable`.
-- **Initial value relation (`\label{eq:V0inf}`)**:
+- **Initial value relation (Eq. (4.9))**:
   `integral_valueProcessBig_zero_le_multistageFunctionalOptVal`,
   `integral_valueProcessBig_zero_eq_multistageFunctionalOptVal`,
   `stageBigV_zero_eq_multistageFunctionalOptVal`.
-- **Corollary 4.11 (`\label{cor:Dynamic}`) & Remark 4.12 (`\label{rem:19}`, `\label{eq:11}`)**:
+- **Corollary 4.11 & Remark 4.12 (Eq. (4.13))**:
   `corDynamic_bigV_le`, `corDynamic_bigV_eq_of_isTailDecomposable`,
   `corDynamic_littleV_le`, `corDynamic_littleV_eq_of_isTailDecomposable` (whose unconditional
-  decoupled-tail inequalities align with the pathwise dynamic relations in `\label{rem:19}`).
+  decoupled-tail inequalities align with the pathwise dynamic relations in Remark 4.12).
 
 ## Source correspondence
 
 Source file: `dynamicEquations2021Feb.tex` (`arXiv:2102.07464v1`,
 Section 4.3):
 
-- Equation (`\label{eq:V0inf}`): `integral_valueProcessBig_zero_le_multistageFunctionalOptVal`,
+- Eq. (4.9): `integral_valueProcessBig_zero_le_multistageFunctionalOptVal`,
   `integral_valueProcessBig_zero_eq_multistageFunctionalOptVal`,
   `stageBigV_zero_eq_multistageFunctionalOptVal`.
-- Theorem 4.9 (`\label{thm:8}`, `\label{eq:17}`): `thm8_second_le`,
+- Theorem 4.9 (Eq. (4.12)): `thm8_second_le`,
   `thm8_second_eq_of_isTailDecomposable`.
-- Corollary 4.11 (`\label{cor:Dynamic}`) & Remark 4.12 (`\label{rem:19}`, `\label{eq:11}`):
+- Corollary 4.11 & Remark 4.12 (Eq. (4.13)):
   `corDynamic_bigV_le`, `corDynamic_bigV_eq_of_isTailDecomposable`, `corDynamic_littleV_le`,
   `corDynamic_littleV_eq_of_isTailDecomposable` (the decoupled-tail inequalities match the
-  decoupled stagewise infima in `\label{rem:19}`).
+  decoupled stagewise infima in Remark 4.12).
 
 ## Implementation notes
 
 `corDynamic_bigV_le` and `corDynamic_littleV_le` formalize the unconditional decoupled-tail
-inequalities (matching `\label{rem:19}`), while `corDynamic_bigV_eq_of_isTailDecomposable` and
+inequalities (matching Remark 4.12), while `corDynamic_bigV_eq_of_isTailDecomposable` and
 `corDynamic_littleV_eq_of_isTailDecomposable` establish the literal restricted-prefix equalities
-under `IsTailDecomposablePolicySet 𝒰`. See `Papers/arxiv-2102.07464/README.md`
-(`## Formalization Notes`, Note 4) and `DynamicEquationsCounterexamples` for positive witnesses
-and sharpness counterexamples.
+under `IsTailDecomposablePolicySet 𝒰`. Under `IsTailDecomposablePolicySet 𝒰`, glued policies
+automatically belong to `𝒰`, so all theorems with `IsTailDecomposablePolicySet 𝒰` (as well as
+the initial value theorems at `t = 0`) require only zero-prefix integrability `hInt0` and policy
+integrability `hInt_eval` rather than `HasIntegrableStageGluing` (which is retained only for
+the non-decomposable inequalities `thm8_second_le`, `corDynamic_bigV_le`, and
+`corDynamic_littleV_le`). See `README.md` (`## Formalization Notes`, Notes 4 and 7) and
+`DynamicEquationsCounterexamples` for positive witnesses and sharpness counterexamples.
 -/
 
 public section
@@ -109,7 +114,6 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {T : ℕ} {P : Measure Ω} [IsP
   (hB : ∀ x u, B ≤ v x u)
   {𝒰 : Set ((Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ))} (h𝒰_ne : 𝒰.Nonempty)
   (h𝒰_na : ∀ u ∈ 𝒰, IsNonanticipativePolicy u)
-  (hInt : HasIntegrableStageGluing P X v 𝒰)
 
 private lemma familyEssInf_ae_eq_familyEssInf_trim {m : MeasurableSpace Ω} (hm : m ≤ mΩ)
     {B : ℝ} {ℱ : Set (Ω → ℝ)} (hℱ_ne : ℱ.Nonempty) (hℱ_meas : ∀ Z ∈ ℱ, Measurable[m] Z)
@@ -154,9 +158,10 @@ private lemma familyEssInf_ae_eq_familyEssInf_trim {m : MeasurableSpace Ω} (hm 
       ((measurable_familyEssInf (P.trim hm) ℱ).mono hm le_rfl).aemeasurable
       (fun Z hZ ↦ familyEssInf_trim_ae_le hm hℱ_measT hℱ_bddT hZ)
 
-include hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt
+include hX hv_meas hv_hold hB h𝒰_ne h𝒰_na
 
-private lemma valueProcessBig_succ_ae_le_condExp_succ {t : ℕ} (ht1 : t + 1 ≤ T)
+private lemma valueProcessBig_succ_ae_le_condExp_succ
+    (hInt : HasIntegrableStageGluing P X v 𝒰) {t : ℕ} (ht1 : t + 1 ≤ T)
     {u u' : (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ)} (hu : u ∈ 𝒰) (hu' : u' ∈ 𝒰) :
     valueProcessBig P X v 𝒰 ht1 (u ∘ X) ≤ᵐ[P]
       P[fun ω ↦ v (X ω)
@@ -240,10 +245,10 @@ private lemma valueProcessBig_succ_ae_le_condExp_succ {t : ℕ} (ht1 : t + 1 ≤
   exact h1.le.trans ((ae_le_of_ae_le_trim hle_outer).trans
     (hsub.le.trans (ae_le_of_ae_le_trim hle_inner)))
 
-/-- **Theorem 4.9 second relation (`\label{thm:8}`, `\label{eq:17}`, general inequality)**:
+/-- **Theorem 4.9 second relation (Eq. (4.12), general inequality)**:
 for any feasible nonanticipative policy `u ∈ 𝒰` (`U = u ∘ X`),
 $\mathbb{E}[\boldsymbol{V}_{t+1}^U \mid X_{:t}] \le \boldsymbol{v}_t^U$ $P$-a.s. -/
-theorem thm8_second_le {t : ℕ} (ht1 : t + 1 ≤ T)
+theorem thm8_second_le (hInt : HasIntegrableStageGluing P X v 𝒰) {t : ℕ} (ht1 : t + 1 ≤ T)
     {u : (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ)} (hu : u ∈ 𝒰) :
     P[valueProcessBig P X v 𝒰 ht1 (u ∘ X) | processSigma X t (Nat.le_of_succ_le ht1)] ≤ᵐ[P]
       valueProcessLittle P X v 𝒰 (Nat.le_of_succ_le ht1) (u ∘ X) := by
@@ -282,6 +287,8 @@ theorem thm8_second_le {t : ℕ} (ht1 : t + 1 ≤ T)
   exact (ae_le_of_ae_le_trim hle_trim).trans heq.symm.le
 
 private lemma familyEssInf_trim_le_stageLittleV_comp
+    (hInt0 : ∀ (s : ℕ) (hs : s ≤ T) (u' : _) (_ : u' ∈ 𝒰),
+      Integrable (fun ω ↦ v (X ω) (concatPrefixSuffix hs 0 (suffixVec s hs (u' (X ω))))) P)
     {s : ℕ} (hs : s ≤ T) {ℱ : Set (Ω → ℝ)}
     {g : (Fin (s + 1) → ℝ) → (Fin (s + 1) → ℝ)} (hg_meas : Measurable g)
     (hInt_g : ∀ u'' ∈ 𝒰, Integrable (fun ω ↦ v (X ω)
@@ -294,8 +301,8 @@ private lemma familyEssInf_trim_le_stageLittleV_comp
   have hm := processSigma_le X s hs hX
   let 𝒢 : Set (Ω → ℝ) := {Z | ∃ u'' ∈ 𝒰, Z = P[fun ω ↦ v (X ω) (concatPrefixSuffix hs
     (g (prefixVec s hs (X ω))) (suffixVec s hs (u'' (X ω)))) | processSigma X s hs]}
-  have hsub := stageLittleV_comp_eq_familyEssInf hX hv_meas hv_hold h𝒰_ne hs (hInt.1 s hs)
-    (exists_lowerBound_stageCondExpFun_of_bddBelow hX hB hs 0 (hInt.1 s hs))
+  have hsub := stageLittleV_comp_eq_familyEssInf hX hv_meas hv_hold h𝒰_ne hs (hInt0 s hs)
+    (exists_lowerBound_stageCondExpFun_of_bddBelow hX hB hs 0 (hInt0 s hs))
     (fun w hw ↦ (h𝒰_na w hw).measurable) hg_meas hInt_g
   have hle_trim := ae_le_familyEssInf (μ := P.trim hm) (𝒰 := 𝒢)
     (let ⟨u₀, hu₀⟩ := h𝒰_ne; ⟨_, u₀, hu₀, rfl⟩)
@@ -311,15 +318,20 @@ private lemma familyEssInf_trim_le_stageLittleV_comp
         stronglyMeasurable_condExp.measurable.aemeasurable (hle u'' hu''))
   exact (ae_le_of_ae_le_trim hle_trim).trans hsub.symm.le
 
-/-- **Theorem 4.9 second relation (`\label{thm:8}`, `\label{eq:17}`, equality under
+/-- **Theorem 4.9 second relation (Eq. (4.12), equality under
 tail-decomposability)**: when `𝒰` is tail-decomposable,
 $\mathbb{E}[\boldsymbol{V}_{t+1}^U \mid X_{:t}] = \boldsymbol{v}_t^U$ $P$-a.s. -/
 theorem thm8_second_eq_of_isTailDecomposable
+    (hInt0 : ∀ (s : ℕ) (hs : s ≤ T) (u' : _) (_ : u' ∈ 𝒰),
+      Integrable (fun ω ↦ v (X ω) (concatPrefixSuffix hs 0 (suffixVec s hs (u' (X ω))))) P)
+    (hInt_eval : ∀ u' ∈ 𝒰, Integrable (fun ω ↦ v (X ω) (u' (X ω))) P)
     (h𝒰_decomp : IsTailDecomposablePolicySet 𝒰) {t : ℕ} (ht1 : t + 1 ≤ T)
     {u : (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ)} (hu : u ∈ 𝒰) :
     P[valueProcessBig P X v 𝒰 ht1 (u ∘ X) | processSigma X t (Nat.le_of_succ_le ht1)] =ᵐ[P]
       valueProcessLittle P X v 𝒰 (Nat.le_of_succ_le ht1) (u ∘ X) := by
   classical
+  have hInt : HasIntegrableStageGluing P X v 𝒰 :=
+    hasIntegrableStageGluing_of_isTailDecomposable_of_zero h𝒰_decomp hInt0 hInt_eval
   have ht := Nat.le_of_succ_le ht1
   have hm := processSigma_le X t ht hX
   have hm1 := processSigma_le X (t + 1) ht1 hX
@@ -373,7 +385,7 @@ theorem thm8_second_eq_of_isTailDecomposable
           exact (congrFun (prefixVec_nonanticipative_eq (h𝒰_na u hu) (t + 1) ht1 (X ω))
             ⟨i.1, Nat.lt_succ_of_lt i.2⟩).symm
         have h_ge_v := familyEssInf_trim_le_stageLittleV_comp hX hv_meas hv_hold hB h𝒰_ne h𝒰_na
-          hInt ht1 hg_meas
+          hInt.1 ht1 hg_meas
           (fun u'' hu'' ↦ by
             simpa only [hg_eq, Function.comp_apply] using hInt.2.2 (t + 1) ht1 u hu u' hu' u'' hu'')
           (fun u'' hu'' ↦ by
@@ -492,10 +504,13 @@ theorem thm8_second_eq_of_isTailDecomposable
   exact EventuallyLE.antisymm
     (thm8_second_le hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt ht1 hu) h_ge
 
-/-- **Unconditional initial value inequality (`\label{eq:V0inf}`)**: for any feasible policy
+/-- **Unconditional initial value inequality (Eq. (4.9))**: for any feasible policy
 `u ∈ 𝒰` (`U = u ∘ X`), the expected initial value $\mathbb{E}[\boldsymbol{V}_0^U]$ is at most
 `multistageFunctionalOptVal P X (Function.uncurry v) 𝒰`. -/
 theorem integral_valueProcessBig_zero_le_multistageFunctionalOptVal
+    (hInt0 : ∀ (s : ℕ) (hs : s ≤ T) (u' : _) (_ : u' ∈ 𝒰),
+      Integrable (fun ω ↦ v (X ω) (concatPrefixSuffix hs 0 (suffixVec s hs (u' (X ω))))) P)
+    (hInt_eval : ∀ u' ∈ 𝒰, Integrable (fun ω ↦ v (X ω) (u' (X ω))) P)
     {u : (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ)} (hu : u ∈ 𝒰) :
     ∫ ω, valueProcessBig P X v 𝒰 (Nat.zero_le T) (u ∘ X) ω ∂P ≤
       multistageFunctionalOptVal P X (Function.uncurry v) 𝒰 := by
@@ -507,26 +522,31 @@ theorem integral_valueProcessBig_zero_le_multistageFunctionalOptVal
   have hV0_le_ce : valueProcessBig P X v 𝒰 (Nat.zero_le T) (u' ∘ X) ≤ᵐ[P]
       P[fun ω ↦ v (X ω) (u' (X ω)) | processSigma X 0 (Nat.zero_le T)] :=
     (valueProcessBig_ae_le_valueProcessLittle hX hv_meas hv_hold hB h𝒰_ne h𝒰_na
-      (Nat.zero_le T) (hInt.1 _ _) hu').trans
+      (Nat.zero_le T) (hInt0 _ _) hu').trans
       (valueProcessLittle_ae_le_condExp hX hv_meas hv_hold hB h𝒰_ne h𝒰_na
-        (Nat.zero_le T) (hInt.1 _ _) hu' (hInt.integrable_eval hu'))
+        (Nat.zero_le T) (hInt0 _ _) hu' (hInt_eval u' hu'))
   have h_int_le := integral_mono_ae
     (integrable_valueProcessBig hX hv_meas hv_hold hB h𝒰_ne h𝒰_na
-      (Nat.zero_le T) (hInt.1 _ _) hu' (hInt.integrable_eval hu'))
+      (Nat.zero_le T) (hInt0 _ _) hu' (hInt_eval u' hu'))
     integrable_condExp hV0_le_ce
   rw [integral_condExp (processSigma_le X 0 (Nat.zero_le T) hX)] at h_int_le
   change ∫ ω, valueProcessBig P X v 𝒰 (Nat.zero_le T) (u ∘ X) ω ∂P ≤ ∫ ω, v (X ω) (u' (X ω)) ∂P
   rwa [heq_u']
 
-/-- **Initial value identity (`\label{eq:V0inf}`)**: when `𝒰` is tail-decomposable, the expected
+/-- **Initial value identity (Eq. (4.9))**: when `𝒰` is tail-decomposable, the expected
 initial value $\mathbb{E}[\boldsymbol{V}_0^U]$ equals the optimal value
 `multistageFunctionalOptVal P X (Function.uncurry v) 𝒰` of the multistage problem. -/
 theorem integral_valueProcessBig_zero_eq_multistageFunctionalOptVal
+    (hInt0 : ∀ (s : ℕ) (hs : s ≤ T) (u' : _) (_ : u' ∈ 𝒰),
+      Integrable (fun ω ↦ v (X ω) (concatPrefixSuffix hs 0 (suffixVec s hs (u' (X ω))))) P)
+    (hInt_eval : ∀ u' ∈ 𝒰, Integrable (fun ω ↦ v (X ω) (u' (X ω))) P)
     (h𝒰_decomp : IsTailDecomposablePolicySet 𝒰)
     {u : (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ)} (hu : u ∈ 𝒰) :
     ∫ ω, valueProcessBig P X v 𝒰 (Nat.zero_le T) (u ∘ X) ω ∂P =
       multistageFunctionalOptVal P X (Function.uncurry v) 𝒰 := by
   classical
+  have hInt : HasIntegrableStageGluing P X v 𝒰 :=
+    hasIntegrableStageGluing_of_isTailDecomposable_of_zero h𝒰_decomp hInt0 hInt_eval
   have hm0 := processSigma_le X 0 (Nat.zero_le T) hX
   let ℱ₀ : Set (Ω → ℝ) := {Z | ∃ u' ∈ 𝒰, Z = P[fun ω ↦ v (X ω) (u' (X ω)) |
     processSigma X 0 (Nat.zero_le T)]}
@@ -588,7 +608,7 @@ theorem integral_valueProcessBig_zero_eq_multistageFunctionalOptVal
           ext i; rw [show i = Fin.last 0 from Fin.ext (Nat.lt_one_iff.mp i.2)]; dsimp only [g]
           rw [snocPrefix_last, policyStageFun_comp_prefixVec (h𝒰_na u' hu'), prefixVec_apply]; rfl
         have h_ge_v := familyEssInf_trim_le_stageLittleV_comp hX hv_meas hv_hold hB h𝒰_ne h𝒰_na
-          hInt (Nat.zero_le T) hg_meas
+          hInt.1 (Nat.zero_le T) hg_meas
           (fun u'' hu'' ↦ by
             simpa only [hg_eq, Function.comp_apply] using
               hInt.2.1 0 (Nat.zero_le T) u' hu' u'' hu'')
@@ -713,17 +733,20 @@ theorem integral_valueProcessBig_zero_eq_multistageFunctionalOptVal
   · rintro ⟨u', hu', rfl⟩; exact ⟨u', ⟨hu', h𝒰_na u' hu'⟩, rfl⟩
   · rintro ⟨u', ⟨hu', _⟩, rfl⟩; exact ⟨u', hu', rfl⟩
 
-/-- **Pointwise initial value identity (`\label{eq:V0inf}`)**: when `𝒰` is tail-decomposable and
+/-- **Pointwise initial value identity (Eq. (4.9))**: when `𝒰` is tail-decomposable and
 `X₀ = x₀` almost surely, the stage-`0` value function `V₀(x₀)` equals the optimal value
 `multistageFunctionalOptVal P X (Function.uncurry v) 𝒰` of the multistage problem. -/
 theorem stageBigV_zero_eq_multistageFunctionalOptVal
+    (hInt0 : ∀ (s : ℕ) (hs : s ≤ T) (u' : _) (_ : u' ∈ 𝒰),
+      Integrable (fun ω ↦ v (X ω) (concatPrefixSuffix hs 0 (suffixVec s hs (u' (X ω))))) P)
+    (hInt_eval : ∀ u' ∈ 𝒰, Integrable (fun ω ↦ v (X ω) (u' (X ω))) P)
     (h𝒰_decomp : IsTailDecomposablePolicySet 𝒰)
     {x₀ : ℝ} (hX₀ : ∀ᵐ ω ∂P, X ω 0 = x₀) :
     stageBigV P X v 𝒰 (Nat.zero_le T) (fun _ ↦ x₀) 0 =
       multistageFunctionalOptVal P X (Function.uncurry v) 𝒰 := by
   have ⟨u₀, hu₀⟩ := h𝒰_ne
   rw [← integral_valueProcessBig_zero_eq_multistageFunctionalOptVal hX hv_meas hv_hold hB
-    h𝒰_ne h𝒰_na hInt h𝒰_decomp hu₀]
+    h𝒰_ne h𝒰_na hInt0 hInt_eval h𝒰_decomp hu₀]
   have hae : valueProcessBig P X v 𝒰 (Nat.zero_le T) (u₀ ∘ X) =ᵐ[P]
       fun _ ↦ stageBigV P X v 𝒰 (Nat.zero_le T) (fun _ ↦ x₀) 0 := by
     filter_upwards [hX₀] with ω hω
@@ -734,7 +757,10 @@ theorem stageBigV_zero_eq_multistageFunctionalOptVal
   rw [integral_congr_ae hae, integral_const]
   simp
 
-private lemma stageLittleV_comp_ae_le_condExp {s : ℕ} (hs : s ≤ T)
+private lemma stageLittleV_comp_ae_le_condExp
+    (hInt0_all : ∀ (s : ℕ) (hs : s ≤ T) (u' : _) (_ : u' ∈ 𝒰),
+      Integrable (fun ω ↦ v (X ω) (concatPrefixSuffix hs 0 (suffixVec s hs (u' (X ω))))) P)
+    {s : ℕ} (hs : s ≤ T)
     {g : (Fin (s + 1) → ℝ) → (Fin (s + 1) → ℝ)} (hg_meas : Measurable g)
     {u'' : (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ)} (hu'' : u'' ∈ 𝒰)
     (hInt_g : Integrable (fun ω ↦ v (X ω)
@@ -744,7 +770,7 @@ private lemma stageLittleV_comp_ae_le_condExp {s : ℕ} (hs : s ≤ T)
         (suffixVec s hs (u'' (X ω)))) | processSigma X s hs] := by
   have hm_s := processSigma_le X s hs hX
   have h𝒰_meas : ∀ w ∈ 𝒰, Measurable w := fun w hw ↦ (h𝒰_na w hw).measurable
-  have hInt0 := hInt.1 s hs
+  have hInt0 := hInt0_all s hs
   have hL0 := exists_lowerBound_stageCondExpFun_of_bddBelow hX hB hs 0 hInt0
   let L : Ω → ℝ :=
     fun ω ↦ stageLittleV P X v 𝒰 hs (prefixVec s hs (X ω)) (g (prefixVec s hs (X ω)))
@@ -866,7 +892,8 @@ private lemma stageLittleV_comp_ae_le_condExp {s : ℕ} (hs : s ≤ T)
   exact ge_of_tendsto (by simpa only [add_zero] using tendsto_const_nhds.add hlim)
     (Eventually.of_forall hω)
 
-private lemma integrable_and_condExp_stageBigV_snoc_le {t : ℕ} (ht1 : t + 1 ≤ T)
+private lemma integrable_and_condExp_stageBigV_snoc_le
+    (hInt : HasIntegrableStageGluing P X v 𝒰) {t : ℕ} (ht1 : t + 1 ≤ T)
     {u u' : (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ)} (hu : u ∈ 𝒰) (hu' : u' ∈ 𝒰) :
     let ht : t ≤ T := Nat.le_of_succ_le ht1
     let w : Ω → Fin (t + 1) → ℝ := fun ω ↦
@@ -935,7 +962,7 @@ private lemma integrable_and_condExp_stageBigV_snoc_le {t : ℕ} (ht1 : t + 1 �
       filter_upwards [hbig, ae_le_of_ae_le_trim hfam_le] with ω h1 h2
       change stageBigV P X v 𝒰 ht1 (prefixVec (t + 1) ht1 (X ω)) (w ω) ≤ _
       dsimp only [ℋ] at h2; rw [← hg₁_eq ω, h1]; simpa only [hg₂_eq ω, hg₁_eq ω] using h2
-    have h_v_le_ce := stageLittleV_comp_ae_le_condExp hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt
+    have h_v_le_ce := stageLittleV_comp_ae_le_condExp hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt.1
       ht1 hg₂_meas hu'' hInt_g₂
     simp only [hconcat_eq] at h_v_le_ce; exact h_V_le_v.trans h_v_le_ce
   have hV_eq_g1 : V_u' = fun ω ↦ stageBigV P X v 𝒰 ht1 (prefixVec (t + 1) ht1 (X ω))
@@ -978,10 +1005,10 @@ private lemma integrable_and_condExp_stageBigV_snoc_le {t : ℕ} (ht1 : t + 1 �
   filter_upwards [h_sub] with ω hω
   exact (hω.symm.trans (congrArg _ (hg_eq ω))).le
 
-/-- **Corollary 4.11 (`\label{cor:Dynamic}`, decoupled-tail upper value bound)**: for any
+/-- **Corollary 4.11 ( decoupled-tail upper value bound)**: for any
 feasible policy `u ∈ 𝒰` and stage `t` with `t + 1 ≤ T`,
 `essInf_{u' ∈ 𝒰} 𝔼[V_{t+1}(X_{:t+1}, u_{:t-1}, u'_t(X_{:t})) | X_{:t}] ≤ V_t^U` almost surely. -/
-theorem corDynamic_bigV_le {t : ℕ} (ht1 : t + 1 ≤ T)
+theorem corDynamic_bigV_le (hInt : HasIntegrableStageGluing P X v 𝒰) {t : ℕ} (ht1 : t + 1 ≤ T)
     {u : (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ)} (hu : u ∈ 𝒰) :
     let ht : t ≤ T := Nat.le_of_succ_le ht1
     let ℱ : Set (Ω → ℝ) := {Z | ∃ u' ∈ 𝒰,
@@ -1035,7 +1062,7 @@ theorem corDynamic_bigV_le {t : ℕ} (ht1 : t + 1 ≤ T)
   exact hℱ_trim.le.trans ((ae_le_of_ae_le_trim hle_𝒢).trans
     (thm8_first_eq hX hv_meas hv_hold hB h𝒰_ne h𝒰_na ht (hInt.1 _ _) hu).symm.le)
 
-omit hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt in
+omit hX hv_meas hv_hold hB h𝒰_ne h𝒰_na in
 private lemma familyEssInf_ae_le_trim {m : MeasurableSpace Ω} (hm : m ≤ mΩ)
     {ℱ : Set (Ω → ℝ)} (hℱ_ne : ℱ.Nonempty)
     (hℱ_meas_trim : ∀ Z ∈ ℱ, AEMeasurable[m] Z (P.trim hm))
@@ -1064,10 +1091,13 @@ private lemma familyEssInf_ae_le_trim {m : MeasurableSpace Ω} (hm : m ≤ mΩ)
   filter_upwards [ae_all_iff.mpr hf_le, ae_of_ae_trim (μ := P) hm hf_tend] with ω h1 h2
   exact ge_of_tendsto' h2 h1
 
-/-- **Corollary 4.11 (`\label{cor:Dynamic}`, upper value equality under decomposability)**:
+/-- **Corollary 4.11 ( upper value equality under decomposability)**:
 when `𝒰` is tail-decomposable,
 `V_t^U = essInf_{u' ∈ 𝒰, u'_{:t-1} = u_{:t-1}} 𝔼[V_{t+1}^{U'} | X_{:t}]` almost surely. -/
 theorem corDynamic_bigV_eq_of_isTailDecomposable
+    (hInt0 : ∀ (s : ℕ) (hs : s ≤ T) (u' : _) (_ : u' ∈ 𝒰),
+      Integrable (fun ω ↦ v (X ω) (concatPrefixSuffix hs 0 (suffixVec s hs (u' (X ω))))) P)
+    (hInt_eval : ∀ u' ∈ 𝒰, Integrable (fun ω ↦ v (X ω) (u' (X ω))) P)
     (h𝒰_decomp : IsTailDecomposablePolicySet 𝒰) {t : ℕ} (ht1 : t + 1 ≤ T)
     {u : (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ)} (hu : u ∈ 𝒰) :
     let ht : t ≤ T := Nat.le_of_succ_le ht1
@@ -1076,6 +1106,8 @@ theorem corDynamic_bigV_eq_of_isTailDecomposable
       Z = P[valueProcessBig P X v 𝒰 ht1 (u' ∘ X) | processSigma X t ht]}
     valueProcessBig P X v 𝒰 ht (u ∘ X) =ᵐ[P] familyEssInf P ℱ := by
   intro ht ℱ
+  have hInt : HasIntegrableStageGluing P X v 𝒰 :=
+    hasIntegrableStageGluing_of_isTailDecomposable_of_zero h𝒰_decomp hInt0 hInt_eval
   have hm := processSigma_le X t ht hX
   have hℱ_ne : ℱ.Nonempty := ⟨_, u, hu, fun _ ↦ rfl, rfl⟩
   have hℱ_meas : ∀ Z ∈ ℱ, AEMeasurable Z P := by
@@ -1104,7 +1136,7 @@ theorem corDynamic_bigV_eq_of_isTailDecomposable
     rw [hV_eq]
     exact (valueProcessBig_ae_le_valueProcessLittle hX hv_meas hv_hold hB h𝒰_ne h𝒰_na ht
       (hInt.1 _ _) hu').trans (thm8_second_eq_of_isTailDecomposable hX hv_meas hv_hold hB h𝒰_ne
-        h𝒰_na hInt h𝒰_decomp ht1 hu').symm.le
+        h𝒰_na hInt0 hInt_eval h𝒰_decomp ht1 hu').symm.le
   have hg := measurable_strictPrefix_policy (X := X) h𝒰_na ht hu
   let 𝒢 : Set (Ω → ℝ) := {Z | ∃ u' ∈ 𝒰, Z = fun ω ↦ stageLittleV P X v 𝒰 ht
     (prefixVec t ht (X ω))
@@ -1124,8 +1156,8 @@ theorem corDynamic_bigV_eq_of_isTailDecomposable
           (snocPrefix (strictPrefixVec t ht ((u ∘ X) ω)) (u' (X ω) ⟨t, Nat.lt_succ_of_le ht⟩)) =
           valueProcessLittle P X v 𝒰 ht (w ∘ X) ω := fun ω ↦ by
         simp only [valueProcessLittle_def, Function.comp_apply, hw_eq (X ω)]
-      have hce_eq := (thm8_second_eq_of_isTailDecomposable hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt
-        h𝒰_decomp ht1 hw).symm
+      have hce_eq := (thm8_second_eq_of_isTailDecomposable hX hv_meas hv_hold hB h𝒰_ne h𝒰_na
+        hInt0 hInt_eval h𝒰_decomp ht1 hw).symm
       refine ae_le_trim_of_aemeasurable hm (measurable_familyEssInf (P.trim hm) ℱ).aemeasurable
         (measurable_stageLittleV_snoc_trim (P := P) (v := v) h𝒰_na ht hg hu').aemeasurable ?_
       exact (familyEssInf_trim_ae_le hm hℱ_meas_trim ⟨fun _ ↦ B, aemeasurable_const, hℱ_bdd_all⟩
@@ -1137,11 +1169,11 @@ theorem corDynamic_bigV_eq_of_isTailDecomposable
         (thm8_first_eq hX hv_meas hv_hold hB h𝒰_ne h𝒰_na ht (hInt.1 _ _) hu).symm.le)
   exact EventuallyLE.antisymm h_le h_ge
 
-/-- **Corollary 4.11 (`\label{cor:Dynamic}`, decoupled-tail lower value bound)**: for any
+/-- **Corollary 4.11 ( decoupled-tail lower value bound)**: for any
 feasible policy `u ∈ 𝒰` and stage `t` with `t + 1 ≤ T`,
 `𝔼[essInf_{u' ∈ 𝒰} v_{t+1}(X_{:t+1}, u_{:t}, u'_{t+1}(X_{:t+1})) | X_{:t}] ≤ v_t^U` almost
 surely. -/
-theorem corDynamic_littleV_le {t : ℕ} (ht1 : t + 1 ≤ T)
+theorem corDynamic_littleV_le (hInt : HasIntegrableStageGluing P X v 𝒰) {t : ℕ} (ht1 : t + 1 ≤ T)
     {u : (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ)} (hu : u ∈ 𝒰) :
     let ht : t ≤ T := Nat.le_of_succ_le ht1
     let ℱ : Set (Ω → ℝ) := {Z | ∃ u' ∈ 𝒰,
@@ -1170,9 +1202,12 @@ theorem corDynamic_littleV_le {t : ℕ} (ht1 : t + 1 ≤ T)
   exact (condExp_congr_ae (h_trim.trans h1.symm)).le.trans
     (thm8_second_le hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt ht1 hu)
 
-/-- **Corollary 4.11 (`\label{cor:Dynamic}`, lower value equality under decomposability)**:
+/-- **Corollary 4.11 ( lower value equality under decomposability)**:
 when `𝒰` is tail-decomposable, equality holds in the dynamic relation for `v_t^U`. -/
 theorem corDynamic_littleV_eq_of_isTailDecomposable
+    (hInt0 : ∀ (s : ℕ) (hs : s ≤ T) (u' : _) (_ : u' ∈ 𝒰),
+      Integrable (fun ω ↦ v (X ω) (concatPrefixSuffix hs 0 (suffixVec s hs (u' (X ω))))) P)
+    (hInt_eval : ∀ u' ∈ 𝒰, Integrable (fun ω ↦ v (X ω) (u' (X ω))) P)
     (h𝒰_decomp : IsTailDecomposablePolicySet 𝒰) {t : ℕ} (ht1 : t + 1 ≤ T)
     {u : (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ)} (hu : u ∈ 𝒰) :
     let ht : t ≤ T := Nat.le_of_succ_le ht1
@@ -1182,6 +1217,8 @@ theorem corDynamic_littleV_eq_of_isTailDecomposable
     valueProcessLittle P X v 𝒰 ht (u ∘ X) =ᵐ[P]
       P[familyEssInf P ℱ | processSigma X t ht] := by
   intro ht ℱ
+  have hInt : HasIntegrableStageGluing P X v 𝒰 :=
+    hasIntegrableStageGluing_of_isTailDecomposable_of_zero h𝒰_decomp hInt0 hInt_eval
   have hm := processSigma_le X t ht hX; have hm1 := processSigma_le X (t + 1) ht1 hX
   have hℱ_ne : ℱ.Nonempty := ⟨_, u, hu, fun _ ↦ rfl, rfl⟩
   have hℱ_meas : ∀ Z ∈ ℱ, AEMeasurable Z P := by
@@ -1252,7 +1289,7 @@ theorem corDynamic_littleV_eq_of_isTailDecomposable
   have hce_eq := EventuallyLE.antisymm
     (condExp_mono (m := processSigma X t ht) hV_int hess_int hV_le_ess)
     (condExp_mono (m := processSigma X t ht) hess_int hV_int hess_le_V)
-  exact (thm8_second_eq_of_isTailDecomposable hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt
+  exact (thm8_second_eq_of_isTailDecomposable hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt0 hInt_eval
     h𝒰_decomp ht1 hu).symm.trans hce_eq
 
 end DynamicEquations

@@ -11,7 +11,8 @@ proof* (`arXiv:2102.06653`, `Development_of_sieve_of_Eratosthenes_and_sieve_of_S
 
 ### 1. Outer-Loop Cutoff Constant in Eq. (3.6) (`DSOS`)
 
-- **Source location**: Section 3 (``), Eq. (3.6), line 251:
+- **Source location**: Section 3 (`Proof and development of sieve of Sundaram (DSOS)`), Eq. (3.6),
+  line 251:
   $$k' = \left\lfloor \frac{\sqrt{2q' + 1}}{2} - 1 \right\rfloor.$$
 - **Note**: Eq. (2.5) in Section 2 gives the outer-loop cutoff
   $k = \lfloor \sqrt{2q + 1}/2 - 1/2 \rfloor$, and the author's C++ listing for `DSOS` (line 278)
@@ -32,8 +33,8 @@ proof* (`arXiv:2102.06653`, `Development_of_sieve_of_Eratosthenes_and_sieve_of_S
 
 ### 2. Upper Wheel-6 Index Limit in Eq. (4.2) (`D2SOE`)
 
-- **Source location**: Section 4 (``), Eq. (4.2) (line 313) and the
-  `D2SOE` C++ listing (lines 397, 418, 428):
+- **Source location**: Section 4 (`Second development of SOE algorithm (D2SOE)`), Eq. (4.2)
+  (line 313) and the `D2SOE` C++ listing (lines 397, 418, 428):
   $$n_{1m} = \left\lceil \frac{N - 2}{3} \right\rceil.$$
 - **Note**: For every $N \in \mathbb{N}$, $\lceil (N - 2)/3 \rceil = \lfloor N/3 \rfloor$
   (`d2LimitPaper_eq_nat_div`), which does not equal the largest wheel-6 index $n_1$ satisfying
@@ -53,8 +54,8 @@ proof* (`arXiv:2102.06653`, `Development_of_sieve_of_Eratosthenes_and_sieve_of_S
 
 ### 3. Sequence-Classification Rule in Section 4 Item 4 (`D2SOE`)
 
-- **Source location**: Section 4 (``), Item 4 (line 360) and the
-  subsequent sequence-switching sentence (line 365).
+- **Source location**: Section 4 (`Second development of SOE algorithm (D2SOE)`), Item 4 (line 360)
+  and the subsequent sequence-switching sentence (line 365).
 - **Note**: Item 4 states that adding `1` to the multiple's index $g$ and testing
   divisibility by `3` determines whether $g$ belongs to the second sequence $(3x - 1)$ or the
   first sequence $(3x + 1)$, and line 365 then branches on which sequence $g$ belongs to. In
@@ -76,6 +77,39 @@ proof* (`arXiv:2102.06653`, `Development_of_sieve_of_Eratosthenes_and_sieve_of_S
     `d2AltStart` / `d2CppAltStart` eliminates only composite multiples of $p$ and recovers all
     primes (`d2soePrimes_eq_primesLE`, `d2soeCppPrimes_eq_primesLE`).
 
+### 4. Outer-Loop Ceiling Cutoff in Eq. (4.9) (`D2SOE`)
+
+- **Source location**: Section 4 (`Second development of SOE algorithm (D2SOE)`), Eq. (4.9)
+  (line 379) and the `D2SOE` C++ listing (line 402):
+  $$h = \left\lceil \frac{\sqrt{2\lfloor (3e + 1)/2 \rfloor + 1} - 2}{3} \right\rceil.$$
+- **Note**: Eq. (4.9)'s ceiling formula `d2CutoffReal e` evaluates to
+  `d2CutoffPaper e = (Nat.sqrt (d2Val e - 1) + 1) / 3` (`d2CutoffPaper_eq_d2CutoffReal`). The
+  sharp wheel-6 square-root bound satisfying $(2\lfloor(3n_1+1)/2\rfloor+1)^2 \le \mathrm{d2Val}(e)$
+  is `d2MaxIdx (Nat.sqrt (d2Val e))`, whereas the tighter floor-quotient bound
+  `d2Cutoff e = Nat.sqrt (d2Val e) / 3 = ⌊√(d2Val e) / 3⌋` bounds every such $n_1$ above
+  (`le_d2Cutoff_of_sq_le`, `d2Val_d2Cutoff_le_sqrt_add_two`) while potentially exceeding
+  `d2MaxIdx (Nat.sqrt (d2Val e))` by `1` (e.g., at $e = 3$, `d2Val 3 = 11` and `d2Cutoff 3 = 1`,
+  yet $(2\lfloor(3\cdot 1+1)/2\rfloor+1)^2 = 25 > 11$). The cutoffs `d2Cutoff` and
+  `d2CutoffPaper` satisfy `d2Cutoff e ≤ d2CutoffPaper e ≤ d2Cutoff e + 1`
+  (`d2Cutoff_le_d2CutoffPaper`, `d2CutoffPaper_le_d2Cutoff_add_one`), differing by `1`
+  precisely when `Nat.sqrt (d2Val e - 1) % 3 = 2` (equivalently, when `Nat.sqrt (d2Val e) % 3 = 2`
+  and `d2Val e` is not a perfect square—starting at $e = 1$, where `d2Cutoff 1 = 0` and
+  `d2CutoffPaper 1 = 1`, while agreeing at odd-index squares such as $e = 8$, `d2Val 8 = 25`,
+  where `d2Cutoff 8 = d2CutoffPaper 8 = 1`, via `d2Cutoff_d2Start` and `d2CutoffPaper_d2Start`).
+  In particular, at $N = 5$ (`d2CutoffPaper_d2MaxIdx_five`),
+  `d2CutoffPaper (d2MaxIdx 5) = 1 > 0 = d1Cutoff (d1Limit 5)`, whereas
+  `d2CutoffPaper (d2MaxIdx N) ≤ d1Cutoff (d1Limit N)` holds for all $N \ge 9$
+  (`d2CutoffPaper_d2MaxIdx_le_d1Cutoff_d1Limit_of_nine_le`) and
+  `d2Cutoff (d2MaxIdx N) ≤ d1Cutoff (d1Limit N)` holds for all $N \ge 1$
+  (`d2Cutoff_d2MaxIdx_le_d1Cutoff_d1Limit`).
+- **Lean formalization** (`Papers/arxiv_2102_06653/SecondSieveFormulas.lean`,
+  `Papers/arxiv_2102_06653/SecondSieve.lean`):
+  - `d2Eliminated`, `d2soeArray`, and `d2soeCppArray` directly use Eq. (4.9)'s `d2CutoffPaper`
+    (`= d2CutoffReal`), and are proved identical to the tighter floor-quotient `d2Cutoff`
+    (`⌊√(d2Val e) / 3⌋`) formulations
+    (`d2Eliminated_cutoffReal_iff`, `d2Eliminated_cutoff_iff`, `d2soeArray_eq_tight_cutoff`,
+    `d2soeCppArray_eq_tight_cutoff`), producing `Nat.primesLE N` for every $N \in \mathbb{N}$.
+
 ## Source & Attribution
 
 - **Title**: *Development of sieve of Eratosthenes and sieve of Sundaram's proof*
@@ -96,9 +130,10 @@ prime-only / square-root-bounded variant (`DSOS`).
 This formalization covers all mathematical formulas, set-theoretic sieves, and executable
 boolean-array algorithms in Sections 1–4 of `arXiv:2102.06653` (excluding only the empirical C++
 runtime benchmark table in Section 5, while formalizing the search-space and outer-loop cutoff
-inequalities across `SOE`, `D1SOE`/`DSOS`, and `D2SOE`). Three minor statement discrepancies in
-Eq. (3.6), Eq. (4.2), and Section 4 Item 4 are documented with compiling counterexamples and
-amended definitions in `## Formalization Notes`.
+inequalities across `SOE`, `D1SOE`/`DSOS`, and `D2SOE`). Statement discrepancies in Eq. (3.6),
+Eq. (4.2), and Section 4 Item 4 are documented with compiling counterexamples and amended definitions,
+together with the relationship between Eq. (4.9)'s ceiling cutoff and the tighter floor-quotient
+bound `⌊√(d2Val e) / 3⌋`, in `## Formalization Notes`.
 
 ## Module Map
 
@@ -107,9 +142,8 @@ amended definitions in `## Formalization Notes`.
 | [IndexMaps.lean](Papers/arxiv_2102_06653/IndexMaps.lean) | Section 1, Section 4 (Eq. 4.1) | Classical `SOE` rules (`N_f = R ^ 2`, `R_l = ⌊√N⌋`), set-theoretic and array-based `SOE` (`= Nat.primesLE N`), odd bijection `2n + 1`, and wheel-6 bijection `2⌊(3n₁ + 1)/2⌋ + 1` with inverse `⌈(p - 2)/3⌉`. |
 | [FirstSieve.lean](Papers/arxiv_2102_06653/FirstSieve.lean) | Section 2 (Eqs. 2.1–2.5) | `D1SOE` limit `(N - 1) / 2`, first uncommon multiple `2(z ^ 2 + z)`, step `d = p`, outer-loop cutoff `⌊√(2q + 1)/2 - 1/2⌋`, and exactness of set-theoretic and array-based `D1SOE`. |
 | [SundaramSieve.lean](Papers/arxiv_2102_06653/SundaramSieve.lean) | Section 3 (Eqs. 3.1–3.6) | Exact algebraic identity `i + j + 2ij = 2(i ^ 2 + i) + (j - i)(2i + 1)`, proof of the classical Sieve of Sundaram via `D1SOE`, counterexamples to Eq. (3.6) at `N = 9, 25`, and exactness of `DSOS`. |
-| [SecondSieveFormulas.lean](Papers/arxiv_2102_06653/SecondSieveFormulas.lean) | Section 4 (Eqs. 4.2–4.9) | Wheel-6 limits (`d2LimitPaper` and repaired `d2MaxIdx`), first multiple `d2Start`, unconditional proof of `f₁ = 2p` for all `p : ℤ`, cross-sequence steps `f₂, f₃`, sequence transitions, cutoffs, and counterexamples to Eq. (4.2) and Item 4. |
-| [SecondSieve.lean](Papers/arxiv_2102_06653/SecondSieve.lean) | Section 4, Section 5 | Set-theoretic and executable array-based `D2SOE` sieves (both forward `g + f₂` and C++ `g - f₃` variants) equal to `Nat.primesLE N`, plus search-space and cutoff inequalities. |
-| [../arxiv-2102.06653.lean](Papers/arxiv_2102_06653/) | Root export | Re-exports all five modules under `namespace Papers.arxiv_2102_06653`. |
+| [SecondSieveFormulas.lean](Papers/arxiv_2102_06653/SecondSieveFormulas.lean) | Section 4 (Eqs. 4.2–4.9) | Wheel-6 limits (`d2LimitPaper` and repaired `d2MaxIdx`), first multiple `d2Start`, unconditional proof of `f₁ = 2p` for all `p : ℤ`, cross-sequence steps `f₂, f₃`, sequence transitions, cutoffs (`d2Cutoff` and `d2CutoffPaper`), and counterexamples to Eq. (4.2) and Item 4. |
+| [SecondSieve.lean](Papers/arxiv_2102_06653/SecondSieve.lean) | Section 4, Section 5 | Set-theoretic and executable array-based `D2SOE` sieves (both forward `g + f₂` and C++ `g - f₃` variants, using `d2CutoffPaper` and proved identical to `d2Cutoff`) equal to `Nat.primesLE N`, plus search-space and cutoff inequalities. |
 
 ## Main Results
 

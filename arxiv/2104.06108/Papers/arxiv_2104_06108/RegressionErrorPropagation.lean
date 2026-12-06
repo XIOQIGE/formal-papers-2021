@@ -30,20 +30,20 @@ import Mathlib.Topology.Semicontinuity.Basic
 
 Formalizes Monte-Carlo empirical risk minimization for backward dynamic programming, discrete
 backward Bellman-regression iteration and discrete local policy iteration
-(`\eqref{eq:discrete_pol_it}`), linear backward $L^\infty(\Omega)$ error propagation and its
+(Eq. (19)), linear backward $L^\infty(\Omega)$ error propagation and its
 sharpness on `EuclideanSpace ℝ (Fin 2)`, and the finite-dimensional
 $L^2([a, b]^d) \to L^\infty([a, b]^d)$ regression bridge under standard Lean axioms for Section 5
 of Oster, Sallandt, and Schneider (`arXiv:2104.06108`).
 
 ## Source correspondence (`main.tex`)
 
-* `\label{sect:vmc}`, `\label{eq:local_opt_tilde_v}` (lines 584–609): `perturbedLocalBellman`,
+* Section 5 and Eq. (15) (lines 584–609): `perturbedLocalBellman`,
   `continuousL2ResidualSq`, `empiricalLeastSquaresLoss`, `IsEmpiricalRiskMinimizerOn`,
   `exists_isEmpiricalRiskMinimizerOn_submodule`.
-* `\label{algo:pol_it_disc}`, `\label{eq:algo_regression}` (lines 611–635):
+* Algorithm 4 and Eq. (18) (lines 611–635):
   `IsBackwardRegressionBellmanSeq`, `exists_isBackwardRegressionBellmanSeq_submodule`,
   `IsBackwardRegressionBellmanSeq.eq_optimalValueFun_of_mem`.
-* `\label{eq:discrete_pol_it}` (lines 636–641): `discretePolicyEmpiricalLoss`,
+* Eq. (19) (lines 636–641): `discretePolicyEmpiricalLoss`,
   `discretePolicyEmpiricalLoss_eq_empiricalLeastSquaresLoss`, `IsDiscretePolicyIterStep`,
   `exists_isDiscretePolicyIterStep_submodule`,
   `IsDiscretePolicyIterStep.eq_localPolicyEval_of_mem`,
@@ -52,7 +52,7 @@ of Oster, Sallandt, and Schneider (`arXiv:2104.06108`).
   `abs_sub_optimalValueFun_discretePolicyIter_le_of_mem`,
   `exists_eLpNorm_top_sub_optimalValueFun_discretePolicyIter_closedBox_le`,
   `discretePolicyIter_integrator_euclidean_fin2_witness`.
-* `\label{thm:error_propagation}` (lines 657–682): `abs_sub_optimalValueFun_le_of_backward_error`,
+* Theorem 6 (lines 657–682): `abs_sub_optimalValueFun_le_of_backward_error`,
   `eLpNorm_top_sub_optimalValueFun_le_of_backward_error`,
   `abs_sub_optimalValueFun_univ_le_of_backward_error`,
   `abs_sub_optimalValueFun_univ_le_of_backward_error_dissipative`,
@@ -64,12 +64,12 @@ of Oster, Sallandt, and Schneider (`arXiv:2104.06108`).
 
 ## Formalization notes
 
-None mathematically substantive in this module (in Algorithm 3 line 616 `0 = t_0 < ... < t_L < T`
+None mathematically substantive in this module (in Algorithm 4 line 616 `0 = t_0 < ... < t_L < T`
 is formalized with $t_L = T$ matching line 618 `\hat v_L = c_T` and line 665, in line 625 the
 printed upper summation limit `L` in `\frac{1}{J} \sum_{j=1}^L` is formalized as `J` matching
-line 603 `\frac{1}{J} \sum_{j=1}^J`, and in `\eqref{eq:discrete_pol_it}` (line 640) the printed
+line 603 `\frac{1}{J} \sum_{j=1}^J`, and in Eq. (19) (line 640) the printed
 `\int_{t_l}^{t_{l+1}}` groups the running-cost term inside the squared residual as in
-`\eqref{eq:pol_it_time}`).
+Eq. (14)).
 -/
 
 public section
@@ -1035,7 +1035,7 @@ theorem exists_eLpNorm_top_sub_optimalValueFun_closedBox_le_of_l2_exactAnsatz {d
       hτ hLτ hc hR hc_nn hR_psd hcT hreach hm hvL hvHat htilde hL2 (fun _ _ _ ↦ by simp) l hl).2⟩
 end FiniteDimensionalBoxBridge
 
-/-! ### 4. Discrete Local Policy Iteration (`\eqref{eq:discrete_pol_it}`) -/
+/-! ### 4. Discrete Local Policy Iteration (Eq. (19)) -/
 
 section DiscretePolicyIteration
 
@@ -1046,7 +1046,7 @@ variable {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   (α : ℝ → E → U) (vHatNext : E → ℝ) (t_l t_next : ℝ) (samples : Fin J → E)
 
 /-- Empirical Monte-Carlo least-squares loss for discrete local policy iteration
-(`\eqref{eq:discrete_pol_it}`). -/
+(Eq. (19)). -/
 noncomputable def discretePolicyEmpiricalLoss (v : E → ℝ) : ℝ :=
   (1 / (J : ℝ)) * ∑ j : Fin J, (v (samples j) - ((∫ t in t_l..t_next, quadControlRunningCost c R t
     (closedLoopTrajectory f g α t_l t_next (samples j) t) (α t (closedLoopTrajectory f g α t_l
@@ -1082,7 +1082,7 @@ section DiscretePolicyStepAndSeq
 variable {E U : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
 
-/-- One step of discrete local policy iteration (`\eqref{eq:discrete_pol_it}`). -/
+/-- One step of discrete local policy iteration (Eq. (19)). -/
 def IsDiscretePolicyIterStep {J : ℕ} (f : ℝ → E → E) (g : ℝ → E → (U →L[ℝ] E)) (c : ℝ → E → ℝ)
     (R : ℝ → (U →L[ℝ] U)) (vHatNext : E → ℝ) (t_l t_next : ℝ) (M : Set (E → ℝ))
     (samples : Fin J → E) (αCurr : ℝ → E → U) (vNext : E → ℝ) (αNext : ℝ → E → U) : Prop :=

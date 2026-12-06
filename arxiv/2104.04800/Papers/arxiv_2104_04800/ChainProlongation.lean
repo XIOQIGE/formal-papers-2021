@@ -56,7 +56,7 @@ Jacobi last multiplier identity of Section 1 and Section 2 of C. Muriel and M. C
    (`restrictedTotalDeriv_jacobiLastMultiplier_int`), and everywhere for `m : ℕ`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_04800
 
@@ -455,6 +455,7 @@ theorem chainPoly_nat_update_top (k : ℝ) (m : ℕ) {n : ℕ} (hn : 1 ≤ n) (p
 
 /-- Projection of a jet point `p = (t, u)` onto the hypersurface `{P_n = 0}` by adjusting the
 top coordinate `uₙ` to `uₙ - P_n(p)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def restrictJet (k m : ℝ) (n : ℕ) (p : JetPoint) : JetPoint :=
   (p.1, Function.update p.2 n (p.2 n - chainPoly k m n p))
 
@@ -498,7 +499,9 @@ theorem chainPoly_nat_restrictJet_eq_zero (k : ℝ) (m : ℕ) (n : ℕ) (p : Jet
 
 /-- Restricted total derivative operator `A_n F` along the equation manifold `{P_n = 0}`
 (Section 2 of `arXiv:2104.04800v1`): `totalDeriv (n - 1) F` evaluated at `restrictJet k m n p`. -/
-noncomputable def restrictedTotalDeriv (k m : ℝ) (n : ℕ) (F : JetPoint → ℝ) (p : JetPoint) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def restrictedTotalDeriv
+    (k m : ℝ) (n : ℕ) (F : JetPoint → ℝ) (p : JetPoint) : ℝ :=
   totalDeriv (n - 1) F (restrictJet k m n p)
 
 theorem restrictedTotalDeriv_def (k m : ℝ) (n : ℕ) (F : JetPoint → ℝ) (p : JetPoint) :
@@ -592,7 +595,8 @@ theorem restrictedTotalDeriv_chainPoly_nat_pred (k : ℝ) (m : ℕ) {n : ℕ} (h
 /-! ### 4. Jacobi Last Multiplier Identity (Eq. (6)) -/
 
 /-- Jacobi last multiplier `M_n = (P_{n-1})^{-(n+m)}` of the `n`-th order chain equation `P_n = 0`
-(Eq. (6), `\label{jlm}` of `arXiv:2104.04800v1`). -/
+(Eq. (6) of `arXiv:2104.04800v1`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def jacobiLastMultiplier (k m : ℝ) (n : ℕ) (p : JetPoint) : ℝ :=
   (chainPoly k m (n - 1) p) ^ (-(n + m : ℝ))
 

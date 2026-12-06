@@ -94,8 +94,10 @@ Social Trust Networks in Opinion Maximization* (`arXiv:2103.05835v1`,
   omits iteration indices `x^{k+1}, z^{k+1}` in the dual step, and calls `c` (rather than `y`) a
   dual variable.
 - `icme2021template.tex:444` (Discrepancy 2): defines `b_i = -1 + s_i` after line 435 correctly
-  derived `-1 - s_i ≤ Δs_i ≤ 1 - s_i`; for any `s_i < 0` the printed interval `[a_i, b_i]` is
-  empty (`discrepancy2_printed_upper_bound_witness`). `opinionBoxUpper` uses `1 - s_i`.
+  derived `-1 - s_i ≤ Δs_i ≤ 1 - s_i`, and writes `l(x) = -1ᵀ (Λ + (I - Λ)L)^{-1} Λ` omitting
+  the right-hand factor `x`; for any `s_i < 0` the printed interval `[a_i, b_i]` is empty
+  (`discrepancy2_printed_upper_bound_witness`). `opinionBoxUpper` uses `1 - s_i` and
+  `boxLinearObj` uses `-g ⬝ᵥ x.ofLp`.
 - `icme2021template.tex:465`: omits the lower guard `a_i ≤ ...` in the middle clamping branch.
 - `icme2021template.tex:468-473` (Discrepancy 3): replaces `x_i^{k+1} + u_i^k` from line 457's
   `S_{λ/ρ}(x^{k+1} + u^k)` by `z_i^{k+1} - u_i^k`, producing a self-referential equation with no

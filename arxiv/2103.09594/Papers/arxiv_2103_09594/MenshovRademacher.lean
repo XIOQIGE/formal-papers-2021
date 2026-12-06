@@ -402,8 +402,8 @@ theorem maximal_sq_le_pow_two_sub_one {Ω 𝕜 : Type*} [MeasurableSpace Ω] [RC
   have h2 : 2 ≤ 2 ^ r := le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hr)
   exact maximal_sq_le_of_lt_pow_two (P := P) (a := a) (X := X) (by omega) (by omega) hX
 
-/-- General finite maximal `L²` inequality for partial sums of dependent `L²` random variables
-with constant `(2 + log₂ N) ^ 2`. -/
+/-- **Lemma 1** (`main.tex:115-119`): general finite maximal `L²` inequality for partial sums of
+dependent `L²` random variables with constant `(2 + log₂ N) ^ 2`. -/
 theorem lemma1_maximal_sq_le {Ω 𝕜 : Type*} [MeasurableSpace Ω] [RCLike 𝕜] {P : Measure Ω}
     {a : ℕ → 𝕜} {X : ℕ → Ω → 𝕜} {N : ℕ} (hN : 1 ≤ N)
     (hX : ∀ n ∈ Finset.Icc 1 N, MemLp (X n) 2 P) :
@@ -1005,8 +1005,8 @@ private lemma partialSum_enorm_le_dyadic {Ω 𝕜 : Type*} [RCLike 𝕜]
 
 /-! ### Theorem 1: Almost Sure Convergence and Sharp Maximal Inequality -/
 
-/-- Extended-nonnegative maximal inequality for partial sums of dependent `L²` random variables
-with sharp constant `8`. -/
+/-- **Theorem 1** (`main.tex:106-111`, label: `Nderhe`): extended-nonnegative maximal inequality for
+partial sums of dependent `L²` random variables with sharp constant `8`. -/
 theorem theorem1_lintegral_maximal_sq_le {Ω 𝕜 : Type*} [MeasurableSpace Ω] [RCLike 𝕜]
     {P : Measure Ω} {a : ℕ → 𝕜} {X : ℕ → Ω → 𝕜}
     (hX : ∀ n : ℕ+, MemLp (X n) 2 P)
@@ -1079,9 +1079,9 @@ private lemma summable_of_tsum_ofReal_ne_top {α : Type*} {f : α → ℝ}
     ENNReal.tsum_coe_ne_top_iff_summable.mp h
   simpa [Real.coe_toNNReal _ (hf _)] using NNReal.summable_coe.mpr hnn
 
-/-- Generalized Menshov–Rademacher theorem for `L²` random sequences: finiteness of the weighted
-Gram sum implies almost sure convergence of `∑_{n=1}^∞ a_n X_n` and the maximal `L²` bound with
-constant `8`. -/
+/-- **Theorem 1** (`main.tex:106-111`, label: `Nderhe`): generalized Menshov–Rademacher theorem for
+`L²` random sequences; finiteness of the weighted Gram sum implies almost sure convergence of
+`∑_{n=1}^∞ a_n X_n` and the maximal `L²` bound with constant `8`. -/
 theorem theorem1_ae_convergent_and_maximal_bound {Ω 𝕜 : Type*} [MeasurableSpace Ω] [RCLike 𝕜]
     {P : Measure Ω} {a : ℕ → 𝕜} {X : ℕ → Ω → 𝕜}
     (hX : ∀ n : ℕ+, MemLp (X n) 2 P)
@@ -1304,8 +1304,8 @@ theorem theorem1_ae_convergent_and_maximal_bound {Ω 𝕜 : Type*} [MeasurableSp
     exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).mp h1
   exact ⟨hconv, hbdd, hint, hbound⟩
 
-/-- Generalized Menshov–Rademacher theorem under the unit second-moment condition
-`𝔼[‖X_n‖^2] = 1`. -/
+/-- **Theorem 1** (`main.tex:106-111`, label: `Nderhe`): generalized Menshov–Rademacher theorem
+under the unit second-moment condition `𝔼[‖X_n‖^2] = 1`. -/
 theorem theorem1_unit_second_moment {Ω 𝕜 : Type*} [MeasurableSpace Ω] [RCLike 𝕜]
     {P : Measure Ω} {a : ℕ → 𝕜} {X : ℕ → Ω → 𝕜}
     (hX_meas : ∀ n : ℕ+, AEStronglyMeasurable (X n) P)

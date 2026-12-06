@@ -55,29 +55,28 @@ directly to the shape-constrained regression formulations:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2105.08417`, Section 6 intro,
+Anchored to `main.tex` (`arXiv:2105.08417v1`, Section 6 intro,
 lines 1294–1309, connecting Proposition 6.1 and Examples 6.2–6.3 to Theorems 4.4 and 5.2):
 - `Papers.arxiv_2105_08417.seqAlgo_scrp_approxSol`,
   `Papers.arxiv_2105_08417.exists_seqAlgo_scrp_approxSol`:
-  Theorem 4.4 (``) applied to `` via Proposition 6.1.
+  Theorem 4.4 (Algorithm 4.2) applied to Eq. (6.1) via Proposition 6.1.
 - `Papers.arxiv_2105_08417.simultAlgo_scrp_approxSol`,
   `Papers.arxiv_2105_08417.exists_simultAlgo_scrp_approxSol`:
-  Theorem 5.2 (``) applied to `` via Proposition 6.1.
+  Theorem 5.2 (Algorithm 5.1) applied to Eq. (6.1) via Proposition 6.1.
 - `Papers.arxiv_2105_08417.polyParam_algorithms_approxSol`: Theorems 4.4 and 5.2 on Example 6.2.
 - `Papers.arxiv_2105_08417.nonparam_algorithms_approxSol`,
   `Papers.arxiv_2105_08417.nonparam_symmUnitInterval_joint_witness`: Theorems 4.4 and 5.2 on
-  repaired
-  Example 6.3.
+  repaired Example 6.3.
 
 ## Formalization Notes
 
-None (uses the repaired `C^{m,1}` ball `Papers.arxiv_2105_08417.nonparamBall` and
-nonempty-interior domain
-condition for `Papers.arxiv_2105_08417.polyReg` documented in
-`Papers.arxiv_2105_08417.ShapeRegression`).
+Uses the domain-regularity typeclass `[Fact (m = 0 ∨ UniqueDiffOn ℝ U)]` for
+`ContDiffCompactMap m U ℝ`, the `(interior U).Nonempty` condition for
+`Papers.arxiv_2105_08417.polyReg`, and the repaired `C^{m,1}` ball
+`Papers.arxiv_2105_08417.nonparamBall` documented in `Papers.arxiv_2105_08417.ShapeRegression`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -350,11 +349,12 @@ theorem nonparam_symmUnitInterval_joint_witness (m : ℕ) :
     let V := nonparamBall m U 1
     let f := scrpObj uData tData (l2Reg 1)
     let α₀ : {α : Fin 1 → ℕ // ∑ j, α j ≤ m} := ⟨0, by simp⟩
-    let g := scrpConstraint (fun (_ : Unit)
-      (p : EuclideanSpace ℝ (Fin 1) × ({α : Fin 1 → ℕ // ∑ j, α j ≤ m} → ℝ)) ↦ p.2 α₀ - 1)
+    let g := scrpConstraint (fun (i : Fin 2)
+      (p : EuclideanSpace ℝ (Fin 1) × ({α : Fin 1 → ℕ // ∑ j, α j ≤ m} → ℝ)) ↦
+        if i = 0 then p.2 α₀ - 1 else -p.2 α₀ - 1)
     let ρ : WithTop ℝ≥0 := ((1 : ℝ≥0) : WithTop ℝ≥0)
     let δBar : ℕ → ℝ := fun _ ↦ 0
-    let δUnder : ℕ → Unit → ℝ := fun k _ ↦ (1 / 2 : ℝ) ^ (k + 1)
+    let δUnder : ℕ → Fin 2 → ℝ := fun k _ ↦ (1 / 2 : ℝ) ^ (k + 1)
     IsCompact V ∧
       Convex ℝ V ∧
       ¬ Module.Finite ℝ (Submodule.span ℝ V) ∧
@@ -367,8 +367,8 @@ theorem nonparam_symmUnitInterval_joint_witness (m : ℕ) :
           IsSeqAlgoTrace V f g ρ 2 1 δBar δUnder ∅ (mStar : ℕ∞)
             vOut εOut εInit kSeq YInit ∧
             IsSipApproxSol V f g 0 Set.univ (1 / 4) (vOut mStar)) ∧
-      (∃ (vCheck vHat : ℕ → ContDiffCompactMap m U ℝ) (uCheck uHat : ℕ → Unit → U)
-          (iCheck iHat : ℕ → Unit) (εSeq : ℕ → ℝ) (YCheck YHat : ℕ → Finset U) (kStar : ℕ),
+      (∃ (vCheck vHat : ℕ → ContDiffCompactMap m U ℝ) (uCheck uHat : ℕ → Fin 2 → U)
+          (iCheck iHat : ℕ → Fin 2) (εSeq : ℕ → ℝ) (YCheck YHat : ℕ → Finset U) (kStar : ℕ),
           IsSimultAlgoTrace V f g ρ 2 1 (1 / 8) δBar δUnder ∅ ∅
             vCheck vHat uCheck uHat iCheck iHat εSeq YCheck YHat (kStar : ℕ∞) ∧
             IsSipApproxSol V f g 0 Set.univ (1 / 4) (vHat kStar)) := by
@@ -381,23 +381,32 @@ theorem nonparam_symmUnitInterval_joint_witness (m : ℕ) :
     exact (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)).comp
       (tendsto_add_atTop_nat 1)
   have h0_feas : (0 : ContDiffCompactMap m U ℝ) ∈ sipFeasibleSet V g 1 Set.univ := by
-    refine mem_sipFeasibleSet_iff.mpr ⟨?_, fun u _ _ ↦ ?_⟩
+    refine mem_sipFeasibleSet_iff.mpr ⟨?_, fun u _ i ↦ ?_⟩
     · exact mem_nonparamBall_iff.mpr ⟨by simp, fun x y ↦ by
         simp only [ContDiffCompactMap.derivWithin_zero_eq, sub_self, norm_zero, one_mul,
           dist_nonneg]⟩
-    · simp [g, scrpConstraint_apply, α₀, ContDiffCompactMap.multiIndexDerivWithin_zero]
-  let ψ : Unit → EuclideanSpace ℝ (Fin 1) × ({α : Fin 1 → ℕ // ∑ j, α j ≤ m} → ℝ) → ℝ :=
-    fun _ p ↦ p.2 α₀ - 1
-  have hψ_cont : ∀ i : Unit, Continuous (ψ i) := fun _ ↦
-    ((continuous_apply α₀).comp continuous_snd).sub continuous_const
+    · simp only [g, scrpConstraint_apply, α₀, ContDiffCompactMap.multiIndexDerivWithin_zero]
+      split_ifs <;> norm_num
+  let ψ : Fin 2 → EuclideanSpace ℝ (Fin 1) × ({α : Fin 1 → ℕ // ∑ j, α j ≤ m} → ℝ) → ℝ :=
+    fun i p ↦ if i = 0 then p.2 α₀ - 1 else -p.2 α₀ - 1
+  have hψ_cont : ∀ i : Fin 2, Continuous (ψ i) := by
+    intro i
+    by_cases hi : i = 0
+    · simp only [ψ, hi, ↓reduceIte]
+      exact ((continuous_apply α₀).comp continuous_snd).sub continuous_const
+    · simp only [ψ, hi, ↓reduceIte]
+      exact (((continuous_apply α₀).comp continuous_snd).neg).sub continuous_const
   have hψ_aff : ∀ i (u : U),
       ∃ (L : ({α : Fin 1 → ℕ // ∑ j, α j ≤ m} → ℝ) →ₗ[ℝ] ℝ) (c : ℝ),
-        ∀ z, ψ i (u.1, z) = L z + c := fun _ _ ↦
-    ⟨LinearMap.proj α₀, -1, fun z ↦ by simp [ψ, sub_eq_add_neg]⟩
+        ∀ z, ψ i (u.1, z) = L z + c := fun i _ ↦
+    if hi : i = 0 then
+      ⟨LinearMap.proj α₀, -1, fun z ↦ by simp [ψ, hi, sub_eq_add_neg]⟩
+    else
+      ⟨-LinearMap.proj α₀, -1, fun z ↦ by simp [ψ, hi, sub_eq_add_neg]⟩
   have hδBar : (⨆ k : ℕ, δBar k) < (1 / 4 : ℝ) / 2 := by
     have hsup : (⨆ k : ℕ, δBar k) = 0 := ciSup_const
     linarith
-  obtain ⟨hseq, hsimult⟩ := nonparam_algorithms_approxSol ⟨()⟩ inferInstance uData tData
+  obtain ⟨hseq, hsimult⟩ := nonparam_algorithms_approxSol ⟨(0 : Fin 2)⟩ inferInstance uData tData
     one_pos one_pos hψ_cont hψ_aff hstrict ∅ hparam (by norm_num : (0 : ℝ) < 1 / 4)
     one_pos one_lt_two hδBar
   exact ⟨hcomp, hconv, hinfdim, hsc, hparam, hstrict, h0_feas, hseq,

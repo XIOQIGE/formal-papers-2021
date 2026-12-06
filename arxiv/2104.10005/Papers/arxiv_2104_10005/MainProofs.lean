@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vojtech Dvorak, Ohad Klein, "Probability
-   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005,
+   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005v2,
    https://arxiv.org/abs/2104.10005, DOI: https://doi.org/10.1137/21m1428212. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.Tactic
 /-!
 # Main Rademacher Tail Bounds and Near-Extremal Assembly
 
-This module completes the main proofs of `arXiv:2104.10005` under standard Lean axioms,
+This module completes the main proofs of `arXiv:2104.10005v2` under standard Lean axioms,
 parameterized by an abstract dynamic-programming lower-bound function and its verified
 pointwise and mesh inequalities (`DPAssumptions`):
 
@@ -37,21 +37,18 @@ pointwise and mesh inequalities (`DPAssumptions`):
 ## Source correspondence
 
 - `editedarxivjune.tex`:
-  - Introduction, Theorem 1.1 (`\label{thm:intro-olesz}`, lines 103–108):
-    `thm_intro_olesz_of_DP`.
-  - Introduction, Theorem 1.2 (`\label{thm:intro-olesz2}`, lines 113–118):
+  - Introduction, Theorem 1.1 (lines 103–108): `thm_intro_olesz_of_DP`.
+  - Introduction, Theorem 1.2 (lines 113–118):
     `thm_intro_olesz2_of_DP`, `thm_intro_olesz2_fin_of_DP`.
-  - Introduction, Theorem 1.3 (`\label{thm:intro-lowther}`, lines 121–126):
-    `thm_intro_lowther_of_DP`.
-  - Section 3.5 (`\label{ssec:sqrt7}`, lines 524–533):
+  - Introduction, Theorem 1.3 (lines 121–126): `thm_intro_lowther_of_DP`.
+  - Section 3.5 (lines 524–533):
     `lowther_abs_normalized_of_DP`, `lowther_normalized_of_DP`.
-  - Section 4 (`\label{sec4}`, lines 545–977):
+  - Section 4 (lines 545–977):
     `olesz_subcase_a1_ge_07_of_DP`, `olesz_normalized_of_DP`.
-  - Section 5 (`\label{sec5}`, lines 989–1020):
+  - Section 5 (lines 989–1020):
     `olesz2_case_sum3_le_one_of_DP`, `olesz2_normalized_of_DP`.
-  - Section 6 (`\label{sec6}`, Proposition `\label{combinedprops}`, lines 1066–1068;
-    Proposition `\label{firstpart}`, lines 1104–1106) and Appendix B (`\label{fam2}`,
-    Proposition `\label{secondpart}`, lines 1570–1572):
+  - Section 6 (Proposition 6.2, lines 1066–1068; Proposition 6.3, lines 1104–1106)
+    and Appendix B (Proposition B.1, lines 1570–1572):
     `prop_firstpart_of_DP`, `prop_secondpart_of_DP`, `prop_combinedprops_of_DP`.
 -/
 

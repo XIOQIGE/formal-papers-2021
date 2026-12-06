@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2103_09751.OrliczAddition
 
+import Papers.arxiv_2103_09751.StrictJensen
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Convex.SpecificFunctions.Pow
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
@@ -81,7 +82,7 @@ first-order variational derivation of the Orlicz width Minkowski inequality.
   probability measure (`orliczMixedWidthIntegral_eq_iff_of_brunnMinkowski`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Bornology Filter MeasureTheory Metric Real Set

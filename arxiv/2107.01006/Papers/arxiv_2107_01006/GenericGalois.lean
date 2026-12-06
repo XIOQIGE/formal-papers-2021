@@ -203,6 +203,7 @@ section AlternatingAction
 **alternating Galois action** in `Ω` if `f` is separable, `f` splits in `Ω`, and every even
 permutation of `f.rootSet Ω` is realized by an `M`-automorphism of
 `IntermediateField.adjoin M (f.rootSet Ω)`. -/
+@[nolint defsWithUnderscore]
 def HasAlternatingGaloisAction {k Ω : Type*} [Field k] [Field Ω] [Algebra k Ω]
     (M : IntermediateField k Ω) (f : M[X]) : Prop :=
   let _ : DecidableEq (f.rootSet Ω) := Classical.decEq _

@@ -9,12 +9,13 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2102_13230.Extension
-public import Papers.arxiv_2102_13230.LinkPlanarity
-public import Papers.arxiv_2102_13230.Shells3DCyclic
-public import Papers.arxiv_2102_13230.ThreeManifoldLinks
+public import Papers.arxiv_2102_13230.Defs
 
 import PaperLib.Combinatorics.GraphMinor.Subdivision.Basic
+import Papers.arxiv_2102_13230.Extension
+import Papers.arxiv_2102_13230.LinkPlanarity
+import Papers.arxiv_2102_13230.Shells3DCyclic
+import Papers.arxiv_2102_13230.ThreeManifoldLinks
 
 /-!
 # Exclusion of Non-Wheel 3-Cyclic Shells
@@ -33,11 +34,12 @@ Formalizes Lemmas 4.3 and 4.6 of Arocha and Fernández-Hidalgo (`arXiv:2102.1323
 - Source discrepancies: None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2102_13230
 
-open Finset PreAbstractSimplicialComplex AbstractSimplicialComplex SimpleGraph
+open Finset PreAbstractSimplicialComplex AbstractSimplicialComplex
+  PaperLib.PreAbstractSimplicialComplex SimpleGraph
 
 /-! ### 1. Exclusion of CS₆ and CF₈ under intersection-preserving maps -/
 
@@ -89,10 +91,10 @@ private lemma not_all_adj_five {W : Type*} {G : SimpleGraph W}
     (⟨⟨v, fun h ↦ hadj _ _ h⟩, hinj⟩ : Copy (completeGraph (Fin 5)) G).isTopologicalMinor
 
 /-- Cyclic successor modulo `k` on `Fin k`. -/
-def cycNext {k : ℕ} (hk : 0 < k) (i : Fin k) : Fin k := ⟨(i.1 + 1) % k, Nat.mod_lt _ hk⟩
+@[expose] def cycNext {k : ℕ} (hk : 0 < k) (i : Fin k) : Fin k := ⟨(i.1 + 1) % k, Nat.mod_lt _ hk⟩
 
 /-- Cyclic predecessor modulo `k` on `Fin k`. -/
-def cycPrev {k : ℕ} (hk : 0 < k) (i : Fin k) : Fin k :=
+@[expose] def cycPrev {k : ℕ} (hk : 0 < k) (i : Fin k) : Fin k :=
   ⟨(i.1 + (k - 1)) % k, Nat.mod_lt _ hk⟩
 
 @[simp]
@@ -274,14 +276,15 @@ theorem exists_wheel_of_realizesModel_threeCW {V : Type*} [DecidableEq V]
   have hstep_S : ∀ r : Fin m, H' r ∈ S → H' (cycNext hm0 r) ∈ S := by
     intro r hr; let r' := cycNext hm0 r
     have hcard_inter : ((H' r).1 ∩ (H' r').1).card = 3 := by
+      have hinter := (isCyclicShellFacets_iff.mp hH'_cyc).2.2.2.2
       by_cases hl : r.1 + 1 = m
       · have hr'0 : r' = ⟨0, hm0⟩ := Fin.ext (by simp [r', cycNext, hl])
         have hrm : r.1 = m - 1 := by omega
-        have h := hH'_cyc.2.2.2.2 ⟨0, hm0⟩ r (by dsimp; omega)
+        have h := hinter ⟨0, hm0⟩ r (by dsimp; omega)
         simpa [hrm, ← hr'0, Finset.inter_comm] using h
       · have h1 : r'.1 = r.1 + 1 := by
           dsimp [r', cycNext]; exact Nat.mod_eq_of_lt (by omega)
-        have h := hH'_cyc.2.2.2.2 r r' (by omega)
+        have h := hinter r r' (by omega)
         simpa [h1] using h
     obtain ⟨u, -, hu⟩ := Finset.mem_image.mp hr
     have hor_au : a u ∈ (H' r).1 ∩ (H' r').1 ∨ a (cycNext hk0 u) ∈ (H' r).1 ∩ (H' r').1 := by
@@ -327,10 +330,10 @@ facet-generated precomplexes when `A` covers `α`. -/
 theorem exists_model_facets_of_activeEquiv {p q : ℕ} {α γ : Type*}
     [DecidableEq α] [DecidableEq γ] (A : Fin p → Finset α) (B : Fin q → Finset γ)
     (φ : PreAbstractSimplicialComplex.SimplicialEquiv
-      (PreAbstractSimplicialComplex.ofFacetFinset
-        (Finset.univ.image A)).activeComplex.toPreAbstractSimplicialComplex
-      (PreAbstractSimplicialComplex.ofFacetFinset
-        (Finset.univ.image B)).activeComplex.toPreAbstractSimplicialComplex)
+      (activeComplex (PreAbstractSimplicialComplex.ofFacetFinset
+        (Finset.univ.image A))).toPreAbstractSimplicialComplex
+      (activeComplex (PreAbstractSimplicialComplex.ofFacetFinset
+        (Finset.univ.image B))).toPreAbstractSimplicialComplex)
     (hAcov : ∀ a : α, ∃ r : Fin p, a ∈ A r)
     (hAc : ∀ r, (A r).card = 4) (hBc : ∀ s, (B s).card = 4) :
     ∃ b : α → γ, Function.Injective b ∧ ∀ r : Fin p, ∃ s : Fin q, B s = (A r).image b := by
@@ -348,7 +351,7 @@ theorem exists_model_facets_of_activeEquiv {p q : ℕ} {α γ : Type*}
   have hS_map : S.map (Function.Embedding.subtype _) = A r := by
     ext a; simp only [S, Finset.mem_map]
     exact ⟨fun ⟨_, ⟨x, hx, rfl⟩, h⟩ ↦ h ▸ hx, fun ha ↦ ⟨_, ⟨a, ha, rfl⟩, rfl⟩⟩
-  have hS_act : S ∈ PA.activeComplex := by
+  have hS_act : S ∈ activeComplex PA := by
     rw [mem_activeComplex_iff, hS_map, mem_ofFacetFinset_iff]
     exact ⟨Finset.card_pos.mp (by rw [hAc r]; omega), A r,
       Finset.mem_image_of_mem _ (Finset.mem_univ r), Finset.Subset.rfl⟩
@@ -369,7 +372,7 @@ theorem exists_model_facets_of_spansShell {V' β : Type*} [DecidableEq V'] [Deci
     (hM_cov : ∀ r : β, ∃ i : Fin m, r ∈ M i) (hspan : SpansShell T M) :
     ∃ (b : β → V'), Function.Injective b ∧
       ∀ i : Fin m, ∃ j : Fin k, T j = (M i).image b :=
-  let ⟨e⟩ := hspan
+  let ⟨e⟩ := spansShell_iff.mp hspan
   exists_model_facets_of_activeEquiv M T e.symm hM_cov hM_card hT_card
 
 /-- `facets3CW k` covers every vertex of `Fin (k + 2)` when `0 < k`. -/
@@ -579,7 +582,7 @@ private lemma false_of_wheel_mask_nonplanar {V : Type*} [DecidableEq V]
   classical
   let L := PreAbstractSimplicialComplex.link K.toPreAbstractSimplicialComplex {t}
   have : Finite ↑L.faces := by
-    dsimp [L]; exact (hK.2 t).finite_faces.to_subtype
+    dsimp [L]; exact ((isThreeManifoldTriangulation_iff.mp hK).2 t).finite_faces.to_subtype
   have hfinL : Finite {w : V // ({w} : Finset V) ∈ L} :=
     Finite.of_injective
       (fun u : {w : V // ({w} : Finset V) ∈ L} ↦ (⟨{u.1}, u.2⟩ : L.faces))
@@ -600,13 +603,13 @@ private lemma false_of_wheel_mask_nonplanar {V : Type*} [DecidableEq V]
     · exact absurd heq.symm (ha_ne_b ⟨r₂.1, h2⟩)
     · exact Fin.ext (by have := r₁.isLt; have := r₂.isLt; omega)
   have hadj_pair : ∀ {p q : Fin (k + 1)}, p ≠ q → (∃ T ∈ tris, p ∈ T ∧ q ∈ T) →
-      L.activeComplex.oneSkeleton.Adj (v p) (v q) := by
+      (activeComplex L).oneSkeleton.Adj (v p) (v q) := by
     rintro p q hpq ⟨T, hT, hpT, hqT⟩
-    have hTv : T.image v ∈ L.activeComplex := by
+    have hTv : T.image v ∈ activeComplex L := by
       rw [mem_activeComplex_iff, Finset.map_eq_image, Finset.image_image]
       convert htris_L T hT using 2; ext r; dsimp [v]; split_ifs <;> rfl
     exact AbstractSimplicialComplex.oneSkeleton_adj.mpr ⟨hv_inj.ne hpq,
-      (L.activeComplex.isRelLowerSet_faces hTv).2
+      ((activeComplex L).isRelLowerSet_faces hTv).2
         (Finset.insert_subset (Finset.mem_image_of_mem v hpT)
           (Finset.singleton_subset_iff.mpr (Finset.mem_image_of_mem v hqT)))
         (Finset.insert_nonempty _ _)⟩
@@ -664,13 +667,13 @@ private lemma false_of_wheel_mask_nonplanar {V : Type*} [DecidableEq V]
         all_goals exact fun h ↦ hnot_mem (by simp [br, Fin.ext_iff] at h; simp [Fin.ext h])
     have hpath : ∀ ⦃u w : Fin 3 ⊕ Fin 3⦄,
         (completeBipartiteGraph (Fin 3) (Fin 3)).Adj u w →
-        ∃ p : L.activeComplex.oneSkeleton.Walk (v (br u)) (v (br w)), p.IsPath ∧
+        ∃ p : (activeComplex L).oneSkeleton.Walk (v (br u)) (v (br w)), p.IsPath ∧
           ∀ z ∈ p.support, z = v (br u) ∨ z = v (br w) ∨ ∃ (i' : Fin 2) (j : Fin 3),
             (u = Sum.inl i'.succ ∧ w = Sum.inr j ∨ u = Sum.inr j ∧ w = Sum.inl i'.succ) ∧
             maskHasEdge k mask (![l1, l2] i') (![r0, r1, r2] j) = false ∧
             z = v (mid i' j).castSucc := by
       have hLR : ∀ (i j : Fin 3),
-          ∃ p : L.activeComplex.oneSkeleton.Walk (v (br (Sum.inl i))) (v (br (Sum.inr j))),
+          ∃ p : (activeComplex L).oneSkeleton.Walk (v (br (Sum.inl i))) (v (br (Sum.inr j))),
             p.IsPath ∧ ∀ z ∈ p.support, z = v (br (Sum.inl i)) ∨ z = v (br (Sum.inr j)) ∨
               ∃ (i' : Fin 2), i = i'.succ ∧
                 maskHasEdge k mask (![l1, l2] i') (![r0, r1, r2] j) = false ∧
@@ -795,9 +798,11 @@ private lemma not_subset_of_three_inter_facet
     (hrOf_spec i ▸ Finset.image_subset_image hU_sub_i : U.image b' ⊆ (f (W i)).1)
     (hrOf_spec s' ▸ Finset.image_subset_image hU_sub_s' : U.image b' ⊆ (f (W s')).1)
     hU_in_fE with h1 | h2 | h3
-  · exact hs'_ne_i (hW_inj (hf.1.1 h1)).symm
-  · exact hb_not_E ((Subtype.ext_iff.mp (hf.1.1 h2)) ▸ (by rw [hW_eq i]; simp))
-  · exact hb_not_E ((Subtype.ext_iff.mp (hf.1.1 h3)) ▸ (by rw [hW_eq s']; simp))
+  · exact hs'_ne_i (hW_inj ((isIntersectionPreserving_iff.mp hf).1.1 h1)).symm
+  · exact hb_not_E ((Subtype.ext_iff.mp
+      ((isIntersectionPreserving_iff.mp hf).1.1 h2)) ▸ (by rw [hW_eq i]; simp))
+  · exact hb_not_E ((Subtype.ext_iff.mp
+      ((isIntersectionPreserving_iff.mp hf).1.1 h3)) ▸ (by rw [hW_eq s']; simp))
 
 private lemma exists_link_chord_of_model
     {V V' : Type*} [DecidableEq V] [DecidableEq V']
@@ -864,7 +869,7 @@ private lemma exists_link_chord_of_model
   have hUsub_r : U ⊆ M (rOf i) := Finset.filter_subset _ _
   have hU3 : U.card = 3 := by
     rw [← Finset.card_image_of_injective _ hb'_inj, filter_mem_image_eq_inter,
-      ← hrOf_spec i, ← hf.2 J (W i),
+      ← hrOf_spec i, ← (isIntersectionPreserving_iff.mp hf).2 J (W i),
       show J.1 ∩ (W i).1 = {a i, a (nx i), t} from Finset.eq_of_subset_of_card_le
         (fun z hz ↦ by
           obtain ⟨hzJ, hzW⟩ := Finset.mem_inter.mp hz; rw [hW_eq i] at hzW
@@ -890,7 +895,8 @@ private lemma exists_link_chord_of_model
       exact Finset.mem_inter.mpr
         ⟨(Finset.mem_filter.mp hqU).2, hs' ▸ Finset.mem_image_of_mem b' hqs⟩
     rw [← Finset.card_image_of_injective _ hb'_inj] at hs
-    exact (hs.trans (Finset.card_le_card hsub_img)).trans_eq (hf.2 J (W s')).symm
+    exact (hs.trans (Finset.card_le_card hsub_img)).trans_eq
+      ((isIntersectionPreserving_iff.mp hf).2 J (W s')).symm
   have hhit : ∀ s' : Fin k, 2 ≤ (J.1 ∩ (W s').1).card →
       ∃ z ∈ ({a i, a (nx i), α} : Finset V), z ∈ ({a s', a (nx s')} : Finset V) := fun s' hs' ↦ by
     by_contra hnone; push Not at hnone
@@ -983,9 +989,10 @@ private lemma fin6_not_eq_s3 (k : Fin 6) :
     ∀ x ∈ ({k, nx k, nx (nx k)} : Finset (Fin 6)), x ≠ s3 ∧ x ≠ nx s3 := by
   revert k; decide
 
-/-- **Lemma 4.3 (model form)**: If $f : \Delta_3 \to \Delta'_3$ is intersection-preserving between
-closed $3$-manifold triangulations and $\{H_0, \dots, H_5\}$ realizes $3CW_6$, then
-$\{f(H_0), \dots, f(H_5)\}$ cannot realize $CS_6$. -/
+/-- **Lemma 4.3 (model form, using Corollary 4.5)**: If
+$f : \Delta_3 \to \Delta'_3$ is intersection-preserving between closed $3$-manifold triangulations
+and $\{H_0, \dots, H_5\}$ realizes $3CW_6$, then $\{f(H_0), \dots, f(H_5)\}$ cannot realize
+$CS_6$. -/
 theorem not_realizesModel_CS6_of_realizesModel_threeCW
     {V V' : Type*} [DecidableEq V] [DecidableEq V']
     {K : AbstractSimplicialComplex V} {K' : AbstractSimplicialComplex V'}
@@ -1018,8 +1025,9 @@ theorem not_realizesModel_CS6_of_realizesModel_threeCW
              Finset.card_pair (ha_ne_t _)]⟩
     let Q : Finset (Fin 6) := Finset.univ.filter fun q : Fin 6 ↦ b' q ∈ (f Ek).1
     have hQ_inter : ∀ s : Fin 6, (Q ∩ facetsCS6 (rOf s)).card = (Ek.1 ∩ (W s).1).card := fun s ↦ by
-      rw [← Finset.card_image_of_injective _ hb'_inj, hf.2 Ek (W s), hrOf_spec s,
-        ← filter_mem_image_eq_inter]
+      rw [← Finset.card_image_of_injective _ hb'_inj,
+        (isIntersectionPreserving_iff.mp hf).2 Ek (W s),
+        hrOf_spec s, ← filter_mem_image_eq_inter]
       congr 2; ext q
       simp only [Q, Finset.mem_inter, Finset.mem_filter, Finset.mem_univ, true_and]
       exact and_comm
@@ -1134,9 +1142,10 @@ theorem not_spans_CS6_of_isIntersectionPreserving
     (exists_model_facets_of_spansShell (fun j ↦ (f (H j)).1) facetsCS6
       (fun j ↦ (f (H j)).2.2) (fun r ↦ by revert r; decide) (by decide) hG_cs6)
 
-/-- **Lemma 4.6 (model form)**: If $f : \Delta_3 \to \Delta'_3$ is intersection-preserving between
-closed $3$-manifold triangulations and $\{H_0, \dots, H_7\}$ realizes $3CW_8$, then
-$\{f(H_0), \dots, f(H_7)\}$ cannot realize $CF_8$. -/
+/-- **Lemma 4.6 (model form, using Corollary 4.8)**: If
+$f : \Delta_3 \to \Delta'_3$ is intersection-preserving between closed $3$-manifold triangulations
+and $\{H_0, \dots, H_7\}$ realizes $3CW_8$, then $\{f(H_0), \dots, f(H_7)\}$ cannot realize
+$CF_8$. -/
 theorem not_realizesModel_CF8_of_realizesModel_threeCW
     {V V' : Type*} [DecidableEq V] [DecidableEq V']
     {K : AbstractSimplicialComplex V} {K' : AbstractSimplicialComplex V'}

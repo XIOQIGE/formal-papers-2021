@@ -21,7 +21,7 @@ ordering and boundary hypotheses documented in `Papers/arxiv_2105_10710/README.m
 (`## Formalization Notes`) for Addea Gupta, *Diophantus Equations and Partially Ordered Sets*
 (`arXiv:2105.10710v1`, `Project.tex`):
 
-1. **Section 1 & Theorem 2.1 (``, lines 68–75, 122–123)**: Both the inequality
+1. **Section 1 & Theorem 2.1 (`Project.tex`, lines 68–75, 122–123)**: Both the inequality
    `a₁! ⋯ aₙ! ≥ b₁! ⋯ bₖ!` and its equality criterion `a = b` require `(a₁, …, aₙ)` and
    `(b₁, …, bₖ)` to be ordered non-increasingly (`a₁ ≥ ⋯ ≥ aₙ`, `b₁ ≥ ⋯ ≥ bₖ`).
    * `Papers.arxiv_2105_10710.erratum_majorizing_ineq_counterexample`: `(3, 2) ≻ (1, 4)` has
@@ -29,11 +29,12 @@ ordering and boundary hypotheses documented in `Papers/arxiv_2105_10710/README.m
    * `Papers.arxiv_2105_10710.erratum_majorizing_eq_counterexample`: `(2, 1) ≻ (1, 2)` has
      `2! · 1! = 1! · 2! = 2` despite `(2, 1) ≠ (1, 2)`.
 
-2. **Section 1 Theorem A & Section 2 Theorem 2.3 (``, lines 80–85, 178–187)**:
+2. **Section 1 Theorem A & Section 2 Theorem 2.3 (`Project.tex`, lines 80–85, 178–187)**:
    Both sequences must be ordered non-increasingly, and under weak majorization
-   `a₁ + ⋯ + aₙ ≥ b₁ + ⋯ + bₖ` (Section 1, line 72) an auxiliary condition at `x = 1`
-   (`a.sum = b.sum ∨ 1 ≤ f 1` for strictly increasing ratios; `a.sum = b.sum ∨ f 1 ≤ 1` for
-   strictly decreasing ratios) is needed.
+   `a₁ + ⋯ + aₙ ≥ b₁ + ⋯ + bₖ` (Section 1, line 72) the sharp auxiliary condition
+   `a.sum = b.sum ∨ f 1 ≤ f 2` (`a.sum = b.sum ∨ f 1 < f 2` for equality) for strictly
+   increasing ratios, and `a.sum = b.sum ∨ f 2 ≤ f 1` (`a.sum = b.sum ∨ f 2 < f 1` for
+   equality) for strictly decreasing ratios, is needed.
    * `Papers.arxiv_2105_10710.erratum_main_nonincreasing_counterexample`: `f(x) = 2^{x(x-1)/2}`
      on `(3, 2) ≻ (1, 4)` gives `f(3) f(2) = 16 < 64 = f(1) f(4)`.
    * `Papers.arxiv_2105_10710.erratum_main_mono_weak_sum_counterexample`:
@@ -42,17 +43,22 @@ ordering and boundary hypotheses documented in `Papers/arxiv_2105_10710/README.m
    * `Papers.arxiv_2105_10710.erratum_main_anti_weak_sum_counterexample`:
      `f(x) = 4^x · (1/2)^{x(x-1)/2}` on `(2, 2) ≻ (2, 1)` gives `f(2) f(1) = 32 < 64 = f(2) f(2)`.
 
-3. **Section 1 Theorem B & Section 2 Theorem 2.4 (``, lines 93–98, 203–212)**:
-   Both sequences must be ordered non-increasingly, and under weak majorization an auxiliary
-   condition at `x = 1` (`a.sum = b.sum ∨ 0 ≤ f 1` / `a.sum = b.sum ∨ f 1 ≤ 0`) is needed.
+3. **Section 1 Theorem B & Section 2 Theorem 2.4 (`Project.tex`, lines 93–98, 203–212)**:
+   Both sequences must be ordered non-increasingly, and under weak majorization the sharp
+   auxiliary condition `a.sum = b.sum ∨ f 1 ≤ f 2` (`a.sum = b.sum ∨ f 1 < f 2` for equality)
+   for strictly increasing differences, and `a.sum = b.sum ∨ f 2 ≤ f 1`
+   (`a.sum = b.sum ∨ f 2 < f 1` for equality) for strictly decreasing differences, is needed.
    * `Papers.arxiv_2105_10710.erratum_main2_nonincreasing_counterexample`: `f(x) = x^2` on
      `(3, 2) ≻ (1, 4)` gives `f(3) + f(2) = 13 < 17 = f(1) + f(4)`.
    * `Papers.arxiv_2105_10710.erratum_main2_mono_weak_sum_counterexample`: `f(x) = x^2 - 4x` on
      `(2, 2) ≻ (2, 1)` gives `f(2) + f(2) = -8 < -7 = f(2) + f(1)`.
    * `Papers.arxiv_2105_10710.erratum_main2_anti_weak_sum_counterexample`: `f(x) = 4x - x^2` on
      `(2, 2) ≻ (2, 1)` gives `f(2) + f(1) = 7 < 8 = f(2) + f(2)`.
+   * `Papers.arxiv_2105_10710.erratum_weak_sum_equality_boundary_counterexamples`: `f 1 = f 2`
+     counterexamples showing strict `<` is required for equality characterization in Theorems A/2.3
+     and B/2.4.
 
-4. **Section 3, Theorem 3.2(2) (``, line 234)**:
+4. **Section 3, Theorem 3.2(2) (`Project.tex`, line 234)**:
    Under weak majorization `a₁ + ⋯ + aₙ ≥ b₁ + ⋯ + bₖ` without `a.sum = b.sum`, the uniqueness
    characterization for `f(x) = x / ((x - 1)!)^(1 / (x - 1))` fails even when all entries are `≥ 2`
    or when both sequences have equal length.
@@ -74,13 +80,14 @@ ordering and boundary hypotheses documented in `Papers/arxiv_2105_10710/README.m
    * `Papers.arxiv_2105_10710.erratum_linearRecurrence_uniqueness_counterexample`.
 
 7. **Section 3, Theorems 3.2 & 3.4 (lines 230–312)**:
-   Without non-increasing order, `(2, 1) ≻ (1, 2)` has equal length, equal sum, and
-   `(2, 1) ≠ (1, 2)`, yet gives equal product for `factorialDivSelfPow` and equal sums for
-   `((n + 1)!)^(1 / (n + 2))` and `((n + 2)!)^(1 / (n + 2))`.
+   Without non-increasing order, `(2, 1) ≻ (1, 2)` and `(3, 2) ≻ (2, 3)` have equal length, equal
+   sum, and `a ≠ b`, yet give equal products and sums for all parts of Theorems 3.2 and 3.4
+   (including with all entries `≥ 2`).
    * `Papers.arxiv_2105_10710.counterexample_thm3_2_thm3_4_nonincreasing`.
+   * `Papers.arxiv_2105_10710.counterexample_thm3_2_thm3_4_two_le_nonincreasing`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Nat
 
@@ -118,7 +125,7 @@ private theorem tri_succ_eq (x : ℕ) : (x + 1) * x / 2 = x * (x - 1) / 2 + x :=
     rw [hk]
     omega
 
-/-- **Counterexample 1(a) (Section 1 & Theorem 2.1, ``, lines 68–75, 122–123)**:
+/-- **Counterexample 1(a) (Section 1 & Theorem 2.1, lines 68–75, 122–123)**:
 Without non-increasing order, `(3, 2) ≻ (1, 4)` satisfies `3! · 2! = 12 < 24 = 1! · 4!`. -/
 theorem erratum_majorizing_ineq_counterexample :
     let a := PosSeq.ofList [3, 2]
@@ -126,7 +133,7 @@ theorem erratum_majorizing_ineq_counterexample :
     Majorizes a b ∧ a.factorialProd < b.factorialProd :=
   ⟨majorizes_32_14, by simp only [PosSeq.factorialProd_cons, PosSeq.factorialProd_nil]; decide⟩
 
-/-- **Counterexample 1(b) (Section 1 & Theorem 2.1, ``, lines 68–75, 122–123)**:
+/-- **Counterexample 1(b) (Section 1 & Theorem 2.1, lines 68–75, 122–123)**:
 Without non-increasing order, `(2, 1) ≻ (1, 2)` satisfies `2! · 1! = 1! · 2!` with
 `(2, 1) ≠ (1, 2)`. -/
 theorem erratum_majorizing_eq_counterexample :
@@ -137,7 +144,7 @@ theorem erratum_majorizing_eq_counterexample :
     by simp only [PosSeq.factorialProd_cons, PosSeq.factorialProd_nil]; decide,
     by rw [ne_eq, PosSeq.ext_iff]; decide⟩
 
-/-- **Counterexample 2(a) (Section 1 Theorem A & Theorem 2.3, ``, lines 80–85,
+/-- **Counterexample 2(a) (Section 1 Theorem A & Theorem 2.3, lines 80–85,
 178–187)**:
 Without non-increasing order, `f(x) = 2^{x(x-1)/2}` satisfies `f(0) = 1`, `f(x) > 0`, and strictly
 increasing `f(x+1)/f(x) = 2^x`, yet `(3, 2) ≻ (1, 4)` with equal sum `5` gives
@@ -161,9 +168,8 @@ theorem erratum_main_nonincreasing_counterexample :
   · simp only [PosSeq.evalProd_cons, PosSeq.evalProd_nil, PNat.val_ofNat]
     norm_num
 
-/-- **Counterexample 2(b) (Section 1 Theorem A & Theorem 2.3, ``, lines 80–85,
-178–187)**:
-Under weak majorization `a.sum ≥ b.sum`, without `a.sum = b.sum ∨ 1 ≤ f 1`,
+/-- **Counterexample 2(b) (Section 1 Theorem A & Theorem 2.3, lines 80–85, 178–187)**:
+Under weak majorization `a.sum ≥ b.sum`, without `a.sum = b.sum ∨ f 1 ≤ f 2`,
 `f(x) = (1/4)^x · 2^{x(x-1)/2}` satisfies `f(0) = 1`, `f(x) > 0`, and strictly increasing
 `f(x+1)/f(x) = (1/4) · 2^x`, yet non-increasing `(2, 2) ≻ (2, 1)` gives
 `f(2) f(2) = 1/64 < 1/32 = f(2) f(1)`. -/
@@ -193,9 +199,8 @@ theorem erratum_main_mono_weak_sum_counterexample :
   · simp only [PosSeq.evalProd_cons, PosSeq.evalProd_nil, PNat.val_ofNat]
     norm_num
 
-/-- **Counterexample 2(c) (Section 1 Theorem A & Theorem 2.3, ``, lines 80–85,
-178–187)**:
-Under weak majorization `a.sum ≥ b.sum`, without `a.sum = b.sum ∨ f 1 ≤ 1`,
+/-- **Counterexample 2(c) (Section 1 Theorem A & Theorem 2.3, lines 80–85, 178–187)**:
+Under weak majorization `a.sum ≥ b.sum`, without `a.sum = b.sum ∨ f 2 ≤ f 1`,
 `f(x) = 4^x · (1/2)^{x(x-1)/2}` satisfies `f(0) = 1`, `f(x) > 0`, and strictly decreasing
 `f(x+1)/f(x) = 4 · (1/2)^x`, yet non-increasing `(2, 2) ≻ (2, 1)` gives
 `f(2) f(1) = 32 < 64 = f(2) f(2)`. -/
@@ -225,8 +230,7 @@ theorem erratum_main_anti_weak_sum_counterexample :
   · simp only [PosSeq.evalProd_cons, PosSeq.evalProd_nil, PNat.val_ofNat]
     norm_num
 
-/-- **Counterexample 3(a) (Section 1 Theorem B & Theorem 2.4, ``, lines 93–98,
-203–212)**:
+/-- **Counterexample 3(a) (Section 1 Theorem B & Theorem 2.4, lines 93–98, 203–212)**:
 Without non-increasing order, `f(x) = x^2` satisfies `f(0) = 0` and strictly increasing
 `f(x+1) - f(x) = 2x + 1`, yet `(3, 2) ≻ (1, 4)` with equal sum `5` gives
 `f(3) + f(2) = 13 < 17 = f(1) + f(4)`. -/
@@ -247,9 +251,8 @@ theorem erratum_main2_nonincreasing_counterexample :
   · simp only [PosSeq.evalSum_cons, PosSeq.evalSum_nil, PNat.val_ofNat]
     norm_num
 
-/-- **Counterexample 3(b) (Section 1 Theorem B & Theorem 2.4, ``, lines 93–98,
-203–212)**:
-Under weak majorization `a.sum ≥ b.sum`, without `a.sum = b.sum ∨ 0 ≤ f 1`, `f(x) = x^2 - 4x`
+/-- **Counterexample 3(b) (Section 1 Theorem B & Theorem 2.4, lines 93–98, 203–212)**:
+Under weak majorization `a.sum ≥ b.sum`, without `a.sum = b.sum ∨ f 1 ≤ f 2`, `f(x) = x^2 - 4x`
 satisfies `f(0) = 0` and strictly increasing `f(x+1) - f(x) = 2x - 3`, yet non-increasing
 `(2, 2) ≻ (2, 1)` gives `f(2) + f(2) = -8 < -7 = f(2) + f(1)`. -/
 theorem erratum_main2_mono_weak_sum_counterexample :
@@ -271,9 +274,8 @@ theorem erratum_main2_mono_weak_sum_counterexample :
   · simp only [PosSeq.evalSum_cons, PosSeq.evalSum_nil, PNat.val_ofNat]
     norm_num
 
-/-- **Counterexample 3(c) (Section 1 Theorem B & Theorem 2.4, ``, lines 93–98,
-203–212)**:
-Under weak majorization `a.sum ≥ b.sum`, without `a.sum = b.sum ∨ f 1 ≤ 0`, `f(x) = 4x - x^2`
+/-- **Counterexample 3(c) (Section 1 Theorem B & Theorem 2.4, lines 93–98, 203–212)**:
+Under weak majorization `a.sum ≥ b.sum`, without `a.sum = b.sum ∨ f 2 ≤ f 1`, `f(x) = 4x - x^2`
 satisfies `f(0) = 0` and strictly decreasing `f(x+1) - f(x) = 3 - 2x`, yet non-increasing
 `(2, 2) ≻ (2, 1)` gives `f(2) + f(1) = 7 < 8 = f(2) + f(2)`. -/
 theorem erratum_main2_anti_weak_sum_counterexample :
@@ -383,20 +385,20 @@ private theorem rawSelfDiv_four_cube :
     ← Real.rpow_mul (by norm_num)]
   norm_num
 
-/-- Counterexample for Section 3, Theorem 3.2(2) (``, `Project.tex`, line 234)
+/-- Counterexample for Section 3, Theorem 3.2(2) (`Project.tex`, line 234)
 under weak majorization without equal sum: the non-increasing sequences `(4, 4, 4, 4, 4, 4, 3, 3)`
 and `(2, 2, 2, 2, 2, 2, 2, 2, 2)` have all entries `≥ 2`, satisfy `a ≻ b` and `a ≠ b`, and yield
 the same product `512` for both `selfDivFactorialRoot` and the raw formula
 `x ↦ x / ((x - 1)!)^(1 / (x - 1))`. -/
 theorem erratum_thm3_2_part2_weak_sum_counterexample :
-    let a := PosSeq.ofList [4, 4, 4, 4, 4, 4, 3, 3]
+    (let a := PosSeq.ofList [4, 4, 4, 4, 4, 4, 3, 3]
     let b := PosSeq.ofList [2, 2, 2, 2, 2, 2, 2, 2, 2]
     a.IsNonIncreasing ∧ b.IsNonIncreasing ∧
       (∀ x ∈ a.toList, 2 ≤ (x : ℕ)) ∧ (∀ y ∈ b.toList, 2 ≤ (y : ℕ)) ∧
       Majorizes a b ∧ a ≠ b ∧
       a.evalProd selfDivFactorialRoot = b.evalProd selfDivFactorialRoot ∧
       a.evalProd (fun x : ℕ ↦ (x : ℝ) / ((x - 1)! : ℝ) ^ (1 / ((x : ℝ) - 1))) =
-        b.evalProd (fun x : ℕ ↦ (x : ℝ) / ((x - 1)! : ℝ) ^ (1 / ((x : ℝ) - 1))) := by
+        b.evalProd (fun x : ℕ ↦ (x : ℝ) / ((x - 1)! : ℝ) ^ (1 / ((x : ℝ) - 1)))) := by
   dsimp only
   let g : ℕ → ℝ := fun x ↦ (x : ℝ) / ((x - 1)! : ℝ) ^ (1 / ((x : ℝ) - 1))
   have ha_eq : PosSeq.ofList [4, 4, 4, 4, 4, 4, 3, 3] =
@@ -429,15 +431,15 @@ theorem erratum_thm3_2_part2_weak_sum_counterexample :
     by decide, by decide, majorizes_4x6_3x2_2x9,
     by rw [ne_eq, PosSeq.ext_iff]; decide, hself, hraw⟩
 
-/-- Counterexample for Section 3, Theorem 3.2(2) (``, `Project.tex`, line 234)
+/-- Counterexample for Section 3, Theorem 3.2(2) (`Project.tex`, line 234)
 showing that equal length does not replace equal sum: the non-increasing sequences `(4, 4, 4, 1)`
 and `(2, 2, 2, 2)` satisfy `a ≻ b`, `a.length = b.length`, `a ≠ b`, and yield the same product
 `16` under `selfDivFactorialRoot`. -/
 theorem erratum_thm3_2_part2_equal_len_counterexample :
-    let a := PosSeq.ofList [4, 4, 4, 1]
+    (let a := PosSeq.ofList [4, 4, 4, 1]
     let b := PosSeq.ofList [2, 2, 2, 2]
     a.IsNonIncreasing ∧ b.IsNonIncreasing ∧ Majorizes a b ∧ a.length = b.length ∧ a ≠ b ∧
-      a.evalProd selfDivFactorialRoot = b.evalProd selfDivFactorialRoot := by
+      a.evalProd selfDivFactorialRoot = b.evalProd selfDivFactorialRoot) := by
   dsimp only
   have ha_eq : PosSeq.ofList [4, 4, 4, 1] =
       PosSeq.ofList (List.replicate 3 (4 : ℕ+) ++ [(1 : ℕ+)]) := rfl
@@ -462,14 +464,14 @@ When the non-increasing order hypothesis is dropped, `(2, 1) ≻ (1, 2)` has equ
 sum, and `(2, 1) ≠ (1, 2)`, yet gives equal product for `factorialDivSelfPow` and equal sums for
 `((n + 1)!)^(1 / (n + 2))` and `((n + 2)!)^(1 / (n + 2))`. -/
 theorem counterexample_thm3_2_thm3_4_nonincreasing :
-    let a := PosSeq.ofList [2, 1]
+    (let a := PosSeq.ofList [2, 1]
     let b := PosSeq.ofList [1, 2]
     Majorizes a b ∧ a.length = b.length ∧ a.sum = b.sum ∧ a ≠ b ∧
       a.evalProd factorialDivSelfPow = b.evalProd factorialDivSelfPow ∧
       a.evalSum (fun n ↦ ((n + 1)! : ℝ) ^ (1 / ((n : ℝ) + 2))) =
         b.evalSum (fun n ↦ ((n + 1)! : ℝ) ^ (1 / ((n : ℝ) + 2))) ∧
       a.evalSum (fun n ↦ ((n + 2)! : ℝ) ^ (1 / ((n : ℝ) + 2))) =
-        b.evalSum (fun n ↦ ((n + 2)! : ℝ) ^ (1 / ((n : ℝ) + 2))) := by
+        b.evalSum (fun n ↦ ((n + 2)! : ℝ) ^ (1 / ((n : ℝ) + 2)))) := by
   dsimp only
   refine ⟨majorizes_21_12, by simp [PosSeq.length_ofList],
     by rw [PosSeq.sum_ofList, PosSeq.sum_ofList]; decide,
@@ -477,5 +479,105 @@ theorem counterexample_thm3_2_thm3_4_nonincreasing :
   · simp only [PosSeq.evalProd_cons, PosSeq.evalProd_nil, PNat.val_ofNat]; ring
   · simp only [PosSeq.evalSum_cons, PosSeq.evalSum_nil, PNat.val_ofNat]; ring
   · simp only [PosSeq.evalSum_cons, PosSeq.evalSum_nil, PNat.val_ofNat]; ring
+
+/-- **Counterexample 2(d) / 3(d) (Equality boundary `f 1 = f 2` in Theorems A/2.3 and B/2.4)**:
+Even when the non-strict inequality holds (`f 1 ≤ f 2` or `f 2 ≤ f 1`), if `f 1 = f 2` then
+`(2, 2) ≻ (2, 1)` yields equality despite `(2, 2) ≠ (2, 1)`, showing the strict `<` condition
+in `prod_eq_iff_*` and `sum_eq_iff_*` is sharp in all four monotonicity variants. -/
+theorem erratum_weak_sum_equality_boundary_counterexamples :
+    let a := PosSeq.ofList [2, 2]
+    let b := PosSeq.ofList [2, 1]
+    let f₁ : ℕ → ℝ := fun x ↦ (1 / 2 : ℝ) ^ x * (2 : ℝ) ^ (x * (x - 1) / 2)
+    let f₂ : ℕ → ℝ := fun x ↦ (2 : ℝ) ^ x * (1 / 2 : ℝ) ^ (x * (x - 1) / 2)
+    let g₁ : ℕ → ℝ := fun x ↦ (x : ℝ) ^ 2 - 3 * (x : ℝ)
+    let g₂ : ℕ → ℝ := fun x ↦ 3 * (x : ℝ) - (x : ℝ) ^ 2
+    a.IsNonIncreasing ∧ b.IsNonIncreasing ∧ Majorizes a b ∧ a ≠ b ∧
+      f₁ 0 = 1 ∧ (∀ x, 0 < f₁ x) ∧ StrictMono (fun x ↦ f₁ (x + 1) / f₁ x) ∧
+      f₁ 1 = f₁ 2 ∧ a.evalProd f₁ = b.evalProd f₁ ∧
+      f₂ 0 = 1 ∧ (∀ x, 0 < f₂ x) ∧ StrictAnti (fun x ↦ f₂ (x + 1) / f₂ x) ∧
+      f₂ 1 = f₂ 2 ∧ a.evalProd f₂ = b.evalProd f₂ ∧
+      g₁ 0 = 0 ∧ StrictMono (fun x ↦ g₁ (x + 1) - g₁ x) ∧
+      g₁ 1 = g₁ 2 ∧ a.evalSum g₁ = b.evalSum g₁ ∧
+      g₂ 0 = 0 ∧ StrictAnti (fun x ↦ g₂ (x + 1) - g₂ x) ∧
+      g₂ 1 = g₂ 2 ∧ a.evalSum g₂ = b.evalSum g₂ := by
+  dsimp only
+  have hf₁_mono : StrictMono fun x : ℕ ↦
+      ((1 / 2 : ℝ) ^ (x + 1) * (2 : ℝ) ^ ((x + 1) * (x + 1 - 1) / 2)) /
+        ((1 / 2 : ℝ) ^ x * (2 : ℝ) ^ (x * (x - 1) / 2)) := by
+    have hr : (fun x : ℕ ↦
+        ((1 / 2 : ℝ) ^ (x + 1) * (2 : ℝ) ^ ((x + 1) * (x + 1 - 1) / 2)) /
+          ((1 / 2 : ℝ) ^ x * (2 : ℝ) ^ (x * (x - 1) / 2))) =
+        fun x : ℕ ↦ (1 / 2 : ℝ) * (2 : ℝ) ^ x := by
+      ext x
+      rw [Nat.add_sub_cancel, pow_succ', tri_succ_eq, pow_add]
+      have h1 : (1 / 2 : ℝ) ^ x ≠ 0 := by positivity
+      have h2 : (2 : ℝ) ^ (x * (x - 1) / 2) ≠ 0 := by positivity
+      field_simp [h1, h2]
+    rw [hr]
+    exact (pow_right_strictMono₀ one_lt_two).const_mul (by norm_num)
+  have hf₂_anti : StrictAnti fun x : ℕ ↦
+      ((2 : ℝ) ^ (x + 1) * (1 / 2 : ℝ) ^ ((x + 1) * (x + 1 - 1) / 2)) /
+        ((2 : ℝ) ^ x * (1 / 2 : ℝ) ^ (x * (x - 1) / 2)) := by
+    have hr : (fun x : ℕ ↦
+        ((2 : ℝ) ^ (x + 1) * (1 / 2 : ℝ) ^ ((x + 1) * (x + 1 - 1) / 2)) /
+          ((2 : ℝ) ^ x * (1 / 2 : ℝ) ^ (x * (x - 1) / 2))) =
+        fun x : ℕ ↦ (2 : ℝ) * (1 / 2 : ℝ) ^ x := by
+      ext x
+      rw [Nat.add_sub_cancel, pow_succ', tri_succ_eq, pow_add]
+      have h1 : (2 : ℝ) ^ x ≠ 0 := by positivity
+      have h2 : (1 / 2 : ℝ) ^ (x * (x - 1) / 2) ≠ 0 := by positivity
+      field_simp [h1, h2]
+    rw [hr]
+    exact (pow_right_strictAnti₀ (by norm_num) (by norm_num)).const_mul (by norm_num)
+  have hg₁_mono : StrictMono fun x : ℕ ↦
+      (((x + 1 : ℕ) : ℝ) ^ 2 - 3 * ((x + 1 : ℕ) : ℝ)) - ((x : ℝ) ^ 2 - 3 * (x : ℝ)) := by
+    intro m n hmn
+    have hlt : (m : ℝ) < (n : ℝ) := Nat.cast_lt.mpr hmn
+    dsimp only; push_cast; nlinarith
+  have hg₂_anti : StrictAnti fun x : ℕ ↦
+      (3 * ((x + 1 : ℕ) : ℝ) - ((x + 1 : ℕ) : ℝ) ^ 2) - (3 * (x : ℝ) - (x : ℝ) ^ 2) := by
+    intro m n hmn
+    have hlt : (m : ℝ) < (n : ℝ) := Nat.cast_lt.mpr hmn
+    dsimp only; push_cast; nlinarith
+  refine ⟨by simp [PosSeq.isNonIncreasing_ofList], by simp [PosSeq.isNonIncreasing_ofList],
+    majorizes_22_21, by rw [ne_eq, PosSeq.ext_iff]; decide,
+    by norm_num, fun _ ↦ by positivity, hf₁_mono, by norm_num, ?_,
+    by norm_num, fun _ ↦ by positivity, hf₂_anti, by norm_num, ?_,
+    by norm_num, hg₁_mono, by norm_num, ?_,
+    by norm_num, hg₂_anti, by norm_num, ?_⟩ <;>
+  · simp only [PosSeq.evalProd_cons, PosSeq.evalProd_nil, PosSeq.evalSum_cons,
+      PosSeq.evalSum_nil, PNat.val_ofNat]
+    norm_num
+
+private theorem majorizes_32_23 :
+    Majorizes (PosSeq.ofList [3, 2]) (PosSeq.ofList [2, 3]) :=
+  majorizes_of_fin (by decide) (by decide) (by decide)
+
+/-- **Counterexample 6(b) (Section 3, Theorems 3.2 & 3.4 with entries `≥ 2`, lines 230–312)**:
+Without non-increasing order, `(3, 2) ≻ (2, 3)` has all entries `≥ 2`, equal length, equal sum,
+and `(3, 2) ≠ (2, 3)`, yet gives equal products for all three equations of Theorem 3.2 and equal
+sums for both equations of Theorem 3.4. -/
+theorem counterexample_thm3_2_thm3_4_two_le_nonincreasing :
+    (let a := PosSeq.ofList [3, 2]
+    let b := PosSeq.ofList [2, 3]
+    Majorizes a b ∧ a.length = b.length ∧ a.sum = b.sum ∧ a ≠ b ∧
+      (∀ x ∈ a.toList, 2 ≤ (x : ℕ)) ∧ (∀ y ∈ b.toList, 2 ≤ (y : ℕ)) ∧
+      a.evalProd factorialDivSelfPow = b.evalProd factorialDivSelfPow ∧
+      a.evalProd selfDivFactorialRoot = b.evalProd selfDivFactorialRoot ∧
+      a.evalProd (fun x : ℕ ↦ (x : ℝ) / ((x - 1)! : ℝ) ^ (1 / ((x : ℝ) - 1))) =
+        b.evalProd (fun x : ℕ ↦ (x : ℝ) / ((x - 1)! : ℝ) ^ (1 / ((x : ℝ) - 1))) ∧
+      a.evalProd (fun x : ℕ ↦ (x : ℝ) ^ (x + 1) / ((x - 1)! : ℝ) ^ (1 / ((x : ℝ) - 1))) =
+        b.evalProd (fun x : ℕ ↦ (x : ℝ) ^ (x + 1) / ((x - 1)! : ℝ) ^ (1 / ((x : ℝ) - 1))) ∧
+      a.evalSum (fun n ↦ ((n + 1)! : ℝ) ^ (1 / ((n : ℝ) + 2))) =
+        b.evalSum (fun n ↦ ((n + 1)! : ℝ) ^ (1 / ((n : ℝ) + 2))) ∧
+      a.evalSum (fun n ↦ ((n + 2)! : ℝ) ^ (1 / ((n : ℝ) + 2))) =
+        b.evalSum (fun n ↦ ((n + 2)! : ℝ) ^ (1 / ((n : ℝ) + 2)))) := by
+  dsimp only
+  refine ⟨majorizes_32_23, by simp [PosSeq.length_ofList],
+    by rw [PosSeq.sum_ofList, PosSeq.sum_ofList]; decide,
+    by rw [ne_eq, PosSeq.ext_iff]; decide, by decide, by decide, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+  · simp only [PosSeq.evalProd_cons, PosSeq.evalProd_nil, PosSeq.evalSum_cons,
+      PosSeq.evalSum_nil, PNat.val_ofNat]
+    ring
 
 end Papers.arxiv_2105_10710

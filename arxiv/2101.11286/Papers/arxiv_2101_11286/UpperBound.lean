@@ -42,17 +42,17 @@ The proof combines three self-contained ingredients:
 
 ## Main declarations
 
-* `Papers.«arxiv-2101.11286».isOrderHH_finset_sup'_affine`: every finite pointwise supremum of
+* `Papers.arxiv_2101_11286.isOrderHH_finset_sup'_affine`: every finite pointwise supremum of
   affine functions on `EuclideanSpace ℝ (Fin n)` is representable by an $n$-HH model.
-* `Papers.«arxiv-2101.11286».isOrderHH_finset_inf'_affine`: every finite pointwise infimum of
+* `Papers.arxiv_2101_11286.isOrderHH_finset_inf'_affine`: every finite pointwise infimum of
   affine functions on `EuclideanSpace ℝ (Fin n)` is representable by an $n$-HH model.
-* `Papers.«arxiv-2101.11286».isOrderHH_finset_sup'_inf'_affine`: every finite maximum of finite
+* `Papers.arxiv_2101_11286.isOrderHH_finset_sup'_inf'_affine`: every finite maximum of finite
   minima of affine functions on `EuclideanSpace ℝ (Fin n)` is representable by an $n$-HH model.
-* `Papers.«arxiv-2101.11286».IsCPWL.exists_max_min_affine`: every CPWL function on
+* `Papers.arxiv_2101_11286.IsCPWL.exists_max_min_affine`: every CPWL function on
   `EuclideanSpace ℝ (Fin n)` equals a finite maximum of finite minima of affine functions.
-* `Papers.«arxiv-2101.11286».IsCPWL.isOrderHH`,
-  `Papers.«arxiv-2101.11286».exists_orderHH_eq_of_isCPWL`,
-  `Papers.«arxiv-2101.11286».isOrderHH_self_iff_isCPWL`: universal representation of CPWL functions
+* `Papers.arxiv_2101_11286.IsCPWL.isOrderHH`,
+  `Papers.arxiv_2101_11286.exists_orderHH_eq_of_isCPWL`,
+  `Papers.arxiv_2101_11286.isOrderHH_self_iff_isCPWL`: universal representation of CPWL functions
   on $\mathbb{R}^n$ by $n$-order hinging hyperplane ($n$-HH) models (Theorem 1.3).
 
 ## Source correspondence

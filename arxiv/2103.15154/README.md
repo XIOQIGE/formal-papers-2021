@@ -42,19 +42,22 @@ Fan Yang, Robert Schober, and H. Vincent Poor) inside `Papers.arxiv_2103_15154`.
 - **Compiled location**: `ActiveRIS-double.tex`, lines 411–418, Eq. (14), in the context of
   Lemma 5 (Eqs. (12)–(13), lines 389–404).
 - **Statement in preprint**: After transforming the sum-rate maximization problem `(P_o)` into `(P_1)`
-  with auxiliary variables `ρ = [ρ_1, ..., ρ_K] ∈ ℝ^K_+` (nonnegative real entries), Section IV-B.1
+  with auxiliary variables `ρ = [ρ_1, ..., ρ_K] ∈ ℝ^K_+`, Section IV-B.1
   solves `∂R'_sum / ∂ρ_k = 0` unconditionally and writes
   $$\rho_k^{\mathrm{opt}} = \frac{\xi_k^2 + \xi_k \sqrt{\xi_k^2 + 4}}{2}, \qquad \xi_k = \Re\{\varpi_k^* \bar{\mathbf{h}}_k^{\mathrm{H}} \mathbf{w}_k\}.$$
-- **Note**: Whenever $\xi_k < 0$, the formula in Eq. (14) evaluates to a strictly
-  negative real number in $(-1, 0)$, violating the constraint $\rho_k \ge 0$ of problem `(P_1)`.
+- **Note**: While `ActiveRIS-double.tex` defines `ℝ_+` as positive reals, the formalization uses
+  nonnegative reals `{ρ | ∀ k, 0 ≤ ρ k}` in Lemma 5 (`(P_1)`) so boundary points with zero SINR
+  (`γ_k = 0`) and `rhoUpdateSharp` at `ξ_k ≤ 0` are included. Whenever $\xi_k < 0$, the formula
+  in Eq. (14) evaluates to a strictly negative real number in $(-1, 0)$, violating both $\rho_k > 0$
+  and $\rho_k \ge 0$.
   (Note that after any `ϖ`-update via Eq. (15), $\xi_k \ge 0$ holds automatically, as proved in
   `fpXi_varpiUpdate_nonneg`; thus the discrepancy arises whenever Eq. (14) is evaluated at an initial
   or intermediate tuple with $\Re\{\varpi_k^* \bar{\mathbf{h}}_k^{\mathrm{H}} \mathbf{w}_k\} < 0$.)
 - **Formal witness** ([`FractionalReformulation.lean`](Papers/arxiv_2103_15154/FractionalReformulation.lean)):
-  `Papers.arxiv_2103_15154.exists_rhoUpdatePaper_neg_counterexample` constructs a genuine feasible
-  `ActiveRISSystem` with `M = N = K = 2` (`G = I_2`, `h = I_2`, `f = I_2`, `σ^2 = σ_v^2 = 1`,
-  `P_BS^max = 1`, `P_A^max = 4`, `Ψ = I_2`, `w = (1/2) I_2`, `ϖ_k = -1`), proving
-  `fpXi sys Ψ w varpi 0 = -1` and `rhoUpdatePaper sys Ψ w varpi 0 = (1 - √5) / 2 < 0`.
+  `Papers.arxiv_2103_15154.exists_rhoUpdatePaper_neg_counterexample` constructs a genuine diagonal
+  feasible `ActiveRISSystem` (`Ψ.IsDiag`) with `M = N = K = 2` (`G = I_2`, `h = I_2`, `f = I_2`,
+  `σ^2 = σ_v^2 = 1`, `P_BS^max = 1`, `P_A^max = 4`, `Ψ = I_2`, `w = (1/2) I_2`, `ϖ_k = -1`),
+  proving `fpXi sys Ψ w varpi 0 = -1` and `rhoUpdatePaper sys Ψ w varpi 0 = (1 - √5) / 2 < 0`.
 - **Verified repair**: Clip the closed-form stationary point at zero (`rhoUpdateSharp`, implemented via
   `Optimization.lagrangianDualRhoOpt`), i.e. $\rho_k^{\mathrm{opt}} = \max\!\big(0,\, (\xi_k^2 + \xi_k\sqrt{\xi_k^2+4})/2\big)$.
   `isMaxOn_Ici_fpSumRate_rho` proves global optimality over `{ρ | ∀ k, 0 ≤ ρ k}` for all `(Ψ, w, ϖ)`,
@@ -79,7 +82,7 @@ Fan Yang, Robert Schober, and H. Vincent Poor) inside `Papers.arxiv_2103_15154`.
   `Papers.arxiv_2103_15154.exists_siPowerTau_lt_max_all_pos` constructs a non-degenerate
   `M = N = K = 2` system (`Φ = I_2`, `H = -(1/10) I_2`, `G = h = w = I_2`,
   `f_0 = (1, 1)`, `f_1 = (1, -1)` so `∀ k n, sys.f k n ≠ 0`, `σ^2 = σ_v^2 = 1`, `P_BS^max = 2`,
-  `P_A^max = 500`, satisfying `bsPower sys w ≤ sys.P_bs_max` and `sys.G ≠ 0`), proving
+  `P_A^max = 500`, satisfying `bsPower sys w ≤ sys.pBsMax` and `sys.G ≠ 0`), proving
   `IsUnit (1 - (τ • Φ) * H)` for every `τ > 0`, while
   `siPowerTau sys Φ H w τ = 4 * (τ / (1 + τ/10))^2 < 400 < 500 = P_A^max` for all `τ > 0`.
 - **Verified repair**: What constraint `(C_2)` actually requires is the inequality $P_A(\tau) \le P_A^{\max}$,
@@ -91,38 +94,84 @@ Fan Yang, Robert Schober, and H. Vincent Poor) inside `Papers.arxiv_2103_15154`.
 
 ---
 
-### 4. Algorithm 1 convergence scope (Section VI-A, Eq. (33))
+### 4. Algorithm 1 convergence scope and non-local-optimum witness (Section VI-A, Eq. (33))
 
-- **Compiled location**: `ActiveRIS-double.tex`, Section VI-A, Eq. (33) and surrounding discussion of
-  Algorithm 1 convergence.
+- **Compiled location**: `ActiveRIS-double.tex`, lines 588–594, Section VI-A, Eq. (33) and
+  surrounding discussion of Algorithm 1 convergence.
 - **Statement in preprint**: Section VI-A establishes the four-step monotonic ascent chain of Eq. (33)
   and notes that the objective is upper-bounded under the power constraints, concluding that
   Algorithm 1 converges to a locally optimal solution.
-- **Scope clarification** ([`Alg1Convergence.lean`](Papers/arxiv_2103_15154/Alg1Convergence.lean)): The formalization
-  verifies the analytical ascent-and-boundedness argument — feasibility preservation
-  (`Alg1Trajectory.feasible`), the four-step monotonic ascent chain Eq. (33) using the clamped
-  `rhoUpdateSharp` (`Alg1Trajectory.step_chain`, `Alg1Trajectory.monotone`), and uniform
-  upper-boundedness under constraints `(C_1)` and `(C_2)` (`sumRate_le_sumRateUpperBound`,
-  `Alg1Trajectory.obj_le_upperBound`) — to prove objective-value convergence to `⨆ t, traj.obj t`
-  (`Alg1Trajectory.tendsto_ciSup`), rather than iterate convergence to a local optimum.
+- **Scope clarification & formal counterexample** ([`Alg1Convergence.lean`](Papers/arxiv_2103_15154/Alg1Convergence.lean)):
+  - The formalization verifies the analytical ascent-and-boundedness argument — feasibility
+    preservation (`Alg1Trajectory.feasible`), the four-step monotonic ascent chain Eq. (33) using
+    the clamped `rhoUpdateSharp` (`Alg1Trajectory.step_chain`, `Alg1Trajectory.monotone`), and
+    uniform upper-boundedness under constraints `(C_1)` and `(C_2)` (`sumRate_le_sumRateUpperBound`,
+    `Alg1Trajectory.obj_le_upperBound`) — to prove objective-value convergence to `⨆ t, traj.obj t`
+    (`Alg1Trajectory.tendsto_ciSup`).
+  - Monotone ascent and upper boundedness alone do not imply that the iterates converge to a
+    local maximizer of `(P_o)`: `exists_alg1Trajectory_convergent_not_localOpt` constructs a
+    non-degenerate `M = N = K = 2` system (`h = diag(1/2, 4)`, `f = G = I_2`,
+    `σ^2 = 1/2`, `σ_v^2 = 1/4`, `P_BS^max = 1`, `P_A^max = 5/4`) and a valid constant
+    `Alg1Trajectory` (`ψ₀ = (1, 0)`, `w₀ = ((1, 0), (0, 0))`, `ρ₀ = (3, 0)`, `ϖ₀ = (1, 0)`) with
+    strictly positive multipliers (`λ₁ = 3/4`, `μ = 1/5`), strictly positive-definite `(P_2)` and
+    `(P_3)` subproblem matrices, and `0 ≤ fpXi` at every step (so Eq. (14) requires no clamping)
+    whose iterates converge to the diagonal feasible pair `(Ψ₀, w₀)` (`Ψ₀.IsDiag`), yet every
+    neighborhood of `(Ψ₀, w₀)` contains a diagonal feasible point `(Ψ', w')` (`IsFeasible sys Ψ' w' ∧ Ψ'.IsDiag`,
+    witnessed by `Ψ' = Ψ₀`) with strictly higher `sumRate`.
 
 ---
 
-### 5. Algorithm 2 convergence scope and iterate-boundedness guard (Section VI-A, Eq. (34))
+### 5. Algorithm 2 convergence scope, iterate-boundedness guard, and non-local-optimum witness (Section VI-A, Eq. (34))
 
-- **Compiled location**: `ActiveRIS-double.tex`, Section VI-A, Eq. (34) and surrounding discussion of
-  Algorithm 2 convergence.
+- **Compiled location**: `ActiveRIS-double.tex`, lines 595–606, Section VI-A, Eq. (34) and
+  surrounding discussion of Algorithm 2 convergence.
 - **Statement in preprint**: Section VI-A combines fixed-`ζ` objective descent (Eq. (34)) with an
-  increasing penalty parameter `ζ → ∞` and concludes that Algorithm 2 converges to a local minimizer
-  of `(P_4)`.
-- **Scope clarification & explicit guard** ([`Alg2FixedZeta.lean`](Papers/arxiv_2103_15154/Alg2FixedZeta.lean),
-  [`Convergence.lean`](Papers/arxiv_2103_15154/Convergence.lean)): The formalization establishes both analytical ingredients
-  of the paper's argument: (i) for any fixed `ζ > 0`, monotone descent of the penalized objective
-  Eq. (34) and convergence to its infimum (`alg2FixedZeta_step_chain`, `alg2FixedZeta_tendsto_ciInf`),
-  and (ii) asymptotic consensus (`φ' - φ → 0`, `ζ ‖φ' - φ‖² → 0`, and objective gap `q - f → 0`) as
-  `ζ_t → ∞` (`alg2_bounded_consensus_of_tendsto`), under an explicit iterate-boundedness hypothesis
-  `∃ R, ∀ t i, ‖φ t i‖ ≤ R`, rather than unconditional iterate convergence to a local minimizer of
-  `(P_4)`.
+  increasing penalty parameter `ζ → ∞` and concludes that Algorithm 2 converges to a local optimal
+  point of `(P_4)`.
+- **Scope clarification, explicit guard & formal counterexample**
+  ([`Alg2FixedZeta.lean`](Papers/arxiv_2103_15154/Alg2FixedZeta.lean),
+  [`Convergence.lean`](Papers/arxiv_2103_15154/Convergence.lean)):
+  - The formalization establishes both analytical ingredients of the paper's argument: (i) for any
+    fixed `ζ > 0`, monotone descent of the penalized objective Eq. (34) and convergence to its
+    infimum (`alg2FixedZeta_step_chain`, `alg2FixedZeta_tendsto_ciInf`), and (ii) asymptotic
+    consensus (`φ' - φ → 0`, `ζ ‖φ' - φ‖² → 0`, and objective gap `q - f → 0`) as `ζ_t → ∞`
+    (`alg2_bounded_consensus_of_tendsto`), under an explicit iterate-boundedness hypothesis
+    `∃ R, ∀ t i, ‖φ t i‖ ≤ R`.
+  - Fixed-penalty descent and penalty-driven consensus do not in general ensure convergence to a
+    local minimizer of `(P_4)`: `exists_alg2_doubling_convergent_not_localOpt` constructs a
+    non-degenerate `M = N = K = 2` system with non-zero self-interference (`H = I_2 ≠ 0`) and
+    linearly independent RIS-user channels (`f_0 = (1, 1)`, `f_1 = (1, -1)`) under the doubling
+    schedule `ζ_t = 10^{-3} · 2^t` (`alg2DoublingZeta`) starting at `φ⁰ = (φ')⁰ = ψ^{opt}`, whose
+    iterates remain uniformly bounded and converge to a consensus limit `φ*` (with `φ' - φ → 0`,
+    `ζ_t ‖φ' - φ‖² → 0`, and `q - f → 0`), yet `φ*` has strictly higher `(P_4)` objective than
+    `-(1/2)` and every neighborhood of `φ*` contains a vector with strictly lower objective
+    `siCostF`.
+
+---
+
+### 6. Section VI-B operational complexity model (`TimeM ℕ` and `Cslib.CostIsBigO`)
+
+- **Compiled location**: `ActiveRIS-double.tex`, lines 608–612, Section VI-B.
+- **Formalization scope** ([`ComplexityOps.lean`](Papers/arxiv_2103_15154/ComplexityOps.lean),
+  [`Complexity.lean`](Papers/arxiv_2103_15154/Complexity.lean)):
+  - Alongside the closed-form asymptotic bounds (`alg1TotalComplexity_isBigO_atTop`,
+    `alg2TotalComplexity_isBigO_atTop`) and matrix-dimension checks (`algorithm_matrix_dimensions`),
+    the formalization builds an executable `TimeM ℕ` cost model out of explicit loops over
+    `Fin K`, `Fin M`, and `Fin N` (`finSumM`, `finTabulateM`, `vecAddM`, `matMulM`, `diagMulM`,
+    `mulDiagM`, `outerStarM`, `kronIdM`, `matInvM`).
+  - All Algorithm 1 substeps (`alg1RhoUpdateM_ret`, `alg1VarpiUpdateM_ret`, `alg1EquivChannelM_ret`,
+    `alg1BuildP2M_ret`, `alg1BuildP3M_ret`, `alg1SolveP2M_ret`, `alg1SolveP3M_ret`), the threaded
+    Algorithm 1 runner (`alg1IterM_ret`, `alg1RunM_ret`, `alg1RunM_ret_eq_traj`), and Algorithm 2
+    (`alg2PhiUpdateM_ret`, `alg2PhiPrimeUpdateM_ret`, `alg2RunM_ret`) are proved functionally equal
+    (`.ret`) to the paper's exact update maps and `Alg1Trajectory` / `alg2Phi` iterates, and their
+    step-counts satisfy `alg1RunM_time_isBigO_atTop`, `alg2RunM_costIsBigO` (via
+    `Cslib.CostIsBigO`), and `alg2RunM_time_isBigO_atTop`.
+  - In line with Section VI-B's complexity accounting, `matInvM` models dense `n × n` matrix
+    inversion as `2 * n^3` scalar operations; `alg1SolveP2M` / `alg1SolveP3M` compute the exact
+    KKT updates `p2OptW` / `p3OptPsi` given multiplier schedules `(λ₁, λ₂, μ)` while charging
+    `TimeM.tick (qcqpIpmOpCount ...)` for the outer interior-point QCQP multiplier search; and
+    `alg2RunM` instantiates fixed-`ζ` iterations matching `Alg2FixedZeta.lean` (updating
+    `ζ ← 2 * ζ` adds `O(1)` per iteration and leaves the `O(I_s K N^3)` bound unchanged).
 
 ## Source & Attribution
 
@@ -208,19 +257,26 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no a
   - [`Alg1Convergence.lean`](Papers/arxiv_2103_15154/Alg1Convergence.lean) (Section VI-A): Power-constraint uniform SINR and
     sum-rate upper bounds (`userSINR_le_of_isFeasible`, `sumRate_le_sumRateUpperBound`), Algorithm 1
     trajectory structure `Alg1Trajectory` with monotonic ascent chain (Eq. (33)), convergence to
-    `⨆ t, traj.obj t` (`Alg1Trajectory.tendsto_ciSup`), and `M = N = K = 2` feasible witness
-    (`exists_alg1Trajectory_witness`).
+    `⨆ t, traj.obj t` (`Alg1Trajectory.tendsto_ciSup`), `M = N = K = 2` feasible witness
+    (`exists_alg1Trajectory_witness`), and non-local-optimum witness
+    (`exists_alg1Trajectory_convergent_not_localOpt`).
   - [`Alg2FixedZeta.lean`](Papers/arxiv_2103_15154/Alg2FixedZeta.lean) (Section VI-A): Algorithm 2 fixed-`ζ` descent chain
     (Eq. (34), `alg2FixedZeta_tendsto_ciInf`), `O(1/ζ^2)` consensus residual bounds, and large-`ζ`
     collapse (`tendsto_siPhiUpdate_atTop`, `tendsto_siPhiPrimeUpdate_atTop`).
   - [`Convergence.lean`](Papers/arxiv_2103_15154/Convergence.lean) (Section VI-A): Sequential consensus along bounded
     Algorithm 2 trajectories with `ζ_t → ∞` (`alg2_bounded_consensus_of_tendsto`), doubling schedule
-    (`alg2DoublingZeta`), and an `M = N = K = 2` consensus witness
-    (`exists_alg2_bounded_consensus_witness`).
+    (`alg2DoublingZeta`), `M = N = K = 2` consensus witness (`exists_alg2_bounded_consensus_witness`),
+    and non-local-optimum witness (`exists_alg2_doubling_convergent_not_localOpt`).
+  - [`ComplexityOps.lean`](Papers/arxiv_2103_15154/ComplexityOps.lean) (Section VI-B): Loop-based `TimeM ℕ`
+    vector and matrix primitives (`finSumM`, `finTabulateM`, `vecAddM`, `matMulM`, `diagMulM`,
+    `mulDiagM`, `outerStarM`, `kronIdM`, `matInvM`) with exact `.ret` and `.time` lemmas.
   - [`Complexity.lean`](Papers/arxiv_2103_15154/Complexity.lean) (Section VI-B): Matrix-dimension verification
     (`algorithm_matrix_dimensions`), stepwise operation counts for Algorithms 1 and 2, pointwise
-    dominance bounds (`alg1TotalComplexity_le`, `alg2TotalComplexity_le`), and `Asymptotics.IsBigO`
-    reductions over both `Filter.principal` and `atTop` product filters.
+    dominance bounds (`alg1TotalComplexity_le`, `alg2TotalComplexity_le`), algebraic
+    `Asymptotics.IsBigO` reductions, and the operational `TimeM ℕ` execution model (`alg1IterM`,
+    `alg1RunM`, `alg2StepM`, `alg2RunM`) with `.ret` soundness (`alg1IterM_ret`, `alg1RunM_ret`,
+    `alg1RunM_ret_eq_traj`, `alg2RunM_ret`), `alg1RunM_time_isBigO_atTop`, `alg2RunM_costIsBigO`
+    (`Cslib.CostIsBigO`), and `alg2RunM_time_isBigO_atTop`.
 
 ---
 
@@ -232,9 +288,10 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no a
     rather than `b_K^T`; `p2VecB` stacks over `Fin sys.K × Fin sys.M`.
   - In Appendix B Eq. (43) (`ActiveRIS-double.tex`, line 831), the inner `P_BS^max` in the denominator
     refers to `P_BS-A^max` (matching Eq. (42b) and Eq. (6)); `finitePassiveThresholdN` uses `P_bs_a`.
-- **Formalization notes**: Mathematical adjustments, explicit side conditions, and convergence-scope
-  clarifications (covering Lemma 4 / Section III-C, Eq. (14), Eq. (32), and Section VI-A Algorithms
-  1 and 2) are documented in [Formalization Notes](#formalization-notes).
+- **Formalization notes**: Mathematical adjustments, explicit side conditions, convergence-scope
+  counterexamples, and the operational complexity model (covering Lemma 4 / Section III-C, Eq. (14),
+  Eq. (32), Section VI-A Algorithms 1 and 2, and Section VI-B) are documented in
+  [Formalization Notes](#formalization-notes).
 - **Experimental and simulation plots (Section VII)**: Section VII reports hardware vector-network-analyzer
   measurements and Monte Carlo numerical figures rather than mathematical theorems; the paper's
   analytical single-element power-gain equation (`scalar_activeRIS_power_eq`) and numerical threshold

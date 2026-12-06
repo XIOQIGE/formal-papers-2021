@@ -11,9 +11,10 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2101_11535.ConcreteFields
 public import Papers.arxiv_2101_11535.GoldType.Theorem31
 public import Papers.arxiv_2101_11535.GoldType.Remarks
+
+import Papers.arxiv_2101_11535.ConcreteFields
 
 /-!
 # Explicit Counterexamples for Compiled-Source Discrepancies (`GF(2^{14})` and `GF(2^{2m})`)

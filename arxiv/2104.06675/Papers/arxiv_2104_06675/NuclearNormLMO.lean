@@ -68,7 +68,7 @@ Sections 2, 3.1, and 4.2 of Besançon, Carderera, and Pokutta (*FrankWolfe.jl*,
   `Papers.arxiv_2104_06675.IsVanillaFWSeq.rank_le_of_nuclearNormBall`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Set
 open scoped Matrix InnerProductSpace Matrix.Norms.Frobenius
@@ -78,6 +78,7 @@ namespace Papers.arxiv_2104_06675
 section BallGeometry
 
 /-- Closed matrix nuclear-norm ball `{X : Matrix (Fin m) (Fin n) ℝ | Matrix.nuclearNorm X ≤ τ}`. -/
+@[expose, nolint defsWithUnderscore]
 def nuclearNormBall (m n : ℕ) (τ : ℝ) : Set (Matrix (Fin m) (Fin n) ℝ) :=
   {X | Matrix.nuclearNorm X ≤ τ}
 
@@ -563,6 +564,7 @@ section TopSingularVectorLMO
 /-- Closed-form LMO solution over the nuclear-norm ball `nuclearNormBall m n τ` (`0 < m, 0 < n`):
 computes `-(τ • u₀ ⊗ v₀)` from the leading left and right singular vectors `(u₀, v₀)` of
 `Matrix.canonicalThinSVD D` (Sections 2, 3.1, and 4.2). -/
+@[nolint defsWithUnderscore]
 noncomputable def nuclearNormLMO {m n : ℕ} [NeZero m] [NeZero n] (τ : ℝ)
     (D : Matrix (Fin m) (Fin n) ℝ) : Matrix (Fin m) (Fin n) ℝ :=
   let h0 : 0 < min m n :=

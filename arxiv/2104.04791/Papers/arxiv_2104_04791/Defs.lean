@@ -31,16 +31,16 @@ $3$-dimensional trans-Sasakian manifolds of constant type $(\alpha, \beta)$, and
 the potential vector field $V = f\xi$ is pointwise collinear with $\xi$.
 
 ## Main declarations
-- `Papers.«arxiv-2104.04791».IsShrinkingSoliton`, `IsSteadySoliton`, `IsExpandingSoliton`:
+- `Papers.arxiv_2104_04791.IsShrinkingSoliton`, `IsSteadySoliton`, `IsExpandingSoliton`:
   soliton classification by sign of $\lambda$.
-- `Papers.«arxiv-2104.04791».IsEtaEinsteinSoliton`: defining equation
+- `Papers.arxiv_2104_04791.IsEtaEinsteinSoliton`: defining equation
   $\mathcal{L}_V g + 2 S + (2\lambda - r) g + 2\mu \eta \otimes \eta = 0$ and bridges to
   `TauCeti.Manifold.IsEtaRicciSoliton` and Einstein solitons ($\mu = 0$).
-- `Papers.«arxiv-2104.04791».theorem_3_1`: characterization of $3$-dimensional trans-Sasakian
+- `Papers.arxiv_2104_04791.theorem_3_1`: characterization of $3$-dimensional trans-Sasakian
   manifolds admitting an $\eta$-Einstein soliton $(g, \xi, \lambda, \mu)$ as $\eta$-Einstein
   manifolds of constant scalar curvature $r = 6\lambda + 4\beta + 2\mu$ with
   $\lambda = (\alpha^2 - \beta^2) - \beta$.
-- `Papers.«arxiv-2104.04791».theorem_3_2`: rigidity of $\eta$-Einstein solitons
+- `Papers.arxiv_2104_04791.theorem_3_2`: rigidity of $\eta$-Einstein solitons
   $(g, f\xi, \lambda, \mu)$ collinear with $\xi$ on preconnected $3$-dimensional trans-Sasakian
   manifolds with $\alpha \neq 0$.
 
@@ -70,13 +70,13 @@ namespace Papers.arxiv_2104_04791
 /-! ### Soliton Classification and $\eta$-Einstein Soliton Definition -/
 
 /-- A soliton with parameter `lam : ℝ` is *shrinking* when `lam < 0`. -/
-@[expose] def IsShrinkingSoliton (lam : ℝ) : Prop := lam < 0
+@[expose, nolint defsWithUnderscore] def IsShrinkingSoliton (lam : ℝ) : Prop := lam < 0
 
 /-- A soliton with parameter `lam : ℝ` is *steady* when `lam = 0`. -/
-@[expose] def IsSteadySoliton (lam : ℝ) : Prop := lam = 0
+@[expose, nolint defsWithUnderscore] def IsSteadySoliton (lam : ℝ) : Prop := lam = 0
 
 /-- A soliton with parameter `lam : ℝ` is *expanding* when `0 < lam`. -/
-@[expose] def IsExpandingSoliton (lam : ℝ) : Prop := 0 < lam
+@[expose, nolint defsWithUnderscore] def IsExpandingSoliton (lam : ℝ) : Prop := 0 < lam
 
 /-- Definitional characterization of `IsShrinkingSoliton`. -/
 @[simp, grind =]

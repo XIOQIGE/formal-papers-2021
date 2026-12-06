@@ -40,10 +40,11 @@ under standard Lean axioms.
 * `(E₂) ⇒ (E₁)` at regular or locally constant points of `ν`:
   `isPointwiseE1EnvelopeAt_of_isEnvelope_of_isRegularPoint` and
   `isPointwiseE1EnvelopeAt_of_isEnvelope_of_locallyConstant`.
-* Immersion equivalences (repaired Theorem 1 (3)):
+* Immersion equivalences (repaired Theorem 1 (3)) and non-vacuity witness:
   `isEnvelope_iff_isSmoothE1Envelope_of_immersion`,
-  `createsEnvelope_iff_exists_isSmoothE1Envelope_of_immersion`, and
-  `createsEnvelope_iff_createsPointwiseE1Envelope_of_immersion`.
+  `createsEnvelope_iff_exists_isSmoothE1Envelope_of_immersion`,
+  `createsEnvelope_iff_createsPointwiseE1Envelope_of_immersion`,
+  `pointwiseE1EnvelopeSet_eq_range_of_immersion`, and `planeEnvelopes_unitCircle_witness`.
 
 ## Source correspondence
 
@@ -1185,6 +1186,69 @@ theorem pointwiseE1EnvelopeSet_eq_range_of_immersion {N : Type*} [TopologicalSpa
     exact ((isPointwiseE1EnvelopeAt_of_isEnvelope_of_isRegularPoint hf (himm t₀)).2.2.2 X₀ hX₀).symm
   · rintro ⟨t₀, rfl⟩
     exact ⟨t₀, (isPointwiseE1EnvelopeAt_of_isEnvelope_of_isRegularPoint hf (himm t₀)).2.2.1⟩
+
+/-- Non-vacuity witness for `PlaneEnvelopes`: on `ℝ` (`EuclideanSpace ℝ (Fin 1)`), the unit
+circle `φ(t) = (cos t, sin t)` with outward normal `ν(t) = unitVecAngle t` is an immersion
+(`mfderiv ν t ≠ 0`) and satisfies `IsEnvelope φ ν φ`, `IsSmoothE1Envelope φ ν φ`,
+`IsSequentialE1Envelope φ ν φ`, `CreatesPointwiseE1Envelope φ ν`, and
+`{X₀ | ∃ t₀, IsPointwiseE1EnvelopeAt φ ν t₀ X₀} = Set.range φ`. -/
+theorem planeEnvelopes_unitCircle_witness :
+    let φ : EuclideanSpace ℝ (Fin 1) → AmbientSpace 1 :=
+      fun t ↦ (unitVecAngle (t 0) : AmbientSpace 1)
+    let ν : EuclideanSpace ℝ (Fin 1) → UnitSphere 1 := fun t ↦ unitVecAngle (t 0)
+    ContMDiff (𝓡 1) 𝓘(ℝ, AmbientSpace 1) ∞ φ ∧
+      ContMDiff (𝓡 1) (𝓡 1) ∞ ν ∧
+      (∀ t : EuclideanSpace ℝ (Fin 1), mfderiv (𝓡 1) (𝓡 1) ν t ≠ 0) ∧
+      IsEnvelope φ ν φ ∧
+      IsSmoothE1Envelope φ ν φ ∧
+      IsSequentialE1Envelope φ ν φ ∧
+      CreatesPointwiseE1Envelope φ ν ∧
+      {X₀ : AmbientSpace 1 | ∃ t₀ : EuclideanSpace ℝ (Fin 1),
+        IsPointwiseE1EnvelopeAt φ ν t₀ X₀} = Set.range φ := by
+  intro φ ν
+  let _ : Fact (Module.finrank ℝ (AmbientSpace 1) = 1 + 1) :=
+    TauCeti.finrank_euclideanSpace_fin_succ_fact 1
+  have hcoord : ContMDiff (𝓡 1) 𝓘(ℝ, ℝ) ∞ (fun t : EuclideanSpace ℝ (Fin 1) ↦ t 0) :=
+    (EuclideanSpace.proj (0 : Fin 1) : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ).contDiff.contMDiff
+  have hν : ContMDiff (𝓡 1) (𝓡 1) ∞ ν := contMDiff_unitVecAngle.comp hcoord
+  have hφ : ContMDiff (𝓡 1) 𝓘(ℝ, AmbientSpace 1) ∞ φ := contMDiff_coe_sphere.comp hν
+  have himm : ∀ t : EuclideanSpace ℝ (Fin 1), mfderiv (𝓡 1) (𝓡 1) ν t ≠ 0 := by
+    intro t h0
+    have hcomp_eq := mvfderiv_unitVecAngle_comp (N := EuclideanSpace ℝ (Fin 1)) (ν := ν)
+      isOpen_univ hcoord.contMDiffOn (fun _ _ ↦ rfl) (Set.mem_univ t) (tangentUnit1 t)
+    have hd_coord :
+        mvfderiv (𝓡 1) (fun y : EuclideanSpace ℝ (Fin 1) ↦ y 0) t (tangentUnit1 t) = 1 := by
+      have hfd : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin 1) ↦ y 0)
+          (EuclideanSpace.proj (0 : Fin 1) : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ) t :=
+        (EuclideanSpace.proj (0 : Fin 1) : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ).hasFDerivAt
+      rw [TauCeti.mvfderiv_eq_fderiv_apply, hfd.fderiv]
+      exact unitTangent1_apply_zero
+    rw [hd_coord, one_smul] at hcomp_eq
+    have hcoe_at : MDifferentiableAt (𝓡 1) 𝓘(ℝ, AmbientSpace 1)
+        ((↑) : UnitSphere 1 → AmbientSpace 1) (ν t) :=
+      (contMDiff_coe_sphere (n := 1) (m := ∞) (ν t)).mdifferentiableAt (by simp)
+    have hν_at : MDifferentiableAt (𝓡 1) (𝓡 1) ν t := (hν t).mdifferentiableAt (by simp)
+    have hchain := mvfderiv_comp_apply t hcoe_at hν_at (tangentUnit1 t)
+    rw [h0, zero_apply, map_zero] at hchain
+    have htau0 : -tauVecAngle (t 0) = 0 := hcomp_eq.symm.trans hchain
+    have hnorm := norm_tauVecAngle (t 0)
+    rw [neg_eq_zero.mp htau0, norm_zero] at hnorm
+    exact zero_ne_one hnorm
+  have hf_env : IsEnvelope φ ν φ := by
+    refine ⟨fun t ↦ self_mem_hyperplane (φ t) (ν t), hφ, hν, fun t v ↦ ?_⟩
+    rw [mvfderiv_unitVecAngle_comp (N := EuclideanSpace ℝ (Fin 1)) (ν := ν)
+      isOpen_univ hcoord.contMDiffOn (fun _ _ ↦ rfl) (Set.mem_univ t) v,
+      real_inner_smul_left, inner_neg_left, inner_tauVecAngle_unitVecAngle, neg_zero, mul_zero]
+  have hf_smooth_e1 : IsSmoothE1Envelope φ ν φ :=
+    (isEnvelope_iff_isSmoothE1Envelope_of_immersion hν himm).mp hf_env
+  have hf_seq_e1 : IsSequentialE1Envelope φ ν φ := hf_smooth_e1.isSequentialE1Envelope
+  have hcre_pt : CreatesPointwiseE1Envelope φ ν :=
+    (createsEnvelope_iff_createsPointwiseE1Envelope_of_immersion hφ hν himm).mp
+      (createsEnvelope_def.mpr ⟨φ, hf_env⟩)
+  have hset : {X₀ : AmbientSpace 1 | ∃ t₀ : EuclideanSpace ℝ (Fin 1),
+      IsPointwiseE1EnvelopeAt φ ν t₀ X₀} = Set.range φ :=
+    pointwiseE1EnvelopeSet_eq_range_of_immersion hf_env himm
+  exact ⟨hφ, hν, himm, hf_env, hf_smooth_e1, hf_seq_e1, hcre_pt, hset⟩
 
 end RepairedTheorem1Part3
 

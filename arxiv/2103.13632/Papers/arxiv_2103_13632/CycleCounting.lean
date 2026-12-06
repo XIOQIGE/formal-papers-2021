@@ -32,27 +32,27 @@ matrix `L` and its complement `Q = J_4 - L`, and the closed-form formulas for `�
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.13632».mixedGainFinset`, `Papers.«arxiv-2103.13632».fourthRoot`,
-  `Papers.«arxiv-2103.13632».mixedGainTuples`, `Papers.«arxiv-2103.13632».tupleGain`.
-- `Papers.«arxiv-2103.13632».alphaCount`, `Papers.«arxiv-2103.13632».alphaVec`.
-- `Papers.«arxiv-2103.13632».allOnesMatrix`, `Papers.«arxiv-2103.13632».transitionL`,
-  `Papers.«arxiv-2103.13632».complementQ`.
-- `Papers.«arxiv-2103.13632».alphaVec_succ`, `Papers.«arxiv-2103.13632».alphaVec_eq_mulVec_pred`,
-  `Papers.«arxiv-2103.13632».alphaVec_eq_pow_mulVec`.
-- `Papers.«arxiv-2103.13632».transitionL_pow_of_odd`,
-  `Papers.«arxiv-2103.13632».transitionL_pow_of_even`,
-  `Papers.«arxiv-2103.13632».transitionL_pow`.
-- `Papers.«arxiv-2103.13632».alphaCount_eq_of_odd_one` (and all parity/root variants), plus
-  `Papers.«arxiv-2103.13632».card_filter_piFinset_prod_eq`.
+- `Papers.arxiv_2103_13632.mixedGainFinset`, `Papers.arxiv_2103_13632.fourthRoot`,
+  `Papers.arxiv_2103_13632.mixedGainTuples`, `Papers.arxiv_2103_13632.tupleGain`.
+- `Papers.arxiv_2103_13632.alphaCount`, `Papers.arxiv_2103_13632.alphaVec`.
+- `Papers.arxiv_2103_13632.allOnesMatrix`, `Papers.arxiv_2103_13632.transitionL`,
+  `Papers.arxiv_2103_13632.complementQ`.
+- `Papers.arxiv_2103_13632.alphaVec_succ`, `Papers.arxiv_2103_13632.alphaVec_eq_mulVec_pred`,
+  `Papers.arxiv_2103_13632.alphaVec_eq_pow_mulVec`.
+- `Papers.arxiv_2103_13632.transitionL_pow_of_odd`,
+  `Papers.arxiv_2103_13632.transitionL_pow_of_even`,
+  `Papers.arxiv_2103_13632.transitionL_pow`.
+- `Papers.arxiv_2103_13632.alphaCount_eq_of_odd_one` (and all parity/root variants), plus
+  `Papers.arxiv_2103_13632.card_filter_piFinset_prod_eq`.
 
 ## Source correspondence
 
 Section 4 of Monu Kadyan and Bikash Bhattacharjya, *Switching equivalence of Hermitian adjacency
-matrices of mixed graphs*, `arXiv:2103.13632`: `\label{sw21}`, `\label{sw22}`, and closed-form
-cycle-gain count formulas.
+matrices of mixed graphs*, `arXiv:2103.13632`: Lemma 4.2 (`main.tex:470-472`), Lemma 4.3
+(`main.tex:482-488`), and closed-form cycle-gain count formulas.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_13632
 
@@ -99,7 +99,7 @@ lemma star_mem_mixedGainFinset_iff {z : ℂ} :
     by rintro (rfl | rfl | rfl) <;> simp⟩
 
 /-- Enumeration of the four fourth roots of unity in `ℂ`: `0 ↦ 1`, `1 ↦ -1`, `2 ↦ i`, `3 ↦ -i`. -/
-def fourthRoot : Fin 4 → ℂ | 0 => 1 | 1 => -1 | 2 => Complex.I | 3 => -Complex.I
+@[expose] def fourthRoot : Fin 4 → ℂ | 0 => 1 | 1 => -1 | 2 => Complex.I | 3 => -Complex.I
 
 lemma fourthRoot_def (k : Fin 4) :
     fourthRoot k = match k with | 0 => 1 | 1 => -1 | 2 => Complex.I | 3 => -Complex.I := rfl
@@ -128,7 +128,7 @@ theorem fourthRoot_mem_circle (k : Fin 4) : fourthRoot k ∈ Submonoid.unitSpher
   fin_cases k <;> norm_num [fourthRoot, pow_succ]
 
 /-- The finite set `{1, i, -i}^n` of `n`-tuples of mixed-graph edge gains. -/
-noncomputable def mixedGainTuples (n : ℕ) : Finset (Fin n → ℂ) :=
+@[expose] noncomputable def mixedGainTuples (n : ℕ) : Finset (Fin n → ℂ) :=
   Fintype.piFinset fun _ ↦ mixedGainFinset
 lemma mixedGainTuples_def (n : ℕ) :
     mixedGainTuples n = Fintype.piFinset fun _ ↦ mixedGainFinset := rfl
@@ -139,7 +139,7 @@ lemma mixedGainTuples_def (n : ℕ) :
   simp [mixedGainTuples, Fintype.card_piFinset]
 
 /-- The product of all coordinates of a tuple `z : Fin n → ℂ`. -/
-def tupleGain {n : ℕ} (z : Fin n → ℂ) : ℂ := ∏ j : Fin n, z j
+@[expose] def tupleGain {n : ℕ} (z : Fin n → ℂ) : ℂ := ∏ j : Fin n, z j
 
 lemma tupleGain_def {n : ℕ} (z : Fin n → ℂ) : tupleGain z = ∏ j : Fin n, z j := rfl
 @[simp] lemma tupleGain_zero (z : Fin 0 → ℂ) : tupleGain z = 1 := by simp [tupleGain]
@@ -176,7 +176,7 @@ lemma tupleGain_mem_range_fourthRoot {n : ℕ} {z : Fin n → ℂ} (hz : z ∈ m
     exact hmul k _ ((mem_mixedGainTuples.mp hz) (Fin.last n))
 
 /-- The number `α_x(n)` of tuples `z ∈ {1, i, -i}^n` whose coordinate product equals `x`. -/
-noncomputable def alphaCount (n : ℕ) (x : ℂ) : ℕ := by
+@[expose] noncomputable def alphaCount (n : ℕ) (x : ℂ) : ℕ := by
   classical exact ((mixedGainTuples n).filter (fun z ↦ tupleGain z = x)).card
 
 lemma alphaCount_def (n : ℕ) (x : ℂ) : alphaCount n x =
@@ -184,7 +184,8 @@ lemma alphaCount_def (n : ℕ) (x : ℂ) : alphaCount n x =
       (mixedGainTuples n)) := by classical rfl
 
 /-- The real 4-vector `α(n) = [α_1(n), α_{-1}(n), α_i(n), α_{-i}(n)]^t`. -/
-noncomputable def alphaVec (n : ℕ) : Fin 4 → ℝ := fun k ↦ (alphaCount n (fourthRoot k) : ℝ)
+@[expose] noncomputable def alphaVec (n : ℕ) : Fin 4 → ℝ :=
+  fun k ↦ (alphaCount n (fourthRoot k) : ℝ)
 
 lemma alphaVec_def (n : ℕ) : alphaVec n = fun k ↦ (alphaCount n (fourthRoot k) : ℝ) := rfl
 @[simp, grind =]
@@ -287,13 +288,13 @@ theorem card_filter_piFinset_prod_eq {ι : Type*} [Fintype ι]
 /-! ### Transition Matrices `L`, `J_4`, and `Q = J_4 - L` -/
 
 /-- The `n × n` real matrix with all entries equal to `1`. -/
-def allOnesMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun _ _ ↦ 1
+@[expose] def allOnesMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun _ _ ↦ 1
 
 lemma allOnesMatrix_def (n : ℕ) : allOnesMatrix n = Matrix.of (fun _ _ : Fin n ↦ (1 : ℝ)) := rfl
 @[simp, grind =] lemma allOnesMatrix_apply (n : ℕ) (i j : Fin n) : allOnesMatrix n i j = 1 := rfl
 
 /-- The `4 × 4` block transition matrix `L = [[I_2, J_2], [J_2, I_2]]`. -/
-def transitionL : Matrix (Fin 4) (Fin 4) ℝ :=
+@[expose] def transitionL : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of fun i j ↦ if (i.val < 2) = (j.val < 2) then (if i = j then 1 else 0) else 1
 lemma transitionL_def : transitionL = Matrix.of
     (fun i j : Fin 4 ↦ if (i.val < 2) = (j.val < 2) then (if i = j then (1 : ℝ) else 0) else 1) :=
@@ -301,7 +302,7 @@ lemma transitionL_def : transitionL = Matrix.of
 @[simp, grind =] lemma transitionL_apply (i j : Fin 4) :
     transitionL i j = if (i.val < 2) = (j.val < 2) then (if i = j then 1 else 0) else 1 := rfl
 /-- The `4 × 4` complement matrix `Q = J_4 - L`. -/
-def complementQ : Matrix (Fin 4) (Fin 4) ℝ := allOnesMatrix 4 - transitionL
+@[expose] def complementQ : Matrix (Fin 4) (Fin 4) ℝ := allOnesMatrix 4 - transitionL
 lemma complementQ_def : complementQ = allOnesMatrix 4 - transitionL := rfl
 @[simp, grind =]
 lemma complementQ_apply (i j : Fin 4) : complementQ i j = 1 - transitionL i j := rfl
@@ -601,5 +602,8 @@ theorem alphaCount_pos_of_two_le {n : ℕ} (hn : 2 ≤ n) (k : Fin 4) :
   · have h := four_mul_alphaCount_of_odd_neg_one ho; change 0 < alphaCount n (-1); omega
   · have h := four_mul_alphaCount_of_odd_I ho; change 0 < alphaCount n Complex.I; omega
   · have h := four_mul_alphaCount_of_odd_neg_I ho; change 0 < alphaCount n (-Complex.I); omega
+
+attribute [nolint defsWithUnderscore] allOnesMatrix alphaCount alphaVec complementQ fourthRoot
+  mixedGainFinset mixedGainTuples transitionL tupleGain
 
 end Papers.arxiv_2103_13632

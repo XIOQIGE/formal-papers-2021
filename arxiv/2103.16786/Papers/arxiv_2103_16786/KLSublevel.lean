@@ -11,8 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Papers.arxiv_2103_16786.SystemModel
+
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # KL Divergence Sublevel Intervals and Forward/Reverse Asymmetry
@@ -23,9 +24,9 @@ and IV-B of Ma et al. (`arXiv:2103.16786v1`, `Robust_covert.tex`):
 1. Monotonicity, boundary limits, unique roots
    $\bar{a}(\varepsilon) \le 1 \le \bar{b}(\varepsilon)$, and sublevel equivalence
    $\mathrm{klDivReal}\;\lambda_0\;\lambda_1 \le 2\varepsilon^2 \iff
-   \bar{a}(\varepsilon) \le \lambda_1/\lambda_0 \le \bar{b}(\varepsilon)$ (`\eqref{barab}`,
-   `\eqref{C_39}`).
-2. Reverse-KL root symmetry $\bar{c} = \bar{a}$, $\bar{d} = \bar{b}$ (`\eqref{problem4}`),
+   \bar{a}(\varepsilon) \le \lambda_1/\lambda_0 \le \bar{b}(\varepsilon)$
+   (`Robust_covert.tex:825-832`).
+2. Reverse-KL root symmetry $\bar{c} = \bar{a}$, $\bar{d} = \bar{b}$ (`Robust_covert.tex:960-977`),
    forward-ratio characterization $[\bar{b}(\varepsilon)^{-1}, \bar{a}(\varepsilon)^{-1}]$, strict
    interval nesting $\bar{b}^{-1} < \bar{a} < 1 < \bar{a}^{-1} < \bar{b}$, and strict asymmetry
    $D(\mathcal{CN}(0,\lambda_0) \| \mathcal{CN}(0,\lambda_1)) <
@@ -44,16 +45,16 @@ and IV-B of Ma et al. (`arXiv:2103.16786v1`, `Robust_covert.tex`):
 
 ## Source correspondence
 
-- `Robust_covert.tex`, Section IV-A (``, ``).
-- `Robust_covert.tex`, Section IV-B (``, lines 973--980).
-- `Robust_covert.tex`, Section V-B (lines 1237--1241).
+- `Robust_covert.tex`, Section IV-A (`Robust_covert.tex:823-832`).
+- `Robust_covert.tex`, Section IV-B (`Robust_covert.tex:960-980`).
+- `Robust_covert.tex`, Section V-B (`Robust_covert.tex:1237-1241`).
 
 ## Formalization Notes
 
-None in this module; see `README.md#formalization-notes` for Section III-B and Lemma 2.
+None in this module; see `README.md#formalization-notes` for Section III-B, Lemma 1, and Lemma 2.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_16786
 
@@ -63,7 +64,7 @@ section KLScalarFunction
 
 /-- Scalar auxiliary function $f(x) = \ln x + x^{-1} - 1$ for $x > 0$ governing Gaussian KL
 divergence sublevel sets (`Robust_covert.tex`, Section IV-A). -/
-noncomputable def klScalarFn (x : ℝ) : ℝ :=
+@[expose] noncomputable def klScalarFn (x : ℝ) : ℝ :=
   Real.log x + x⁻¹ - 1
 
 /-- Definitional expansion of `klScalarFn`. -/
@@ -209,7 +210,7 @@ theorem tendsto_klScalarFn_atTop :
   linarith [inv_nonneg.mpr hx.le]
 
 /-- Existence and uniqueness of the lower root $\bar{a} \in (0, 1]$ of $f(x) = 2\varepsilon^2$
-for any $\varepsilon \ge 0$ (`\eqref{barab}`). -/
+for any $\varepsilon \ge 0$ (`Robust_covert.tex:825-828`). -/
 theorem existsUnique_klScalarFn_eq_Ioc {ε : ℝ} (hε : 0 ≤ ε) :
     ∃! a : ℝ, a ∈ Set.Ioc 0 1 ∧ klScalarFn a = 2 * ε ^ 2 := by
   have _ := hε
@@ -243,7 +244,7 @@ theorem existsUnique_klScalarFn_eq_Ioc {ε : ℝ} (hε : 0 ≤ ε) :
     (hfa'.trans hfa.symm)
 
 /-- Existence and uniqueness of the upper root $\bar{b} \in [1, \infty)$ of $f(x) = 2\varepsilon^2$
-for any $\varepsilon \ge 0$ (`\eqref{barab}`). -/
+for any $\varepsilon \ge 0$ (`Robust_covert.tex:825-828`). -/
 theorem existsUnique_klScalarFn_eq_Ici {ε : ℝ} (hε : 0 ≤ ε) :
     ∃! b : ℝ, b ∈ Set.Ici 1 ∧ klScalarFn b = 2 * ε ^ 2 := by
   have _ := hε
@@ -266,12 +267,12 @@ theorem existsUnique_klScalarFn_eq_Ici {ε : ℝ} (hε : 0 ≤ ε) :
   exact strictMonoOn_klScalarFn.injOn hb'_ici hb_icc.1 (hfb'.trans hfb.symm)
 
 /-- Lower root $\bar{a}(\varepsilon) \in (0, 1]$ of $\ln x + x^{-1} - 1 = 2\varepsilon^2$
-(`\eqref{barab}`). -/
+(`Robust_covert.tex:825-828`). -/
 noncomputable def klLowerRoot (ε : ℝ) : ℝ :=
   Classical.choose (existsUnique_klScalarFn_eq_Ioc (abs_nonneg ε))
 
 /-- Upper root $\bar{b}(\varepsilon) \in [1, \infty)$ of $\ln x + x^{-1} - 1 = 2\varepsilon^2$
-(`\eqref{barab}`). -/
+(`Robust_covert.tex:825-828`). -/
 noncomputable def klUpperRoot (ε : ℝ) : ℝ :=
   Classical.choose (existsUnique_klScalarFn_eq_Ici (abs_nonneg ε))
 
@@ -352,7 +353,7 @@ lemma one_lt_klUpperRoot {ε : ℝ} (hε : ε ≠ 0) : 1 < klUpperRoot ε := by
   exact hε (sq_eq_zero_iff.mp hsq)
 
 /-- Sublevel equivalence $f(x) \le 2\varepsilon^2 \iff \bar{a}(\varepsilon) \le x \le
-\bar{b}(\varepsilon)$ for all $x > 0$ (`\eqref{barab}`). -/
+\bar{b}(\varepsilon)$ for all $x > 0$ (`Robust_covert.tex:825-828`). -/
 theorem klScalarFn_le_iff_mem_Icc (ε : ℝ) {x : ℝ} (hx : 0 < x) :
     klScalarFn x ≤ 2 * ε ^ 2 ↔ klLowerRoot ε ≤ x ∧ x ≤ klUpperRoot ε := by
   constructor
@@ -378,12 +379,13 @@ theorem klScalarFn_le_iff_mem_Icc (ε : ℝ) {x : ℝ} (hx : 0 < x) :
       exact strictMonoOn_klScalarFn.monotoneOn hx1 (one_le_klUpperRoot ε) hb
 
 /-- Sublevel equivalence $\mathrm{klDivReal}\;1\;x \le 2\varepsilon^2 \iff
-\bar{a}(\varepsilon) \le x \le \bar{b}(\varepsilon)$ for all $x > 0$ (`\eqref{barab}`). -/
+\bar{a}(\varepsilon) \le x \le \bar{b}(\varepsilon)$ for all $x > 0$
+(`Robust_covert.tex:825-828`). -/
 theorem klDivReal_one_le_iff (ε : ℝ) {x : ℝ} (hx : 0 < x) :
     klDivReal 1 x ≤ 2 * ε ^ 2 ↔ klLowerRoot ε ≤ x ∧ x ≤ klUpperRoot ε := by
   rw [← klScalarFn_eq_klDivReal, klScalarFn_le_iff_mem_Icc ε hx]
 
-/-- Sublevel interval characterization for Gaussian KL divergence (`\eqref{barab}`):
+/-- Sublevel interval characterization for Gaussian KL divergence (`Robust_covert.tex:825-828`):
 for $\lambda_0, \lambda_1 > 0$, $\mathrm{klDivReal}\;\lambda_0\;\lambda_1 \le 2\varepsilon^2 \iff
 \bar{a}(\varepsilon) \le \lambda_1/\lambda_0 \le \bar{b}(\varepsilon)$. -/
 theorem klDivReal_le_iff_ratio_mem_Icc (ε : ℝ) {lam0 lam1 : ℝ} (h0 : 0 < lam0) (h1 : 0 < lam1) :
@@ -391,7 +393,7 @@ theorem klDivReal_le_iff_ratio_mem_Icc (ε : ℝ) {lam0 lam1 : ℝ} (h0 : 0 < la
       klLowerRoot ε ≤ lam1 / lam0 ∧ lam1 / lam0 ≤ klUpperRoot ε := by
   rw [klDivReal_eq_klScalarFn_div, klScalarFn_le_iff_mem_Icc ε (div_pos h1 h0)]
 
-/-- Covertness ratio reformulation `\eqref{C_39}` for Willie's received variances:
+/-- Covertness ratio reformulation (`Robust_covert.tex:830-832`) for Willie's received variances:
 when $\sigma_w^2 > 0$, $D(p_0 \| p_1) \le 2\varepsilon^2$ holds if and only if
 $\bar{a}(\varepsilon) \le \lambda_1 / \lambda_0 \le \bar{b}(\varepsilon)$. -/
 theorem klDivReal_willie_le_iff {N : ℕ} (hw wc0 wc1 wb : Fin N → ℂ) {σwSq : ℝ} (hσ : 0 < σwSq)

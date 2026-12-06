@@ -31,9 +31,10 @@ models.
   $i$-simplices ($\Delta_i$), maximal facets, and simplicial complex isomorphisms.
 - `Papers.arxiv_2102_13230.vertexNeighborhood`,
   `Papers.arxiv_2102_13230.IsThreeManifoldTriangulation`,
+  `IsThreeManifoldTriangulation.nonempty_homeomorph_vertexNeighborhood_sphere`,
   `Papers.arxiv_2102_13230.isThreeManifoldTriangulation_standardSuccSimplexBoundary_three`:
-  vertex neighborhoods, closed $3$-manifold triangulations, PL realization bridge, and the
-  minimal $5$-vertex $3$-sphere witness.
+  vertex neighborhoods, closed $3$-manifold triangulations, Observation 1.4, PL
+  realization bridge, and the minimal $5$-vertex $3$-sphere witness.
 - `Papers.arxiv_2102_13230.IsIntersectionPreserving`,
   `Papers.arxiv_2102_13230.ExtendsToIso`, `Papers.arxiv_2102_13230.facetExtension`:
   intersection-preserving bijections between $3$-simplices, isomorphism extensions, and the
@@ -55,11 +56,12 @@ models.
   cyclic-shell $k = 3$ book notes.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2102_13230
 
-open Finset PreAbstractSimplicialComplex AbstractSimplicialComplex TauCeti
+open Finset PreAbstractSimplicialComplex AbstractSimplicialComplex
+  PaperLib.PreAbstractSimplicialComplex TauCeti
 open scoped Manifold
 
 /-! ### 1. Simplices, facets, and simplicial isomorphisms -/
@@ -74,11 +76,11 @@ def simplicesOfDim (K : AbstractSimplicialComplex V) (i : ℕ) : Set (Finset V) 
   {σ : Finset V | σ ∈ K ∧ σ.card = i + 1}
 
 theorem simplicesOfDim_def (K : AbstractSimplicialComplex V) (i : ℕ) :
-    simplicesOfDim K i = {σ : Finset V | σ ∈ K ∧ σ.card = i + 1} := rfl
+    simplicesOfDim K i = {σ : Finset V | σ ∈ K ∧ σ.card = i + 1} := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_simplicesOfDim_iff {K : AbstractSimplicialComplex V} {i : ℕ} {σ : Finset V} :
-    σ ∈ simplicesOfDim K i ↔ σ ∈ K ∧ σ.card = i + 1 := Iff.rfl
+    σ ∈ simplicesOfDim K i ↔ σ ∈ K ∧ σ.card = i + 1 := by rfl
 
 /-- The subtype of $i$-simplices of $K$. -/
 abbrev SimplexOfDim (K : AbstractSimplicialComplex V) (i : ℕ) :=
@@ -89,11 +91,11 @@ def IsFacet (K : AbstractSimplicialComplex V) (σ : Finset V) : Prop :=
   Maximal (· ∈ K) σ
 
 theorem isFacet_def (K : AbstractSimplicialComplex V) (σ : Finset V) :
-    IsFacet K σ ↔ Maximal (· ∈ K) σ := Iff.rfl
+    IsFacet K σ ↔ Maximal (· ∈ K) σ := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isFacet_iff {K : AbstractSimplicialComplex V} {σ : Finset V} :
-    IsFacet K σ ↔ σ ∈ K ∧ ∀ ⦃τ⦄, τ ∈ K → σ ⊆ τ → τ ⊆ σ := Iff.rfl
+    IsFacet K σ ↔ σ ∈ K ∧ ∀ ⦃τ⦄, τ ∈ K → σ ⊆ τ → τ ⊆ σ := by rfl
 
 /-- In a pure $n$-dimensional simplicial complex, facets are precisely the $n$-simplices. -/
 theorem isFacet_iff_mem_simplicesOfDim {K : AbstractSimplicialComplex V} {n : ℕ}
@@ -130,13 +132,13 @@ def vertexNeighborhood {V : Type*} [DecidableEq V] (K : AbstractSimplicialComple
 theorem vertexNeighborhood_def {V : Type*} [DecidableEq V]
     (K : AbstractSimplicialComplex V) (v : V) :
     (vertexNeighborhood K v).faces =
-      {ρ : Finset V | ρ.Nonempty ∧ ∃ X ∈ simplicesOfDim K 3, v ∈ X ∧ ρ ⊆ X.erase v} := rfl
+      {ρ : Finset V | ρ.Nonempty ∧ ∃ X ∈ simplicesOfDim K 3, v ∈ X ∧ ρ ⊆ X.erase v} := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_vertexNeighborhood_iff {V : Type*} [DecidableEq V]
     {K : AbstractSimplicialComplex V} {v : V} {ρ : Finset V} :
     ρ ∈ vertexNeighborhood K v ↔
-      ρ.Nonempty ∧ ∃ X ∈ simplicesOfDim K 3, v ∈ X ∧ ρ ⊆ X.erase v := Iff.rfl
+      ρ.Nonempty ∧ ∃ X ∈ simplicesOfDim K 3, v ∈ X ∧ ρ ⊆ X.erase v := by rfl
 
 /-- In a pure $3$-dimensional complex, the vertex neighborhood of $v$ coincides with the simplicial
 link `PreAbstractSimplicialComplex.link K.toPreAbstractSimplicialComplex {v}`. -/
@@ -171,16 +173,16 @@ theorem isThreeManifoldTriangulation_def {V : Type*} [DecidableEq V]
       K.toPreAbstractSimplicialComplex.IsPure 3 ∧
         ∀ v : V,
           (PreAbstractSimplicialComplex.link K.toPreAbstractSimplicialComplex
-            {v}).IsCombinatorialSphere 2 := Iff.rfl
+            {v}).IsCombinatorialSphere 2 := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isThreeManifoldTriangulation_iff {V : Type*} [DecidableEq V]
     {K : AbstractSimplicialComplex V} :
     IsThreeManifoldTriangulation K ↔
       K.toPreAbstractSimplicialComplex.IsPure 3 ∧
         ∀ v : V,
           (PreAbstractSimplicialComplex.link K.toPreAbstractSimplicialComplex
-            {v}).IsCombinatorialSphere 2 := Iff.rfl
+            {v}).IsCombinatorialSphere 2 := by rfl
 
 /-- Every triangulation of a closed $3$-manifold has a boundaryless $3$-dimensional PL manifold
 chart atlas on its geometric realization. -/
@@ -191,6 +193,17 @@ theorem IsThreeManifoldTriangulation.exists_chartedSpace_hasGroupoid
       let _ := C
       HasGroupoid (Realization K) (PLGroupoid 𝓘(ℝ, Fin 3 → ℝ)) :=
   K.exists_chartedSpace_hasGroupoid_of_isCombinatorialSphere_link hK.2
+
+/-- **Observation 1.4**: In a triangulation of a closed $3$-manifold, the
+neighborhood of every vertex $v \in V$ spans a subspace of the geometric realization homeomorphic
+to the $2$-sphere. -/
+theorem IsThreeManifoldTriangulation.nonempty_homeomorph_vertexNeighborhood_sphere
+    {V : Type*} [DecidableEq V] {K : AbstractSimplicialComplex V}
+    (hK : IsThreeManifoldTriangulation K) (v : V) :
+    Nonempty ({x : Realization K // x.1.support ∈ vertexNeighborhood K v} ≃ₜ
+      Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) := by
+  rw [vertexNeighborhood_eq_link hK.1 v]
+  exact (hK.2 v).nonempty_homeomorph_sphere PreAbstractSimplicialComplex.link_le
 
 /-- The minimal $5$-vertex triangulation of $S^3$ (`standardSuccSimplexBoundary 3`) is a
 closed $3$-manifold triangulation. -/
@@ -227,15 +240,15 @@ theorem isIntersectionPreserving_def [DecidableEq V] [DecidableEq V']
     (f : SimplexOfDim K 3 → SimplexOfDim K' 3) :
     IsIntersectionPreserving K K' f ↔
       Function.Bijective f ∧
-        ∀ X Y : SimplexOfDim K 3, (X.1 ∩ Y.1).card = ((f X).1 ∩ (f Y).1).card := Iff.rfl
+        ∀ X Y : SimplexOfDim K 3, (X.1 ∩ Y.1).card = ((f X).1 ∩ (f Y).1).card := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isIntersectionPreserving_iff [DecidableEq V] [DecidableEq V']
     {K : AbstractSimplicialComplex V} {K' : AbstractSimplicialComplex V'}
     {f : SimplexOfDim K 3 → SimplexOfDim K' 3} :
     IsIntersectionPreserving K K' f ↔
       Function.Bijective f ∧
-        ∀ X Y : SimplexOfDim K 3, (X.1 ∩ Y.1).card = ((f X).1 ∩ (f Y).1).card := Iff.rfl
+        ∀ X Y : SimplexOfDim K 3, (X.1 ∩ Y.1).card = ((f X).1 ∩ (f Y).1).card := by rfl
 
 /-- A facet map $f : \Delta_3 \to \Delta'_3$ extends to a simplicial isomorphism if there exists a
 simplicial isomorphism $\varphi : K \simeq K'$ with $\varphi(X) = f(X)$ for every $X \in \Delta_3$.
@@ -249,14 +262,14 @@ theorem extendsToIso_def [DecidableEq V']
     {K : AbstractSimplicialComplex V} {K' : AbstractSimplicialComplex V'}
     (f : SimplexOfDim K 3 → SimplexOfDim K' 3) :
     ExtendsToIso f ↔
-      ∃ φ : SimplicialIso K K', ∀ X : SimplexOfDim K 3, X.1.image φ = (f X).1 := Iff.rfl
+      ∃ φ : SimplicialIso K K', ∀ X : SimplexOfDim K 3, X.1.image φ = (f X).1 := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem extendsToIso_iff [DecidableEq V']
     {K : AbstractSimplicialComplex V} {K' : AbstractSimplicialComplex V'}
     {f : SimplexOfDim K 3 → SimplexOfDim K' 3} :
     ExtendsToIso f ↔
-      ∃ φ : SimplicialIso K K', ∀ X : SimplexOfDim K 3, X.1.image φ = (f X).1 := Iff.rfl
+      ∃ φ : SimplicialIso K K', ∀ X : SimplexOfDim K 3, X.1.image φ = (f X).1 := by rfl
 
 /-- The canonical extension $F(X) = \bigcap_{Y \in \Delta_3 \mid X \subseteq Y} f(Y)$ of a map
 $f : \Delta_3 \to \Delta'_3$ on finite vertex types. -/
@@ -273,11 +286,11 @@ theorem facetExtension_def [Fintype V] [DecidableEq V] [Fintype V'] [DecidableEq
     facetExtension f X = by
       classical
       let _ : Fintype (SimplexOfDim K 3) := Subtype.fintype _
-      exact (Finset.univ.filter fun Y : SimplexOfDim K 3 ↦ X ⊆ Y.1).inf fun Y ↦ (f Y).1 := rfl
+      exact (Finset.univ.filter fun Y : SimplexOfDim K 3 ↦ X ⊆ Y.1).inf fun Y ↦ (f Y).1 := by rfl
 
 /-- Membership characterization for `facetExtension f X`: a vertex $w \in V'$ belongs to $F(X)$
 iff $w \in f(Y)$ for every $3$-simplex $Y \in \Delta_3$ containing $X$. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_facetExtension_iff [Fintype V] [DecidableEq V] [Fintype V'] [DecidableEq V']
     {K : AbstractSimplicialComplex V} {K' : AbstractSimplicialComplex V'}
     {f : SimplexOfDim K 3 → SimplexOfDim K' 3} {X : Finset V} {w : V'} :
@@ -305,16 +318,16 @@ theorem isCyclicShellFacets_def {V : Type*} [DecidableEq V] (n k : ℕ) (H : Fin
     IsCyclicShellFacets n k H ↔
       2 ≤ n ∧ 3 ≤ k ∧ Function.Injective H ∧ (∀ i : Fin k, (H i).card = n + 1) ∧
         ∀ i j : Fin k, i.1 < j.1 →
-          (H i ∩ H j).card = if j.1 = i.1 + 1 ∨ (i.1 = 0 ∧ j.1 = k - 1) then n else n - 1 :=
-  Iff.rfl
+          (H i ∩ H j).card = if j.1 = i.1 + 1 ∨ (i.1 = 0 ∧ j.1 = k - 1) then n else n - 1 := by
+  rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isCyclicShellFacets_iff {V : Type*} [DecidableEq V] {n k : ℕ} {H : Fin k → Finset V} :
     IsCyclicShellFacets n k H ↔
       2 ≤ n ∧ 3 ≤ k ∧ Function.Injective H ∧ (∀ i : Fin k, (H i).card = n + 1) ∧
         ∀ i j : Fin k, i.1 < j.1 →
-          (H i ∩ H j).card = if j.1 = i.1 + 1 ∨ (i.1 = 0 ∧ j.1 = k - 1) then n else n - 1 :=
-  Iff.rfl
+          (H i ∩ H j).card = if j.1 = i.1 + 1 ∨ (i.1 = 0 ∧ j.1 = k - 1) then n else n - 1 := by
+  rfl
 
 /-- An abstract simplicial complex $K$ is an $n$-cyclic shell spanned by $H : \mathrm{Fin}\,k \to
 \mathrm{Finset}\,V$ if $H$ is an $n$-cyclic shell facet sequence and $K = \mathrm{ofFacetFinset}
@@ -330,15 +343,15 @@ theorem isCyclicShell_def {V : Type*} [DecidableEq V] (n : ℕ) (K : AbstractSim
     IsCyclicShell n K k H ↔
       IsCyclicShellFacets n k H ∧
         K.toPreAbstractSimplicialComplex =
-          PreAbstractSimplicialComplex.ofFacetFinset (Finset.univ.image H) := Iff.rfl
+          PreAbstractSimplicialComplex.ofFacetFinset (Finset.univ.image H) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isCyclicShell_iff {V : Type*} [DecidableEq V] {n : ℕ} {K : AbstractSimplicialComplex V}
     {k : ℕ} {H : Fin k → Finset V} :
     IsCyclicShell n K k H ↔
       IsCyclicShellFacets n k H ∧
         K.toPreAbstractSimplicialComplex =
-          PreAbstractSimplicialComplex.ofFacetFinset (Finset.univ.image H) := Iff.rfl
+          PreAbstractSimplicialComplex.ofFacetFinset (Finset.univ.image H) := by rfl
 
 /-- A family of $k \ge 2$ distinct $(n+1)$-element subsets $H_0, \dots, H_{k-1}$ ($n \ge 2$) forms
 an $n$-lineal shell facet sequence if $|H_i \cap H_j| = n$ when $j = i + 1$, and
@@ -352,14 +365,14 @@ theorem isLinealShellFacets_def {V : Type*} [DecidableEq V] (n k : ℕ) (H : Fin
     IsLinealShellFacets n k H ↔
       2 ≤ n ∧ 2 ≤ k ∧ Function.Injective H ∧ (∀ i : Fin k, (H i).card = n + 1) ∧
         ∀ i j : Fin k, i.1 < j.1 →
-          (H i ∩ H j).card = if j.1 = i.1 + 1 then n else n - 1 := Iff.rfl
+          (H i ∩ H j).card = if j.1 = i.1 + 1 then n else n - 1 := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isLinealShellFacets_iff {V : Type*} [DecidableEq V] {n k : ℕ} {H : Fin k → Finset V} :
     IsLinealShellFacets n k H ↔
       2 ≤ n ∧ 2 ≤ k ∧ Function.Injective H ∧ (∀ i : Fin k, (H i).card = n + 1) ∧
         ∀ i j : Fin k, i.1 < j.1 →
-          (H i ∩ H j).card = if j.1 = i.1 + 1 then n else n - 1 := Iff.rfl
+          (H i ∩ H j).card = if j.1 = i.1 + 1 then n else n - 1 := by rfl
 
 /-- An abstract simplicial complex $K$ is an $n$-lineal shell spanned by $H : \mathrm{Fin}\,k \to
 \mathrm{Finset}\,V$ if $H$ is an $n$-lineal shell facet sequence and $K = \mathrm{ofFacetFinset}
@@ -375,18 +388,18 @@ theorem isLinealShell_def {V : Type*} [DecidableEq V] (n : ℕ) (K : AbstractSim
     IsLinealShell n K k H ↔
       IsLinealShellFacets n k H ∧
         K.toPreAbstractSimplicialComplex =
-          PreAbstractSimplicialComplex.ofFacetFinset (Finset.univ.image H) := Iff.rfl
+          PreAbstractSimplicialComplex.ofFacetFinset (Finset.univ.image H) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isLinealShell_iff {V : Type*} [DecidableEq V] {n : ℕ} {K : AbstractSimplicialComplex V}
     {k : ℕ} {H : Fin k → Finset V} :
     IsLinealShell n K k H ↔
       IsLinealShellFacets n k H ∧
         K.toPreAbstractSimplicialComplex =
-          PreAbstractSimplicialComplex.ofFacetFinset (Finset.univ.image H) := Iff.rfl
+          PreAbstractSimplicialComplex.ofFacetFinset (Finset.univ.image H) := by rfl
 
 /-- Lifting a $2$-dimensional facet family $H$ by coning with a fresh apex `none : Option V`. -/
-def liftFacets {V : Type*} [DecidableEq V] {k : ℕ} (H : Fin k → Finset V) :
+@[expose] def liftFacets {V : Type*} [DecidableEq V] {k : ℕ} (H : Fin k → Finset V) :
     Fin k → Finset (Option V) :=
   fun i ↦ insert none ((H i).image Option.some)
 
@@ -403,31 +416,31 @@ between their active subcomplexes (restricting to vertices appearing in the face
 def SpansShell {V W : Type*} [DecidableEq V] [DecidableEq W] {k m : ℕ}
     (H : Fin k → Finset V) (M : Fin m → Finset W) : Prop :=
   Nonempty (SimplicialEquiv
-    (ofFacetFinset (Finset.univ.image H)).activeComplex.toPreAbstractSimplicialComplex
-    (ofFacetFinset (Finset.univ.image M)).activeComplex.toPreAbstractSimplicialComplex)
+    (activeComplex (ofFacetFinset (Finset.univ.image H))).toPreAbstractSimplicialComplex
+    (activeComplex (ofFacetFinset (Finset.univ.image M))).toPreAbstractSimplicialComplex)
 
 theorem spansShell_def {V W : Type*} [DecidableEq V] [DecidableEq W] {k m : ℕ}
     (H : Fin k → Finset V) (M : Fin m → Finset W) :
     SpansShell H M ↔
       Nonempty (SimplicialEquiv
-        (ofFacetFinset (Finset.univ.image H)).activeComplex.toPreAbstractSimplicialComplex
-        (ofFacetFinset (Finset.univ.image M)).activeComplex.toPreAbstractSimplicialComplex) :=
-  Iff.rfl
+        (activeComplex (ofFacetFinset (Finset.univ.image H))).toPreAbstractSimplicialComplex
+        (activeComplex (ofFacetFinset (Finset.univ.image M))).toPreAbstractSimplicialComplex) := by
+  rfl
 
-@[simp, grind =]
+@[grind =]
 theorem spansShell_iff {V W : Type*} [DecidableEq V] [DecidableEq W] {k m : ℕ}
     {H : Fin k → Finset V} {M : Fin m → Finset W} :
     SpansShell H M ↔
       Nonempty (SimplicialEquiv
-        (ofFacetFinset (Finset.univ.image H)).activeComplex.toPreAbstractSimplicialComplex
-        (ofFacetFinset (Finset.univ.image M)).activeComplex.toPreAbstractSimplicialComplex) :=
-  Iff.rfl
+        (activeComplex (ofFacetFinset (Finset.univ.image H))).toPreAbstractSimplicialComplex
+        (activeComplex (ofFacetFinset (Finset.univ.image M))).toPreAbstractSimplicialComplex) := by
+  rfl
 
 /-! ### 5. Canonical 2-dimensional and 3-dimensional shell models -/
 
 /-- Canonical $2$-lineal wheel $2LW_k$: facets $\{v_i, v_{i+1}, t\}$ on `Fin (k + 2)` where
 $v_i = i$ ($0 \le i \le k$) and $t = k + 1$. -/
-def facets2LW (k : ℕ) : Fin k → Finset (Fin (k + 2)) :=
+@[expose] def facets2LW (k : ℕ) : Fin k → Finset (Fin (k + 2)) :=
   fun i ↦ {⟨i.1, by omega⟩, ⟨i.1 + 1, by omega⟩, ⟨k + 1, by omega⟩}
 
 theorem facets2LW_def (k : ℕ) :
@@ -439,7 +452,7 @@ theorem facets2LW_apply (k : ℕ) (i : Fin k) :
 
 /-- Canonical $2$-cyclic wheel $2CW_k$: facets $\{v_i, v_{(i+1) \bmod k}, t\}$ on `Fin (k + 1)`
 where $v_i = i$ ($0 \le i < k$) and $t = k$. -/
-def facets2CW (k : ℕ) : Fin k → Finset (Fin (k + 1)) :=
+@[expose] def facets2CW (k : ℕ) : Fin k → Finset (Fin (k + 1)) :=
   fun i ↦
     if hk : 0 < k then
       {⟨i.1, by omega⟩, ⟨(i.1 + 1) % k, by have := Nat.mod_lt (i.1 + 1) hk; omega⟩, ⟨k, by omega⟩}
@@ -459,14 +472,14 @@ theorem facets2CW_apply {k : ℕ} (hk : 0 < k) (i : Fin k) :
   simp only [facets2CW, hk, ↓reduceDIte]
 
 /-- Exceptional $2$-lineal shell $LE_4$ on $\{v=0, a=1, b=2, b'=3, a'=4\}$. -/
-def facetsLE4 : Fin 4 → Finset (Fin 5)
+@[expose] def facetsLE4 : Fin 4 → Finset (Fin 5)
   | 0 => {0, 1, 2}
   | 1 => {1, 2, 3}
   | 2 => {4, 2, 3}
   | 3 => {0, 4, 3}
 
 /-- Exceptional $2$-lineal shell $LE_5$ on $\{v=0, a=1, b=2, b'=3, a'=4, c=5\}$. -/
-def facetsLE5 : Fin 5 → Finset (Fin 6)
+@[expose] def facetsLE5 : Fin 5 → Finset (Fin 6)
   | 0 => {0, 1, 2}
   | 1 => {1, 2, 3}
   | 2 => {4, 2, 3}
@@ -474,7 +487,7 @@ def facetsLE5 : Fin 5 → Finset (Fin 6)
   | 4 => {3, 0, 5}
 
 /-- Exceptional $2$-lineal shell $LE_6$ on $\{v=0, a=1, b=2, b'=3, a'=4, c=5, d=6\}$. -/
-def facetsLE6 : Fin 6 → Finset (Fin 7)
+@[expose] def facetsLE6 : Fin 6 → Finset (Fin 7)
   | 0 => {0, 1, 2}
   | 1 => {1, 2, 3}
   | 2 => {4, 2, 3}
@@ -483,7 +496,7 @@ def facetsLE6 : Fin 6 → Finset (Fin 7)
   | 5 => {0, 6, 2}
 
 /-- Exceptional $2$-cyclic shell $CE_5$ on $\{v=0, a=1, b=2, b'=3, a'=4\}$. -/
-def facetsCE5 : Fin 5 → Finset (Fin 5)
+@[expose] def facetsCE5 : Fin 5 → Finset (Fin 5)
   | 0 => {0, 1, 2}
   | 1 => {1, 2, 3}
   | 2 => {4, 2, 3}
@@ -491,7 +504,7 @@ def facetsCE5 : Fin 5 → Finset (Fin 5)
   | 4 => {0, 1, 4}
 
 /-- Exceptional $2$-cyclic shell $CE_6$ on $\{v=0, a=1, b=2, b'=3, a'=4, c=5\}$. -/
-def facetsCE6 : Fin 6 → Finset (Fin 6)
+@[expose] def facetsCE6 : Fin 6 → Finset (Fin 6)
   | 0 => {0, 1, 2}
   | 1 => {1, 2, 3}
   | 2 => {4, 2, 3}
@@ -500,7 +513,7 @@ def facetsCE6 : Fin 6 → Finset (Fin 6)
   | 5 => {0, 2, 5}
 
 /-- Canonical $3$-lineal wheel $3LW_k$: facets $\{v_i, v_{i+1}, t, b\}$ on `Fin (k + 3)`. -/
-def facets3LW (k : ℕ) : Fin k → Finset (Fin (k + 3)) :=
+@[expose] def facets3LW (k : ℕ) : Fin k → Finset (Fin (k + 3)) :=
   fun i ↦ {⟨i.1, by omega⟩, ⟨i.1 + 1, by omega⟩, ⟨k + 1, by omega⟩, ⟨k + 2, by omega⟩}
 
 theorem facets3LW_def (k : ℕ) :
@@ -514,7 +527,7 @@ theorem facets3LW_apply (k : ℕ) (i : Fin k) :
 
 /-- Canonical $3$-cyclic wheel $3CW_k$: facets $\{v_i, v_{(i+1) \bmod k}, t, b\}$ on `Fin (k + 2)`.
 -/
-def facets3CW (k : ℕ) : Fin k → Finset (Fin (k + 2)) :=
+@[expose] def facets3CW (k : ℕ) : Fin k → Finset (Fin (k + 2)) :=
   fun i ↦
     if hk : 0 < k then
       {⟨i.1, by omega⟩, ⟨(i.1 + 1) % k, by have := Nat.mod_lt (i.1 + 1) hk; omega⟩,
@@ -536,22 +549,22 @@ theorem facets3CW_apply {k : ℕ} (hk : 0 < k) (i : Fin k) :
   simp only [facets3CW, hk, ↓reduceDIte]
 
 /-- Lifted $3$-lineal shell $3LE_4$. -/
-def facets3LE4 : Fin 4 → Finset (Option (Fin 5)) := liftFacets facetsLE4
+@[expose] def facets3LE4 : Fin 4 → Finset (Option (Fin 5)) := liftFacets facetsLE4
 
 /-- Lifted $3$-lineal shell $3LE_5$. -/
-def facets3LE5 : Fin 5 → Finset (Option (Fin 6)) := liftFacets facetsLE5
+@[expose] def facets3LE5 : Fin 5 → Finset (Option (Fin 6)) := liftFacets facetsLE5
 
 /-- Lifted $3$-lineal shell $3LE_6$. -/
-def facets3LE6 : Fin 6 → Finset (Option (Fin 7)) := liftFacets facetsLE6
+@[expose] def facets3LE6 : Fin 6 → Finset (Option (Fin 7)) := liftFacets facetsLE6
 
 /-- Lifted $3$-cyclic shell $3CE_5$. -/
-def facets3CE5 : Fin 5 → Finset (Option (Fin 5)) := liftFacets facetsCE5
+@[expose] def facets3CE5 : Fin 5 → Finset (Option (Fin 5)) := liftFacets facetsCE5
 
 /-- Lifted $3$-cyclic shell $3CE_6$. -/
-def facets3CE6 : Fin 6 → Finset (Option (Fin 6)) := liftFacets facetsCE6
+@[expose] def facets3CE6 : Fin 6 → Finset (Option (Fin 6)) := liftFacets facetsCE6
 
 /-- Non-lifted $3$-lineal shell $LS_5$ on $\{v_0=0, v_1=1, v_2=2, v_3=3, t=4, b=5\}$. -/
-def facetsLS5 : Fin 5 → Finset (Fin 6)
+@[expose] def facetsLS5 : Fin 5 → Finset (Fin 6)
   | 0 => {0, 1, 3, 4}
   | 1 => {0, 1, 4, 5}
   | 2 => {1, 2, 4, 5}
@@ -559,7 +572,7 @@ def facetsLS5 : Fin 5 → Finset (Fin 6)
   | 4 => {0, 2, 3, 5}
 
 /-- Non-lifted $3$-lineal shell $LF_6$ on $\{a_0=0, \dots, a_6=6\}$. -/
-def facetsLF6 : Fin 6 → Finset (Fin 7)
+@[expose] def facetsLF6 : Fin 6 → Finset (Fin 7)
   | 0 => {0, 1, 2, 6}
   | 1 => {0, 1, 2, 4}
   | 2 => {2, 3, 4, 0}
@@ -568,7 +581,7 @@ def facetsLF6 : Fin 6 → Finset (Fin 7)
   | 5 => {4, 5, 6, 0}
 
 /-- Non-lifted $3$-lineal shell $LF_7$ on $\{a_0=0, \dots, a_7=7\}$. -/
-def facetsLF7 : Fin 7 → Finset (Fin 8)
+@[expose] def facetsLF7 : Fin 7 → Finset (Fin 8)
   | 0 => {0, 1, 2, 6}
   | 1 => {0, 1, 2, 4}
   | 2 => {2, 3, 4, 0}
@@ -578,7 +591,7 @@ def facetsLF7 : Fin 7 → Finset (Fin 8)
   | 6 => {4, 6, 0, 7}
 
 /-- Non-lifted $3$-lineal shell $LF_8$ on $\{a_0=0, \dots, a_7=7, a_{-1}=8\}$. -/
-def facetsLF8 : Fin 8 → Finset (Fin 9)
+@[expose] def facetsLF8 : Fin 8 → Finset (Fin 9)
   | 0 => {2, 0, 6, 8}
   | 1 => {0, 1, 2, 6}
   | 2 => {0, 1, 2, 4}
@@ -589,7 +602,7 @@ def facetsLF8 : Fin 8 → Finset (Fin 9)
   | 7 => {4, 6, 0, 7}
 
 /-- Non-lifted $3$-cyclic shell $CS_6$ on $\{v_0=0, v_1=1, v_2=2, v_3=3, t=4, b=5\}$. -/
-def facetsCS6 : Fin 6 → Finset (Fin 6)
+@[expose] def facetsCS6 : Fin 6 → Finset (Fin 6)
   | 0 => {0, 1, 3, 4}
   | 1 => {0, 1, 4, 5}
   | 2 => {1, 2, 4, 5}
@@ -598,7 +611,7 @@ def facetsCS6 : Fin 6 → Finset (Fin 6)
   | 5 => {0, 3, 1, 2}
 
 /-- Non-lifted $3$-cyclic shell $CF_8$ on $\{a_0=0, \dots, a_7=7\}$. -/
-def facetsCF8 : Fin 8 → Finset (Fin 8)
+@[expose] def facetsCF8 : Fin 8 → Finset (Fin 8)
   | 0 => {0, 1, 2, 6}
   | 1 => {0, 1, 2, 4}
   | 2 => {2, 3, 4, 0}

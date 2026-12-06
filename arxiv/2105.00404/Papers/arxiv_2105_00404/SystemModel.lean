@@ -101,7 +101,7 @@ Simultaneous-Signal-Enhancement-and-Cancellation-based (SSECB) Design*
 Source file: `STAR_RIS_CoMP_SSEC_letter.tex` (`arXiv:2105.00404v1`,
 Section II, lines 78–158):
 
-- Eq. (1) (``, lines 96–99):
+- Eq. (1) (`STAR_RIS_CoMP_SSEC_letter.tex:96–99`):
   `Papers.arxiv_2105_00404.rayleighFadingPdf`,
   `Papers.arxiv_2105_00404.rayleighFadingPdf_def`,
   `Papers.arxiv_2105_00404.rayleighFadingPdf_pos`,
@@ -111,7 +111,7 @@ Section II, lines 78–158):
   `Papers.arxiv_2105_00404.rayleighFadingPdf_le_one`,
   `Papers.arxiv_2105_00404.integrableOn_rayleighFadingPdf_Ioi`,
   `Papers.arxiv_2105_00404.integral_rayleighFadingPdf_Ioi`.
-- Eq. (2) (``, lines 101–105):
+- Eq. (2) (`STAR_RIS_CoMP_SSEC_letter.tex:101–105`):
   `Papers.arxiv_2105_00404.directPathLoss`, `Papers.arxiv_2105_00404.directPathLoss_def`,
   `Papers.arxiv_2105_00404.directPathLoss_pos`,
   `Papers.arxiv_2105_00404.directPathLoss_nonneg`,
@@ -119,18 +119,18 @@ Section II, lines 78–158):
   `Papers.arxiv_2105_00404.directPathLoss_zero_exp`,
   `Papers.arxiv_2105_00404.directPathLoss_anti_dist`,
   `Papers.arxiv_2105_00404.directPathLoss_strictAnti_exp`.
-- Eq. (3) (``, lines 107–111):
+- Eq. (3) (`STAR_RIS_CoMP_SSEC_letter.tex:107–111`):
   `Papers.arxiv_2105_00404.interCellInterferenceLink`,
   `Papers.arxiv_2105_00404.interCellInterferenceLink_def`,
   `Papers.arxiv_2105_00404.interCellInterferenceLink_zero_left`,
   `Papers.arxiv_2105_00404.interCellInterferenceLink_one_dist`,
   `Papers.arxiv_2105_00404.norm_interCellInterferenceLink`.
-- Eq. (4) (``, lines 113–121):
+- Eq. (4) (`STAR_RIS_CoMP_SSEC_letter.tex:113–121`):
   `Papers.arxiv_2105_00404.bsToRisColMatrix`,
   `Papers.arxiv_2105_00404.bsToRisColMatrix_def`,
   `Papers.arxiv_2105_00404.bsToRisColMatrix_apply`.
-- Eqs. (5)–(6) (``, ``, lines
-  123–134; source subscript $r_{l,c,l}$ in `` denotes $r_{1,c,l}$):
+- Eqs. (5)–(6) (`STAR_RIS_CoMP_SSEC_letter.tex:123–134`; source subscript $r_{l,c,l}$ in
+  Eq. (6) denotes $r_{1,c,l}$):
   `Papers.arxiv_2105_00404.risToUserRowMatrix`,
   `Papers.arxiv_2105_00404.risToUserRowMatrix_def`,
   `Papers.arxiv_2105_00404.risToUserRowMatrix_apply`,
@@ -148,7 +148,7 @@ Section II, lines 78–158):
   `Papers.arxiv_2105_00404.ricianWeightedEnergy_eq_one`,
   `Papers.arxiv_2105_00404.ricianChannelVec`, `Papers.arxiv_2105_00404.ricianChannelVec_def`,
   `Papers.arxiv_2105_00404.ricianChannelVec_apply`.
-- Eq. (7) (``, lines 136–140):
+- Eq. (7) (`STAR_RIS_CoMP_SSEC_letter.tex:136–140`):
   `Papers.arxiv_2105_00404.cascadedPathLoss`,
   `Papers.arxiv_2105_00404.cascadedPathLoss_def`,
   `Papers.arxiv_2105_00404.cascadedPathLoss_eq_mul_directPathLoss`,
@@ -158,11 +158,11 @@ Section II, lines 78–158):
   `Papers.arxiv_2105_00404.cascadedPathLoss_zero_exp`,
   `Papers.arxiv_2105_00404.cascadedPathLoss_strictAnti_alpha2`,
   `Papers.arxiv_2105_00404.cascadedPathLoss_strictAnti_alpha3`.
-- Eqs. (8)–(9) (``, ``, lines
-  142–152): `Papers.arxiv_2105_00404.risToUserRowMatrix`,
+- Eqs. (8)–(9) (`STAR_RIS_CoMP_SSEC_letter.tex:142–152`):
+  `Papers.arxiv_2105_00404.risToUserRowMatrix`,
   `Papers.arxiv_2105_00404.ricianChannelGain`,
   `Papers.arxiv_2105_00404.ricianChannelVec`.
-- Eq. (10) (``, lines 153–157; source places `=` inside subscript
+- Eq. (10) (`STAR_RIS_CoMP_SSEC_letter.tex:153–157`; source places `=` inside subscript
   `\varepsilon_{1,\mathrm{T},c =}` for $\varepsilon_{1,\mathrm{T},c} =$), together with the
   path-loss ratio underlying element-count feasibility:
   `Papers.arxiv_2105_00404.cascadedPathLoss`,
@@ -182,7 +182,7 @@ Section II, lines 78–158):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_00404
 
@@ -190,12 +190,13 @@ namespace Papers.arxiv_2105_00404
 
 /-- Standard unit-rate exponential probability density function `x ↦ Real.exp (-x)` modeling
 Rayleigh fading channel power gains on `(0, ∞)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rayleighFadingPdf (x : ℝ) : ℝ :=
   Real.exp (-x)
 
 /-- Definitional unfolding of `rayleighFadingPdf`. -/
-theorem rayleighFadingPdf_def (x : ℝ) : rayleighFadingPdf x = Real.exp (-x) :=
-  rfl
+theorem rayleighFadingPdf_def (x : ℝ) : rayleighFadingPdf x = Real.exp (-x) := by
+  rw [rayleighFadingPdf]
 
 /-- The Rayleigh fading power gain PDF is strictly positive everywhere on `ℝ`. -/
 theorem rayleighFadingPdf_pos (x : ℝ) : 0 < rayleighFadingPdf x :=
@@ -233,11 +234,12 @@ theorem integral_rayleighFadingPdf_Ioi :
 /-! ### Direct path loss and inter-cell interference links -/
 
 /-- Large-scale power-law path loss `d ^ (-α)` for link distance `d` and path-loss exponent `α`. -/
+@[nolint defsWithUnderscore]
 noncomputable def directPathLoss (d α : ℝ) : ℝ :=
   d ^ (-α)
 
 /-- Definitional unfolding of `directPathLoss`. -/
-theorem directPathLoss_def (d α : ℝ) : directPathLoss d α = d ^ (-α) :=
+theorem directPathLoss_def (d α : ℝ) : directPathLoss d α = d ^ (-α) := by
   rfl
 
 /-- Direct path loss is strictly positive for strictly positive distance `d`. -/
@@ -277,7 +279,7 @@ noncomputable def interCellInterferenceLink (w : ℂ) (d α₄ : ℝ) : ℂ :=
 
 /-- Definitional unfolding of `interCellInterferenceLink`. -/
 theorem interCellInterferenceLink_def (w : ℂ) (d α₄ : ℝ) :
-    interCellInterferenceLink w d α₄ = w * (directPathLoss d α₄ : ℂ) :=
+    interCellInterferenceLink w d α₄ = w * (directPathLoss d α₄ : ℂ) := by
   rfl
 
 /-- Zero small-scale fading yields zero inter-cell interference link gain. -/
@@ -306,13 +308,13 @@ def bsToRisColMatrix {L : ℕ} (h : Fin L → ℂ) : Matrix (Fin L) (Fin 1) ℂ 
 
 /-- Definitional unfolding of `bsToRisColMatrix`. -/
 theorem bsToRisColMatrix_def {L : ℕ} (h : Fin L → ℂ) :
-    bsToRisColMatrix h = Matrix.of fun l _ ↦ h l :=
+    bsToRisColMatrix h = Matrix.of fun l _ ↦ h l := by
   rfl
 
 /-- Entry evaluation for the BS-to-RIS column matrix. -/
 @[simp, grind =]
 theorem bsToRisColMatrix_apply {L : ℕ} (h : Fin L → ℂ) (l : Fin L) (i : Fin 1) :
-    bsToRisColMatrix h l i = h l :=
+    bsToRisColMatrix h l i = h l := by
   rfl
 
 /-- Row matrix representation (`1 × L`) of a length-`L` RIS-to-user reflected or transmitted
@@ -322,13 +324,13 @@ def risToUserRowMatrix {L : ℕ} (r : Fin L → ℂ) : Matrix (Fin 1) (Fin L) �
 
 /-- Definitional unfolding of `risToUserRowMatrix`. -/
 theorem risToUserRowMatrix_def {L : ℕ} (r : Fin L → ℂ) :
-    risToUserRowMatrix r = Matrix.of fun _ l ↦ r l :=
+    risToUserRowMatrix r = Matrix.of fun _ l ↦ r l := by
   rfl
 
 /-- Entry evaluation for the RIS-to-user row matrix. -/
 @[simp, grind =]
 theorem risToUserRowMatrix_apply {L : ℕ} (r : Fin L → ℂ) (i : Fin 1) (l : Fin L) :
-    risToUserRowMatrix r i l = r l :=
+    risToUserRowMatrix r i l = r l := by
   rfl
 
 /-- Line-of-sight amplitude weight `√(K / (K + 1))` for Rician fading with factor `K`. -/
@@ -340,11 +342,11 @@ noncomputable def ricianNlosWeight (K : ℝ) : ℝ :=
   Real.sqrt (1 / (K + 1))
 
 /-- Definitional unfolding of `ricianLosWeight`. -/
-theorem ricianLosWeight_def (K : ℝ) : ricianLosWeight K = Real.sqrt (K / (K + 1)) :=
+theorem ricianLosWeight_def (K : ℝ) : ricianLosWeight K = Real.sqrt (K / (K + 1)) := by
   rfl
 
 /-- Definitional unfolding of `ricianNlosWeight`. -/
-theorem ricianNlosWeight_def (K : ℝ) : ricianNlosWeight K = Real.sqrt (1 / (K + 1)) :=
+theorem ricianNlosWeight_def (K : ℝ) : ricianNlosWeight K = Real.sqrt (1 / (K + 1)) := by
   rfl
 
 /-- The Rician LoS weight is always nonnegative. -/
@@ -381,7 +383,7 @@ noncomputable def ricianChannelGain (K : ℝ) (gLos gNlos : ℂ) : ℂ :=
 /-- Definitional unfolding of `ricianChannelGain`. -/
 theorem ricianChannelGain_def (K : ℝ) (gLos gNlos : ℂ) :
     ricianChannelGain K gLos gNlos =
-      (ricianLosWeight K : ℂ) * gLos + (ricianNlosWeight K : ℂ) * gNlos :=
+      (ricianLosWeight K : ℂ) * gLos + (ricianNlosWeight K : ℂ) * gNlos := by
   rfl
 
 /-- For `K = 0` (pure NLoS), the Rician channel gain reduces to the NLoS component. -/
@@ -402,13 +404,13 @@ noncomputable def ricianChannelVec {L : ℕ} (K : ℝ) (gLos gNlos : Fin L → �
 
 /-- Definitional unfolding of `ricianChannelVec`. -/
 theorem ricianChannelVec_def {L : ℕ} (K : ℝ) (gLos gNlos : Fin L → ℂ) :
-    ricianChannelVec K gLos gNlos = fun l ↦ ricianChannelGain K (gLos l) (gNlos l) :=
+    ricianChannelVec K gLos gNlos = fun l ↦ ricianChannelGain K (gLos l) (gNlos l) := by
   rfl
 
 /-- Coordinatewise evaluation of `ricianChannelVec`. -/
 @[simp, grind =]
 theorem ricianChannelVec_apply {L : ℕ} (K : ℝ) (gLos gNlos : Fin L → ℂ) (l : Fin L) :
-    ricianChannelVec K gLos gNlos l = ricianChannelGain K (gLos l) (gNlos l) :=
+    ricianChannelVec K gLos gNlos l = ricianChannelGain K (gLos l) (gNlos l) := by
   rfl
 
 /-! ### Cascaded path loss and path-loss square-root ratio -/
@@ -419,13 +421,13 @@ noncomputable def cascadedPathLoss (dBsRis α₂ dRisUser α₃ : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `cascadedPathLoss`. -/
 theorem cascadedPathLoss_def (dBsRis α₂ dRisUser α₃ : ℝ) :
-    cascadedPathLoss dBsRis α₂ dRisUser α₃ = dBsRis ^ (-α₂) * dRisUser ^ (-α₃) :=
+    cascadedPathLoss dBsRis α₂ dRisUser α₃ = dBsRis ^ (-α₂) * dRisUser ^ (-α₃) := by
   rfl
 
 /-- Product decomposition of `cascadedPathLoss` in terms of `directPathLoss`. -/
 theorem cascadedPathLoss_eq_mul_directPathLoss (dBsRis α₂ dRisUser α₃ : ℝ) :
     cascadedPathLoss dBsRis α₂ dRisUser α₃ =
-      directPathLoss dBsRis α₂ * directPathLoss dRisUser α₃ :=
+      directPathLoss dBsRis α₂ * directPathLoss dRisUser α₃ := by
   rfl
 
 /-- Cascaded path loss is strictly positive for strictly positive hop distances. -/
@@ -473,7 +475,7 @@ noncomputable def pathLossRatioSqrt (εDirect εCascaded : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `pathLossRatioSqrt`. -/
 theorem pathLossRatioSqrt_def (εDirect εCascaded : ℝ) :
-    pathLossRatioSqrt εDirect εCascaded = Real.sqrt (εDirect / εCascaded) :=
+    pathLossRatioSqrt εDirect εCascaded = Real.sqrt (εDirect / εCascaded) := by
   rfl
 
 /-- The path-loss ratio square root is strictly positive when both path losses are strictly
@@ -538,5 +540,16 @@ theorem pathLossRatioSqrt_strictMono_alpha3 {dInt α₄ dBsRis α₂ dRisUser α
   exact div_lt_div_of_pos_left (directPathLoss_pos hdInt α₄)
     (cascadedPathLoss_pos hdBs (zero_lt_one.trans hdUser) α₂ α₃')
     (cascadedPathLoss_strictAnti_alpha3 hdBs hdUser hα)
+
+attribute [nolint defsWithUnderscore]
+  interCellInterferenceLink
+  bsToRisColMatrix
+  risToUserRowMatrix
+  ricianLosWeight
+  ricianNlosWeight
+  ricianChannelGain
+  ricianChannelVec
+  cascadedPathLoss
+  pathLossRatioSqrt
 
 end Papers.arxiv_2105_00404

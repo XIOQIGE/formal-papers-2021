@@ -22,15 +22,15 @@ Formal counterexamples on non-degenerate 2-user, 2-antenna `Matrix` carriers sat
 standing and local hypotheses of Bobrov, Chinyaev, Kuznetsov, Lu, Minenkov, Troshin, Yudakov, and
 Zaev (`arXiv:2107.00853v6`, `interacttfssample_cond.tex`):
 
-1. **High-noise asymptotic limit in Theorem 2.12 (`\label{theorem_as}`, lines 765–776)**:
+1. **High-noise asymptotic limit in Theorem 2.12 (lines 765–776)**:
    Line 771 states $\bm W_{ARZF}(\bm V) = \bm W_{MRT}(\bm V) \bm S^2 + O(\lambda^{-1})$ as
    $\lambda \to +\infty$. Without power normalization, $\bm W_{ARZF}^0(\bm V, \lambda) \to 0$
    whereas $\bm W_{MRT}^0(\bm V) \bm S^2 \neq 0$, omitting the leading $\lambda^{-1}$ factor
-   (`errata_theorem_as_unnorm_not_isBigO`). With total-power normalization (`\eqref{mu}`, line 458)
+   (`errata_theorem_as_unnorm_not_isBigO`). With total-power normalization (Eq. (25), line 458)
    at $P = 1$, $\|\bm W_{ARZF}(\bm V, \lambda)\|^2 = 1$ for all $\lambda \ge 0$ while right
    multiplication by $\bm S^2$ leaves $\bm W_{MRT}(\bm V) \bm S^2$ unnormalized with squared
    Frobenius norm $17 / 2 \neq 1$ (`errata_theorem_as_norm_not_isBigO`).
-2. **Remainder norm scaling in Lemma 2.11 (`\label{lem_as}`, lines 749–763)**:
+2. **Remainder norm scaling in Lemma 2.11 (lines 749–763)**:
    Lines 751–754 state $(\bm A + \varepsilon \bm B)^{-1} = \bm A^{-1}(\bm I - \varepsilon \bm B
    \bm A^{-1} + \Xi_1)$ with $\|\Xi_1\| \sim \varepsilon^2 \|\bm B\|^2 \|\bm A\|^{-2}$ as
    $\varepsilon \to 0$. Although `v6` fixed the proof coefficient sign $\bm A_1 = -\bm A^{-1}\bm B
@@ -83,10 +83,10 @@ Zaev (`arXiv:2107.00853v6`, `interacttfssample_cond.tex`):
 
 Corresponds to `interacttfssample_cond.tex`
 (`arXiv:2107.00853v6`), Section 2.3.2:
-- Lemma 2.11 (`\label{lem_as}`, lines 749–763): `errata_lem_as_resolvent`,
+- Lemma 2.11 (lines 749–763): `errata_lem_as_resolvent`,
   `errata_lem_as_frobenius_lt`, `errata_lem_as_not_tendsto_one_frobenius`,
   `errata_lem_as_l2_opNorm_lt`, `errata_lem_as_not_tendsto_one_l2_opNorm`.
-- Theorem 2.12 (`\label{theorem_as}`, lines 765–776): `errata_theorem_as_unnorm_not_isBigO`,
+- Theorem 2.12 (lines 765–776): `errata_theorem_as_unnorm_not_isBigO`,
   `errata_theorem_as_norm_not_isBigO`.
 
 ## Formalization notes
@@ -95,7 +95,7 @@ All results in this module are formal counterexamples on non-degenerate `Matrix`
 `ResolventAsymptotics.lean` and `PrecodingAsymptotics.lean` for the repaired theorems.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2107_00853
 
@@ -165,6 +165,7 @@ end DiagonalHelpers
 section Carriers
 
 /-- Concrete full-rank 2-user, 2-antenna right singular matrix `V = I₂`. -/
+@[expose]
 def errataV : Matrix (Fin 2) (Fin 2) ℂ := 1
 
 /-- Definitional equality for `errataV`. -/
@@ -181,6 +182,7 @@ theorem isUnit_errataV_mul_conjTranspose : IsUnit (errataV * errataVᴴ) := by
   exact isUnit_one
 
 /-- Concrete distinct positive singular values `![2, 1]` for the 2-user counterexamples. -/
+@[expose]
 def errataSing : Fin 2 → ℝ := ![2, 1]
 
 /-- Definitional equality for `errataSing`. -/
@@ -196,6 +198,7 @@ theorem errataSing_pos : ∀ l : Fin 2, 0 < errataSing l := by
   fin_cases l <;> simp
 
 /-- Diagonal singular-value matrix `S = diag(2, 1)` for the 2-user counterexamples. -/
+@[expose]
 noncomputable def errataS : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.diagonal fun l ↦ (errataSing l : ℂ)
 
@@ -209,6 +212,7 @@ theorem errataS_apply (i j : Fin 2) :
   Matrix.diagonal_apply _ i j
 
 /-- Reduced effective channel `F = S * V = diag(2, 1)` for the 2-user counterexamples. -/
+@[expose]
 noncomputable def errataF : Matrix (Fin 2) (Fin 2) ℂ :=
   errataS * errataV
 
@@ -223,6 +227,7 @@ theorem errataF_apply (i j : Fin 2) :
 
 /-- Per-user `1 × 2` right singular factor `V_k` for the 2-user, 2-antenna counterexample
 (`K = 2`, `R_k = L_k = 1`, `T = 2`). -/
+@[expose]
 def errataUserRightSing (k : Fin 2) : Matrix (Fin 1) (Fin 2) ℂ :=
   Matrix.of fun _ t ↦ if t = k then 1 else 0
 
@@ -241,6 +246,7 @@ theorem errataUserRightSing_eq_errataV (k t : Fin 2) :
   simp [eq_comm]
 
 /-- Per-user `1 × 2` channel matrix `H_k` for the 2-user, 2-antenna counterexample. -/
+@[expose]
 noncomputable def errataUserChannel (k : Fin 2) : Matrix (Fin 1) (Fin 2) ℂ :=
   Matrix.of fun _ t ↦ if t = k then (errataSing k : ℂ) else 0
 
@@ -422,6 +428,7 @@ end ErratumAsymptotic
 section ErratumResolvent
 
 /-- Concrete full-rank Hermitian matrix `A = diag(1, 2)` for the resolvent remainder bound. -/
+@[expose]
 def errataA : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.diagonal ![1, 2]
 
@@ -447,6 +454,7 @@ theorem isUnit_errataA : IsUnit errataA := by
   fin_cases i <;> simp
 
 /-- Concrete full-rank Hermitian perturbation `B = I₂` for the resolvent remainder bound. -/
+@[expose]
 def errataB : Matrix (Fin 2) (Fin 2) ℂ := 1
 
 /-- Definitional equality for `errataB`. -/
@@ -468,6 +476,7 @@ theorem isUnit_errataB : IsUnit errataB := by
   exact isUnit_one
 
 /-- Exact second-order resolvent remainder `Ξ₁(ε) = ε² (B A⁻¹)² (I + ε B A⁻¹)⁻¹`. -/
+@[expose]
 noncomputable def errataXi1 (ε : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   (ε : ℂ) ^ 2 • ((errataB * errataA⁻¹) ^ 2 * (1 + (ε : ℂ) • (errataB * errataA⁻¹))⁻¹)
 

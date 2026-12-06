@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xin-long Luo, Hang Xiao, "Generalized
    Continuation Newton Methods and the Trust-Region Updating Strategy for the Underdetermined
-   System", arXiv:2103.05829, https://arxiv.org/abs/2103.05829, DOI:
+   System", arXiv:2103.05829v2, https://arxiv.org/abs/2103.05829, DOI:
    https://doi.org/10.1007/s10915-021-01566-0. Original paper copyright (c) 2021 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,58 +27,59 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Linear-Algebraic, Analytic, and Predicted-Reduction Foundations
 
 Foundational Moore--Penrose normal equations, singular-value bounds, minimum-norm linear
-constraint characterization, Lemma 3.1 predicted-reduction identity, thin QR step equivalence,
+constraint characterization, Lemma 1 predicted-reduction identity, thin QR step equivalence,
 quadratic Taylor remainder bounds, trust-ratio approximation estimates, descent-direction identity,
-and finite-difference Jacobian convergence from Sections 2.2--2.4 and Lemma 3.1 of Xin-long Luo
+and finite-difference Jacobian convergence from Sections 2.2--2.4 and Lemma 1 of Xin-long Luo
 and Hang Xiao, *Generalized Continuation Newton Methods and the Trust-Region Updating Strategy for
-the Underdetermined System* (`arXiv:2103.05829`), under standard Lean axioms.
+the Underdetermined System* (`arXiv:2103.05829v2`), under standard Lean axioms.
 
 ## Main declarations
 
 * Pseudoinverse normal equations and singular-value bounds:
-  `Papers.«arxiv-2103.05829».clmMoorePenrose_eq_adjoint_comp_inv`,
-  `Papers.«arxiv-2103.05829».surjective_of_rowMinSingularValue_ge`,
-  `Papers.«arxiv-2103.05829».bijective_of_rowMinSingularValue_ge_square`,
-  `Papers.«arxiv-2103.05829».dim_le_of_rowMinSingularValue_ge`,
-  `Papers.«arxiv-2103.05829».norm_clmMoorePenrose_apply_le`,
-  `Papers.«arxiv-2103.05829».opNorm_clmMoorePenrose_le`.
+  `Papers.arxiv_2103_05829.clmMoorePenrose_eq_adjoint_comp_inv`,
+  `Papers.arxiv_2103_05829.surjective_of_rowMinSingularValue_ge`,
+  `Papers.arxiv_2103_05829.bijective_of_rowMinSingularValue_ge_square`,
+  `Papers.arxiv_2103_05829.dim_le_of_rowMinSingularValue_ge`,
+  `Papers.arxiv_2103_05829.norm_clmMoorePenrose_apply_le`,
+  `Papers.arxiv_2103_05829.opNorm_clmMoorePenrose_le`.
 * Constrained shortest-distance problem, predicted reduction, and trust-ratio identities:
-  `Papers.«arxiv-2103.05829».existsUnique_min_norm_sq_linear_constraint`,
-  `Papers.«arxiv-2103.05829».predicted_residual_eq`,
-  `Papers.«arxiv-2103.05829».predicted_reduction_eq`,
-  `Papers.«arxiv-2103.05829».predicted_reduction_seq_eq`,
-  `Papers.«arxiv-2103.05829».norm_gcnmStep_le`,
-  `Papers.«arxiv-2103.05829».modelTrustRatio_eq_trustRatio`,
-  `Papers.«arxiv-2103.05829».effectiveTrustRatio_eq_trustRatio`.
+  `Papers.arxiv_2103_05829.existsUnique_min_norm_sq_linear_constraint`,
+  `Papers.arxiv_2103_05829.predicted_residual_eq`,
+  `Papers.arxiv_2103_05829.predicted_reduction_eq`,
+  `Papers.arxiv_2103_05829.predicted_reduction_seq_eq`,
+  `Papers.arxiv_2103_05829.norm_gcnmStep_le`,
+  `Papers.arxiv_2103_05829.modelTrustRatio_eq_trustRatio`,
+  `Papers.arxiv_2103_05829.effectiveTrustRatio_eq_trustRatio`.
 * Thin QR equivalence and existence:
-  `Papers.«arxiv-2103.05829».qr_newtonStep_eq`,
-  `Papers.«arxiv-2103.05829».exists_thin_qr_of_surjective`.
+  `Papers.arxiv_2103_05829.qr_newtonStep_eq`,
+  `Papers.arxiv_2103_05829.exists_thin_qr_of_surjective`.
 * Taylor bounds, trust-ratio error bounds, descent direction, and finite-difference Jacobian:
-  `Papers.«arxiv-2103.05829».norm_sub_fderiv_le_of_lipschitzOn`,
-  `Papers.«arxiv-2103.05829».abs_one_sub_effectiveTrustRatio_le`,
-  `Papers.«arxiv-2103.05829».abs_one_sub_effectiveTrustRatio_self_le`,
-  `Papers.«arxiv-2103.05829».hasGradientAt_residualNorm`,
-  `Papers.«arxiv-2103.05829».inner_gradient_residualNorm_newtonStep`,
-  `Papers.«arxiv-2103.05829».tendsto_finiteDiffJacobian`,
-  `Papers.«arxiv-2103.05829».norm_finiteDiffJacobian_sub_fderiv_le`.
+  `Papers.arxiv_2103_05829.norm_sub_fderiv_le_of_lipschitzOn`,
+  `Papers.arxiv_2103_05829.abs_one_sub_effectiveTrustRatio_le`,
+  `Papers.arxiv_2103_05829.abs_one_sub_effectiveTrustRatio_self_le`,
+  `Papers.arxiv_2103_05829.hasGradientAt_residualNorm`,
+  `Papers.arxiv_2103_05829.inner_gradient_residualNorm_newtonStep`,
+  `Papers.arxiv_2103_05829.tendsto_finiteDiffJacobian`,
+  `Papers.arxiv_2103_05829.norm_finiteDiffJacobian_sub_fderiv_le`.
 
 ## Source correspondence
 
-`ptctrunle_R1.tex` (Sections 2.2--2.4, Lemma 3.1):
-* `\label{CSDP}`, `\label{SMEDAE}`, `\label{GICNM}`: `existsUnique_min_norm_sq_linear_constraint`,
+`ptctrunle_R1.tex` (Sections 2.2--2.4, Lemma 1):
+* Eqs. (18)--(20) (`ptctrunle_R1.tex:459,466,473`): `existsUnique_min_norm_sq_linear_constraint`,
   `clmMoorePenrose_eq_adjoint_comp_inv`.
-* `\label{SKJTQR}`: `qr_newtonStep_eq`, `exists_thin_qr_of_surjective`.
-* `\label{DESD}`: `hasGradientAt_residualNorm`, `inner_scaled_adjoint_newtonStep`,
-  `inner_gradient_residualNorm_newtonStep`.
-* `\label{NUMHESS}`: `tendsto_finiteDiffJacobian`, `norm_finiteDiffJacobian_sub_fderiv_le`.
-* `\label{SVD}`, `\label{UBINVJ}`, `\label{GINVJK}`, `\label{INJACUPB}`, `\label{ESTSK}`:
+* Eq. (21) (`ptctrunle_R1.tex:486`): `qr_newtonStep_eq`, `exists_thin_qr_of_surjective`.
+* Eq. (23) (`ptctrunle_R1.tex:532`): `hasGradientAt_residualNorm`,
+  `inner_scaled_adjoint_newtonStep`, `inner_gradient_residualNorm_newtonStep`.
+* Eq. (29) (`ptctrunle_R1.tex:641`): `tendsto_finiteDiffJacobian`,
+  `norm_finiteDiffJacobian_sub_fderiv_le`.
+* Eqs. (30)--(31), (33), (38), (47) (`ptctrunle_R1.tex:742,751,768,826,966`):
   `surjective_of_rowMinSingularValue_ge`, `opNorm_clmMoorePenrose_le`, `norm_gcnmStep_le`.
-* `\label{LEMESTPRED}`, `\label{PREMFK1}`, `\label{PRERED}`, `\label{RHOKO}`, `\label{RHOK}`:
+* Lemma 1 and Eqs. (24)--(26), (32) (`ptctrunle_R1.tex:559,566,572,748--761`):
   `predicted_residual_eq`, `predicted_reduction_eq`, `predicted_reduction_seq_eq`,
   `modelTrustRatio_eq_trustRatio`, `effectiveTrustRatio_eq_trustRatio`.
-* `\label{LIPAPUB}`, `\label{LINAPUPB}`, `\label{ESTRHO}`, `\label{UNESTRHOEN}`,
-  `\label{RHOKNALE}`: `norm_sub_fderiv_le_of_lipschitzOn`,
-  `abs_one_sub_effectiveTrustRatio_le`, `abs_one_sub_effectiveTrustRatio_self_le`.
+* Eqs. (37), (39)--(40), (57), (62) (`ptctrunle_R1.tex:820,833,845,1125,1225`):
+  `norm_sub_fderiv_le_of_lipschitzOn`, `abs_one_sub_effectiveTrustRatio_le`,
+  `abs_one_sub_effectiveTrustRatio_self_le`.
 
 ## Formalization notes
 

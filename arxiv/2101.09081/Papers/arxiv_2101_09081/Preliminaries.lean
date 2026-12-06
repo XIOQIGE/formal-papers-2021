@@ -37,64 +37,64 @@ continuity on bounded sets, and Minty's dual characterization in real Hilbert sp
 - **Section 1 operator classes and variational inequality solution set**:
   - `GameTheory.viSolSet` (reused from
     `PaperLib.Optimization.GameTheory.ParametricVariationalInequality`),
-    `Papers.«arxiv-2101.09081».mem_viSolSet_iff`,
-    `Papers.«arxiv-2101.09081».mem_of_mem_viSolSet`,
-    `Papers.«arxiv-2101.09081».inner_nonneg_of_mem_viSolSet`: Stampacchia variational inequality
+    `Papers.arxiv_2101_09081.mem_viSolSet_iff`,
+    `Papers.arxiv_2101_09081.mem_of_mem_viSolSet`,
+    `Papers.arxiv_2101_09081.inner_nonneg_of_mem_viSolSet`: Stampacchia variational inequality
     solution set $\mathrm{SOL}$ for $\mathrm{VI}(F, C)$.
-  - `Papers.«arxiv-2101.09081».IsLipschitzOperatorOn`,
-    `Papers.«arxiv-2101.09081».isLipschitzOperatorOn_def`,
-    `Papers.«arxiv-2101.09081».isLipschitzOperatorOn_iff`,
-    `Papers.«arxiv-2101.09081».IsLipschitzOperatorOn.mono`,
-    `Papers.«arxiv-2101.09081».uniformContinuousOn_of_isLipschitzOperatorOn`:
+  - `Papers.arxiv_2101_09081.IsLipschitzOperatorOn`,
+    `Papers.arxiv_2101_09081.isLipschitzOperatorOn_def`,
+    `Papers.arxiv_2101_09081.isLipschitzOperatorOn_iff`,
+    `Papers.arxiv_2101_09081.IsLipschitzOperatorOn.mono`,
+    `Papers.arxiv_2101_09081.uniformContinuousOn_of_isLipschitzOperatorOn`:
     Lipschitz continuity on subsets with real modulus $L$.
-  - `Papers.«arxiv-2101.09081».IsSeqWeaklyContinuousOn`,
-    `Papers.«arxiv-2101.09081».isSeqWeaklyContinuousOn_def`,
-    `Papers.«arxiv-2101.09081».isSeqWeaklyContinuousOn_iff`,
-    `Papers.«arxiv-2101.09081».IsSeqWeaklyContinuousOn.mono`,
-    `Papers.«arxiv-2101.09081».IsSeqWeaklyContinuous`,
-    `Papers.«arxiv-2101.09081».isSeqWeaklyContinuous_def`,
-    `Papers.«arxiv-2101.09081».isSeqWeaklyContinuous_iff`,
-    `Papers.«arxiv-2101.09081».IsSeqWeaklyContinuous.isSeqWeaklyContinuousOn`: sequential weak
+  - `Papers.arxiv_2101_09081.IsSeqWeaklyContinuousOn`,
+    `Papers.arxiv_2101_09081.isSeqWeaklyContinuousOn_def`,
+    `Papers.arxiv_2101_09081.isSeqWeaklyContinuousOn_iff`,
+    `Papers.arxiv_2101_09081.IsSeqWeaklyContinuousOn.mono`,
+    `Papers.arxiv_2101_09081.IsSeqWeaklyContinuous`,
+    `Papers.arxiv_2101_09081.isSeqWeaklyContinuous_def`,
+    `Papers.arxiv_2101_09081.isSeqWeaklyContinuous_iff`,
+    `Papers.arxiv_2101_09081.IsSeqWeaklyContinuous.isSeqWeaklyContinuousOn`: sequential weak
     continuity on subsets and globally on $H$.
-  - `Papers.«arxiv-2101.09081».IsUniformContinuousOnBounded`,
-    `Papers.«arxiv-2101.09081».isUniformContinuousOnBounded_def`,
-    `Papers.«arxiv-2101.09081».isUniformContinuousOnBounded_iff`,
-    `Papers.«arxiv-2101.09081».IsUniformContinuousOnBounded.mono`,
-    `Papers.«arxiv-2101.09081».IsLipschitzOperatorOn.isUniformContinuousOnBounded`,
-    `Papers.«arxiv-2101.09081».IsUniformContinuousOnBounded.continuousOn`: uniform continuity on
+  - `Papers.arxiv_2101_09081.IsUniformContinuousOnBounded`,
+    `Papers.arxiv_2101_09081.isUniformContinuousOnBounded_def`,
+    `Papers.arxiv_2101_09081.isUniformContinuousOnBounded_iff`,
+    `Papers.arxiv_2101_09081.IsUniformContinuousOnBounded.mono`,
+    `Papers.arxiv_2101_09081.IsLipschitzOperatorOn.isUniformContinuousOnBounded`,
+    `Papers.arxiv_2101_09081.IsUniformContinuousOnBounded.continuousOn`: uniform continuity on
     bounded subsets of $C$ and resulting continuity on $C$.
 - **Section 2 metric projection preliminaries and weak sequential closure**:
-  - `Papers.«arxiv-2101.09081».nearestPointProj_eq_hilbertProjection`,
-    `Papers.«arxiv-2101.09081».nearestPointProj_mem_of_isClosed_convex`,
-    `Papers.«arxiv-2101.09081».nearestPointProj_eq_self_of_mem`,
-    `Papers.«arxiv-2101.09081».lipschitzWith_one_nearestPointProj`,
-    `Papers.«arxiv-2101.09081».continuous_nearestPointProj`,
-    `Papers.«arxiv-2101.09081».norm_nearestPointProj_sub_sq_le_inner`,
-    `Papers.«arxiv-2101.09081».norm_nearestPointProj_sub_sq_le_sub_sq`,
-    `Papers.«arxiv-2101.09081».norm_sub_nearestPointProj_sq_le_inner`,
-    `Papers.«arxiv-2101.09081».eq_nearestPointProj_iff_inner_le_zero`,
-    `Papers.«arxiv-2101.09081».inner_sub_nearestPointProj_le_zero`,
-    `Papers.«arxiv-2101.09081».infDist_eq_norm_sub_nearestPointProj`,
-    `Papers.«arxiv-2101.09081».norm_nearestPointProj_sub_sq_le`,
-    `Papers.«arxiv-2101.09081».mem_of_tendsto_toWeakSpace_of_isClosed_convex`.
+  - `Papers.arxiv_2101_09081.nearestPointProj_eq_hilbertProjection`,
+    `Papers.arxiv_2101_09081.nearestPointProj_mem_of_isClosed_convex`,
+    `Papers.arxiv_2101_09081.nearestPointProj_eq_self_of_mem`,
+    `Papers.arxiv_2101_09081.lipschitzWith_one_nearestPointProj`,
+    `Papers.arxiv_2101_09081.continuous_nearestPointProj`,
+    `Papers.arxiv_2101_09081.norm_nearestPointProj_sub_sq_le_inner`,
+    `Papers.arxiv_2101_09081.norm_nearestPointProj_sub_sq_le_sub_sq`,
+    `Papers.arxiv_2101_09081.norm_sub_nearestPointProj_sq_le_inner`,
+    `Papers.arxiv_2101_09081.eq_nearestPointProj_iff_inner_le_zero`,
+    `Papers.arxiv_2101_09081.inner_sub_nearestPointProj_le_zero`,
+    `Papers.arxiv_2101_09081.infDist_eq_norm_sub_nearestPointProj`,
+    `Papers.arxiv_2101_09081.norm_nearestPointProj_sub_sq_le`,
+    `Papers.arxiv_2101_09081.mem_of_tendsto_toWeakSpace_of_isClosed_convex`.
 - **Section 2 inner-product, inertial, Opial, sublevel-distance, boundedness, and Minty lemmas**:
-  - `Papers.«arxiv-2101.09081».norm_add_sq_eq`, `Papers.«arxiv-2101.09081».two_mul_inner_sub_eq`,
-    `Papers.«arxiv-2101.09081».norm_affine_combo_sq_eq`: inner-product norm identities.
-  - `Papers.«arxiv-2101.09081».alvarez_inertial_convergence`: Alvarez's scalar inertial sequence
+  - `Papers.arxiv_2101_09081.norm_add_sq_eq`, `Papers.arxiv_2101_09081.two_mul_inner_sub_eq`,
+    `Papers.arxiv_2101_09081.norm_affine_combo_sq_eq`: inner-product norm identities.
+  - `Papers.arxiv_2101_09081.alvarez_inertial_convergence`: Alvarez's scalar inertial sequence
     convergence lemma.
-  - `Papers.«arxiv-2101.09081».opial_existsUnique_weak_convergence`,
-    `Papers.«arxiv-2101.09081».opial_weak_convergence`: Opial's weak convergence lemma in
+  - `Papers.arxiv_2101_09081.opial_existsUnique_weak_convergence`,
+    `Papers.arxiv_2101_09081.opial_weak_convergence`: Opial's weak convergence lemma in
     arbitrary real Hilbert spaces.
-  - `Papers.«arxiv-2101.09081».inv_mul_max_le_infDist_sublevel_on`,
-    `Papers.«arxiv-2101.09081».inv_mul_max_le_infDist_sublevel`,
-    `Papers.«arxiv-2101.09081».exists_counterexample_lemma_2_4`: sharp relative and global Lipschitz
+  - `Papers.arxiv_2101_09081.inv_mul_max_le_infDist_sublevel_on`,
+    `Papers.arxiv_2101_09081.inv_mul_max_le_infDist_sublevel`,
+    `Papers.arxiv_2101_09081.exists_counterexample_lemma_2_4`: sharp relative and global Lipschitz
     sublevel distance bounds and a counterexample to the hybrid statement.
-  - `Papers.«arxiv-2101.09081».isBounded_image_of_uniformContinuousOn_bounded_convex`,
-    `Papers.«arxiv-2101.09081».isBounded_image_of_uniformContinuousOn_bounded`: boundedness of
+  - `Papers.arxiv_2101_09081.isBounded_image_of_uniformContinuousOn_bounded_convex`,
+    `Papers.arxiv_2101_09081.isBounded_image_of_uniformContinuousOn_bounded`: boundedness of
     images of bounded sets under operators uniformly continuous on bounded sets.
-  - `Papers.«arxiv-2101.09081».mem_viSolSet_iff_minty`,
-    `Papers.«arxiv-2101.09081».mem_viSolSet_iff_minty_of_pseudoMonotone`,
-    `Papers.«arxiv-2101.09081».mem_viSolSet_iff_nearestPointProj_eq`: Minty variational inequality
+  - `Papers.arxiv_2101_09081.mem_viSolSet_iff_minty`,
+    `Papers.arxiv_2101_09081.mem_viSolSet_iff_minty_of_pseudoMonotone`,
+    `Papers.arxiv_2101_09081.mem_viSolSet_iff_nearestPointProj_eq`: Minty variational inequality
     equivalences for monotone and pseudo-monotone operators and projected fixed-point
     characterization.
 
@@ -102,79 +102,85 @@ continuity on bounded sets, and Minty's dual characterization in real Hilbert sp
 
 Anchored to `YN_Weak-PseudoVI_012018__1_.tex` (`arXiv:2101.09081v1`, Sections 1–2):
 
-- Section 1 (`\label{Sec:Intro}`):
-  - Definition 1.1 (`\label{Def:LipMon}`): monotonicity reuses `GameTheory.IsMonotoneOperatorOn`
-    (and pseudo-monotonicity reuses `GameTheory.IsPseudoMonotoneOperatorOn`); Lipschitz continuity
-    on $X$ is `Papers.«arxiv-2101.09081».IsLipschitzOperatorOn`
-    (`Papers.«arxiv-2101.09081».isLipschitzOperatorOn_def`,
-    `Papers.«arxiv-2101.09081».isLipschitzOperatorOn_iff`,
-    `Papers.«arxiv-2101.09081».IsLipschitzOperatorOn.mono`,
-    `Papers.«arxiv-2101.09081».uniformContinuousOn_of_isLipschitzOperatorOn`); sequential weak
-    continuity is `Papers.«arxiv-2101.09081».IsSeqWeaklyContinuousOn` and
-    `Papers.«arxiv-2101.09081».IsSeqWeaklyContinuous`
-    (`Papers.«arxiv-2101.09081».isSeqWeaklyContinuousOn_def`,
-    `Papers.«arxiv-2101.09081».isSeqWeaklyContinuousOn_iff`,
-    `Papers.«arxiv-2101.09081».IsSeqWeaklyContinuousOn.mono`,
-    `Papers.«arxiv-2101.09081».isSeqWeaklyContinuous_def`,
-    `Papers.«arxiv-2101.09081».isSeqWeaklyContinuous_iff`,
-    `Papers.«arxiv-2101.09081».IsSeqWeaklyContinuous.isSeqWeaklyContinuousOn`); uniform continuity
-    on bounded subsets is `Papers.«arxiv-2101.09081».IsUniformContinuousOnBounded`
-    (`Papers.«arxiv-2101.09081».isUniformContinuousOnBounded_def`,
-    `Papers.«arxiv-2101.09081».isUniformContinuousOnBounded_iff`,
-    `Papers.«arxiv-2101.09081».IsUniformContinuousOnBounded.mono`,
-    `Papers.«arxiv-2101.09081».IsLipschitzOperatorOn.isUniformContinuousOnBounded`,
-    `Papers.«arxiv-2101.09081».IsUniformContinuousOnBounded.continuousOn`).
-  - Variational inequality $\mathrm{VI}(F, C)$ (`\eqref{bami2}`): `GameTheory.viSolSet`,
-    `Papers.«arxiv-2101.09081».mem_viSolSet_iff`,
-    `Papers.«arxiv-2101.09081».mem_of_mem_viSolSet`,
-    `Papers.«arxiv-2101.09081».inner_nonneg_of_mem_viSolSet`.
-- Section 2 (`\label{Sec:Prelims}`):
-  - Metric projection $P_C$ (`\eqref{a21}`, `\eqref{load}`, `\eqref{a22}`):
-    `Papers.«arxiv-2101.09081».nearestPointProj_eq_hilbertProjection`,
-    `Papers.«arxiv-2101.09081».nearestPointProj_mem_of_isClosed_convex`,
-    `Papers.«arxiv-2101.09081».nearestPointProj_eq_self_of_mem`,
-    `Papers.«arxiv-2101.09081».lipschitzWith_one_nearestPointProj`,
-    `Papers.«arxiv-2101.09081».continuous_nearestPointProj`,
-    `Papers.«arxiv-2101.09081».norm_nearestPointProj_sub_sq_le_inner`,
-    `Papers.«arxiv-2101.09081».norm_nearestPointProj_sub_sq_le_sub_sq`,
-    `Papers.«arxiv-2101.09081».norm_sub_nearestPointProj_sq_le_inner`,
-    `Papers.«arxiv-2101.09081».eq_nearestPointProj_iff_inner_le_zero`,
-    `Papers.«arxiv-2101.09081».inner_sub_nearestPointProj_le_zero`,
-    `Papers.«arxiv-2101.09081».infDist_eq_norm_sub_nearestPointProj`,
-    `Papers.«arxiv-2101.09081».mem_of_tendsto_toWeakSpace_of_isClosed_convex`.
-  - Lemma 2.1 (`\label{lm2}`): `Papers.«arxiv-2101.09081».norm_add_sq_eq` (a),
-    `Papers.«arxiv-2101.09081».two_mul_inner_sub_eq` (b),
-    `Papers.«arxiv-2101.09081».norm_affine_combo_sq_eq` (c).
-  - Lemma 2.2 (`\label{la5}`): `Papers.«arxiv-2101.09081».alvarez_inertial_convergence`.
-  - Lemma 2.3 (`\label{super}`): `Papers.«arxiv-2101.09081».opial_existsUnique_weak_convergence`,
-    `Papers.«arxiv-2101.09081».opial_weak_convergence`.
-  - Lemma 2.4 (`\label{new1}`): `Papers.«arxiv-2101.09081».inv_mul_max_le_infDist_sublevel_on`,
-    `Papers.«arxiv-2101.09081».inv_mul_max_le_infDist_sublevel`,
-    `Papers.«arxiv-2101.09081».exists_counterexample_lemma_2_4`.
-  - Lemma 2.5 (`\label{new3}`, `\eqref{SpCseEst}`):
-    `Papers.«arxiv-2101.09081».norm_nearestPointProj_sub_sq_le`.
-  - Lemma 2.6 (`\label{lm28a}`):
-    `Papers.«arxiv-2101.09081».isBounded_image_of_uniformContinuousOn_bounded_convex`,
-    `Papers.«arxiv-2101.09081».isBounded_image_of_uniformContinuousOn_bounded`.
-  - Lemma 2.7 (`\label{lm27a}`): `Papers.«arxiv-2101.09081».mem_viSolSet_iff_minty`,
-    `Papers.«arxiv-2101.09081».mem_viSolSet_iff_minty_of_pseudoMonotone`,
-    `Papers.«arxiv-2101.09081».mem_viSolSet_iff_nearestPointProj_eq`.
+- Section 1 (`YN_Weak-PseudoVI_012018__1_.tex:98-183`):
+  - Definition 1.1 (`YN_Weak-PseudoVI_012018__1_.tex:129-144`): monotonicity reuses
+    `GameTheory.IsMonotoneOperatorOn` (and pseudo-monotonicity reuses
+    `GameTheory.IsPseudoMonotoneOperatorOn`); Lipschitz continuity on $X$ is
+    `Papers.arxiv_2101_09081.IsLipschitzOperatorOn`
+    (`Papers.arxiv_2101_09081.isLipschitzOperatorOn_def`,
+    `Papers.arxiv_2101_09081.isLipschitzOperatorOn_iff`,
+    `Papers.arxiv_2101_09081.IsLipschitzOperatorOn.mono`,
+    `Papers.arxiv_2101_09081.uniformContinuousOn_of_isLipschitzOperatorOn`); sequential weak
+    continuity is `Papers.arxiv_2101_09081.IsSeqWeaklyContinuousOn` and
+    `Papers.arxiv_2101_09081.IsSeqWeaklyContinuous`
+    (`Papers.arxiv_2101_09081.isSeqWeaklyContinuousOn_def`,
+    `Papers.arxiv_2101_09081.isSeqWeaklyContinuousOn_iff`,
+    `Papers.arxiv_2101_09081.IsSeqWeaklyContinuousOn.mono`,
+    `Papers.arxiv_2101_09081.isSeqWeaklyContinuous_def`,
+    `Papers.arxiv_2101_09081.isSeqWeaklyContinuous_iff`,
+    `Papers.arxiv_2101_09081.IsSeqWeaklyContinuous.isSeqWeaklyContinuousOn`); uniform continuity
+    on bounded subsets is `Papers.arxiv_2101_09081.IsUniformContinuousOnBounded`
+    (`Papers.arxiv_2101_09081.isUniformContinuousOnBounded_def`,
+    `Papers.arxiv_2101_09081.isUniformContinuousOnBounded_iff`,
+    `Papers.arxiv_2101_09081.IsUniformContinuousOnBounded.mono`,
+    `Papers.arxiv_2101_09081.IsLipschitzOperatorOn.isUniformContinuousOnBounded`,
+    `Papers.arxiv_2101_09081.IsUniformContinuousOnBounded.continuousOn`).
+  - Variational inequality $\mathrm{VI}(F, C)$ (Eq. (1), `YN_Weak-PseudoVI_012018__1_.tex:107`):
+    `GameTheory.viSolSet`, `Papers.arxiv_2101_09081.mem_viSolSet_iff`,
+    `Papers.arxiv_2101_09081.mem_of_mem_viSolSet`,
+    `Papers.arxiv_2101_09081.inner_nonneg_of_mem_viSolSet`.
+- Section 2 (`YN_Weak-PseudoVI_012018__1_.tex:185-296`):
+  - Metric projection $P_C$ (Eqs. (9)–(11), `YN_Weak-PseudoVI_012018__1_.tex:196-206`):
+    `Papers.arxiv_2101_09081.nearestPointProj_eq_hilbertProjection`,
+    `Papers.arxiv_2101_09081.nearestPointProj_mem_of_isClosed_convex`,
+    `Papers.arxiv_2101_09081.nearestPointProj_eq_self_of_mem`,
+    `Papers.arxiv_2101_09081.lipschitzWith_one_nearestPointProj`,
+    `Papers.arxiv_2101_09081.continuous_nearestPointProj`,
+    `Papers.arxiv_2101_09081.norm_nearestPointProj_sub_sq_le_inner`,
+    `Papers.arxiv_2101_09081.norm_nearestPointProj_sub_sq_le_sub_sq`,
+    `Papers.arxiv_2101_09081.norm_sub_nearestPointProj_sq_le_inner`,
+    `Papers.arxiv_2101_09081.eq_nearestPointProj_iff_inner_le_zero`,
+    `Papers.arxiv_2101_09081.inner_sub_nearestPointProj_le_zero`,
+    `Papers.arxiv_2101_09081.infDist_eq_norm_sub_nearestPointProj`,
+    `Papers.arxiv_2101_09081.mem_of_tendsto_toWeakSpace_of_isClosed_convex`.
+  - Lemma 2.1 (`YN_Weak-PseudoVI_012018__1_.tex:212-224`):
+    `Papers.arxiv_2101_09081.norm_add_sq_eq` (a),
+    `Papers.arxiv_2101_09081.two_mul_inner_sub_eq` (b),
+    `Papers.arxiv_2101_09081.norm_affine_combo_sq_eq` (c).
+  - Lemma 2.2 (`YN_Weak-PseudoVI_012018__1_.tex:226-229`):
+    `Papers.arxiv_2101_09081.alvarez_inertial_convergence`.
+  - Lemma 2.3 (`YN_Weak-PseudoVI_012018__1_.tex:231-236`):
+    `Papers.arxiv_2101_09081.opial_existsUnique_weak_convergence`,
+    `Papers.arxiv_2101_09081.opial_weak_convergence`.
+  - Lemma 2.4 (`YN_Weak-PseudoVI_012018__1_.tex:244-251`):
+    `Papers.arxiv_2101_09081.inv_mul_max_le_infDist_sublevel_on`,
+    `Papers.arxiv_2101_09081.inv_mul_max_le_infDist_sublevel`,
+    `Papers.arxiv_2101_09081.exists_counterexample_lemma_2_4`.
+  - Lemma 2.5 (Eq. (12), `YN_Weak-PseudoVI_012018__1_.tex:253-258`):
+    `Papers.arxiv_2101_09081.norm_nearestPointProj_sub_sq_le`.
+  - Lemma 2.6 (`YN_Weak-PseudoVI_012018__1_.tex:264-268`):
+    `Papers.arxiv_2101_09081.isBounded_image_of_uniformContinuousOn_bounded_convex`,
+    `Papers.arxiv_2101_09081.isBounded_image_of_uniformContinuousOn_bounded`.
+  - Lemma 2.7 (`YN_Weak-PseudoVI_012018__1_.tex:275-282`):
+    `Papers.arxiv_2101_09081.mem_viSolSet_iff_minty`,
+    `Papers.arxiv_2101_09081.mem_viSolSet_iff_minty_of_pseudoMonotone`,
+    `Papers.arxiv_2101_09081.mem_viSolSet_iff_nearestPointProj_eq`.
 
 ## Formalization notes
 
-- **Statement discrepancy in Lemma 2.4 (`\label{new1}`, `arXiv:2101.09081v1`, lines 244–251)**:
+- **Statement discrepancy in Lemma 2.4 (`YN_Weak-PseudoVI_012018__1_.tex:244-251`)**:
   Lemma 2.4 defines $K := \{x : h(x) \le 0\}$ as an unconstrained sublevel set in the ambient
   Hilbert space $H$ while assuming that $h$ is $\theta$-Lipschitz continuous only on a nonempty
   closed convex subset $C \subseteq H$, concluding $\mathrm{dist}(x, K) \ge \theta^{-1}\max\{h(x),
   0\}$ for all $x \in C$. Because $h$ is unconstrained outside $C$, points in $K \setminus C$ may
   lie strictly closer to $x \in C$ than $\theta^{-1}\max\{h(x), 0\}$; this is witnessed on
-  `EuclideanSpace ℝ (Fin 2)` by `Papers.«arxiv-2101.09081».exists_counterexample_lemma_2_4`
+  `EuclideanSpace ℝ (Fin 2)` by `Papers.arxiv_2101_09081.exists_counterexample_lemma_2_4`
   using $C = \{u \mid u_1 = 0\}$, $h(u) = 1 - 4 u_1^2$, $\theta = 1$, and $x = 0$, where
   $\mathrm{dist}(0, K) \le 1/2 < 1 = \theta^{-1}\max\{h(0), 0\}$. Both mathematically valid
   formulations—restricting the sublevel set to $\{z \in C \mid h(z) \le 0\}$ under Lipschitz
-  continuity on $C$ (`Papers.«arxiv-2101.09081».inv_mul_max_le_infDist_sublevel_on`) and assuming
+  continuity on $C$ (`Papers.arxiv_2101_09081.inv_mul_max_le_infDist_sublevel_on`) and assuming
   global Lipschitz continuity on $H$ as used for the affine half-space functional $h_n$ in Lemma 4.2
-  (`Papers.«arxiv-2101.09081».inv_mul_max_le_infDist_sublevel`)—are formalized and proved here.
+  (`Papers.arxiv_2101_09081.inv_mul_max_le_infDist_sublevel`)—are formalized and proved here.
 -/
 
 public section
@@ -213,7 +219,7 @@ sequence `u : ℕ → H` in `X` converging weakly to `x ∈ X`, `F ∘ u` conver
     Tendsto (fun n ↦ toWeakSpace ℝ H (u n)) atTop (𝓝 (toWeakSpace ℝ H x)) →
     Tendsto (fun n ↦ toWeakSpace ℝ H (F (u n))) atTop (𝓝 (toWeakSpace ℝ H (F x)))
 
-/-- Definitional equality for `Papers.«arxiv-2101.09081».IsSeqWeaklyContinuousOn`. -/
+/-- Definitional equality for `Papers.arxiv_2101_09081.IsSeqWeaklyContinuousOn`. -/
 theorem isSeqWeaklyContinuousOn_def (X : Set H) (F : H → H) :
     IsSeqWeaklyContinuousOn X F =
       (∀ ⦃u : ℕ → H⦄ ⦃x : H⦄, (∀ n, u n ∈ X) → x ∈ X →
@@ -221,7 +227,7 @@ theorem isSeqWeaklyContinuousOn_def (X : Set H) (F : H → H) :
         Tendsto (fun n ↦ toWeakSpace ℝ H (F (u n))) atTop (𝓝 (toWeakSpace ℝ H (F x)))) :=
   rfl
 
-/-- Logical equivalence unfolding `Papers.«arxiv-2101.09081».IsSeqWeaklyContinuousOn`. -/
+/-- Logical equivalence unfolding `Papers.arxiv_2101_09081.IsSeqWeaklyContinuousOn`. -/
 @[simp, grind =]
 theorem isSeqWeaklyContinuousOn_iff {X : Set H} {F : H → H} :
     IsSeqWeaklyContinuousOn X F ↔
@@ -243,7 +249,7 @@ weakly to `x`, `F ∘ u` converges weakly to `F x`. -/
     Tendsto (fun n ↦ toWeakSpace ℝ H (u n)) atTop (𝓝 (toWeakSpace ℝ H x)) →
     Tendsto (fun n ↦ toWeakSpace ℝ H (F (u n))) atTop (𝓝 (toWeakSpace ℝ H (F x)))
 
-/-- Definitional equality for `Papers.«arxiv-2101.09081».IsSeqWeaklyContinuous`. -/
+/-- Definitional equality for `Papers.arxiv_2101_09081.IsSeqWeaklyContinuous`. -/
 theorem isSeqWeaklyContinuous_def (F : H → H) :
     IsSeqWeaklyContinuous F =
       (∀ ⦃u : ℕ → H⦄ ⦃x : H⦄,
@@ -251,7 +257,7 @@ theorem isSeqWeaklyContinuous_def (F : H → H) :
         Tendsto (fun n ↦ toWeakSpace ℝ H (F (u n))) atTop (𝓝 (toWeakSpace ℝ H (F x)))) :=
   rfl
 
-/-- Logical equivalence unfolding `Papers.«arxiv-2101.09081».IsSeqWeaklyContinuous`. -/
+/-- Logical equivalence unfolding `Papers.arxiv_2101_09081.IsSeqWeaklyContinuous`. -/
 @[simp, grind =]
 theorem isSeqWeaklyContinuous_iff {F : H → H} :
     IsSeqWeaklyContinuous F ↔
@@ -277,13 +283,13 @@ if `‖F x - F y‖ ≤ L * ‖x - y‖` for all `x, y ∈ X`. -/
     (F : H → H) : Prop :=
   ∀ x ∈ X, ∀ y ∈ X, ‖F x - F y‖ ≤ L * ‖x - y‖
 
-/-- Definitional equality for `Papers.«arxiv-2101.09081».IsLipschitzOperatorOn`. -/
+/-- Definitional equality for `Papers.arxiv_2101_09081.IsLipschitzOperatorOn`. -/
 theorem isLipschitzOperatorOn_def {H : Type*} [SeminormedAddCommGroup H] (X : Set H) (L : ℝ)
     (F : H → H) :
     IsLipschitzOperatorOn X L F = (∀ x ∈ X, ∀ y ∈ X, ‖F x - F y‖ ≤ L * ‖x - y‖) :=
   rfl
 
-/-- Logical equivalence unfolding `Papers.«arxiv-2101.09081».IsLipschitzOperatorOn`. -/
+/-- Logical equivalence unfolding `Papers.arxiv_2101_09081.IsLipschitzOperatorOn`. -/
 @[simp, grind =]
 theorem isLipschitzOperatorOn_iff {H : Type*} [SeminormedAddCommGroup H] {X : Set H} {L : ℝ}
     {F : H → H} :
@@ -313,14 +319,14 @@ uniformly continuous on every bounded subset `B ⊆ C`. -/
     [SeminormedAddCommGroup H₂] (C : Set H₁) (F : H₁ → H₂) : Prop :=
   ∀ ⦃B : Set H₁⦄, B ⊆ C → Bornology.IsBounded B → UniformContinuousOn F B
 
-/-- Definitional equality for `Papers.«arxiv-2101.09081».IsUniformContinuousOnBounded`. -/
+/-- Definitional equality for `Papers.arxiv_2101_09081.IsUniformContinuousOnBounded`. -/
 theorem isUniformContinuousOnBounded_def {H₁ H₂ : Type*} [SeminormedAddCommGroup H₁]
     [SeminormedAddCommGroup H₂] (C : Set H₁) (F : H₁ → H₂) :
     IsUniformContinuousOnBounded C F =
       (∀ ⦃B : Set H₁⦄, B ⊆ C → Bornology.IsBounded B → UniformContinuousOn F B) :=
   rfl
 
-/-- Logical equivalence unfolding `Papers.«arxiv-2101.09081».IsUniformContinuousOnBounded`. -/
+/-- Logical equivalence unfolding `Papers.arxiv_2101_09081.IsUniformContinuousOnBounded`. -/
 @[simp, grind =]
 theorem isUniformContinuousOnBounded_iff {H₁ H₂ : Type*} [SeminormedAddCommGroup H₁]
     [SeminormedAddCommGroup H₂] {C : Set H₁} {F : H₁ → H₂} :

@@ -61,13 +61,13 @@ Nishimura's paper *Hyperplane families creating envelopes* (`arXiv:2104.01574`, 
 
 ## Source correspondence
 
-* Unqualified `(E₁) ⇒ (E₂)` and `(E₂) ⇒ (E₁)` claims (`\label{theorem1}` (3),
-  `\label{proof_1(3)}`): Section 1 and Section 2.3.
-* Uniform spin discriminant comparison (`\label{example1}` (1)) and printed `θ₀ = 0` fiber
-  coordinate (`\label{example1}` (4)): Section 4, Example 4.1 (1) and (4).
-* Flat-interval perturbation off `(a, b)` (`\label{example0}` (1)): Section 4, Example 4.2 (1).
+* Unqualified `(E₁) ⇒ (E₂)` and `(E₂) ⇒ (E₁)` claims (Theorem 1 (3), Proof of Theorem 1 (3)):
+  Section 1 and Section 2.3.
+* Uniform spin discriminant comparison (Example 4.1 (1)) and printed `θ₀ = 0` fiber
+  coordinate (Example 4.1 (4)): Section 4, Example 4.1 (1) and (4).
+* Flat-interval perturbation off `(a, b)` (Example 4.2 (1)): Section 4, Example 4.2 (1).
 * Osculating-plane envelope classification and coupled `(b, n)` and `(b, t)` PDE systems
-  (`\label{example0}` (2)): Section 4, Example 4.2 (2).
+  (Example 4.2 (2)): Section 4, Example 4.2 (2).
 
 ## Formalization notes
 

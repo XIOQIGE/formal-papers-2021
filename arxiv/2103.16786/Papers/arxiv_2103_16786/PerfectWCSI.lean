@@ -36,23 +36,23 @@ search method with exact bracket preservation and geometric convergence.
   `isPerfectSdrFeasible_rankOne_implies_epigraph`, `exists_perfectCovertAndSdrFeasible_witness`:
   semidefinite relaxation lift, rank-one beamformer reconstruction, and non-vacuity witness.
 - `perfectSdrConstraintSet`, `bobSignalPower`, `bobInterfNoisePower`, `perfectSdrFeasibleSet`,
-  `lemma1Obj`, `concaveOn_lemma1Obj`: parametric SDR feasibility monotonicity, feasible-set
-  convexity, and concavity of the threshold objective.
+  `lemma1Obj`, `concaveOn_lemma1Obj`, `lemma1ExtendedObj`, `lemma1ExtendedObj_jensen`:
+  parametric SDR feasibility monotonicity, feasible-set convexity, and concavity of the
+  threshold objective (both real-valued on the feasible set and extended-real on $[0, \infty)$).
 - `bisectionStep`, `bisectionRun`, `bisectionRun_preserves_bracket`, `bisectionRun_width`,
   `exists_bisectionRun_width_lt`: bisection search invariants, width contraction, and finite-step
   termination.
 
 ## Source correspondence
 
-- `Robust_covert.tex`, Section III (``, ``).
-- `Robust_covert.tex`, Section III-A (``, ``, ``,
-  ``, ``).
-- `Robust_covert.tex`, Appendix A (`\eqref{A_C3}`–`\eqref{A_C7}`).
+- `Robust_covert.tex`, Section III (`Robust_covert.tex:534-541`).
+- `Robust_covert.tex`, Section III-A (`Robust_covert.tex:559-645`).
+- `Robust_covert.tex`, Appendix A (`Robust_covert.tex:1272-1332`).
 -/
 
-@[expose] public section
+public section
 
-open scoped ComplexOrder ENNReal Matrix MatrixOrder
+open scoped ComplexOrder ENNReal Matrix
 
 namespace Papers.arxiv_2103_16786
 
@@ -64,7 +64,7 @@ variable {N : ℕ}
 
 /-- Baseline received signal power $\tau_1 = |\mathbf{h}_c^H \mathbf{w}_{c,0}|^2$ at Carol under
 hypothesis $\mathcal{H}_0$. -/
-def tauCarol (hc wc0 : Fin N → ℂ) : ℝ :=
+@[expose] def tauCarol (hc wc0 : Fin N → ℂ) : ℝ :=
   channelGain hc wc0
 
 /-- Definitional expansion of `tauCarol`. -/
@@ -78,7 +78,7 @@ lemma tauCarol_nonneg (hc wc0 : Fin N → ℂ) : 0 ≤ tauCarol hc wc0 :=
 
 /-- Baseline received signal power $\tau_2 = |\mathbf{h}_w^H \mathbf{w}_{c,0}|^2$ at Willie under
 hypothesis $\mathcal{H}_0$. -/
-def tauWillie (hw wc0 : Fin N → ℂ) : ℝ :=
+@[expose] def tauWillie (hw wc0 : Fin N → ℂ) : ℝ :=
   channelGain hw wc0
 
 /-- Definitional expansion of `tauWillie`. -/
@@ -196,11 +196,12 @@ theorem rateBob_le_rateBob_iff_sinr_le (hb wc1 wb wc1' wb' : Fin N → ℂ)
     div_le_div_iff_of_pos_right (Real.log_pos (by norm_num)), Real.log_le_log_iff h1 h2]
   exact add_le_add_iff_left 1
 
-/-- Optimality equivalence between the rate-maximization problem `\eqref{C_13}` and its epigraph
-reformulation `\eqref{C_14}`: a feasible pair $(\mathbf{w}_{c,1}^*, \mathbf{w}_b^*)$ maximizes
-$R_b$ over `\eqref{C_13}` if and only if $((\mathbf{w}_{c,1}^*, \mathbf{w}_b^*), r_b^*)$ with
+/-- Optimality equivalence between the rate-maximization problem (`Robust_covert.tex:534-541`)
+and its epigraph reformulation (`Robust_covert.tex:559-567`): a feasible pair
+$(\mathbf{w}_{c,1}^*, \mathbf{w}_b^*)$ maximizes $R_b$ over the rate problem if and only if
+$((\mathbf{w}_{c,1}^*, \mathbf{w}_b^*), r_b^*)$ with
 $r_b^* = \frac{|\mathbf{h}_b^H \mathbf{w}_b^*|^2}{|\mathbf{h}_b^H \mathbf{w}_{c,1}^*|^2 +
-\sigma_b^2}$ maximizes $r_b$ over `\eqref{C_14}`. -/
+\sigma_b^2}$ maximizes $r_b$ over the epigraph problem. -/
 theorem isPerfectCovert_optimal_iff_epigraph {hb hc hw wc0 wc1Star wbStar : Fin N → ℂ}
     {σbSq σcSq σwSq pTotal : ℝ} (hσb : 0 < σbSq) (hσc : 0 < σcSq) (hσw : 0 < σwSq) :
     let rbStar := channelGain hb wbStar / (channelGain hb wc1Star + σbSq)
@@ -317,10 +318,10 @@ theorem isPerfectSdrFeasible_rankOne_implies_epigraph {hb hc hw wc0 : Fin N → 
   · rw [div_eq_div_iff hden_c.ne' hσc.ne']
     linarith
 
-/-- Intended-domain joint non-vacuity witness for `\eqref{C_13}`, `\eqref{C_14}`, and
-`\eqref{C_15}` on $N = 3$ antennas: concrete channels and beamformers with nonzero cover and
-covert signal powers ($\tau_1 = 1$, $\tau_2 = 1$, $R_b = 1 > 0$) satisfying both
-`IsPerfectCovertFeasible` and `IsPerfectSdrFeasible`. -/
+/-- Intended-domain joint non-vacuity witness on $N = 3$ antennas (`Robust_covert.tex:534-591`):
+concrete channels and beamformers with nonzero cover and covert signal powers ($\tau_1 = 1$,
+$\tau_2 = 1$, $R_b = 1 > 0$) satisfying `IsPerfectCovertFeasible`, `IsPerfectEpigraphFeasible`,
+and `IsPerfectSdrFeasible`. -/
 theorem exists_perfectCovertAndSdrFeasible_witness :
     ∃ (hb hc hw wc0 wc1 wb : Fin 3 → ℂ) (σbSq σcSq σwSq pTotal rb : ℝ),
       0 < σbSq ∧ 0 < σcSq ∧ 0 < σwSq ∧ 0 < pTotal ∧ 0 < rb ∧
@@ -375,16 +376,16 @@ satisfying Carol's QoS equality, Willie's covert power equality, the total power
 positive semidefiniteness. -/
 def perfectSdrConstraintSet (hc hw wc0 : Fin N → ℂ) (σcSq pTotal : ℝ) :
     Set (Matrix (Fin N) (Fin N) ℂ × Matrix (Fin N) (Fin N) ℂ) :=
-  {W | σcSq * quadFormTrace hc W.2 =
-        tauCarol hc wc0 * quadFormTrace hc W.1 + tauCarol hc wc0 * σcSq ∧
-      quadFormTrace hw W.2 + quadFormTrace hw W.1 = tauWillie hw wc0 ∧
-      W.2.trace.re + W.1.trace.re ≤ pTotal ∧
-      W.2.PosSemidef ∧
-      W.1.PosSemidef}
+  {W | σcSq * quadFormTrace hc W.snd =
+        tauCarol hc wc0 * quadFormTrace hc W.fst + tauCarol hc wc0 * σcSq ∧
+      quadFormTrace hw W.snd + quadFormTrace hw W.fst = tauWillie hw wc0 ∧
+      W.snd.trace.re + W.fst.trace.re ≤ pTotal ∧
+      W.snd.PosSemidef ∧
+      W.fst.PosSemidef}
 
 /-- Bob's useful signal power $\phi(\mathbf{W}_b) = \mathrm{Tr}(\mathbf{h}_b^H \mathbf{W}_b
 \mathbf{h}_b)$. -/
-def bobSignalPower (hb : Fin N → ℂ) (Wb : Matrix (Fin N) (Fin N) ℂ) : ℝ :=
+@[expose] def bobSignalPower (hb : Fin N → ℂ) (Wb : Matrix (Fin N) (Fin N) ℂ) : ℝ :=
   quadFormTrace hb Wb
 
 /-- Definitional expansion of `bobSignalPower`. -/
@@ -394,6 +395,7 @@ lemma bobSignalPower_def (hb : Fin N → ℂ) (Wb : Matrix (Fin N) (Fin N) ℂ) 
 
 /-- Bob's interference-plus-noise power $\theta(\mathbf{W}_{c,1}) =
 \mathrm{Tr}(\mathbf{h}_b^H \mathbf{W}_{c,1} \mathbf{h}_b) + \sigma_b^2$. -/
+@[expose]
 def bobInterfNoisePower (hb : Fin N → ℂ) (Wc1 : Matrix (Fin N) (Fin N) ℂ) (σbSq : ℝ) : ℝ :=
   quadFormTrace hb Wc1 + σbSq
 
@@ -439,7 +441,7 @@ theorem isPerfectSdrFeasible_anti_rb {hb hc hw wc0 : Fin N → ℂ}
 \phi(\mathbf{W}_b) \ge r_b \theta(\mathbf{W}_{c,1})\}$ of the SDR problem. -/
 def perfectSdrFeasibleSet (hb hc hw wc0 : Fin N → ℂ) (σbSq σcSq pTotal : ℝ) : Set ℝ :=
   {rb : ℝ | 0 ≤ rb ∧ ∃ W ∈ perfectSdrConstraintSet hc hw wc0 σcSq pTotal,
-    bobSignalPower hb W.1 ≥ rb * bobInterfNoisePower hb W.2 σbSq}
+    bobSignalPower hb W.fst ≥ rb * bobInterfNoisePower hb W.snd σbSq}
 
 /-- The feasible SINR threshold set of the SDR problem is convex. -/
 theorem convex_perfectSdrFeasibleSet (hb hc hw wc0 : Fin N → ℂ)
@@ -456,27 +458,27 @@ theorem convex_perfectSdrFeasibleSet (hb hc hw wc0 : Fin N → ℂ)
       calc a * r1 + b * r2 ≤ a * r2 + b * r2 := by nlinarith
         _ = (a + b) * r2 := by ring
         _ = r2 := by rw [hab, one_mul]
-    calc (a * r1 + b * r2) * bobInterfNoisePower hb W2.2 σbSq
-        ≤ r2 * bobInterfNoisePower hb W2.2 σbSq :=
+    calc (a * r1 + b * r2) * bobInterfNoisePower hb W2.snd σbSq
+        ≤ r2 * bobInterfNoisePower hb W2.snd σbSq :=
           mul_le_mul_of_nonneg_right hcomb hθ2_pos.le
-      _ ≤ bobSignalPower hb W2.1 := hsinr2
+      _ ≤ bobSignalPower hb W2.fst := hsinr2
   · refine ⟨W1, hW1, ?_⟩
     have hθ1_pos := bobInterfNoisePower_pos hb hW1.2.2.2.1 hσb
     have hcomb : a * r1 + b * r2 ≤ r1 := by
       calc a * r1 + b * r2 ≤ a * r1 + b * r1 := by nlinarith
         _ = (a + b) * r1 := by ring
         _ = r1 := by rw [hab, one_mul]
-    calc (a * r1 + b * r2) * bobInterfNoisePower hb W1.2 σbSq
-        ≤ r1 * bobInterfNoisePower hb W1.2 σbSq :=
+    calc (a * r1 + b * r2) * bobInterfNoisePower hb W1.snd σbSq
+        ≤ r1 * bobInterfNoisePower hb W1.snd σbSq :=
           mul_le_mul_of_nonneg_right hcomb hθ1_pos.le
-      _ ≤ bobSignalPower hb W1.1 := hsinr1
+      _ ≤ bobSignalPower hb W1.fst := hsinr1
 
 /-- Parametric objective value $g(r_b) = \sup \{r_b \mid \mathbf{W} \in \mathcal{W},\;
 \phi(\mathbf{W}_b) \ge r_b \theta(\mathbf{W}_{c,1})\}$ as a function of $r_b \ge 0$. -/
 noncomputable def lemma1Obj (hb hc hw wc0 : Fin N → ℂ)
     (σbSq σcSq pTotal rb : ℝ) : ℝ :=
   sSup {x : ℝ | ∃ W ∈ perfectSdrConstraintSet hc hw wc0 σcSq pTotal,
-    bobSignalPower hb W.1 ≥ rb * bobInterfNoisePower hb W.2 σbSq ∧ x = rb}
+    bobSignalPower hb W.fst ≥ rb * bobInterfNoisePower hb W.snd σbSq ∧ x = rb}
 
 /-- On the feasible threshold set, `lemma1Obj` evaluates to $r_b$. -/
 lemma lemma1Obj_eq_self_of_mem {hb hc hw wc0 : Fin N → ℂ}
@@ -486,7 +488,7 @@ lemma lemma1Obj_eq_self_of_mem {hb hc hw wc0 : Fin N → ℂ}
   obtain ⟨_, W, hW, hsinr⟩ := hrb
   have hset :
       {x : ℝ | ∃ W' ∈ perfectSdrConstraintSet hc hw wc0 σcSq pTotal,
-        bobSignalPower hb W'.1 ≥ rb * bobInterfNoisePower hb W'.2 σbSq ∧ x = rb} = {rb} := by
+        bobSignalPower hb W'.fst ≥ rb * bobInterfNoisePower hb W'.snd σbSq ∧ x = rb} = {rb} := by
     ext x
     simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
     exact ⟨fun ⟨_, _, _, hx⟩ ↦ hx, fun hx ↦ ⟨W, hW, hsinr, hx⟩⟩
@@ -516,6 +518,78 @@ theorem concaveOn_lemma1Obj (hb hc hw wc0 : Fin N → ℂ)
   (concaveOn_id (convex_perfectSdrFeasibleSet hb hc hw wc0 hσb)).congr
     fun _ hrb ↦ (lemma1Obj_eq_self_of_mem hrb).symm
 
+/-- Extended-real parametric objective value
+$g_{\mathrm{ext}}(r_b) = \sup \{r_b \in \mathbb{R} \cup \{\pm\infty\} \mid r_b \ge 0,\;
+\mathbf{W} \in \mathcal{W},\; \phi(\mathbf{W}_b) \ge r_b \theta(\mathbf{W}_{c,1})\}$,
+taking value $-\infty$ (`⊥ : EReal`) at infeasible thresholds
+(`Robust_covert.tex:603-610`). -/
+noncomputable def lemma1ExtendedObj (hb hc hw wc0 : Fin N → ℂ)
+    (σbSq σcSq pTotal rb : ℝ) : EReal :=
+  sSup {x : EReal | 0 ≤ rb ∧ ∃ W ∈ perfectSdrConstraintSet hc hw wc0 σcSq pTotal,
+    bobSignalPower hb W.fst ≥ rb * bobInterfNoisePower hb W.snd σbSq ∧ x = (rb : EReal)}
+
+/-- On `perfectSdrFeasibleSet`, `lemma1ExtendedObj` equals `(lemma1Obj ... rb : EReal)`. -/
+lemma lemma1ExtendedObj_eq_coe_of_mem {hb hc hw wc0 : Fin N → ℂ}
+    {σbSq σcSq pTotal rb : ℝ}
+    (hrb : rb ∈ perfectSdrFeasibleSet hb hc hw wc0 σbSq σcSq pTotal) :
+    lemma1ExtendedObj hb hc hw wc0 σbSq σcSq pTotal rb =
+      (lemma1Obj hb hc hw wc0 σbSq σcSq pTotal rb : EReal) := by
+  rw [lemma1Obj_eq_self_of_mem hrb]
+  obtain ⟨hrb_nn, W, hW, hsinr⟩ := hrb
+  have hset :
+      {x : EReal | 0 ≤ rb ∧ ∃ W' ∈ perfectSdrConstraintSet hc hw wc0 σcSq pTotal,
+        bobSignalPower hb W'.fst ≥ rb * bobInterfNoisePower hb W'.snd σbSq ∧ x = (rb : EReal)} =
+      {(rb : EReal)} := by
+    ext x
+    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
+    exact ⟨fun ⟨_, _, _, _, hx⟩ ↦ hx, fun hx ↦ ⟨hrb_nn, W, hW, hsinr, hx⟩⟩
+  rw [lemma1ExtendedObj, hset, csSup_singleton]
+
+/-- Outside `perfectSdrFeasibleSet`, `lemma1ExtendedObj` equals `⊥` ($-\infty$). -/
+lemma lemma1ExtendedObj_eq_bot_of_notMem {hb hc hw wc0 : Fin N → ℂ}
+    {σbSq σcSq pTotal rb : ℝ}
+    (hrb : rb ∉ perfectSdrFeasibleSet hb hc hw wc0 σbSq σcSq pTotal) :
+    lemma1ExtendedObj hb hc hw wc0 σbSq σcSq pTotal rb = ⊥ := by
+  have hset :
+      {x : EReal | 0 ≤ rb ∧ ∃ W' ∈ perfectSdrConstraintSet hc hw wc0 σcSq pTotal,
+        bobSignalPower hb W'.fst ≥ rb * bobInterfNoisePower hb W'.snd σbSq ∧ x = (rb : EReal)} =
+      ∅ := by
+    ext x
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+    rintro ⟨hrb_nn, W, hW, hsinr, _⟩
+    exact hrb ⟨hrb_nn, W, hW, hsinr⟩
+  rw [lemma1ExtendedObj, hset]
+  simp
+
+/-- Extended-real Jensen concavity for Lemma 1 (`Robust_covert.tex:603-610`,
+Appendix A `Robust_covert.tex:1272-1332`): for all $x_1, x_2 \in \mathbb{R}$ and
+$0 \le \theta \le 1$ (in particular on $[0, \infty)$),
+$\theta\,g_{\mathrm{ext}}(x_1) + (1-\theta)\,g_{\mathrm{ext}}(x_2) \le
+g_{\mathrm{ext}}(\theta x_1 + (1-\theta)x_2)$. -/
+theorem lemma1ExtendedObj_jensen (hb hc hw wc0 : Fin N → ℂ)
+    {σbSq σcSq pTotal x1 x2 θ : ℝ} (hσb : 0 < σbSq) (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) :
+    (θ : EReal) * lemma1ExtendedObj hb hc hw wc0 σbSq σcSq pTotal x1 +
+      ((1 - θ : ℝ) : EReal) * lemma1ExtendedObj hb hc hw wc0 σbSq σcSq pTotal x2 ≤
+    lemma1ExtendedObj hb hc hw wc0 σbSq σcSq pTotal (θ * x1 + (1 - θ) * x2) := by
+  rcases eq_or_lt_of_le hθ0 with rfl | hθ_pos
+  · simp
+  rcases eq_or_lt_of_le hθ1 with rfl | hθ_lt
+  · simp
+  by_cases h1 : x1 ∈ perfectSdrFeasibleSet hb hc hw wc0 σbSq σcSq pTotal
+  · by_cases h2 : x2 ∈ perfectSdrFeasibleSet hb hc hw wc0 σbSq σcSq pTotal
+    · have hconv := convex_perfectSdrFeasibleSet hb hc hw wc0 hσb h1 h2 hθ0
+        (sub_nonneg.mpr hθ1) (add_sub_cancel θ 1)
+      simp only [smul_eq_mul] at hconv
+      rw [lemma1ExtendedObj_eq_coe_of_mem h1, lemma1ExtendedObj_eq_coe_of_mem h2,
+        lemma1ExtendedObj_eq_coe_of_mem hconv, lemma1Obj_eq_self_of_mem h1,
+        lemma1Obj_eq_self_of_mem h2, lemma1Obj_eq_self_of_mem hconv]
+      norm_cast
+    · rw [lemma1ExtendedObj_eq_bot_of_notMem h2,
+        EReal.coe_mul_bot_of_pos (sub_pos.mpr hθ_lt), EReal.add_bot]
+      exact bot_le
+  · rw [lemma1ExtendedObj_eq_bot_of_notMem h1, EReal.coe_mul_bot_of_pos hθ_pos, EReal.bot_add]
+    exact bot_le
+
 end ParametricConcavity
 
 section BisectionMethod
@@ -523,19 +597,20 @@ section BisectionMethod
 /-- Single bisection iteration for a feasibility predicate $P$ on a bracket $[r_{b,l}, r_{b,u}]$:
 evaluates $r_{\mathrm{mid}} = (r_{b,l} + r_{b,u}) / 2$ and updates $r_{b,l} \gets r_{\mathrm{mid}}$
 when $P(r_{\mathrm{mid}})$ holds, or $r_{b,u} \gets r_{\mathrm{mid}}$ otherwise. -/
+@[expose]
 noncomputable def bisectionStep (P : ℝ → Prop) [DecidablePred P] (bracket : ℝ × ℝ) : ℝ × ℝ :=
-  let rmid := (bracket.1 + bracket.2) / 2
-  if P rmid then (rmid, bracket.2) else (bracket.1, rmid)
+  let rmid := (bracket.fst + bracket.snd) / 2
+  if P rmid then (rmid, bracket.snd) else (bracket.fst, rmid)
 
 /-- Definitional expansion of `bisectionStep`. -/
-@[simp]
 lemma bisectionStep_apply (P : ℝ → Prop) [DecidablePred P] (bracket : ℝ × ℝ) :
     bisectionStep P bracket =
-      let rmid := (bracket.1 + bracket.2) / 2
-      if P rmid then (rmid, bracket.2) else (bracket.1, rmid) :=
+      let rmid := (bracket.fst + bracket.snd) / 2
+      if P rmid then (rmid, bracket.snd) else (bracket.fst, rmid) :=
   rfl
 
 /-- $n$-step bisection iteration starting from an initial bracket $[r_{b,l}, r_{b,u}]$. -/
+@[expose]
 noncomputable def bisectionRun (P : ℝ → Prop) [DecidablePred P] : ℕ → ℝ × ℝ → ℝ × ℝ
   | 0, bracket => bracket
   | n + 1, bracket => bisectionRun P n (bisectionStep P bracket)
@@ -555,18 +630,18 @@ lemma bisectionRun_succ (P : ℝ → Prop) [DecidablePred P] (n : ℕ) (bracket 
 /-- A single bisection step preserves ordering $r_{b,l} \le r_{b,u}$ and stays inside the
 previous bracket. -/
 lemma bisectionStep_order_and_subset (P : ℝ → Prop) [DecidablePred P] {bracket : ℝ × ℝ}
-    (hle : bracket.1 ≤ bracket.2) :
-    (bisectionStep P bracket).1 ≤ (bisectionStep P bracket).2 ∧
-      bracket.1 ≤ (bisectionStep P bracket).1 ∧
-      (bisectionStep P bracket).2 ≤ bracket.2 := by
+    (hle : bracket.fst ≤ bracket.snd) :
+    (bisectionStep P bracket).fst ≤ (bisectionStep P bracket).snd ∧
+      bracket.fst ≤ (bisectionStep P bracket).fst ∧
+      (bisectionStep P bracket).snd ≤ bracket.snd := by
   simp only [bisectionStep_apply]
   split_ifs <;> refine ⟨by linarith, by linarith, by linarith⟩
 
 /-- A single bisection step preserves the feasibility/infeasibility bracket invariant
 $P(r_{b,l}) \wedge \neg P(r_{b,u})$. -/
 lemma bisectionStep_preserves_bracket (P : ℝ → Prop) [DecidablePred P] {bracket : ℝ × ℝ}
-    (hinv : P bracket.1 ∧ ¬P bracket.2) :
-    P (bisectionStep P bracket).1 ∧ ¬P (bisectionStep P bracket).2 := by
+    (hinv : P bracket.fst ∧ ¬P bracket.snd) :
+    P (bisectionStep P bracket).fst ∧ ¬P (bisectionStep P bracket).snd := by
   simp only [bisectionStep_apply]
   split_ifs with hmid
   · exact ⟨hmid, hinv.2⟩
@@ -575,12 +650,13 @@ lemma bisectionStep_preserves_bracket (P : ℝ → Prop) [DecidablePred P] {brac
 /-- After $n$ iterations, the bisection bracket remains nested inside the initial bracket and
 preserves $P(r_{b,l}^{(n)}) \wedge \neg P(r_{b,u}^{(n)})$. -/
 theorem bisectionRun_preserves_bracket (P : ℝ → Prop) [DecidablePred P] (n : ℕ)
-    {bracket : ℝ × ℝ} (hle : bracket.1 ≤ bracket.2) (hinv : P bracket.1 ∧ ¬P bracket.2) :
-    (bisectionRun P n bracket).1 ≤ (bisectionRun P n bracket).2 ∧
-      bracket.1 ≤ (bisectionRun P n bracket).1 ∧
-      (bisectionRun P n bracket).2 ≤ bracket.2 ∧
-      P (bisectionRun P n bracket).1 ∧
-      ¬P (bisectionRun P n bracket).2 := by
+    {bracket : ℝ × ℝ} (hle : bracket.fst ≤ bracket.snd)
+    (hinv : P bracket.fst ∧ ¬P bracket.snd) :
+    (bisectionRun P n bracket).fst ≤ (bisectionRun P n bracket).snd ∧
+      bracket.fst ≤ (bisectionRun P n bracket).fst ∧
+      (bisectionRun P n bracket).snd ≤ bracket.snd ∧
+      P (bisectionRun P n bracket).fst ∧
+      ¬P (bisectionRun P n bracket).snd := by
   induction n generalizing bracket with
   | zero =>
     exact ⟨hle, le_rfl, le_rfl, hinv⟩
@@ -592,15 +668,15 @@ theorem bisectionRun_preserves_bracket (P : ℝ → Prop) [DecidablePred P] (n :
 
 /-- A single bisection step halves the bracket width. -/
 lemma bisectionStep_width (P : ℝ → Prop) [DecidablePred P] (bracket : ℝ × ℝ) :
-    (bisectionStep P bracket).2 - (bisectionStep P bracket).1 =
-      (bracket.2 - bracket.1) / 2 := by
+    (bisectionStep P bracket).snd - (bisectionStep P bracket).fst =
+      (bracket.snd - bracket.fst) / 2 := by
   simp only [bisectionStep_apply]
   split_ifs <;> ring
 
 /-- After $n$ iterations, the bracket width equals $(r_{b,u} - r_{b,l}) / 2^n$. -/
 theorem bisectionRun_width (P : ℝ → Prop) [DecidablePred P] (n : ℕ) (bracket : ℝ × ℝ) :
-    (bisectionRun P n bracket).2 - (bisectionRun P n bracket).1 =
-      (bracket.2 - bracket.1) / (2 : ℝ) ^ n := by
+    (bisectionRun P n bracket).snd - (bisectionRun P n bracket).fst =
+      (bracket.snd - bracket.fst) / (2 : ℝ) ^ n := by
   induction n generalizing bracket with
   | zero =>
     simp
@@ -611,8 +687,8 @@ theorem bisectionRun_width (P : ℝ → Prop) [DecidablePred P] (n : ℕ) (brack
 terminates in finitely many steps with width strictly below $\zeta_1$. -/
 theorem exists_bisectionRun_width_lt (P : ℝ → Prop) [DecidablePred P] (bracket : ℝ × ℝ)
     {ζ₁ : ℝ} (hζ : 0 < ζ₁) :
-    ∃ n : ℕ, (bisectionRun P n bracket).2 - (bisectionRun P n bracket).1 < ζ₁ := by
-  obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt ((bracket.2 - bracket.1) / ζ₁) one_lt_two
+    ∃ n : ℕ, (bisectionRun P n bracket).snd - (bisectionRun P n bracket).fst < ζ₁ := by
+  obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt ((bracket.snd - bracket.fst) / ζ₁) one_lt_two
   refine ⟨n, ?_⟩
   rw [bisectionRun_width, div_lt_iff₀ (pow_pos (by norm_num) n)]
   have hmul := (div_lt_iff₀ hζ).mp hn
@@ -630,7 +706,7 @@ theorem bisectionRun_sdr_contains_feasible {N : ℕ} {hb hc hw wc0 : Fin N → �
     let P := fun r ↦ ∃ Wc1 Wb, IsPerfectSdrFeasible hb hc hw wc0 Wc1 Wb σbSq σcSq pTotal r
     have : DecidablePred P := Classical.decPred P
     let br := bisectionRun P n (0, rbu)
-    (br.1 ≤ rbStar → rbStar ≤ br.2) ∧ br.2 - br.1 = rbu / (2 : ℝ) ^ n := by
+    (br.fst ≤ rbStar → rbStar ≤ br.snd) ∧ br.snd - br.fst = rbu / (2 : ℝ) ^ n := by
   intro P _ br
   obtain ⟨hle, h0le, _, _, hnot_u⟩ :=
     bisectionRun_preserves_bracket P n (bracket := (0, rbu)) hrbu ⟨h0, hu⟩
@@ -638,7 +714,7 @@ theorem bisectionRun_sdr_contains_feasible {N : ℕ} {hb hc hw wc0 : Fin N → �
   · by_contra hgt
     push Not at hgt
     obtain ⟨Wc1, Wb, hfeas_star⟩ := hstar
-    have hupper_nonneg : 0 ≤ br.2 := le_trans h0le hle
+    have hupper_nonneg : 0 ≤ br.snd := le_trans h0le hle
     exact hnot_u ⟨Wc1, Wb, isPerfectSdrFeasible_anti_rb hσb hupper_nonneg hgt.le hfeas_star⟩
   · simpa [br] using bisectionRun_width P n (0, rbu)
 

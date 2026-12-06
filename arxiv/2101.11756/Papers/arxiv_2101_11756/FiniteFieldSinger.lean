@@ -65,7 +65,7 @@ Formalization of Section 3.2 (*A construction for Gerzon equality*) of Iversonâ€
     `tight_design_of_ternary_zero_etf`.
   - `L908-L916` (translation, modulation, and Gabor family): `ffTranslate`, `ffModulate`,
     `singerIndicator`, `singerGaborZMod`, `ffZModPairEquiv`, `singerGaborSystem`.
-  - Theorem 20 (``, `L904-L917`, proof `L938-L987`):
+  - Theorem 20 (`L904-L917`, proof `L938-L987`):
     `singerGaborSystem_isFFNTF`, `singerGaborZMod_equiangular_same_translate`,
     `singerGaborZMod_equiangular_ne_translate`, `thm_gerzon_eq_finite_field`,
     `isQuadraticInvolution_galoisField_frobenius`, `thm_gerzon_eq_galoisField`.

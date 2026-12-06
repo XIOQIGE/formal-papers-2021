@@ -443,7 +443,8 @@ theorem siBilinCostF_diag (sys : ActiveRISSystem) (H : Matrix (Fin sys.N) (Fin s
 theorem siPenalizedCostQ_diag (sys : ActiveRISSystem) (H : Matrix (Fin sys.N) (Fin sys.N) ℂ)
     (ψOpt : Fin sys.N → ℂ) (ζ : ℝ) (φ : Fin sys.N → ℂ) :
     siPenalizedCostQ sys H ψOpt ζ φ φ = siCostF sys H ψOpt φ := by
-  simp [siPenalizedCostQ_apply]
+  rw [siPenalizedCostQ_apply sys H ψOpt ζ φ φ, siBilinCostF_diag sys H ψOpt φ]
+  simp
 
 /-- Ideal zero self-interference simplifies `f(φ)` to `‖φ - ψ^{opt}‖^2` when `0 < sys.K`. -/
 theorem siCostF_zero_eq_vecNormSq (sys : ActiveRISSystem) (ψOpt φ : Fin sys.N → ℂ)
@@ -458,7 +459,7 @@ theorem siCostF_zero_eq_vecNormSq (sys : ActiveRISSystem) (ψOpt φ : Fin sys.N 
 /-- Under zero self-interference (`H = 0`), `ψ^{opt}` attains `f(ψ^{opt}) = 0`. -/
 theorem siCostF_zero_self (sys : ActiveRISSystem) (ψOpt : Fin sys.N → ℂ) :
     siCostF sys 0 ψOpt ψOpt = 0 := by
-  rw [siCostF_apply]
+  rw [siCostF_apply sys 0 ψOpt ψOpt]
   simp
 
 /-- Under zero self-interference (`H = 0`) and `0 < sys.K`, `ψ^{opt}` is the unique global

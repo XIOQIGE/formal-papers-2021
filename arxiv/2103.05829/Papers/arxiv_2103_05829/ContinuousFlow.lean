@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xin-long Luo, Hang Xiao, "Generalized
    Continuation Newton Methods and the Trust-Region Updating Strategy for the Underdetermined
-   System", arXiv:2103.05829, https://arxiv.org/abs/2103.05829, DOI:
+   System", arXiv:2103.05829v2, https://arxiv.org/abs/2103.05829, DOI:
    https://doi.org/10.1007/s10915-021-01566-0. Original paper copyright (c) 2021 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,49 +24,48 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 # Generalized Continuous Newton Flow and Merit-Function Motivation
 
 Formalization of the merit-function early-stopping illustration (Section 1) and the generalized
-continuous Newton flow properties (Section 2.1, Property 2.1, and linear ODE example) from
+continuous Newton flow properties (Section 2.1, Property 1, and linear ODE example) from
 Xin-long Luo and Hang Xiao, *Generalized Continuation Newton Methods and the Trust-Region Updating
-Strategy for the Underdetermined System* (`arXiv:2103.05829`), under standard Lean axioms.
+Strategy for the Underdetermined System* (`arXiv:2103.05829v2`), under standard Lean axioms.
 
 ## Main declarations
 
-* Merit function and early-stopping illustration: `Papers.«arxiv-2103.05829».meritFn`,
-  `Papers.«arxiv-2103.05829».meritFn_def`, `Papers.«arxiv-2103.05829».hasGradientAt_meritFn`,
-  `Papers.«arxiv-2103.05829».tinyExaMatrix`, `Papers.«arxiv-2103.05829».tinyExaMap`,
-  `Papers.«arxiv-2103.05829».tinyExa_unique_zero`,
-  `Papers.«arxiv-2103.05829».tinyExa_gradient_norm_eq`,
-  `Papers.«arxiv-2103.05829».tinyExa_gradient_norm_lt`.
-* Generalized continuous Newton flow: `Papers.«arxiv-2103.05829».IsContinuousNewtonFlowSol`,
-  `Papers.«arxiv-2103.05829».isContinuousNewtonFlowSol_def`,
-  `Papers.«arxiv-2103.05829».isContinuousNewtonFlowSol_iff`,
-  `Papers.«arxiv-2103.05829».continuousNewtonFlow_eval_eq`,
-  `Papers.«arxiv-2103.05829».continuousNewtonFlow_eval_eq_zero`,
-  `Papers.«arxiv-2103.05829».continuousNewtonFlow_coord_eq`,
-  `Papers.«arxiv-2103.05829».continuousNewtonFlow_tendsto_coord_zero`,
-  `Papers.«arxiv-2103.05829».continuousNewtonFlow_norm_sq_eq`,
-  `Papers.«arxiv-2103.05829».continuousNewtonFlow_tendsto_zero`,
-  `Papers.«arxiv-2103.05829».continuousNewtonFlow_tendsto_norm_sq_zero`,
-  `Papers.«arxiv-2103.05829».continuousNewtonFlow_tendsto_meritFn_zero`,
-  `Papers.«arxiv-2103.05829».continuousNewtonFlow_eq_zero_of_mapClusterPt`,
-  `Papers.«arxiv-2103.05829».continuousNewtonFlow_exists_zero_of_mapsTo_compact`,
-  `Papers.«arxiv-2103.05829».continuousNewtonFlow_ne_zero_of_mem_Icc`,
-  `Papers.«arxiv-2103.05829».continuousNewtonFlow_not_tendsto_zero_finite_time`.
-* Linear ODE example: `Papers.«arxiv-2103.05829».linearNewtonFlowSol`,
-  `Papers.«arxiv-2103.05829».linearNewtonFlowSol_zero`,
-  `Papers.«arxiv-2103.05829».linearNewtonFlowSol_isSol`,
-  `Papers.«arxiv-2103.05829».linearNewtonFlowSol_tendsto_zero`.
+* Merit function and early-stopping illustration: `Papers.arxiv_2103_05829.meritFn`,
+  `Papers.arxiv_2103_05829.meritFn_def`, `Papers.arxiv_2103_05829.hasGradientAt_meritFn`,
+  `Papers.arxiv_2103_05829.tinyExaMatrix`, `Papers.arxiv_2103_05829.tinyExaMap`,
+  `Papers.arxiv_2103_05829.tinyExa_unique_zero`,
+  `Papers.arxiv_2103_05829.tinyExa_gradient_norm_eq`,
+  `Papers.arxiv_2103_05829.tinyExa_gradient_norm_lt`.
+* Generalized continuous Newton flow: `Papers.arxiv_2103_05829.IsContinuousNewtonFlowSol`,
+  `Papers.arxiv_2103_05829.isContinuousNewtonFlowSol_def`,
+  `Papers.arxiv_2103_05829.isContinuousNewtonFlowSol_iff`,
+  `Papers.arxiv_2103_05829.continuousNewtonFlow_eval_eq`,
+  `Papers.arxiv_2103_05829.continuousNewtonFlow_eval_eq_zero`,
+  `Papers.arxiv_2103_05829.continuousNewtonFlow_coord_eq`,
+  `Papers.arxiv_2103_05829.continuousNewtonFlow_tendsto_coord_zero`,
+  `Papers.arxiv_2103_05829.continuousNewtonFlow_norm_sq_eq`,
+  `Papers.arxiv_2103_05829.continuousNewtonFlow_tendsto_zero`,
+  `Papers.arxiv_2103_05829.continuousNewtonFlow_tendsto_norm_sq_zero`,
+  `Papers.arxiv_2103_05829.continuousNewtonFlow_tendsto_meritFn_zero`,
+  `Papers.arxiv_2103_05829.continuousNewtonFlow_eq_zero_of_mapClusterPt`,
+  `Papers.arxiv_2103_05829.continuousNewtonFlow_exists_zero_of_mapsTo_compact`,
+  `Papers.arxiv_2103_05829.continuousNewtonFlow_ne_zero_of_mem_Icc`,
+  `Papers.arxiv_2103_05829.continuousNewtonFlow_not_tendsto_zero_finite_time`.
+* Linear ODE example: `Papers.arxiv_2103_05829.linearNewtonFlowSol`,
+  `Papers.arxiv_2103_05829.linearNewtonFlowSol_zero`,
+  `Papers.arxiv_2103_05829.linearNewtonFlowSol_isSol`,
+  `Papers.arxiv_2103_05829.linearNewtonFlowSol_tendsto_zero`.
 
 ## Source correspondence
 
-`ptctrunle_R1.tex` (Section 1, lines 198--233; Section 2.1,
-lines 290--404):
-* `\label{UOPTF}`: `meritFn`, `meritFn_def`.
-* `\label{TUNOPT}`: `hasGradientAt_meritFn`.
-* `\label{TINYEXA}`: `tinyExaMatrix`, `tinyExaMap`, `tinyExa_unique_zero`,
+`ptctrunle_R1.tex` (Section 1, lines 198--233; Section 2.1, lines 290--404):
+* Eq. (5) (`ptctrunle_R1.tex:198`): `meritFn`, `meritFn_def`.
+* Eq. (6) (`ptctrunle_R1.tex:217`): `hasGradientAt_meritFn`.
+* Eq. (7) (`ptctrunle_R1.tex:222--227`): `tinyExaMatrix`, `tinyExaMap`, `tinyExa_unique_zero`,
   `tinyExa_gradient_norm_eq`, `tinyExa_gradient_norm_lt`.
-* `\label{SUBSECNF}`, `\label{DAEFLOW}`: `IsContinuousNewtonFlowSol`,
+* Section 2.1, Eq. (11) (`ptctrunle_R1.tex:290,311`): `IsContinuousNewtonFlowSol`,
   `isContinuousNewtonFlowSol_def`, `isContinuousNewtonFlowSol_iff`.
-* `\label{PRODAEFLOW}`, `\label{FUNPAR}`, `\label{FLIMT}`: `continuousNewtonFlow_eval_eq`,
+* Property 1, Eqs. (12)--(13) (`ptctrunle_R1.tex:328--376`): `continuousNewtonFlow_eval_eq`,
   `continuousNewtonFlow_eval_eq_zero`, `continuousNewtonFlow_coord_eq`,
   `continuousNewtonFlow_tendsto_coord_zero`, `continuousNewtonFlow_norm_sq_eq`,
   `continuousNewtonFlow_tendsto_zero`, `continuousNewtonFlow_tendsto_norm_sq_zero`,
@@ -75,7 +74,7 @@ lines 290--404):
   `continuousNewtonFlow_exists_zero_of_mapsTo_compact`,
   `continuousNewtonFlow_ne_zero_of_mem_Icc`,
   `continuousNewtonFlow_not_tendsto_zero_finite_time`.
-* `\label{LINAPP}`, `\label{LINSOL}`: `linearNewtonFlowSol`, `linearNewtonFlowSol_zero`,
+* Eqs. (14)--(15) (`ptctrunle_R1.tex:395--399`): `linearNewtonFlowSol`, `linearNewtonFlowSol_zero`,
   `linearNewtonFlowSol_isSol`, `linearNewtonFlowSol_tendsto_zero`.
 
 ## Formalization notes

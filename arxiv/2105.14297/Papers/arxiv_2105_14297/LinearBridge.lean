@@ -47,28 +47,26 @@ Godunov--Roe finite-volume method.
 ## Source correspondence
 
 Source file: `KrunicNedeljkovShadowWaves.tex` (`arXiv:2105.14297v1`):
-* Section 2.3 (``, lines 765--825): Figure 4 (``), Equation (19)
-  (``), and Example 2.3 (``).
-* Cross-section bridge connecting Section 2.1 Example 2.1 (``) and Section 2.4
-  (``).
+* Section 2.3 (lines 765--825): Figure 4, Equation (26), and Example 2.3.
+* Cross-section bridge connecting Section 2.1 Example 2.1 and Section 2.4.
 
 ## Formalization Notes
 
-In `arXiv:2105.14297v1`, Section 2.3 (``, lines 784--804), for affine fluxes
+In `arXiv:2105.14297v1`, Section 2.3 (lines 784--804), for affine fluxes
 $f_l(u) = p_l u + q_l$ and $f_r(u) = p_r u + q_r$ with $p_l \ge 0$ and $p_r \le 0$, the text cites
 Case $\chi = 1$, $\nu_1 = \nu_2 \in [1, 2)$ of Table 1 (whereas $p_r < 0$ corresponds to
-$\chi = -1$) and states Equation (19) (``) for arbitrary states $(u_0, u_1)$ as a
-consequence of Theorem 2.1 (``). When $\kappa = p_l u_0 - p_r u_1 + q_l - q_r \le 0$,
+$\chi = -1$) and states Equation (26) for arbitrary states $(u_0, u_1)$ as a
+consequence of Theorem 2.1. When $\kappa = p_l u_0 - p_r u_1 + q_l - q_r \le 0$,
 no positive-amplitude `ShadowWaveNet` satisfying Definition 1.2 ($u_{0,\varepsilon},
 u_{1,\varepsilon} > 0$) solves the PDE when $\kappa < 0$. Allowing signed $O(\varepsilon^{-1})$
-intermediate states $u_0 + \xi_0 / \varepsilon$ and $u_1 + \xi_1 / \varepsilon$ yields Equation (19)
+intermediate states $u_0 + \xi_0 / \varepsilon$ and $u_1 + \xi_1 / \varepsilon$ yields Equation (26)
 unconditionally for all $p_l \ge 0$, $p_r \le 0$, and $q_l, q_r, u_0, u_1 \in \mathbb{R}$
 (`affine_twoFlux_centered_solution`), while for $p_l > 0$, $p_r < 0$, and $\kappa > 0$ a genuine
 positive-amplitude stationary delta shock `ShadowWaveNet` is obtained
 (`affine_twoFlux_deltaShockWave`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2105_14297
@@ -81,7 +79,7 @@ open scoped Topology
 def affineFlux (p q u : ℝ) : ℝ := p * u + q
 
 /-- Unfolding identity for `affineFlux`. -/
-theorem affineFlux_def (p q u : ℝ) : affineFlux p q u = p * u + q := rfl
+theorem affineFlux_def (p q u : ℝ) : affineFlux p q u = p * u + q := by rfl
 
 /-- Derivative of `affineFlux p q` at any $u \in \mathbb{R}$. -/
 @[simp, grind =]
@@ -119,7 +117,7 @@ theorem not_exists_classical_rh_connection_affine {pₗ qₗ pᵣ qᵣ uₗ uᵣ
   rw [hu₀, hu₁] at hflux
   exact hne hflux
 
-/-- Signed-amplitude centered piecewise solution (Equation (19), ``) for the
+/-- Signed-amplitude centered piecewise solution (Equation (26)) for the
 affine two-flux conservation law with $f_l(u) = p_l u + q_l$, $f_r(u) = p_r u + q_r$,
 $p_l \ge 0$, $p_r \le 0$, and arbitrary states $(u_0, u_1) \in \mathbb{R}^2$. Using signed
 $O(\varepsilon^{-1})$ intermediate amplitudes $u_{0,\varepsilon} = u_0 + \xi_0 / \varepsilon$
@@ -353,9 +351,9 @@ theorem affine_twoFlux_deltaShockWave {pₗ qₗ pᵣ qᵣ u₀ u₁ : ℝ}
   · rw [ShadowWaveNet.isDeltaShockWave_iff_not_minor]
     refine ⟨?_, by simp [W, isMinorExponent_iff], by simp [W, isMinorExponent_iff]⟩
     rw [ShadowWaveNet.hasDeltaLimit_def, heval_eq]
-    exact hdl
+    simpa [W] using hdl
 
-/-- Example 2.3 (``): concrete linear two-flux system $f_l(u) = u$,
+/-- Example 2.3: concrete linear two-flux system $f_l(u) = u$,
 $f_r(u) = -u$ with initial data $(u_0, u_1) = (1, 1)$. The exact Rankine--Hugoniot deficit is
 $\kappa = f_l(1) - f_r(1) = 2$, and the stationary delta shock wave $SDW^0(1, 1)$ has
 intermediate states $u_{0,\varepsilon} = 1 + 1/\varepsilon$ and

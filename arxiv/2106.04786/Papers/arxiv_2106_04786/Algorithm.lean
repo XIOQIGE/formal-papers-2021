@@ -15,12 +15,12 @@ public import Papers.arxiv_2106_04786.ProjectionContainment
 /-!
 # Inexact Scaled Gradient Method Algorithm Specification
 
-Formalization of Algorithm `\ref{Alg:GeneralSeach}` (Steps 0–3, `\eqref{eq:TolArm}`–
-`\eqref{eq:nuk}`) in Section 3 (`Sec:SGM`) of O. P. Ferreira, M. V. Lemes, and L. F. Prudente,
-*"On the inexact scaled gradient projection method"* (`arXiv:2106.04786v1`), covering:
+Formalization of Algorithm 2 (Steps 0–3, Eqs. (17)–(21)) in Section 3 (`Sec:SGM`) of
+O. P. Ferreira, M. V. Lemes, and L. F. Prudente, *"On the inexact scaled gradient projection
+method"* (`arXiv:2106.04786v1`), covering:
 
 - Algorithmic hyperparameters `InexProjSGPParameters` and admissibility
-  `InexProjSGPParameters.IsAdmissible` matching Step 0 of Algorithm `\ref{Alg:GeneralSeach}`.
+  `InexProjSGPParameters.IsAdmissible` matching Step 0 of Algorithm 2.
 - Finite termination of Step 2 safeguarded backtracking (`backtrackSeq`, `exists_backtrack_step`,
   `backtrackIndex`, `backtrackSeq_backtrackIndex_satisfies_step2`).
 - Trajectory carrier `InexProjSGPTrajectory`, single-step predicates `IsStep1` and `IsStep`,
@@ -46,20 +46,21 @@ Formalization of Algorithm `\ref{Alg:GeneralSeach}` (Steps 0–3, `\eqref{eq:Tol
 ## Source correspondence
 
 - `SGPMNonMon4Junho2021.tex` (`arXiv:2106.04786v1`), Section 3:
-  - ``, `\eqref{eq:TolArm}`–`\eqref{eq:nuk}` (lines 406–442):
+  - Algorithm 2, Eqs. (17)–(21) (`SGPMNonMon4Junho2021.tex:406–442`):
     `InexProjSGPParameters`, `InexProjSGPTrajectory`, `IsStep1`, `IsStep`, `IsFiniteStop`,
     `IsAlgRun`, `exists_backtrack_step`, `backtrackSeq_backtrackIndex_satisfies_step2`,
     `isStationaryPoint_of_eq_inexactProjP`, `IsFiniteStop.isStationaryPoint`.
 
 ## Formalization Notes
 
-None (in Step 1 of Algorithm `\ref{Alg:GeneralSeach}`, `\eqref{eq:TolArm}` writes
-$\zeta_{\min} < \zeta_k \le 1$ whereas line 441 writes $\zeta_{\min} \le \zeta_k < 1$;
-the step specification adopts the inclusive interval $\zeta_{\min} \le \zeta_k \le 1$, which
-subsumes both readings while still ensuring $0 < \zeta_{\min} \le \zeta_k$).
+- In Step 1 of Algorithm 2, Eq. (17) (`SGPMNonMon4Junho2021.tex:412`) writes
+  $\zeta_{\min} < \zeta_k \le 1$ whereas `SGPMNonMon4Junho2021.tex:441` writes
+  $\zeta_{\min} \le \zeta_k < 1$; the step specification adopts the inclusive interval
+  $\zeta_{\min} \le \zeta_k \le 1$, which subsumes both readings while still ensuring
+  $0 < \zeta_{\min} \le \zeta_k$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped BigOperators InnerProductSpace Matrix RealInnerProductSpace
@@ -90,7 +91,13 @@ structure InexProjSGPParameters where
   /-- Spectral condition bound $\mu \ge 1$ for $\mathcal{D}_\mu$. -/
   mu : ℝ
 
+attribute [nolint defsWithUnderscore]
+  InexProjSGPParameters.sigma InexProjSGPParameters.zetaMin InexProjSGPParameters.deltaMin
+  InexProjSGPParameters.omegaLo InexProjSGPParameters.omegaHi InexProjSGPParameters.alphaMin
+  InexProjSGPParameters.alphaMax InexProjSGPParameters.mu
+
 /-- Admissibility constraints for `InexProjSGPParameters`. -/
+@[nolint defsWithUnderscore]
 def InexProjSGPParameters.IsAdmissible (p : InexProjSGPParameters) : Prop :=
   0 < p.sigma ∧ p.sigma < 1 ∧
   0 < p.zetaMin ∧ p.zetaMin < 1 ∧
@@ -106,9 +113,9 @@ theorem InexProjSGPParameters.isAdmissible_def (p : InexProjSGPParameters) :
       0 ≤ p.deltaMin ∧ p.deltaMin < 1 ∧
       0 < p.omegaLo ∧ p.omegaLo < p.omegaHi ∧ p.omegaHi < 1 ∧
       0 < p.alphaMin ∧ p.alphaMin ≤ p.alphaMax ∧
-      1 ≤ p.mu) := rfl
+      1 ≤ p.mu) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem InexProjSGPParameters.isAdmissible_iff (p : InexProjSGPParameters) :
     p.IsAdmissible ↔
       0 < p.sigma ∧ p.sigma < 1 ∧
@@ -116,7 +123,7 @@ theorem InexProjSGPParameters.isAdmissible_iff (p : InexProjSGPParameters) :
       0 ≤ p.deltaMin ∧ p.deltaMin < 1 ∧
       0 < p.omegaLo ∧ p.omegaLo < p.omegaHi ∧ p.omegaHi < 1 ∧
       0 < p.alphaMin ∧ p.alphaMin ≤ p.alphaMax ∧
-      1 ≤ p.mu := Iff.rfl
+      1 ≤ p.mu := by rfl
 
 section ParamAccessors
 variable {p : InexProjSGPParameters}
@@ -160,16 +167,17 @@ section Backtracking
 variable {n : ℕ}
 
 /-- Geometric backtracking trial sequence $\tau_0 = 1$, $\tau_{j+1} = \omega_j \tau_j$. -/
+@[nolint defsWithUnderscore]
 def backtrackSeq (ω : ℕ → ℝ) : ℕ → ℝ
   | 0 => 1
   | j + 1 => ω j * backtrackSeq ω j
 
 @[simp, grind =]
-theorem backtrackSeq_zero (ω : ℕ → ℝ) : backtrackSeq ω 0 = 1 := rfl
+theorem backtrackSeq_zero (ω : ℕ → ℝ) : backtrackSeq ω 0 = 1 := by rfl
 
 @[simp, grind =]
 theorem backtrackSeq_succ (ω : ℕ → ℝ) (j : ℕ) :
-    backtrackSeq ω (j + 1) = ω j * backtrackSeq ω j := rfl
+    backtrackSeq ω (j + 1) = ω j * backtrackSeq ω j := by rfl
 
 theorem backtrackSeq_pos {ω : ℕ → ℝ} (hω : ∀ j, 0 < ω j) (j : ℕ) :
     0 < backtrackSeq ω j := by
@@ -262,6 +270,7 @@ theorem exists_backtrack_step {p : InexProjSGPParameters} (hp : p.IsAdmissible)
 
 /-- Least backtracking count $j$ satisfying the non-monotone Armijo inequality along
 `backtrackSeq ω`. -/
+@[nolint defsWithUnderscore]
 noncomputable def backtrackIndex {p : InexProjSGPParameters} (hp : p.IsAdmissible)
     {D : Matrix (Fin n) (Fin n) ℝ} (hD : D ∈ scaledMatrixSet n p.mu)
     {C : Set (EuclideanSpace ℝ (Fin n))} (hC_ne : C.Nonempty) (hC_closed : IsClosed C)
@@ -379,8 +388,15 @@ structure InexProjSGPTrajectory (n : ℕ) where
   `backtrackCount k > 0` (and $1$ when `backtrackCount k = 0`). -/
   tauPrev : ℕ → ℝ
 
+attribute [nolint defsWithUnderscore]
+  InexProjSGPTrajectory.x InexProjSGPTrajectory.w InexProjSGPTrajectory.alpha
+  InexProjSGPTrajectory.zeta InexProjSGPTrajectory.D InexProjSGPTrajectory.tau
+  InexProjSGPTrajectory.delta InexProjSGPTrajectory.nu InexProjSGPTrajectory.backtrackCount
+  InexProjSGPTrajectory.tauPrev
+
 /-- Inexact projection subproblem step at iteration `k`: parameter bounds and feasible inexact
 projection membership. -/
+@[nolint defsWithUnderscore]
 def InexProjSGPTrajectory.IsStep1 (traj : InexProjSGPTrajectory n)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (C : Set (EuclideanSpace ℝ (Fin n)))
     (p : InexProjSGPParameters) (k : ℕ) : Prop :=
@@ -399,9 +415,9 @@ theorem InexProjSGPTrajectory.isStep1_def (traj : InexProjSGPTrajectory n)
       traj.D k ∈ scaledMatrixSet n p.mu ∧
       traj.w k ∈ inexactProjP C (traj.D k) (traj.zeta k) (traj.x k)
         (traj.x k - traj.alpha k • (traj.D k)⁻¹.toEuclideanLin (gradient f (traj.x k)))) :=
-  rfl
+  by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem InexProjSGPTrajectory.isStep1_iff (traj : InexProjSGPTrajectory n)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (C : Set (EuclideanSpace ℝ (Fin n)))
     (p : InexProjSGPParameters) (k : ℕ) :
@@ -411,10 +427,11 @@ theorem InexProjSGPTrajectory.isStep1_iff (traj : InexProjSGPTrajectory n)
       traj.D k ∈ scaledMatrixSet n p.mu ∧
       traj.w k ∈ inexactProjP C (traj.D k) (traj.zeta k) (traj.x k)
         (traj.x k - traj.alpha k • (traj.D k)⁻¹.toEuclideanLin (gradient f (traj.x k))) :=
-  Iff.rfl
+  by rfl
 
 /-- Full non-terminating iteration step (inexact projection, non-monotone backtracking line search,
 and non-monotonicity parameter update) at index `k`. -/
+@[nolint defsWithUnderscore]
 def InexProjSGPTrajectory.IsStep (traj : InexProjSGPTrajectory n)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (C : Set (EuclideanSpace ℝ (Fin n)))
     (p : InexProjSGPParameters) (k : ℕ) : Prop :=
@@ -462,9 +479,9 @@ theorem InexProjSGPTrajectory.isStep_def (traj : InexProjSGPTrajectory n)
       0 ≤ traj.nu (k + 1) ∧
       traj.nu (k + 1) ≤
         (1 - traj.delta (k + 1)) * (f (traj.x k) + traj.nu k - f (traj.x (k + 1)))) :=
-  rfl
+  by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem InexProjSGPTrajectory.isStep_iff (traj : InexProjSGPTrajectory n)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (C : Set (EuclideanSpace ℝ (Fin n)))
     (p : InexProjSGPParameters) (k : ℕ) :
@@ -489,10 +506,11 @@ theorem InexProjSGPTrajectory.isStep_iff (traj : InexProjSGPTrajectory n)
       0 ≤ traj.nu (k + 1) ∧
       traj.nu (k + 1) ≤
         (1 - traj.delta (k + 1)) * (f (traj.x k) + traj.nu k - f (traj.x (k + 1))) :=
-  Iff.rfl
+  by rfl
 
 /-- Complete step-by-step specification of an infinite execution of the inexact scaled gradient
 projection method for minimizing $f$ over $C$. -/
+@[nolint defsWithUnderscore]
 def InexProjSGPTrajectory.IsAlgRun (traj : InexProjSGPTrajectory n)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (C : Set (EuclideanSpace ℝ (Fin n)))
     (p : InexProjSGPParameters) : Prop :=
@@ -505,18 +523,19 @@ theorem InexProjSGPTrajectory.isAlgRun_def (traj : InexProjSGPTrajectory n)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (C : Set (EuclideanSpace ℝ (Fin n)))
     (p : InexProjSGPParameters) :
     traj.IsAlgRun f C p =
-      (p.IsAdmissible ∧ traj.x 0 ∈ C ∧ 0 ≤ traj.nu 0 ∧ ∀ k : ℕ, traj.IsStep f C p k) := rfl
+      (p.IsAdmissible ∧ traj.x 0 ∈ C ∧ 0 ≤ traj.nu 0 ∧ ∀ k : ℕ, traj.IsStep f C p k) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem InexProjSGPTrajectory.isAlgRun_iff (traj : InexProjSGPTrajectory n)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (C : Set (EuclideanSpace ℝ (Fin n)))
     (p : InexProjSGPParameters) :
     traj.IsAlgRun f C p ↔
       p.IsAdmissible ∧ traj.x 0 ∈ C ∧ 0 ≤ traj.nu 0 ∧ ∀ k : ℕ, traj.IsStep f C p k :=
-  Iff.rfl
+  by rfl
 
 /-- Finite termination specification at iteration `K`: all steps `k < K` satisfy `IsStep`, and
 the subproblem step at `K` produces `traj.w K = traj.x K`. -/
+@[nolint defsWithUnderscore]
 def InexProjSGPTrajectory.IsFiniteStop (traj : InexProjSGPTrajectory n)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (C : Set (EuclideanSpace ℝ (Fin n)))
     (p : InexProjSGPParameters) (K : ℕ) : Prop :=
@@ -533,16 +552,16 @@ theorem InexProjSGPTrajectory.isFiniteStop_def (traj : InexProjSGPTrajectory n)
     traj.IsFiniteStop f C p K =
       (p.IsAdmissible ∧ traj.x 0 ∈ C ∧ 0 ≤ traj.nu 0 ∧
         (∀ k < K, traj.IsStep f C p k) ∧ traj.IsStep1 f C p K ∧ traj.w K = traj.x K) :=
-  rfl
+  by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem InexProjSGPTrajectory.isFiniteStop_iff (traj : InexProjSGPTrajectory n)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (C : Set (EuclideanSpace ℝ (Fin n)))
     (p : InexProjSGPParameters) (K : ℕ) :
     traj.IsFiniteStop f C p K ↔
       p.IsAdmissible ∧ traj.x 0 ∈ C ∧ 0 ≤ traj.nu 0 ∧
         (∀ k < K, traj.IsStep f C p k) ∧ traj.IsStep1 f C p K ∧ traj.w K = traj.x K :=
-  Iff.rfl
+  by rfl
 
 /-- Finite stopping soundness: if the computed inexact projection $w$ equals $x$, then $x$ is
 stationary for minimizing $f$ over $C$. -/

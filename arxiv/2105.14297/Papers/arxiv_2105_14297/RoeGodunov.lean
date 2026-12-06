@@ -93,7 +93,7 @@ Figures 5--6 (``, ``).
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2105_14297
@@ -108,7 +108,7 @@ def systemRiemannInitial (vₗ vᵣ : Fin 2 → ℝ) (x : ℝ) : Fin 2 → ℝ :
 
 /-- Unfolding identity for `systemRiemannInitial`. -/
 theorem systemRiemannInitial_def (vₗ vᵣ : Fin 2 → ℝ) (x : ℝ) :
-    systemRiemannInitial vₗ vᵣ x = if x < 0 then vₗ else vᵣ := rfl
+    systemRiemannInitial vₗ vᵣ x = if x < 0 then vₗ else vᵣ := by rfl
 
 @[simp, grind =]
 theorem systemRiemannInitial_of_lt {vₗ vᵣ : Fin 2 → ℝ} {x : ℝ} (hx : x < 0) :
@@ -132,15 +132,15 @@ def uniformGridPoint (dx dt : ℝ) (j : ℤ) (n : ℕ) : ℝ × ℝ :=
 
 /-- Unfolding identity for `uniformGridPoint`. -/
 theorem uniformGridPoint_def (dx dt : ℝ) (j : ℤ) (n : ℕ) :
-    uniformGridPoint dx dt j n = ((j : ℝ) * dx, (n : ℝ) * dt) := rfl
+    uniformGridPoint dx dt j n = ((j : ℝ) * dx, (n : ℝ) * dt) := by rfl
 
 @[simp, grind =]
 theorem uniformGridPoint_fst (dx dt : ℝ) (j : ℤ) (n : ℕ) :
-    (uniformGridPoint dx dt j n).1 = (j : ℝ) * dx := rfl
+    (uniformGridPoint dx dt j n).1 = (j : ℝ) * dx := by rfl
 
 @[simp, grind =]
 theorem uniformGridPoint_snd (dx dt : ℝ) (j : ℤ) (n : ℕ) :
-    (uniformGridPoint dx dt j n).2 = (n : ℝ) * dt := rfl
+    (uniformGridPoint dx dt j n).2 = (n : ℝ) * dt := by rfl
 
 /-- Roe linearization of a $2 \times 2$ flux $F : \mathbb{R}^2 \to \mathbb{R}^2$ with admissible
 eigenvalue pair set $S \subseteq \mathbb{R}^2 \times \mathbb{R}^2$:
@@ -172,7 +172,7 @@ theorem isRoeLinearization_def (F : (Fin 2 → ℝ) → (Fin 2 → ℝ))
         ∀ vBar : Fin 2 → ℝ,
           Tendsto (fun p : (Fin 2 → ℝ) × (Fin 2 → ℝ) ↦ A p.1 p.2) (𝓝 (vBar, vBar))
             (𝓝 (LinearMap.toMatrix (Pi.basisFun ℝ (Fin 2)) (Pi.basisFun ℝ (Fin 2))
-              (fderiv ℝ F vBar).toLinearMap))) := rfl
+              (fderiv ℝ F vBar).toLinearMap))) := by rfl
 
 @[simp, grind =]
 theorem isRoeLinearization_iff {F : (Fin 2 → ℝ) → (Fin 2 → ℝ)}
@@ -239,7 +239,7 @@ private def mulVecCLM (M : Matrix (Fin 2) (Fin 2) ℝ) : (Fin 2 → ℝ) →L[�
   LinearMap.mkContinuous (Matrix.toLin' M) (matRowSumNorm M) (norm_mulVec_le_matRowSumNorm M)
 
 private lemma mulVecCLM_apply (M : Matrix (Fin 2) (Fin 2) ℝ) (w : Fin 2 → ℝ) :
-    mulVecCLM M w = M *ᵥ w := rfl
+    mulVecCLM M w = M *ᵥ w := by rfl
 
 private lemma toMatrix_mulVecCLM (M : Matrix (Fin 2) (Fin 2) ℝ) :
     LinearMap.toMatrix (Pi.basisFun ℝ (Fin 2)) (Pi.basisFun ℝ (Fin 2))
@@ -303,19 +303,19 @@ def diag2 (a b : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.diagonal ![a, b]
 
 /-- Unfolding identity for `diag2`. -/
-theorem diag2_def (a b : ℝ) : diag2 a b = Matrix.diagonal ![a, b] := rfl
+theorem diag2_def (a b : ℝ) : diag2 a b = Matrix.diagonal ![a, b] := by rfl
 
 @[simp, grind =]
-theorem diag2_zero_zero (a b : ℝ) : diag2 a b 0 0 = a := rfl
+theorem diag2_zero_zero (a b : ℝ) : diag2 a b 0 0 = a := by rfl
 
 @[simp, grind =]
-theorem diag2_one_one (a b : ℝ) : diag2 a b 1 1 = b := rfl
+theorem diag2_one_one (a b : ℝ) : diag2 a b 1 1 = b := by rfl
 
 @[simp, grind =]
-theorem diag2_zero_one (a b : ℝ) : diag2 a b 0 1 = 0 := rfl
+theorem diag2_zero_one (a b : ℝ) : diag2 a b 0 1 = 0 := by rfl
 
 @[simp, grind =]
-theorem diag2_one_zero (a b : ℝ) : diag2 a b 1 0 = 0 := rfl
+theorem diag2_one_zero (a b : ℝ) : diag2 a b 1 0 = 0 := by rfl
 
 @[simp, grind =]
 theorem diag2_zero : diag2 0 0 = 0 := by
@@ -344,13 +344,15 @@ def colMatrix2 (r₁ r₂ : Fin 2 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 
 /-- Unfolding identity for `colMatrix2`. -/
 theorem colMatrix2_def (r₁ r₂ : Fin 2 → ℝ) :
-    colMatrix2 r₁ r₂ = Matrix.of fun i j ↦ match j.1 with | 0 => r₁ i | _ => r₂ i := rfl
+    colMatrix2 r₁ r₂ = Matrix.of fun i j ↦ match j.1 with | 0 => r₁ i | _ => r₂ i := by rfl
 
 @[simp, grind =]
-theorem colMatrix2_apply_zero (r₁ r₂ : Fin 2 → ℝ) (i : Fin 2) : colMatrix2 r₁ r₂ i 0 = r₁ i := rfl
+theorem colMatrix2_apply_zero (r₁ r₂ : Fin 2 → ℝ) (i : Fin 2) :
+    colMatrix2 r₁ r₂ i 0 = r₁ i := by rfl
 
 @[simp, grind =]
-theorem colMatrix2_apply_one (r₁ r₂ : Fin 2 → ℝ) (i : Fin 2) : colMatrix2 r₁ r₂ i 1 = r₂ i := rfl
+theorem colMatrix2_apply_one (r₁ r₂ : Fin 2 → ℝ) (i : Fin 2) :
+    colMatrix2 r₁ r₂ i 1 = r₂ i := by rfl
 
 /-- Any $2 \times 2$ real matrix possessing two distinct real eigenvalues $\mu_1 \neq \mu_2$ with
 nonzero eigenvectors $r_1, r_2$ has invertible eigenvector matrix $R = [r_1 \mid r_2]$ and admits
@@ -410,13 +412,13 @@ theorem exists_diag2_decomp_of_distinct_eigenvalues {M : Matrix (Fin 2) (Fin 2) 
 def posPart (μ : ℝ) : ℝ := max μ 0
 
 /-- Unfolding identity for `posPart`. -/
-theorem posPart_def (μ : ℝ) : posPart μ = max μ 0 := rfl
+theorem posPart_def (μ : ℝ) : posPart μ = max μ 0 := by rfl
 
 /-- Negative scalar part $\mu^- = \min(\mu, 0)$ of an eigenvalue. -/
 def negPart (μ : ℝ) : ℝ := min μ 0
 
 /-- Unfolding identity for `negPart`. -/
-theorem negPart_def (μ : ℝ) : negPart μ = min μ 0 := rfl
+theorem negPart_def (μ : ℝ) : negPart μ = min μ 0 := by rfl
 
 @[simp, grind =]
 theorem posPart_zero : posPart 0 = 0 := max_self 0
@@ -462,7 +464,7 @@ def splitMatrixPos (R Rinv : Matrix (Fin 2) (Fin 2) ℝ) (μ₁ μ₂ : ℝ) : M
 
 /-- Unfolding identity for `splitMatrixPos`. -/
 theorem splitMatrixPos_def (R Rinv : Matrix (Fin 2) (Fin 2) ℝ) (μ₁ μ₂ : ℝ) :
-    splitMatrixPos R Rinv μ₁ μ₂ = R * diag2 (posPart μ₁) (posPart μ₂) * Rinv := rfl
+    splitMatrixPos R Rinv μ₁ μ₂ = R * diag2 (posPart μ₁) (posPart μ₂) * Rinv := by rfl
 
 /-- Negative-wave spectral matrix $R \,\mathrm{diag}(\mu_1^-, \mu_2^-)\, R_{\mathrm{inv}}$. -/
 def splitMatrixNeg (R Rinv : Matrix (Fin 2) (Fin 2) ℝ) (μ₁ μ₂ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
@@ -470,7 +472,7 @@ def splitMatrixNeg (R Rinv : Matrix (Fin 2) (Fin 2) ℝ) (μ₁ μ₂ : ℝ) : M
 
 /-- Unfolding identity for `splitMatrixNeg`. -/
 theorem splitMatrixNeg_def (R Rinv : Matrix (Fin 2) (Fin 2) ℝ) (μ₁ μ₂ : ℝ) :
-    splitMatrixNeg R Rinv μ₁ μ₂ = R * diag2 (negPart μ₁) (negPart μ₂) * Rinv := rfl
+    splitMatrixNeg R Rinv μ₁ μ₂ = R * diag2 (negPart μ₁) (negPart μ₂) * Rinv := by rfl
 
 /-- Spectral wave-splitting sum $A^+ + A^- = R \,\mathrm{diag}(\mu_1, \mu_2)\, R_{\mathrm{inv}}$. -/
 theorem splitMatrixPos_add_splitMatrixNeg (R Rinv : Matrix (Fin 2) (Fin 2) ℝ) (μ₁ μ₂ : ℝ) :
@@ -500,7 +502,7 @@ theorem godunovStep_def (APos ANeg : (Fin 2 → ℝ) → (Fin 2 → ℝ) → Mat
     godunovStep APos ANeg dt dx v j =
       v j - (dt / dx) •
         (ANeg (v j) (v (j + 1)) *ᵥ (v (j + 1) - v j) +
-          APos (v (j - 1)) (v j) *ᵥ (v j - v (j - 1))) := rfl
+          APos (v (j - 1)) (v j) *ᵥ (v j - v (j - 1))) := by rfl
 
 /-- Iterated $n$-step Godunov--Roe finite-volume evolution starting from grid profile $v_0$. -/
 def godunovIter (APos ANeg : (Fin 2 → ℝ) → (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℝ)
@@ -510,12 +512,12 @@ def godunovIter (APos ANeg : (Fin 2 → ℝ) → (Fin 2 → ℝ) → Matrix (Fin
 /-- Unfolding identity for `godunovIter`. -/
 theorem godunovIter_def (APos ANeg : (Fin 2 → ℝ) → (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℝ)
     (dt dx : ℝ) (v₀ : ℤ → Fin 2 → ℝ) (n : ℕ) :
-    godunovIter APos ANeg dt dx v₀ n = (godunovStep APos ANeg dt dx)^[n] v₀ := rfl
+    godunovIter APos ANeg dt dx v₀ n = (godunovStep APos ANeg dt dx)^[n] v₀ := by rfl
 
 @[simp, grind =]
 theorem godunovIter_zero (APos ANeg : (Fin 2 → ℝ) → (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℝ)
     (dt dx : ℝ) (v₀ : ℤ → Fin 2 → ℝ) :
-    godunovIter APos ANeg dt dx v₀ 0 = v₀ := rfl
+    godunovIter APos ANeg dt dx v₀ 0 = v₀ := by rfl
 
 /-- One-step recurrence for `godunovIter` at step $n + 1$. -/
 theorem godunovIter_succ (APos ANeg : (Fin 2 → ℝ) → (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℝ)
@@ -614,15 +616,15 @@ def augmentedTwoFlux (fₗ fᵣ : ℝ → ℝ) (v : Fin 2 → ℝ) : Fin 2 → �
 
 /-- Unfolding identity for `augmentedTwoFlux`. -/
 theorem augmentedTwoFlux_def (fₗ fᵣ : ℝ → ℝ) (v : Fin 2 → ℝ) :
-    augmentedTwoFlux fₗ fᵣ v = ![v 1 * fᵣ (v 0) + (1 - v 1) * fₗ (v 0), 0] := rfl
+    augmentedTwoFlux fₗ fᵣ v = ![v 1 * fᵣ (v 0) + (1 - v 1) * fₗ (v 0), 0] := by rfl
 
 @[simp, grind =]
 theorem augmentedTwoFlux_zero (fₗ fᵣ : ℝ → ℝ) (v : Fin 2 → ℝ) :
-    augmentedTwoFlux fₗ fᵣ v 0 = v 1 * fᵣ (v 0) + (1 - v 1) * fₗ (v 0) := rfl
+    augmentedTwoFlux fₗ fᵣ v 0 = v 1 * fᵣ (v 0) + (1 - v 1) * fₗ (v 0) := by rfl
 
 @[simp, grind =]
 theorem augmentedTwoFlux_one (fₗ fᵣ : ℝ → ℝ) (v : Fin 2 → ℝ) :
-    augmentedTwoFlux fₗ fᵣ v 1 = 0 := rfl
+    augmentedTwoFlux fₗ fᵣ v 1 = 0 := by rfl
 
 /-- When the second component equals the Heaviside step $H(x)$, the first component of
 `augmentedTwoFlux` coincides with `twoFlux fₗ fᵣ x (v 0)`. -/
@@ -652,7 +654,7 @@ def roeRationalFlux : (Fin 2 → ℝ) → (Fin 2 → ℝ) :=
 theorem roeRationalFlux_def :
     roeRationalFlux =
       augmentedTwoFlux (fun u ↦ (1 + 2 * u ^ 2) / (1 + u ^ 2))
-        (fun u ↦ -(1 + 2 * u ^ 2) / (1 + u ^ 2)) := rfl
+        (fun u ↦ -(1 + 2 * u ^ 2) / (1 + u ^ 2)) := by rfl
 
 /-- Factored form $(1 - 2 h)\frac{1 + 2 u^2}{1 + u^2}$ of the first component of
 `roeRationalFlux`. -/
@@ -662,7 +664,7 @@ theorem roeRationalFlux_zero (v : Fin 2 → ℝ) :
   ring
 
 @[simp, grind =]
-theorem roeRationalFlux_one (v : Fin 2 → ℝ) : roeRationalFlux v 1 = 0 := rfl
+theorem roeRationalFlux_one (v : Fin 2 → ℝ) : roeRationalFlux v 1 = 0 := by rfl
 
 /-- Evaluation of `roeRationalFlux` on the left interface state $(1, 0)$. -/
 theorem roeRationalFlux_left_unit : roeRationalFlux ![1, 0] = ![3 / 2, 0] := by
@@ -700,7 +702,7 @@ def roeGamma (vL vR : Fin 2 → ℝ) : ℝ :=
 
 /-- Unfolding identity for `roeGamma`. -/
 theorem roeGamma_def (vL vR : Fin 2 → ℝ) :
-    roeGamma vL vR = (1 - 2 * vL 1) * (vL 0 + vR 0) / ((1 + vL 0 ^ 2) * (1 + vR 0 ^ 2)) := rfl
+    roeGamma vL vR = (1 - 2 * vL 1) * (vL 0 + vR 0) / ((1 + vL 0 ^ 2) * (1 + vR 0 ^ 2)) := by rfl
 
 /-- Off-diagonal Roe entry
 $$\rho(v_R) = \frac{-2(1 + 2 u_R^2)}{1 + u_R^2}$$
@@ -710,7 +712,7 @@ def roeRho (vR : Fin 2 → ℝ) : ℝ :=
 
 /-- Unfolding identity for `roeRho`. -/
 theorem roeRho_def (vR : Fin 2 → ℝ) :
-    roeRho vR = -2 * (1 + 2 * vR 0 ^ 2) / (1 + vR 0 ^ 2) := rfl
+    roeRho vR = -2 * (1 + 2 * vR 0 ^ 2) / (1 + vR 0 ^ 2) := by rfl
 
 /-- Strict negativity $\rho(v_R) \le -2 < 0$ for every right state $v_R \in \mathbb{R}^2$. -/
 theorem roeRho_le_neg_two (vR : Fin 2 → ℝ) : roeRho vR ≤ -2 := by
@@ -762,19 +764,19 @@ theorem roeMatrix_def (vL vR : Fin 2 → ℝ) :
         match i.1, j.1 with
         | 0, 0 => roeGamma vL vR
         | 0, 1 => roeRho vR
-        | _, _ => 0 := rfl
+        | _, _ => 0 := by rfl
 
 @[simp, grind =]
-theorem roeMatrix_zero_zero (vL vR : Fin 2 → ℝ) : roeMatrix vL vR 0 0 = roeGamma vL vR := rfl
+theorem roeMatrix_zero_zero (vL vR : Fin 2 → ℝ) : roeMatrix vL vR 0 0 = roeGamma vL vR := by rfl
 
 @[simp, grind =]
-theorem roeMatrix_zero_one (vL vR : Fin 2 → ℝ) : roeMatrix vL vR 0 1 = roeRho vR := rfl
+theorem roeMatrix_zero_one (vL vR : Fin 2 → ℝ) : roeMatrix vL vR 0 1 = roeRho vR := by rfl
 
 @[simp, grind =]
-theorem roeMatrix_one_zero (vL vR : Fin 2 → ℝ) : roeMatrix vL vR 1 0 = 0 := rfl
+theorem roeMatrix_one_zero (vL vR : Fin 2 → ℝ) : roeMatrix vL vR 1 0 = 0 := by rfl
 
 @[simp, grind =]
-theorem roeMatrix_one_one (vL vR : Fin 2 → ℝ) : roeMatrix vL vR 1 1 = 0 := rfl
+theorem roeMatrix_one_one (vL vR : Fin 2 → ℝ) : roeMatrix vL vR 1 1 = 0 := by rfl
 
 /-- Admissible state-pair set $\{(v_L, v_R) \mid h_L \neq \frac{1}{2} \text{ and }
 u_L + u_R \neq 0\}$ on which `roeMatrix` has distinct real eigenvalues. -/
@@ -784,7 +786,7 @@ def roeAdmissibleSet : Set ((Fin 2 → ℝ) × (Fin 2 → ℝ)) :=
 /-- Unfolding identity for `roeAdmissibleSet`. -/
 theorem roeAdmissibleSet_def :
     roeAdmissibleSet =
-      {p : (Fin 2 → ℝ) × (Fin 2 → ℝ) | p.1 1 ≠ 1 / 2 ∧ p.1 0 + p.2 0 ≠ 0} := rfl
+      {p : (Fin 2 → ℝ) × (Fin 2 → ℝ) | p.1 1 ≠ 1 / 2 ∧ p.1 0 + p.2 0 ≠ 0} := by rfl
 
 @[simp, grind =]
 theorem mem_roeAdmissibleSet {p : (Fin 2 → ℝ) × (Fin 2 → ℝ)} :
@@ -822,7 +824,7 @@ theorem roeEigenvectors_def (γ ρ : ℝ) :
         | 0, 0 => 1
         | 0, 1 => -ρ / γ
         | 1, 1 => 1
-        | _, _ => 0 := rfl
+        | _, _ => 0 := by rfl
 
 /-- Explicit inverse matrix
 $$R^{-1}(\gamma, \rho) = \begin{pmatrix} 1 & \rho / \gamma \\ 0 & 1 \end{pmatrix}$$
@@ -843,7 +845,7 @@ theorem roeEigenvectorsInv_def (γ ρ : ℝ) :
         | 0, 0 => 1
         | 0, 1 => ρ / γ
         | 1, 1 => 1
-        | _, _ => 0 := rfl
+        | _, _ => 0 := by rfl
 
 /-- Right-inverse identity $R(\gamma, \rho) R^{-1}(\gamma, \rho) = I$. -/
 theorem roeEigenvectors_mul_inv (γ ρ : ℝ) :
@@ -994,7 +996,7 @@ def roeMatrixPos (vL vR : Fin 2 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 theorem roeMatrixPos_def (vL vR : Fin 2 → ℝ) :
     roeMatrixPos vL vR =
       splitMatrixPos (roeEigenvectors (roeGamma vL vR) (roeRho vR))
-        (roeEigenvectorsInv (roeGamma vL vR) (roeRho vR)) (roeGamma vL vR) 0 := rfl
+        (roeEigenvectorsInv (roeGamma vL vR) (roeRho vR)) (roeGamma vL vR) 0 := by rfl
 
 /-- Negative-wave Roe projection matrix $\widehat{A}^-(v_L, v_R) = R \,\mathrm{diag}(\gamma^-, 0)\,
 R^{-1}$ for the augmented rational two-flux system. -/
@@ -1006,7 +1008,7 @@ def roeMatrixNeg (vL vR : Fin 2 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 theorem roeMatrixNeg_def (vL vR : Fin 2 → ℝ) :
     roeMatrixNeg vL vR =
       splitMatrixNeg (roeEigenvectors (roeGamma vL vR) (roeRho vR))
-        (roeEigenvectorsInv (roeGamma vL vR) (roeRho vR)) (roeGamma vL vR) 0 := rfl
+        (roeEigenvectorsInv (roeGamma vL vR) (roeRho vR)) (roeGamma vL vR) 0 := by rfl
 
 /-- When $\gamma(v_L, v_R) > 0$, `roeMatrixPos vL vR` equals `roeMatrix vL vR`. -/
 theorem roeMatrixPos_of_roeGamma_pos {vL vR : Fin 2 → ℝ} (hγ : 0 < roeGamma vL vR) :
@@ -1070,13 +1072,13 @@ def roeInitialGrid (j : ℤ) : Fin 2 → ℝ :=
 
 /-- Unfolding identity for `roeInitialGrid`. -/
 theorem roeInitialGrid_def (j : ℤ) :
-    roeInitialGrid j = ![1, if j < 0 then 0 else 1] := rfl
+    roeInitialGrid j = ![1, if j < 0 then 0 else 1] := by rfl
 
 @[simp, grind =]
-theorem roeInitialGrid_fst (j : ℤ) : roeInitialGrid j 0 = 1 := rfl
+theorem roeInitialGrid_fst (j : ℤ) : roeInitialGrid j 0 = 1 := by rfl
 
 @[simp, grind =]
-theorem roeInitialGrid_snd (j : ℤ) : roeInitialGrid j 1 = if j < 0 then 0 else 1 := rfl
+theorem roeInitialGrid_snd (j : ℤ) : roeInitialGrid j 1 = if j < 0 then 0 else 1 := by rfl
 
 /-- Evaluation of `roeInitialGrid` on negative grid indices $j < 0$. -/
 theorem roeInitialGrid_of_lt {j : ℤ} (hj : j < 0) : roeInitialGrid j = ![1, 0] := by
@@ -1356,7 +1358,7 @@ def discreteSingularSurface (v : ℤ → Fin 2 → ℝ) (uBase dx : ℝ) (a b : 
 
 /-- Unfolding identity for `discreteSingularSurface`. -/
 theorem discreteSingularSurface_def (v : ℤ → Fin 2 → ℝ) (uBase dx : ℝ) (a b : ℤ) :
-    discreteSingularSurface v uBase dx a b = ∑ j ∈ Finset.Icc a b, (v j 0 - uBase) * dx := rfl
+    discreteSingularSurface v uBase dx a b = ∑ j ∈ Finset.Icc a b, (v j 0 - uBase) * dx := by rfl
 
 /-- Exact discrete delta-shock surface-area identity on any cell window $[a, b]$ containing $0$
 ($a \le 0 \le b$): for all $\Delta t \ge 0$, $\Delta x > 0$, and $n \in \mathbb{N}$, the left

@@ -15,12 +15,12 @@ public import Papers.arxiv_2102_07464.DynamicEquations
 # Corollary 4.11 Sharpness Counterexamples and Intended-Domain Witness
 
 This module provides the sharpness counterexamples and positive intended-domain witness for
-Corollary 4.11 (`\label{cor:Dynamic}`) of Paul Dommel and Alois Pichler,
+Corollary 4.11 of Paul Dommel and Alois Pichler,
 *Foundations of Multistage Stochastic Programming* (`arXiv:2102.07464v1`, Section 4.3).
 
 ## Main declarations
 
-- **Sharpness counterexamples (`\label{cor:Dynamic}`)**:
+- **Sharpness counterexamples (Corollary 4.11)**:
   `not_corDynamic_bigV_le_of_not_isDecomposable` (a $T = 2$ deterministic counterexample
   showing $\boldsymbol{V}_1^u < \mathrm{ess\,inf}_{u' \in \mathcal{U},\,
   u'_{:0} = u_{:0}} \mathbb{E}[\boldsymbol{V}_2^{u'} \mid X_{:1}]$ without decomposability),
@@ -34,7 +34,7 @@ Corollary 4.11 (`\label{cor:Dynamic}`) of Paul Dommel and Alois Pichler,
 ## Source correspondence
 
 Source file: `dynamicEquations2021Feb.tex` (`arXiv:2102.07464v1`,
-Section 4.3, `\label{cor:Dynamic}`).
+Section 4.3, Corollary 4.11).
 -/
 
 public section
@@ -103,7 +103,7 @@ end PrivateHelpers
 
 section Counterexamples
 
-/-- **Sharpness counterexample for Corollary 4.11 (`\label{cor:Dynamic}`, upper value `V_t^U`)**:
+/-- **Sharpness counterexample for Corollary 4.11 ( upper value `V_t^U`)**:
 for $T = 2$, $t = 1$, $P = \delta_{()}$ on `Unit`, $X \equiv 0$, $v(x, u) = |u_1| \ge 0$, and the
 non-decomposable two-policy set $\mathcal{U} = \{(0, 1, 0), (1, 0, 0)\}$ with $u_0 = (0, 1, 0)$,
 $\boldsymbol{V}_1^{u_0}() = 0 < 1 = \mathrm{ess\,inf}_{u' \in \mathcal{U},\,
@@ -277,7 +277,7 @@ theorem not_corDynamic_bigV_le_of_not_isDecomposable :
   rw [hV1_zero, hℱ_one]
   exact zero_lt_one
 
-/-- **Sharpness counterexample for Corollary 4.11 (`\label{cor:Dynamic}`, lower value `v_t^U`)**:
+/-- **Sharpness counterexample for Corollary 4.11 ( lower value `v_t^U`)**:
 for $T = 1$, $t = 0$, $P = \delta_{()}$ on `Unit`, $X \equiv 0$, $v(x, u) = |u_1| \ge 0$, and the
 non-decomposable two-policy set $\mathcal{U} = \{(0, 1), (1, 0)\}$ with $u_0 = (0, 1)$,
 $\boldsymbol{v}_0^{u_0}() = 0 < 1 = \mathbb{E}[\mathrm{ess\,inf}_{u' \in \mathcal{U},\,
@@ -381,8 +381,8 @@ end Counterexamples
 
 section Witness
 
-/-- **Unconditional non-degenerate joint-hypothesis witness for Corollary 4.11
-(`\label{cor:Dynamic}`)**: for $T = 1$, $X_0 = 0$, $X_1 \sim \mathrm{Bernoulli}(1/2)$,
+/-- **Unconditional non-degenerate joint-hypothesis witness for Corollary 4.11**:
+for $T = 1$, $X_0 = 0$, $X_1 \sim \mathrm{Bernoulli}(1/2)$,
 Lipschitz cost $v(x, u) = |x_1 - u_1| \ge 0$, tail-decomposable policy set
 $\mathcal{U} = \{u \text{ nonanticipative} \mid u_t \in [-1, 1]\}$, and explicit feasible policy
 $u^\ast(x) = (0, \mathrm{clip}_{[-1, 1]}(x_1))$, all standing hypotheses of Corollary 4.11 hold
@@ -458,8 +458,8 @@ theorem corDynamic_witness_bernoulli :
             strictPrefixVec 0 (Nat.zero_le 1) (u x)) ∧
           Z = P[valueProcessBig P X v 𝒰 le_rfl (u' ∘ X) |
             processSigma X 0 (Nat.zero_le 1)]} := fun u hu ↦
-    corDynamic_bigV_eq_of_isTailDecomposable hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt
-      h𝒰_decomp le_rfl hu
+    corDynamic_bigV_eq_of_isTailDecomposable hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt.1
+      (fun _ hu' ↦ hInt.integrable_eval hu') h𝒰_decomp le_rfl hu
   have hLittle : ∀ u ∈ 𝒰,
       valueProcessLittle P X v 𝒰 (Nat.zero_le 1) (u ∘ X) =ᵐ[P]
         P[familyEssInf P {Z | ∃ u' ∈ 𝒰,
@@ -467,8 +467,8 @@ theorem corDynamic_witness_bernoulli :
             prefixVec 0 (Nat.zero_le 1) (u x)) ∧
           Z = valueProcessLittle P X v 𝒰 le_rfl (u' ∘ X)} |
           processSigma X 0 (Nat.zero_le 1)] := fun u hu ↦
-    corDynamic_littleV_eq_of_isTailDecomposable hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt
-      h𝒰_decomp le_rfl hu
+    corDynamic_littleV_eq_of_isTailDecomposable hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt.1
+      (fun _ hu' ↦ hInt.integrable_eval hu') h𝒰_decomp le_rfl hu
   exact ⟨hP, hX, hX_ne, hv_meas, hv_hold, hB, h𝒰_ne, h𝒰_na, h𝒰_decomp, hInt, huStar,
     hBig, hLittle⟩
 

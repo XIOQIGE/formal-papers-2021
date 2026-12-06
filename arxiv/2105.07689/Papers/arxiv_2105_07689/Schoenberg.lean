@@ -65,13 +65,13 @@ real inner product space is a regular expansion of a lower-dimensional Euclidean
 
 * `arXiv:2105.07689`
   `Simplices_and_Regular_Polygonal_Tori_in_Euclidean_Ramsey_Theory_ArXiv_v3.tex` (lines 220–236):
-  - Section 3.3, Definition (``, lines 224–227):
+  - Section 3.3, Definition 3.7 (lines 224–227):
     `Papers.arxiv_2105_07689.IsRegularExpansionFamily`,
     `Papers.arxiv_2105_07689.IsRegularExpansion`.
   - Section 3.3, Remark (lines 228–229):
     `Papers.arxiv_2105_07689.isRegularExpansion_iff_isometry_prod_regularSimplex`,
     `Papers.arxiv_2105_07689.IsRegularExpansion.isSimplexSet`.
-  - Section 3.3, Lemma (``, lines 230–232):
+  - Section 3.3, Lemma 3.8 (lines 230–232):
     `Papers.arxiv_2105_07689.simplex_exists_regularExpansion`,
     `Papers.arxiv_2105_07689.IsSimplexSet.exists_regularExpansion`.
 

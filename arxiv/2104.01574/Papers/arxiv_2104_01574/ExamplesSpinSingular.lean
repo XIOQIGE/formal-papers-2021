@@ -39,8 +39,8 @@ Remark 1.1 (4) from Section 1 of Takashi Nishimura's paper *Hyperplane families 
 
 ## Source correspondence
 
-* Remark 1.1 (4) non-factorization over `S^n` (`\label{remark1}`): Section 1.
-* Uniform spin of affine tangent lines, Example 4.1 (3) (`\label{example1}`): Section 4.
+* Remark 1.1 (4) non-factorization over `S^n`: Section 1.
+* Uniform spin of affine tangent lines, Example 4.1 (3): Section 4.
   (Example 4.1 (1)–(2) are formalized in `ExamplesSpin.lean`, and Example 4.1 (4) in
   `ExamplesSpinCusp.lean`.)
 -/

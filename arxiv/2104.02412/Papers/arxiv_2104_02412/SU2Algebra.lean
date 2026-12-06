@@ -65,7 +65,8 @@ open scoped ComplexConjugate Matrix.Norms.Operator
 /-! ### 1. $\mathfrak{su}(2)$ Generators, Exact Propagator, and Determinant One -/
 
 /-- First skew-Hermitian $\mathfrak{su}(2)$ generator `A = -i (a · σ)`. -/
-@[expose] def su2GenA (a : Fin 3 → ℝ) : Matrix (Fin 2) (Fin 2) ℂ := -Complex.I • TauCeti.pauli a
+@[expose, nolint defsWithUnderscore]
+def su2GenA (a : Fin 3 → ℝ) : Matrix (Fin 2) (Fin 2) ℂ := -Complex.I • TauCeti.pauli a
 
 /-- Definitional unfolding of `su2GenA`. -/
 theorem su2GenA_def : su2GenA = fun a : Fin 3 → ℝ ↦ -Complex.I • TauCeti.pauli a := rfl
@@ -74,7 +75,8 @@ theorem su2GenA_def : su2GenA = fun a : Fin 3 → ℝ ↦ -Complex.I • TauCeti
 @[simp] theorem su2GenA_apply (a : Fin 3 → ℝ) : su2GenA a = -Complex.I • TauCeti.pauli a := rfl
 
 /-- Second skew-Hermitian $\mathfrak{su}(2)$ generator `B = -i (b · σ)`. -/
-@[expose] def su2GenB (b : Fin 3 → ℝ) : Matrix (Fin 2) (Fin 2) ℂ := -Complex.I • TauCeti.pauli b
+@[expose, nolint defsWithUnderscore]
+def su2GenB (b : Fin 3 → ℝ) : Matrix (Fin 2) (Fin 2) ℂ := -Complex.I • TauCeti.pauli b
 
 /-- Definitional unfolding of `su2GenB`. -/
 theorem su2GenB_def : su2GenB = fun b : Fin 3 → ℝ ↦ -Complex.I • TauCeti.pauli b := rfl
@@ -83,7 +85,8 @@ theorem su2GenB_def : su2GenB = fun b : Fin 3 → ℝ ↦ -Complex.I • TauCeti
 @[simp] theorem su2GenB_apply (b : Fin 3 → ℝ) : su2GenB b = -Complex.I • TauCeti.pauli b := rfl
 
 /-- Two-level quantum Hamiltonian `H = a · σ + b · σ`. -/
-@[expose] def su2Ham (a b : Fin 3 → ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
+@[expose, nolint defsWithUnderscore]
+def su2Ham (a b : Fin 3 → ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   TauCeti.pauli a + TauCeti.pauli b
 
 /-- Definitional unfolding of `su2Ham`. -/
@@ -94,7 +97,8 @@ theorem su2Ham_def : su2Ham = fun a b : Fin 3 → ℝ ↦ TauCeti.pauli a + TauC
   rfl
 
 /-- Exact $\mathrm{SU}(2)$ propagator `U_ex(h) = exp (-i h H)` after one time step `h`. -/
-@[expose] def su2Exact (a b : Fin 3 → ℝ) (h : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
+@[expose, nolint defsWithUnderscore]
+def su2Exact (a b : Fin 3 → ℝ) (h : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   NormedSpace.exp ((-Complex.I * (h : ℂ)) • su2Ham a b)
 
 /-- Definitional unfolding of `su2Exact`. -/
@@ -320,7 +324,8 @@ theorem exp_pauli_conj_pauli (C x : Fin 3 → ℝ) (hC : C ⬝ᵥ C = 1) (hx : x
 
 /-- Unit processor axis `C = (d × c) / ‖d × c‖` for orthogonal nonzero `c, d : Fin 3 → ℝ`
 (`Schro-RC-R1tex.tex:462`). -/
-@[expose] def processorAxis (c d : Fin 3 → ℝ) : Fin 3 → ℝ :=
+@[expose, nolint defsWithUnderscore]
+def processorAxis (c d : Fin 3 → ℝ) : Fin 3 → ℝ :=
   (1 / Real.sqrt (c ⬝ᵥ c * (d ⬝ᵥ d))) • (d ⨯₃ c)
 
 /-- Definitional unfolding of `processorAxis`. -/

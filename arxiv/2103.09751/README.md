@@ -258,7 +258,7 @@ assumptions, and states the sharp amended theorem proved under standard Lean axi
 - **Axiomatic foundation**: Verified under standard Lean axioms (`propext`, `Classical.choice`,
   `Quot.sound`), with zero `sorry`s and zero external `megatheorem` axioms.
 - **Namespace**: All paper-specific definitions, lemmas, theorems, and counterexamples reside in
-  `namespace Papers.arxiv_2103_09751`, exported via `Papers/arxiv_2103_09751.lean`.
+  `namespace Papers.arxiv_2103_09751` across the seven leaf modules under `Papers/arxiv_2103_09751/`.
 - **Geometric carriers**: Origin-interior convex bodies $\mathcal{K}^n$ are modeled directly as
   subsets of `EuclideanSpace ℝ (Fin n)` satisfying `Convex.IsOriginConvexBody`, with support
   functions `Convex.supportFun`, directional half-widths `halfWidth`, central symmetrals

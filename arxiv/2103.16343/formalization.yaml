@@ -21,7 +21,8 @@ sources:
     year: 2021
     url: "https://arxiv.org/abs/2103.16343v2"
     source_category: "arxiv"
-    arxiv: "2103.16343v2"
+    arxiv: "2103.16343"
+    arxiv_version: "v2"
     submitted_date: "2021-03-30"
     updated_date: "2021-04-03"
     venue: "Mathematics and computational science, Volume 2, Issue 2, Spring 2021, Pages 39-43"
@@ -44,9 +45,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

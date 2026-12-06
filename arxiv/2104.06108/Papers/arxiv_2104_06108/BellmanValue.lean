@@ -54,19 +54,19 @@ for Section 2, Section 3, Section 4, Section 5, and Appendix A of Oster, Salland
 ## Source correspondence
 
 * `main.tex` (`arXiv:2104.06108`):
-  - `\label{eq:cost}` and line 395 (lines 380–396) — `bolzaStageCost`, `lpCostFunctional`,
+  - Eq. (1) and line 395 (lines 380–396) — `bolzaStageCost`, `lpCostFunctional`,
     `optimalValueFun`, `optimalValueFun_self`, `optimalValueFun_eq_iInf_lpCostFunctional`.
-  - `\label{eq:bellman}` and `\label{eq:bellman_repeat}` (Theorem 1, lines 398–405, 448–450) —
+  - Theorem 1, Eq. (5), and Eq. (10) (lines 398–405, 448–450) —
     `optimalValueFun_eq_localBellmanValue`, `optimalValueFun_eq_localBellmanValue_univ`,
     `optimalValueFun_eq_localBellmanValue_univ_of_dissipative`.
-  - `\label{algo:pol_it_cont}` (Algorithm 1, lines 468–480) — `exactBackwardBellman`,
+  - Algorithm 1 (lines 468–480) — `exactBackwardBellman`,
     `exactBackwardBellman_last`, `exactBackwardBellman_castSucc`,
     `exactBackwardBellman_eq_optimalValueFun`.
-  - `\label{eq:linear_interpolation}` and `\label{eq:linear_interpolation_valpha}`
+  - Eq. (11) and Eq. (13)
     (lines 486–488, 516–518) — `timeLinearInterp`, `timeLinearInterp_left`,
     `timeLinearInterp_right`, `fderiv_timeLinearInterp`.
-  - `\label{eq:local_opt_tilde_v}` (lines 585–587) — `localBellmanValue`.
-  - `\label{lem:v_cont_wrt_final}` and Appendix A (Lemma 4, lines 645–654, 1255–1284) —
+  - Eq. (15) (lines 585–587) — `localBellmanValue`.
+  - Lemma 5 and Appendix A (lines 645–654, 1255–1284) —
     `localBellmanValue_mono_terminal`, `bddBelow_admissibleCostSet_of_abs_sub_le`,
     `abs_localBellmanValue_sub_le`.
 

@@ -38,7 +38,7 @@ rates, under standard Lean axioms.
 
 * `Papers.«arxiv-2103.03497».stochasticRateSeq` and
   `Papers.«arxiv-2103.03497».multiStochasticRateSeq`: single-parameter and `L`-parameter
-  stochastic-rate MASTA update sequences (`flexible_rate`, `flexible_rate_generalized`).
+  stochastic-rate MASTA update sequences (`MASTA.tex`, Eqs. (12)–(13)).
 * `Papers.«arxiv-2103.03497».tendsto_stochasticRateSeq_ae_of_abs_lt_one` and
   `tendstoInMeasure_stochasticRateSeq_of_abs_lt_one`: general `(-1, 1)` stochastic-rate
   convergence (`MASTA.tex:688`), including laws with point mass at `0` or non-integrable log tails.
@@ -54,23 +54,23 @@ rates, under standard Lean axioms.
   `tendsto_multiStochasticRateSeq_gaussianReal_ae` (plus `TendstoInMeasure` counterparts):
   Propositions 1–3 and Example 3.
 * `Papers.«arxiv-2103.03497».exists_truncatedNormal_noncentered_not_tendsto` and
-  `Papers.«arxiv-2103.03497».exists_gaussianReal_large_var_not_tendsto`: sharp counterexamples
-  showing that Proposition 3 requires centeredness (for truncated Gaussian) and variance `< exp 1`
-  (for untruncated Gaussian).
+  `Papers.«arxiv-2103.03497».exists_gaussianReal_large_var_not_tendsto`: counterexamples
+  showing that Proposition 3 requires centeredness (for truncated Gaussian) and bounded variance
+  (for untruncated Gaussian; `v < exp 1` is sufficient, while `v = 100` diverges).
 
 ## Source correspondence
 
-* `MASTA.tex` (`arXiv:2103.03497v1`, Section III.A.3,
-  `flexible_rate`, `flexible_rate_generalized`, `equ:IterativeFormula`, Propositions 1–3,
-  Example 3).
+* `MASTA.tex` (`arXiv:2103.03497v1`, Section III.A.3 lines 680–734,
+  Eqs. (12)–(14), Propositions 1–3, Example 3).
 
 ## Formalization notes
 
 * Proposition 3 (`MASTA.tex:722-724`, `arXiv:2103.03497v1`) states that if `η^1, ..., η^L` are
   "Gaussian distributed random numbers in the interval `(-2, 2)`", the sequence converges to
   `Best`, omitting the zero-mean requirement (a truncated normal with mean `3/2` and variance
-  `1/100` on `(-2, 2)` diverges almost surely) and, for untruncated Gaussians, the sharp variance
-  threshold `v < e`.
+  `1/100` on `(-2, 2)` diverges almost surely) and, for untruncated Gaussians, variance control
+  (`v < exp 1` is proved sufficient, whereas the exact log-moment threshold is `2 * exp γ ≈ 3.562`
+  and `N(0, 100)` diverges almost surely).
 -/
 
 public section
@@ -87,8 +87,8 @@ section StochasticSequences
 
 variable {Ω E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- Single-parameter stochastic-rate MASTA update sequence (`flexible_rate`,
-`equ:IterativeFormula`): `x_{k+1}(ω) = η_k(ω) • x_k(ω) + (1 - η_k(ω)) • best`. -/
+/-- Single-parameter stochastic-rate MASTA update sequence (Eq. (12), `MASTA.tex:682–685`;
+Eq. (14), `MASTA.tex:706–708`): `x_{k+1}(ω) = η_k(ω) • x_k(ω) + (1 - η_k(ω)) • best`. -/
 def stochasticRateSeq (η : ℕ → Ω → ℝ) (best x₀ : E) (k : ℕ) (ω : Ω) : E :=
   varyingRateSeq (fun j ↦ η j ω) best x₀ k
 
@@ -146,7 +146,7 @@ theorem aestronglyMeasurable_stochasticRateSeq [MeasurableSpace Ω] {P : Measure
   exact hcont.comp_aestronglyMeasurable hprod.aestronglyMeasurable
 
 /-- Generalized `L`-parameter stochastic-rate MASTA update sequence
-(`flexible_rate_generalized`): `x_{k+1}(ω) = best + (∏ l, η_k^l(ω)) • (x_k(ω) - best)`. -/
+(Eq. (13), `MASTA.tex:695–698`): `x_{k+1}(ω) = best + (∏ l, η_k^l(ω)) • (x_k(ω) - best)`. -/
 def multiStochasticRateSeq (L : ℕ) (η : ℕ → Fin L → Ω → ℝ)
     (best x₀ : E) (k : ℕ) (ω : Ω) : E :=
   varyingRateSeq (fun j ↦ ∏ l : Fin L, η j l ω) best x₀ k
@@ -177,7 +177,7 @@ theorem multiStochasticRateSeq_succ (L : ℕ) (η : ℕ → Fin L → Ω → ℝ
         (1 - ∏ l : Fin L, η k l ω) • best := by
   rw [multiStochasticRateSeq_def, varyingRateSeq_succ, multiStochasticRateSeq_def]
 
-/-- `flexible_rate_generalized` written in increment form around `best`. -/
+/-- Eq. (13) (`MASTA.tex:695–698`) written in increment form around `best`. -/
 theorem multiStochasticRateSeq_succ_eq (L : ℕ) (η : ℕ → Fin L → Ω → ℝ)
     (best x₀ : E) (k : ℕ) (ω : Ω) :
     multiStochasticRateSeq L η best x₀ (k + 1) ω =
@@ -949,7 +949,7 @@ theorem tendstoInMeasure_stochasticRateSeq_uniform
     (tendsto_stochasticRateSeq_uniform_ae hindep hlaw best x₀)
   exact fun k ↦ aestronglyMeasurable_stochasticRateSeq (fun j ↦ (hlaw j).aemeasurable) best x₀ k
 
-/-- **Example 3** (`MASTA.tex:704-720`, `equ:IterativeFormula`): with `η k ~ U(-2, 2)` and
+/-- **Example 3** (`MASTA.tex:704-720`, Eq. (14)): with `η k ~ U(-2, 2)` and
 `Best = examBest = [1, 2]ᵀ`, every trajectory converges almost surely to `examBest`. -/
 theorem tendsto_stochasticRateSeq_exam_ae
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -960,7 +960,7 @@ theorem tendsto_stochasticRateSeq_exam_ae
     ∀ᵐ ω ∂P, Tendsto (fun k ↦ stochasticRateSeq η examBest x₀ k ω) atTop (𝓝 examBest) :=
   tendsto_stochasticRateSeq_uniform_ae hindep hlaw examBest x₀
 
-/-- **Example 3** (`MASTA.tex:704-720`, `equ:IterativeFormula`), convergence in probability. -/
+/-- **Example 3** (`MASTA.tex:704-720`, Eq. (14)), convergence in probability. -/
 theorem tendstoInMeasure_stochasticRateSeq_exam
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {η : ℕ → Ω → ℝ}
@@ -1413,7 +1413,7 @@ theorem integral_log_abs_gaussianReal_large_var_pos :
   linarith
 
 /-- **Counterexample 3b** (`MASTA.tex:722-724`): an untruncated centered Gaussian with large
-variance (`N(0, 100)`, exceeding `exp 1`) violates Proposition 3 and diverges almost surely. -/
+variance (`N(0, 100)`, exceeding `2 * exp γ ≈ 3.562`) violates Proposition 3 and diverges a.s. -/
 theorem exists_gaussianReal_large_var_not_tendsto :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
       (η : ℕ → Fin 1 → Ω → ℝ),

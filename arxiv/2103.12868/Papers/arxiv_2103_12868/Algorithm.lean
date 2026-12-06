@@ -45,22 +45,23 @@ non-degenerate `Bool` probability-space witness.
 ## Source correspondence
 
 * `arXiv:2103.12868v1` (`main.tex`).
-* ``–``: noise conditional moment and boundedness assumptions
+* `Eq. (1)`–`Eq. (4)` (`main.tex:96–104`): noise conditional moment and boundedness assumptions
   in `HotStochasticModel`.
-* ``–``: `outputModel`,
-  `outputEstimate`, `outputError`, `lossFn`.
-* ``, ``, ``–``:
-  `normFactor`, `regObjective`, `noisyLossGrad`, `regGrad`, `thetaBar`, `thetaNext`,
-  `varthetaNext`.
-* ``, ``, ``, ``, ``:
+* `Eq. (5)`–`Eq. (8)` (`main.tex:107–122`): `outputModel`, `outputEstimate`, `outputError`,
+  `lossFn`.
+* `Eq. (11)` (`main.tex:158–161`), `Algorithm 1` (`main.tex:163–178`), `Eq. (12)`–`Eq. (16)`
+  (`main.tex:183–192`): `normFactor`, `regObjective`, `noisyLossGrad`, `regGrad`, `thetaBar`,
+  `thetaNext`, `varthetaNext`.
+* `Theorem 4.1` (`main.tex:206–209`), `Eq. (17)` (`main.tex:212–215`), `Eq. (18)`
+  (`main.tex:217–223`), `Eq. (22)` (`main.tex:253–264`), `Theorem 4.2` (`main.tex:281–284`):
   `HotParams.IsAdmissible`, `lyapV`, `driftC1`–`driftC5`, `driftCHat`, `driftThresholdK`, and
   `expSetBoundK`.
 
 ## Formalization Notes
 
-None in the definitions formalized in this module. Note that the appendix expansion uses the
-typo `\bar{\theta}_{k+1}` for `\bar{\theta}_k` from the algorithm display, which is resolved
-here by defining `thetaBar` directly at step `k`.
+None in the definitions formalized in this module. Note that the appendix (`Section 6`,
+`main.tex:392–440`) uses the typo `\bar{\theta}_{k+1}` for `\bar{\theta}_k` from `Algorithm 1`,
+which is resolved here by defining `thetaBar` directly at step `k`.
 -/
 
 public section
@@ -85,10 +86,13 @@ structure HotParams where
   /-- Outer step-size gain `γ`. -/
   γ : ℝ
 
+attribute [nolint defsWithUnderscore] HotParams.μ HotParams.β HotParams.γ
+
 namespace HotParams
 
 /-- Admissibility condition on the high-order tuner gains `(μ, β, γ)`: `0 < μ < 1`,
 `0 < β < 1`, and `0 < γ ≤ β * (2 - β) / (16 + β ^ 2 + μ * ((57 * β + 1) / (16 * β)))`. -/
+@[nolint defsWithUnderscore]
 def IsAdmissible (p : HotParams) : Prop :=
   0 < p.μ ∧ p.μ < 1 ∧ 0 < p.β ∧ p.β < 1 ∧ 0 < p.γ ∧
     p.γ ≤ p.β * (2 - p.β) / (16 + p.β ^ 2 + p.μ * ((57 * p.β + 1) / (16 * p.β)))
@@ -185,23 +189,27 @@ section Algorithm
 variable {N : ℕ}
 
 /-- Regressor normalization factor `1 + ‖φ‖ ^ 2`. -/
+@[nolint defsWithUnderscore]
 def normFactor (φ : EuclideanSpace ℝ (Fin N)) : ℝ := 1 + ‖φ‖ ^ 2
 theorem normFactor_def (φ : EuclideanSpace ℝ (Fin N)) : normFactor φ = 1 + ‖φ‖ ^ 2 := by
   unfold normFactor; rfl
 
 /-- Noisy linear regression output `⟪φ, θStar⟫_ℝ + η`. -/
+@[nolint defsWithUnderscore]
 def outputModel (φ θStar : EuclideanSpace ℝ (Fin N)) (η : ℝ) : ℝ := ⟪φ, θStar⟫_ℝ + η
 theorem outputModel_def (φ θStar : EuclideanSpace ℝ (Fin N)) (η : ℝ) :
     outputModel φ θStar η = ⟪φ, θStar⟫_ℝ + η := by
   unfold outputModel; rfl
 
 /-- Estimated linear regression output `⟪θ, φ⟫_ℝ`. -/
+@[nolint defsWithUnderscore]
 def outputEstimate (φ θ : EuclideanSpace ℝ (Fin N)) : ℝ := ⟪θ, φ⟫_ℝ
 theorem outputEstimate_def (φ θ : EuclideanSpace ℝ (Fin N)) :
     outputEstimate φ θ = ⟪θ, φ⟫_ℝ := by
   unfold outputEstimate; rfl
 
 /-- Prediction output error `outputEstimate φ θ - outputModel φ θStar η`. -/
+@[nolint defsWithUnderscore]
 def outputError (φ θStar θ : EuclideanSpace ℝ (Fin N)) (η : ℝ) : ℝ :=
   outputEstimate φ θ - outputModel φ θStar η
 theorem outputError_def (φ θStar θ : EuclideanSpace ℝ (Fin N)) (η : ℝ) :
@@ -216,6 +224,7 @@ theorem outputError_eq (φ θStar θ : EuclideanSpace ℝ (Fin N)) (η : ℝ) :
   ring
 
 /-- Instantaneous noise-free quadratic loss `(1 / 2) * (⟪θ - θStar, φ⟫_ℝ) ^ 2`. -/
+@[nolint defsWithUnderscore]
 def lossFn (φ θStar θ : EuclideanSpace ℝ (Fin N)) : ℝ :=
   (1 / 2 : ℝ) * (⟪θ - θStar, φ⟫_ℝ) ^ 2
 theorem lossFn_def (φ θStar θ : EuclideanSpace ℝ (Fin N)) :
@@ -223,6 +232,7 @@ theorem lossFn_def (φ θStar θ : EuclideanSpace ℝ (Fin N)) :
   unfold lossFn; rfl
 
 /-- Regularized objective `lossFn φ θStar θ / normFactor φ + (p.μ / 2) * ‖θ - θ₀‖ ^ 2`. -/
+@[nolint defsWithUnderscore]
 def regObjective (p : HotParams) (φ θStar θ₀ θ : EuclideanSpace ℝ (Fin N)) : ℝ :=
   lossFn φ θStar θ / normFactor φ + (p.μ / 2) * ‖θ - θ₀‖ ^ 2
 theorem regObjective_def (p : HotParams) (φ θStar θ₀ θ : EuclideanSpace ℝ (Fin N)) :
@@ -231,6 +241,7 @@ theorem regObjective_def (p : HotParams) (φ θStar θ₀ θ : EuclideanSpace �
   unfold regObjective; rfl
 
 /-- Noisy loss gradient `(⟪θ - θStar, φ⟫_ℝ - η) • φ`. -/
+@[nolint defsWithUnderscore]
 def noisyLossGrad (φ θStar θ : EuclideanSpace ℝ (Fin N)) (η : ℝ) : EuclideanSpace ℝ (Fin N) :=
   (⟪θ - θStar, φ⟫_ℝ - η) • φ
 theorem noisyLossGrad_def (φ θStar θ : EuclideanSpace ℝ (Fin N)) (η : ℝ) :
@@ -238,6 +249,7 @@ theorem noisyLossGrad_def (φ θStar θ : EuclideanSpace ℝ (Fin N)) (η : ℝ)
   unfold noisyLossGrad; rfl
 
 /-- Regularized noisy gradient `(normFactor φ)⁻¹ • noisyLossGrad φ θStar θ η + p.μ • (θ - θ₀)`. -/
+@[nolint defsWithUnderscore]
 def regGrad (p : HotParams) (φ θStar θ₀ θ : EuclideanSpace ℝ (Fin N)) (η : ℝ) :
     EuclideanSpace ℝ (Fin N) :=
   (normFactor φ)⁻¹ • noisyLossGrad φ θStar θ η + p.μ • (θ - θ₀)
@@ -247,6 +259,7 @@ theorem regGrad_def (p : HotParams) (φ θStar θ₀ θ : EuclideanSpace ℝ (Fi
   unfold regGrad; rfl
 
 /-- Intermediate high-order tuner state `θ - (p.γ * p.β) • regGrad p φ θStar θ₀ θ η`. -/
+@[nolint defsWithUnderscore]
 def thetaBar (p : HotParams) (φ θStar θ₀ θ : EuclideanSpace ℝ (Fin N)) (η : ℝ) :
     EuclideanSpace ℝ (Fin N) :=
   θ - (p.γ * p.β) • regGrad p φ θStar θ₀ θ η
@@ -255,6 +268,7 @@ theorem thetaBar_def (p : HotParams) (φ θStar θ₀ θ : EuclideanSpace ℝ (F
   unfold thetaBar; rfl
 
 /-- Next parameter estimate `θ_{k+1} = tb - p.β • (tb - ϑ)` with `tb = thetaBar ...`. -/
+@[nolint defsWithUnderscore]
 def thetaNext (p : HotParams) (φ θStar θ₀ θ ϑ : EuclideanSpace ℝ (Fin N)) (η : ℝ) :
     EuclideanSpace ℝ (Fin N) :=
   let tb := thetaBar p φ θStar θ₀ θ η
@@ -265,6 +279,7 @@ theorem thetaNext_def (p : HotParams) (φ θStar θ₀ θ ϑ : EuclideanSpace �
   unfold thetaNext; rfl
 
 /-- Next momentum parameter `ϑ_{k+1} = ϑ - p.γ • regGrad p φ θStar θ₀ (thetaNext ...) η`. -/
+@[nolint defsWithUnderscore]
 def varthetaNext (p : HotParams) (φ θStar θ₀ θ ϑ : EuclideanSpace ℝ (Fin N)) (η : ℝ) :
     EuclideanSpace ℝ (Fin N) :=
   let tn := thetaNext p φ θStar θ₀ θ ϑ η
@@ -275,6 +290,7 @@ theorem varthetaNext_def (p : HotParams) (φ θStar θ₀ θ ϑ : EuclideanSpace
   unfold varthetaNext; rfl
 
 /-- Quadratic Lyapunov function `p.γ⁻¹ * ‖ϑ - θStar‖ ^ 2 + p.γ⁻¹ * ‖θ - ϑ‖ ^ 2`. -/
+@[nolint defsWithUnderscore]
 def lyapV (p : HotParams) (θStar θ ϑ : EuclideanSpace ℝ (Fin N)) : ℝ :=
   p.γ⁻¹ * ‖ϑ - θStar‖ ^ 2 + p.γ⁻¹ * ‖θ - ϑ‖ ^ 2
 theorem lyapV_def (p : HotParams) (θStar θ ϑ : EuclideanSpace ℝ (Fin N)) :
@@ -427,16 +443,19 @@ section DriftConstants
 variable {N : ℕ}
 
 /-- Linear Lyapunov decay coefficient `(10 / 16) * p.μ * p.γ * p.β`. -/
+@[nolint defsWithUnderscore]
 def driftC1 (p : HotParams) : ℝ := (10 / 16 : ℝ) * p.μ * p.γ * p.β
 theorem driftC1_def (p : HotParams) : driftC1 p = (10 / 16 : ℝ) * p.μ * p.γ * p.β := by
   unfold driftC1; rfl
 
 /-- Square-root drift coefficient `(19609 / 6144) * dMax`. -/
+@[nolint defsWithUnderscore]
 def driftC2 (dMax : ℝ) : ℝ := (19609 / 6144 : ℝ) * dMax
 theorem driftC2_def (dMax : ℝ) : driftC2 dMax = (19609 / 6144 : ℝ) * dMax := by
   unfold driftC2; rfl
 
 /-- Regularization offset constant `p.μ * ((3570 * p.β + 896) / (224 * p.β)) * ‖θStar - θ₀‖ ^ 2`. -/
+@[nolint defsWithUnderscore]
 def driftC3 (p : HotParams) (θStar θ₀ : EuclideanSpace ℝ (Fin N)) : ℝ :=
   p.μ * ((3570 * p.β + 896) / (224 * p.β)) * ‖θStar - θ₀‖ ^ 2
 theorem driftC3_def (p : HotParams) (θStar θ₀ : EuclideanSpace ℝ (Fin N)) :
@@ -444,6 +463,7 @@ theorem driftC3_def (p : HotParams) (θStar θ₀ : EuclideanSpace ℝ (Fin N)) 
   unfold driftC3; rfl
 
 /-- First-moment noise offset constant in the Lyapunov drift inequality. -/
+@[nolint defsWithUnderscore]
 def driftC4 (dMax : ℝ) (θStar θ₀ : EuclideanSpace ℝ (Fin N)) : ℝ :=
   (67 / 256 : ℝ) * dMax * ‖θ₀‖ + (1 / 8 : ℝ) * dMax * ‖θStar - θ₀‖ +
     (15001 / 1536 : ℝ) * dMax * ‖θStar‖
@@ -454,6 +474,7 @@ theorem driftC4_def (dMax : ℝ) (θStar θ₀ : EuclideanSpace ℝ (Fin N)) :
   unfold driftC4; rfl
 
 /-- Second-moment noise variance offset constant in the Lyapunov drift inequality. -/
+@[nolint defsWithUnderscore]
 def driftC5 (p : HotParams) (σMaxSq : ℝ) : ℝ :=
   4 * p.γ * p.β * σMaxSq * |1 - (3 / 2 : ℝ) * p.β| +
     2 * (1 - p.β) * p.γ * p.β * σMaxSq + 2 * p.γ * σMaxSq
@@ -464,6 +485,7 @@ theorem driftC5_def (p : HotParams) (σMaxSq : ℝ) :
   unfold driftC5; rfl
 
 /-- Total constant offset `driftC3 + driftC4 + driftC5` in the Lyapunov drift inequality. -/
+@[nolint defsWithUnderscore]
 def driftCHat (p : HotParams) (dMax σMaxSq : ℝ) (θStar θ₀ : EuclideanSpace ℝ (Fin N)) : ℝ :=
   driftC3 p θStar θ₀ + driftC4 dMax θStar θ₀ + driftC5 p σMaxSq
 theorem driftCHat_def (p : HotParams) (dMax σMaxSq : ℝ)
@@ -473,6 +495,7 @@ theorem driftCHat_def (p : HotParams) (dMax σMaxSq : ℝ)
   unfold driftCHat; rfl
 
 /-- Largest positive root of `-c₁ * x + c₂ * Real.sqrt x + cHat = 0`. -/
+@[nolint defsWithUnderscore]
 def driftThresholdK (c₁ c₂ cHat : ℝ) : ℝ :=
   (c₂ ^ 2 + 2 * c₁ * cHat + Real.sqrt (c₂ ^ 4 + 4 * c₁ * c₂ ^ 2 * cHat)) / (2 * c₁ ^ 2)
 theorem driftThresholdK_def (c₁ c₂ cHat : ℝ) :
@@ -482,6 +505,7 @@ theorem driftThresholdK_def (c₁ c₂ cHat : ℝ) :
   unfold driftThresholdK; rfl
 
 /-- Compact-set radius `max (c₂ ^ 2 / (α - c₁) ^ 2) (cHat / α)` for exponential convergence. -/
+@[nolint defsWithUnderscore]
 def expSetBoundK (c₁ c₂ cHat α : ℝ) : ℝ := max (c₂ ^ 2 / (α - c₁) ^ 2) (cHat / α)
 theorem expSetBoundK_def (c₁ c₂ cHat α : ℝ) :
     expSetBoundK c₁ c₂ cHat α = max (c₂ ^ 2 / (α - c₁) ^ 2) (cHat / α) := by
@@ -633,11 +657,18 @@ structure HotStochasticModel (N : ℕ) (Ω : Type*) where
   ϑ_succ : ∀ k ω,
     ϑ (k + 1) ω = varthetaNext params (φ k ω) θStar θ₀ (θ k ω) (ϑ k ω) (η (k + 1) ω)
 
+attribute [nolint defsWithUnderscore]
+  HotStochasticModel.mΩ HotStochasticModel.P HotStochasticModel.ℱ HotStochasticModel.params
+  HotStochasticModel.θStar HotStochasticModel.θ₀ HotStochasticModel.φ HotStochasticModel.η
+  HotStochasticModel.d HotStochasticModel.σSq HotStochasticModel.dMax HotStochasticModel.σMaxSq
+  HotStochasticModel.θ HotStochasticModel.ϑ
+
 namespace HotStochasticModel
 
 variable {N : ℕ} {Ω : Type*}
 
 /-- Lyapunov process `V_k(ω) = lyapV M.params M.θStar (M.θ k ω) (M.ϑ k ω)`. -/
+@[nolint defsWithUnderscore]
 def lyapProcess (M : HotStochasticModel N Ω) (k : ℕ) (ω : Ω) : ℝ :=
   lyapV M.params M.θStar (M.θ k ω) (M.ϑ k ω)
 theorem lyapProcess_def (M : HotStochasticModel N Ω) (k : ℕ) (ω : Ω) :
@@ -797,6 +828,7 @@ private lemma integral_witnessEta :
 
 /-- Concrete non-degenerate `HotStochasticModel 2 Bool` witness with `θStar ≠ θ₀`,
 time-varying regressors `φ`, nontrivial coin noise `η`, and nontrivial random iterates `θ`. -/
+@[nolint defsWithUnderscore]
 def witnessHotModel : HotStochasticModel 2 Bool where
   mΩ := ⊤
   P := fairCoinMeasure

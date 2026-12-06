@@ -53,10 +53,10 @@ finite field $K$ of odd prime power cardinality $|K| = p^m$:
 
 ## Source correspondence
 
-- `main.tex` (Section 4, `\label{theorem2}` and Remark).
+- `main.tex` (Section 4, Theorem 22 and Remark 23).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_12942
 
@@ -493,13 +493,13 @@ theorem oddChar_pow_add_one_isAPcN_of_mem_subfield
     {p m k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hm : 0 < m) (hk : 0 < k)
     {K : Type*} [Field K] [Finite K] (hK : Nat.card K = p ^ m)
     (c : K) (hc_sub : c ^ (p ^ Nat.gcd m k) = c) (hc1 : c ≠ 1) :
-    let F : K → K := fun x ↦ x ^ (p ^ k + 1)
+    (let F : K → K := fun x ↦ x ^ (p ^ k + 1)
     (IsAPcN K c F ∧
       cDiffFreq K c F 1 0 = (p ^ m - 1) / 2 ∧
       cDiffFreq K c F 1 1 = 1 ∧
       cDiffFreq K c F 1 2 = (p ^ m - 1) / 2 ∧
       cDiffSpectrum K c F 1 = {(p ^ m - 1) / 2, 1}) ↔
-      padicValNat 2 m ≤ padicValNat 2 k := by
+      padicValNat 2 m ≤ padicValNat 2 k) := by
   have : CharP K p := charP_of_natCard_eq_pow hp hm hK
   set F : K → K := fun x ↦ x ^ (p ^ k + 1)
   have hd_pos : 0 < p ^ k + 1 := Nat.succ_pos _
@@ -719,14 +719,14 @@ theorem oddChar_pow_add_one_nontriv_apcn_of_notMem_subfield
     {p m k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hm : 0 < m) (hk : 0 < k)
     {K : Type*} [Field K] [Fintype K] (hK : Nat.card K = p ^ m)
     (c : K) (hc_sub : c ^ (p ^ Nat.gcd m k) ≠ c) :
-    let F : K → K := fun x ↦ x ^ (p ^ k + 1)
+    (let F : K → K := fun x ↦ x ^ (p ^ k + 1)
     let nontrivUnif := Finset.sup Finset.univ fun b : K ↦ cDiffCount K c F 1 b
     (nontrivUnif = 2 ∧
       cDiffFreq K c F 1 0 = (p ^ m - p ^ (m / 2)) / 2 ∧
       cDiffFreq K c F 1 1 = p ^ (m / 2) ∧
       cDiffFreq K c F 1 2 = (p ^ m - p ^ (m / 2)) / 2 ∧
       cDiffSpectrum K c F 1 = {(p ^ m - p ^ (m / 2)) / 2, p ^ (m / 2)}) ↔
-      Even m ∧ Nat.gcd m k = m / 2 := by
+      Even m ∧ Nat.gcd m k = m / 2) := by
   have : CharP K p := charP_of_natCard_eq_pow hp hm hK
   set F : K → K := fun x ↦ x ^ (p ^ k + 1)
   set nontrivUnif := Finset.sup Finset.univ fun b : K ↦ cDiffCount K c F 1 b
@@ -940,14 +940,14 @@ theorem oddChar_pow_add_one_nontriv_apcn_of_lt
     {p m k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hm : 0 < m) (hk : 1 ≤ k) (hkm : k < m)
     {K : Type*} [Field K] [Fintype K] (hK : Nat.card K = p ^ m)
     (c : K) (hc_sub : c ^ (p ^ Nat.gcd m k) ≠ c) :
-    let F : K → K := fun x ↦ x ^ (p ^ k + 1)
+    (let F : K → K := fun x ↦ x ^ (p ^ k + 1)
     let nontrivUnif := Finset.sup Finset.univ fun b : K ↦ cDiffCount K c F 1 b
     (nontrivUnif = 2 ∧
       cDiffFreq K c F 1 0 = (p ^ m - p ^ (m / 2)) / 2 ∧
       cDiffFreq K c F 1 1 = p ^ (m / 2) ∧
       cDiffFreq K c F 1 2 = (p ^ m - p ^ (m / 2)) / 2 ∧
       cDiffSpectrum K c F 1 = {(p ^ m - p ^ (m / 2)) / 2, p ^ (m / 2)}) ↔
-      Even m ∧ k = m / 2 := by
+      Even m ∧ k = m / 2) := by
   refine (oddChar_pow_add_one_nontriv_apcn_of_notMem_subfield hp hp2 hm (by omega : 0 < k) hK c
     hc_sub).trans ?_
   refine and_congr_right fun hev ↦ ?_
@@ -985,12 +985,12 @@ theorem oddChar_sq_isAPcN
     {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hm : 0 < m)
     {K : Type*} [Field K] [Finite K] (hK : Nat.card K = p ^ m)
     (c : K) (hc1 : c ≠ 1) :
-    let F : K → K := fun x ↦ x ^ 2
+    (let F : K → K := fun x ↦ x ^ 2
     IsAPcN K c F ∧
       cDiffFreq K c F 1 0 = (p ^ m - 1) / 2 ∧
       cDiffFreq K c F 1 1 = 1 ∧
       cDiffFreq K c F 1 2 = (p ^ m - 1) / 2 ∧
-      cDiffSpectrum K c F 1 = {(p ^ m - 1) / 2, 1} := by
+      cDiffSpectrum K c F 1 = {(p ^ m - 1) / 2, 1}) := by
   have hd_gcd : Nat.gcd 2 (Nat.card K - 1) = 2 := by
     rw [hK]
     exact Nat.gcd_eq_left (even_iff_two_dvd.mp (odd_pow_sub_one_even hp hp2 hm))

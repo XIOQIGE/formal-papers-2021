@@ -11,12 +11,15 @@ module
 -/
 
 public import PaperLib.InformationTheory.Coding.PlessMoments
-public import Papers.arxiv_2103_13633.CodeWeights
+public import Papers.arxiv_2103_13633.Defs
+
+import Papers.arxiv_2103_13633.CharacterSums
+import Papers.arxiv_2103_13633.CodeWeights
 
 /-!
 # Weight Distribution and Weight Enumerator of the Trace Code `\mathcal{C}_D`
 
-Formalizes Theorem 1 of Heng, Li, Du, and Chen (`arXiv:2103.13633v1`, Section 3; Theorem 2 on
+Formalizes Theorem 7 of Heng, Li, Du, and Chen (`arXiv:2103.13633v1`, Section 3; Theorem 8 on
 the dual code parameters is formalized in `Papers.arxiv_2103_13633.DualParameters`):
 
 Determines the complete weight distribution, univariate weight enumerator, and minimum Hamming
@@ -44,7 +47,7 @@ distance of `traceCode K E s c` in all three parameter regimes:
 ## Source correspondence
 
 * `main.tex` (`arXiv:2103.13633v1`):
-  * Theorem 1 (``): `weightDistribution_traceCode_of_zero`,
+  * Theorem 7 (`main.tex:465-470`): `weightDistribution_traceCode_of_zero`,
     `weightEnumerator_traceCode_of_zero`, `hammingMinDist_traceCode_of_zero`,
     `weightDistribution_traceCode_of_ne_zero_of_charTwo`,
     `weightEnumerator_traceCode_of_ne_zero_of_charTwo`,
@@ -199,7 +202,7 @@ private lemma zero_weight_bounds {q s : ℕ} (hq : 1 < q) (hs : 1 < s) :
     Nat.mul_pos (Nat.pow_pos (by omega)) (by omega),
     Nat.mul_lt_mul_of_pos_right hsub_lt (by omega)⟩
 
-/-- **Theorem 1 (Case 1: `c = 0`, `s > 1`, arbitrary prime power `q`)**:
+/-- **Theorem 7 (Case 1: `c = 0`, `s > 1`, arbitrary prime power `q`)**:
 complete weight distribution of `traceCode K E s 0`. -/
 theorem weightDistribution_traceCode_of_zero {K E : Type*} [Field K] [Fintype K]
     [DecidableEq K] [Field E] [Finite E] [Algebra K E] {s : ℕ}
@@ -274,7 +277,7 @@ theorem weightDistribution_traceCode_of_zero {K E : Type*} [Field K] [Fintype K]
   · rw [hpart.2.2.1, hcomp_card]
   · rw [hpart.2.1, hS₁_card]
 
-/-- **Theorem 1 (Case 1 univariate weight enumerator)**:
+/-- **Theorem 7 (Case 1 univariate weight enumerator)**:
 `MvPolynomial.eval₂ (Int.castRingHom R) ![1, z] (traceCode K E s 0).weightEnumerator` equals
 `1 + (q^s + 1)(q^s - q^{s-1}) z^{w₁} + (q^s + 1)(q^{s-1} - 1) z^{w₂}`. -/
 theorem weightEnumerator_traceCode_of_zero {K E R : Type*} [Field K] [Fintype K]
@@ -351,7 +354,7 @@ private lemma charTwo_weight_bounds {q s : ℕ} (hq : 1 < q) :
   have h2 : 0 < q ^ (s - 1) := Nat.pow_pos (by omega)
   exact ⟨h1, by omega, by omega⟩
 
-/-- **Theorem 1 (Case 2: `c ≠ 0`, even `q`, `0 < s`)**:
+/-- **Theorem 7 (Case 2: `c ≠ 0`, even `q`, `0 < s`)**:
 complete weight distribution of `traceCode K E s c`. -/
 theorem weightDistribution_traceCode_of_ne_zero_of_charTwo {K E : Type*} [Field K] [Fintype K]
     [DecidableEq K] [Field E] [Finite E] [Algebra K E] {s : ℕ}
@@ -426,7 +429,7 @@ theorem weightDistribution_traceCode_of_ne_zero_of_charTwo {K E : Type*} [Field 
   · rw [hpart.2.1, hS₁_card]
   · rw [hpart.2.2.1, hcomp_card]
 
-/-- **Theorem 1 (Case 2 univariate weight enumerator)**:
+/-- **Theorem 7 (Case 2 univariate weight enumerator)**:
 `MvPolynomial.eval₂ (Int.castRingHom R) ![1, z] (traceCode K E s c).weightEnumerator`
 for `c ≠ 0` and even `q`. -/
 theorem weightEnumerator_traceCode_of_ne_zero_of_charTwo {K E R : Type*} [Field K] [Fintype K]
@@ -501,7 +504,7 @@ theorem hammingMinDist_traceCode_of_ne_zero_of_charTwo {K E : Type*} [Field K] [
     by_contra hlt
     exact hj_ne (hwd.2.2.2 j hj0.ne' (by omega) (by omega))
 
-/-- Sharp repair of Theorem 1 (Case 2 minimum distance at `s = 1`, `c ≠ 0`, even `q`):
+/-- Sharp repair of Theorem 7 (Case 2 minimum distance at `s = 1`, `c ≠ 0`, even `q`):
 when `s = 1`, the weight `q - 1` has multiplicity `0` and every nonzero codeword has weight `q`,
 so `traceCode K E 1 c` is a one-weight `[q + 1, 2, q]_q` MDS code with minimum distance `q`. -/
 theorem hammingMinDist_traceCode_of_ne_zero_of_charTwo_eq_one {K E : Type*} [Field K] [Fintype K]
@@ -545,7 +548,7 @@ theorem hammingMinDist_traceCode_of_ne_zero_of_charTwo_eq_one {K E : Type*} [Fie
       rw [Nat.sub_add_cancel hq.le] at h4
       exact hj_ne (h4 hj0.ne' hj1 hj_lt.ne)
 
-/-- Counterexample identity for Theorem 1 (``, lines 467–468) at `s = 1`:
+/-- Counterexample identity for Theorem 7 (`main.tex:467-468`) at `s = 1`:
 for `c ≠ 0` and even `q`, the minimum distance at `s = 1` is `q ≠ q^{2·1 - 2}(q - 1) = q - 1`. -/
 theorem hammingMinDist_traceCode_of_ne_zero_of_charTwo_ne_at_one {K E : Type*} [Field K]
     [Fintype K] [DecidableEq K] [Field E] [Finite E] [Algebra K E]
@@ -559,7 +562,7 @@ theorem hammingMinDist_traceCode_of_ne_zero_of_charTwo_ne_at_one {K E : Type*} [
   omega
 
 /-- Concrete finite-field counterexample (`q = 2`, `s = 1`, `c = 1`) refuting the unrestricted
-`s ≥ 1` minimum-distance formula `q^{2s-2}(q - 1)` in Theorem 1 (``, lines 467–468)
+`s ≥ 1` minimum-distance formula `q^{2s-2}(q - 1)` in Theorem 7 (`main.tex:467-468`)
 and witnessing the sharp repaired value `q = 2`. -/
 theorem exists_counterexample_hammingMinDist_traceCode_at_one :
     ∃ (K E : Type) (_ : Field K) (_ : Fintype K) (_ : DecidableEq K)
@@ -596,7 +599,7 @@ private lemma three_le_card_of_ringChar_ne_two {K : Type*} [Field K] [Fintype K]
       Nat.prime_two).mp hdvd)
   omega
 
-/-- **Theorem 1 (Case 3: `c ≠ 0`, odd `q`, `0 < s`)**:
+/-- **Theorem 7 (Case 3: `c ≠ 0`, odd `q`, `0 < s`)**:
 complete weight distribution of `traceCode K E s c`, determined from the first two Pless power
 moments (`sum_weightDistribution_eq_pow_finrank` and `sum_mul_weightDistribution_of_isFullLength`).
 -/
@@ -808,7 +811,7 @@ theorem weightDistribution_traceCode_of_ne_zero_of_odd {K E : Type*} [Field K] [
       (traceCode K E s c : Set (DefiningCoord K E s c → K)).weightDistribution j = 0)
   exact ⟨hpart.1, hAw1, hAw2, hpart.2.2.2⟩
 
-/-- **Theorem 1 (Case 3 univariate weight enumerator)**:
+/-- **Theorem 7 (Case 3 univariate weight enumerator)**:
 `MvPolynomial.eval₂ (Int.castRingHom R) ![1, z] (traceCode K E s c).weightEnumerator`
 for `c ≠ 0` and odd `q`. -/
 theorem weightEnumerator_traceCode_of_ne_zero_of_odd {K E R : Type*} [Field K] [Fintype K]

@@ -16,35 +16,34 @@ public import Papers.arxiv_2102_02692.ProductConstruction
 /-!
 # Physical Examples of Mobi Spaces
 
-This module formalizes Subsection 4.3 (`\label{physics}`) and the damped-oscillator
-non-affineness analysis of Subsection 4.5 (`\label{affineness}`) of Fatelo and
+This module formalizes Subsection 4.3 and the damped-oscillator
+non-affineness analysis of Subsection 4.5 of Fatelo and
 Martins-Ferreira, *Mobility spaces and geodesics for the n-sphere* (`arXiv:2102.02692v1`),
 covering projectile motion with constant acceleration and critically damped, overdamped, and
 underdamped harmonic oscillators.
 
 ## Main declarations
 
-- `Papers.arxiv_2102_02692.affineMobiSpaceProjectile`: Example 4.3(1) (`\label{ex11}`,
-  `\label{projectiles}`), affine mobi space of projectile trajectories.
-- `Papers.arxiv_2102_02692.affineMobiSpaceCriticalDamping`: Example 4.3(2a)
-  (`\label{criticaldamping}`), affine mobi space of the critically damped harmonic oscillator.
-- `Papers.arxiv_2102_02692.mobiSpaceOverdamping`: Example 4.3(2b) (`\label{overdamping}`),
+- `Papers.arxiv_2102_02692.affineMobiSpaceProjectile`: Example 4.3(1), affine mobi space of
+  projectile trajectories.
+- `Papers.arxiv_2102_02692.affineMobiSpaceCriticalDamping`: Example 4.3(2a), affine mobi space
+  of the critically damped harmonic oscillator.
+- `Papers.arxiv_2102_02692.mobiSpaceOverdamping`: Example 4.3(2b),
   mobi space of the overdamped harmonic oscillator.
-- `Papers.arxiv_2102_02692.not_affine_overdamping`: Subsection 4.5 (`\label{affineness}`),
+- `Papers.arxiv_2102_02692.not_affine_overdamping`: Subsection 4.5,
   proof that the overdamped harmonic oscillator mobi space is not affine for `α ≠ β`.
-- `Papers.arxiv_2102_02692.mobiSpaceUnderdamping`: Example 4.3(2c) (`\label{underdamping}`),
+- `Papers.arxiv_2102_02692.mobiSpaceUnderdamping`: Example 4.3(2c),
   mobi space of the underdamped harmonic oscillator.
-- `Papers.arxiv_2102_02692.not_affine_underdamping`: Subsection 4.5 (`\label{affineness}`),
+- `Papers.arxiv_2102_02692.not_affine_underdamping`: Subsection 4.5,
   proof that the underdamped harmonic oscillator mobi space is not affine.
 
 ## Source correspondence
 
-- Subsection 4.3 (`\label{physics}`, `\label{projectiles}`, `\label{criticaldamping}`,
-  `\label{overdamping}`, `\label{underdamping}`)
-- Subsection 4.5 (`\label{affineness}`, harmonic oscillator case)
+- Subsection 4.3
+- Subsection 4.5 (harmonic oscillator case)
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2102_02692
 
@@ -52,10 +51,10 @@ open MobiAlgebra MobiSpace
 
 section PhysicsExamples
 
-/-- Example 4.3(1) (`\label{ex11}`, `\label{projectiles}`): projectile motion with constant
+/-- Example 4.3(1): projectile motion with constant
 acceleration parameter `k : EuclideanSpace ℝ (Fin n)` defines an affine `unitInterval`-mobi
 space on `EuclideanSpace ℝ (Fin n) × ℝ`. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 noncomputable def affineMobiSpaceProjectile {n : ℕ} (k : EuclideanSpace ℝ (Fin n)) :
     AffineMobiSpace unitInterval (EuclideanSpace ℝ (Fin n) × ℝ) where
   q p₁ a p₂ :=
@@ -144,9 +143,9 @@ noncomputable def affineMobiSpaceProjectile {n : ℕ} (k : EuclideanSpace ℝ (F
     · dsimp
       ring
 
-/-- Example 4.3(2a) (`\label{criticaldamping}`): critically damped harmonic oscillator with
+/-- Example 4.3(2a): critically damped harmonic oscillator with
 damping parameter `α : ℝ` defines an affine `unitInterval`-mobi space on `ℝ × ℝ`. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 noncomputable def affineMobiSpaceCriticalDamping (α : ℝ) :
     AffineMobiSpace unitInterval (ℝ × ℝ) where
   q p₁ a p₂ :=
@@ -301,10 +300,10 @@ noncomputable def affineMobiSpaceCriticalDamping (α : ℝ) :
     · dsimp
       ring
 
-/-- Example 4.3(2b) (`\label{overdamping}`): overdamped harmonic oscillator with `α ≠ β`
+/-- Example 4.3(2b): overdamped harmonic oscillator with `α ≠ β`
 defines a `unitInterval`-mobi space on `ℝ × ℝ` via Theorem 3.2 with
 `f(t) = exp(α t)` and `g(t) = exp(β t)`. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 noncomputable def mobiSpaceOverdamping {α β : ℝ} (hαβ : α ≠ β) :
     MobiSpace unitInterval (ℝ × (Set.univ : Set ℝ)) :=
   MobiSpace.extraDim (fun t ↦ Real.exp (α * t)) (fun t ↦ Real.exp (β * t)) convex_univ
@@ -317,7 +316,7 @@ noncomputable def mobiSpaceOverdamping {α β : ℝ} (hαβ : α ≠ β) :
       · exact hts (sub_eq_zero.mp h2).symm)
     ℝ (fun _ ↦ 0)
 
-/-- Subsection 4.5 (`\label{affineness}`): Example 4.3(2b) (`mobiSpaceOverdamping` with `α ≠ β`)
+/-- Subsection 4.5: Example 4.3(2b) (`mobiSpaceOverdamping` with `α ≠ β`)
 is not affine, witnessed at `(0, 0), (1, 1), (0, 1), (0, 0)` with `a = 1/3` and `half = 1/2`. -/
 theorem not_affine_overdamping {α β : ℝ} (hαβ : α ≠ β) :
     ¬ ∃ inst : AffineMobiSpace unitInterval (ℝ × (Set.univ : Set ℝ)),
@@ -531,10 +530,10 @@ lemma underdamping_det (α : ℝ) {β : ℝ} (hβ : β ≠ 0)
     simpa using hk.symm
   exact hts (Subtype.ext (sub_eq_zero.mp ((mul_eq_zero.mp harg_zero).resolve_left hβ)))
 
-/-- Example 4.3(2c) (`\label{underdamping}`): underdamped harmonic oscillator with `β ≠ 0`
+/-- Example 4.3(2c): underdamped harmonic oscillator with `β ≠ 0`
 defines a `unitInterval`-mobi space on `ℝ × Set.Ico (0 : ℝ) (Real.pi / |β|)` via Theorem 3.2
 with `f(t) = exp(α t) sin(β t)` and `g(t) = exp(α t) cos(β t)`. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 noncomputable def mobiSpaceUnderdamping (α : ℝ) {β : ℝ} (hβ : β ≠ 0) :
     MobiSpace unitInterval (ℝ × Set.Ico (0 : ℝ) (Real.pi / |β|)) :=
   MobiSpace.extraDim (fun t ↦ Real.exp (α * t) * Real.sin (β * t))
@@ -543,140 +542,196 @@ noncomputable def mobiSpaceUnderdamping (α : ℝ) {β : ℝ} (hβ : β ≠ 0) :
       (fun h ↦ hts (congrArg Subtype.val h).symm) (heq.trans (by ring)))
     ℝ (fun _ ↦ 0)
 
-/-- Subsection 4.5 (`\label{affineness}`): Example 4.3(2c) (`mobiSpaceUnderdamping 0 1` on
-`ℝ × Set.Ico 0 π`) is not affine, witnessed at `(0, 0), (0, π/2), (1, π/2)` with `1/2`. -/
-theorem not_affine_underdamping :
-    ¬ ∃ inst : AffineMobiSpace unitInterval (ℝ × Set.Ico (0 : ℝ) (Real.pi / |(1 : ℝ)|)),
-      inst.toMobiSpace = mobiSpaceUnderdamping 0 one_ne_zero := by
+/-- Subsection 4.5: Example 4.3(2c) (`mobiSpaceUnderdamping α hβ` on
+`ℝ × Set.Ico 0 (π / |β|)`) is not affine for any `α : ℝ` and `β ≠ 0`, witnessed at
+`(0, 0), (1, π / (2|β|)), (0, π / (2|β|)), (0, 0)` with `a = 1/3` and `half = 1/2`. -/
+theorem not_affine_underdamping (α : ℝ) {β : ℝ} (hβ : β ≠ 0) :
+    ¬ ∃ inst : AffineMobiSpace unitInterval (ℝ × Set.Ico (0 : ℝ) (Real.pi / |β|)),
+      inst.toMobiSpace = mobiSpaceUnderdamping α hβ := by
   rintro ⟨inst, hinst⟩
-  have hpi_pos : 0 < Real.pi / |(1 : ℝ)| := by
-    rw [abs_one, div_one]
-    exact Real.pi_pos
-  have hpi2_lt : Real.pi / 2 < Real.pi / |(1 : ℝ)| := by
-    rw [abs_one, div_one]
-    linarith [Real.pi_pos]
-  let z₀ : Set.Ico (0 : ℝ) (Real.pi / |(1 : ℝ)|) := ⟨0, ⟨le_rfl, hpi_pos⟩⟩
-  let z₁ : Set.Ico (0 : ℝ) (Real.pi / |(1 : ℝ)|) :=
-    ⟨Real.pi / 2, ⟨by linarith [Real.pi_pos], hpi2_lt⟩⟩
-  let instI : MobiSpace unitInterval (Set.Ico (0 : ℝ) (Real.pi / |(1 : ℝ)|)) :=
-    (affineMobiSpaceConvexSet (convex_Ico 0 (Real.pi / |(1 : ℝ)|))).toMobiSpace
+  have hB_pos : 0 < |β| := abs_pos.mpr hβ
+  have hpi_pos : 0 < Real.pi / |β| := div_pos Real.pi_pos hB_pos
+  have hpi2_lt : Real.pi / (2 * |β|) < Real.pi / |β| := by
+    rw [div_lt_div_iff₀ (by positivity) hB_pos]
+    nlinarith [Real.pi_pos]
+  have hpi3_lt : Real.pi / (3 * |β|) < Real.pi / |β| := by
+    rw [div_lt_div_iff₀ (by positivity) hB_pos]
+    nlinarith [Real.pi_pos]
+  have hpi4_lt : Real.pi / (4 * |β|) < Real.pi / |β| := by
+    rw [div_lt_div_iff₀ (by positivity) hB_pos]
+    nlinarith [Real.pi_pos]
+  have hpi6_lt : Real.pi / (6 * |β|) < Real.pi / |β| := by
+    rw [div_lt_div_iff₀ (by positivity) hB_pos]
+    nlinarith [Real.pi_pos]
+  let z₀ : Set.Ico (0 : ℝ) (Real.pi / |β|) := ⟨0, ⟨le_rfl, hpi_pos⟩⟩
+  let z₁ : Set.Ico (0 : ℝ) (Real.pi / |β|) := ⟨Real.pi / (2 * |β|), ⟨by positivity, hpi2_lt⟩⟩
+  let z₆ : Set.Ico (0 : ℝ) (Real.pi / |β|) := ⟨Real.pi / (6 * |β|), ⟨by positivity, hpi6_lt⟩⟩
+  let z₃ : Set.Ico (0 : ℝ) (Real.pi / |β|) := ⟨Real.pi / (3 * |β|), ⟨by positivity, hpi3_lt⟩⟩
+  let z₄ : Set.Ico (0 : ℝ) (Real.pi / |β|) := ⟨Real.pi / (4 * |β|), ⟨by positivity, hpi4_lt⟩⟩
+  let instI : MobiSpace unitInterval (Set.Ico (0 : ℝ) (Real.pi / |β|)) :=
+    (affineMobiSpaceConvexSet (convex_Ico 0 (Real.pi / |β|))).toMobiSpace
   let a₃ : unitInterval := ⟨1 / 3, by norm_num⟩
   have haff := inst.space_affine (0, z₀) (1, z₁) (0, z₁) (0, z₀) a₃
-  have hq_eq : ∀ p₁ a p₂, inst.q p₁ a p₂ = (mobiSpaceUnderdamping 0 one_ne_zero).q p₁ a p₂ :=
+  have hq_eq : ∀ p₁ a p₂, inst.q p₁ a p₂ = (mobiSpaceUnderdamping α hβ).q p₁ a p₂ :=
     fun p₁ a p₂ ↦ by rw [← hinst]
   simp only [hq_eq] at haff
   have hz01 : z₀ ≠ z₁ := by
     intro h
     have := congrArg Subtype.val h
     dsimp [z₀, z₁] at this
-    linarith [Real.pi_pos]
-  have hpi6_lt : Real.pi / 6 < Real.pi / |(1 : ℝ)| := by
-    rw [abs_one, div_one]; linarith [Real.pi_pos]
-  have hpi3_lt : Real.pi / 3 < Real.pi / |(1 : ℝ)| := by
-    rw [abs_one, div_one]; linarith [Real.pi_pos]
-  have h1 : (mobiSpaceUnderdamping 0 one_ne_zero).q (0, z₀) a₃ (0, z₁) =
-      (0, ⟨Real.pi / 6, ⟨by linarith [Real.pi_pos], hpi6_lt⟩⟩) := by
+    have hpos : 0 < Real.pi / (2 * |β|) := by positivity
+    linarith
+  let s : ℝ := if 0 < β then 1 else -1
+  have hs_ne : s ≠ 0 := by dsimp [s]; split_ifs <;> norm_num
+  have hs_sq : s ^ 2 = 1 := by dsimp [s]; split_ifs <;> norm_num
+  have hcos_div : ∀ c : ℝ, Real.cos (β * (c / |β|)) = Real.cos c := by
+    intro c
+    rcases lt_or_gt_of_ne hβ with hβ_neg | hβ_pos
+    · rw [abs_of_neg hβ_neg,
+        show β * (c / -β) = -c by field_simp [hβ_neg.ne], Real.cos_neg]
+    · rw [abs_of_pos hβ_pos,
+        show β * (c / β) = c by field_simp [hβ_pos.ne']]
+  have hsin_div : ∀ c : ℝ, Real.sin (β * (c / |β|)) = s * Real.sin c := by
+    intro c
+    rcases lt_or_gt_of_ne hβ with hβ_neg | hβ_pos
+    · have hs' : s = -1 := by dsimp [s]; split_ifs <;> linarith
+      rw [hs', abs_of_neg hβ_neg,
+        show β * (c / -β) = -c by field_simp [hβ_neg.ne], Real.sin_neg]
+      ring
+    · have hs' : s = 1 := by dsimp [s]; split_ifs <;> linarith
+      rw [hs', abs_of_pos hβ_pos,
+        show β * (c / β) = c by field_simp [hβ_pos.ne']]
+      ring
+  let u : ℝ := Real.exp (α * (Real.pi / (12 * |β|)))
+  have hu_pos : 0 < u := Real.exp_pos _
+  have hu_ne : u ≠ 0 := hu_pos.ne'
+  have hu2 : Real.exp (α * (Real.pi / (6 * |β|))) = u ^ 2 := by
+    dsimp [u]; rw [← Real.exp_nat_mul]; congr 1; ring
+  have hu3 : Real.exp (α * (Real.pi / (4 * |β|))) = u ^ 3 := by
+    dsimp [u]; rw [← Real.exp_nat_mul]; congr 1; ring
+  have hu4 : Real.exp (α * (Real.pi / (3 * |β|))) = u ^ 4 := by
+    dsimp [u]; rw [← Real.exp_nat_mul]; congr 1; ring
+  have hu6 : Real.exp (α * (Real.pi / (2 * |β|))) = u ^ 6 := by
+    dsimp [u]; rw [← Real.exp_nat_mul]; congr 1; ring
+  have hcos_2 : Real.cos (β * (Real.pi / (2 * |β|))) = 0 := by
+    rw [show Real.pi / (2 * |β|) = (Real.pi / 2) / |β| by ring, hcos_div, Real.cos_pi_div_two]
+  have hsin_2 : Real.sin (β * (Real.pi / (2 * |β|))) = s := by
+    rw [show Real.pi / (2 * |β|) = (Real.pi / 2) / |β| by ring, hsin_div, Real.sin_pi_div_two,
+      mul_one]
+  have hcos_3 : Real.cos (β * (Real.pi / (3 * |β|))) = 1 / 2 := by
+    rw [show Real.pi / (3 * |β|) = (Real.pi / 3) / |β| by ring, hcos_div, Real.cos_pi_div_three]
+  have hsin_3 : Real.sin (β * (Real.pi / (3 * |β|))) = s * (Real.sqrt 3 / 2) := by
+    rw [show Real.pi / (3 * |β|) = (Real.pi / 3) / |β| by ring, hsin_div, Real.sin_pi_div_three]
+  have hcos_4 : Real.cos (β * (Real.pi / (4 * |β|))) = Real.sqrt 2 / 2 := by
+    rw [show Real.pi / (4 * |β|) = (Real.pi / 4) / |β| by ring, hcos_div, Real.cos_pi_div_four]
+  have hsin_4 : Real.sin (β * (Real.pi / (4 * |β|))) = s * (Real.sqrt 2 / 2) := by
+    rw [show Real.pi / (4 * |β|) = (Real.pi / 4) / |β| by ring, hsin_div, Real.sin_pi_div_four]
+  have hcos_6 : Real.cos (β * (Real.pi / (6 * |β|))) = Real.sqrt 3 / 2 := by
+    rw [show Real.pi / (6 * |β|) = (Real.pi / 6) / |β| by ring, hcos_div, Real.cos_pi_div_six]
+  have hsin_6 : Real.sin (β * (Real.pi / (6 * |β|))) = s * (1 / 2) := by
+    rw [show Real.pi / (6 * |β|) = (Real.pi / 6) / |β| by ring, hsin_div, Real.sin_pi_div_six]
+  have h1 : (mobiSpaceUnderdamping α hβ).q (0, z₀) a₃ (0, z₁) = (0, z₆) := by
     apply Prod.ext
     · simp only [MobiSpace.q]
       rw [@prodChi_linear_of_ne unitInterval _ ℝ _ ℝ
-        (Set.Ico (0 : ℝ) (Real.pi / |(1 : ℝ)|)) _ _ _ instI _ _
-        (underdamping_det 0 one_ne_zero) _ 0 z₀ a₃ 0 z₁ hz01]
+        (Set.Ico (0 : ℝ) (Real.pi / |β|)) _ _ _ instI _ _
+        (underdamping_det α hβ) _ 0 z₀ a₃ 0 z₁ hz01]
       simp [smul_eq_mul]
     · apply Subtype.ext
-      change (1 - (1 / 3 : ℝ)) * 0 + (1 / 3 : ℝ) * (Real.pi / 2) = Real.pi / 6
+      change (1 - (1 / 3 : ℝ)) * 0 + (1 / 3 : ℝ) * (Real.pi / (2 * |β|)) = Real.pi / (6 * |β|)
       ring
-  have h2 : (mobiSpaceUnderdamping 0 one_ne_zero).q (1, z₁) a₃ (0, z₀) =
-      (Real.sqrt 3 / 2, ⟨Real.pi / 3, ⟨by linarith [Real.pi_pos], hpi3_lt⟩⟩) := by
+  have h2 : (mobiSpaceUnderdamping α hβ).q (1, z₁) a₃ (0, z₀) =
+      ((Real.sqrt 3 / 2) / u ^ 2, z₃) := by
     apply Prod.ext
     · simp only [MobiSpace.q]
       rw [@prodChi_linear_of_ne unitInterval _ ℝ _ ℝ
-        (Set.Ico (0 : ℝ) (Real.pi / |(1 : ℝ)|)) _ _ _ instI _ _
-        (underdamping_det 0 one_ne_zero) _ 1 z₁ a₃ 0 z₀ hz01.symm]
-      have hq_val : (instI.q z₁ a₃ z₀ : ℝ) = Real.pi / 3 := by
-        change (1 - (1 / 3 : ℝ)) * (Real.pi / 2) + (1 / 3 : ℝ) * 0 = Real.pi / 3
+        (Set.Ico (0 : ℝ) (Real.pi / |β|)) _ _ _ instI _ _
+        (underdamping_det α hβ) _ 1 z₁ a₃ 0 z₀ hz01.symm]
+      have hq_val : (instI.q z₁ a₃ z₀ : ℝ) = Real.pi / (3 * |β|) := by
+        change (1 - (1 / 3 : ℝ)) * (Real.pi / (2 * |β|)) + (1 / 3 : ℝ) * 0 =
+          Real.pi / (3 * |β|)
         ring
       dsimp [smul_eq_mul, z₀, z₁]
       rw [hq_val]
-      simp only [zero_mul, Real.exp_zero, one_mul, mul_zero, Real.sin_zero, Real.cos_zero,
-        Real.sin_pi_div_two, Real.cos_pi_div_two, Real.sin_pi_div_three, Real.cos_pi_div_three]
+      simp only [mul_zero, Real.exp_zero, Real.sin_zero, Real.cos_zero]
+      rw [hu4, hu6, hcos_2, hsin_2, hcos_3, hsin_3]
+      field_simp [hu_ne, hs_ne]
       ring
     · apply Subtype.ext
-      change (1 - (1 / 3 : ℝ)) * (Real.pi / 2) + (1 / 3 : ℝ) * 0 = Real.pi / 3
+      change (1 - (1 / 3 : ℝ)) * (Real.pi / (2 * |β|)) + (1 / 3 : ℝ) * 0 = Real.pi / (3 * |β|)
       ring
-  have hpi4_lt : Real.pi / 4 < Real.pi / |(1 : ℝ)| := by
-    rw [abs_one, div_one]; linarith [Real.pi_pos]
-  have h3 : (mobiSpaceUnderdamping 0 one_ne_zero).q (0, z₀) half (1, z₁) =
-      (Real.sqrt 2 / 2, ⟨Real.pi / 4, ⟨by linarith [Real.pi_pos], hpi4_lt⟩⟩) := by
+  have h3 : (mobiSpaceUnderdamping α hβ).q (0, z₀) half (1, z₁) =
+      ((Real.sqrt 2 / 2) / u ^ 3, z₄) := by
     apply Prod.ext
     · simp only [MobiSpace.q]
       rw [@prodChi_linear_of_ne unitInterval _ ℝ _ ℝ
-        (Set.Ico (0 : ℝ) (Real.pi / |(1 : ℝ)|)) _ _ _ instI _ _
-        (underdamping_det 0 one_ne_zero) _ 0 z₀ half 1 z₁ hz01]
-      have hq_val : (instI.q z₀ half z₁ : ℝ) = Real.pi / 4 := by
-        change (1 - (1 / 2 : ℝ)) * 0 + (1 / 2 : ℝ) * (Real.pi / 2) = Real.pi / 4
+        (Set.Ico (0 : ℝ) (Real.pi / |β|)) _ _ _ instI _ _
+        (underdamping_det α hβ) _ 0 z₀ half 1 z₁ hz01]
+      have hq_val : (instI.q z₀ half z₁ : ℝ) = Real.pi / (4 * |β|) := by
+        change (1 - (1 / 2 : ℝ)) * 0 + (1 / 2 : ℝ) * (Real.pi / (2 * |β|)) =
+          Real.pi / (4 * |β|)
         ring
       dsimp [smul_eq_mul, z₀, z₁]
       rw [hq_val]
-      simp only [zero_mul, Real.exp_zero, one_mul, mul_zero, Real.sin_zero, Real.cos_zero,
-        Real.sin_pi_div_two, Real.cos_pi_div_two, Real.sin_pi_div_four, Real.cos_pi_div_four]
+      simp only [mul_zero, Real.exp_zero, Real.sin_zero, Real.cos_zero]
+      rw [hu3, hu6, hcos_2, hsin_2, hcos_4, hsin_4]
+      field_simp [hu_ne, hs_ne]
       ring
     · apply Subtype.ext
-      change (1 - (1 / 2 : ℝ)) * 0 + (1 / 2 : ℝ) * (Real.pi / 2) = Real.pi / 4
+      change (1 - (1 / 2 : ℝ)) * 0 + (1 / 2 : ℝ) * (Real.pi / (2 * |β|)) = Real.pi / (4 * |β|)
       ring
-  have h4 : (mobiSpaceUnderdamping 0 one_ne_zero).q (0, z₁) half (0, z₀) =
-      (0, ⟨Real.pi / 4, ⟨by linarith [Real.pi_pos], hpi4_lt⟩⟩) := by
+  have h4 : (mobiSpaceUnderdamping α hβ).q (0, z₁) half (0, z₀) = (0, z₄) := by
     apply Prod.ext
     · simp only [MobiSpace.q]
       rw [@prodChi_linear_of_ne unitInterval _ ℝ _ ℝ
-        (Set.Ico (0 : ℝ) (Real.pi / |(1 : ℝ)|)) _ _ _ instI _ _
-        (underdamping_det 0 one_ne_zero) _ 0 z₁ half 0 z₀ hz01.symm]
+        (Set.Ico (0 : ℝ) (Real.pi / |β|)) _ _ _ instI _ _
+        (underdamping_det α hβ) _ 0 z₁ half 0 z₀ hz01.symm]
       simp [smul_eq_mul]
     · apply Subtype.ext
-      change (1 - (1 / 2 : ℝ)) * (Real.pi / 2) + (1 / 2 : ℝ) * 0 = Real.pi / 4
+      change (1 - (1 / 2 : ℝ)) * (Real.pi / (2 * |β|)) + (1 / 2 : ℝ) * 0 = Real.pi / (4 * |β|)
       ring
   rw [h1, h2, h3, h4] at haff
-  have hz63 : (⟨Real.pi / 6, ⟨by linarith [Real.pi_pos], hpi6_lt⟩⟩ :
-      Set.Ico (0 : ℝ) (Real.pi / |(1 : ℝ)|)) ≠
-      ⟨Real.pi / 3, ⟨by linarith [Real.pi_pos], hpi3_lt⟩⟩ := by
+  have hz63 : z₆ ≠ z₃ := by
     intro h
-    have := congrArg Subtype.val h
-    dsimp at this
+    have hval := congrArg Subtype.val h
+    dsimp [z₆, z₃] at hval
+    have hmul := congrArg (· * (6 * |β|)) hval
+    field_simp [hB_pos.ne'] at hmul
     linarith [Real.pi_pos]
-  have h5 : (mobiSpaceUnderdamping 0 one_ne_zero).q
-      (0, ⟨Real.pi / 6, ⟨by linarith [Real.pi_pos], hpi6_lt⟩⟩) half
-      (Real.sqrt 3 / 2, ⟨Real.pi / 3, ⟨by linarith [Real.pi_pos], hpi3_lt⟩⟩) =
-      ((3 * Real.sqrt 2 - Real.sqrt 6) / 4,
-        ⟨Real.pi / 4, ⟨by linarith [Real.pi_pos], hpi4_lt⟩⟩) := by
+  have h5 : (mobiSpaceUnderdamping α hβ).q (0, z₆) half ((Real.sqrt 3 / 2) / u ^ 2, z₃) =
+      (((3 * Real.sqrt 2 - Real.sqrt 6) / 4) / u ^ 3, z₄) := by
     apply Prod.ext
     · simp only [MobiSpace.q]
       rw [@prodChi_linear_of_ne unitInterval _ ℝ _ ℝ
-        (Set.Ico (0 : ℝ) (Real.pi / |(1 : ℝ)|)) _ _ _ instI _ _
-        (underdamping_det 0 one_ne_zero) _
-        0 ⟨Real.pi / 6, ⟨by linarith [Real.pi_pos], hpi6_lt⟩⟩ half
-        (Real.sqrt 3 / 2) ⟨Real.pi / 3, ⟨by linarith [Real.pi_pos], hpi3_lt⟩⟩ hz63]
-      have hq_val : (instI.q ⟨Real.pi / 6, ⟨by linarith [Real.pi_pos], hpi6_lt⟩⟩ half
-          ⟨Real.pi / 3, ⟨by linarith [Real.pi_pos], hpi3_lt⟩⟩ : ℝ) = Real.pi / 4 := by
-        change (1 - (1 / 2 : ℝ)) * (Real.pi / 6) + (1 / 2 : ℝ) * (Real.pi / 3) = Real.pi / 4
+        (Set.Ico (0 : ℝ) (Real.pi / |β|)) _ _ _ instI _ _
+        (underdamping_det α hβ) _ 0 z₆ half ((Real.sqrt 3 / 2) / u ^ 2) z₃ hz63]
+      have hq_val : (instI.q z₆ half z₃ : ℝ) = Real.pi / (4 * |β|) := by
+        change (1 - (1 / 2 : ℝ)) * (Real.pi / (6 * |β|)) +
+          (1 / 2 : ℝ) * (Real.pi / (3 * |β|)) = Real.pi / (4 * |β|)
         ring
-      dsimp [smul_eq_mul]
-      rw [hq_val]
-      simp only [zero_mul, Real.exp_zero, one_mul,
-        Real.sin_pi_div_six, Real.cos_pi_div_six,
-        Real.sin_pi_div_three, Real.cos_pi_div_three,
-        Real.sin_pi_div_four, Real.cos_pi_div_four]
+      dsimp [smul_eq_mul, z₆, z₃]
+      rw [hq_val, hu2, hu3, hu4, hcos_6, hsin_6, hcos_3, hsin_3, hcos_4, hsin_4]
       have hsq6 : Real.sqrt 2 * Real.sqrt 3 = Real.sqrt 6 := by
         rw [← Real.sqrt_mul (by norm_num)]; norm_num
-      ring_nf
-      rw [Real.sq_sqrt (by norm_num)]
-      linarith
+      have hsq3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+      have hden_eq : u ^ 2 * (s * (1 / 2)) * (u ^ 4 * (1 / 2)) -
+          u ^ 4 * (s * (Real.sqrt 3 / 2)) * (u ^ 2 * (Real.sqrt 3 / 2)) =
+          -(u ^ 6 * s / 2) := by
+        linear_combination -(u ^ 6 * s / 4) * hsq3
+      rw [hden_eq]
+      field_simp [hu_ne, hs_ne]
+      linear_combination 4 * Real.sqrt 2 * hsq3 - 4 * hsq6
     · apply Subtype.ext
-      change (1 - (1 / 2 : ℝ)) * (Real.pi / 6) + (1 / 2 : ℝ) * (Real.pi / 3) = Real.pi / 4
+      change (1 - (1 / 2 : ℝ)) * (Real.pi / (6 * |β|)) +
+        (1 / 2 : ℝ) * (Real.pi / (3 * |β|)) = Real.pi / (4 * |β|)
       ring
   rw [h5] at haff
   have hfst := congrArg Prod.fst haff
   simp only [MobiSpace.q, prodChi, dite_true] at hfst
-  change (3 * Real.sqrt 2 - Real.sqrt 6) / 4 =
-    (1 - (1 / 3 : ℝ)) * (Real.sqrt 2 / 2) + (1 / 3 : ℝ) * 0 at hfst
+  change ((3 * Real.sqrt 2 - Real.sqrt 6) / 4) / u ^ 3 =
+    (1 - (1 / 3 : ℝ)) * ((Real.sqrt 2 / 2) / u ^ 3) + (1 / 3 : ℝ) * 0 at hfst
+  have hmul := congrArg (· * u ^ 3) hfst
+  field_simp [hu_ne] at hmul
   have hlin : 5 * Real.sqrt 2 = 3 * Real.sqrt 6 := by linarith
   have hsq : (5 * Real.sqrt 2) ^ 2 = (3 * Real.sqrt 6) ^ 2 := congrArg (· ^ 2) hlin
   ring_nf at hsq

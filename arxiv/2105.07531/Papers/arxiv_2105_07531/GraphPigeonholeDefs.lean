@@ -79,12 +79,14 @@ structure BoundedBipartiteGraphFamily (d : ℕ) where
 
 theorem mIndTerm_isLCAt {d di : ℕ} (G : BoundedBipartiteGraphFamily d) {s_n : IndTerm}
     (hn : s_n.IsLCAt di) : (mIndTerm G s_n).IsLCAt di :=
-  fun _ ↦ hn
+  show (IndTerm.app 1 (fun v ↦ G.numPigeons (v 0)) fun _ ↦ s_n).IsLCAt di from fun _ ↦ hn
 
 theorem graphEdgeTerm_isLCAt {R : Type*} [Zero R] [One R] {d di : ℕ}
     (G : BoundedBipartiteGraphFamily d) {s_n s_i s_j : IndTerm}
     (hn : s_n.IsLCAt di) (hi : s_i.IsLCAt di) (hj : s_j.IsLCAt di) :
     (graphEdgeTerm R G s_n s_i s_j).IsLCAt di 0 := by
+  change (RingTerm.app 3 (fun v ↦ if G.adj (v 0) (v 1) (v 2) then (1 : R) else 0) _).IsLCAt
+    di 0
   intro r
   by_cases h0 : r.val = 0
   · simp [h0, hn]
@@ -287,6 +289,8 @@ theorem graphTheta_inst2 {R : Type*} [Zero R] [One R] {d : ℕ}
     (hn : s_n.IsLC) (hi : s_i.IsLC) :
     (graphTheta R G s_n).inst2 s_i s_j =
       .mul (.oracle (pairIndTerm s_i s_j)) (graphEdgeTerm R G s_n s_i s_j) := by
+  change RingTerm.inst2 (.mul (.oracle (pairIndTerm (.bvar 1) (.bvar 0)))
+    (.app 3 (fun v ↦ if G.adj (v 0) (v 1) (v 2) then (1 : R) else 0) _)) s_i s_j = _
   dsimp only [graphTheta, RingTerm.inst2_eq_openInd, pairIndTerm, graphEdgeTerm,
     IndTerm.binApp_eq_app, RingTerm.openInd_fvar, RingTerm.openInd_bvar, RingTerm.openInd_oracle,
     RingTerm.openInd_app, RingTerm.openInd_add, RingTerm.openInd_neg, RingTerm.openInd_mul,
@@ -410,6 +414,8 @@ theorem openInd_graphEdge_left {d : ℕ} (G : BoundedBipartiteGraphFamily d)
     {s_n s_j u : IndTerm} (hn : s_n.IsLC) :
     (graphEdgeTerm R G s_n (.bvar 0) s_j).openInd 0 u =
       graphEdgeTerm R G s_n u (s_j.openInd 0 u) := by
+  change (RingTerm.app 3 (fun v ↦ if G.adj (v 0) (v 1) (v 2) then (1 : R) else 0)
+    (fun r ↦ if r.val = 0 then s_n else if r.val = 1 then .bvar 0 else s_j)).openInd 0 u = _
   dsimp only [graphEdgeTerm, RingTerm.openInd_fvar, RingTerm.openInd_bvar,
     RingTerm.openInd_oracle, RingTerm.openInd_app, RingTerm.openInd_add, RingTerm.openInd_neg,
     RingTerm.openInd_mul, RingTerm.openInd_bigSum]
@@ -423,6 +429,8 @@ theorem openInd_graphEdge_right {d : ℕ} (G : BoundedBipartiteGraphFamily d)
     {s_n s_i u : IndTerm} (hn : s_n.IsLC) :
     (graphEdgeTerm R G s_n s_i (.bvar 0)).openInd 0 u =
       graphEdgeTerm R G s_n (s_i.openInd 0 u) u := by
+  change (RingTerm.app 3 (fun v ↦ if G.adj (v 0) (v 1) (v 2) then (1 : R) else 0)
+    (fun r ↦ if r.val = 0 then s_n else if r.val = 1 then s_i else .bvar 0)).openInd 0 u = _
   dsimp only [graphEdgeTerm, RingTerm.openInd_fvar, RingTerm.openInd_bvar,
     RingTerm.openInd_oracle, RingTerm.openInd_app, RingTerm.openInd_add, RingTerm.openInd_neg,
     RingTerm.openInd_mul, RingTerm.openInd_bigSum]

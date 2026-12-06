@@ -3,30 +3,29 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frederik Geth, James Foster, "Improving
    Optimal Power Flow Relaxations Using 3-Cycle Second-Order Cone Constraints",
-   arXiv:2104.06695, https://arxiv.org/abs/2104.06695. Original paper copyright (c) 2021 the
+   arXiv:2104.06695v1, https://arxiv.org/abs/2104.06695. Original paper copyright (c) 2021 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md. -/
 
 public import PaperLib.Optimization.Conic.ComplexKimKojima
-public import Papers.arxiv_2104_06695.Defs
 
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.LinearAlgebra.Matrix.Block
 
 /-!
-# Complex Kim–Kojima–Yamashita SDP-to-SOC Relaxation (`arXiv:2104.06695`, Section 2)
+# Complex Kim–Kojima–Yamashita SDP-to-SOC Relaxation (`arXiv:2104.06695v1`, Section 2)
 
 Formalization of Section 2 (`UnbalancedSDPSOC.tex`, lines 355–397) of Geth and Foster
-(`arXiv:2104.06695`), placed strictly inside `namespace Papers.arxiv_2104_06695`.
+(`arXiv:2104.06695v1`), placed strictly inside `namespace Papers.arxiv_2104_06695`.
 
 This module recalls the canonical complex Kim–Kojima–Yamashita relaxation from
 `PaperLib.Optimization.Conic.ComplexKimKojima` (including `posSemidef_mul_conjTranspose_self`,
-`exists_eq_mul_conjTranspose_of_posSemidef`, `kimKojima_ineq`, and `kimKojima_ineq_diag`) and
-establishes the paper's Frobenius inner product identities, matrix-product inequality,
-real/imaginary expanded formulations, and a non-degenerate complex witness under standard Lean
-axioms.
+`exists_eq_mul_conjTranspose_of_posSemidef`, `kimKojima_ineq`, `kimKojima_ineq_diag`, and
+`kimKojima_ineq_hermPsdCone_diag`) and establishes the paper's Frobenius inner product identities,
+matrix-product inequality, real/imaginary expanded formulations, and a non-degenerate complex
+witness under standard Lean axioms.
 -/
 
 public section
@@ -255,7 +254,7 @@ theorem inner_frob_eq_ofReal_hermTraceInner {n : Type*} [Fintype n] {C A : Matri
   exact Complex.ext rfl (by simp [him])
 
 /-- For positive semidefinite Hermitian matrices `C` and `A`, the Frobenius inner product
-`inner ℂ C A` is nonnegative in the complex partial order (`\eqref{eq_frob_def}`). -/
+`inner ℂ C A` is nonnegative in the complex partial order (`UnbalancedSDPSOC.tex`, line 383). -/
 theorem inner_frob_nonneg_of_posSemidef {n : Type*} [Fintype n] {C A : Matrix n n ℂ}
     (hC : C.PosSemidef) (hA : A.PosSemidef) : 0 ≤ inner ℂ C A := by
   rw [inner_frob_eq_ofReal_hermTraceInner hC.isHermitian hA.isHermitian, Complex.zero_le_real]
@@ -267,7 +266,7 @@ theorem inner_frob_re_nonneg_of_posSemidef {n : Type*} [Fintype n] {C A : Matrix
   rw [inner_frob_eq_ofReal_hermTraceInner hC.isHermitian hA.isHermitian, Complex.ofReal_re]
   exact hC.hermTraceInner_nonneg hA
 
-/-- Matrix-product form of the Kim–Kojima–Yamashita inequality (`\eqref{eq_kimkojima_result}`):
+/-- Matrix-product form of the Kim–Kojima–Yamashita inequality (`UnbalancedSDPSOC.tex`, line 387):
 `((cᴴ a)ᴴ (cᴴ a))_{(), ()} ≤ α * inner ℂ (c * cᴴ) A`. -/
 theorem kimKojima_ineq_matrix {n q : Type*} [Fintype n] [Fintype q]
     {α : ℝ} {a : n → ℂ} {A : Matrix n n ℂ}
@@ -326,7 +325,7 @@ theorem conjTranspose_mulVec_im_eq {n q : Type*} [Fintype n]
     Finset.sum_neg_distrib]
 
 /-- Expanded real-arithmetic form of the Kim–Kojima–Yamashita inequality
-(`\eqref{eq_kimkojima_result}`, `UnbalancedSDPSOC.tex`, lines 387–396). -/
+(`UnbalancedSDPSOC.tex`, lines 387–396). -/
 theorem kimKojima_ineq_re_im {n q : Type*} [Fintype n] [Fintype q]
     {α : ℝ} {a : n → ℂ} {A : Matrix n n ℂ}
     (hM : (hermBlockPartition α a A).PosSemidef) (c : Matrix n q ℂ) :
@@ -381,8 +380,8 @@ theorem kimKojima_nondegenerate_witness :
         ProperCone.secondOrderCone (WithLp 2 (ℝ × EuclideanSpace ℝ (Fin 2 × Bool))) ∧
       ∑ k : Fin 2, Complex.normSq ((cᴴ *ᵥ a) k) = α * Matrix.hermTraceInner (c * cᴴ) A := by
   intro u₀ u α a A c
-  let uExt : Unit ⊕ Fin 2 → ℂ := Sum.elim (fun _ ↦ u₀) u
-  have heq : hermBlockPartition α a A = Matrix.vecMulVec uExt (star uExt) := by
+  have heq : hermBlockPartition α a A =
+      Matrix.vecMulVec (Sum.elim (fun _ ↦ u₀) u) (star (Sum.elim (fun _ ↦ u₀) u)) := by
     ext x y
     cases x <;> cases y
     · change (α : ℂ) = u₀ * star u₀
@@ -393,7 +392,7 @@ theorem kimKojima_nondegenerate_witness :
     · rfl
   have hM : (hermBlockPartition α a A).PosSemidef := by
     rw [heq]
-    exact Matrix.posSemidef_vecMulVec_self_star uExt
+    exact Matrix.posSemidef_vecMulVec_self_star _
   have hα : 0 < α := by norm_num [α, u₀, Complex.normSq]
   have ha0 : (a 0).im ≠ 0 := by norm_num [a, u, u₀]
   have hA01 : (A 0 1).im ≠ 0 := by norm_num [A, u, Matrix.vecMulVec_apply]

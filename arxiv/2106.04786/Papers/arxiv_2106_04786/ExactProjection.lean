@@ -22,10 +22,10 @@ of O. P. Ferreira, M. V. Lemes, and L. F. Prudente, *"On the inexact scaled grad
 method"* (`arXiv:2106.04786v1`), covering:
 
 - Definition of `exactProj C D v` via `MonotoneOperator.metricProj`, feasibility (`exactProj_mem`),
-  variational inequality (`exactProj_vi`, `exactProj_eq_iff_vi` for Lemma ``),
-  and quadratic optimality characterization (`exactProj_eq_iff_isMinOn` for `\eqref{eq:exactM}`).
+  variational inequality (`exactProj_vi`, `exactProj_eq_iff_vi` for Lemma 3),
+  and quadratic optimality characterization (`exactProj_eq_iff_isMinOn` for Eq. (5)).
 - Pythagorean inequality (`exactProj_weightedNorm_sq_add_le`) and projection bounds.
-- Continuity and Lipschitz properties (`re:cproj`): $D$-nonexpansiveness
+- Continuity and Lipschitz properties (Remark 1): $D$-nonexpansiveness
   (`exactProj_weightedNorm_nonexpansive`), $\mu$-Lipschitz continuity (`norm_exactProj_sub_le`,
   `exactProj_lipschitzWith`), and joint continuity in $(D, z)$ (`tendsto_exactProj_of_tendsto`).
 
@@ -42,9 +42,9 @@ method"* (`arXiv:2106.04786v1`), covering:
 ## Source correspondence
 
 - `SGPMNonMon4Junho2021.tex` (`arXiv:2106.04786v1`), Section 2.1:
-  - `\eqref{eq:exactM}` (line 154): `exactProj`, `exactProj_eq_iff_isMinOn`.
-  - `` (line 159): `exactProj_eq_iff_vi`.
-  - `` (line 163): `exactProj_weightedNorm_nonexpansive`,
+  - Eq. (5) (`SGPMNonMon4Junho2021.tex:154–156`): `exactProj`, `exactProj_eq_iff_isMinOn`.
+  - Lemma 3 (`SGPMNonMon4Junho2021.tex:159–161`): `exactProj_eq_iff_vi`.
+  - Remark 1 (`SGPMNonMon4Junho2021.tex:163–165`): `exactProj_weightedNorm_nonexpansive`,
     `norm_exactProj_sub_le`, `exactProj_lipschitzWith`, `tendsto_exactProj_of_tendsto`.
 
 ## Formalization Notes
@@ -52,7 +52,7 @@ method"* (`arXiv:2106.04786v1`), covering:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped BigOperators InnerProductSpace Matrix MatrixOrder RealInnerProductSpace
@@ -61,19 +61,21 @@ namespace Papers.arxiv_2106_04786
 
 variable {n : ℕ}
 
-/-! ### Exact Weighted Metric Projection (`\eqref{eq:exactM}`, `pr:cham`, `re:cproj`) -/
+/-! ### Exact Weighted Metric Projection (Eq. (5), Lemma 3, Remark 1) -/
 
 section ExactProjection
 
 /-- Exact $D$-weighted metric projection $\mathcal{P}_C^D(v) = \arg\min_{z \in C} \|z - v\|_D^2$.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def exactProj (C : Set (EuclideanSpace ℝ (Fin n))) (D : Matrix (Fin n) (Fin n) ℝ)
     (v : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   MonotoneOperator.metricProj (Matrix.toEuclideanCLM (𝕜 := ℝ) D) C v
 
 theorem exactProj_def (C : Set (EuclideanSpace ℝ (Fin n))) (D : Matrix (Fin n) (Fin n) ℝ)
     (v : EuclideanSpace ℝ (Fin n)) :
-    exactProj C D v = MonotoneOperator.metricProj (Matrix.toEuclideanCLM (𝕜 := ℝ) D) C v := rfl
+    exactProj C D v = MonotoneOperator.metricProj (Matrix.toEuclideanCLM (𝕜 := ℝ) D) C v := by
+  rfl
 
 /-- The exact $D$-weighted projection of `v` onto nonempty closed convex `C` lies in `C`. -/
 theorem exactProj_mem {μ : ℝ} (hμ : 1 ≤ μ) {D : Matrix (Fin n) (Fin n) ℝ}

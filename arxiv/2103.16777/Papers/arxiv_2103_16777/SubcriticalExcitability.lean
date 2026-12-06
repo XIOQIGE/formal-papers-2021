@@ -72,7 +72,7 @@ spike trajectories at `B = -1`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_16777
 

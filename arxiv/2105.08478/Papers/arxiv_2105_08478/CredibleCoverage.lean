@@ -14,6 +14,7 @@ public import Papers.arxiv_2105_08478.AlmostExactRecovery
 public import Papers.arxiv_2105_08478.ExactRecovery
 public import Papers.arxiv_2105_08478.Uncertainty
 
+import Papers.arxiv_2105_08478.PriorRatioBounds
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
@@ -48,7 +49,7 @@ hyperparameter boundaries (`0 < α, β < 1` and `n < α + β - 2`), under standa
     `neg_log_rho_half_quarter_le_10`, `n2_flipped_exp_bound`, `n2_half_quarter_bot_vals`,
     `n2_beta_rhs_lt_one`, `betaPrior_two_half_lt_zeroParam`, `betaPrior_two_credibleSet_and_odds`,
     `betaPrior_two_one_ratio`, `betaPrior_two_one_credibleSet_and_odds`
-- **Errata counterexamples**:
+- **Statement-discrepancy counterexamples**:
   - `credibleSet_coverage_dense_counterexample_flipped_ineq`
   - `credibleSet_coverage_dense_beta_counterexample_of_lt_one`,
     `credibleSet_coverage_dense_beta_counterexample_of_gt_n`
@@ -58,13 +59,13 @@ hyperparameter boundaries (`0 < α, β < 1` and `n < α + β - 2`), under standa
 ## Source correspondence
 
 - `withmorepriors.tex`, Section 5
-  (`\label{sec:pbmuncertainty}`, and the corollary
-  following `\label{lem:coverageofenlargedcrediblesets}`), `arXiv:2105.08478v1`.
+  (`withmorepriors.tex:852-930`, and Corollary 5.4
+  following Lemma 5.3), `arXiv:2105.08478v1`.
 
 ## Formalization Notes
 
 - Dense-phase credible-set coverage inherits the reversed Hellinger-affinity inequality from
-  `\label{lem:boundforconstantpq}` (counterexample
+  Theorem 4.1 (`withmorepriors.tex:788-791`; counterexample
   `credibleSet_coverage_dense_counterexample_flipped_ineq`).
 - Beta-Bernoulli credible-set and enlarged credible-set coverage bounds require `1 ≤ α`, `1 ≤ β`,
   and `α + β - 2 ≤ n` (counterexamples `credibleSet_coverage_dense_beta_counterexample_of_lt_one`,
@@ -551,7 +552,7 @@ theorem betaPrior_two_one_credibleSet_and_odds {p q : ℝ} (a : ℝ)
   prior_two_credibleSet_and_odds hp hq (isPosPrior_betaPrior (by norm_num) ha one_pos)
     (betaPrior_two_one_ratio ha) h1 h2
 
-/-! ### Section 4: Errata Counterexamples -/
+/-! ### Section 4: Statement-Discrepancy Counterexamples -/
 
 /-- Counterexample showing that the dense-phase credible-set coverage bound fails under the
 reversed inequality `-log ρ(p, q) ≤ c` even for the uniform prior with `p ≠ q` and minimal-size
@@ -633,6 +634,25 @@ private lemma n2_beta_dense_zero_lt_rhs (p q : ℝ) :
       (32 * Real.sqrt 2 * Real.exp (-4) * Real.exp (2 * Real.exp (-5))) / 2 by ring]
   linarith [n2_beta_rhs_lt_one]
 
+private lemma beta_symm_n2_credibleSet_witness (m : ℕ) (a₀ : ℝ) (ha₀ : 0 < a₀)
+    (hp : (1 - 1 / (10 : ℝ) ^ m) ∈ Set.Ioo 0 1)
+    (hq : (1 / (10 : ℝ) ^ m) ∈ Set.Ioo 0 1)
+    (hcond1 : 1 / (10 : ℝ) ^ m < (a₀ + 1) / a₀ * (1 - 1 / (10 : ℝ) ^ m))
+    (hcond2 : 1 - 1 / (10 : ℝ) ^ m < (a₀ + 1) / a₀ * (1 - (1 - 1 / (10 : ℝ) ^ m))) :
+    IsCredibleSet (1 - 1 / (10 : ℝ) ^ m) (1 / (10 : ℝ) ^ m)
+      (betaPrior 2 a₀ a₀) (1 / 2) (fun _ ↦ {zeroParam 2}) :=
+  (betaPrior_two_credibleSet_and_odds a₀ hp hq ha₀ hcond1 hcond2).1
+
+private lemma beta_one_n2_credibleSet_witness (m : ℕ) (a₀ : ℝ) (ha₀ : 0 < a₀)
+    (hp : (1 - 1 / (10 : ℝ) ^ m) ∈ Set.Ioo 0 1)
+    (hq : (1 / (10 : ℝ) ^ m) ∈ Set.Ioo 0 1)
+    (hcond1 : 1 / (10 : ℝ) ^ m < (1 / a₀ + (a₀ + 1) / 2) * (1 - 1 / (10 : ℝ) ^ m))
+    (hcond2 :
+      1 - 1 / (10 : ℝ) ^ m < (1 / a₀ + (a₀ + 1) / 2) * (1 - (1 - 1 / (10 : ℝ) ^ m))) :
+    IsCredibleSet (1 - 1 / (10 : ℝ) ^ m) (1 / (10 : ℝ) ^ m)
+      (betaPrior 2 a₀ 1) (1 / 2) (fun _ ↦ {zeroParam 2}) :=
+  (betaPrior_two_one_credibleSet_and_odds a₀ hp hq ha₀ hcond1 hcond2).1
+
 /-- Counterexample showing that the Beta-Bernoulli dense-phase credible-set coverage bound fails
 when `0 < α, β < 1` (`n = 2`, `p = 1 - 10^{-6}`, `q = 10^{-6}`, `α = β = 10^{-8}`, `c = 5`,
 `γ = 1 / 2`). -/
@@ -647,18 +667,14 @@ theorem credibleSet_coverage_dense_beta_counterexample_of_lt_one :
         1 - (2 * Real.sqrt 2 / (1 - γ)) * n *
           Real.exp (-(2 * c - (2 + 2 * Real.log 2)) * n / 4) *
           Real.exp (n * Real.exp (-c * n / 2)) := by
-  let q₀ : ℝ := 1 / (10 : ℝ) ^ 6
-  let p₀ : ℝ := 1 - q₀
-  let a₀ : ℝ := 1 / (10 : ℝ) ^ 8
-  let D : SimpleGraph (Fin 2) → Finset (ParamSpace 2) := fun _ ↦ {zeroParam 2}
-  have hp : p₀ ∈ Set.Ioo 0 1 := ⟨by norm_num [p₀, q₀], by norm_num [p₀, q₀]⟩
-  have hq : q₀ ∈ Set.Ioo 0 1 := ⟨by norm_num [q₀], by norm_num [q₀]⟩
-  have hcred := (betaPrior_two_credibleSet_and_odds a₀ hp hq (by norm_num [a₀])
-    (by norm_num [p₀, q₀, a₀]) (by norm_num [p₀, q₀, a₀])).1
-  exact ⟨2, p₀, q₀, a₀, a₀, 5, 1 / 2, paramTwoOne, D, le_rfl, hp, hq,
-    by norm_num [p₀, q₀], by norm_num [a₀], by norm_num [a₀], by norm_num [a₀],
-    by norm_num [a₀], by norm_num [a₀], by norm_num, by norm_num, hcred,
-    neg_log_rho_one_sub_1e6_ge_5, n2_beta_dense_zero_lt_rhs p₀ q₀⟩
+  have hp : (1 - 1 / (10 : ℝ) ^ 6) ∈ Set.Ioo 0 1 := by constructor <;> norm_num
+  have hq : (1 / (10 : ℝ) ^ 6) ∈ Set.Ioo 0 1 := by constructor <;> norm_num
+  exact ⟨2, 1 - 1 / (10 : ℝ) ^ 6, 1 / (10 : ℝ) ^ 6, 1 / (10 : ℝ) ^ 8, 1 / (10 : ℝ) ^ 8, 5, 1 / 2,
+    paramTwoOne, fun _ ↦ {zeroParam 2}, le_rfl, hp, hq, by norm_num, by norm_num, by norm_num,
+    by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
+    beta_symm_n2_credibleSet_witness 6 (1 / 10 ^ 8) (by norm_num) hp hq (by norm_num)
+      (by norm_num),
+    neg_log_rho_one_sub_1e6_ge_5, n2_beta_dense_zero_lt_rhs _ _⟩
 
 /-- Counterexample showing that the Beta-Bernoulli dense-phase credible-set coverage bound fails
 when `1 ≤ α, β` and `n < α + β - 2` (`n = 2`, `p = 1 - 10^{-6}`, `q = 10^{-6}`, `α = 10^8`,
@@ -674,18 +690,14 @@ theorem credibleSet_coverage_dense_beta_counterexample_of_gt_n :
         1 - (2 * Real.sqrt 2 / (1 - γ)) * n *
           Real.exp (-(2 * c - (2 + 2 * Real.log 2)) * n / 4) *
           Real.exp (n * Real.exp (-c * n / 2)) := by
-  let q₀ : ℝ := 1 / (10 : ℝ) ^ 6
-  let p₀ : ℝ := 1 - q₀
-  let a₀ : ℝ := (10 : ℝ) ^ 8
-  let D : SimpleGraph (Fin 2) → Finset (ParamSpace 2) := fun _ ↦ {zeroParam 2}
-  have hp : p₀ ∈ Set.Ioo 0 1 := ⟨by norm_num [p₀, q₀], by norm_num [p₀, q₀]⟩
-  have hq : q₀ ∈ Set.Ioo 0 1 := ⟨by norm_num [q₀], by norm_num [q₀]⟩
-  have hcred := (betaPrior_two_one_credibleSet_and_odds a₀ hp hq (by norm_num [a₀])
-    (by norm_num [p₀, q₀, a₀]) (by norm_num [p₀, q₀, a₀])).1
-  exact ⟨2, p₀, q₀, a₀, 1, 5, 1 / 2, paramTwoOne, D, le_rfl, hp, hq,
-    by norm_num [p₀, q₀], by norm_num [a₀], le_rfl, by norm_num [a₀],
-    by norm_num, by norm_num, hcred, neg_log_rho_one_sub_1e6_ge_5,
-    n2_beta_dense_zero_lt_rhs p₀ q₀⟩
+  have hp : (1 - 1 / (10 : ℝ) ^ 6) ∈ Set.Ioo 0 1 := by constructor <;> norm_num
+  have hq : (1 / (10 : ℝ) ^ 6) ∈ Set.Ioo 0 1 := by constructor <;> norm_num
+  exact ⟨2, 1 - 1 / (10 : ℝ) ^ 6, 1 / (10 : ℝ) ^ 6, (10 : ℝ) ^ 8, 1, 5, 1 / 2, paramTwoOne,
+    fun _ ↦ {zeroParam 2}, le_rfl, hp, hq, by norm_num, by norm_num, le_rfl, by norm_num,
+    by norm_num, by norm_num,
+    beta_one_n2_credibleSet_witness 6 ((10 : ℝ) ^ 8) (by norm_num) hp hq (by norm_num)
+      (by norm_num),
+    neg_log_rho_one_sub_1e6_ge_5, n2_beta_dense_zero_lt_rhs _ _⟩
 
 private lemma neg_log_rho_one_sub_1e18_ge_18 :
     (36 : ℝ) / (2 : ℕ) ≤
@@ -768,18 +780,14 @@ theorem enlargedCredibleSet_coverage_beta_counterexample_of_lt_one :
       (graphMeasure p q θ.1).real {G | θ ∈ enlargeSet (Nat.ceil (γ * n)) (D G)} <
         1 - (2 * Real.sqrt 2 / (1 - γ)) * Real.exp
           (-(γ * n * (Real.log γ + β₀ / 2 - 1 - (2 + 2 * Real.log 2) / γ) / 4)) := by
-  let q₀ : ℝ := 1 / (10 : ℝ) ^ 18
-  let p₀ : ℝ := 1 - q₀
-  let a₀ : ℝ := 1 / (10 : ℝ) ^ 20
-  let D : SimpleGraph (Fin 2) → Finset (ParamSpace 2) := fun _ ↦ {zeroParam 2}
-  have hp : p₀ ∈ Set.Ioo 0 1 := ⟨by norm_num [p₀, q₀], by norm_num [p₀, q₀]⟩
-  have hq : q₀ ∈ Set.Ioo 0 1 := ⟨by norm_num [q₀], by norm_num [q₀]⟩
-  have hcred := (betaPrior_two_credibleSet_and_odds a₀ hp hq (by norm_num [a₀])
-    (by norm_num [p₀, q₀, a₀]) (by norm_num [p₀, q₀, a₀])).1
-  exact ⟨2, p₀, q₀, a₀, a₀, 36, 1 / 2, paramTwoOne, D, le_rfl, hp, hq,
-    by norm_num [p₀, q₀], by norm_num [a₀], by norm_num [a₀], by norm_num [a₀],
-    by norm_num [a₀], by norm_num [a₀], by norm_num, by norm_num, hcred,
-    neg_log_rho_one_sub_1e18_ge_18, n2_beta_enlarged_zero_lt_rhs p₀ q₀⟩
+  have hp : (1 - 1 / (10 : ℝ) ^ 18) ∈ Set.Ioo 0 1 := by constructor <;> norm_num
+  have hq : (1 / (10 : ℝ) ^ 18) ∈ Set.Ioo 0 1 := by constructor <;> norm_num
+  exact ⟨2, 1 - 1 / (10 : ℝ) ^ 18, 1 / (10 : ℝ) ^ 18, 1 / (10 : ℝ) ^ 20, 1 / (10 : ℝ) ^ 20,
+    36, 1 / 2, paramTwoOne, fun _ ↦ {zeroParam 2}, le_rfl, hp, hq, by norm_num, by norm_num,
+    by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
+    beta_symm_n2_credibleSet_witness 18 (1 / 10 ^ 20) (by norm_num) hp hq (by norm_num)
+      (by norm_num),
+    neg_log_rho_one_sub_1e18_ge_18, n2_beta_enlarged_zero_lt_rhs _ _⟩
 
 /-- Counterexample showing that the Beta-Bernoulli enlarged credible-set coverage bound fails when
 `1 ≤ α, β` and `n < α + β - 2` (`n = 2`, `p = 1 - 10^{-18}`, `q = 10^{-18}`, `α = 10^{20}`,
@@ -794,17 +802,13 @@ theorem enlargedCredibleSet_coverage_beta_counterexample_of_gt_n :
       (graphMeasure p q θ.1).real {G | θ ∈ enlargeSet (Nat.ceil (γ * n)) (D G)} <
         1 - (2 * Real.sqrt 2 / (1 - γ)) * Real.exp
           (-(γ * n * (Real.log γ + β₀ / 2 - 1 - (2 + 2 * Real.log 2) / γ) / 4)) := by
-  let q₀ : ℝ := 1 / (10 : ℝ) ^ 18
-  let p₀ : ℝ := 1 - q₀
-  let a₀ : ℝ := (10 : ℝ) ^ 20
-  let D : SimpleGraph (Fin 2) → Finset (ParamSpace 2) := fun _ ↦ {zeroParam 2}
-  have hp : p₀ ∈ Set.Ioo 0 1 := ⟨by norm_num [p₀, q₀], by norm_num [p₀, q₀]⟩
-  have hq : q₀ ∈ Set.Ioo 0 1 := ⟨by norm_num [q₀], by norm_num [q₀]⟩
-  have hcred := (betaPrior_two_one_credibleSet_and_odds a₀ hp hq (by norm_num [a₀])
-    (by norm_num [p₀, q₀, a₀]) (by norm_num [p₀, q₀, a₀])).1
-  exact ⟨2, p₀, q₀, a₀, 1, 36, 1 / 2, paramTwoOne, D, le_rfl, hp, hq,
-    by norm_num [p₀, q₀], by norm_num [a₀], le_rfl, by norm_num [a₀],
-    by norm_num, by norm_num, hcred, neg_log_rho_one_sub_1e18_ge_18,
-    n2_beta_enlarged_zero_lt_rhs p₀ q₀⟩
+  have hp : (1 - 1 / (10 : ℝ) ^ 18) ∈ Set.Ioo 0 1 := by constructor <;> norm_num
+  have hq : (1 / (10 : ℝ) ^ 18) ∈ Set.Ioo 0 1 := by constructor <;> norm_num
+  exact ⟨2, 1 - 1 / (10 : ℝ) ^ 18, 1 / (10 : ℝ) ^ 18, (10 : ℝ) ^ 20, 1, 36, 1 / 2, paramTwoOne,
+    fun _ ↦ {zeroParam 2}, le_rfl, hp, hq, by norm_num, by norm_num, le_rfl, by norm_num,
+    by norm_num, by norm_num,
+    beta_one_n2_credibleSet_witness 18 ((10 : ℝ) ^ 20) (by norm_num) hp hq (by norm_num)
+      (by norm_num),
+    neg_log_rho_one_sub_1e18_ge_18, n2_beta_enlarged_zero_lt_rhs _ _⟩
 
 end Papers.arxiv_2105_08478

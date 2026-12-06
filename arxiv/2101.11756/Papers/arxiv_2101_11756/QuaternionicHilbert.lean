@@ -10,12 +10,15 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Analysis.InnerProductSpace.FusionFrame.Defs
+public import PaperLib.Analysis.InnerProductSpace.FusionFrame.Potential
 public import PaperLib.Geometry.SpherePacking.ComplexEquiangular
 public import PaperLib.LinearAlgebra.Quaternion.MatrixNorms
-public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.Analysis.Quaternion
 public import TauCeti.Analysis.Quaternion.Basic
 
+import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+import PaperLib.Analysis.InnerProductSpace.RayleighTrace
 import PaperLib.LinearAlgebra.Quaternion.ComplexAdjoint
 import Mathlib.Tactic
 
@@ -45,7 +48,9 @@ axioms.
   `IsQuatProjectiveTwoDesign.card_ge`, and `isQuatTightProjectiveTwoDesign_iff_card_eq`.
 - `Papers.arxiv_2101_11756.crossGramian`, `Papers.arxiv_2101_11756.IsEquiIsoclinic`, and
   `Papers.arxiv_2101_11756.IsTightFusionFrame`: cross-Gramians, basis-invariance, equi-isoclinic
-  subspace arrangements, and tight fusion frames in a finite-dimensional real inner product space.
+  subspace arrangements, tight fusion frames in a finite-dimensional real inner product space,
+  and equivalence bridge `isTightFusionFrame_iff_paperLib` to
+  `PaperLib.InnerProductSpace.IsTightFusionFrame` via `PaperLib.FusionFrame.potential`.
 
 ## Source correspondence
 
@@ -114,6 +119,13 @@ def quatMatRealEquiv (m n : Type*) :
   right_inv v := by
     ext ⟨i, j, k⟩
     fin_cases k <;> rfl
+
+theorem quatMatRealEquiv_apply {m n : Type*} (A : Matrix m n ℍ[ℝ]) (i : m) (j : n) :
+    quatMatRealEquiv m n A (i, j, 0) = (A i j).re ∧
+      quatMatRealEquiv m n A (i, j, 1) = (A i j).imI ∧
+      quatMatRealEquiv m n A (i, j, 2) = (A i j).imJ ∧
+      quatMatRealEquiv m n A (i, j, 3) = (A i j).imK :=
+  ⟨rfl, rfl, rfl, rfl⟩
 
 private lemma quat_re_star_mul_eq_dot (u v : ℍ[ℝ]) :
     (star u * v).re = u.re * v.re + u.imI * v.imI + u.imJ * v.imJ + u.imK * v.imK := by
@@ -243,6 +255,9 @@ def quatMatLinearIsometryEquiv (d : ℕ) :
     rw [norm_eq_sqrt_real_inner, norm_eq_sqrt_real_inner, QuatMatSpace.inner_def,
       quatRealInner_eq_realEquiv_inner]
     rfl
+
+theorem quatMatLinearIsometryEquiv_apply (d : ℕ) (A : QuatMatSpace d) :
+    quatMatLinearIsometryEquiv d A = quatMatRealEquiv (Fin d) (Fin d) A.toMatrix := by rfl
 
 /-- Finite-dimensionality of `QuatMatSpace d` over $\mathbb{R}$. -/
 instance instFiniteDimensionalQuatMatSpace (d : ℕ) : FiniteDimensional ℝ (QuatMatSpace d) :=
@@ -387,7 +402,6 @@ theorem isDivAlgProjectiveTwoDesign_def {𝔽 : Type*} [NormedDivisionRing 𝔽]
               divAlgFrobInner (divAlgRankOne (x k)) (divAlgRankOne (x ℓ)) ^ 2) =
           m * (m + 1) / (N * (N + 1))) := by rfl
 
-@[simp, grind =]
 theorem isDivAlgProjectiveTwoDesign_iff {𝔽 : Type*} [NormedDivisionRing 𝔽] [StarRing 𝔽]
     [InnerProductSpace ℝ 𝔽] {d n : ℕ} (x : Fin n → DivAlgSpace 𝔽 d) :
     IsDivAlgProjectiveTwoDesign x ↔
@@ -430,7 +444,6 @@ theorem isDivAlgEquiangular_def {𝔽 : Type*} [NormedDivisionRing 𝔽] [StarRi
         ∃ c : ℝ, c < 1 ∧ ∀ k ℓ : Fin n, k ≠ ℓ →
           divAlgFrobInner (divAlgRankOne (x k)) (divAlgRankOne (x ℓ)) = c) := by rfl
 
-@[simp, grind =]
 theorem isDivAlgEquiangular_iff {𝔽 : Type*} [NormedDivisionRing 𝔽] [StarRing 𝔽]
     [InnerProductSpace ℝ 𝔽] {d n : ℕ} (x : Fin n → DivAlgSpace 𝔽 d) :
     IsDivAlgEquiangular x ↔
@@ -448,7 +461,6 @@ theorem isDivAlgTightProjectiveTwoDesign_def {𝔽 : Type*} [NormedDivisionRing 
     IsDivAlgTightProjectiveTwoDesign x =
       (IsDivAlgProjectiveTwoDesign x ∧ IsDivAlgEquiangular x) := by rfl
 
-@[simp, grind =]
 theorem isDivAlgTightProjectiveTwoDesign_iff {𝔽 : Type*} [NormedDivisionRing 𝔽] [StarRing 𝔽]
     [InnerProductSpace ℝ 𝔽] {d n : ℕ} (x : Fin n → DivAlgSpace 𝔽 d) :
     IsDivAlgTightProjectiveTwoDesign x ↔
@@ -1051,7 +1063,6 @@ theorem isEquiIsoclinic_def {V : Type*} [NormedAddCommGroup V] [InnerProductSpac
           ∀ (b : ∀ k : Fin n, OrthonormalBasis (Fin r) ℝ (S k)) (k ℓ : Fin n),
             k ≠ ℓ → (crossGramian b k ℓ)ᵀ * crossGramian b k ℓ = α • 1) := by rfl
 
-@[simp, grind =]
 theorem isEquiIsoclinic_iff {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     (r : ℕ) {n : ℕ} (S : Fin n → Submodule ℝ V) :
     IsEquiIsoclinic r S ↔
@@ -1097,7 +1108,6 @@ theorem isTightFusionFrame_def {V : Type*} [NormedAddCommGroup V] [InnerProductS
               (∑ k : Fin n, ∑ ℓ : Fin n, ∑ i : Fin r, ∑ j : Fin r, (crossGramian b k ℓ i j) ^ 2) =
             (r : ℝ) ^ 2 / (Module.finrank ℝ V : ℝ)) := by rfl
 
-@[simp, grind =]
 theorem isTightFusionFrame_iff {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     (r : ℕ) {n : ℕ} (S : Fin n → Submodule ℝ V) :
     IsTightFusionFrame r S ↔
@@ -1126,6 +1136,103 @@ theorem isTightFusionFrame_iff_exists_basis {V : Type*} [NormedAddCommGroup V]
       fun b ↦ ?_⟩
     simp_rw [← sum_sq_crossGramian_eq b₀ b]
     exact hb₀
+
+/-- Squared Frobenius norm of the cross-Gramian equals the ambient real trace of the product of
+the orthogonal projections `S k` and `S ℓ`. -/
+theorem sum_sq_crossGramian_eq_re_trace_starProjection
+    {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    {r n : ℕ} {S : Fin n → Submodule ℝ V}
+    (b : ∀ k : Fin n, OrthonormalBasis (Fin r) ℝ (S k)) (k ℓ : Fin n) :
+    (∑ i : Fin r, ∑ j : Fin r, (crossGramian b k ℓ i j) ^ 2) =
+      RCLike.re (LinearMap.trace ℝ V
+        ((S k).starProjection.toLinearMap ∘ₗ (S ℓ).starProjection.toLinearMap)) := by
+  change (∑ i : Fin r, ∑ j : Fin r, (crossGramian b k ℓ i j) ^ 2) =
+    LinearMap.trace ℝ V ((S k).starProjection.toLinearMap ∘ₗ (S ℓ).starProjection.toLinearMap)
+  rw [← LinearMap.trace_starProjection_comp_starProjection ((S ℓ).starProjection.toLinearMap) (S k),
+    LinearMap.trace_starProjection_comp_eq_sum_inner _ (S k) (b k)]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  have hproj : ((S ℓ).starProjection.toLinearMap ((b k i : S k) : V)) =
+      ∑ j : Fin r, inner ℝ ((b ℓ j : S ℓ) : V) ((b k i : S k) : V) • ((b ℓ j : S ℓ) : V) := by
+    have hsub := congrArg (Submodule.subtype (S ℓ))
+      ((b ℓ).sum_repr ((S ℓ).orthogonalProjectionOnto ((b k i : S k) : V)))
+    simp only [map_sum, map_smul, OrthonormalBasis.repr_apply_apply] at hsub
+    refine hsub.symm.trans (Finset.sum_congr rfl fun j _ ↦ ?_)
+    rw [(S ℓ).inner_orthogonalProjectionOnto_eq_of_mem_left (b ℓ j) ((b k i : S k) : V)]
+    rfl
+  rw [hproj, inner_sum]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [inner_smul_right, crossGramian_apply, real_inner_comm ((b ℓ j : S ℓ) : V), sq]
+
+/-- Total squared Frobenius norm of the cross-Gramians equals the Casazza–Fickus fusion frame
+potential `PaperLib.FusionFrame.potential ℝ S`. -/
+theorem sum_sum_sq_crossGramian_eq_potential
+    {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    {r n : ℕ} {S : Fin n → Submodule ℝ V}
+    (b : ∀ k : Fin n, OrthonormalBasis (Fin r) ℝ (S k)) :
+    (∑ k : Fin n, ∑ ℓ : Fin n, ∑ i : Fin r, ∑ j : Fin r, (crossGramian b k ℓ i j) ^ 2) =
+      PaperLib.FusionFrame.potential ℝ S := by
+  rw [PaperLib.FusionFrame.potential_apply]
+  exact Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun ℓ _ ↦
+    sum_sq_crossGramian_eq_re_trace_starProjection b k ℓ
+
+open PaperLib.FusionFrame in
+/-- Bridge identifying the paper's equidimensional Frobenius tight fusion frame predicate
+`IsTightFusionFrame r S` (for `0 < r`) with `PaperLib.InnerProductSpace.IsTightFusionFrame S 1`
+via the Casazza–Fickus fusion frame potential theorem. -/
+theorem isTightFusionFrame_iff_paperLib
+    {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    {r n : ℕ} (hr : 0 < r) (S : Fin n → Submodule ℝ V) :
+    IsTightFusionFrame r S ↔
+      0 < n ∧ 0 < Module.finrank ℝ V ∧ (∀ k, Module.finrank ℝ (S k) = r) ∧
+        PaperLib.InnerProductSpace.IsTightFusionFrame S 1 := by
+  rw [isTightFusionFrame_def, PaperLib.InnerProductSpace.isTightFusionFrame_iff]
+  refine ⟨fun ⟨hn, hV, hdim, hb⟩ ↦ ⟨hn, hV, hdim, ?_⟩,
+    fun ⟨hn, hV, hdim, htight⟩ ↦ ⟨hn, hV, hdim, ?_⟩⟩
+  · have : Nontrivial V := Module.finrank_pos_iff.mp hV
+    have hne : ∃ k : Fin n, S k ≠ ⊥ := by
+      refine ⟨⟨0, hn⟩, fun hbot ↦ ?_⟩
+      have hk := hdim ⟨0, hn⟩
+      rw [hbot, finrank_bot] at hk
+      omega
+    let b₀ : ∀ k : Fin n, OrthonormalBasis (Fin r) ℝ (S k) :=
+      fun k ↦ (stdOrthonormalBasis ℝ (S k)).reindex (finCongr (hdim k))
+    have hpot := hb b₀
+    rw [sum_sum_sq_crossGramian_eq_potential b₀] at hpot
+    have hsum_dim : ∑ k : Fin n, (Module.finrank ℝ (S k) : ℝ) = (n : ℝ) * (r : ℝ) := by
+      simp_rw [hdim]
+      simp [Finset.sum_const, nsmul_eq_mul]
+    have hn_ne : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
+    refine (potential_eq_sq_sum_finrank_div_finrank_iff_exists_isTightFusionFrameWithBound
+      hne).mp ?_
+    rw [hsum_dim]
+    calc
+      potential ℝ S
+          = (n : ℝ) ^ 2 * ((1 / (n : ℝ) ^ 2) * potential ℝ S) := by field_simp [hn_ne]
+      _ = (n : ℝ) ^ 2 * ((r : ℝ) ^ 2 / (Module.finrank ℝ V : ℝ)) := by rw [hpot]
+      _ = ((n : ℝ) * (r : ℝ)) ^ 2 / (Module.finrank ℝ V : ℝ) := by ring
+  · have : Nontrivial V := Module.finrank_pos_iff.mp hV
+    have hne : ∃ k : Fin n, S k ≠ ⊥ := by
+      refine ⟨⟨0, hn⟩, fun hbot ↦ ?_⟩
+      have hk := hdim ⟨0, hn⟩
+      rw [hbot, finrank_bot] at hk
+      omega
+    have hpot := (potential_eq_sq_sum_finrank_div_finrank_iff_exists_isTightFusionFrameWithBound
+      hne).mpr htight
+    have hsum_dim : ∑ k : Fin n, (Module.finrank ℝ (S k) : ℝ) = (n : ℝ) * (r : ℝ) := by
+      simp_rw [hdim]
+      simp [Finset.sum_const, nsmul_eq_mul]
+    have hn_ne : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
+    intro b
+    rw [sum_sum_sq_crossGramian_eq_potential b, hpot, hsum_dim]
+    field_simp [hn_ne]
+
+/-- Every equidimensional `IsTightFusionFrame r S` with `0 < r` in a finite-dimensional real inner
+product space satisfies `PaperLib.InnerProductSpace.IsTightFusionFrame S 1`. -/
+theorem IsTightFusionFrame.to_paperLib
+    {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    {r n : ℕ} (hr : 0 < r) {S : Fin n → Submodule ℝ V} (hS : IsTightFusionFrame r S) :
+    PaperLib.InnerProductSpace.IsTightFusionFrame S 1 :=
+  ((isTightFusionFrame_iff_paperLib hr S).mp hS).2.2.2
 
 end FusionFrames
 

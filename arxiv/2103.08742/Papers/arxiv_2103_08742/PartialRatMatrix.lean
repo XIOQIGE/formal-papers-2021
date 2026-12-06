@@ -222,8 +222,7 @@ theorem encodePartialRatMatrix_eq (M : PartialRatMatrixInstance) :
           (List.finRange M.numRows).flatMap fun i ↦ (List.finRange M.numCols).map fun j ↦
             (M.mat i j).isSome,
           encodeBinaryRatList ((List.finRange M.numRows).flatMap fun i ↦
-            (List.finRange M.numCols).map fun j ↦ (M.mat i j).getD 0) ] := by
-  rfl
+            (List.finRange M.numCols).map fun j ↦ (M.mat i j).getD 0) ] := by rfl
 
 /-- Exact bit-length of `encodePartialRatMatrix M`. -/
 theorem length_encodePartialRatMatrix (M : PartialRatMatrixInstance) :
@@ -244,7 +243,7 @@ theorem length_encodePartialRatMatrix (M : PartialRatMatrixInstance) :
 /-- The sum `M.numRows + M.numCols` is bounded by `(encodePartialRatMatrix M).length`. -/
 theorem numRows_add_numCols_le_length_encodePartialRatMatrix (M : PartialRatMatrixInstance) :
     M.numRows + M.numCols ≤ (encodePartialRatMatrix M).length := by
-  rw [length_encodePartialRatMatrix]; omega
+  rw [length_encodePartialRatMatrix M]; omega
 
 private lemma flatMap_prm_isSome_getD (M : PartialRatMatrixInstance) (i : Fin M.numRows)
     (j : Fin M.numCols) :

@@ -29,7 +29,7 @@ Factual notes on discrepancies observed in `arXiv:2102.13230` (*Reconstructing t
 - **Source**: https://arxiv.org/abs/2102.13230 (`arXiv:2102.13230`); arXiv math.GT (2021)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -41,16 +41,16 @@ For $2$-cyclic, lifted $3$-cyclic, and $3$-cyclic shells with $k = 3$ facets (`c
 
 | Paper Section & Statement | Lean Module | Primary Declaration(s) |
 |:--- |:--- |:--- |
-| §1, Defs 1.1–1.3, Obs 1.4 (`condvec`) | `Papers/arxiv_2102_13230/Defs.lean` | `simplicesOfDim`, `IsFacet`, `SimplicialIso`, `vertexNeighborhood`, `IsThreeManifoldTriangulation` |
+| §1, Defs 1.1–1.3, Obs 1.4 | `Papers/arxiv_2102_13230/Defs.lean` | `simplicesOfDim`, `IsFacet`, `SimplicialIso`, `vertexNeighborhood`, `IsThreeManifoldTriangulation`, `IsThreeManifoldTriangulation.nonempty_homeomorph_vertexNeighborhood_sphere` |
 | §1, Def 1.5 | `Papers/arxiv_2102_13230/Defs.lean` | `IsIntersectionPreserving`, `ExtendsToIso` |
-| §1, Theorem 1.6 (`main`) | `Papers/arxiv_2102_13230/ConditionAndMain.lean` | `extendsToIso_of_isIntersectionPreserving`, `extendsToIso_id_standardSuccSimplexBoundary_three` |
+| §1, Theorem 1.6 | `Papers/arxiv_2102_13230/ConditionAndMain.lean` | `extendsToIso_of_isIntersectionPreserving`, `extendsToIso_id_standardSuccSimplexBoundary_three` |
 | §2, Def 2.1, Obs 2.2, Lemma 2.3 | `Papers/arxiv_2102_13230/Defs.lean`, `Extension.lean` | `facetExtension`, `iInter_facets_containing_eq_singleton`, `facetExtension_singleton_eq_of_extendsToIso` |
-| §2, Theorem 2.4 (`primero`) | `Papers/arxiv_2102_13230/Extension.lean` | `exists_simplicialIso_of_singleton_facetExtension`, `extendsToIso_of_singleton_facetExtension` |
-| §2, Lemmas 2.5–2.12 (`segundo`, `enemenosuno`, `single1`, `single2`, `intermedio`, `lastone`) | `Papers/arxiv_2102_13230/Extension.lean` | `card_facetExtension_singleton_eq_one_of_bijective_faces`, `facetExtension_singleton_eq_iInter_triangles`, `iInter_triangles_in_facet_eq_iInter_edges_in_triangle`, `exists_ridgeAdjacent_chain_facets_containing` |
+| §2, Theorem 2.4 | `Papers/arxiv_2102_13230/Extension.lean` | `exists_simplicialIso_of_singleton_facetExtension`, `extendsToIso_of_singleton_facetExtension` |
+| §2, Lemmas 2.5–2.9, Obs 2.11, Cors 2.10 & 2.12 | `Papers/arxiv_2102_13230/Extension.lean` | `card_facetExtension_singleton_eq_one_of_bijective_faces`, `facetExtension_singleton_eq_iInter_triangles`, `card_iInter_triangles_in_facet_eq_one`, `card_iInter_edges_in_triangle_eq_one`, `iInter_triangles_in_facet_eq_iInter_edges_in_triangle`, `iInter_triangles_in_facet_eq_of_inter_card_three`, `exists_ridgeAdjacent_chain_facets_containing`, `iInter_triangles_in_facet_eq_of_mem` |
 | §3, Defs 3.1, 3.3, 3.4, Obs 3.2 | `Papers/arxiv_2102_13230/Defs.lean`, `ThreeManifoldLinks.lean`, `ShellsLift.lean` | `IsCyclicShellFacets`, `IsLinealShellFacets`, `liftFacets`, `exists_threeCW_of_edge`, `exists_edge_of_spans_threeCW`, `classification_lifted_threeLinealShell`, `classification_lifted_threeCyclicShell`, `classification_lifted_threeCyclicShell_of_four_le`, `lift_book2D_not_classification` |
 | §3, Theorems 3.5 & 3.6 | `Papers/arxiv_2102_13230/Shells2D.lean` | `classification_twoLinealShell`, `classification_twoCyclicShell`, `classification_twoCyclicShell_of_four_le`, `book2D_not_classification` |
-| §3, Lemma 3.7 (`trunca`) & Theorem 3.8 | `Papers/arxiv_2102_13230/Shells3D.lean` | `spansShell_threeLW_of_spansShell_init`, `classification_threeLinealShell` |
+| §3, Lemma 3.7 & Theorem 3.8 | `Papers/arxiv_2102_13230/Shells3D.lean` | `spansShell_threeLW_of_contains_threeLW5`, `spansShell_threeLW_of_subcomplex_threeLW5`, `spansShell_threeLW_of_spansShell_init`, `classification_threeLinealShell` |
 | §3, Theorem 3.9 | `Papers/arxiv_2102_13230/Shells3DCyclic.lean` | `classification_threeCyclicShell`, `classification_threeCyclicShell_of_four_le`, `book3D_not_classification` |
 | §4, Obs 4.2 | `Papers/arxiv_2102_13230/ThreeManifoldLinks.lean` | `not_isCombinatoriallyOrientable_complexCE5`, `not_isCombinatoriallyOrientable_complexCE6`, `not_spans_threeCE5`, `not_spans_threeCE6` |
-| §4, Lemmas 4.3 & 4.6 (`triauno`, `triados`) | `Papers/arxiv_2102_13230/ExcludeNonWheels.lean` | `not_spans_CS6_of_isIntersectionPreserving`, `not_spans_CF8_of_isIntersectionPreserving` |
-| §4, Theorem 4.1 (`conditions`) & Lemma 4.9 | `Papers/arxiv_2102_13230/ConditionAndMain.lean` | `isCyclicShell_image_threeCW_of_isIntersectionPreserving`, `mapsSimplicesBijectively_of_isIntersectionPreserving` |
+| §4, Lemmas 4.3 & 4.6, Cors 4.5 & 4.8 | `Papers/arxiv_2102_13230/ExcludeNonWheels.lean` | `not_realizesModel_CS6_of_realizesModel_threeCW`, `not_spans_CS6_of_isIntersectionPreserving`, `not_realizesModel_CF8_of_realizesModel_threeCW`, `not_spans_CF8_of_isIntersectionPreserving` |
+| §4, Theorem 4.1 & Lemma 4.9 | `Papers/arxiv_2102_13230/ConditionAndMain.lean` | `isCyclicShell_image_threeCW_of_isIntersectionPreserving`, `mapsSimplicesBijectively_of_isIntersectionPreserving` |

@@ -22,19 +22,19 @@ public import Papers.arxiv_2103_16786.SystemModel
 Formalization of Sections IV-A and IV-B of Ma et al. (`arXiv:2103.16786v1`,
 "Proposed Robust Covert Transmission for Imperfect WCSI"):
 
-1. **Quadratic Expansion in $\Delta\mathbf{h}_w$** (`\eqref{W1a}`, `\eqref{W1b}`):
+1. **Quadratic Expansion in $\Delta\mathbf{h}_w$** (`Robust_covert.tex:849-854`):
    definitions of $\widehat{\mathbf{W}}_1$ and $\widetilde{\mathbf{W}}_1$ and exact reduction
    of $(\hat{\mathbf{h}}_w + \Delta\mathbf{h}_w)^H \mathbf{M}
    (\hat{\mathbf{h}}_w + \Delta\mathbf{h}_w)$ to `Matrix.complexInhomogQuad`.
-2. **Lemma 2 (Complex $\mathcal{S}$-Procedure)** (``):
+2. **Lemma 2 (Complex $\mathcal{S}$-Procedure)** (`Robust_covert.tex:883-899`):
    exact Slater equivalence `sProcedure_complex_iff` via `Matrix.complex_sLemma_inhomog_lmi_iff`,
    unconditional LMI sufficiency `sProcedure_lmi_implies`, and sharpness counterexample
    `sProcedure_missing_slater_counterexample` when Slater's condition is omitted.
-3. **LMI Reformulations, Conservative SDR Soundness, and Algorithm 2** (`\eqref{problem3}`,
-   `\eqref{slemma1}`, `\eqref{slemma2}`, `\eqref{C_42}`, ``):
+3. **LMI Reformulations, Conservative SDR Soundness, and Algorithm 2** (`Robust_covert.tex:807-815`,
+   `Robust_covert.tex:905-952`):
    exact equivalence of semi-infinite ellipsoidal constraints to $(N+1) \times (N+1)$ LMIs,
    lift from `IsRobustCovertFeasible` to `IsRobustSdrFeasible`, robust covertness soundness for
-   rank-one solutions, reverse-KL LMI characterization (`\eqref{problem4}`), bisection
+   rank-one solutions, reverse-KL LMI characterization (`Robust_covert.tex:960-968`), bisection
    convergence via `bisectionRun`, and a non-degenerate $N = 3$ feasibility witness.
 
 ## Main declarations
@@ -44,45 +44,48 @@ Formalization of Sections IV-A and IV-B of Ma et al. (`arXiv:2103.16786v1`,
 - `sProcedure_complex_iff`, `sProcedure_lmi_implies`, `sProcedure_missing_slater_counterexample`:
   Lemma 2 (Complex $\mathcal{S}$-Procedure) and missing-Slater counterexample.
 - `robustLowerLMI`, `robustUpperLMI`, `robustLowerLMI_iff`, `robustUpperLMI_iff`: LMI
-  reformulations of `\eqref{W1a}` and `\eqref{W1b}`.
+  reformulations of `Robust_covert.tex:849-854`.
 - `IsRobustCovertFeasible`, `IsRobustSdrFeasible`, `isRobustCovertFeasible_implies_sdr`,
-  `robustSdrFeasible_klDiv_le`, `robustRankOne_covert_guarantee`: problem `\eqref{problem3}`,
-  conservative SDR `\eqref{C_42}`, and robust covertness guarantees.
-- `reverseKL_lmi_iff`: LMI characterization for reverse KL constraint `\eqref{problem4}`.
+  `robustSdrFeasible_klDiv_le`, `robustRankOne_covert_guarantee`: robust problem
+  (`Robust_covert.tex:807-815`), conservative SDR (`Robust_covert.tex:919-922`), and robust
+  covertness guarantees.
+- `reverseKL_lmi_iff`: LMI characterization for reverse KL constraint
+  (`Robust_covert.tex:960-968`).
 - `bisectionRun_robustSdr_contains_feasible`, `exists_robustSdrFeasible_witness`: Algorithm 2
   bisection bracket invariant and non-degenerate $N = 3$ witness.
 
 ## Source correspondence
 
-- `Robust_covert.tex`, Section IV-A (``, ``, ``,
-  ``, ``, ``, ``, ``,
-  ``).
-- `Robust_covert.tex`, Section IV-B (``).
+- `Robust_covert.tex`, Section IV-A (`Robust_covert.tex:801-952`).
+- `Robust_covert.tex`, Section IV-B (`Robust_covert.tex:957-980`).
 
 ## Formalization Notes
 
-Lemma 2 (``) omits Slater's strict feasibility assumption $\exists x_0,\; f_1(x_0) < 0$
-(witnessed by `sProcedure_missing_slater_counterexample`), which holds automatically at
-$\Delta\mathbf{h}_w = \mathbf{0}$ since $v_w > 0$; eqs. `\eqref{W1a}`–`\eqref{W1b}` omit
-$\mathrm{Re}\{\cdot\}$ in the cross term. See `README.md#formalization-notes`.
+Lemma 2 (`Robust_covert.tex:883-899`) omits Slater's strict feasibility assumption
+$\exists x_0,\; f_1(x_0) < 0$ (witnessed by `sProcedure_missing_slater_counterexample`), which
+holds automatically at $\Delta\mathbf{h}_w = \mathbf{0}$ since $v_w > 0$; the quadratic
+inequalities (`Robust_covert.tex:850-853`) omit $\mathrm{Re}\{\cdot\}$ in the cross term.
+See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
-open scoped ComplexOrder ENNReal Matrix MatrixOrder
+open scoped ComplexOrder ENNReal Matrix
 
 namespace Papers.arxiv_2103_16786
 
 open MeasureTheory ProbabilityTheory InformationTheory Real
 
-/-! ### 1. Quadratic Expansion in $\Delta\mathbf{h}_w$ (`\eqref{W1a}`, `\eqref{W1b}`) -/
+/-! ### 1. Quadratic Expansion in $\Delta\mathbf{h}_w$ (`Robust_covert.tex:850-853`) -/
 
 section QuadraticExpansion
 
 variable {N : ℕ}
 
 /-- Auxiliary matrix $\widehat{\mathbf{W}}_1 = \mathbf{W}_b + \mathbf{W}_{c,1} -
-\bar{a}\mathbf{w}_{c,0}\mathbf{w}_{c,0}^H$ for the lower KL constraint (`\eqref{W1a}`). -/
+\bar{a}\mathbf{w}_{c,0}\mathbf{w}_{c,0}^H$ for the lower KL constraint
+(`Robust_covert.tex:844-851`). -/
+@[expose]
 noncomputable def robustLowerMat (Wb Wc1 : Matrix (Fin N) (Fin N) ℂ) (wc0 : Fin N → ℂ)
     (aBar : ℝ) : Matrix (Fin N) (Fin N) ℂ :=
   Wb + Wc1 - (aBar : ℂ) • Matrix.vecMulVec wc0 (star wc0)
@@ -93,7 +96,9 @@ lemma robustLowerMat_def (Wb Wc1 : Matrix (Fin N) (Fin N) ℂ) (wc0 : Fin N → 
   rfl
 
 /-- Auxiliary matrix $\widetilde{\mathbf{W}}_1 = \mathbf{W}_{c,1} + \mathbf{W}_b -
-\bar{b}\mathbf{w}_{c,0}\mathbf{w}_{c,0}^H$ for the upper KL constraint (`\eqref{W1b}`). -/
+\bar{b}\mathbf{w}_{c,0}\mathbf{w}_{c,0}^H$ for the upper KL constraint
+(`Robust_covert.tex:844-852`). -/
+@[expose]
 noncomputable def robustUpperMat (Wb Wc1 : Matrix (Fin N) (Fin N) ℂ) (wc0 : Fin N → ℂ)
     (bBar : ℝ) : Matrix (Fin N) (Fin N) ℂ :=
   Wc1 + Wb - (bBar : ℂ) • Matrix.vecMulVec wc0 (star wc0)
@@ -150,7 +155,7 @@ theorem quadFormTrace_add_eq_complexInhomogQuad {M : Matrix (Fin N) (Fin N) ℂ}
   simp only [Complex.add_re]
   linarith
 
-/-- Quadratic expansion for $\widehat{\mathbf{W}}_1$ (`\eqref{W1a}`). -/
+/-- Quadratic expansion for $\widehat{\mathbf{W}}_1$ (`Robust_covert.tex:851`). -/
 theorem quadFormTrace_add_robustLowerMat {Wb Wc1 : Matrix (Fin N) (Fin N) ℂ}
     (hWb : Wb.IsHermitian) (hWc1 : Wc1.IsHermitian) (wc0 hwHat dhw : Fin N → ℂ) (aBar : ℝ) :
     quadFormTrace (hwHat + dhw) (robustLowerMat Wb Wc1 wc0 aBar) =
@@ -160,7 +165,7 @@ theorem quadFormTrace_add_robustLowerMat {Wb Wc1 : Matrix (Fin N) (Fin N) ℂ}
   quadFormTrace_add_eq_complexInhomogQuad
     (IsHermitian.robustLowerMat hWb hWc1 wc0 aBar) hwHat dhw
 
-/-- Quadratic expansion for $\widetilde{\mathbf{W}}_1$ (`\eqref{W1b}`). -/
+/-- Quadratic expansion for $\widetilde{\mathbf{W}}_1$ (`Robust_covert.tex:852`). -/
 theorem quadFormTrace_add_robustUpperMat {Wb Wc1 : Matrix (Fin N) (Fin N) ℂ}
     (hWb : Wb.IsHermitian) (hWc1 : Wc1.IsHermitian) (wc0 hwHat dhw : Fin N → ℂ) (bBar : ℝ) :
     quadFormTrace (hwHat + dhw) (robustUpperMat Wb Wc1 wc0 bBar) =
@@ -176,7 +181,7 @@ private lemma quadFormTrace_real_smul_vecMulVec (h w : Fin N → ℂ) (r : ℝ) 
     ← quadFormTrace_def, quadFormTrace_vecMulVec]
 
 /-- Equivalence between the lifted variance ratio interval $\bar{a} \le \lambda_1 / \lambda_0 \le
-\bar{b}$ and the quadratic pair `\eqref{W1a}`–`\eqref{W1b}` when $\sigma_w^2 > 0$. -/
+\bar{b}$ and the quadratic pair (`Robust_covert.tex:850-853`) when $\sigma_w^2 > 0$. -/
 theorem ratio_mem_Icc_iff_robustQuad (Wb Wc1 : Matrix (Fin N) (Fin N) ℂ)
     (wc0 hw : Fin N → ℂ) {σwSq : ℝ} (hσ : 0 < σwSq) (aBar bBar : ℝ) :
     (aBar ≤ (quadFormTrace hw Wc1 + quadFormTrace hw Wb + σwSq) / willieVarH0 hw wc0 σwSq ∧
@@ -201,14 +206,14 @@ theorem ratio_mem_Icc_iff_robustQuad (Wb Wc1 : Matrix (Fin N) (Fin N) ℂ)
 
 end QuadraticExpansion
 
-/-! ### 2. Lemma 2 (Complex $\mathcal{S}$-Procedure) (``) -/
+/-! ### 2. Lemma 2 (Complex $\mathcal{S}$-Procedure, `Robust_covert.tex:883-899`) -/
 
 section ComplexSProcedure
 
 variable {N : ℕ}
 
-/-- **Lemma 2 (Complex $\mathcal{S}$-Procedure, Slater equivalence)** (``,
-`Robust_covert.tex:883-899`): for complex Hermitian matrices $\mathbf{A}_1, \mathbf{A}_2$,
+/-- **Lemma 2 (Complex $\mathcal{S}$-Procedure, Slater equivalence)**
+(`Robust_covert.tex:883-899`): for complex Hermitian matrices $\mathbf{A}_1, \mathbf{A}_2$,
 vectors $\mathbf{b}_1, \mathbf{b}_2$, and real constants $c_1, c_2$ satisfying Slater strict
 feasibility $\exists \mathbf{x}_0,\; f_1(\mathbf{x}_0) < 0$, the implication
 $f_1(\mathbf{x}) \le 0 \implies f_2(\mathbf{x}) \le 0$ holds for all $\mathbf{x} \in \mathbb{C}^N$
@@ -226,9 +231,9 @@ theorem sProcedure_complex_iff {A₁ A₂ : Matrix (Fin N) (Fin N) ℂ}
           Matrix.complexHomogQuadMatrix A₂ b₂ c₂).PosSemidef :=
   Matrix.complex_sLemma_inhomog_lmi_iff hA₁ hA₂ hSlater
 
-/-- **Unconditional LMI sufficiency** for Lemma 2 (``): any multiplier $\eta \ge 0$
-satisfying the LMI implies $f_1(\mathbf{x}) \le 0 \implies f_2(\mathbf{x}) \le 0$ without
-Slater or Hermitian assumptions. -/
+/-- **Unconditional LMI sufficiency** for Lemma 2 (`Robust_covert.tex:883-899`): any multiplier
+$\eta \ge 0$ satisfying the LMI implies $f_1(\mathbf{x}) \le 0 \implies f_2(\mathbf{x}) \le 0$
+without Slater or Hermitian assumptions. -/
 theorem sProcedure_lmi_implies {A₁ A₂ : Matrix (Fin N) (Fin N) ℂ} {b₁ b₂ : Fin N → ℂ}
     {c₁ c₂ η : ℝ} (hη : 0 ≤ η)
     (hLMI : (η • Matrix.complexHomogQuadMatrix A₁ b₁ c₁ -
@@ -238,8 +243,9 @@ theorem sProcedure_lmi_implies {A₁ A₂ : Matrix (Fin N) (Fin N) ℂ} {b₁ b�
   Matrix.complexInhomogQuad_nonpos_of_lmi hη hLMI x hx
 
 /-- Compiling counterexample for `README.md#formalization-notes`: when Slater's strict
-feasibility hypothesis $\exists x_0,\; f_1(x_0) < 0$ is omitted from Lemma 2 (``),
-the forward direction fails even for $N = 1$ with Hermitian $\mathbf{A}_1, \mathbf{A}_2$. -/
+feasibility hypothesis $\exists x_0,\; f_1(x_0) < 0$ is omitted from Lemma 2
+(`Robust_covert.tex:883-899`), the forward direction fails even for $N = 1$ with Hermitian
+$\mathbf{A}_1, \mathbf{A}_2$. -/
 theorem sProcedure_missing_slater_counterexample :
     ∃ (A₁ A₂ : Matrix (Fin 1) (Fin 1) ℂ) (b₁ b₂ : Fin 1 → ℂ) (c₁ c₂ : ℝ),
       A₁.IsHermitian ∧ A₂.IsHermitian ∧
@@ -260,8 +266,8 @@ section RobustLMIsAndSDR
 
 variable {N : ℕ}
 
-/-- Left-hand side $(N+1) \times (N+1)$ Hermitian LMI matrix in `\eqref{slemma1}` for the lower
-covertness constraint (`Robust_covert.tex`, Section IV-A). -/
+/-- Left-hand side $(N+1) \times (N+1)$ Hermitian LMI matrix (`Robust_covert.tex:907-910`) for
+the lower covertness constraint (Section IV-A). -/
 noncomputable def robustLowerLMI (Wb Wc1 Cw : Matrix (Fin N) (Fin N) ℂ)
     (wc0 hwHat : Fin N → ℂ) (σwSq aBar vw η1 : ℝ) :
     Matrix (Fin N ⊕ Unit) (Fin N ⊕ Unit) ℂ :=
@@ -269,8 +275,8 @@ noncomputable def robustLowerLMI (Wb Wc1 Cw : Matrix (Fin N) (Fin N) ℂ)
   Matrix.complexHomogQuadMatrix (W1Hat + η1 • Cw) (W1Hat *ᵥ hwHat)
     (quadFormTrace hwHat W1Hat - σwSq * (aBar - 1) - η1 * vw)
 
-/-- Left-hand side $(N+1) \times (N+1)$ Hermitian LMI matrix in `\eqref{slemma2}` for the upper
-covertness constraint (`Robust_covert.tex`, Section IV-A). -/
+/-- Left-hand side $(N+1) \times (N+1)$ Hermitian LMI matrix (`Robust_covert.tex:911-914`) for
+the upper covertness constraint (Section IV-A). -/
 noncomputable def robustUpperLMI (Wb Wc1 Cw : Matrix (Fin N) (Fin N) ℂ)
     (wc0 hwHat : Fin N → ℂ) (σwSq bBar vw η2 : ℝ) :
     Matrix (Fin N ⊕ Unit) (Fin N ⊕ Unit) ℂ :=
@@ -278,7 +284,7 @@ noncomputable def robustUpperLMI (Wb Wc1 Cw : Matrix (Fin N) (Fin N) ℂ)
   Matrix.complexHomogQuadMatrix (-W1Tilde + η2 • Cw) (-(W1Tilde *ᵥ hwHat))
     (-quadFormTrace hwHat W1Tilde + σwSq * (bBar - 1) - η2 * vw)
 
-/-- Block-sum decomposition of `robustLowerLMI` (`\eqref{slemma1}`). -/
+/-- Block-sum decomposition of `robustLowerLMI` (`Robust_covert.tex:907-910`). -/
 lemma robustLowerLMI_eq_add (Wb Wc1 Cw : Matrix (Fin N) (Fin N) ℂ)
     (wc0 hwHat : Fin N → ℂ) (σwSq aBar vw η1 : ℝ) :
     robustLowerLMI Wb Wc1 Cw wc0 hwHat σwSq aBar vw η1 =
@@ -289,7 +295,7 @@ lemma robustLowerLMI_eq_add (Wb Wc1 Cw : Matrix (Fin N) (Fin N) ℂ)
   rw [robustLowerLMI, ← Matrix.complexHomogQuadMatrix_smul, ← Matrix.complexHomogQuadMatrix_add]
   congr 1 <;> simp [sub_eq_add_neg, add_comm]
 
-/-- Block-difference decomposition of `robustUpperLMI` (`\eqref{slemma2}`). -/
+/-- Block-difference decomposition of `robustUpperLMI` (`Robust_covert.tex:911-914`). -/
 lemma robustUpperLMI_eq_sub (Wb Wc1 Cw : Matrix (Fin N) (Fin N) ℂ)
     (wc0 hwHat : Fin N → ℂ) (σwSq bBar vw η2 : ℝ) :
     robustUpperLMI Wb Wc1 Cw wc0 hwHat σwSq bBar vw η2 =
@@ -311,9 +317,9 @@ private lemma ellipsoid_slater_zero (Cw : Matrix (Fin N) (Fin N) ℂ) {vw : ℝ}
     ∃ x₀ : Fin N → ℂ, Matrix.complexInhomogQuad Cw 0 (-vw) x₀ < 0 :=
   ⟨0, by simp [hvw]⟩
 
-/-- Unconditional LMI sufficiency for the lower ellipsoidal inequality `\eqref{W1a}`:
-if $\eta_1 \ge 0$ and `robustLowerLMI` is positive semidefinite, then `\eqref{W1a}` holds for
-every $\Delta\mathbf{h}_w \in \mathcal{E}_w$. -/
+/-- Unconditional LMI sufficiency for the lower ellipsoidal inequality (`Robust_covert.tex:851`):
+if $\eta_1 \ge 0$ and `robustLowerLMI` is positive semidefinite, then the lower quadratic
+constraint holds for every $\Delta\mathbf{h}_w \in \mathcal{E}_w$. -/
 theorem robustLowerLMI_implies {Wb Wc1 Cw : Matrix (Fin N) (Fin N) ℂ}
     (hWb : Wb.IsHermitian) (hWc1 : Wc1.IsHermitian) (wc0 hwHat : Fin N → ℂ)
     {σwSq aBar vw η1 : ℝ} (hη1 : 0 ≤ η1)
@@ -327,8 +333,9 @@ theorem robustLowerLMI_implies {Wb Wc1 Cw : Matrix (Fin N) (Fin N) ℂ}
   rw [Matrix.complexInhomogQuad_apply] at hquad hexp
   linarith
 
-/-- Exact $\mathcal{S}$-procedure equivalence between `\eqref{W1a}` over $\mathcal{E}_w$ and
-`\eqref{slemma1}` when $\mathbf{C}_w$ is Hermitian and $v_w > 0$ (`Robust_covert.tex:904-910`). -/
+/-- Exact $\mathcal{S}$-procedure equivalence between the lower quadratic inequality
+(`Robust_covert.tex:851`) over $\mathcal{E}_w$ and its LMI (`Robust_covert.tex:907-910`) when
+$\mathbf{C}_w$ is Hermitian and $v_w > 0$. -/
 theorem robustLowerLMI_iff {Wb Wc1 Cw : Matrix (Fin N) (Fin N) ℂ}
     (hWb : Wb.IsHermitian) (hWc1 : Wc1.IsHermitian) (hCw : Cw.IsHermitian)
     (wc0 hwHat : Fin N → ℂ) (σwSq aBar : ℝ) {vw : ℝ} (hvw : 0 < vw) :
@@ -353,9 +360,9 @@ theorem robustLowerLMI_iff {Wb Wc1 Cw : Matrix (Fin N) (Fin N) ℂ}
   refine exists_congr fun η1 ↦ and_congr_right fun _ ↦ ?_
   rw [robustLowerLMI_eq_add]
 
-/-- Unconditional LMI sufficiency for the upper ellipsoidal inequality `\eqref{W1b}`:
-if $\eta_2 \ge 0$ and `robustUpperLMI` is positive semidefinite, then `\eqref{W1b}` holds for
-every $\Delta\mathbf{h}_w \in \mathcal{E}_w$. -/
+/-- Unconditional LMI sufficiency for the upper ellipsoidal inequality (`Robust_covert.tex:852`):
+if $\eta_2 \ge 0$ and `robustUpperLMI` is positive semidefinite, then the upper quadratic
+constraint holds for every $\Delta\mathbf{h}_w \in \mathcal{E}_w$. -/
 theorem robustUpperLMI_implies {Wb Wc1 Cw : Matrix (Fin N) (Fin N) ℂ}
     (hWb : Wb.IsHermitian) (hWc1 : Wc1.IsHermitian) (wc0 hwHat : Fin N → ℂ)
     {σwSq bBar vw η2 : ℝ} (hη2 : 0 ≤ η2)
@@ -369,8 +376,9 @@ theorem robustUpperLMI_implies {Wb Wc1 Cw : Matrix (Fin N) (Fin N) ℂ}
   rw [Matrix.complexInhomogQuad_apply] at hquad hexp
   linarith
 
-/-- Exact $\mathcal{S}$-procedure equivalence between `\eqref{W1b}` over $\mathcal{E}_w$ and
-`\eqref{slemma2}` when $\mathbf{C}_w$ is Hermitian and $v_w > 0$ (`Robust_covert.tex:904-915`). -/
+/-- Exact $\mathcal{S}$-procedure equivalence between the upper quadratic inequality
+(`Robust_covert.tex:852`) over $\mathcal{E}_w$ and its LMI (`Robust_covert.tex:911-914`) when
+$\mathbf{C}_w$ is Hermitian and $v_w > 0$. -/
 theorem robustUpperLMI_iff {Wb Wc1 Cw : Matrix (Fin N) (Fin N) ℂ}
     (hWb : Wb.IsHermitian) (hWc1 : Wc1.IsHermitian) (hCw : Cw.IsHermitian)
     (wc0 hwHat : Fin N → ℂ) (σwSq bBar : ℝ) {vw : ℝ} (hvw : 0 < vw) :
@@ -396,7 +404,7 @@ theorem robustUpperLMI_iff {Wb Wc1 Cw : Matrix (Fin N) (Fin N) ℂ}
   rw [robustUpperLMI_eq_sub]
 
 /-- Feasibility predicate for the original imperfect-WCSI robust covert rate maximization problem
-`\eqref{problem3}` (`Robust_covert.tex:807-815`). -/
+(`Robust_covert.tex:807-815`). -/
 def IsRobustCovertFeasible (hc hwHat : Fin N → ℂ) (Cw : Matrix (Fin N) (Fin N) ℂ)
     (wc0 wc1 wb : Fin N → ℂ) (σcSq σwSq pTotal vw ε : ℝ) : Prop :=
   rateCarolH1 hc wc1 wb σcSq = rateCarolH0 hc wc0 σcSq ∧
@@ -405,9 +413,9 @@ def IsRobustCovertFeasible (hc hwHat : Fin N → ℂ) (Cw : Matrix (Fin N) (Fin 
       (willieVarH1 (hwHat + dhw) wc1 wb σwSq) ≤ 2 * ε ^ 2) ∧
   vecNormSq wb + vecNormSq wc1 ≤ pTotal
 
-/-- Feasibility predicate for the conservative semidefinite relaxation `\eqref{C_42}` of the
-robust covert rate maximization problem `\eqref{problem3}`
-(`Robust_covert.tex:861-872, 918-922`). -/
+/-- Feasibility predicate for the conservative semidefinite relaxation
+(`Robust_covert.tex:861-872, 918-922`) of the robust covert rate maximization problem
+(`Robust_covert.tex:807-815`). -/
 def IsRobustSdrFeasible (hb hc hwHat : Fin N → ℂ) (Cw : Matrix (Fin N) (Fin N) ℂ)
     (wc0 : Fin N → ℂ) (σbSq σcSq σwSq pTotal vw ε rbTilde : ℝ)
     (Wb Wc1 : Matrix (Fin N) (Fin N) ℂ) : Prop :=
@@ -423,11 +431,12 @@ def IsRobustSdrFeasible (hb hc hwHat : Fin N → ℂ) (Cw : Matrix (Fin N) (Fin 
   (∃ η2 : ℝ, 0 ≤ η2 ∧
     (robustUpperLMI Wb Wc1 Cw wc0 hwHat σwSq (klUpperRoot ε) vw η2).PosSemidef)
 
-/-- Lifting a `\eqref{problem3}`-feasible beamforming pair $(\mathbf{w}_{c,1}, \mathbf{w}_b)$
-with SINR target $0 \le \tilde{r}_b \le \frac{|\mathbf{h}_b^H \mathbf{w}_b|^2}{
+/-- Lifting a feasible beamforming pair $(\mathbf{w}_{c,1}, \mathbf{w}_b)$
+(`Robust_covert.tex:807-815`) with SINR target
+$0 \le \tilde{r}_b \le \frac{|\mathbf{h}_b^H \mathbf{w}_b|^2}{
 |\mathbf{h}_b^H \mathbf{w}_{c,1}|^2 + \sigma_b^2}$ to rank-one covariance matrices
 $\mathbf{W}_b = \mathbf{w}_b \mathbf{w}_b^H$ and $\mathbf{W}_{c,1} = \mathbf{w}_{c,1}
-\mathbf{w}_{c,1}^H$ satisfies `IsRobustSdrFeasible` (`\eqref{problem3}` $\to$ `\eqref{C_42}`)
+\mathbf{w}_{c,1}^H$ satisfies `IsRobustSdrFeasible` (`Robust_covert.tex:918-922`)
 whenever $\mathbf{C}_w$ is Hermitian and $\sigma_b^2, \sigma_c^2, \sigma_w^2, v_w > 0$. -/
 theorem isRobustCovertFeasible_implies_sdr {hb hc hwHat : Fin N → ℂ}
     {Cw : Matrix (Fin N) (Fin N) ℂ} (hCw : Cw.IsHermitian) {wc0 wc1 wb : Fin N → ℂ}
@@ -470,9 +479,9 @@ theorem isRobustCovertFeasible_implies_sdr {hb hc hwHat : Fin N → ℂ}
   · exact (robustUpperLMI_iff hWb_psd.isHermitian hWc1_psd.isHermitian hCw wc0 hwHat σwSq
       (klUpperRoot ε) hvw).mp fun dhw hdhw ↦ (hquad_pair dhw hdhw).2
 
-/-- Feasibility of `\eqref{C_42}` is antitone in the target SINR threshold $\tilde{r}_b \ge 0$:
-any solution feasible at $\tilde{r}_{b,2}$ remains feasible at $0 \le \tilde{r}_{b,1} \le
-\tilde{r}_{b,2}$ whenever $\sigma_b^2 \ge 0$. -/
+/-- Feasibility of the conservative SDR problem (`Robust_covert.tex:918-922`) is antitone in the
+target SINR threshold $\tilde{r}_b \ge 0$: any solution feasible at $\tilde{r}_{b,2}$ remains
+feasible at $0 \le \tilde{r}_{b,1} \le \tilde{r}_{b,2}$ whenever $\sigma_b^2 \ge 0$. -/
 theorem IsRobustSdrFeasible.mono_rbTilde {hb hc hwHat : Fin N → ℂ}
     {Cw : Matrix (Fin N) (Fin N) ℂ} {wc0 : Fin N → ℂ}
     {σbSq σcSq σwSq pTotal vw ε rb1 rb2 : ℝ} {Wb Wc1 : Matrix (Fin N) (Fin N) ℂ}
@@ -485,8 +494,8 @@ theorem IsRobustSdrFeasible.mono_rbTilde {hb hc hwHat : Fin N → ℂ}
     add_nonneg (quadFormTrace_nonneg hb hWc1) hσb
   exact le_trans (mul_le_mul_of_nonneg_right hrb hden) hsinr
 
-/-- **Conservative SDR KL Soundness (`\eqref{C_42}` → `\eqref{C_39}`)**: any matrix pair
-$(\mathbf{W}_b, \mathbf{W}_{c,1})$ feasible for `\eqref{C_42}` guarantees that the lifted
+/-- **Conservative SDR KL Soundness (`Robust_covert.tex:830-832, 918-922`)**: any matrix pair
+$(\mathbf{W}_b, \mathbf{W}_{c,1})$ feasible for the conservative SDR guarantees that the lifted
 Gaussian KL divergence satisfies $D(p_0 \| p_1) \le 2\varepsilon^2$ uniformly over all channel
 errors $\Delta\mathbf{h}_w \in \mathcal{E}_w$. -/
 theorem robustSdrFeasible_klDiv_le {hb hc hwHat : Fin N → ℂ}
@@ -509,8 +518,8 @@ theorem robustSdrFeasible_klDiv_le {hb hc hwHat : Fin N → ℂ}
   exact (klDivReal_le_iff_ratio_mem_Icc ε
     (willieVarH0_pos (hwHat + dhw) wc0 hσw) hlam1_pos).mpr hratio
 
-/-- **Main Robust Covertness Theorem (`\eqref{C_42}` → `\eqref{problem3}`)**: if a feasible
-solution $(\mathbf{W}_b, \mathbf{W}_{c,1})$ of `\eqref{C_42}` has rank-one factors
+/-- **Main Robust Covertness Theorem (`Robust_covert.tex:807-815, 918-922`)**: if a feasible
+solution $(\mathbf{W}_b, \mathbf{W}_{c,1})$ of the conservative SDR has rank-one factors
 $\mathbf{W}_b = \mathbf{w}_b \mathbf{w}_b^H$ and
 $\mathbf{W}_{c,1} = \mathbf{w}_{c,1} \mathbf{w}_{c,1}^H$
 (as guaranteed when $\mathrm{rank}(\mathbf{W}_b) = \mathrm{rank}(\mathbf{W}_{c,1}) = 1$ via
@@ -559,7 +568,7 @@ theorem robustRankOne_covert_guarantee {hb hc hwHat : Fin N → ℂ}
   exact covertness_of_klDiv_le _ _ (klDiv_willieMeasure_ne_top h0 h1) hε htoReal hD₁
 
 /-- Exact LMI characterization of the reverse KL constraint $D(p_1 \| p_0) \le 2\varepsilon^2$
-over $\mathcal{E}_w$ (`\eqref{problem4b}`, `\eqref{problem4d}`), obtained by replacing
+over $\mathcal{E}_w$ (`Robust_covert.tex:964-977`), obtained by replacing
 $(\bar{a}, \bar{b})$ with $((\bar{b}(\varepsilon))^{-1}, (\bar{a}(\varepsilon))^{-1})$. -/
 theorem reverseKL_lmi_iff {Wb Wc1 Cw : Matrix (Fin N) (Fin N) ℂ}
     (hWb : Wb.PosSemidef) (hWc1 : Wc1.PosSemidef) (hCw : Cw.IsHermitian)
@@ -587,8 +596,8 @@ theorem reverseKL_lmi_iff {Wb Wc1 Cw : Matrix (Fin N) (Fin N) ℂ}
     linarith [quadFormTrace_nonneg (hwHat + dhw) hWc1, quadFormTrace_nonneg (hwHat + dhw) hWb]
   exact klDivReal_rev_le_iff_inv_roots ε hlam0 hlam1
 
-/-- **Algorithm 2 bisection invariant (``)**: any robust-SDR-feasible SINR threshold
-$\tilde{r}_b^* \ge r_{b,l}^{(k)}$ lies inside the $k$-step `bisectionRun` bracket
+/-- **Algorithm 2 bisection invariant (`Robust_covert.tex:939-952`)**: any robust-SDR-feasible
+SINR threshold $\tilde{r}_b^* \ge r_{b,l}^{(k)}$ lies inside the $k$-step `bisectionRun` bracket
 $[r_{b,l}^{(k)}, r_{b,u}^{(k)}]$ with geometric width $\hat{r}_b / 2^k$. -/
 theorem bisectionRun_robustSdr_contains_feasible {hb hc hwHat : Fin N → ℂ}
     {Cw : Matrix (Fin N) (Fin N) ℂ} {wc0 : Fin N → ℂ}
@@ -603,7 +612,7 @@ theorem bisectionRun_robustSdr_contains_feasible {hb hc hwHat : Fin N → ℂ}
       IsRobustSdrFeasible hb hc hwHat Cw wc0 σbSq σcSq σwSq pTotal vw ε r Wb Wc1
     have : DecidablePred P := Classical.decPred P
     let br := bisectionRun P k (0, rbu)
-    (br.1 ≤ rbStar → rbStar ≤ br.2) ∧ br.2 - br.1 = rbu / (2 : ℝ) ^ k := by
+    (br.fst ≤ rbStar → rbStar ≤ br.snd) ∧ br.snd - br.fst = rbu / (2 : ℝ) ^ k := by
   intro P _ br
   obtain ⟨hle, h0le, _, _, hnot_u⟩ :=
     bisectionRun_preserves_bracket P k (bracket := (0, rbu)) hrbu ⟨h0, hu⟩
@@ -611,12 +620,13 @@ theorem bisectionRun_robustSdr_contains_feasible {hb hc hwHat : Fin N → ℂ}
   · by_contra hgt
     push Not at hgt
     obtain ⟨Wb, Wc1, hfeas_star⟩ := hstar
-    have hupper_nonneg : 0 ≤ br.2 := le_trans h0le hle
+    have hupper_nonneg : 0 ≤ br.snd := le_trans h0le hle
     exact hnot_u ⟨Wb, Wc1, hfeas_star.mono_rbTilde hσb hupper_nonneg hgt.le⟩
   · simpa [br] using bisectionRun_width P k (0, rbu)
 
-/-- Intended-domain joint non-vacuity witness for `\eqref{problem3}` and `\eqref{C_42}` on
-$N = 3$ antennas: concrete channels, nonzero estimated Willie channel $\hat{\mathbf{h}}_w$,
+/-- Intended-domain joint non-vacuity witness for the original robust problem
+(`Robust_covert.tex:807-815`) and conservative SDR (`Robust_covert.tex:918-922`) on $N = 3$
+antennas: concrete channels, nonzero estimated Willie channel $\hat{\mathbf{h}}_w$,
 positive-definite ellipsoid matrix $\mathbf{C}_w = \mathbf{I}$, error radius $v_w = 1/4 > 0$,
 covertness tolerance $\varepsilon = 1$, and rank-one beamformers $(\mathbf{w}_{c,1}, \mathbf{w}_b)$
 with $R_b = 1 > 0$ jointly satisfying `IsRobustCovertFeasible` and `IsRobustSdrFeasible`. -/

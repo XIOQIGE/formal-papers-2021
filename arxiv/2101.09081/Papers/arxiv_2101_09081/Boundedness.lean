@@ -16,92 +16,93 @@ public import Papers.arxiv_2101_09081.Algorithm
 /-!
 # Boundedness, Step Vanishing, and Null Residual Estimates
 
-This module formalizes the Step 1 ambient-start counterexample, Lemma 4.1 (`\label{nece1}`), and
-Lemma 4.2 (`\label{nece3}`) from Section 4 (`\label{Sec:Convergence}`) of Yekini Shehu,
-Olaniyi S. Iyiola, Xiao-Huan Li, and Qiao-Li Dong, *Convergence Analysis of Projection Method for
-Variational Inequalities* (`arXiv:2101.09081v1`). It establishes a counterexample showing that
-initializing $x_0 = x_1 \notin C$ can leave the Armijo backtracking set empty at $n = 1$,
-Lyapunov dissipation and summability of squared consecutive iterate differences, vanishing of
-consecutive and inertial step norms, convergence of solution distances and boundedness of all
-generated sequences (`algSeq`, `rawAlgSeq`, `algW`, `algZ`, `algY`, and their operator images),
-and vanishing of both weighted and unweighted projected residuals `η_n ‖w_n - z_n‖^2 → 0` and
-`‖w_n - z_n‖ → 0`.
+This module formalizes the Step 1 ambient-start counterexample, Lemma 4.1
+(`YN_Weak-PseudoVI_012018__1_.tex:422-555`), and Lemma 4.2
+(`YN_Weak-PseudoVI_012018__1_.tex:563-662`) from Section 4
+(`YN_Weak-PseudoVI_012018__1_.tex:415-742`) of Yekini Shehu, Olaniyi S. Iyiola, Xiao-Huan Li, and
+Qiao-Li Dong, *Convergence Analysis of Projection Method for Variational Inequalities*
+(`arXiv:2101.09081v1`). It establishes a counterexample showing that initializing $x_0 = x_1$
+outside $C$ can leave the Armijo backtracking set empty at $n = 1$, Lyapunov dissipation and
+squared consecutive iterate differences, vanishing of consecutive and inertial step norms,
+convergence of solution distances and boundedness of all generated sequences (`algSeq`, `rawAlgSeq`,
+`algW`, `algZ`, `algY`, and their operator images), and vanishing of both weighted and unweighted
+projected residuals `η_n ‖w_n - z_n‖^2 → 0` and `‖w_n - z_n‖ → 0`.
 
 ## Main declarations
 
 - **Step 1 ambient-start counterexample**:
-  `Papers.«arxiv-2101.09081».exists_counterexample_armijo_outside_affine`.
-- **Asymptotic step estimates and boundedness (Lemma 4.1 `\label{nece1}`)**:
-  `Papers.«arxiv-2101.09081».summable_norm_algSeq_succ_sub_sq_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».summable_norm_algSeq_succ_sub_sq`,
-  `Papers.«arxiv-2101.09081».tendsto_norm_algSeq_succ_sub_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».tendsto_norm_algSeq_succ_sub`,
-  `Papers.«arxiv-2101.09081».tendsto_norm_algW_sub_algSeq_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».tendsto_norm_algW_sub_algSeq`,
-  `Papers.«arxiv-2101.09081».tendsto_norm_algSeq_succ_sub_algW_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».tendsto_norm_algSeq_succ_sub_algW`,
-  `Papers.«arxiv-2101.09081».exists_tendsto_norm_algSeq_sub_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».exists_tendsto_norm_algSeq_sub`,
-  `Papers.«arxiv-2101.09081».isBounded_range_algSeq_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».isBounded_range_algSeq`,
-  `Papers.«arxiv-2101.09081».isBounded_range_rawAlgSeq`,
-  `Papers.«arxiv-2101.09081».isBounded_range_algW_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».isBounded_image_algW_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».isBounded_range_algZ_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».isBounded_range_algY_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».isBounded_image_algY_of_pseudoMonotone`.
-- **Null residual and Armijo step-size estimates (Lemma 4.2 `\label{nece3}`)**:
-  `Papers.«arxiv-2101.09081».tendsto_algEta_mul_norm_algW_sub_algZ_sq_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».tendsto_algEta_mul_norm_algW_sub_algZ_sq`,
-  `Papers.«arxiv-2101.09081».tendsto_rawAlgEta_mul_norm_rawAlgW_sub_rawAlgZ_sq`,
-  `Papers.«arxiv-2101.09081».tendsto_norm_algW_sub_algZ_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».tendsto_norm_algW_sub_algZ`,
-  `Papers.«arxiv-2101.09081».tendsto_norm_rawAlgW_sub_rawAlgZ`.
+  `Papers.arxiv_2101_09081.exists_counterexample_armijo_outside_affine`.
+- **Asymptotic step estimates and boundedness (Lemma 4.1)**:
+  `Papers.arxiv_2101_09081.summable_norm_algSeq_succ_sub_sq_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.summable_norm_algSeq_succ_sub_sq`,
+  `Papers.arxiv_2101_09081.tendsto_norm_algSeq_succ_sub_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.tendsto_norm_algSeq_succ_sub`,
+  `Papers.arxiv_2101_09081.tendsto_norm_algW_sub_algSeq_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.tendsto_norm_algW_sub_algSeq`,
+  `Papers.arxiv_2101_09081.tendsto_norm_algSeq_succ_sub_algW_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.tendsto_norm_algSeq_succ_sub_algW`,
+  `Papers.arxiv_2101_09081.exists_tendsto_norm_algSeq_sub_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.exists_tendsto_norm_algSeq_sub`,
+  `Papers.arxiv_2101_09081.isBounded_range_algSeq_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.isBounded_range_algSeq`,
+  `Papers.arxiv_2101_09081.isBounded_range_rawAlgSeq`,
+  `Papers.arxiv_2101_09081.isBounded_range_algW_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.isBounded_image_algW_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.isBounded_range_algZ_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.isBounded_range_algY_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.isBounded_image_algY_of_pseudoMonotone`.
+- **Null residual and Armijo step-size estimates (Lemma 4.2)**:
+  `Papers.arxiv_2101_09081.tendsto_algEta_mul_norm_algW_sub_algZ_sq_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.tendsto_algEta_mul_norm_algW_sub_algZ_sq`,
+  `Papers.arxiv_2101_09081.tendsto_rawAlgEta_mul_norm_rawAlgW_sub_rawAlgZ_sq`,
+  `Papers.arxiv_2101_09081.tendsto_norm_algW_sub_algZ_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.tendsto_norm_algW_sub_algZ`,
+  `Papers.arxiv_2101_09081.tendsto_norm_rawAlgW_sub_rawAlgZ`.
 
 ## Source correspondence
 
 Anchored to `YN_Weak-PseudoVI_012018__1_.tex` (`arXiv:2101.09081v1`,
-Section 4 `\label{Sec:Convergence}`):
+Section 4 `YN_Weak-PseudoVI_012018__1_.tex:415-742`):
 
-- Lemma 4.1 (`\label{nece1}`, lines 422–555):
-  `Papers.«arxiv-2101.09081».summable_norm_algSeq_succ_sub_sq_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».summable_norm_algSeq_succ_sub_sq`,
-  `Papers.«arxiv-2101.09081».tendsto_norm_algSeq_succ_sub_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».tendsto_norm_algSeq_succ_sub`,
-  `Papers.«arxiv-2101.09081».tendsto_norm_algW_sub_algSeq_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».tendsto_norm_algW_sub_algSeq`,
-  `Papers.«arxiv-2101.09081».tendsto_norm_algSeq_succ_sub_algW_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».tendsto_norm_algSeq_succ_sub_algW`,
-  `Papers.«arxiv-2101.09081».exists_tendsto_norm_algSeq_sub_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».exists_tendsto_norm_algSeq_sub`,
-  `Papers.«arxiv-2101.09081».isBounded_range_algSeq_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».isBounded_range_algSeq`,
-  `Papers.«arxiv-2101.09081».isBounded_range_rawAlgSeq`,
-  `Papers.«arxiv-2101.09081».isBounded_range_algW_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».isBounded_image_algW_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».isBounded_range_algZ_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».isBounded_range_algY_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».isBounded_image_algY_of_pseudoMonotone`.
-- Lemma 4.2 (`\label{nece3}`, lines 563–662):
-  `Papers.«arxiv-2101.09081».tendsto_algEta_mul_norm_algW_sub_algZ_sq_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».tendsto_algEta_mul_norm_algW_sub_algZ_sq`,
-  `Papers.«arxiv-2101.09081».tendsto_rawAlgEta_mul_norm_rawAlgW_sub_rawAlgZ_sq`,
-  `Papers.«arxiv-2101.09081».tendsto_norm_algW_sub_algZ_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».tendsto_norm_algW_sub_algZ`,
-  `Papers.«arxiv-2101.09081».tendsto_norm_rawAlgW_sub_rawAlgZ`.
+- Lemma 4.1 (`YN_Weak-PseudoVI_012018__1_.tex:422-555`):
+  `Papers.arxiv_2101_09081.summable_norm_algSeq_succ_sub_sq_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.summable_norm_algSeq_succ_sub_sq`,
+  `Papers.arxiv_2101_09081.tendsto_norm_algSeq_succ_sub_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.tendsto_norm_algSeq_succ_sub`,
+  `Papers.arxiv_2101_09081.tendsto_norm_algW_sub_algSeq_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.tendsto_norm_algW_sub_algSeq`,
+  `Papers.arxiv_2101_09081.tendsto_norm_algSeq_succ_sub_algW_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.tendsto_norm_algSeq_succ_sub_algW`,
+  `Papers.arxiv_2101_09081.exists_tendsto_norm_algSeq_sub_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.exists_tendsto_norm_algSeq_sub`,
+  `Papers.arxiv_2101_09081.isBounded_range_algSeq_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.isBounded_range_algSeq`,
+  `Papers.arxiv_2101_09081.isBounded_range_rawAlgSeq`,
+  `Papers.arxiv_2101_09081.isBounded_range_algW_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.isBounded_image_algW_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.isBounded_range_algZ_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.isBounded_range_algY_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.isBounded_image_algY_of_pseudoMonotone`.
+- Lemma 4.2 (`YN_Weak-PseudoVI_012018__1_.tex:563-662`):
+  `Papers.arxiv_2101_09081.tendsto_algEta_mul_norm_algW_sub_algZ_sq_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.tendsto_algEta_mul_norm_algW_sub_algZ_sq`,
+  `Papers.arxiv_2101_09081.tendsto_rawAlgEta_mul_norm_rawAlgW_sub_rawAlgZ_sq`,
+  `Papers.arxiv_2101_09081.tendsto_norm_algW_sub_algZ_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.tendsto_norm_algW_sub_algZ`,
+  `Papers.arxiv_2101_09081.tendsto_norm_rawAlgW_sub_rawAlgZ`.
 
 ## Formalization notes
 
-- **Statement discrepancy in Algorithm 1 Step 1 (`\label{Alg:AlgL}`, `arXiv:2101.09081v1`,
-  line 333)**:
+- **Statement discrepancy in Algorithm 1 Step 1 (`arXiv:2101.09081v1`,
+  `YN_Weak-PseudoVI_012018__1_.tex:333`)**:
   Step 1 initializes $x_0 = x_1 \in H$ rather than $x_0 = x_1 \in C$, while Step 3 searches along
   $w_n - \gamma^m r(w_n)$. When $C$ is a proper closed affine subspace and $x_0 = x_1 \notin C$, the
-  feasible residual inequality `\eqref{load2}` ($\langle F(w), r(w)\rangle \ge \|r(w)\|^2$ for
-  $w \in C$) need not hold at $w_1 = x_1 \notin C$, leaving the Armijo backtracking set in Step 3
-  empty at $n = 1$ despite $r(w_1) \neq 0$, even when $F$ is globally monotone, uniformly
-  continuous, and sequentially weakly continuous on $H$ with nonempty $\mathrm{SOL}$
-  (`Papers.«arxiv-2101.09081».exists_counterexample_armijo_outside_affine`). Initializing
-  $x_0 = x_1 \in C$ and projecting onto $C \cap C_n$ (`Papers.«arxiv-2101.09081».algSeq`) keeps all
+  feasible residual inequality Eq. (13) ($\langle F(w), r(w)\rangle \ge \|r(w)\|^2$ for $w \in C$)
+  need not hold at $w_1 = x_1 \notin C$, leaving the Armijo backtracking set in Step 3 empty at
+  $n = 1$ despite $r(w_1) \neq 0$, even when $F$ is globally monotone, uniformly continuous, and
+  sequentially weakly continuous on $H$ with nonempty $\mathrm{SOL}$
+  (`Papers.arxiv_2101_09081.exists_counterexample_armijo_outside_affine`). Initializing
+  $x_0 = x_1 \in C$ and projecting onto $C \cap C_n$ (`Papers.arxiv_2101_09081.algSeq`) keeps all
   iterates in $C$ and yields Lemma 4.1 and Lemma 4.2.
 -/
 

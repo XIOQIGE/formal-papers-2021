@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2103_09751.WidthIntegrals
 
+import Papers.arxiv_2103_09751.StrictJensen
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -84,7 +85,7 @@ This module formalizes Section 2.2 of *Orlicz version of the mixed width integra
   `exists_counterexample_prop_2_3_not_dilates_finTwo`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Bornology Filter MeasureTheory Metric Real Set
@@ -95,6 +96,7 @@ namespace Papers.arxiv_2103_09751
 /-- The $L_p$-mixed width integral
 $A_{-p, i}(K, L) = \frac{1}{n} \int_{S^{n-1}} b(K, u)^{n - i + p} b(L, u)^{-p} \, dS(u)$ of two
 subsets $K, L \subseteq \mathbb{R}^n$. -/
+@[expose, nolint defsWithUnderscore]
 def lpMixedWidthIntegral {n : ℕ} (p : ℝ) (i : ℕ)
     (K L : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
   (n : ℝ)⁻¹ * ∫ u : sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
@@ -414,6 +416,7 @@ theorem lpMixedWidthIntegral_pow_eq_iff {n i : ℕ} {p : ℝ} (hi : i < n) (hp :
 
 /-- The spherical $L_p$-harmonic width profile
 $w_p(K, L)(u) = \left(b(K, u)^{-p} + b(L, u)^{-p}\right)^{-1/p}$ on $S^{n-1}$. -/
+@[expose, nolint defsWithUnderscore]
 def lpWidthProfile {n : ℕ} (p : ℝ) (K L : Set (EuclideanSpace ℝ (Fin n)))
     (u : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) : ℝ :=
   (halfWidth K u.1 ^ (-p) + halfWidth L u.1 ^ (-p)) ^ (-1 / p)

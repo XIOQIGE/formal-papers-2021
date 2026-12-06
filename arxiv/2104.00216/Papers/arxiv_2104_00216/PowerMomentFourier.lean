@@ -48,7 +48,7 @@ Anchored to `main.tex` (`arXiv:2104.00216v1`):
   `altInversePowerMoment_eq_sum_incompleteKloostermanSum`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_00216
 

@@ -37,28 +37,27 @@ in `(η, N₁)`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2102.07600».barChi`: global d'Alembert wave extension on `ℝ × ℝ`.
-- `Papers.«arxiv-2102.07600».contDiff_barChi`,
-  `Papers.«arxiv-2102.07600».barChi_at_zero`,
-  `Papers.«arxiv-2102.07600».barChi_eq_on_charDomain`: `C^2` regularity and explicit integral
+- `Papers.arxiv_2102_07600.barChi`: global d'Alembert wave extension on `ℝ × ℝ`.
+- `Papers.arxiv_2102_07600.contDiff_barChi`,
+  `Papers.arxiv_2102_07600.barChi_at_zero`,
+  `Papers.arxiv_2102_07600.barChi_eq_on_charDomain`: `C^2` regularity and explicit integral
   representation on the characteristic domain `charDomain σ₀ (Ici 0)`.
-- `Papers.«arxiv-2102.07600».fderiv_barChi_one_zero`,
-  `Papers.«arxiv-2102.07600».fderiv_barChi_zero_one`,
-  `Papers.«arxiv-2102.07600».fderiv_fderiv_barChi_one_zero_one_zero`,
-  `Papers.«arxiv-2102.07600».fderiv_fderiv_barChi_one_zero_zero_one`,
-  `Papers.«arxiv-2102.07600».barChi_wave_fderiv`: first and second partial derivatives and wave
+- `Papers.arxiv_2102_07600.fderiv_barChi_one_zero`,
+  `Papers.arxiv_2102_07600.fderiv_barChi_zero_one`,
+  `Papers.arxiv_2102_07600.fderiv_fderiv_barChi_one_zero_one_zero`,
+  `Papers.arxiv_2102_07600.fderiv_fderiv_barChi_one_zero_zero_one`,
+  `Papers.arxiv_2102_07600.barChi_wave_fderiv`: first and second partial derivatives and wave
   equation for `barChi`.
-- `Papers.«arxiv-2102.07600».barChi_partialS_tendsto`,
-  `Papers.«arxiv-2102.07600».barChi_partialS_bounds_near_zero`,
-  `Papers.«arxiv-2102.07600».barChi_partialS_bounds_near_time`: asymptotic tension limit and
+- `Papers.arxiv_2102_07600.barChi_partialS_tendsto`,
+  `Papers.arxiv_2102_07600.barChi_partialS_bounds_near_zero`,
+  `Papers.arxiv_2102_07600.barChi_partialS_bounds_near_time`: asymptotic tension limit and
   uniform strict `(η, N₁)` bounds near `t = 0` and around `T < p.finalTime`.
 
 ## Source correspondence
 
 - Global d'Alembert extension and derivative formulas:
-  `LongMotionSLStrings2.tex`, Section 3.2 (proof of Theorem
-  `\label{p:wellposedness}` and Proposition `\label{p:cont_criterion}`) and Section 4.2
-  (`\label{eq:dalembertbar}`).
+  `LongMotionSLStrings2.tex`, Section 3.2 (proof of Theorem 3.3, `p:wellposedness`,
+  and Proposition 3.4, `p:cont_criterion`) and Section 4.2 (`eq:dalembertbar`).
 
 ## Formalization Notes
 

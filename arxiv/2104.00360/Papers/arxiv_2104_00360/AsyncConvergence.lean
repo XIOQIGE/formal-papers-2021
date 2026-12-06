@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xia Jiang, Xianlin Zeng, Jian Sun, Jie
    Chen, "Distributed synchronous and asynchronous algorithms for semi-definite programming with
-   diagonal constraints", arXiv:2104.00360, https://arxiv.org/abs/2104.00360. Original paper
+   diagonal constraints", arXiv:2104.00360v1, https://arxiv.org/abs/2104.00360. Original paper
    copyright (c) 2021 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,9 +27,9 @@ import Mathlib.Topology.Sequences
 /-!
 # Convergence of the Distributed Asynchronous Algorithm
 
-Formalization of the convergence analysis (`Theorem \ref{asyn_theo}`) for
+Formalization of the convergence analysis (`Theorem 3.2`) for
 *Distributed synchronous and asynchronous algorithms for semi-definite programming with diagonal
-constraints* (`arXiv:2104.00360`), valid uniformly for both continuous parent-copy receipt
+constraints* (`arXiv:2104.00360v1`), valid uniformly for both continuous parent-copy receipt
 (`ParentReceiptMode.continuous`, delay bound `B - 1`) and active-only buffer updates
 (`ParentReceiptMode.activeOnly`, delay bound `2B - 1`).
 
@@ -57,12 +57,11 @@ constraints* (`arXiv:2104.00360`), valid uniformly for both continuous parent-co
 ## Source correspondence
 
 - `bare_jrnl.tex`:
-  `Theorem \ref{asyn_theo}` (lines 957–960, proof lines 1334–1368), equations `\eqref{s_lim}`,
-  `\eqref{Vgap}`, `\eqref{vv}`, `\eqref{ViVgap}`.
+  `Theorem 3.2` (lines 957–960, proof lines 1334–1368), Eqs. (40), (41), (42), (43).
 
 ## Formalization Notes
 
-- At `bare_jrnl.tex:1335`, the proof claims that `Assumption \ref{pro_assump}` implies
+- At `bare_jrnl.tex:1335`, the proof claims that `Assumption 3.1` implies
   `f(V) ≥ 0`; in fact `f(V)` can be negative when unit vectors point in opposite directions
   (`bmObjective_neg_example`), while the uniform lower bound
   `- ∑ j, ∑ l, |M j l| ≤ bmObjective M (configVecs V)` (`bmObjective_ge_neg_sum_abs`) suffices
@@ -107,7 +106,7 @@ theorem bmObjective_ge_neg_sum_of_pro {m n p : ℕ} {d : AgentDecomposition m n}
   rwa [heq] at h
 
 /-- Counterexample to the remark at `bare_jrnl.tex:1335` claiming `f(V) ≥ 0` under
-`Assumption \ref{pro_assump}`: when `M_{0,1} = M_{1,0} = 1` and `v_1 = -v_0`, we obtain
+`Assumption 3.1`: when `M_{0,1} = M_{1,0} = 1` and `v_1 = -v_0`, we obtain
 `f(V) = -2 < 0`. -/
 theorem bmObjective_neg_example :
     ∃ (d : AgentDecomposition 2 3) (V : SphereConfig 3 3),
@@ -130,7 +129,7 @@ theorem bmObjective_neg_example :
       Mbar_support := fun i j k hjk ↦ by
         fin_cases i
         · simp [Mbar, M₀]
-        · fin_cases j <;> fin_cases k <;> simp_all [Mbar, M₁, J]
+        · fin_cases j <;> fin_cases k <;> simp [Mbar, M₁] <;> simp [J] at hjk
       cover := fun j ↦ by
         fin_cases j <;> [exact ⟨1, by simp [J]⟩; exact ⟨0, by simp [J]⟩; exact ⟨0, by simp [J]⟩] }
   have hpro : AssumptionPro d 3 :=
@@ -686,7 +685,7 @@ private theorem delayed_grad_error_bound {m n p : ℕ} {d : AgentDecomposition m
   rw [hsplit]; exact add_le_add h2A h2B
 
 /-- Strict comparison of the tree Lipschitz-delay coefficient against the step-size denominator
-`(1 + B + n B) L` (`\eqref{asyn_step}`), covering both `B - 1` and `2B - 1` delay regimes. -/
+`(1 + B + n B) L` (Eq. (11)), covering both `B - 1` and `2B - 1` delay regimes. -/
 theorem tree_delay_coeff_lt {m n : ℕ} (d : AgentDecomposition m n) (asyn : PartialAsynch d)
     (hL : 0 < maxLocalGradLip d) :
     (0.5 + (3 * (asyn.B : ℝ) - 1) * Real.sqrt ((m : ℝ) - 1)) * maxLocalGradLip d <
@@ -957,7 +956,7 @@ private theorem asyn_theo_step_tendsto_zero_of_lower_bound {m n p : ℕ}
     rw [daaDir_def, smul_smul, mul_inv_cancel₀ (ne_of_gt (hθ.pos j)), one_smul]
   rw [hdiff, norm_smul, Real.norm_of_nonneg (hθ.pos j).le]
 
-/-- **Step convergence (`\eqref{s_lim}`, `\eqref{Vgap}`, `bare_jrnl.tex:1345-1349`)**:
+/-- **Step convergence (Eq. (40), Eq. (41), `bare_jrnl.tex:1345-1349`)**:
 both the scaled directions `s_j(t)` and consecutive iterate gaps `‖v_j(t+1) - v_j(t)‖` vanish as
 `t → ∞`. -/
 theorem asyn_theo_step_tendsto_zero {m n p : ℕ} (mode : ParentReceiptMode)
@@ -1021,7 +1020,7 @@ private theorem norm_forward_gap_tendsto_zero {p : ℕ} (v : ℕ → EuclideanSp
   rw [Finset.sum_image (fun k₁ _ k₂ _ h ↦ by omega)]
 
 /-- Effective delayed iterates `v_l(τ_eff(i, l, t))` converge asymptotically to `v_l(t)`
-for every agent `i` and coordinate `l` (`\eqref{vv}`). -/
+for every agent `i` and coordinate `l` (Eq. (42)). -/
 theorem asyn_theo_effTime_gap_tendsto_zero {m n p : ℕ} (mode : ParentReceiptMode)
     (d : AgentDecomposition m n) (asyn : PartialAsynch d)
     (hasyn : AsynAssump d) (htree : UniqueParentTree d)
@@ -1039,7 +1038,7 @@ theorem asyn_theo_effTime_gap_tendsto_zero {m n p : ℕ} (mode : ParentReceiptMo
     (fun t ↦ daaEffTime_delay_bound mode asyn i l t)
 
 /-- Delayed parent-copy iterates `v_l(daaParentTime mode' asyn i l t)` converge asymptotically to
-`v_l(t)` under either parent-receipt mode (`\eqref{vv}`, `\eqref{ViVgap}`). -/
+`v_l(t)` under either parent-receipt mode (Eq. (42), Eq. (43)). -/
 theorem asyn_theo_parentTime_gap_tendsto_zero {m n p : ℕ} (mode mode' : ParentReceiptMode)
     (d : AgentDecomposition m n) (asyn : PartialAsynch d)
     (hasyn : AsynAssump d) (htree : UniqueParentTree d)
@@ -1101,7 +1100,7 @@ private theorem asyn_theo_consensus_of_gap {m n p : ℕ} (mode : ParentReceiptMo
       (fun t ↦ daaParentTime_le .activeOnly asyn i j t)
       (fun t ↦ daaParentTime_delay_bound .activeOnly asyn i j t)
 
-/-- **Asymptotic consensus (`\eqref{ViVgap}`, `bare_jrnl.tex:1359-1361`)**:
+/-- **Asymptotic consensus (Eq. (43), `bare_jrnl.tex:1359-1361`)**:
 every agent's local coordinate estimate `v_j^i(t)` (`j ∈ J_i`) converges asymptotically to the
 global coordinate `v_j(t)`. -/
 theorem asyn_theo_consensus {m n p : ℕ} (mode : ParentReceiptMode)
@@ -1324,7 +1323,7 @@ private theorem asyn_theo_riemannianGrad_tendsto_zero_of_step {m n p : ℕ}
   exact h2.congr fun t ↦ by rw [riemannianGrad_def, norm_smul, Real.norm_of_nonneg zero_le_two]
 
 /-- The Riemannian gradient along the DAA trajectory vanishes asymptotically in every
-coordinate (`Theorem \ref{asyn_theo}`, `bare_jrnl.tex:1362-1368`). -/
+coordinate (`Theorem 3.2`, `bare_jrnl.tex:1362-1368`). -/
 theorem asyn_theo_riemannianGrad_tendsto_zero {m n p : ℕ} (mode : ParentReceiptMode)
     (d : AgentDecomposition m n) (asyn : PartialAsynch d)
     (hasyn : AsynAssump d) (htree : UniqueParentTree d)
@@ -1401,7 +1400,7 @@ private theorem infDist_tendsto_zero_of_grad_tendsto {p n : ℕ}
   rw [Real.dist_eq, sub_zero, abs_of_nonneg Metric.infDist_nonneg] at hlt; linarith [hφ_ge (ψ K)]
 
 /-- Every subsequential limit point of the DAA sequence is a first-order critical point of
-`bmObjective d.globalMatrix` (`Theorem \ref{asyn_theo}`, `bare_jrnl.tex:1362-1368`). -/
+`bmObjective d.globalMatrix` (`Theorem 3.2`, `bare_jrnl.tex:1362-1368`). -/
 theorem asyn_theo_limit_point_critical {m n p : ℕ} (mode : ParentReceiptMode)
     (d : AgentDecomposition m n) (asyn : PartialAsynch d)
     (hasyn : AsynAssump d) (htree : UniqueParentTree d)
@@ -1414,7 +1413,7 @@ theorem asyn_theo_limit_point_critical {m n p : ℕ} (mode : ParentReceiptMode)
     (asyn_theo_riemannianGrad_tendsto_zero mode d asyn hasyn htree θ hθ V₀) hφ hlim
 
 /-- Distance from the DAA iterates `V(t)` to the set of first-order critical points converges to
-zero (`Theorem \ref{asyn_theo}`, `bare_jrnl.tex:957-960`). -/
+zero (`Theorem 3.2`, `bare_jrnl.tex:957-960`). -/
 theorem asyn_theo_infDist_tendsto_zero {m n p : ℕ} (mode : ParentReceiptMode)
     (d : AgentDecomposition m n) (asyn : PartialAsynch d)
     (hasyn : AsynAssump d) (htree : UniqueParentTree d)
@@ -1448,11 +1447,11 @@ theorem asyn_theo_general {m n p : ℕ} (mode : ParentReceiptMode)
    asyn_theo_infDist_tendsto_zero mode d asyn hasyn htree θ hθ V₀,
    fun i _ hj ↦ asyn_theo_consensus mode d asyn hasyn htree θ hθ V₀ i hj⟩
 
-/-- **`Theorem \ref{asyn_theo}` (`bare_jrnl.tex:957-960`)**: under `Assumption \ref{pro_assump}`
-through `Assumption \ref{asyn_assump}` and valid asynchronous step sizes `\eqref{asyn_step}`, the
+/-- **`Theorem 3.2` (`bare_jrnl.tex:957-960`)**: under `Assumption 3.1`
+through `Assumption 3.3` and valid asynchronous step sizes (Eq. (11)), the
 DAA iterates `{V(t)}` and local agent variables `{V^i(t)}` satisfy:
 1. every coordinate Riemannian gradient vanishes asymptotically;
-2. every subsequential limit point is a first-order critical point of `(\ref{non-convex_pro})`;
+2. every subsequential limit point is a first-order critical point of Problem (4);
 3. the distance from `V(t)` to the set of first-order critical points converges to `0`;
 4. every local variable `v_j^i(t)` (`j ∈ J_i`) reaches consensus with `v_j(t)`. -/
 theorem asyn_theo {m n p : ℕ} (mode : ParentReceiptMode)

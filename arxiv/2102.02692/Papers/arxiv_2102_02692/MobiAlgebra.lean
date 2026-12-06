@@ -15,7 +15,7 @@ public import Mathlib.Topology.UnitInterval
 /-!
 # Mobi Algebras
 
-This module formalizes Section 2 (`\label{sec_mobi_alg}`) of Fatelo and Martins-Ferreira,
+This module formalizes Section 2 of Fatelo and Martins-Ferreira,
 *Mobility spaces and geodesics for the n-sphere* (`arXiv:2102.02692v1`), defining mobi algebras,
 their derived unary and binary operations, fundamental algebraic identities, the induced midpoint
 algebra structure, and the canonical mobi algebra on the closed unit interval `[0, 1]`.
@@ -23,34 +23,31 @@ algebra structure, and the canonical mobi algebra on the closed unit interval `[
 ## Main declarations
 
 - `Papers.arxiv_2102_02692.MobiAlgebra`: typeclass for a mobi algebra `(A, p, 0, half, 1)`
-  satisfying axioms `(A1)`–`(A8)` (`\label{mobi_algebra}`).
+  satisfying axioms `(A1)`–`(A8)`.
 - `Papers.arxiv_2102_02692.MobiAlgebra.compl`, `mobiMul`, `midpointOp`, `mobiCirc`: derived
-  operations (`\label{binary_definition}`).
+  operations.
 - `Papers.arxiv_2102_02692.MobiAlgebra.compl_half`, `mobiMul_half_eq_zero_midpointOp`,
   `half_mobiMul_injective`, `compl_midpointOp_self`, `eq_half_of_compl_eq`, `compl_p`,
-  `p_comm_compl`, `compl_mobiCirc`, `half_mobiMul_p`: algebraic identities (`\label{Bmuu}`–
-  `\label{important}`).
+  `p_comm_compl`, `compl_mobiCirc`, `half_mobiMul_p`: algebraic identities.
 - `Papers.arxiv_2102_02692.MobiAlgebra.midpointOp_idem`, `midpointOp_comm`,
-  `midpointOp_cancel_right`, `midpointOp_medial`: midpoint algebra axioms (equations (14)–(17),
-  `\label{medial}`).
+  `midpointOp_cancel_right`, `midpointOp_medial`: midpoint algebra axioms (equations (14)–(17)).
 - `Papers.arxiv_2102_02692.instMobiAlgebraUnitInterval`: canonical mobi algebra on
   `unitInterval`.
 
 ## Source correspondence
 
-- Definition 2.1 (`\label{mobi_algebra}`, `\label{alg_mu}`..`\label{alg_medial}`)
-- Definition 2.2 (`\label{binary_definition}`, `\label{def_complementar}`..`\label{def_oplus}`)
-- Equations (5)–(13) (`\label{Bmuu}`..`\label{important}`)
-- Equations (14)–(17): midpoint algebra properties (`\label{medial}`)
+- Definition 2.1
+- Definition 2.2
+- Equations (5)–(13)
+- Equations (14)–(17): midpoint algebra properties
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2102_02692
 
 /-- A mobi algebra `(A, p, 0, half, 1)` consists of a carrier `A`, a ternary operation `p`, and
-distinguished constants `zero`, `half`, and `one` satisfying axioms `(A1)`–`(A8)`
-(`\label{mobi_algebra}`). -/
+distinguished constants `zero`, `half`, and `one` satisfying axioms `(A1)`–`(A8)`. -/
 class MobiAlgebra (A : Type*) where
   /-- The ternary interpolation operation `p(a, b, c)`. -/
   p : A → A → A → A
@@ -85,36 +82,39 @@ class MobiAlgebra (A : Type*) where
 attribute [local simp] MobiAlgebra.alg_mu MobiAlgebra.alg_01 MobiAlgebra.alg_idem
   MobiAlgebra.alg_0 MobiAlgebra.alg_1
 
+attribute [nolint defsWithUnderscore] MobiAlgebra.p MobiAlgebra.zero MobiAlgebra.half
+  MobiAlgebra.one
+
 namespace MobiAlgebra
 
 variable {A : Type*} [MobiAlgebra A]
 
-/-- Complement operation `\overline{a} = p(1, a, 0)` (`\label{def_complementar}`). -/
-def compl (a : A) : A :=
+/-- Complement operation `\overline{a} = p(1, a, 0)`. -/
+@[expose, nolint defsWithUnderscore] def compl (a : A) : A :=
   p one a zero
 
 /-- Definition of `MobiAlgebra.compl`. -/
 theorem compl_def (a : A) : compl a = p one a zero :=
   rfl
 
-/-- Product operation `a · b = p(0, a, b)` (`\label{def_product}`). -/
-def mobiMul (a b : A) : A :=
+/-- Product operation `a · b = p(0, a, b)`. -/
+@[expose, nolint defsWithUnderscore] def mobiMul (a b : A) : A :=
   p zero a b
 
 /-- Definition of `MobiAlgebra.mobiMul`. -/
 theorem mobiMul_def (a b : A) : mobiMul a b = p zero a b :=
   rfl
 
-/-- Midpoint operation `a ⊕ b = p(a, 1/2, b)` (`\label{def_star}`). -/
-def midpointOp (a b : A) : A :=
+/-- Midpoint operation `a ⊕ b = p(a, 1/2, b)`. -/
+@[expose, nolint defsWithUnderscore] def midpointOp (a b : A) : A :=
   p a half b
 
 /-- Definition of `MobiAlgebra.midpointOp`. -/
 theorem midpointOp_def (a b : A) : midpointOp a b = p a half b :=
   rfl
 
-/-- Circle composition `a ∘ b = p(a, b, 1)` (`\label{def_oplus}`). -/
-def mobiCirc (a b : A) : A :=
+/-- Circle composition `a ∘ b = p(a, b, 1)`. -/
+@[expose, nolint defsWithUnderscore] def mobiCirc (a b : A) : A :=
   p a b one
 
 /-- Definition of `MobiAlgebra.mobiCirc`. -/
@@ -131,17 +131,17 @@ theorem compl_zero : compl (zero : A) = one := by
 theorem compl_one : compl (one : A) = zero := by
   rw [compl_def, alg_1]
 
-/-- Equation (5) (`\label{Bmuu}`): `\overline{1/2} = 1/2`. -/
+/-- Equation (5): `\overline{1/2} = 1/2`. -/
 @[simp]
 theorem compl_half : compl (half : A) = half := by
   rw [compl_def, alg_mu]
 
-/-- Equation (6) (`\label{B130}`), right-hand identity: `1/2 · a = 0 ⊕ a`. -/
+/-- Equation (6), right-hand identity: `1/2 · a = 0 ⊕ a`. -/
 theorem half_mobiMul_eq_zero_midpointOp (a : A) :
     mobiMul half a = midpointOp zero a :=
   rfl
 
-/-- Equation (6) (`\label{B130}`), commutativity with `half`: `a · 1/2 = 1/2 · a`. -/
+/-- Equation (6), commutativity with `half`: `a · 1/2 = 1/2 · a`. -/
 theorem mobiMul_half_eq_half_mobiMul (a : A) :
     mobiMul a half = mobiMul half a := by
   rw [mobiMul_def, mobiMul_def]
@@ -150,17 +150,17 @@ theorem mobiMul_half_eq_half_mobiMul (a : A) :
     _ = p (p zero a zero) half (p zero a one) := (alg_medial zero zero zero one a).symm
     _ = p zero half a := by simp
 
-/-- Equation (6) (`\label{B130}`), left-hand identity: `a · 1/2 = 0 ⊕ a`. -/
+/-- Equation (6), left-hand identity: `a · 1/2 = 0 ⊕ a`. -/
 theorem mobiMul_half_eq_zero_midpointOp (a : A) :
     mobiMul a half = midpointOp zero a :=
   (mobiMul_half_eq_half_mobiMul a).trans (half_mobiMul_eq_zero_midpointOp a)
 
-/-- Equation (7) (`\label{cancell-muu}`): left multiplication by `1/2` is injective. -/
+/-- Equation (7): left multiplication by `1/2` is injective. -/
 theorem half_mobiMul_injective {a a' : A} (h : mobiMul half a = mobiMul half a') :
     a = a' :=
   alg_cancel h
 
-/-- Equation (8) (`\label{B7}`): `p(\overline{a}, 1/2, a) = 1/2`. -/
+/-- Equation (8): `p(\overline{a}, 1/2, a) = 1/2`. -/
 @[simp]
 theorem p_compl_half_self (a : A) :
     p (compl a) half a = half := by
@@ -175,19 +175,19 @@ theorem compl_midpointOp_self (a : A) :
     midpointOp (compl a) a = half :=
   p_compl_half_self a
 
-/-- Equation (9) (`\label{Boverlinea}`): if `\overline{a} = a`, then `a = 1/2`. -/
+/-- Equation (9): if `\overline{a} = a`, then `a = 1/2`. -/
 theorem eq_half_of_compl_eq {a : A} (h : compl a = a) : a = half := by
   have h1 := p_compl_half_self a
   rw [h, alg_idem] at h1
   exact h1
 
-/-- Equation (10) (`\label{complementary-p}`):
+/-- Equation (10):
 `\overline{p(a, b, c)} = p(\overline{a}, b, \overline{c})`. -/
 theorem compl_p (a b c : A) :
     compl (p a b c) = p (compl a) b (compl c) := by
   rw [compl_def, compl_def, compl_def, alg_homo]
 
-/-- Equation (11) (`\label{commut}`): `p(c, b, a) = p(a, \overline{b}, c)`. -/
+/-- Equation (11): `p(c, b, a) = p(a, \overline{b}, c)`. -/
 theorem p_comm_compl (a b c : A) :
     p c b a = p a (compl b) c := by
   rw [compl_def, alg_homo, alg_1, alg_0]
@@ -197,12 +197,12 @@ theorem p_comm_compl (a b c : A) :
 theorem compl_compl (a : A) : compl (compl a) = a := by
   rw [compl_def, compl_def, alg_homo, alg_1, alg_0, alg_01]
 
-/-- Equation (12) (`\label{circ_cdot}`): `\overline{a ∘ b} = \overline{b} · \overline{a}`. -/
+/-- Equation (12): `\overline{a ∘ b} = \overline{b} · \overline{a}`. -/
 theorem compl_mobiCirc (a b : A) :
     compl (mobiCirc a b) = mobiMul (compl b) (compl a) := by
   rw [mobiCirc_def, compl_p, compl_one, mobiMul_def, p_comm_compl]
 
-/-- Equation (13) (`\label{important}`):
+/-- Equation (13):
 `1/2 · p(a, b, c) = (\overline{b} · a) ⊕ (b · c)`. -/
 theorem half_mobiMul_p (a b c : A) :
     mobiMul half (p a b c) = midpointOp (mobiMul (compl b) a) (mobiMul b c) := by
@@ -237,7 +237,7 @@ theorem midpointOp_cancel_right {x₁ x₂ y : A} (h : midpointOp x₁ y = midpo
   rw [midpointOp_comm x₁ y, midpointOp_comm x₂ y] at h
   exact alg_cancel h
 
-/-- Midpoint mediality (Equation (17), `\label{medial}`):
+/-- Midpoint mediality (Equation (17)):
 `(x ⊕ y) ⊕ (z ⊕ w) = (x ⊕ z) ⊕ (y ⊕ w)`. -/
 theorem midpointOp_medial (x y z w : A) :
     midpointOp (midpointOp x y) (midpointOp z w) =
@@ -248,6 +248,7 @@ end MobiAlgebra
 
 /-- The canonical mobi algebra on the closed unit interval `[0, 1]` (`unitInterval`), with
 `p(a, b, c) = (1 - b) * a + b * c`, `zero = 0`, `half = 1/2`, and `one = 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable instance instMobiAlgebraUnitInterval : MobiAlgebra unitInterval where
   p a b c :=
     ⟨(1 - (b : ℝ)) * (a : ℝ) + (b : ℝ) * (c : ℝ), by

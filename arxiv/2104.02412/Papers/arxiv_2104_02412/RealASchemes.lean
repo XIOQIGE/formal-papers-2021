@@ -71,8 +71,9 @@ private lemma isOrder4_of_aux {m : ℕ} (P : PairSplittingScheme m) (h3 : P.IsOr
 /-! ### Four-Stage Palindromic Scheme `\Psi_{P,r}^{[4]}` -/
 
 /-- Four-stage palindromic 4th-order scheme `\Psi_{P,r}^{[4]}` (`Schro-RC-R1tex.tex:697-701`,
-Eq. `(\ref{split42})`). -/
-@[expose] def psiPr4Scheme : ComplexSplittingScheme 4 where
+Eq. `(4.4)`). -/
+@[expose, nolint defsWithUnderscore]
+def psiPr4Scheme : ComplexSplittingScheme 4 where
   a := ![1 / 4, 1 / 4, 1 / 4, 1 / 4]
   b :=
     let b₁ : ℂ := 1 / 10 - Complex.I / 30
@@ -139,8 +140,9 @@ theorem psiPr4Scheme_eval_mul_eval_neg {R : Type*} [NormedRing R] [NormedAlgebra
 /-! ### Five-Stage Approximate Scheme `\Psi_{SC,r}^{[4]}` (20-Digit Coefficients) -/
 
 /-- Five-stage symmetric-conjugate 4th-order scheme `\Psi_{SC,r}^{[4]}` with the 20-digit
-coefficients from Eq. `(\ref{split43})` (`Schro-RC-R1tex.tex:715-725`). -/
-@[expose] def psiSCr4ApproxScheme : ComplexSplittingScheme 5 where
+coefficients from Eq. `(4.6)` (`Schro-RC-R1tex.tex:715-725`). -/
+@[expose, nolint defsWithUnderscore]
+def psiSCr4ApproxScheme : ComplexSplittingScheme 5 where
   a := ![1 / 8, 23670501659941197298 / 10 ^ 20, 27658996680117605403 / 10 ^ 20,
     23670501659941197298 / 10 ^ 20, 1 / 8]
   b :=
@@ -363,7 +365,8 @@ theorem psiSCr4ApproxScheme_order4_c_residual :
 
 /-- Degree-8 defining polynomial for the exact stage weight `a₂` of `\Psi_{SC,r}^{[4]}` with
 `a₁ = 1 / 8`. -/
-@[expose] def psiSCr4Poly (x : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def psiSCr4Poly (x : ℝ) : ℝ :=
   60817408 * x ^ 8 - 235667456 * x ^ 7 + 362446848 * x ^ 6 - 284872704 * x ^ 5 +
     125411328 * x ^ 4 - 33848064 * x ^ 3 + 6712496 * x ^ 2 - 1165612 * x + 112161
 
@@ -381,8 +384,9 @@ theorem exists_psiSCr4Root :
   exact intermediate_value_Icc' (by norm_num) hcont hmem
 
 /-- Canonical real root `r ∈ [0.236, 0.237]` of `psiSCr4Poly r = 0` giving stage coefficient `a₂`
-for `\Psi_{SC,r}^{[4]}` (`Schro-RC-R1tex.tex:715-725`, Eq. `(\ref{split43})`). -/
-@[expose] def psiSCr4Root : ℝ := Classical.choose exists_psiSCr4Root
+for `\Psi_{SC,r}^{[4]}` (`Schro-RC-R1tex.tex:715-725`, Eq. `(4.6)`). -/
+@[expose, nolint defsWithUnderscore]
+def psiSCr4Root : ℝ := Classical.choose exists_psiSCr4Root
 
 private lemma psiSCr4Root_mem : psiSCr4Root ∈ Set.Icc (236 / 1000 : ℝ) (237 / 1000 : ℝ) :=
   (Classical.choose_spec exists_psiSCr4Root).1
@@ -392,18 +396,21 @@ private lemma psiSCr4Root_eq : psiSCr4Poly psiSCr4Root = 0 :=
 
 /-- Rational expression giving `re (b₁)` as a function of the stage parameter `r = a₂`
 for `\Psi_{SC,r}^{[4]}`. -/
-@[expose] def psiSCr4B1r (r : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def psiSCr4B1r (r : ℝ) : ℝ :=
   (832 * r ^ 2 - 624 * r + 77) / (42 * (8 * r - 7) * (8 * r + 1))
 
 /-- Rational expression for `u^2`, where `u` scales the imaginary parts of `b₁, b₂, b₃`
 in `\Psi_{SC,r}^{[4]}`. -/
-@[expose] def psiSCr4USq (r : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def psiSCr4USq (r : ℝ) : ℝ :=
   -2 * r * (8 * r - 3) * (67072 * r ^ 3 - 108992 * r ^ 2 + 42056 * r - 5341) /
     (147 * (8 * r - 7) ^ 2 * (8 * r + 1) ^ 2 * (128 * r ^ 3 - 256 * r ^ 2 + 176 * r - 49))
 
 /-- Exact algebraic 5-stage symmetric-conjugate 4th-order scheme `\Psi_{SC,r}^{[4]}` with
-`a₁ = 1 / 8` (`Schro-RC-R1tex.tex:712-715`, Eq. `(\ref{split43})`). -/
-@[expose] def psiSCr4ExactScheme : ComplexSplittingScheme 5 :=
+`a₁ = 1 / 8` (`Schro-RC-R1tex.tex:712-715`, Eq. `(4.6)`). -/
+@[expose, nolint defsWithUnderscore]
+def psiSCr4ExactScheme : ComplexSplittingScheme 5 :=
   let r : ℝ := psiSCr4Root; let u : ℝ := Real.sqrt (psiSCr4USq r)
   let b1r : ℝ := psiSCr4B1r r; let b3r : ℝ := 1 / 2 - b1r - 4 / 21
   let b₁ : ℂ := (b1r : ℂ) + (((4 * r - 3) * u : ℝ) : ℂ) * Complex.I
@@ -995,8 +1002,9 @@ private lemma compose_conj_isPositiveRealPart {s : ℕ} {S : ComplexSplittingSch
         simpa [Complex.mul_re] using hb ⟨j.val - s, by omega⟩
 
 /-- Eight-stage symmetric-conjugate 4th-order dual composition `\Xi_{SC,r}^{[4]}`
-(`Schro-RC-R1tex.tex:731`, Eq. `(\ref{sc4})`). -/
-@[expose] def xiSCr4Scheme : ComplexSplittingScheme 8 :=
+(`Schro-RC-R1tex.tex:731`, Eq. `(4.7)`). -/
+@[expose, nolint defsWithUnderscore]
+def xiSCr4Scheme : ComplexSplittingScheme 8 :=
   (psiPr4Scheme.scale (1 / 2 : ℂ)).compose (psiPr4Scheme.conj.scale (1 / 2 : ℂ))
 
 theorem xiSCr4Scheme_def :

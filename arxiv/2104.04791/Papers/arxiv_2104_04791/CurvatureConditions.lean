@@ -10,6 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.Geometry.Riemannian.TorseForming
 public import Papers.arxiv_2104_04791.Defs
 
 /-!
@@ -23,19 +24,19 @@ $W_2(\xi, X) \cdot S = 0$, $R \cdot E = 0$ (Einstein semi-symmetry), $B(\xi, X) 
 field $\xi$ is torse-forming.
 
 ## Main declarations
-- `Papers.«arxiv-2104.04791».w2CurvatureTensor`, `w2CurvatureTensor_apply`: Pokhariyal–Mishra
+- `Papers.arxiv_2104_04791.w2CurvatureTensor`, `w2CurvatureTensor_apply`: Pokhariyal–Mishra
   $W_2$-curvature tensor $W_2(u, v) w = R(u, v) w + \frac{1}{2}(\langle u, w\rangle Q v -
   \langle v, w\rangle Q u)$.
-- `Papers.«arxiv-2104.04791».einsteinTensor`, `einsteinTensor_apply`, `IsEinsteinSemiSymmetric`,
+- `Papers.arxiv_2104_04791.einsteinTensor`, `einsteinTensor_apply`, `IsEinsteinSemiSymmetric`,
   `isEinsteinSemiSymmetric_iff`: Einstein tensor $E = \mathrm{Ric} - \frac{r}{3} g$ and
   Einstein semi-symmetry $R \cdot E = 0$.
-- `Papers.«arxiv-2104.04791».cBochnerCurvatureTensor`, `cBochnerCurvatureTensor_apply`:
+- `Papers.arxiv_2104_04791.cBochnerCurvatureTensor`, `cBochnerCurvatureTensor_apply`:
   Matsumoto–Chūman $C$-Bochner curvature tensor $B(u, v) w$.
-- `Papers.«arxiv-2104.04791».ricciCurvatureDerivation`, `ricciCurvatureDerivation_apply`:
+- `Papers.arxiv_2104_04791.ricciCurvatureDerivation`, `ricciCurvatureDerivation_apply`:
   Ricci-curvature derivation $(S(\xi, u) \cdot R)(p, q) w$.
-- `Papers.«arxiv-2104.04791».IsTorseFormingField`, `isTorseFormingField_iff`: torse-forming
+- `Papers.arxiv_2104_04791.IsTorseFormingField`, `isTorseFormingField_iff`: torse-forming
   vector field predicate $\nabla_u V = f u + \gamma(u) V$.
-- `Papers.«arxiv-2104.04791».theorem_5_1`, `theorem_5_2`, `corollary_5_1`, `lemma_6_1`,
+- `Papers.arxiv_2104_04791.theorem_5_1`, `theorem_5_2`, `corollary_5_1`, `lemma_6_1`,
   `theorem_6_1`, `theorem_7_1`, `corollary_7_1`, `theorem_8_1`, `theorem_9_1`: curvature and
   torse-forming classification theorems.
 
@@ -45,7 +46,7 @@ field $\xi$ is torse-forming.
 
 ## Formalization Notes
 See `README.md ## Formalization Notes` for full details:
-- In Sections 5, 6, and 8 (`main.tex:461-463`, `561-563`, `680-682`), dividing by
+- In Sections 5 and 6 (`main.tex:461-463`, `561-563`), dividing by
   $\alpha^2 - \beta^2$ requires the non-degeneracy hypothesis $a^2 \neq b^2$ (otherwise
   $R(\xi, \cdot) = 0$ and the curvature conditions hold trivially on non-Einstein cosymplectic
   models such as $S^2 \times \mathbb{R}$).
@@ -59,7 +60,7 @@ See `README.md ## Formalization Notes` for full details:
 - In Section 8 (`main.tex:634-682`), `ricciCurvatureDerivation` uses the standard tensor-algebra
   derivation `-` signs rather than the printed `+` signs in Eq. (8.1) (`main.tex:636`), and a sign
   flip in Eq. (8.4) led to $\mu = 2\beta$ and $r = 6\lambda + 8\beta$, whereas the exact
-  derivation yields $\mu = b$ and $r = 6\lambda + 6b$.
+  derivation yields $\mu = b$ and $r = 6\lambda + 6b$ (which also holds when $a^2 = b^2$).
 - In Section 9 (`main.tex:718-735`), the covariant derivative $\nabla_X \xi = f(X - \eta(X)\xi)$
   produces $-f$ rather than $+f$ in Eq. (9.7), giving $\lambda = (a^2 - b^2) - f(x)$ and
   reversing the soliton classification inequalities.
@@ -86,7 +87,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- The **Pokhariyal–Mishra $W_2$-curvature tensor** on a Riemannian manifold, defined by
 `W₂(u, v) w = R(u, v) w + (1 / 2) (⟪u, w⟫ Q v - ⟪v, w⟫ Q u)`, where `Q` is the Ricci operator. -/
-@[expose] def w2CurvatureTensor (x : M) (u v w : TangentSpace I x) : TangentSpace I x :=
+@[expose, nolint defsWithUnderscore]
+def w2CurvatureTensor (x : M) (u v w : TangentSpace I x) : TangentSpace I x :=
   (leviCivitaConnection I M).curvatureTensor x u v w +
     (1 / 2 : ℝ) •
       (inner ℝ u w • TauCeti.Manifold.ricciOperator I x v -
@@ -103,7 +105,8 @@ theorem w2CurvatureTensor_apply (x : M) (u v w : TangentSpace I x) :
 
 /-- The $3$-dimensional **Einstein tensor** `E(u, v) = Ric(u, v) - (r / 3) ⟪u, v⟫`, where `r` is
 the scalar curvature. -/
-@[expose] def einsteinTensor (x : M) (u v : TangentSpace I x) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def einsteinTensor (x : M) (u v : TangentSpace I x) : ℝ :=
   (leviCivitaConnection I M).ricciTensor x u v -
     ((leviCivitaConnection I M).scalarCurvature x / 3) * inner ℝ u v
 
@@ -124,7 +127,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- A smooth Riemannian manifold `(M, g)` is **Einstein semi-symmetric** (`R · E = 0`) if the
 curvature endomorphism `R(u, v)` annihilates the Einstein tensor `E` as a derivation at every
 point. -/
-@[expose] def IsEinsteinSemiSymmetric (M : Type*) [TopologicalSpace M] [ChartedSpace H M]
+@[expose, nolint defsWithUnderscore]
+def IsEinsteinSemiSymmetric (M : Type*) [TopologicalSpace M] [ChartedSpace H M]
     [T2Space M] [IsManifold I ∞ M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)] : Prop :=
   ∀ (x : M) (u v p q : TangentSpace I x),
@@ -154,7 +158,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- The **Matsumoto–Chūman $C$-Bochner curvature tensor** `B(u, v) w` on a $3$-dimensional almost
 contact metric manifold, with `D = (r + 2) / 4`. -/
-@[expose] def cBochnerCurvatureTensor (S : TauCeti.Manifold.AlmostContactMetricStructure I M)
+@[expose, nolint defsWithUnderscore]
+def cBochnerCurvatureTensor (S : TauCeti.Manifold.AlmostContactMetricStructure I M)
     (x : M) (u v w : TangentSpace I x) : TangentSpace I x :=
   let cov := leviCivitaConnection I M
   let ric := cov.ricciTensor x
@@ -204,7 +209,8 @@ theorem cBochnerCurvatureTensor_apply (S : TauCeti.Manifold.AlmostContactMetricS
 /-- The **Ricci-curvature derivation** `(S(ξ, u) · R)(p, q) w = ((ξ ∧_S u) · R)(p, q) w`, where
 `(ξ ∧_S u) z = Ric(u, z) ξ - Ric(ξ, z) u` acts as a tensor derivation on the Riemann curvature
 tensor `R`. -/
-@[expose] def ricciCurvatureDerivation (S : TauCeti.Manifold.AlmostContactMetricStructure I M)
+@[expose, nolint defsWithUnderscore]
+def ricciCurvatureDerivation (S : TauCeti.Manifold.AlmostContactMetricStructure I M)
     (x : M) (u p q w : TangentSpace I x) : TangentSpace I x :=
   let cov := leviCivitaConnection I M
   let A : TangentSpace I x →ₗ[ℝ] TangentSpace I x :=
@@ -244,23 +250,31 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
 
-/-- A vector field `V` is **torse-forming** with potential function `f` and $1$-form `gamma` if
-`V` and `f` are smooth and `∇_u V = f(x) u + gamma(x, u) V(x)` for all `x, u`. -/
-@[expose] def IsTorseFormingField (V : Π x : M, TangentSpace I x) (f : M → ℝ)
-    (gamma : (x : M) → TangentSpace I x → ℝ) : Prop :=
-  CMDiff ∞ (T% V) ∧ ContMDiff I 𝓘(ℝ) ∞ f ∧
-    ∀ (x : M) (u : TangentSpace I x),
-      (leviCivitaConnection I M) V x u = f x • u + gamma x u • V x
+/-- A vector field `V` is **torse-forming** with smooth potential function `f` and smooth $1$-form
+`gamma` if `Manifold.IsTorseFormingField I V f gamma` holds (`∇_u V = f(x) u + gamma(x, u) V(x)`
+for all `x, u`), and `V`, `f`, and `gamma` are smooth (Definition 9.1). -/
+structure IsTorseFormingField (V : Π x : M, TangentSpace I x) (f : M → ℝ)
+    (gamma : Π x : M, TangentSpace I x →L[ℝ] ℝ) : Prop where
+  /-- Underlying torse-forming identity from `PaperLib.Geometry.Riemannian.TorseForming`. -/
+  toManifold : _root_.Manifold.IsTorseFormingField I V f gamma
+  /-- Smoothness of the torse-forming vector field `V`. -/
+  contMDiff_V : CMDiff ∞ (T% V)
+  /-- Smoothness of the potential function `f`. -/
+  contMDiff_f : ContMDiff I 𝓘(ℝ) ∞ f
+  /-- Smoothness of `gamma` acting on smooth vector fields. -/
+  contMDiff_gamma_apply : ∀ ⦃X : Π x : M, TangentSpace I x⦄,
+    CMDiff ∞ (T% X) → ContMDiff I 𝓘(ℝ) ∞ (fun x ↦ gamma x (X x))
 
 /-- Unpacked characterization of `IsTorseFormingField`. -/
-@[simp, grind =]
 theorem isTorseFormingField_iff {V : Π x : M, TangentSpace I x} {f : M → ℝ}
-    {gamma : (x : M) → TangentSpace I x → ℝ} :
+    {gamma : Π x : M, TangentSpace I x →L[ℝ] ℝ} :
     IsTorseFormingField I V f gamma ↔
-      CMDiff ∞ (T% V) ∧ ContMDiff I 𝓘(ℝ) ∞ f ∧
-        ∀ (x : M) (u : TangentSpace I x),
-          (leviCivitaConnection I M) V x u = f x • u + gamma x u • V x :=
-  Iff.rfl
+      _root_.Manifold.IsTorseFormingField I V f gamma ∧
+        CMDiff ∞ (T% V) ∧ ContMDiff I 𝓘(ℝ) ∞ f ∧
+        ∀ ⦃X : Π x : M, TangentSpace I x⦄,
+          CMDiff ∞ (T% X) → ContMDiff I 𝓘(ℝ) ∞ (fun x ↦ gamma x (X x)) :=
+  ⟨fun h ↦ ⟨h.toManifold, h.contMDiff_V, h.contMDiff_f, h.contMDiff_gamma_apply⟩,
+    fun ⟨h1, h2, h3, h4⟩ ↦ ⟨h1, h2, h3, h4⟩⟩
 
 end TorseFormingDef
 
@@ -495,14 +509,22 @@ theorem lemma_6_1
     (h : S.IsTransSasakian (fun _ ↦ a) (fun _ ↦ b))
     (hdim : Module.finrank ℝ E = 3)
     (hES : IsEinsteinSemiSymmetric I M) :
-    ∃ c₁ c₂ : M → ℝ, TauCeti.Manifold.IsEtaEinstein I (fun x u ↦ S.η x u) c₁ c₂ := by
+    ∃ c₁ c₂ : M → ℝ, ContMDiff I 𝓘(ℝ) ∞ c₁ ∧ ContMDiff I 𝓘(ℝ) ∞ c₂ ∧
+      TauCeti.Manifold.IsEtaEinstein I (fun x u ↦ S.η x u) c₁ c₂ := by
   by_cases hab : a ^ 2 = b ^ 2
-  · refine ⟨fun x ↦ (leviCivitaConnection I M).scalarCurvature x / 2 - (a ^ 2 - b ^ 2),
+  · have hc₁ : ContMDiff I 𝓘(ℝ) ∞
+        (fun x ↦ (leviCivitaConnection I M).scalarCurvature x / 2 - (a ^ 2 - b ^ 2)) :=
+      ((leviCivitaConnection I M).contMDiff_scalarCurvature.div_const 2).sub contMDiff_const
+    have hc₂ : ContMDiff I 𝓘(ℝ) ∞
+        (fun x ↦ -((leviCivitaConnection I M).scalarCurvature x / 2 - 3 * (a ^ 2 - b ^ 2))) :=
+      (((leviCivitaConnection I M).contMDiff_scalarCurvature.div_const 2).sub contMDiff_const).neg
+    refine ⟨fun x ↦ (leviCivitaConnection I M).scalarCurvature x / 2 - (a ^ 2 - b ^ 2),
       fun x ↦ -((leviCivitaConnection I M).scalarCurvature x / 2 - 3 * (a ^ 2 - b ^ 2)),
-      fun x u v ↦ ?_⟩
+      hc₁, hc₂, fun x u v ↦ ?_⟩
     rw [h.ricciTensor_const hdim x u v]
     ring
-  · refine ⟨fun _ ↦ 2 * (a ^ 2 - b ^ 2), fun _ ↦ 0, fun x u v ↦ ?_⟩
+  · refine ⟨fun _ ↦ 2 * (a ^ 2 - b ^ 2), fun _ ↦ 0, contMDiff_const, contMDiff_const,
+      fun x u v ↦ ?_⟩
     rw [ricciTensor_eq_of_isEinsteinSemiSymmetric h hdim hES hab x u v]
     ring
 
@@ -673,56 +695,113 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
   {S : TauCeti.Manifold.AlmostContactMetricStructure I M} {a b lam mu : ℝ}
 
-/-- If a nonempty $3$-dimensional trans-Sasakian manifold `(M, g)` of constant type `(a, b)` with
-`a² ≠ b²` admits an $\eta$-Einstein soliton `(g, ξ, λ, μ)` satisfying `S(ξ, u) · R = 0`, then
-`(M, g)` has constant scalar curvature `r = 6 λ + 6 b`. -/
-theorem theorem_8_1 [Nonempty M]
+/-- If a $3$-dimensional trans-Sasakian manifold `(M, g)` of constant type `(a, b)` admits an
+$\eta$-Einstein soliton `(g, ξ, λ, μ)` satisfying `S(ξ, u) · R = 0`, then `(M, g)` has constant
+scalar curvature `r = 6 λ + 6 b`. -/
+theorem theorem_8_1
     (h : S.IsTransSasakian (fun _ ↦ a) (fun _ ↦ b))
     (hdim : Module.finrank ℝ E = 3)
     (hsol : IsEtaEinsteinSoliton I S S.ξ lam mu)
     (hSR : ∀ (x : M) (u p q w : TangentSpace I x),
-      ricciCurvatureDerivation I S x u p q w = 0)
-    (hab : a ^ 2 ≠ b ^ 2) :
+      ricciCurvatureDerivation I S x u p q w = 0) :
     ∀ x : M, (leviCivitaConnection I M).scalarCurvature x = 6 * lam + 6 * b := by
-  let cov := leviCivitaConnection I M
+  intro x
   have hmc := isMetricCompatible_leviCivitaConnection (I := I) (M := M)
   have ht := torsion_leviCivitaConnection_eq_zero I (M := M)
-  obtain ⟨x₀⟩ := ‹Nonempty M›
-  obtain ⟨e, he2, -, -, -⟩ := S.exists_phiOrthonormalBasis hdim x₀
-  have hη0 : S.η x₀ (e 0) = 0 := by rw [← S.inner_ξ_right, ← he2, e.inner_eq_zero (by decide)]
-  have hric_0ξ : (leviCivitaConnection I M).ricciTensor x₀ (e 0) (S.ξ x₀) = 0 := by
-    rw [ricciTensor_ξ_of_reeb_soliton h hsol x₀ (e 0), hη0, mul_zero]
-  have hric_ξ0 : (leviCivitaConnection I M).ricciTensor x₀ (S.ξ x₀) (e 0) = 0 := by
-    rw [IsMetricCompatible.ricciTensor_comm cov hmc ht, hric_0ξ]
-  have hric_00 : (leviCivitaConnection I M).ricciTensor x₀ (e 0) (e 0) =
-      (leviCivitaConnection I M).scalarCurvature x₀ / 2 - lam - b := by
-    rw [ricciTensor_eq_of_reeb_soliton h hsol x₀ (e 0) (e 0), e.inner_eq_one, hη0]; ring
-  have hric_ξξ : (leviCivitaConnection I M).ricciTensor x₀ (S.ξ x₀) (S.ξ x₀) =
-      (leviCivitaConnection I M).scalarCurvature x₀ / 2 - lam - mu := by
-    rw [ricciTensor_ξ_of_reeb_soliton h hsol x₀ (S.ξ x₀), S.η_ξ, mul_one]
-  have hself : ∀ v z : TangentSpace I x₀,
-      (leviCivitaConnection I M).curvatureTensor x₀ v v z = 0 := by
+  obtain ⟨e, he2, -, -, -⟩ := S.exists_phiOrthonormalBasis hdim x
+  have hη0 : S.η x (e 0) = 0 := by rw [← S.inner_ξ_right, ← he2, e.inner_eq_zero (by decide)]
+  have hη1 : S.η x (e 1) = 0 := by rw [← S.inner_ξ_right, ← he2, e.inner_eq_zero (by decide)]
+  have h01 : inner ℝ (e 0) (e 1) = 0 := e.inner_eq_zero (by decide)
+  have hric_0ξ : (leviCivitaConnection I M).ricciTensor x (e 0) (S.ξ x) = 0 := by
+    rw [ricciTensor_ξ_of_reeb_soliton h hsol x (e 0), hη0, mul_zero]
+  have hric_ξ0 : (leviCivitaConnection I M).ricciTensor x (S.ξ x) (e 0) = 0 := by
+    rw [IsMetricCompatible.ricciTensor_comm (leviCivitaConnection I M) hmc ht, hric_0ξ]
+  have hric_1ξ : (leviCivitaConnection I M).ricciTensor x (e 1) (S.ξ x) = 0 := by
+    rw [ricciTensor_ξ_of_reeb_soliton h hsol x (e 1), hη1, mul_zero]
+  have hric_ξ1 : (leviCivitaConnection I M).ricciTensor x (S.ξ x) (e 1) = 0 := by
+    rw [IsMetricCompatible.ricciTensor_comm (leviCivitaConnection I M) hmc ht, hric_1ξ]
+  have hric_00 : (leviCivitaConnection I M).ricciTensor x (e 0) (e 0) =
+      (leviCivitaConnection I M).scalarCurvature x / 2 - lam - b := by
+    rw [ricciTensor_eq_of_reeb_soliton h hsol x (e 0) (e 0), e.inner_eq_one, hη0]; ring
+  have hric_01 : (leviCivitaConnection I M).ricciTensor x (e 0) (e 1) = 0 := by
+    rw [ricciTensor_eq_of_reeb_soliton h hsol x (e 0) (e 1), h01, hη0, hη1]; ring
+  have hric_ξξ : (leviCivitaConnection I M).ricciTensor x (S.ξ x) (S.ξ x) =
+      (leviCivitaConnection I M).scalarCurvature x / 2 - lam - mu := by
+    rw [ricciTensor_ξ_of_reeb_soliton h hsol x (S.ξ x), S.η_ξ, mul_one]
+  have hself : ∀ v z : TangentSpace I x,
+      (leviCivitaConnection I M).curvatureTensor x v v z = 0 := by
     intro v z
-    have h0 := congrArg (fun L ↦ L z) ((leviCivitaConnection I M).curvatureTensor_antisymm x₀ v v)
+    have h0 := congrArg (fun L ↦ L z) ((leviCivitaConnection I M).curvatureTensor_antisymm x v v)
     simp only [LinearMap.neg_apply] at h0
-    have hsmul : (2 : ℝ) • (leviCivitaConnection I M).curvatureTensor x₀ v v z = 0 := by
+    have hsmul : (2 : ℝ) • (leviCivitaConnection I M).curvatureTensor x v v z = 0 := by
       rw [two_smul]
       exact add_eq_zero_iff_eq_neg.mpr h0
     exact (smul_eq_zero.mp hsmul).resolve_left two_ne_zero
-  have heq := congrArg (fun v ↦ inner ℝ v (S.ξ x₀))
-    (hSR x₀ (e 0) (S.ξ x₀) (e 0) (S.ξ x₀))
-  rw [ricciCurvatureDerivation_apply] at heq
-  simp only [curvatureTensor_ξ_ξ h hdim x₀ (e 0),
-    curvatureTensor_ξ_left h hdim x₀ (e 0) (e 0), e.inner_eq_one, hη0,
-    zero_smul, sub_zero, one_smul, zero_sub, smul_zero, map_sub, map_neg, map_smul,
-    map_zero, LinearMap.neg_apply, LinearMap.smul_apply, smul_eq_mul,
-    hric_0ξ, hric_ξ0, hric_00, hric_ξξ, hself,
-    S.inner_ξ_right, S.η_ξ] at heq
-  have hprod : (a ^ 2 - b ^ 2) * (b - mu) = 0 := by linarith
   have hmu : mu = b := by
-    have hbm : b - mu = 0 := (mul_eq_zero.mp hprod).resolve_left (sub_ne_zero.mpr hab)
-    linarith
-  intro x
+    by_cases hab : a ^ 2 = b ^ 2
+    · have hab0 : a * b = 0 := h.mul_eq_zero_of_const_α hdim x
+      have ha0 : a = 0 := by
+        rcases mul_eq_zero.mp hab0 with rfl | hb0
+        · rfl
+        · simpa [hb0] using hab
+      have hb0 : b = 0 := by
+        rcases mul_eq_zero.mp hab0 with ha0' | rfl
+        · simpa [ha0'] using hab.symm
+        · rfl
+      have hlam0 : lam = 0 := by
+        have hlam := lambda_eq_of_reeb_soliton h hdim hsol x
+        rw [ha0, hb0] at hlam
+        linarith
+      have hcos : S.IsCosymplectic := by
+        have ha_fun : (fun _ : M ↦ a) = 0 := funext fun _ ↦ ha0
+        have hb_fun : (fun _ : M ↦ b) = 0 := funext fun _ ↦ hb0
+        rwa [ha_fun, hb_fun] at h
+      have hmg0 : TauCeti.Manifold.mgradient I (0 : M → ℝ) x = 0 := by
+        apply ext_inner_left ℝ
+        intro v
+        rw [TauCeti.Manifold.inner_mgradient_right, inner_zero_right]
+        change mvfderiv I (fun _ : M ↦ (0 : ℝ)) x v = 0
+        rw [mvfderiv_const]
+        rfl
+      have hR011 : (leviCivitaConnection I M).curvatureTensor x (e 0) (e 1) (e 1) =
+          ((leviCivitaConnection I M).scalarCurvature x / 2) • e 0 := by
+        have hcur := hcos.curvatureTensor_eq hdim x (e 0) (e 1) (e 1)
+        have hmv0 : ∀ v : TangentSpace I x, mvfderiv I (0 : M → ℝ) x v = 0 := fun v ↦ by
+          change mvfderiv I (fun _ : M ↦ (0 : ℝ)) x v = 0
+          rw [mvfderiv_const]; rfl
+        simp only [Pi.zero_apply, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+          sub_zero, mul_zero, hmv0, hmg0, add_zero, sub_self, zero_smul,
+          hη0, hη1, e.inner_eq_one, h01] at hcur
+        simpa using hcur
+      have hRξ11 : (leviCivitaConnection I M).curvatureTensor x (S.ξ x) (e 1) (e 1) = 0 := by
+        rw [curvatureTensor_ξ_left h hdim x (e 1) (e 1), hab, sub_self, zero_smul]
+      have heq := congrArg (fun v ↦ inner ℝ v (S.ξ x))
+        (hSR x (e 0) (e 0) (e 1) (e 1))
+      rw [ricciCurvatureDerivation_apply] at heq
+      simp only [hR011, hRξ11, map_smul, LinearMap.smul_apply, smul_eq_mul,
+        hric_00, hric_01, hric_ξ0, hric_ξ1, zero_smul, sub_zero,
+        map_zero, LinearMap.zero_apply, sub_self, inner_sub_left, inner_smul_left,
+        inner_zero_left, RCLike.conj_to_real, S.inner_ξ_ξ, mul_one, mul_zero] at heq
+      have hscal : (leviCivitaConnection I M).scalarCurvature x = 2 * mu := by
+        rw [scalarCurvature_eq_six_mul_of_reeb_soliton h hdim hsol x, hlam0, hb0]
+        ring
+      have hsq : mu ^ 2 = 0 := by
+        rw [hscal, hlam0, hb0] at heq
+        nlinarith
+      have hmu0 : mu = 0 := sq_eq_zero_iff.mp hsq
+      rw [hmu0, hb0]
+    · have heq := congrArg (fun v ↦ inner ℝ v (S.ξ x))
+        (hSR x (e 0) (S.ξ x) (e 0) (S.ξ x))
+      rw [ricciCurvatureDerivation_apply] at heq
+      simp only [curvatureTensor_ξ_ξ h hdim x (e 0),
+        curvatureTensor_ξ_left h hdim x (e 0) (e 0), e.inner_eq_one, hη0,
+        zero_smul, sub_zero, one_smul, zero_sub, smul_zero, map_sub, map_neg, map_smul,
+        map_zero, LinearMap.neg_apply, LinearMap.smul_apply, smul_eq_mul,
+        hric_0ξ, hric_ξ0, hric_00, hric_ξξ, hself,
+        S.inner_ξ_right, S.η_ξ] at heq
+      have hprod : (a ^ 2 - b ^ 2) * (b - mu) = 0 := by linarith
+      have hbm : b - mu = 0 := (mul_eq_zero.mp hprod).resolve_left (sub_ne_zero.mpr hab)
+      linarith
   rw [scalarCurvature_eq_six_mul_of_reeb_soliton h hdim hsol x, hmu]
   ring
 
@@ -738,14 +817,14 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
   {S : TauCeti.Manifold.AlmostContactMetricStructure I M} {a b lam mu : ℝ}
-  {f : M → ℝ} {gamma : (x : M) → TangentSpace I x → ℝ}
+  {f : M → ℝ} {gamma : Π x : M, TangentSpace I x →L[ℝ] ℝ}
 
 /-- For a torse-forming Reeb vector field `ξ` with potential `f`, `∇_u ξ = f(x) (u - η(u) ξ)`
 (Equation (9.5)). -/
 private theorem covDeriv_ξ_of_isTorseFormingField
     (htf : IsTorseFormingField I S.ξ f gamma) (x : M) (u : TangentSpace I x) :
     (leviCivitaConnection I M) S.ξ x u = f x • (u - S.η x u • S.ξ x) := by
-  have hcov := htf.2.2 x u
+  have hcov := (_root_.Manifold.isTorseFormingField_iff I S.ξ f gamma).mp htf.toManifold x u
   have hη : S.η x ((leviCivitaConnection I M) S.ξ x u) = 0 := S.η_covDeriv_ξ x u
   rw [hcov, map_add, map_smul, map_smul, S.η_ξ, smul_eq_mul, smul_eq_mul, mul_one] at hη
   have hgam : gamma x u = -f x * S.η x u := by linarith
@@ -787,13 +866,20 @@ theorem theorem_9_1
     (hdim : Module.finrank ℝ E = 3)
     (hsol : IsEtaEinsteinSoliton I S S.ξ lam mu)
     (htf : IsTorseFormingField I S.ξ f gamma) :
-    (∃ c₁ c₂ : M → ℝ, TauCeti.Manifold.IsEtaEinstein I (fun x u ↦ S.η x u) c₁ c₂) ∧
+    (∃ c₁ c₂ : M → ℝ, ContMDiff I 𝓘(ℝ) ∞ c₁ ∧ ContMDiff I 𝓘(ℝ) ∞ c₂ ∧
+      TauCeti.Manifold.IsEtaEinstein I (fun x u ↦ S.η x u) c₁ c₂) ∧
     ∀ x : M,
       (IsExpandingSoliton lam ↔ f x < a ^ 2 - b ^ 2) ∧
       (IsSteadySoliton lam ↔ f x = a ^ 2 - b ^ 2) ∧
       (IsShrinkingSoliton lam ↔ a ^ 2 - b ^ 2 < f x) := by
+  have hc₁ : ContMDiff I 𝓘(ℝ) ∞
+      (fun x ↦ (leviCivitaConnection I M).scalarCurvature x / 2 - lam - f x) :=
+    (((leviCivitaConnection I M).contMDiff_scalarCurvature.div_const 2).sub contMDiff_const).sub
+      htf.contMDiff_f
+  have hc₂ : ContMDiff I 𝓘(ℝ) ∞ (fun x ↦ f x - mu) := htf.contMDiff_f.sub contMDiff_const
   refine ⟨⟨fun x ↦ (leviCivitaConnection I M).scalarCurvature x / 2 - lam - f x,
-    fun x ↦ f x - mu, fun x u v ↦ ricciTensor_eq_of_torseForming_soliton hsol htf x u v⟩, ?_⟩
+    fun x ↦ f x - mu, hc₁, hc₂,
+    fun x u v ↦ ricciTensor_eq_of_torseForming_soliton hsol htf x u v⟩, ?_⟩
   intro x
   obtain ⟨e, he2, -, -, -⟩ := S.exists_phiOrthonormalBasis hdim x
   have hη0 : S.η x (e 0) = 0 := by rw [← S.inner_ξ_right, ← he2, e.inner_eq_zero (by decide)]

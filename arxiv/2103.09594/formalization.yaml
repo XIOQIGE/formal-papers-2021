@@ -19,12 +19,13 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2021
-    date: "2021-09-17"
     url: "https://arxiv.org/abs/2103.09594v1"
     source_category: "arxiv"
     arxiv: "2103.09594"
     arxiv_version: "v1"
     doi: "10.5802/crmath.225"
+    venue: "Comptes Rendus. Mathématique"
+    note: "Published 2021-09-17"
 
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
@@ -40,9 +41,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

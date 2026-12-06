@@ -56,7 +56,7 @@ This module formalizes Sections 2.2, 2.3, and 2.4 of Pascal Schweitzer and Const
   `G₁` and `G₂` are isomorphic colored graphs (when `|V₁| = |V₂|`).
 * `Papers.lipics_stacs_2021_58.isSymmetry_rightAutRenaming`: every automorphism of `G₂`
   induces a global symmetry of `F(G₁, G₂)`.
-* `Papers.lipics_stacs_2021_58.cfiGadget_autEquiv` and `lemma_10`: `X_N` has `2^{|N| - 1}`
+* `Papers.lipics_stacs_2021_58.cfiGadgetAutEquiv` and `lemma_10`: `X_N` has `2^{|N| - 1}`
   automorphisms, uniquely determined by even subsets of `N` (Lemma 10).
 * `Papers.lipics_stacs_2021_58.isEmpty_coloredIso_cfi_twisted`: `X(G) ≇ X̃(G)` whenever
   `G` has an edge.
@@ -106,8 +106,7 @@ def individualize {V C : Type*} [DecidableEq V] (G : ColoredGraph V C) (v : V) :
 /-- Underlying graph of `individualize G v` is `G.graph`. -/
 @[simp]
 theorem individualize_graph {V C : Type*} [DecidableEq V] (G : ColoredGraph V C) (v : V) :
-    (individualize G v).graph = G.graph := by
-  rfl
+    (individualize G v).graph = G.graph := by rfl
 
 /-- Decidability of adjacency in `individualize G v`. -/
 instance instDecidableRelIndividualize {V C : Type*} [DecidableEq V] (G : ColoredGraph V C)
@@ -117,8 +116,7 @@ instance instDecidableRelIndividualize {V C : Type*} [DecidableEq V] (G : Colore
 /-- Coloring of `individualize G v`. -/
 @[simp]
 theorem individualize_color {V C : Type*} [DecidableEq V] (G : ColoredGraph V C) (v u : V) :
-    (individualize G v).color u = (G.color u, decide (u = v)) := by
-  rfl
+    (individualize G v).color u = (G.color u, decide (u = v)) := by rfl
 
 /-- `G` is asymmetric iff its only color-preserving automorphism is the identity. -/
 def IsAsymmetric {V C : Type*} (G : ColoredGraph V C) : Prop :=
@@ -126,8 +124,7 @@ def IsAsymmetric {V C : Type*} (G : ColoredGraph V C) : Prop :=
 
 /-- Characterization of `IsAsymmetric`. -/
 theorem isAsymmetric_iff {V C : Type*} (G : ColoredGraph V C) :
-    IsAsymmetric G ↔ Subsingleton (ColoredAut G) :=
-  Iff.rfl
+    IsAsymmetric G ↔ Subsingleton (ColoredAut G) := by rfl
 
 /-! ### CNF encoding of Graph Isomorphism (Definition 8) -/
 
@@ -177,7 +174,8 @@ def isoType2 (G₁ : ColoredGraph V₁ C) (G₂ : ColoredGraph V₂ C) : ClauseS
 def isoType3 (G₁ : ColoredGraph V₁ C) (G₂ : ColoredGraph V₂ C)
     [DecidableRel G₁.graph.Adj] [DecidableRel G₂.graph.Adj] : ClauseSet (V₁ × V₂) :=
   ((Finset.univ : Finset ((V₁ × V₁) × (V₂ × V₂))).filter fun t =>
-    G₁.color t.1.1 = G₂.color t.2.1 ∧ G₁.color t.1.2 = G₂.color t.2.2 ∧
+    t.1.1 ≠ t.1.2 ∧ t.2.1 ≠ t.2.2 ∧
+      G₁.color t.1.1 = G₂.color t.2.1 ∧ G₁.color t.1.2 = G₂.color t.2.2 ∧
       (decide (G₁.graph.Adj t.1.1 t.1.2) ≠ decide (G₂.graph.Adj t.2.1 t.2.2))).image
     fun t => {(((t.1.1, t.2.1), false) : Literal (V₁ × V₂)),
       (((t.1.2, t.2.2), false) : Literal _)}
@@ -209,14 +207,14 @@ theorem type2_mem_isoFormula (G₁ : ColoredGraph V₁ C) (G₂ : ColoredGraph V
 /-- Membership criterion for a Type 3 clause in `isoFormula G₁ G₂`. -/
 theorem type3_mem_isoFormula (G₁ : ColoredGraph V₁ C) (G₂ : ColoredGraph V₂ C)
     [DecidableRel G₁.graph.Adj] [DecidableRel G₂.graph.Adj]
-    {u₁ v₁ : V₁} {u₂ v₂ : V₂}
+    {u₁ v₁ : V₁} {u₂ v₂ : V₂} (hne₁ : u₁ ≠ v₁) (hne₂ : u₂ ≠ v₂)
     (hc₁ : G₁.color u₁ = G₂.color u₂) (hc₂ : G₁.color v₁ = G₂.color v₂)
     (hadj : decide (G₁.graph.Adj u₁ v₁) ≠ decide (G₂.graph.Adj u₂ v₂)) :
     ({(((u₁, u₂), false) : Literal (V₁ × V₂)), (((v₁, v₂), false) : Literal _)} :
       SetClause (V₁ × V₂)) ∈ isoFormula G₁ G₂ := by
   refine Finset.mem_union_right _ ?_
   exact Finset.mem_image.2 ⟨((u₁, v₁), (u₂, v₂)),
-    Finset.mem_filter.2 ⟨Finset.mem_univ _, hc₁, hc₂, hadj⟩, rfl⟩
+    Finset.mem_filter.2 ⟨Finset.mem_univ _, hne₁, hne₂, hc₁, hc₂, hadj⟩, rfl⟩
 
 /-- When `|V₁| = |V₂|`, `F(G₁, G₂)` is satisfiable iff `G₁` and `G₂` are isomorphic colored
 graphs (Section 2.2, Definition 8). -/
@@ -250,7 +248,11 @@ theorem clauseSetSat_isoFormula_iff (G₁ : ColoredGraph V₁ C) (G₂ : Colored
     have hadj : decide (G₁.graph.Adj u v) ≠ decide (G₂.graph.Adj (e u) (e v)) := by
       intro hdec
       exact hiff (by simpa [decide_eq_decide] using hdec.symm)
-    have hmem := type3_mem_isoFormula G₁ G₂ (hfcol u) (hfcol v) hadj
+    have huv_ne : u ≠ v := by
+      rintro rfl
+      simp at hadj
+    have hmem := type3_mem_isoFormula G₁ G₂ huv_ne (e.injective.ne huv_ne) (hfcol u) (hfcol v)
+      hadj
     obtain ⟨l, hl, hval⟩ := hα _ hmem
     simp only [Finset.mem_insert, Finset.mem_singleton] at hl
     rcases hl with rfl | rfl
@@ -274,7 +276,7 @@ theorem clauseSetSat_isoFormula_iff (G₁ : ColoredGraph V₁ C) (G₂ : Colored
           exact hne (φ.toIso.injective (h1.trans h2.symm))
         · exact ⟨((v₁, v₂), false), Finset.mem_insert_self _ _, by simp [h1]⟩
     · obtain ⟨⟨⟨u₁, v₁⟩, ⟨u₂, v₂⟩⟩, hflt, rfl⟩ := Finset.mem_image.1 hc3
-      have hadj := (Finset.mem_filter.1 hflt).2.2.2
+      have hadj := (Finset.mem_filter.1 hflt).2.2.2.2.2
       by_cases hu : φ.toIso u₁ = u₂
       · refine ⟨((v₁, v₂), false), Finset.mem_insert_of_mem (Finset.mem_singleton_self _), ?_⟩
         simp only [decide_eq_false_iff_not]
@@ -328,7 +330,7 @@ theorem isSymmetry_rightAutRenaming (G₁ : ColoredGraph V₁ C) (G₂ : Colored
       exact type2_mem_isoFormula G₁ G₂ hne (hc₁.trans (β.map_color v₂).symm)
         (hc₂.trans (β.map_color v₂).symm)
   · obtain ⟨⟨⟨u₁, v₁⟩, ⟨u₂, v₂⟩⟩, hflt, rfl⟩ := Finset.mem_image.1 hc3
-    obtain ⟨-, hc₁, hc₂, hadj⟩ := Finset.mem_filter.1 hflt
+    obtain ⟨-, hne₁, hne₂, hc₁, hc₂, hadj⟩ := Finset.mem_filter.1 hflt
     have heq : (rightAutRenaming V₁ β).mapClause
         ({(((u₁, u₂), false) : Literal _), (((v₁, v₂), false) : Literal _)} : SetClause _) =
         {(((u₁, β.toIso u₂), false) : Literal _), (((v₁, β.toIso v₂), false) : Literal _)} := by
@@ -343,8 +345,8 @@ theorem isSymmetry_rightAutRenaming (G₁ : ColoredGraph V₁ C) (G₂ : Colored
         · exact ⟨_, Or.inl rfl, rfl⟩
         · exact ⟨_, Or.inr rfl, rfl⟩
     rw [heq]
-    refine type3_mem_isoFormula G₁ G₂ (hc₁.trans (β.map_color u₂).symm)
-      (hc₂.trans (β.map_color v₂).symm) ?_
+    refine type3_mem_isoFormula G₁ G₂ hne₁ (β.toIso.injective.ne hne₂)
+      (hc₁.trans (β.map_color u₂).symm) (hc₂.trans (β.map_color v₂).symm) ?_
     simpa only [β.toIso.map_rel_iff] using hadj
 
 end IsoFormula
@@ -554,7 +556,7 @@ def cfiGadgetAutOfEven {N : Type*} [DecidableEq N] (T : EvenSubset N) :
     | m S => rfl
 
 /-- Characterization of the automorphism group of `X_N`: `Aut(X_N) ≃ EvenSubset N` (Lemma 10). -/
-def cfiGadget_autEquiv {N : Type*} [DecidableEq N] :
+def cfiGadgetAutEquiv {N : Type*} [DecidableEq N] :
     ColoredAut (cfiGadget N) ≃ EvenSubset N where
   toFun φ :=
     match φ.toIso (.m (.empty N)) with
@@ -653,7 +655,7 @@ automorphisms. -/
 theorem lemma_10 {N : Type*} [Fintype N] [Nonempty N] :
     Nat.card (ColoredAut (cfiGadget N)) = 2 ^ (Fintype.card N - 1) := by
   classical
-  rw [Nat.card_congr cfiGadget_autEquiv, Nat.card_eq_fintype_card, card_evenSubset]
+  rw [Nat.card_congr cfiGadgetAutEquiv, Nat.card_eq_fintype_card, card_evenSubset]
 
 /-! ### CFI graphs `X(G)` and `X̃(G)` (Section 2.3, Definitions 11 & 12) -/
 

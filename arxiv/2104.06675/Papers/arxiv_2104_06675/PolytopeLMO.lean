@@ -92,7 +92,7 @@ characterizations, and closed-form Linear Minimization Oracles (LMOs) described 
   `isLinearMin_doublyStochastic_permMatrix_iff`, `exists_perm_isLinearMin_doublyStochastic`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Set
 open scoped InnerProductSpace ENNReal NNReal Matrix.Norms.Frobenius
@@ -102,6 +102,7 @@ namespace Papers.arxiv_2104_06675
 section LpBalls
 
 /-- Closed $\ell_p$-norm ball of radius `r` in `PiLp p (fun _ : Fin d ↦ ℝ)` (`1 ≤ p ≤ ∞`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lpBall (d : ℕ) (p : ℝ≥0∞) [Fact (1 ≤ p)] (r : ℝ) :
     Set (PiLp p (fun _ : Fin d ↦ ℝ)) :=
   Metric.closedBall (0 : PiLp p (fun _ : Fin d ↦ ℝ)) r
@@ -126,6 +127,7 @@ theorem isCompact_lpBall (d : ℕ) (p : ℝ≥0∞) [Fact (1 ≤ p)] (r : ℝ) :
   isCompact_closedBall (0 : PiLp p (fun _ : Fin d ↦ ℝ)) r
 
 /-- Discrete $\ell_q$ dual norm `(∑ i, |c i| ^ q) ^ (1 / q)` on `Fin d → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lpDualNorm {d : ℕ} (q : ℝ) (c : Fin d → ℝ) : ℝ :=
   (∑ i : Fin d, |c i| ^ q) ^ (1 / q)
 
@@ -140,6 +142,7 @@ private lemma lpDualNorm_nonneg {d : ℕ} (q : ℝ) (c : Fin d → ℝ) : 0 ≤ 
 /-- Closed-form LMO solution over the finite-dimensional $\ell_p$-ball (`1 < p < ∞`) with Hölder
 conjugate `q`: returns `-(r * (|c i| ^ (q - 1) / ‖c‖_q ^ (q - 1)) * realSign(c i))` when
 `‖c‖_q > 0` and `0` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def lpBallLMO {d : ℕ} (p q : ℝ) (r : ℝ) (c : Fin d → ℝ) :
     PiLp (ENNReal.ofReal p) (fun _ : Fin d ↦ ℝ) :=
   WithLp.toLp (ENNReal.ofReal p) fun i ↦
@@ -269,6 +272,7 @@ theorem lpBallLMO_isMin {d : ℕ} {p q : ℝ} (hpq : p.HolderConjugate q) {r : �
   linarith
 
 /-- Closed-form LMO solution over the $\ell_\infty$-ball `lpBall d ⊤ r`. -/
+@[nolint defsWithUnderscore]
 noncomputable def linfBallLMO {d : ℕ} (r : ℝ) (c : Fin d → ℝ) :
     PiLp ⊤ (fun _ : Fin d ↦ ℝ) :=
   WithLp.toLp ⊤ fun i ↦ -(r * Optimization.realSign (c i))
@@ -546,6 +550,7 @@ theorem extremePoints_l1Ball_eq {d : ℕ} [NeZero d] {r : ℝ} (hr : 0 < r) :
 /-- Closed-form 1-sparse extreme-point LMO for the $\ell_1$-ball `Optimization.l1Ball r`
 (`0 < d`): selects `i* ∈ argmax_i |c i|` and returns `(-sign(c i*) * r) • single i* 1`
 (taking `-r • single i* 1` when `0 ≤ c i*`). -/
+@[nolint defsWithUnderscore]
 noncomputable def l1BallLMO {d : ℕ} [NeZero d] (r : ℝ) (c : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   let iStar := (Finset.exists_max_image Finset.univ (fun i : Fin d ↦ |c i|)
@@ -629,6 +634,7 @@ section ScaledSimplex
 
 /-- Scaled probability simplex `{x : EuclideanSpace ℝ (Fin d) | (∀ i, 0 ≤ x i) ∧ ∑ i, x i = r}`
 of radius `r` (Sections 4.3 & 4.4). -/
+@[expose, nolint defsWithUnderscore]
 def scaledSimplex (d : ℕ) (r : ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | (∀ i, 0 ≤ x i) ∧ ∑ i, x i = r}
 
@@ -795,6 +801,7 @@ theorem extremePoints_scaledSimplex_eq {d : ℕ} [NeZero d] {r : ℝ} (hr : 0 �
 
 /-- Closed-form LMO over `scaledSimplex d r` (`0 < d`): selects `i* ∈ argmin_i c i` and
 returns `r • EuclideanSpace.single i* 1`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def simplexLMO {d : ℕ} [NeZero d] (r : ℝ) (c : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   let iStar := (Finset.exists_min_image Finset.univ (fun i : Fin d ↦ c i)
@@ -838,6 +845,7 @@ section KSparsePolytope
 
 /-- $K$-sparse polytope of radius `τ` in `EuclideanSpace ℝ (Fin d)`:
 `{x | (∀ i, |x i| ≤ τ) ∧ ∑ i, |x i| ≤ (K : ℝ) * τ}` (Section 3.1). -/
+@[expose, nolint defsWithUnderscore]
 def kSparsePolytope (d K : ℕ) (τ : ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | (∀ i, |x i| ≤ τ) ∧ ∑ i, |x i| ≤ (K : ℝ) * τ}
 
@@ -885,6 +893,7 @@ theorem isCompact_kSparsePolytope (d K : ℕ) (τ : ℝ) : IsCompact (kSparsePol
   exact (isCompact_l1Ball d ((K : ℝ) * τ)).of_isClosed_subset hclosed hsub
 
 /-- Top-`K` coordinate index set selecting the `min K d` indices of `c` with largest `|c i|`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kSparseTopIndices {d : ℕ} (K : ℕ)
     (c : EuclideanSpace ℝ (Fin d)) : Finset (Fin d) :=
   ((List.finRange d).mergeSort (fun i j ↦ decide (|c j| ≤ |c i|)) |>.take K).toFinset
@@ -941,6 +950,7 @@ private lemma kSparseTopIndices_abs_ge {d : ℕ} (K : ℕ) (c : EuclideanSpace �
 /-- Closed-form top-`K` LMO solution over `kSparsePolytope d K τ`: sets coordinate `i` to
 `-(realSign (c i) * τ)` on the `min K d` indices maximizing `|c i|`, and `0` elsewhere
 (using `-τ` when `c i = 0` so that active vertices lie in `{±τ, 0}`). -/
+@[nolint defsWithUnderscore]
 noncomputable def kSparseLMO {d : ℕ} (K : ℕ) (τ : ℝ) (c : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun i ↦

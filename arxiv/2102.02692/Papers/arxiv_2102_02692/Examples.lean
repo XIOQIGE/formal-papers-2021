@@ -16,37 +16,34 @@ public import Papers.arxiv_2102_02692.ProductConstruction
 /-!
 # Algebraic, Transport, and Lozenge Examples of Mobi Spaces
 
-This module formalizes Subsections 4.1 (`\label{ex1to4}`), 4.2 (`\label{ex5to9}`),
-4.4 (`\label{ex12}`), and the algebraic/polynomial non-affineness proofs of Subsection 4.5
-(`\label{affineness}`) of Fatelo and Martins-Ferreira, *Mobility spaces and geodesics for the
+This module formalizes Subsections 4.1, 4.2, 4.4, and the algebraic/polynomial non-affineness
+proofs of Subsection 4.5 of Fatelo and Martins-Ferreira, *Mobility spaces and geodesics for the
 n-sphere* (`arXiv:2102.02692v1`). Physical examples from Subsection 4.3 are formalized in
 `Papers.arxiv_2102_02692.PhysicsExamples`.
 
 ## Main declarations
 
 - `Papers.arxiv_2102_02692.MobiSpace.equiv`, `AffineMobiSpace.equiv`: transport of mobi space
-  structures along a bijection (`\label{ex4}`).
+  structures along a bijection.
 - `Papers.arxiv_2102_02692.affineMobiSpacePosRealLog`,
-  `Papers.arxiv_2102_02692.affineMobiSpacePosRealInv`: Examples 4.1(2a) and 4.1(2b) on `ℝ⁺`
-  (`\label{ex2}`, `\label{ex3}`).
+  `Papers.arxiv_2102_02692.affineMobiSpacePosRealInv`: Examples 4.1(2a) and 4.1(2b) on `ℝ⁺`.
 - `Papers.arxiv_2102_02692.mobiSpaceInjective`, `mobiSpaceQuadraticExtraDim`,
-  `affineMobiSpaceReciprocalExtraDim`, `mobiSpaceCubicExtraDim`: Examples 4.2(1)–(4)
-  (`\label{ex6}`–`\label{ex9}`).
+  `affineMobiSpaceReciprocalExtraDim`, `mobiSpaceCubicExtraDim`: Examples 4.2(1)–(4).
 - `Papers.arxiv_2102_02692.not_affine_quadraticExtraDim`, `not_affine_cubicExtraDim`:
-  non-affineness of the quadratic and cubic extra-dimension examples (`\label{affineness}`).
+  non-affineness of the quadratic and cubic extra-dimension examples.
 - `Papers.arxiv_2102_02692.Lozenge`, `Papers.arxiv_2102_02692.instMobiAlgebraLozenge`,
   `Papers.arxiv_2102_02692.affineMobiSpaceUnitIntervalLozenge`: the lozenge mobi algebra and
-  its action on `[0, 1]` (`\label{ex12}`, `\label{ex_lozenge}`).
+  its action on `[0, 1]`.
 
 ## Source correspondence
 
-- Subsection 4.1 (`\label{ex1to4}`, `\label{ex1}`, `\label{ex4}`, `\label{ex2}`, `\label{ex3}`)
-- Subsection 4.2 (`\label{ex5to9}`, `\label{ex6}`, `\label{ex7}`, `\label{ex8}`, `\label{ex9}`)
-- Subsection 4.4 (`\label{ex12}`, `\label{ex_lozenge}`)
-- Subsection 4.5 (`\label{affineness}`, quadratic and cubic cases)
+- Subsection 4.1
+- Subsection 4.2
+- Subsection 4.4
+- Subsection 4.5 (quadratic and cubic cases)
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2102_02692
 
@@ -58,8 +55,8 @@ section Transport
 variable {A : Type*} [MobiAlgebra A] {X Y : Type*}
 
 /-- Transport of an `A`-mobi space structure along a bijection `e : X ≃ Y`
-(Subsection 4.1(2), `\label{ex4}`). -/
-@[instance_reducible]
+(Subsection 4.1(2)). -/
+@[instance_reducible, nolint defsWithUnderscore]
 def MobiSpace.equiv [MobiSpace A Y] (e : X ≃ Y) : MobiSpace A X where
   q x a y := e.symm (MobiSpace.q (A := A) (e x) a (e y))
   space_0 x y := by simp [MobiSpace.space_0]
@@ -69,8 +66,8 @@ def MobiSpace.equiv [MobiSpace A Y] (e : X ≃ Y) : MobiSpace A X where
   space_homo x y a b c := by simp [MobiSpace.space_homo]
 
 /-- Transport of an affine `A`-mobi space structure along a bijection `e : X ≃ Y`
-(Subsection 4.1(2), `\label{ex4}`). -/
-@[instance_reducible]
+(Subsection 4.1(2)). -/
+@[instance_reducible, nolint defsWithUnderscore]
 def AffineMobiSpace.equiv [AffineMobiSpace A Y] (e : X ≃ Y) : AffineMobiSpace A X :=
   let _ : MobiSpace A X := MobiSpace.equiv e
   { toMobiSpace := inferInstance
@@ -82,22 +79,24 @@ def AffineMobiSpace.equiv [AffineMobiSpace A Y] (e : X ≃ Y) : AffineMobiSpace 
       simp only [Equiv.apply_symm_apply, AffineMobiSpace.space_affine] }
 
 /-- Positive real numbers `ℝ⁺ = {x : ℝ // 0 < x}`. -/
+@[nolint defsWithUnderscore]
 abbrev PosReal : Type := {x : ℝ // 0 < x}
 
 /-- Equivalence `PosReal ≃ ℝ` via `Real.log` and `Real.exp`. -/
+@[nolint defsWithUnderscore]
 noncomputable def posRealLogEquiv : PosReal ≃ ℝ where
   toFun x := Real.log x.1
   invFun t := ⟨Real.exp t, Real.exp_pos t⟩
   left_inv x := Subtype.ext (Real.exp_log x.2)
   right_inv t := Real.log_exp t
 
-/-- Example 4.1(2a) (`\label{ex2}`): `PosReal` is an affine `unitInterval`-mobi space with
+/-- Example 4.1(2a): `PosReal` is an affine `unitInterval`-mobi space with
 `q(x, a, y) = x ^ (1 - a) * y ^ a`, obtained by transport along `Real.log`. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 noncomputable def affineMobiSpacePosRealLog : AffineMobiSpace unitInterval PosReal :=
   AffineMobiSpace.equiv posRealLogEquiv
 
-/-- Explicit formula `q(x, a, y) = x ^ (1 - a) * y ^ a` for Example 4.1(2a) (`\label{ex2}`). -/
+/-- Explicit formula `q(x, a, y) = x ^ (1 - a) * y ^ a` for Example 4.1(2a). -/
 theorem affineMobiSpacePosRealLog_apply (x y : PosReal) (a : unitInterval) :
     ((affineMobiSpacePosRealLog.q x a y : PosReal) : ℝ) =
       (x : ℝ) ^ (1 - (a : ℝ)) * (y : ℝ) ^ (a : ℝ) := by
@@ -107,21 +106,21 @@ theorem affineMobiSpacePosRealLog_apply (x y : PosReal) (a : unitInterval) :
     ← Real.rpow_def_of_pos x.2, ← Real.rpow_def_of_pos y.2]
 
 /-- Inversion equivalence `PosReal ≃ PosReal` given by `x ↦ x⁻¹`. -/
+@[nolint defsWithUnderscore]
 noncomputable def posRealInvEquiv : PosReal ≃ PosReal where
   toFun x := ⟨x.1⁻¹, inv_pos.mpr x.2⟩
   invFun x := ⟨x.1⁻¹, inv_pos.mpr x.2⟩
   left_inv x := Subtype.ext (inv_inv x.1)
   right_inv x := Subtype.ext (inv_inv x.1)
 
-/-- Example 4.1(2b) (`\label{ex3}`): `PosReal` is an affine `unitInterval`-mobi space with
+/-- Example 4.1(2b): `PosReal` is an affine `unitInterval`-mobi space with
 `q(x, a, y) = (x * y) / (a * x + (1 - a) * y)`, obtained by transport along `x ↦ x⁻¹`. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 noncomputable def affineMobiSpacePosRealInv : AffineMobiSpace unitInterval PosReal :=
   let _ : AffineMobiSpace unitInterval PosReal := affineMobiSpaceConvexSet (convex_Ioi (0 : ℝ))
   AffineMobiSpace.equiv posRealInvEquiv
 
-/-- Explicit formula `q(x, a, y) = (x * y) / (a * x + (1 - a) * y)` for Example 4.1(2b)
-(`\label{ex3}`). -/
+/-- Explicit formula `q(x, a, y) = (x * y) / (a * x + (1 - a) * y)` for Example 4.1(2b). -/
 theorem affineMobiSpacePosRealInv_apply (x y : PosReal) (a : unitInterval) :
     ((affineMobiSpacePosRealInv.q x a y : PosReal) : ℝ) =
       ((x : ℝ) * (y : ℝ)) / ((a : ℝ) * (x : ℝ) + (1 - (a : ℝ)) * (y : ℝ)) := by
@@ -148,16 +147,16 @@ end Transport
 
 section ExtraDimExamples
 
-/-- Example 4.2(4) (`\label{ex9}`): for any convex `I : Set ℝ` and injective `f : ℝ → ℝ` on `I`,
+/-- Example 4.2(4): for any convex `I : Set ℝ` and injective `f : ℝ → ℝ` on `I`,
 `ℝ × I` is a `unitInterval`-mobi space via Theorem 3.2 with `g = 1` and `K = 0`. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 noncomputable def mobiSpaceInjective {f : ℝ → ℝ} {I : Set ℝ} (hI : Convex ℝ I)
     (hf : Set.InjOn f I) : MobiSpace unitInterval (ℝ × I) :=
   MobiSpace.extraDim f (fun _ ↦ 1) hI
     (fun s hs t ht hts heq ↦ hts (hf hs ht (by simpa using heq)).symm)
     ℝ (fun _ ↦ 0)
 
-/-- Closed-form formula (Equation (25), `\label{exgeneral}`) for `mobiSpaceInjective` when
+/-- Closed-form formula (Equation (25)) for `mobiSpaceInjective` when
 `s ≠ t`. -/
 theorem mobiSpaceInjective_apply_ne {f : ℝ → ℝ} {I : Set ℝ} {hI : Convex ℝ I}
     {hf : Set.InjOn f I} (x y : ℝ) {s t : I} (hst : s ≠ t) (a : unitInterval) :
@@ -189,7 +188,7 @@ theorem mobiSpaceInjective_apply_ne {f : ℝ → ℝ} {I : Set ℝ} {hI : Convex
       (s : ℝ) + (a : ℝ) * ((t : ℝ) - (s : ℝ))
     ring
 
-/-- Closed-form formula (`\label{exgeneral}`) for `mobiSpaceInjective` when `s = t`. -/
+/-- Closed-form formula for `mobiSpaceInjective` when `s = t`. -/
 theorem mobiSpaceInjective_apply_eq {f : ℝ → ℝ} {I : Set ℝ} {hI : Convex ℝ I}
     {hf : Set.InjOn f I} (x y : ℝ) (s : I) (a : unitInterval) :
     (mobiSpaceInjective hI hf).q (x, s) a (y, s) =
@@ -206,14 +205,14 @@ theorem mobiSpaceInjective_apply_eq {f : ℝ → ℝ} {I : Set ℝ} {hI : Convex
 lemma sq_injOn_Ici : Set.InjOn (fun s : ℝ ↦ s ^ 2) (Set.Ici (0 : ℝ)) :=
   fun s hs t ht heq ↦ by nlinarith [show 0 ≤ s from hs, show 0 ≤ t from ht]
 
-/-- Example 4.2(1) (`\label{ex6}`, Equation (21), `\label{t2}`): `ℝ × Set.Ici (0 : ℝ)` is a
+/-- Example 4.2(1) (Equation (21)): `ℝ × Set.Ici (0 : ℝ)` is a
 `unitInterval`-mobi space using `f(s) = s²`. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 noncomputable def mobiSpaceQuadraticExtraDim :
     MobiSpace unitInterval (ℝ × Set.Ici (0 : ℝ)) :=
   mobiSpaceInjective (convex_Ici (0 : ℝ)) sq_injOn_Ici
 
-/-- Subsection 4.5 (`\label{affineness}`): Example 4.2(1) (`mobiSpaceQuadraticExtraDim`) is not
+/-- Subsection 4.5: Example 4.2(1) (`mobiSpaceQuadraticExtraDim`) is not
 affine, witnessed by `((0, 0), 1/3, (0, 1))` and `((1, 1), 1/3, (0, 0))` giving
 `(5/27, 1/2) ≠ (1/6, 1/2)`. -/
 theorem not_affine_quadraticExtraDim :
@@ -269,10 +268,10 @@ theorem not_affine_quadraticExtraDim :
   have hfst := congrArg Prod.fst haff
   norm_num at hfst
 
-/-- Example 4.2(2) (`\label{ex7}`): `ℝ × PosReal` with
+/-- Example 4.2(2): `ℝ × PosReal` with
 `q((x, s), a, (y, t)) = (x + (y - x) * (a * t) / ((1 - a) * s + a * t), s + a * (t - s))`
 is an affine `unitInterval`-mobi space. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 noncomputable def affineMobiSpaceReciprocalExtraDim :
     AffineMobiSpace unitInterval (ℝ × PosReal) where
   q p₁ a p₂ :=
@@ -328,9 +327,9 @@ noncomputable def affineMobiSpaceReciprocalExtraDim :
       linarith
     exact Prod.ext hx_eq hs_sub
   space_homo p₁ p₂ a b c := by
-    set d_a := (1 - (a : ℝ)) * p₁.2.1 + (a : ℝ) * p₂.2.1
-    set d_c := (1 - (c : ℝ)) * p₁.2.1 + (c : ℝ) * p₂.2.1
-    set d_p := (1 - ((p a b c : unitInterval) : ℝ)) * p₁.2.1 +
+    let d_a := (1 - (a : ℝ)) * p₁.2.1 + (a : ℝ) * p₂.2.1
+    let d_c := (1 - (c : ℝ)) * p₁.2.1 + (c : ℝ) * p₂.2.1
+    let d_p := (1 - ((p a b c : unitInterval) : ℝ)) * p₁.2.1 +
       ((p a b c : unitInterval) : ℝ) * p₂.2.1
     have hda_pos : 0 < d_a := by
       dsimp [d_a]
@@ -366,14 +365,15 @@ noncomputable def affineMobiSpaceReciprocalExtraDim :
       dsimp [d_a, d_c, d_p]
       ring
     · apply Subtype.ext
+      change (1 - (b : ℝ)) * d_a + (b : ℝ) * d_c = d_p
       exact hd_mid_eq
   space_affine p₁ p₂ r₁ r₂ a := by
     have ha0 : 0 ≤ (a : ℝ) := a.2.1
     have ha1 : 0 ≤ 1 - (a : ℝ) := sub_nonneg.mpr a.2.2
-    set d₁ := (1 - (a : ℝ)) * p₁.2.1 + (a : ℝ) * r₁.2.1
-    set d₂ := (1 - (a : ℝ)) * p₂.2.1 + (a : ℝ) * r₂.2.1
-    set dp := (1 - (1 / 2 : ℝ)) * p₁.2.1 + (1 / 2 : ℝ) * p₂.2.1
-    set dr := (1 - (1 / 2 : ℝ)) * r₁.2.1 + (1 / 2 : ℝ) * r₂.2.1
+    let d₁ := (1 - (a : ℝ)) * p₁.2.1 + (a : ℝ) * r₁.2.1
+    let d₂ := (1 - (a : ℝ)) * p₂.2.1 + (a : ℝ) * r₂.2.1
+    let dp := (1 - (1 / 2 : ℝ)) * p₁.2.1 + (1 / 2 : ℝ) * p₂.2.1
+    let dr := (1 - (1 / 2 : ℝ)) * r₁.2.1 + (1 / 2 : ℝ) * r₂.2.1
     have hd1 : d₁ ≠ 0 := by
       dsimp [d₁]
       rcases eq_or_lt_of_le ha0 with ha0' | ha0'
@@ -463,6 +463,7 @@ noncomputable def affineMobiSpaceReciprocalExtraDim :
           _ = _ := by rw [hp, hr]; ring
       exact mul_right_cancel₀ hdl (hlhs.trans hrhs.symm)
     · apply Subtype.ext
+      change (1 - (1 / 2 : ℝ)) * d₁ + (1 / 2 : ℝ) * d₂ = (1 - (a : ℝ)) * dp + (a : ℝ) * dr
       exact hden_eq
 
 lemma cube_injOn_univ : Set.InjOn (fun s : ℝ ↦ s ^ 3) Set.univ :=
@@ -475,13 +476,13 @@ lemma cube_injOn_univ : Set.InjOn (fun s : ℝ ↦ s ^ 3) Set.univ :=
       have hs : s = 0 := by nlinarith
       rw [hs, ht]
 
-/-- Example 4.2(3) (`\label{ex8}`): `ℝ × ℝ` is a `unitInterval`-mobi space using `f(s) = s³`. -/
-@[instance_reducible]
+/-- Example 4.2(3): `ℝ × ℝ` is a `unitInterval`-mobi space using `f(s) = s³`. -/
+@[instance_reducible, nolint defsWithUnderscore]
 noncomputable def mobiSpaceCubicExtraDim :
     MobiSpace unitInterval (ℝ × (Set.univ : Set ℝ)) :=
   mobiSpaceInjective convex_univ cube_injOn_univ
 
-/-- Subsection 4.5 (`\label{affineness}`): Example 4.2(3) (`mobiSpaceCubicExtraDim`) is not
+/-- Subsection 4.5: Example 4.2(3) (`mobiSpaceCubicExtraDim`) is not
 affine, witnessed by `((0, 0), 1/3, (0, 1))` and `((1, 1), 1/3, (0, 0))` giving
 `(19/189, 1/2) ≠ (1/12, 1/2)`. -/
 theorem not_affine_cubicExtraDim :
@@ -539,8 +540,8 @@ end ExtraDimExamples
 
 section LozengeExample
 
-/-- The lozenge carrier `A = {(t₁, t₂) ∈ ℝ² | |t₂| ≤ t₁ ≤ 1 - |t₂|}` (Subsection 4.4,
-`\label{ex12}`). -/
+/-- The lozenge carrier `A = {(t₁, t₂) ∈ ℝ² | |t₂| ≤ t₁ ≤ 1 - |t₂|}` (Subsection 4.4). -/
+@[nolint defsWithUnderscore]
 abbrev Lozenge : Type := {p : ℝ × ℝ // |p.2| ≤ p.1 ∧ p.1 ≤ 1 - |p.2|}
 
 private lemma mem_lozenge_iff (p : ℝ × ℝ) :
@@ -558,10 +559,11 @@ private lemma mem_lozenge_iff (p : ℝ × ℝ) :
     have h4' : |p.2| ≤ 1 - p.1 := abs_le.mpr ⟨by linarith, by linarith⟩
     linarith
 
-/-- Subsection 4.4 (`\label{ex12}`, `\label{ex_lozenge}`): the lozenge set
+/-- Subsection 4.4: the lozenge set
 `A = {(t₁, t₂) ∈ ℝ² | |t₂| ≤ t₁ ≤ 1 - |t₂|}` forms a mobi algebra with `zero = (0, 0)`,
 `half = (1/2, 0)`, `one = (1, 0)`, and
 `p(a, b, c) = (a₁ - b₁ a₁ - b₂ a₂ + b₁ c₁ + b₂ c₂, a₂ - b₁ a₂ - b₂ a₁ + b₁ c₂ + b₂ c₁)`. -/
+@[nolint defsWithUnderscore]
 noncomputable instance instMobiAlgebraLozenge : MobiAlgebra Lozenge where
   p a b c :=
     ⟨(a.1.1 - b.1.1 * a.1.1 - b.1.2 * a.1.2 + b.1.1 * c.1.1 + b.1.2 * c.1.2,
@@ -609,9 +611,9 @@ noncomputable instance instMobiAlgebraLozenge : MobiAlgebra Lozenge where
     apply Subtype.ext
     ext <;> dsimp <;> ring
 
-/-- Subsection 4.4 (`\label{ex12}`, `\label{ex_lozenge}`): for `h = 1` or `h = -1`, `unitInterval`
+/-- Subsection 4.4: for `h = 1` or `h = -1`, `unitInterval`
 is an affine `Lozenge`-mobi space under `q(x, (t, s), y) = (1 - t - h s) x + (t + h s) y`. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 noncomputable def affineMobiSpaceUnitIntervalLozenge {h : ℝ} (hh : h = 1 ∨ h = -1) :
     AffineMobiSpace Lozenge unitInterval where
   q x a y :=

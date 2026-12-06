@@ -14,7 +14,6 @@ public import Mathlib.Algebra.CharP.Defs
 public import Mathlib.Data.Fin.VecNotation
 public import Papers.arxiv_2103_05592.CodingDefs
 
-import all Papers.arxiv_2103_05592.CodingDefs
 import Mathlib.Data.Matrix.ColumnRowPartitioned
 import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 import Mathlib.LinearAlgebra.InvariantBasisNumber
@@ -74,7 +73,8 @@ matrices over $\mathbb{Z}_3$ and $\mathbb{Z}_6$.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2103.05592v1`), §2.3 (`main.tex:66-72`),
-  §3.3 (`main.tex:329-376`, ``), and §4 (`main.tex:379-386`).
+  §3.3 (`main.tex:329-376`, Propositions 3.27, 3.28, 3.31, 3.34, Examples 3.29–3.33), and §4
+  (`main.tex:379-386`).
 
 ## Formalization Notes
 

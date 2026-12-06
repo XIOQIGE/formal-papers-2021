@@ -13,14 +13,16 @@ See README.md.
 -/
 
 public import Papers.arxiv_2105_00179.VaisalaHelpers
+public import Papers.arxiv_2105_00179.Defs
+import Papers.arxiv_2105_00179.QRAndBenchmark
 
 /-!
 # Väisälä's Stability Theorem on Compact Euclidean Domains
 
 This module proves Väisälä's Hyers–Ulam stability theorem for `ε`-isometries on compact subsets
-of `EuclideanSpace ℝ (Fin n)` (Section 6, `\label{thm:6.1}`), deduces both pointwise global and
-uniform domain-restricted stability corollaries (`HasIsometryHyersUlamStabilityOn`), and
-instantiates the hypotheses on closed Euclidean balls `Metric.closedBall 0 d`.
+of `EuclideanSpace ℝ (Fin n)` (Section 6, Theorem 6.1, `main.tex:1967`), deduces both pointwise
+global and uniform domain-restricted stability corollaries (`HasIsometryHyersUlamStabilityOn`),
+and instantiates the hypotheses on closed Euclidean balls `Metric.closedBall 0 d`.
 -/
 
 public section

@@ -10,7 +10,7 @@ module
 -/
 
 public import Papers.arxiv_2104_10062.RathinakumarCCC
-public import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import Mathlib.Analysis.SpecialFunctions.Complex.Log
 
 /-!
 # Pseudo-Boolean Functions and Optimal Z-Complementary Code Sets (Section II-B & Section III)
@@ -20,7 +20,7 @@ Lemma 2 (prime root-of-unity character sum), the PBF code families $U_t^\lambda$
 and $V_t^\lambda$ (Equation (10)), the complex sequence map $\psi$ and its block factorization
 (Equations (11)–(13)), the $\delta = \mathrm{lcm}(p, q)$ root-of-unity property, the
 truncated sequence map $\psi_{2^{m+s}-p2^m}$ (Equations (14)–(15)), Theorem 1 and its intermediate
-correlation derivations (Equations (16)–(28)), optimality of the resulting
+correlation derivations (Equations (16)–(27)), optimality of the resulting
 $(p 2^{k+1}, 2^m)\text{-ZCCS}_{2^{k+1}}^{p 2^m}$, Remark 1 ($p = 2$), Example 1
 (optimal $(12, 8)\text{-ZCCS}_4^{24}$ with $\delta = 6$), and Remark 2 (concatenation link to
 Rathinakumar–Chaturvedi CCCs) from Palash Sarkar, Sudhan Majhi, and Zilong Liu,
@@ -51,14 +51,14 @@ Rathinakumar–Chaturvedi CCCs) from Palash Sarkar, Sudhan Majhi, and Zilong Liu
   $\psi_{2^{m+s}-p2^m}$ (Equations (14)–(15)) and Remark 2.
 - `Papers.arxiv_2104_10062.theorem1CodeSet`, `Papers.arxiv_2104_10062.theorem1_zccs`,
   `Papers.arxiv_2104_10062.theorem1_optimal_zccs`: Theorem 1 and optimality of the constructed
-  $(p 2^{k+1}, 2^m)\text{-ZCCS}_{2^{k+1}}^{p 2^m}$, together with intermediate Equations (17)–(28).
+  $(p 2^{k+1}, 2^m)\text{-ZCCS}_{2^{k+1}}^{p 2^m}$, together with intermediate Equations (17)–(27).
 - `Papers.arxiv_2104_10062.remark1_p_eq_two`: Remark 1 ($p = 2$, $\delta = q$).
 - `Papers.arxiv_2104_10062.example1Gbf`, `Papers.arxiv_2104_10062.example1PathData`,
   `Papers.arxiv_2104_10062.example1_optimal_zccs`: Example 1 (optimal $(12, 8)\text{-ZCCS}_4^{24}$
   with $\delta = 6$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_10062
 
@@ -206,7 +206,7 @@ private lemma geom_sum_range_mul (ζ : ℂ) (n : ℕ) :
     rw [Finset.sum_range_succ, add_mul, ih, pow_succ]
     ring
 
-/-- **Lemma 2** (`\label{lm5}`, Section III, lines 398–402):
+/-- **Lemma 2** (Section III, lines 398–402):
 For any prime number $p$ (or any positive integer $p > 0$) and distinct indices
 $\lambda, \lambda' \in \mathrm{Fin} p$ with $\lambda \neq \lambda'$,
 $$\sum_{\alpha=0}^{p-1} \omega_p^{(\lambda - \lambda')\alpha} = 0.$$ -/
@@ -312,7 +312,8 @@ noncomputable def psiPBF (q : ℕ) {M : ℕ} (F : PseudoBooleanFunction M) : Fin
 
 @[simp]
 lemma psiPBF_apply (q : ℕ) {M : ℕ} (F : PseudoBooleanFunction M) (r' : Fin (2 ^ M)) :
-    psiPBF q F r' = omegaReal q (F (binaryVec r')) := rfl
+    psiPBF q F r' = omegaReal q (F (binaryVec r')) := by
+  rw [psiPBF]
 
 /-- Pointwise factorization of $\omega_q^{F^{\mathbf{d}, \mathbf{t}, d, \lambda}(\mathbf{x})}$ into
 $\omega_q^{f^{\mathbf{d}, \mathbf{t}, d}(x_0, \dots, x_{m-1})} \cdot
@@ -410,8 +411,9 @@ lemma omegaReal_nat_pow_dvd {q δ : ℕ} (hq : 0 < q) (hdvd : q ∣ δ) (n : ℕ
   rw [hcast, omegaReal_self_mul_int hq]
 
 lemma omegaZMod_pow_dvd {q δ : ℕ} (hq : 0 < q) (hdvd : q ∣ δ) (a : ZMod q) :
-    (omegaZMod q a) ^ δ = 1 :=
-  omegaReal_nat_pow_dvd hq hdvd a.val
+    (omegaZMod q a) ^ δ = 1 := by
+  rw [omegaZMod_def]
+  exact omegaReal_nat_pow_dvd hq hdvd a.val
 
 /-- Section III root-of-unity property (lines 441–443): every component of
 $\psi(F^{\mathbf{d}, \mathbf{t}, d, \lambda})$ is a root of the polynomial $z^\delta - 1$ where
@@ -445,6 +447,23 @@ lemma mul_two_pow_le_two_pow_add {m p s : ℕ} (hps : p ≤ 2 ^ s) :
   rw [pow_add, mul_comm (2 ^ m)]
   exact Nat.mul_le_mul_right (2 ^ m) hps
 
+/-- Sharp block-capacity characterization for the truncation $\psi_{2^{m+s}-p2^m}$:
+$p \cdot 2^m \le 2^{m+s} \iff p \le 2^s$. -/
+theorem mul_two_pow_le_two_pow_add_iff (m p s : ℕ) :
+    p * 2 ^ m ≤ 2 ^ (m + s) ↔ p ≤ 2 ^ s := by
+  rw [pow_add, mul_comm (2 ^ m)]
+  exact Nat.mul_le_mul_right_iff (Nat.two_pow_pos m)
+
+/-- Counterexample showing why the paper's Eq. (8) bound $2 \le p < 2^{s+1}$ must be repaired
+to the block-capacity condition $p \le 2^s$: for $p = 3, s = 1$ (which is prime with $s \ge 1$ and
+$2 \le 3 < 2^{1+1}$), $p \cdot 2^m > 2^{m+s}$ for every $m$, so removing $2^{m+s} - p 2^m$
+components from a length-$2^{m+s}$ sequence is impossible. -/
+theorem eq8_upper_bound_counterexample (m : ℕ) :
+    Nat.Prime 3 ∧ 0 < (1 : ℕ) ∧ 2 ≤ (3 : ℕ) ∧ 3 < 2 ^ (1 + 1) ∧ 2 ^ (m + 1) < 3 * 2 ^ m := by
+  refine ⟨by decide, by decide, by decide, by decide, ?_⟩
+  rw [pow_add, pow_one, mul_comm (2 ^ m)]
+  exact Nat.mul_lt_mul_of_pos_right (by decide) (Nat.two_pow_pos m)
+
 /-- Truncated complex sequence $\psi_{2^{m+s}-p2^m}(F)$ of length $p 2^m$ obtained from
 $\psi(F)$ of length $2^{m+s}$ by removing its last $2^{m+s} - p 2^m$ components (Equations (14)
 and (15), lines 453–472). -/
@@ -458,7 +477,7 @@ noncomputable def psiTruncCode (q : ℕ) {ι : Type*} {m p s : ℕ} (hps : p ≤
     (U : ι → PseudoBooleanFunction (m + s)) : ι → Fin (p * 2 ^ m) → ℂ :=
   fun ν ↦ psiTrunc q hps (U ν)
 
-/-- **Equation (14)** (`\label{thpoly33}`, lines 455–462):
+/-- **Equation (14)** (Section III, lines 455–462):
 $\psi_{2^{m+s}-p2^m}(F^{\mathbf{d}, \mathbf{t}, d, \lambda})$ is the block concatenation of the
 $p$ phase-modulated blocks $\omega_p^{\lambda \alpha} \psi(f^{\mathbf{d}, \mathbf{t}, d})$ for
 $\alpha = 0, \dots, p - 1$. -/
@@ -472,7 +491,7 @@ theorem psiTrunc_pbfUtLambdaFunc_eq_blockConcatSeq {m q k p s : ℕ} (hq : 0 < q
   ext idx
   rw [psiTrunc, blockConcatSeq_apply, psiPBF_pbfUtLambdaFunc_factor hq, mul_comm]
 
-/-- **Equation (15)** (`\label{thpoly4}`, lines 465–472):
+/-- **Equation (15)** (Section III, lines 465–472):
 $\psi_{2^{m+s}-p2^m}(G^{\mathbf{d}, \mathbf{t}, d, \lambda})$ is the block concatenation of the
 $p$ phase-modulated blocks $\omega_p^{\lambda \alpha} \psi(g^{\mathbf{d}, \mathbf{t}, d})$ for
 $\alpha = 0, \dots, p - 1$. -/
@@ -503,17 +522,17 @@ theorem remark2_concatenation {m q k p s : ℕ} (hq : 0 < q) (hps : p ≤ 2 ^ s)
         (conjCode (psiGBFCode (codeCtBar f j γ t))) := by
   constructor
   · ext pair idx
-    exact congrFun
-      (psiTrunc_pbfUtLambdaFunc_eq_blockConcatSeq hq hps f j γ (binaryVec t) pair.1 pair.2 lam) idx
+    rw [psiTruncCode, codeUtLambda, blockConcatCode_apply,
+      psiTrunc_pbfUtLambdaFunc_eq_blockConcatSeq hq hps, blockConcatSeq_apply, blockConcatSeq_apply,
+      psiGBFCode_apply, codeCt_apply]
   · ext pair idx
     simp only [conjCode_apply, psiTruncCode, codeVtLambda, blockConcatCode_apply,
       psiTrunc_pbfVtLambdaFunc_eq_blockConcatSeq hq hps, blockConcatSeq_apply]
-    rw [star_mul', star_omegaReal]
-    rfl
+    rw [star_mul', star_omegaReal, psiGBFCode_apply, codeCtBar_apply]
 
-/-! ### Theorem 1 Intermediate Correlation Equations (17)–(28) -/
+/-! ### Theorem 1 Intermediate Correlation Equations (17)–(27) -/
 
-/-- **Equation (17)** (`\label{thpoly5}`, lines 487–500):
+/-- **Equation (17)** (Section III, lines 487–500):
 Zero-shift correlation between $\psi_{2^{m+s}-p2^m}(U_t^\lambda)$ and
 $\psi_{2^{m+s}-p2^m}(U_{t'}^{\lambda'})$ equals $p 2^{m+k+1}$ if $t = t' \land \lambda = \lambda'$
 and $0$ otherwise. -/
@@ -548,7 +567,7 @@ theorem theorem1_eq17_zero_corr {m q k l p s : ℕ} (hps : p ≤ 2 ^ s)
   · simp [ht, hlam]
   · simp [ht, hlam]
 
-/-- **Equation (18)** (`\label{thpoly6}`, lines 503–508):
+/-- **Equation (18)** (Section III, lines 503–508):
 Decomposition of $\theta(\psi_{2^{m+s}-p2^m}(U_t^\lambda),
 \psi_{2^{m+s}-p2^m}(U_{t'}^{\lambda'}))(\tau)$ for $0 \le \tau < 2^m$. -/
 theorem theorem1_eq18_nonneg_corr {m q k p s : ℕ} (hq : 0 < q) (hps : p ≤ 2 ^ s)
@@ -569,7 +588,169 @@ theorem theorem1_eq18_nonneg_corr {m q k p s : ℕ} (hq : 0 < q) (hps : p ≤ 2 
     (remark2_concatenation hq hps f j γ t' lam').1]
   exact codeCrossCorr_blockConcatCode_nonneg (Nat.two_pow_pos m) _ _ _ _ hτ0 hτ
 
-/-- **Equations (20)–(21)** (`\label{thpoly8}`, lines 516–532):
+/-- **Equation (18), negative-shift counterpart** (Section III, lines 503–508):
+Decomposition of $\theta(\psi_{2^{m+s}-p2^m}(U_t^\lambda),
+\psi_{2^{m+s}-p2^m}(U_{t'}^{\lambda'}))(\tau)$ for $-2^m < \tau < 0$, where the inter-block
+shift is $\tau + 2^m$ and the block phase indices $(\alpha, \alpha + 1)$ are swapped relative to
+`theorem1_eq18_nonneg_corr`. -/
+theorem theorem1_eq18_neg_corr {m q k p s : ℕ} (hq : 0 < q) (hps : p ≤ 2 ^ s)
+    (f : GeneralizedBooleanFunction m q) (j : Fin k → Fin m) (γ : Fin m)
+    (t t' : Fin (2 ^ k)) (lam lam' : Fin p) {τ : ℤ}
+    (hτ_neg : -(2 ^ m : ℤ) < τ) (hτ0 : τ < 0) :
+    codeCrossCorr
+      (psiTruncCode q hps (codeUtLambda p s f j γ t lam))
+      (psiTruncCode q hps (codeUtLambda p s f j γ t' lam')) τ =
+      codeCrossCorr (psiGBFCode (codeCt f j γ t)) (psiGBFCode (codeCt f j γ t')) τ *
+        (∑ α : Fin p,
+          omegaReal p ((lam.val : ℝ) * (α.val : ℝ)) *
+            star (omegaReal p ((lam'.val : ℝ) * (α.val : ℝ)))) +
+      codeCrossCorr (psiGBFCode (codeCt f j γ t)) (psiGBFCode (codeCt f j γ t')) (τ + (2 ^ m : ℤ)) *
+        (∑ α : Fin (p - 1),
+          omegaReal p ((lam.val : ℝ) * (α.val : ℝ)) *
+            star (omegaReal p ((lam'.val : ℝ) * ((α.val + 1 : ℕ) : ℝ)))) := by
+  rw [(remark2_concatenation hq hps f j γ t lam).1,
+    (remark2_concatenation hq hps f j γ t' lam').1]
+  exact codeCrossCorr_blockConcatCode_neg (Nat.two_pow_pos m) _ _ _ _ hτ_neg hτ0
+
+/-- **Equation (18), full two-sided shift range $|\tau| < 2^m$** (Section III, lines 503–508):
+Complete decomposition of $\theta(\psi_{2^{m+s}-p2^m}(U_t^\lambda),
+\psi_{2^{m+s}-p2^m}(U_{t'}^{\lambda'}))(\tau)$ for all $|\tau| < 2^m$. -/
+theorem theorem1_eq18_corr {m q k p s : ℕ} (hq : 0 < q) (hps : p ≤ 2 ^ s)
+    (f : GeneralizedBooleanFunction m q) (j : Fin k → Fin m) (γ : Fin m)
+    (t t' : Fin (2 ^ k)) (lam lam' : Fin p) {τ : ℤ} (hτ : |τ| < (2 ^ m : ℤ)) :
+    codeCrossCorr
+      (psiTruncCode q hps (codeUtLambda p s f j γ t lam))
+      (psiTruncCode q hps (codeUtLambda p s f j γ t' lam')) τ =
+      codeCrossCorr (psiGBFCode (codeCt f j γ t)) (psiGBFCode (codeCt f j γ t')) τ *
+        (∑ α : Fin p,
+          omegaReal p ((lam.val : ℝ) * (α.val : ℝ)) *
+            star (omegaReal p ((lam'.val : ℝ) * (α.val : ℝ)))) +
+      if 0 ≤ τ then
+        codeCrossCorr (psiGBFCode (codeCt f j γ t)) (psiGBFCode (codeCt f j γ t'))
+            (τ - (2 ^ m : ℤ)) *
+          (∑ α : Fin (p - 1),
+            omegaReal p ((lam.val : ℝ) * ((α.val + 1 : ℕ) : ℝ)) *
+              star (omegaReal p ((lam'.val : ℝ) * (α.val : ℝ))))
+      else
+        codeCrossCorr (psiGBFCode (codeCt f j γ t)) (psiGBFCode (codeCt f j γ t'))
+            (τ + (2 ^ m : ℤ)) *
+          (∑ α : Fin (p - 1),
+            omegaReal p ((lam.val : ℝ) * (α.val : ℝ)) *
+              star (omegaReal p ((lam'.val : ℝ) * ((α.val + 1 : ℕ) : ℝ)))) := by
+  rw [(remark2_concatenation hq hps f j γ t lam).1,
+    (remark2_concatenation hq hps f j γ t' lam').1]
+  exact codeCrossCorr_blockConcatCode_abs_lt (Nat.two_pow_pos m) _ _ _ _ hτ
+
+/-- Counterexample showing that before applying Lemma 1, the paper's literal Eq. (18) RHS
+(with inter-block shift $\tau - 2^m$ and unswapped phases) fails at negative shifts
+$-2^m < \tau < 0$: for $m = 2, q = 2, k = 0, p = 2, s = 1, f = 0, \gamma = 0, t = t' = 0,
+\lambda = 0, \lambda' = 1$, and $\tau = -2$, the actual correlation is $-4 \neq 0$. -/
+theorem theorem1_eq18_literal_neg_counterexample :
+    let f : GeneralizedBooleanFunction 2 2 := fun _ ↦ 0
+    let j : Fin 0 → Fin 2 := Fin.elim0
+    let γ : Fin 2 := 0
+    let t : Fin (2 ^ 0) := 0
+    let lam : Fin 2 := 0
+    let lam' : Fin 2 := 1
+    let τ : ℤ := -2
+    codeCrossCorr
+      (psiTruncCode 2 (by decide : 2 ≤ 2 ^ 1) (codeUtLambda 2 1 f j γ t lam))
+      (psiTruncCode 2 (by decide : 2 ≤ 2 ^ 1) (codeUtLambda 2 1 f j γ t lam')) τ ≠
+      codeCrossCorr (psiGBFCode (codeCt f j γ t)) (psiGBFCode (codeCt f j γ t)) τ *
+        (∑ α : Fin 2,
+          omegaReal 2 ((lam.val : ℝ) * (α.val : ℝ)) *
+            star (omegaReal 2 ((lam'.val : ℝ) * (α.val : ℝ)))) +
+      codeCrossCorr (psiGBFCode (codeCt f j γ t)) (psiGBFCode (codeCt f j γ t)) (τ - (2 ^ 2 : ℤ)) *
+        (∑ α : Fin (2 - 1),
+          omegaReal 2 ((lam.val : ℝ) * ((α.val + 1 : ℕ) : ℝ)) *
+            star (omegaReal 2 ((lam'.val : ℝ) * (α.val : ℝ)))) := by
+  dsimp only
+  rw [theorem1_eq18_neg_corr (by decide) (by decide) _ _ _ _ _ _ _ (by decide) (by decide)]
+  have hphase0 :
+      (∑ α : Fin 2,
+        omegaReal 2 (((0 : Fin 2).val : ℝ) * (α.val : ℝ)) *
+          star (omegaReal 2 (((1 : Fin 2).val : ℝ) * (α.val : ℝ)))) = 0 := by
+    have hsum :
+        (∑ α : Fin 2,
+          omegaReal 2 (((0 : Fin 2).val : ℝ) * (α.val : ℝ)) *
+            star (omegaReal 2 (((1 : Fin 2).val : ℝ) * (α.val : ℝ)))) =
+          ∑ α : Fin 2,
+            omegaReal 2 ((((0 : Fin 2).val : ℝ) - ((1 : Fin 2).val : ℝ)) * (α.val : ℝ)) := by
+      refine Finset.sum_congr rfl (fun α _ ↦ ?_)
+      rw [omegaReal_mul_star]; congr 1; ring
+    rw [hsum]
+    exact lemma2_root_sum (by decide)
+  have hneg6 :
+      codeCrossCorr (psiGBFCode (codeCt (fun _ : Fin 2 → ZMod 2 ↦ (0 : ZMod 2))
+          Fin.elim0 (0 : Fin 2) (0 : Fin 1)))
+        (psiGBFCode (codeCt (fun _ : Fin 2 → ZMod 2 ↦ (0 : ZMod 2))
+          Fin.elim0 (0 : Fin 2) (0 : Fin 1))) (-2 - (2 ^ 2 : ℤ)) = 0 := by
+    rw [codeCrossCorr_def]
+    refine Finset.sum_eq_zero (fun ν _ ↦ ?_)
+    exact aperiodicCrossCorr_of_le_neg _ _ (by decide)
+  rw [hphase0, hneg6, mul_zero, zero_mul, zero_add, zero_add]
+  have homega1 : omegaReal 2 (1 : ℝ) = -1 := by
+    rw [omegaReal_def]
+    have hexp : (2 : ℂ) * (Real.pi : ℂ) * Complex.I * ((1 : ℝ) : ℂ) / ((2 : ℕ) : ℂ) =
+        (Real.pi : ℂ) * Complex.I := by
+      push_cast; ring
+    rw [hexp, Complex.exp_pi_mul_I]
+  have hphase1 :
+      (∑ α : Fin (2 - 1),
+        omegaReal 2 (((0 : Fin 2).val : ℝ) * (α.val : ℝ)) *
+          star (omegaReal 2 (((1 : Fin 2).val : ℝ) * ((α.val + 1 : ℕ) : ℝ)))) = -1 := by
+    simp [homega1]
+  have hcorr2 :
+      codeCrossCorr (psiGBFCode (codeCt (fun _ : Fin 2 → ZMod 2 ↦ (0 : ZMod 2))
+          Fin.elim0 (0 : Fin 2) (0 : Fin 1)))
+        (psiGBFCode (codeCt (fun _ : Fin 2 → ZMod 2 ↦ (0 : ZMod 2))
+          Fin.elim0 (0 : Fin 2) (0 : Fin 1))) (-2 + (2 ^ 2 : ℤ)) = 4 := by
+    have hpos2 : (-2 + (2 ^ 2 : ℤ)) = 2 := by decide
+    rw [hpos2, codeCrossCorr_def]
+    have hval : ∀ pair : (Fin 0 → ZMod 2) × ZMod 2,
+        aperiodicCrossCorr
+          (psiGBFCode (codeCt (fun _ : Fin 2 → ZMod 2 ↦ (0 : ZMod 2))
+            Fin.elim0 (0 : Fin 2) (0 : Fin 1)) pair)
+          (psiGBFCode (codeCt (fun _ : Fin 2 → ZMod 2 ↦ (0 : ZMod 2))
+            Fin.elim0 (0 : Fin 2) (0 : Fin 1)) pair) 2 = 2 := by
+      intro ⟨d, d₀⟩
+      rw [aperiodicCrossCorr_of_nonneg _ _ (by decide) (by decide)]
+      have hd : d = Fin.elim0 := Subsingleton.elim _ _
+      subst hd
+      have hb20 :
+          codeCt (fun _ : Fin 2 → ZMod 2 ↦ (0 : ZMod 2)) Fin.elim0 (0 : Fin 2) (0 : Fin 1)
+              (Fin.elim0, d₀) (binaryVec 2) =
+            codeCt (fun _ : Fin 2 → ZMod 2 ↦ (0 : ZMod 2)) Fin.elim0 (0 : Fin 2) (0 : Fin 1)
+              (Fin.elim0, d₀) (binaryVec 0) := by
+        simp [codeCt_apply, gbfCtFunc_apply, ctDotNat_def, binaryVec_val]
+      have hb31 :
+          codeCt (fun _ : Fin 2 → ZMod 2 ↦ (0 : ZMod 2)) Fin.elim0 (0 : Fin 2) (0 : Fin 1)
+              (Fin.elim0, d₀) (binaryVec 3) =
+            codeCt (fun _ : Fin 2 → ZMod 2 ↦ (0 : ZMod 2)) Fin.elim0 (0 : Fin 2) (0 : Fin 1)
+              (Fin.elim0, d₀) (binaryVec 1) := by
+        simp [codeCt_apply, gbfCtFunc_apply, ctDotNat_def, binaryVec_val]
+      simp only [psiGBFCode_apply, psiGBF_apply, Fin.sum_univ_two, Fin.val_zero, Fin.val_one,
+        zero_add, Nat.reducePow, Nat.reduceSub, Int.reduceToNat]
+      change omegaZMod 2
+            (codeCt (fun _ : Fin 2 → ZMod 2 ↦ (0 : ZMod 2)) Fin.elim0 0 0
+              (Fin.elim0, d₀) (binaryVec 2)) *
+          star (omegaZMod 2
+            (codeCt (fun _ : Fin 2 → ZMod 2 ↦ (0 : ZMod 2)) Fin.elim0 0 0
+              (Fin.elim0, d₀) (binaryVec 0))) +
+        omegaZMod 2
+            (codeCt (fun _ : Fin 2 → ZMod 2 ↦ (0 : ZMod 2)) Fin.elim0 0 0
+              (Fin.elim0, d₀) (binaryVec 3)) *
+          star (omegaZMod 2
+            (codeCt (fun _ : Fin 2 → ZMod 2 ↦ (0 : ZMod 2)) Fin.elim0 0 0
+              (Fin.elim0, d₀) (binaryVec 1))) = 2
+      simp only [hb20, hb31, omegaZMod_mul_star (q := 2) (by decide), sub_self, omegaZMod_zero]
+      norm_num
+    simp [hval]
+    norm_num
+  rw [hcorr2, hphase1]
+  norm_num
+
+/-- **Equations (20)–(21)** (Section III, lines 516–532):
 For $0 < |\tau| < 2^m$, $\theta(\psi_{2^{m+s}-p2^m}(U_t^\lambda),
 \psi_{2^{m+s}-p2^m}(U_{t'}^{\lambda'}))(\tau) = 0$. -/
 theorem theorem1_eq20_ne_zero_corr {m q k l p s : ℕ} (hps : p ≤ 2 ^ s)
@@ -586,7 +767,7 @@ theorem theorem1_eq20_ne_zero_corr {m q k l p s : ℕ} (hps : p ≤ 2 ^ s)
     (fun δ hδ0 _ ↦ codeCrossCorr_psiGBFCode_codeCt_ne_zero hP t t' hδ0)
     hτ0 hτ
 
-/-- **Equation (22)** (`\label{thpoly9}`, lines 534–544):
+/-- **Equation (22)** (Section III, lines 534–544):
 Auto- and cross-correlation of $\psi^*_{2^{m+s}-p2^m}(V_t^\lambda)$ and
 $\psi^*_{2^{m+s}-p2^m}(V_{t'}^{\lambda'})$ for $|\tau| < 2^m$. -/
 theorem theorem1_eq22_V_corr {m q k l p s : ℕ} (hps : p ≤ 2 ^ s)
@@ -640,7 +821,7 @@ theorem theorem1_eq22_V_corr {m q k l p s : ℕ} (hps : p ≤ 2 ^ s)
       exact codeCrossCorr_psiGBFCode_codeCt_ne_zero hP t' t hδ0
     simp [hτ0, hzero]
 
-/-- **Equations (23)–(28)** (`\label{thpoly10}`–`\label{thpoly14}`, lines 547–572):
+/-- **Equations (23)–(27)** (Section III, lines 547–572):
 Cross-correlation between $\psi_{2^{m+s}-p2^m}(U_t^\lambda)$ and
 $\psi^*_{2^{m+s}-p2^m}(V_{t'}^{\lambda'})$ vanishes for every shift $\tau$ with $|\tau| < 2^m$. -/
 theorem theorem1_eq28_cross_corr {m q k p s : ℕ} (hq2 : 2 ≤ q) (hq_even : Even q)
@@ -701,7 +882,7 @@ theorem theorem1_zccs {m q k l p s : ℕ} (hps : p ≤ 2 ^ s)
     intro μ h; ext ν idx
     dsimp only [theorem1CodeSet, e, Equiv.trans_apply, binaryVecEquiv_apply]
     split_ifs
-    rfl
+    simp only [binaryVecEquiv_apply]
   have hcode_ge :
       ∀ (μ : Fin (p * 2 ^ (k + 1))) (h : ¬ (finProdFinEquiv.symm μ).2.val < 2 ^ k),
         theorem1CodeSet hps f j γ μ =
@@ -715,7 +896,7 @@ theorem theorem1_zccs {m q k l p s : ℕ} (hps : p ≤ 2 ^ s)
     intro μ h; ext ν idx
     dsimp only [theorem1CodeSet, e, Equiv.trans_apply, binaryVecEquiv_apply]
     split_ifs
-    rfl
+    simp only [binaryVecEquiv_apply]
   rw [isZCCS_def]
   refine ⟨fun μ ↦ ?_, fun μ τ hτ0 hτ ↦ ?_, fun μ₁ μ₂ hμ τ hτ ↦ ?_⟩
   · by_cases h : (finProdFinEquiv.symm μ).2.val < 2 ^ k
@@ -772,6 +953,17 @@ theorem theorem1_zccs {m q k l p s : ℕ} (hps : p ≤ 2 ^ s)
         exact Prod.ext hlam (Fin.ext (by omega))
       simp only [hnot, ite_false]
 
+/-- Direct bridge from Theorem 1 (`theorem1_zccs`) to `PaperLib`'s canonical
+`PaperLib.InformationTheory.IsTypeIZCCS` predicate. -/
+theorem theorem1_isTypeIZCCS {m q k l p s : ℕ} (hps : p ≤ 2 ^ s)
+    {f : GeneralizedBooleanFunction m q} {j : Fin k → Fin m} {γ : Fin m}
+    (hP : PathAfterDeletionData (l := l) f j γ) :
+    PaperLib.InformationTheory.IsTypeIZCCS
+      (p * 2 ^ (k + 1)) (2 ^ (k + 1)) (2 ^ m) (p * 2 ^ m)
+      (fun μ ↦ _root_.Matrix.of (theorem1CodeSet hps f j γ μ)) :=
+  (isZCCS_iff_isTypeIZCCS (Nat.two_pow_pos m) (theorem1CodeSet hps f j γ)).mp
+    (theorem1_zccs hps hP)
+
 /-- **Optimality of Theorem 1** (Section III, line 577):
 The constructed $(p 2^{k+1}, 2^m)\text{-ZCCS}_{2^{k+1}}^{p 2^m}$ is an optimal ZCCS satisfying
 $K = M \lfloor N / Z \rfloor$ with $K = p 2^{k+1}$, $M = 2^{k+1}$, $N = p 2^m$, and $Z = 2^m$. -/
@@ -779,6 +971,7 @@ theorem theorem1_optimal_zccs {m q k l p s : ℕ} (hps : p ≤ 2 ^ s)
     {f : GeneralizedBooleanFunction m q} {j : Fin k → Fin m} {γ : Fin m}
     (hP : PathAfterDeletionData (l := l) f j γ) :
     IsOptimalZCCS (2 ^ m) (theorem1CodeSet hps f j γ) := by
+  rw [isOptimalZCCS_iff]
   refine ⟨theorem1_zccs hps hP, ?_⟩
   rw [Nat.mul_div_cancel _ (Nat.two_pow_pos m), mul_comm]
 
@@ -790,8 +983,10 @@ theorem theorem1CodeSet_pow_lcm_eq_one {m q k p s : ℕ} (hp : 0 < p) (hq : 0 < 
     (theorem1CodeSet hps f j γ μ ν idx) ^ (Nat.lcm p q) = 1 := by
   dsimp [theorem1CodeSet]
   split_ifs with h
-  · exact psiPBF_pbfUtLambdaFunc_pow_lcm_eq_one hp hq f j γ _ _ _ _ _
-  · exact star_psiPBF_pbfVtLambdaFunc_pow_lcm_eq_one hp hq f j γ _ _ _ _ _
+  · rw [psiTruncCode, codeUtLambda, psiTrunc]
+    exact psiPBF_pbfUtLambdaFunc_pow_lcm_eq_one hp hq f j γ _ _ _ _ _
+  · rw [conjCode_apply, psiTruncCode, codeVtLambda, psiTrunc]
+    exact star_psiPBF_pbfVtLambdaFunc_pow_lcm_eq_one hp hq f j γ _ _ _ _ _
 
 /-! ### Remark 1 ($p = 2$) and Example 1 (Optimal $(12, 8)\text{-ZCCS}_4^{24}$ with $\delta = 6$) -/
 

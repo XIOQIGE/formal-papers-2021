@@ -14,20 +14,20 @@ public import Papers.arxiv_2102_07464.DynamicEquations
 /-!
 # Martingale Verification Theorems and Sharpness Counterexamples
 
-This module formalizes Section 4.4 (Theorem 4.13, `\label{thm:Verification}`) of Paul Dommel and
+This module formalizes Section 4.4 (Theorem 4.13) of Paul Dommel and
 Alois Pichler, *Foundations of Multistage Stochastic Programming* (`arXiv:2102.07464v1`).
 
 ## Main declarations
 
 - **Filtration step-to-multi-step induction**: `submartingale_of_step`, `martingale_of_step`.
-- **Submartingale property (`\label{thm:Verification}`, forward part 1)**:
+- **Submartingale property (Theorem 4.13, forward part 1)**:
   `submartingale_valueProcessLittle_of_isTailDecomposable`,
   `submartingale_valueProcessBig_of_isTailDecomposable`.
-- **Martingale characterization of optimality (`\label{thm:Verification}`, forward part 2)**:
+- **Martingale characterization of optimality (Theorem 4.13, forward part 2)**:
   `martingale_valueProcessBig_and_valueProcessLittle_of_isOptimal`.
-- **Converse verification theorem (`\label{thm:Verification}`, converse)**:
+- **Converse verification theorem (Theorem 4.13, converse)**:
   `isOptimal_of_martingale_valueProcess` (for $T \ge 1$ and tail-decomposable $\mathcal{U}$).
-- **Sharpness counterexamples (`\label{thm:Verification}`)**:
+- **Sharpness counterexamples (Theorem 4.13)**:
   `not_submartingale_valueProcessBig_of_not_isDecomposable` (Bernoulli two-policy counterexample
   showing $\boldsymbol{V}_t^U$ can fail the submartingale property without decomposability),
   `not_isOptimal_of_martingale_valueProcess_zero` ($T = 0$ Bernoulli counterexample showing the
@@ -38,11 +38,11 @@ Alois Pichler, *Foundations of Multistage Stochastic Programming* (`arXiv:2102.0
 ## Source correspondence
 
 Source file: `dynamicEquations2021Feb.tex` (`arXiv:2102.07464v1`,
-Section 4.4, `\label{thm:Verification}`).
+Section 4.4, Theorem 4.13).
 
 ## Implementation notes
 
-In Theorem 4.13 (`\label{thm:Verification}`), the source states that both $\boldsymbol{v}_t^U$
+In Theorem 4.13, the source states that both $\boldsymbol{v}_t^U$
 and $\boldsymbol{V}_t^U$ are submartingales for any policy $u \in \mathcal{U}$ without assuming
 decomposability of $\mathcal{U}$, and states the converse for $t = 0, \dots, T$ without
 requiring $T \ge 1$. Under decomposability of $\mathcal{U}$, both processes are submartingales
@@ -52,8 +52,8 @@ requiring $T \ge 1$. Under decomposability of $\mathcal{U}$, both processes are 
 `not_submartingale_valueProcessBig_of_not_isDecomposable` gives a two-stage Bernoulli
 counterexample with $\boldsymbol{V}_0^U = 1/2 > 0 = \mathbb{E}[\boldsymbol{V}_1^U \mid X_0]$;
 when $T = 0$, `not_isOptimal_of_martingale_valueProcess_zero` constructs a non-optimal policy
-whose value processes are trivially martingales on `Fin 1`. See `Papers/arxiv-2102.07464/README.md`
-(`## Formalization Notes`, Note 5).
+whose value processes are trivially martingales on `Fin 1`. See `README.md`
+(`## Formalization Notes`, Notes 5 and 7).
 -/
 
 public section
@@ -146,11 +146,13 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {T : ℕ} {P : Measure Ω} [IsP
   (hB : ∀ x u, B ≤ v x u)
   {𝒰 : Set ((Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ))} (h𝒰_ne : 𝒰.Nonempty)
   (h𝒰_na : ∀ u ∈ 𝒰, IsNonanticipativePolicy u)
-  (hInt : HasIntegrableStageGluing P X v 𝒰)
+  (hInt0 : ∀ (s : ℕ) (hs : s ≤ T) (u' : _) (_ : u' ∈ 𝒰),
+    Integrable (fun ω ↦ v (X ω) (concatPrefixSuffix hs 0 (suffixVec s hs (u' (X ω))))) P)
+  (hInt_eval : ∀ u' ∈ 𝒰, Integrable (fun ω ↦ v (X ω) (u' (X ω))) P)
 
-include hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt
+include hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt0 hInt_eval
 
-/-- **Theorem 4.13 (`\label{thm:Verification}`, lower value submartingale under
+/-- **Theorem 4.13 ( lower value submartingale under
 decomposability)**: when `𝒰` is tail-decomposable, for any feasible nonanticipative policy
 `u ∈ 𝒰`, the lower value process `t ↦ v_t^U` is a `MeasureTheory.Submartingale` with respect to
 `processFiltration X hX` and `P`. -/
@@ -164,22 +166,22 @@ theorem submartingale_valueProcessLittle_of_isTailDecomposable
     (fun t ↦ (measurable_valueProcessLittle P X v 𝒰 (Nat.lt_succ_iff.mp t.2)
       ((h𝒰_na u hu).isNonanticipative_comp X)).stronglyMeasurable)
     (fun t ↦ integrable_valueProcessLittle hX hv_meas hv_hold hB h𝒰_ne h𝒰_na
-      (Nat.lt_succ_iff.mp t.2) (hInt.1 _ _) hu (hInt.integrable_eval hu))
+      (Nat.lt_succ_iff.mp t.2) (hInt0 _ _) hu (hInt_eval u hu))
     (fun t ht1 ↦ ?_)
   have ht := Nat.le_of_succ_le ht1
   simp only [processFiltration_apply]
-  have h1 := (thm8_second_eq_of_isTailDecomposable hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt
-    h𝒰_decomp ht1 hu).symm.le
+  have h1 := (thm8_second_eq_of_isTailDecomposable hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt0
+    hInt_eval h𝒰_decomp ht1 hu).symm.le
   have h2 := condExp_mono (m := processSigma X t ht)
-    (integrable_valueProcessBig hX hv_meas hv_hold hB h𝒰_ne h𝒰_na ht1 (hInt.1 _ _) hu
-      (hInt.integrable_eval hu))
-    (integrable_valueProcessLittle hX hv_meas hv_hold hB h𝒰_ne h𝒰_na ht1 (hInt.1 _ _) hu
-      (hInt.integrable_eval hu))
+    (integrable_valueProcessBig hX hv_meas hv_hold hB h𝒰_ne h𝒰_na ht1 (hInt0 _ _) hu
+      (hInt_eval u hu))
+    (integrable_valueProcessLittle hX hv_meas hv_hold hB h𝒰_ne h𝒰_na ht1 (hInt0 _ _) hu
+      (hInt_eval u hu))
     (valueProcessBig_ae_le_valueProcessLittle hX hv_meas hv_hold hB h𝒰_ne h𝒰_na ht1
-      (hInt.1 _ _) hu)
+      (hInt0 _ _) hu)
   exact h1.trans h2
 
-/-- **Theorem 4.13 (`\label{thm:Verification}`, upper value submartingale under
+/-- **Theorem 4.13 ( upper value submartingale under
 decomposability)**: when `𝒰` is tail-decomposable, for any feasible nonanticipative policy
 `u ∈ 𝒰`, the upper value process `t ↦ V_t^U` is a `MeasureTheory.Submartingale` with respect to
 `processFiltration X hX` and `P`. -/
@@ -193,16 +195,16 @@ theorem submartingale_valueProcessBig_of_isTailDecomposable
     (fun t ↦ (measurable_valueProcessBig P X v 𝒰 (Nat.lt_succ_iff.mp t.2)
       ((h𝒰_na u hu).isNonanticipative_comp X)).stronglyMeasurable)
     (fun t ↦ integrable_valueProcessBig hX hv_meas hv_hold hB h𝒰_ne h𝒰_na
-      (Nat.lt_succ_iff.mp t.2) (hInt.1 _ _) hu (hInt.integrable_eval hu))
+      (Nat.lt_succ_iff.mp t.2) (hInt0 _ _) hu (hInt_eval u hu))
     (fun t ht1 ↦ ?_)
   have ht := Nat.le_of_succ_le ht1
   simp only [processFiltration_apply]
   exact (valueProcessBig_ae_le_valueProcessLittle
-      hX hv_meas hv_hold hB h𝒰_ne h𝒰_na ht (hInt.1 _ _) hu).trans
-    (thm8_second_eq_of_isTailDecomposable hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt
-      h𝒰_decomp ht1 hu).symm.le
+      hX hv_meas hv_hold hB h𝒰_ne h𝒰_na ht (hInt0 _ _) hu).trans
+    (thm8_second_eq_of_isTailDecomposable hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt0
+      hInt_eval h𝒰_decomp ht1 hu).symm.le
 
-/-- **Theorem 4.13 (`\label{thm:Verification}`, forward optimality characterization)**: when `𝒰`
+/-- **Theorem 4.13 ( forward optimality characterization)**: when `𝒰`
 is tail-decomposable and `u ∈ 𝒰` minimizes `𝔼[v(X, u'(X))]` over `u' ∈ 𝒰`, both value processes
 `t ↦ V_t^U` and `t ↦ v_t^U` are `MeasureTheory.Martingale`s with respect to
 `processFiltration X hX` and `P`, and `V_t^U =ᵐ[P] v_t^U` at every stage `t ≤ T`. -/
@@ -220,17 +222,17 @@ theorem martingale_valueProcessBig_and_valueProcessLittle_of_isOptimal
       ∀ (t : ℕ) (ht : t ≤ T),
         valueProcessBig P X v 𝒰 ht (u ∘ X) =ᵐ[P] valueProcessLittle P X v 𝒰 ht (u ∘ X) := by
   have hSubV := submartingale_valueProcessBig_of_isTailDecomposable hX hv_meas hv_hold hB
-    h𝒰_ne h𝒰_na hInt h𝒰_decomp hu
+    h𝒰_ne h𝒰_na hInt0 hInt_eval h𝒰_decomp hu
   have hSubv := submartingale_valueProcessLittle_of_isTailDecomposable hX hv_meas hv_hold hB
-    h𝒰_ne h𝒰_na hInt h𝒰_decomp hu
+    h𝒰_ne h𝒰_na hInt0 hInt_eval h𝒰_decomp hu
   have hterm : valueProcessLittle P X v 𝒰 le_rfl (u ∘ X) =ᵐ[P] fun ω ↦ v (X ω) (u (X ω)) :=
     valueProcessLittle_terminal hX hv_meas hv_hold h𝒰_ne
-      (fun u' hu' ↦ (h𝒰_na u' hu').measurable) (hInt.1 T le_rfl)
-      (exists_lowerBound_stageCondExpFun_of_bddBelow hX hB le_rfl 0 (hInt.1 T le_rfl)) (u ∘ X)
+      (fun u' hu' ↦ (h𝒰_na u' hu').measurable) (hInt0 T le_rfl)
+      (exists_lowerBound_stageCondExpFun_of_bddBelow hX hB le_rfl 0 (hInt0 T le_rfl)) (u ∘ X)
   have hV0_int : ∫ ω, valueProcessBig P X v 𝒰 (Nat.zero_le T) (u ∘ X) ω ∂P =
       ∫ ω, valueProcessLittle P X v 𝒰 le_rfl (u ∘ X) ω ∂P := by
     rw [integral_valueProcessBig_zero_eq_multistageFunctionalOptVal hX hv_meas hv_hold hB
-      h𝒰_ne h𝒰_na hInt h𝒰_decomp hu, ← hOpt, ← integral_congr_ae hterm]
+      h𝒰_ne h𝒰_na hInt0 hInt_eval h𝒰_decomp hu, ← hOpt, ← integral_congr_ae hterm]
   have h_chain_le : ∀ (s : ℕ) (hs : s ≤ T),
       ∫ ω, valueProcessBig P X v 𝒰 (Nat.zero_le T) (u ∘ X) ω ∂P ≤
         ∫ ω, valueProcessBig P X v 𝒰 hs (u ∘ X) ω ∂P ∧
@@ -245,26 +247,26 @@ theorem martingale_valueProcessBig_and_valueProcessLittle_of_isOptimal
         (Fin.le_iff_val_le_val.mpr (Nat.zero_le s))
       have h1 := integral_mono_ae
         (integrable_valueProcessBig hX hv_meas hv_hold hB h𝒰_ne h𝒰_na (Nat.zero_le T)
-          (hInt.1 _ _) hu (hInt.integrable_eval hu))
+          (hInt0 _ _) hu (hInt_eval u hu))
         integrable_condExp h0s
       simp only [processFiltration_apply] at h1
       rwa [integral_condExp (processSigma_le X 0 (Nat.zero_le T) hX)] at h1
     have hVs_le_vs : ∫ ω, valueProcessBig P X v 𝒰 hs (u ∘ X) ω ∂P ≤
         ∫ ω, valueProcessLittle P X v 𝒰 hs (u ∘ X) ω ∂P :=
       integral_mono_ae
-        (integrable_valueProcessBig hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hs (hInt.1 _ _) hu
-          (hInt.integrable_eval hu))
-        (integrable_valueProcessLittle hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hs (hInt.1 _ _) hu
-          (hInt.integrable_eval hu))
+        (integrable_valueProcessBig hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hs (hInt0 _ _) hu
+          (hInt_eval u hu))
+        (integrable_valueProcessLittle hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hs (hInt0 _ _) hu
+          (hInt_eval u hu))
         (valueProcessBig_ae_le_valueProcessLittle hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hs
-          (hInt.1 _ _) hu)
+          (hInt0 _ _) hu)
     have hvs_le_vT : ∫ ω, valueProcessLittle P X v 𝒰 hs (u ∘ X) ω ∂P ≤
         ∫ ω, valueProcessLittle P X v 𝒰 le_rfl (u ∘ X) ω ∂P := by
       have hsT := hSubv.2.1 ⟨s, Nat.lt_succ_of_le hs⟩ ⟨T, Nat.lt_succ_self T⟩
         (Fin.le_iff_val_le_val.mpr hs)
       have h1 := integral_mono_ae
-        (integrable_valueProcessLittle hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hs (hInt.1 _ _) hu
-          (hInt.integrable_eval hu))
+        (integrable_valueProcessLittle hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hs (hInt0 _ _) hu
+          (hInt_eval u hu))
         integrable_condExp hsT
       simp only [processFiltration_apply] at h1
       rwa [integral_condExp (processSigma_le X s hs hX)] at h1
@@ -276,12 +278,12 @@ theorem martingale_valueProcessBig_and_valueProcessLittle_of_isOptimal
     have hint_eq : ∫ ω, valueProcessBig P X v 𝒰 hs (u ∘ X) ω ∂P =
         ∫ ω, valueProcessLittle P X v 𝒰 hs (u ∘ X) ω ∂P := by linarith
     exact (integral_eq_iff_of_ae_le
-      (integrable_valueProcessBig hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hs (hInt.1 _ _) hu
-        (hInt.integrable_eval hu))
-      (integrable_valueProcessLittle hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hs (hInt.1 _ _) hu
-        (hInt.integrable_eval hu))
+      (integrable_valueProcessBig hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hs (hInt0 _ _) hu
+        (hInt_eval u hu))
+      (integrable_valueProcessLittle hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hs (hInt0 _ _) hu
+        (hInt_eval u hu))
       (valueProcessBig_ae_le_valueProcessLittle hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hs
-        (hInt.1 _ _) hu)).mp
+        (hInt0 _ _) hu)).mp
       hint_eq
   have hMartV : Martingale
       (fun t : Fin (T + 1) ↦ valueProcessBig P X v 𝒰 (Nat.lt_succ_iff.mp t.2) (u ∘ X))
@@ -289,8 +291,8 @@ theorem martingale_valueProcessBig_and_valueProcessLittle_of_isOptimal
     refine martingale_of_step hSubV.1 hSubV.2.2 fun t ht1 ↦ ?_
     have ht := Nat.le_of_succ_le ht1
     simp only [processFiltration_apply]
-    exact (thm8_second_eq_of_isTailDecomposable hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt
-      h𝒰_decomp ht1 hu).trans (hVv_eq t ht).symm
+    exact (thm8_second_eq_of_isTailDecomposable hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt0
+      hInt_eval h𝒰_decomp ht1 hu).trans (hVv_eq t ht).symm
   have hMartv : Martingale
       (fun t : Fin (T + 1) ↦ valueProcessLittle P X v 𝒰 (Nat.lt_succ_iff.mp t.2) (u ∘ X))
       (processFiltration X hX) P := by
@@ -299,14 +301,14 @@ theorem martingale_valueProcessBig_and_valueProcessLittle_of_isOptimal
     simp only [processFiltration_apply]
     have hce_Vv := condExp_congr_ae (m := processSigma X t ht) (hVv_eq (t + 1) ht1).symm
     exact hce_Vv.trans
-      (thm8_second_eq_of_isTailDecomposable hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt
-        h𝒰_decomp ht1 hu)
+      (thm8_second_eq_of_isTailDecomposable hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt0
+        hInt_eval h𝒰_decomp ht1 hu)
   exact ⟨hMartV, hMartv, hVv_eq⟩
 
-/-- **Theorem 4.13 (`\label{thm:Verification}`, converse verification theorem)**: for `1 ≤ T`,
+/-- **Theorem 4.13 ( converse verification theorem)**: for `1 ≤ T`,
 if `𝒰` is tail-decomposable and for a feasible policy `u ∈ 𝒰` both value processes `t ↦ V_t^U`
 and `t ↦ v_t^U` are `MeasureTheory.Martingale`s with respect to `processFiltration X hX` and `P`,
-then `u` is optimal for the multistage problem (`\label{eq:v0}`). -/
+then `u` is optimal for the multistage problem (Eq. (3.2)). -/
 theorem isOptimal_of_martingale_valueProcess
     (hT : 1 ≤ T) (h𝒰_decomp : IsTailDecomposablePolicySet 𝒰)
     {u : (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ)} (hu : u ∈ 𝒰)
@@ -320,8 +322,8 @@ theorem isOptimal_of_martingale_valueProcess
       multistageFunctionalOptVal P X (Function.uncurry v) 𝒰 := by
   have hterm : valueProcessLittle P X v 𝒰 le_rfl (u ∘ X) =ᵐ[P] fun ω ↦ v (X ω) (u (X ω)) :=
     valueProcessLittle_terminal hX hv_meas hv_hold h𝒰_ne
-      (fun u' hu' ↦ (h𝒰_na u' hu').measurable) (hInt.1 T le_rfl)
-      (exists_lowerBound_stageCondExpFun_of_bddBelow hX hB le_rfl 0 (hInt.1 T le_rfl)) (u ∘ X)
+      (fun u' hu' ↦ (h𝒰_na u' hu').measurable) (hInt0 T le_rfl)
+      (exists_lowerBound_stageCondExpFun_of_bddBelow hX hB le_rfl 0 (hInt0 T le_rfl)) (u ∘ X)
   have hV0_eq_V1 : ∫ ω, valueProcessBig P X v 𝒰 (Nat.zero_le T) (u ∘ X) ω ∂P =
       ∫ ω, valueProcessBig P X v 𝒰 hT (u ∘ X) ω ∂P := by
     have h01 := hMartV.2 ⟨0, Nat.zero_lt_succ T⟩ ⟨1, Nat.lt_succ_of_le hT⟩
@@ -330,8 +332,8 @@ theorem isOptimal_of_martingale_valueProcess
     rw [← integral_congr_ae h01, integral_condExp (processSigma_le X 0 (Nat.zero_le T) hX)]
   have hV1_eq_v0 : ∫ ω, valueProcessBig P X v 𝒰 hT (u ∘ X) ω ∂P =
       ∫ ω, valueProcessLittle P X v 𝒰 (Nat.zero_le T) (u ∘ X) ω ∂P := by
-    have hstep0 := thm8_second_eq_of_isTailDecomposable hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt
-      h𝒰_decomp (t := 0) hT hu
+    have hstep0 := thm8_second_eq_of_isTailDecomposable hX hv_meas hv_hold hB h𝒰_ne h𝒰_na hInt0
+      hInt_eval h𝒰_decomp (t := 0) hT hu
     rw [← integral_congr_ae hstep0, integral_condExp (processSigma_le X 0 (Nat.zero_le T) hX)]
   have hv0_eq_vT : ∫ ω, valueProcessLittle P X v 𝒰 (Nat.zero_le T) (u ∘ X) ω ∂P =
       ∫ ω, valueProcessLittle P X v 𝒰 le_rfl (u ∘ X) ω ∂P := by
@@ -340,7 +342,8 @@ theorem isOptimal_of_martingale_valueProcess
     simp only [processFiltration_apply] at h0T
     rw [← integral_congr_ae h0T, integral_condExp (processSigma_le X 0 (Nat.zero_le T) hX)]
   rw [← integral_valueProcessBig_zero_eq_multistageFunctionalOptVal hX hv_meas hv_hold hB
-    h𝒰_ne h𝒰_na hInt h𝒰_decomp hu, hV0_eq_V1, hV1_eq_v0, hv0_eq_vT, integral_congr_ae hterm]
+    h𝒰_ne h𝒰_na hInt0 hInt_eval h𝒰_decomp hu, hV0_eq_V1, hV1_eq_v0, hv0_eq_vT,
+    integral_congr_ae hterm]
 
 end VerificationTheorems
 
@@ -775,7 +778,7 @@ private theorem not_submartingale_bernoulli_aux (P : Measure Bool) [IsProbabilit
     filter_upwards [hmem] with b hb; simpa using hb)
   exact hP_ne true (by convert hcompl using 2; ext b; cases b <;> simp)
 
-/-- **Sharpness counterexample for Theorem 4.13 (`\label{thm:Verification}`)**:
+/-- **Sharpness counterexample for Theorem 4.13**:
 for $T = 1$, $X_0 = 0$, $X_1 \sim \mathrm{Bernoulli}(1/2)$, $v(x, u) = |x_1 - u_1| \ge 0$, and the
 non-decomposable two-policy set $\mathcal{U} = \{\mathbf{0}, \mathbf{1}\}$, the upper value
 process satisfies $\boldsymbol{V}_0^U = 1/2 > 0 = \mathbb{E}[\boldsymbol{V}_1^U \mid X_0]$
@@ -799,7 +802,7 @@ theorem not_submartingale_valueProcessBig_of_not_isDecomposable :
   not_submartingale_bernoulli_aux bernoulliMeasure
     bernoulliMeasure_singleton_ne_zero integral_bernoulli
 
-/-- **Horizon counterexample for Theorem 4.13 (`\label{thm:Verification}`, converse)**:
+/-- **Horizon counterexample for Theorem 4.13 ( converse)**:
 when $T = 0$, $X_0 \sim \mathrm{Bernoulli}(1/2)$, $v(x, u) = |x_0 - u_0| \ge 0$, and
 $\mathcal{U}$ consists of nonanticipative policies bounded in $[-1, 1]$ (which is
 tail-decomposable), the constant policy $u_0 \equiv -1 \in \mathcal{U}$ has both value
@@ -913,8 +916,8 @@ theorem not_isOptimal_of_martingale_valueProcess_zero :
   exact ⟨hP, hX, hX_ne, hv_meas, hv_hold, hB, h𝒰_ne, h𝒰_na, h𝒰_decomp, hInt, hu₀,
     hMartV, hMartv, hlt⟩
 
-/-- **Unconditional non-degenerate joint-hypothesis witness for Theorem 4.13
-(`\label{thm:Verification}`)**: for $T = 1$, $X_0 = 0$, $X_1 \sim \mathrm{Bernoulli}(1/2)$,
+/-- **Unconditional non-degenerate joint-hypothesis witness for Theorem 4.13**:
+for $T = 1$, $X_0 = 0$, $X_1 \sim \mathrm{Bernoulli}(1/2)$,
 Lipschitz cost $v(x, u) = |x_1 - u_1| \ge 0$, tail-decomposable policy set
 $\mathcal{U} = \{u \text{ nonanticipative} \mid u_t \in [-1, 1]\}$, and optimal policy
 $u^\ast(x) = (0, \mathrm{clip}_{[-1, 1]}(x_1))$, all hypotheses of Theorem 4.13 hold jointly,
@@ -1016,26 +1019,29 @@ theorem verification_witness_bernoulli :
   obtain ⟨hMartV, hMartv, -⟩ :=
     martingale_valueProcessBig_and_valueProcessLittle_of_isOptimal
       measurable_bernoulliProcess measurable_absRecourseCost
-      isLocallyHolderInU_absRecourseCost hB h𝒰_ne h𝒰_na hInt h𝒰_decomp huStar hOpt_eq
+      isLocallyHolderInU_absRecourseCost hB h𝒰_ne h𝒰_na hInt.1
+      (fun _ hu ↦ hInt.integrable_eval hu) h𝒰_decomp huStar hOpt_eq
   have hOpt_final : ∫ ω, v (X ω) (uStar (X ω)) ∂P =
       multistageFunctionalOptVal P X (Function.uncurry v) 𝒰 :=
     isOptimal_of_martingale_valueProcess measurable_bernoulliProcess measurable_absRecourseCost
-      isLocallyHolderInU_absRecourseCost hB h𝒰_ne h𝒰_na hInt le_rfl h𝒰_decomp huStar
-      hMartV hMartv
+      isLocallyHolderInU_absRecourseCost hB h𝒰_ne h𝒰_na hInt.1
+      (fun _ hu ↦ hInt.integrable_eval hu) le_rfl h𝒰_decomp huStar hMartV hMartv
   have hSubv : ∀ u ∈ 𝒰,
       Submartingale
         (fun t : Fin 2 ↦ valueProcessLittle P X v 𝒰 (Nat.lt_succ_iff.mp t.2) (u ∘ X))
         (processFiltration X measurable_bernoulliProcess) P :=
     fun u hu ↦ submartingale_valueProcessLittle_of_isTailDecomposable
       measurable_bernoulliProcess measurable_absRecourseCost
-      isLocallyHolderInU_absRecourseCost hB h𝒰_ne h𝒰_na hInt h𝒰_decomp hu
+      isLocallyHolderInU_absRecourseCost hB h𝒰_ne h𝒰_na hInt.1
+      (fun _ hu' ↦ hInt.integrable_eval hu') h𝒰_decomp hu
   have hSubV : ∀ u ∈ 𝒰,
       Submartingale
         (fun t : Fin 2 ↦ valueProcessBig P X v 𝒰 (Nat.lt_succ_iff.mp t.2) (u ∘ X))
         (processFiltration X measurable_bernoulliProcess) P :=
     fun u hu ↦ submartingale_valueProcessBig_of_isTailDecomposable
       measurable_bernoulliProcess measurable_absRecourseCost
-      isLocallyHolderInU_absRecourseCost hB h𝒰_ne h𝒰_na hInt h𝒰_decomp hu
+      isLocallyHolderInU_absRecourseCost hB h𝒰_ne h𝒰_na hInt.1
+      (fun _ hu' ↦ hInt.integrable_eval hu') h𝒰_decomp hu
   exact ⟨hP, measurable_bernoulliProcess, hX_ne, measurable_absRecourseCost,
     isLocallyHolderInU_absRecourseCost, hB, h𝒰_ne, h𝒰_na, h𝒰_decomp, hInt, huStar,
     hSubv, hSubV, hMartV, hMartv, hOpt_final⟩

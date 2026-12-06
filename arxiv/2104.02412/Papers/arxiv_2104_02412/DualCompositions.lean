@@ -24,12 +24,12 @@ import Mathlib.Tactic.Ring
 # Dual Compositions and Classification Remarks for Complex Splitting Schemes
 
 Formalization of the dual composition `\Xi_{P,r}^{[4]}` (`Schro-RC-R1tex.tex:733-741`,
-Eq. `(\ref{p4})`), the adjoint identities for `\Psi_{SC,r}^{[3]}`, and the Section 1 / Section 4
+Eq. `(4.8)`), the adjoint identities for `\Psi_{SC,r}^{[3]}`, and the Section 1 / Section 4
 classification results:
 1. Complete classification of the 5 solutions of the triple-composition 4th-order conditions
-   Eq. `(\ref{orcon1})` (`Schro-RC-R1tex.tex:226-245`).
+   Eq. `(1.6)` (`Schro-RC-R1tex.tex:226-245`).
 2. Completeness of the equal-`a` 4-stage palindromic solution pair `\Psi_{P,r}^{[4]}`
-   (`Schro-RC-R1tex.tex:692-702`, Eq. `(\ref{split42})`).
+   (`Schro-RC-R1tex.tex:692-702`, Eq. `(4.4)`).
 3. Non-existence of non-real 4-stage symmetric-conjugate 4th-order schemes with real `a_j`
    (and non-existence of any 4-stage SC 4th-order scheme with positive `a_j`), explaining why
    `\Psi_{SC,r}^{[4]}` requires `s ≥ 5` stages (`Schro-RC-R1tex.tex:712`).
@@ -80,8 +80,9 @@ private lemma isOrder4_of_aux {m : ℕ} (P : PairSplittingScheme m) (h3 : P.IsOr
 /-! ### 1. Dual Six-Stage Palindromic Composition `\Xi_{P,r}^{[4]}` -/
 
 /-- Six-stage palindromic 4th-order dual composition `\Xi_{P,r}^{[4]}`
-(`Schro-RC-R1tex.tex:736`, Eq. `(\ref{p4})`). -/
-@[expose] def xiPr4Scheme : ComplexSplittingScheme 6 :=
+(`Schro-RC-R1tex.tex:736`, Eq. `(4.8)`). -/
+@[expose, nolint defsWithUnderscore]
+def xiPr4Scheme : ComplexSplittingScheme 6 :=
   (psiSCr3Scheme.scale (1 / 2 : ℂ)).compose (psiSCr3Scheme.conj.scale (1 / 2 : ℂ))
 
 theorem xiPr4Scheme_def :
@@ -230,7 +231,7 @@ theorem psiSCr3Scheme_eval_neg_mul_conj_eval {R : Type*} [NormedRing R] [NormedA
     ComplexSplittingScheme.rev_eq_conj_of_isSymmetricConjugate psiSCr3Scheme_isSymmetricConjugate
   simpa [hrev] using ComplexSplittingScheme.eval_mul_rev_eval_neg psiSCr3Scheme A B (-τ)
 
-/-! ### 2. Classification of Triple-Composition 4th-Order Solutions (`Eq. (\ref{orcon1})`) -/
+/-! ### 2. Classification of Triple-Composition 4th-Order Solutions (`Eq. (1.6)`) -/
 
 private lemma omega3_val_zero :
     Complex.exp (2 * Complex.I * Real.pi / 3) =
@@ -309,7 +310,7 @@ private lemma eq_psiPc4Gamma_of_cube_eq {g : ℂ} (hpoly : 6 * g ^ 3 - 12 * g ^ 
       simpa [hω1'] using hg_eq ω₁ hc_eq
     right; right; ext j; fin_cases j <;> simp [psiPc4Gamma_apply, hg1, c₂]
 
-/-- Exact 5-element classification of all solutions to Eq. `(\ref{orcon1})`
+/-- Exact 5-element classification of all solutions to Eq. `(1.6)`
 (`Schro-RC-R1tex.tex:226-245`): Yoshida (`yoshida4Gamma`), `\Psi_{P,c}^{[4]}` (`psiPc4Gamma`),
 and `\Psi_{SC,c}^{[4]}` (`psiSCc4Gamma`). -/
 theorem isTripleCompOrder4_iff_mem (γ : Fin 3 → ℂ) :

@@ -163,7 +163,7 @@ around `(x*, y*)` (Section 2, `gecco.tex:262`). -/
     xStar ∈ Ex ∧ yStar ∈ Ey ∧ IsStrongConvexConcaveOn Ex Ey μ f
 
 /-- The Schur-complement matrix `G_{x,x}(x, y) = H_{x,x} + H_{x,y} (-H_{y,y})⁻¹ H_{y,x}`
-(Equation (4), `gecco.tex:296`). -/
+(Equation (6), `gecco.tex:296`). -/
 noncomputable def schurGXX {m n : ℕ}
     (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) (y : EuclideanSpace ℝ (Fin n)) :
@@ -171,7 +171,7 @@ noncomputable def schurGXX {m n : ℕ}
   hessXX f (x, y) + hessXY f (x, y) * (-hessYY f (x, y))⁻¹ * hessYX f (x, y)
 
 /-- The Schur-complement matrix `G_{y,y}(x, y) = (-H_{y,y}) + H_{y,x} H_{x,x}⁻¹ H_{x,y}`
-(Equation (4), `gecco.tex:297`). -/
+(Equation (6), `gecco.tex:297`). -/
 noncomputable def schurGYY {m n : ℕ}
     (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) (y : EuclideanSpace ℝ (Fin n)) :
@@ -179,25 +179,25 @@ noncomputable def schurGYY {m n : ℕ}
   (-hessYY f (x, y)) + hessYX f (x, y) * (hessXX f (x, y))⁻¹ * hessXY f (x, y)
 
 /-- Squared `A`-norm `‖z‖_A² = zᵀ A z` for a matrix `A` and vector `z`
-(Equation (5), `gecco.tex:303`, and Section 3, `gecco.tex:318`). -/
+(Equation (7), `gecco.tex:303`, and Section 3, `gecco.tex:318`). -/
 noncomputable def matrixNormSq {ℓ : ℕ}
     (A : Matrix (Fin ℓ) (Fin ℓ) ℝ) (z : EuclideanSpace ℝ (Fin ℓ)) : ℝ :=
   z.ofLp ⬝ᵥ (A *ᵥ z.ofLp)
 
-/-- `A`-norm `‖z‖_A = (zᵀ A z)^{1/2}` (Equation (5), `gecco.tex:303`, and `gecco.tex:318`). -/
+/-- `A`-norm `‖z‖_A = (zᵀ A z)^{1/2}` (Equation (7), `gecco.tex:303`, and `gecco.tex:318`). -/
 noncomputable def matrixNorm {ℓ : ℕ}
     (A : Matrix (Fin ℓ) (Fin ℓ) ℝ) (z : EuclideanSpace ℝ (Fin ℓ)) : ℝ :=
   Real.sqrt (matrixNormSq A z)
 
 /-- Closed `A`-norm ball `U_A(z, r) = {z' ∈ ℝ^ℓ : ‖z' - z‖_A ≤ r}` (`gecco.tex:318`).
-When `r = ⊤ : WithTop ℝ`, this equals `Set.univ` (`r = ∞` in Theorem 1, `gecco.tex:407`). -/
+When `r = ⊤ : WithTop ℝ`, this equals `Set.univ` (`r = ∞` in Theorem 4.1, `gecco.tex:407`). -/
 def matrixBall {ℓ : ℕ} (A : Matrix (Fin ℓ) (Fin ℓ) ℝ)
     (z : EuclideanSpace ℝ (Fin ℓ)) (r : WithTop ℝ) : Set (EuclideanSpace ℝ (Fin ℓ)) :=
   {z' | (matrixNorm A (z' - z) : WithTop ℝ) ≤ r}
 
 /-- Exact (local or global) suboptimality error
 `G(x, y) = sup_{y' ∈ Ey} f(x, y') - inf_{x' ∈ Ex} f(x', y)`
-(Equations (2)–(3), `gecco.tex:271, 281`). -/
+(Equations (3)–(4), `gecco.tex:271, 281`). -/
 noncomputable def suboptErrorOn {m n : ℕ}
     (Ex : Set (EuclideanSpace ℝ (Fin m))) (Ey : Set (EuclideanSpace ℝ (Fin n)))
     (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
@@ -205,7 +205,7 @@ noncomputable def suboptErrorOn {m n : ℕ}
   sSup ((fun y' => f (x, y')) '' Ey) - sInf ((fun x' => f (x', y)) '' Ex)
 
 /-- Global suboptimality error `G(x, y) = sup_{y'} f(x, y') - inf_{x'} f(x', y)`
-(Equation (2), `gecco.tex:271`). -/
+(Equation (3), `gecco.tex:271`). -/
 noncomputable def suboptError {m n : ℕ}
     (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) (y : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -213,7 +213,7 @@ noncomputable def suboptError {m n : ℕ}
 
 /-- Quadratic approximation of the suboptimality error
 `\tilde{G}(x, y) = ‖x - x*‖_{G_{x,x}^*}² / 2 + ‖y - y*‖_{G_{y,y}^*}² / 2`
-(Equation (3)/(4), `gecco.tex:290`). -/
+(Equation (5), `gecco.tex:290`). -/
 noncomputable def approxSuboptError {m n : ℕ}
     (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (xStar : EuclideanSpace ℝ (Fin m)) (yStar : EuclideanSpace ℝ (Fin n))
@@ -228,7 +228,7 @@ noncomputable def approxSuboptError {m n : ℕ}
 
 /-- Approximate local minimization oracle `M_{ε, r}^A` satisfying the squared-distance contraction
 condition `‖M(g, z) - z*‖_A² ≤ ε ‖z - z*‖_A²` whenever `z*` is the unique minimizer of `g` on
-`U_A(z, r)` (Equation (7)/(12), `gecco.tex:324`). -/
+`U_A(z, r)` (Equation (9), `gecco.tex:324`). -/
 @[expose] def IsApproxMinOracle {ℓ : ℕ} (A : Matrix (Fin ℓ) (Fin ℓ) ℝ) (ε : ℝ) (r : WithTop ℝ)
     (M : (EuclideanSpace ℝ (Fin ℓ) → ℝ) → EuclideanSpace ℝ (Fin ℓ) →
       EuclideanSpace ℝ (Fin ℓ)) : Prop :=
@@ -236,7 +236,7 @@ condition `‖M(g, z) - z*‖_A² ≤ ε ‖z - z*‖_A²` whenever `z*` is the 
     IsUniqueMinOn g (matrixBall A z r) zStar →
     matrixNormSq A (M g z - zStar) ≤ ε * matrixNormSq A (z - zStar)
 
-/-- One iteration of the oracle-based saddle point optimization algorithm (Equation (8)/(13),
+/-- One iteration of the oracle-based saddle point optimization algorithm (Equation (10),
 `gecco.tex:339-340`):
 `x_{t+1} = (1 - η) x_t + η M_x(f(·, y_t), x_t)`,
 `y_{t+1} = (1 - η) y_t + η M_y(-f(x_t, ·), y_t)`. -/
@@ -249,7 +249,7 @@ def oracleStep {m n : ℕ}
   ((1 - η) • p.1 + η • Mx (fun x' => f (x', p.2)) p.1,
    (1 - η) • p.2 + η • My (fun y' => -f (p.1, y')) p.2)
 
-/-- The `t`-th iterate `(x_t, y_t)` of algorithm (eq:algo) starting from `(x_0, y_0)`. -/
+/-- The `t`-th iterate `(x_t, y_t)` of Equation (10) starting from `(x_0, y_0)`. -/
 def oracleIter {m n : ℕ}
     (Mx : (EuclideanSpace ℝ (Fin m) → ℝ) → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin m))
     (My : (EuclideanSpace ℝ (Fin n) → ℝ) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
@@ -259,7 +259,7 @@ def oracleIter {m n : ℕ}
   (oracleStep Mx My η f)^[t] (x0, y0)
 
 /-- The normalized interaction matrix
-`B = √(G_{x,x}^*) (H_{x,x}^*)⁻¹ H_{x,y}^* (√(G_{y,y}^*))⁻¹` (Theorem 1, `gecco.tex:405`). -/
+`B = √(G_{x,x}^*) (H_{x,x}^*)⁻¹ H_{x,y}^* (√(G_{y,y}^*))⁻¹` (Theorem 4.1, `gecco.tex:405`). -/
 noncomputable def interactionMatrix {m n : ℕ}
     (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (xStar : EuclideanSpace ℝ (Fin m)) (yStar : EuclideanSpace ℝ (Fin n)) :
@@ -268,7 +268,7 @@ noncomputable def interactionMatrix {m n : ℕ}
     hessXY f (xStar, yStar) * (CFC.sqrt (schurGYY f xStar yStar))⁻¹
 
 /-- Greatest singular value `\bar{\sigma}` of the normalized interaction matrix
-`√(G_{x,x}^*) (H_{x,x}^*)⁻¹ H_{x,y}^* (√(G_{y,y}^*))⁻¹` (Theorem 1, `gecco.tex:405`),
+`√(G_{x,x}^*) (H_{x,x}^*)⁻¹ H_{x,y}^* (√(G_{y,y}^*))⁻¹` (Theorem 4.1, `gecco.tex:405`),
 represented by the canonical `L²` operator norm `‖·‖` in `Matrix.Norms.L2Operator`. -/
 noncomputable def barSigma {m n : ℕ}
     (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
@@ -299,7 +299,7 @@ noncomputable def deltaYX {m n : ℕ}
 
 /-- The function class `\mathcal{F}` with deviation parameter `δ ∈ [0, 1)`
 (Section 4.1, `gecco.tex:378-396`): `f ∈ C²` is globally strongly convex–concave with global
-saddle point `(x*, y*)` and satisfies the two uniform singular-value bounds (eq:delta). -/
+saddle point `(x*, y*)` and satisfies the two uniform singular-value bounds in Equation (12). -/
 @[expose] def InGlobalClassF {m n : ℕ} (δ : ℝ)
     (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (xStar : EuclideanSpace ℝ (Fin m)) (yStar : EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -314,22 +314,22 @@ saddle point `(x*, y*)` and satisfies the two uniform singular-value bounds (eq:
       (CFC.sqrt (schurGXX f xStar yStar))⁻¹‖ ≤ δ)
 
 /-- Maximum admissible learning rate threshold `\bar{\eta}(σ, ρ) = 2 (1 - ρ) / (1 + σ² - ρ²)`
-(Equations (14) and (16), `gecco.tex:430, 459`). -/
+(Equations (13) and (15), `gecco.tex:430, 459`). -/
 noncomputable def etaThreshold (σ ρ : ℝ) : ℝ :=
   2 * (1 - ρ) / (1 + σ ^ 2 - ρ ^ 2)
 
 /-- Linear convergence rate upper bound `γ(η, σ, ρ) = ((1 - η)² + η² σ²)^{1/2} + η ρ`
-(Theorems 1 and 2, `gecco.tex:436-437, 461-462`). -/
+(Theorems 4.1 and 4.2, `gecco.tex:436-437, 461-462`). -/
 noncomputable def rateBound (η σ ρ : ℝ) : ℝ :=
   Real.sqrt ((1 - η) ^ 2 + η ^ 2 * σ ^ 2) + η * ρ
 
 /-- Repaired effective error parameter `ρ_{glc} = δ + √\bar{ε} · (√(1 + \bar{σ}²) + δ)`
-for global linear convergence (Theorem 1 repair; see `README.md`, Formalization Notes). -/
+for global linear convergence (Theorem 4.1 repair; see `README.md`, Formalization Notes). -/
 noncomputable def repairedGlobalErr (σ εBar δ : ℝ) : ℝ :=
   δ + Real.sqrt εBar * (Real.sqrt (1 + σ ^ 2) + δ)
 
 /-- Repaired effective oracle error parameter `ρ_{llc} = √\bar{ε} · √(1 + \bar{σ}²)`
-for local linear convergence (Theorem 2 repair; see `README.md`, Formalization Notes). -/
+for local linear convergence (Theorem 4.2 repair; see `README.md`, Formalization Notes). -/
 noncomputable def repairedLocalErr (σ εBar : ℝ) : ℝ :=
   Real.sqrt εBar * Real.sqrt (1 + σ ^ 2)
 

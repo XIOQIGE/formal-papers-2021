@@ -111,8 +111,7 @@ theorem encodeIntSquareMatrix_def (A : IntSquareMatrix) :
         [ List.replicate A.dim true,
           Computability.encodeBinaryIntList
             ((List.finRange A.dim).flatMap fun i ↦
-              (List.finRange A.dim).map fun j ↦ A.mat i j) ] := by
-  rfl
+              (List.finRange A.dim).map fun j ↦ A.mat i j) ] := by rfl
 
 /-- `encodeIntSquareMatrix` is injective. -/
 theorem encodeIntSquareMatrix_injective : Function.Injective encodeIntSquareMatrix := by
@@ -147,8 +146,7 @@ theorem encodeRatSquareMatrix_def (Q : RatSquareMatrix) :
         [ List.replicate Q.dim true,
           Computability.encodeBinaryRatList
             ((List.finRange Q.dim).flatMap fun i ↦
-              (List.finRange Q.dim).map fun j ↦ Q.mat i j) ] := by
-  rfl
+              (List.finRange Q.dim).map fun j ↦ Q.mat i j) ] := by rfl
 
 /-- `encodeRatSquareMatrix` is injective. -/
 theorem encodeRatSquareMatrix_injective : Function.Injective encodeRatSquareMatrix := by

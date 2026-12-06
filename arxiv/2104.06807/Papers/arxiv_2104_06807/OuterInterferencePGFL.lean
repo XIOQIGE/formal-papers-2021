@@ -17,7 +17,7 @@ import TauCeti.Probability.Distributions.Mixture.Basic
 /-!
 # Outer Interference Annulus PGFL and Shot-Noise Representation
 
-Continuation of `Papers/arxiv-2104.06807/OuterInterference.lean`, formalizing the bounded-annulus
+Continuation of `Papers/arxiv_2104_06807/OuterInterference.lean`, formalizing the bounded-annulus
 compound-Poisson shot-noise representation, $R \to \infty$ limit, and Appendix E equation (44)
 PGFL / Laplace-functional identities (`main.tex` lines 628–660) of Charles Wiame, Claude Oestges,
 and Luc Vandendorpe, *"Stochastic geometry analysis of a distance-based JT scheme in C-RAN"*
@@ -25,34 +25,34 @@ and Luc Vandendorpe, *"Stochastic geometry analysis of a distance-based JT schem
 
 ## Main declarations
 
-* `Papers.«arxiv-2104.06807».charFun_annulusCompoundPoisson`,
-  `Papers.«arxiv-2104.06807».tendsto_charFun_annulusCompoundPoisson`:
+* `Papers.arxiv_2104_06807.charFun_annulusCompoundPoisson`,
+  `Papers.arxiv_2104_06807.tendsto_charFun_annulusCompoundPoisson`:
   bounded-annulus `TauCeti.Probability.charFun_compoundPoissonMeasure` identity and $R \to \infty$
   limit converging to `Complex.exp (outerBandExponent p n t)`.
-* `Papers.«arxiv-2104.06807».outerBoundedAnnulus`,
-  `Papers.«arxiv-2104.06807».volume_outerBoundedAnnulus`,
-  `Papers.«arxiv-2104.06807».map_dist_smul_volume_restrict_outerBoundedAnnulus`,
-  `Papers.«arxiv-2104.06807».outerRRHColouring_radial_isPoissonRandomMeasure`,
-  `Papers.«arxiv-2104.06807».lintegral_expNeg_compoundPoissonMeasure_ennreal`,
-  `Papers.«arxiv-2104.06807».lintegral_expNeg_ofReal_mul_compoundPoissonMeasure`,
-  `Papers.«arxiv-2104.06807».outerRRHColouring_annulus_shotNoise_laplace`,
-  `Papers.«arxiv-2104.06807».charFun_annulusCompoundPoisson_eq_pgfl`,
-  `Papers.«arxiv-2104.06807».outerRRHColouring_annulus_outerInterf_laplace_eq_compoundPoisson`,
-  `Papers.«arxiv-2104.06807».charFun_annulusCompoundPoisson_norm_le_shotNoise_laplace`:
+* `Papers.arxiv_2104_06807.outerBoundedAnnulus`,
+  `Papers.arxiv_2104_06807.volume_outerBoundedAnnulus`,
+  `Papers.arxiv_2104_06807.map_dist_smul_volume_restrict_outerBoundedAnnulus`,
+  `Papers.arxiv_2104_06807.outerRRHColouring_radial_isPoissonRandomMeasure`,
+  `Papers.arxiv_2104_06807.lintegral_expNeg_compoundPoissonMeasure_ennreal`,
+  `Papers.arxiv_2104_06807.lintegral_expNeg_ofReal_mul_compoundPoissonMeasure`,
+  `Papers.arxiv_2104_06807.outerRRHColouring_annulus_shotNoise_laplace`,
+  `Papers.arxiv_2104_06807.charFun_annulusCompoundPoisson_eq_pgfl`,
+  `Papers.arxiv_2104_06807.outerRRHColouring_annulus_outerInterf_laplace_eq_compoundPoisson`,
+  `Papers.arxiv_2104_06807.charFun_annulusCompoundPoisson_norm_le_shotNoise_laplace`:
   bounded outer annulus area, radial pushforward intensity, radial Poisson random measure,
   compound-Poisson Laplace transforms, and Appendix E eq. (44) shot-noise PGFL /
   Laplace-functional identities.
 
 ## Source correspondence
 
-* Appendix E (`\label{proof_outside}`, eq. (44), `main.tex` lines 628–660):
+* Appendix E (`main.tex` line 628, eq. (44), `main.tex` lines 628–660):
   `charFun_annulusCompoundPoisson`, `tendsto_charFun_annulusCompoundPoisson`,
   `outerBoundedAnnulus`, `outerRRHColouring_radial_isPoissonRandomMeasure`,
   `outerRRHColouring_annulus_shotNoise_laplace`, `charFun_annulusCompoundPoisson_eq_pgfl`,
   `outerRRHColouring_annulus_outerInterf_laplace_eq_compoundPoisson`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -95,6 +95,7 @@ theorem charFun_annulusCompoundPoisson (p : CRANParameters) {R : ℝ} (hR : p.co
     split_ifs with hr
     · have _ : IsProbabilityMeasure (outerUserInterfLaw p r) :=
         isProbabilityMeasure_outerUserInterfLaw hr
+      rw [outerRRHInterfLaw_def]
       exact Measure.isProbabilityMeasure_convolutionPower _ n
     · infer_instance
   have _ : IsProbabilityMeasure
@@ -239,12 +240,12 @@ def outerBoundedAnnulus (r₁ R : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
 
 /-- Definitional unfolding of `outerBoundedAnnulus`. -/
 theorem outerBoundedAnnulus_def (r₁ R : ℝ) :
-    outerBoundedAnnulus r₁ R = {x | r₁ < dist x 0 ∧ dist x 0 ≤ R} := rfl
+    outerBoundedAnnulus r₁ R = {x | r₁ < dist x 0 ∧ dist x 0 ≤ R} := by rfl
 
 /-- Membership characterization for `outerBoundedAnnulus`. -/
 @[simp, grind =]
 theorem mem_outerBoundedAnnulus_iff {r₁ R : ℝ} {x : EuclideanSpace ℝ (Fin 2)} :
-    x ∈ outerBoundedAnnulus r₁ R ↔ r₁ < dist x 0 ∧ dist x 0 ≤ R := Iff.rfl
+    x ∈ outerBoundedAnnulus r₁ R ↔ r₁ < dist x 0 ∧ dist x 0 ≤ R := by exact Iff.rfl
 
 /-- `outerBoundedAnnulus r₁ R` is Borel measurable. -/
 theorem measurableSet_outerBoundedAnnulus (r₁ R : ℝ) :
@@ -691,6 +692,7 @@ theorem outerRRHColouring_annulus_outerInterf_laplace_eq_compoundPoisson
     split_ifs with hr
     · have _ : IsProbabilityMeasure (outerUserInterfLaw p r) :=
       isProbabilityMeasure_outerUserInterfLaw hr
+      rw [outerRRHInterfLaw_def]
       exact Measure.isProbabilityMeasure_convolutionPower _ n
     · infer_instance
   have hu_le : ∀ r : ℝ, u_lap r ≤ 1 := fun r ↦ by
@@ -739,6 +741,7 @@ theorem outerRRHColouring_annulus_outerInterf_laplace_eq_compoundPoisson
             exact measure_mono_null (fun y hy ↦ show y < 0 by
               have hxy : x + y < 0 := hy
               linarith) huser
+        rw [outerRRHInterfLaw_def]
         exact hpow_Iio n
       · simp
     rw [Measure.bind_apply measurableSet_Iio hK_meas.aemeasurable]
@@ -819,6 +822,7 @@ theorem charFun_annulusCompoundPoisson_norm_le_shotNoise_laplace
             (gammaScaleExact m p.numAntennas) p.pathLossExp r t :=
         Summable.of_norm_bounded (hasSum_servingRRHCountTruncPMF p).summable
           (norm_outerUserInterfCFCorr_term_le p hr t)
+      rw [outerUserInterfCFCorr_def]
       exact hs.hasSum.tendsto_sum_nat
     · simp [S, hr]
   have hu_meas : Measurable u_cf := by

@@ -28,7 +28,7 @@ import Mathlib.Topology.Order.Compact
 /-!
 # Implicit Response Maps, Global Saddle-Point Existence, and MVT Deviation Bounds
 
-This module formalizes Proposition 1 (`prop:implicit`, `gecco.tex:1829-1837`), global
+This module formalizes Proposition A.1 (`gecco.tex:1829-1837`), global
 saddle-point existence and uniqueness for globally strongly convex–concave `C²` functions
 (`gecco.tex:379`), and the mean-value-theorem deviation bounds for the implicit response maps
 `x̂(y)` and `ŷ(x)` (`gecco.tex:1840-1915`) from Youhei Akimoto, *Saddle Point Optimization
@@ -253,7 +253,7 @@ private lemma fderiv_neg_slice_y_eq_zero_iff_gradY {m n : ℕ}
   rw [fderiv_fun_neg (𝕜 := ℝ), neg_eq_zero]
   exact fderiv_slice_y_eq_zero_iff_gradY
 
-/-! ### Section 2: Swap Reduction and Local Implicit Function Theorem (Proposition 1) -/
+/-! ### Section 2: Swap Reduction and Local Implicit Function Theorem (Proposition A.1) -/
 
 private lemma gradX_negSwap {m n : ℕ}
     (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
@@ -439,7 +439,7 @@ private lemma prop_implicit_local_y_aux {m n : ℕ}
     exact jacobianMat_yHat_eq (hbox x hx _ (hy_box x hx).1).1 (hHyy_fn x hx)
       ((hy_box x hx).2.1.differentiableAt one_ne_zero) hy_ev
 
-/-- Proposition 1 (Local implicit response `ŷ(x)`, `prop:implicit`, `gecco.tex:1829-1837`):
+/-- Proposition A.1 (Local implicit response `ŷ(x)`, `gecco.tex:1829-1837`):
 under the strict `C²` saddle-point and local strong convexity–concavity conditions at `(x*, y*)`,
 there exist open convex neighborhoods `Exx` of `x*` and `Exy` of `y*` and a unique `C¹` response
 map `yHat : Exx → Exy` solving `∇_y f(x, yHat x) = 0`, maximizing `y' ↦ f(x, y')` uniquely on
@@ -465,7 +465,7 @@ theorem prop_implicit_local_y {m n : ℕ}
     prop_implicit_local_y_aux hf hsad hscc
   exact ⟨Exx, Exy, yHat, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13⟩
 
-/-- Proposition 1 (Local implicit response `x̂(y)`, `prop:implicit`, `gecco.tex:1829-1837`):
+/-- Proposition A.1 (Local implicit response `x̂(y)`, `gecco.tex:1829-1837`):
 under the strict `C²` saddle-point and local strong convexity–concavity conditions at `(x*, y*)`,
 there exist open convex neighborhoods `Eyy` of `y*` and `Eyx` of `x*` and a unique `C¹` response
 map `xHat : Eyy → Eyx` solving `∇_x f(xHat y, y) = 0`, minimizing `x' ↦ f(x', y)` uniquely on
@@ -570,7 +570,7 @@ private lemma prop_implicit_global_y_aux {m n : ℕ}
   exact jacobianMat_yHat_eq hf.contDiffAt hHyy_pos
     (hyHat_cd.differentiable one_ne_zero x) (Filter.Eventually.of_forall hyHat_grad)
 
-/-- Proposition 1 (Global implicit response `ŷ(x)`, `prop:implicit`, `gecco.tex:1836`):
+/-- Proposition A.1 (Global implicit response `ŷ(x)`, `gecco.tex:1836`):
 if `f ∈ C²` is globally strongly convex–concave with global saddle point `(x*, y*)`, there exists
 a global `C¹` response map `yHat : ℝ^m → ℝ^n` with `yHat x* = y*` satisfying `∇_y f(x, yHat x) = 0`,
 global uniqueness, global maximality, and the exact Jacobian formula everywhere. -/
@@ -616,7 +616,7 @@ private lemma prop_implicit_global_x_aux {m n : ℕ}
       (hscc.2.1 y (Set.mem_univ y))
   simpa [matrix_inv_neg_of_posDef hHxx] using hjy
 
-/-- Proposition 1 (Global implicit response `x̂(y)`, `prop:implicit`, `gecco.tex:1836`):
+/-- Proposition A.1 (Global implicit response `x̂(y)`, `gecco.tex:1836`):
 if `f ∈ C²` is globally strongly convex–concave with global saddle point `(x*, y*)`, there exists
 a global `C¹` response map `xHat : ℝ^n → ℝ^m` with `xHat y* = x*` satisfying `∇_x f(xHat y, y) = 0`,
 global uniqueness, global minimality, and the exact Jacobian formula everywhere. -/

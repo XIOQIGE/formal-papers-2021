@@ -77,12 +77,12 @@ fractional-part expansions used in the asymptotic study of balanced words:
     `Papers.arxiv_2103_13619.totientSummatory`,
     `Papers.arxiv_2103_13619.card_fareyHalfOpenFinset_eq_totientSummatory`,
     `Papers.arxiv_2103_13619.card_fareyHalfOpenFinset_filter_le`.
-  - Cumulative identity `` (Section 3, lines 366–375) and Mertens's formula
-    (line 382): `Papers.arxiv_2103_13619.one_add_sum_totientSummatory`,
+  - Cumulative identity Eq. (6) (`BalancedWords4.tex:366-375`) and Mertens's formula
+    (`BalancedWords4.tex:382`): `Papers.arxiv_2103_13619.one_add_sum_totientSummatory`,
     `Papers.arxiv_2103_13619.exists_abs_totientSummatory_sub_le`,
     `Papers.arxiv_2103_13619.totientSummatory_sub_isBigO`.
-  - Coprime fraction sum $A(m, t, u)$, positive-index splitting (lines 422–441), and Möbius
-    identities ``, `` (lines 445–462):
+  - Coprime fraction sum $A(m, t, u)$, positive-index splitting (`BalancedWords4.tex:422-441`),
+    and Möbius identities Eq. (9) and Eq. (10) (`BalancedWords4.tex:443-462`):
     `Papers.arxiv_2103_13619.coprimeFracSum`,
     `Papers.arxiv_2103_13619.coprimeFracSum_eq_one_add_Ico`,
     `Papers.arxiv_2103_13619.one_add_sum_coprimeFracSum_eq`,
@@ -101,7 +101,7 @@ fractional-part expansions used in the asymptotic study of balanced words:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ArithmeticFunction.Moebius
 
@@ -110,6 +110,7 @@ namespace Papers.arxiv_2103_13619
 /-! ### Section 1: Totient Summatory Function, Mertens's Formula, and Farey Indexing -/
 
 /-- The summatory Euler totient function $\Phi(m) = \sum_{k=1}^m \varphi(k)$. -/
+@[expose, nolint defsWithUnderscore]
 def totientSummatory (m : ℕ) : ℕ :=
   ∑ k ∈ Finset.Icc 1 m, Nat.totient k
 
@@ -266,6 +267,7 @@ theorem card_fareyHalfOpenFinset_filter_le (m : ℕ) (t : ℝ) :
 
 /-- The coprime fraction counting sum $A(m, t, u)$ over $0 \le i < j \le m$ with $\gcd(i, j) = 1$,
 $i / j \le t$, and $\{m i / j\} < u$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def coprimeFracSum (m : ℕ) (t u : ℝ) : ℕ :=
   ∑ j ∈ Finset.Icc 1 m,
     ((Finset.range j).filter fun i ↦
@@ -465,6 +467,7 @@ theorem one_add_sum_coprimeFracSum_one (n : ℕ) {u : ℝ} (hu : 0 < u) :
 
 /-- Single-level Möbius fractional-part sum $\sum_{k=1}^m \mu(k) \sum_{b=1}^{\lfloor m/k \rfloor}
 \{b t\}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def moebiusFractSingle (m : ℕ) (t : ℝ) : ℝ :=
   ∑ k ∈ Finset.Icc 1 m, (μ k : ℝ) * ∑ b ∈ Finset.Icc 1 (m / k), Int.fract ((b : ℝ) * t)
 
@@ -489,6 +492,7 @@ theorem moebiusFractSingle_one_right (m : ℕ) : moebiusFractSingle m 1 = 0 := b
   simp [moebiusFractSingle_def, Int.fract_natCast]
 
 /-- Cumulative Möbius fractional-part sum $\sum_{m=1}^n \sum_{k b \le m} \mu(k) \{b t\}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def moebiusFractCumul (n : ℕ) (t : ℝ) : ℝ :=
   ∑ m ∈ Finset.Icc 1 n, moebiusFractSingle m t
 
@@ -576,6 +580,7 @@ theorem one_add_sum_coprimeFracSum_one_eq_of_lt_one (n : ℕ) {t : ℝ} (ht0 : 0
 /-! ### Section 3: Mertens Summatory Function and Dilation Swap -/
 
 /-- The Mertens summatory function $M(x) = \sum_{1 \le k \le \lfloor x \rfloor} \mu(k)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def moebiusSum (x : ℝ) : ℝ :=
   ∑ k ∈ Finset.Icc 1 ⌊x⌋₊, (μ k : ℝ)
 

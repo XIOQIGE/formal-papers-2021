@@ -33,7 +33,7 @@ of Addea Gupta, *Diophantus Equations and Partially Ordered Sets* (`arXiv:2105.1
   `Papers.arxiv_2105_10710.factorial_pow_sub_pow_eq_iff`: Theorem 3.1 (`(k!)^n ± k^n`).
 * `Papers.arxiv_2105_10710.thm3_2_part1`, `Papers.arxiv_2105_10710.thm3_2_part2`,
   `Papers.arxiv_2105_10710.thm3_2_part2_of_two_le`, `Papers.arxiv_2105_10710.thm3_2_part3`,
-  `Papers.arxiv_2105_10710.thm3_2_part3_of_two_le`: Theorem 3.2 (``).
+  `Papers.arxiv_2105_10710.thm3_2_part3_of_two_le`: Theorem 3.2.
 * `Papers.arxiv_2105_10710.thm3_3_part1`, `Papers.arxiv_2105_10710.thm3_3_part2`,
   `Papers.arxiv_2105_10710.thm3_3_part2_of_two_le`, `Papers.arxiv_2105_10710.thm3_3_part3`,
   `Papers.arxiv_2105_10710.thm3_3_part3_of_two_le`: Theorem 3.3.
@@ -44,7 +44,7 @@ of Addea Gupta, *Diophantus Equations and Partially Ordered Sets* (`arXiv:2105.1
   witnesses for Section 3.
 -/
 
-@[expose] public section
+public section
 
 open scoped Nat
 
@@ -146,9 +146,9 @@ theorem factorial_pow_sub_pow_eq_iff (n k : ℕ+) :
     · exact Or.inr ⟨fun _ hx ↦ Or.inr (List.mem_replicate.mp hx).2,
         fun _ hy ↦ Or.inl (List.mem_replicate.mp hy).2⟩
 
-/-! ### Theorem 3.2 (``, `Project.tex`, lines 230–277) -/
+/-! ### Theorem 3.2 (`Project.tex`, lines 230–277) -/
 
-/-- **Theorem 3.2(1) (``, `Project.tex`, line 232)**:
+/-- **Theorem 3.2(1) (`Project.tex`, line 232)**:
 For non-increasing sequences `(a₁, …, aₙ) ≻ (b₁, …, bₖ)` of positive integers,
 `a₁! ⋯ aₙ! / (a₁^{a₁} ⋯ aₙ^{aₙ}) = b₁! ⋯ bₖ! / (b₁^{b₁} ⋯ bₖ^{bₖ})` if and only if `a = b`. -/
 theorem thm3_2_part1 {a b : PosSeq}
@@ -158,7 +158,7 @@ theorem thm3_2_part1 {a b : PosSeq}
     factorialDivSelfPow_zero factorialDivSelfPow_pos strictAnti_ratio_factorialDivSelfPow
     ha hb hab (Or.inr (by rw [factorialDivSelfPow_of_pos (by decide : 0 < 2)]; norm_num))
 
-/-- **Theorem 3.2(2) (``, `Project.tex`, line 234)**:
+/-- **Theorem 3.2(2) (`Project.tex`, line 234)**:
 For non-increasing sequences `(a₁, …, aₙ) ≻ (b₁, …, bₖ)` of positive integers with equal sum,
 `∏_{i=1}^n a_i / ((a_i - 1)!)^{1/(a_i - 1)} = ∏_{i=1}^k b_i / ((b_i - 1)!)^{1/(b_i - 1)}`
 if and only if `a = b`. -/
@@ -170,7 +170,7 @@ theorem thm3_2_part2 {a b : PosSeq}
     selfDivFactorialRoot_zero selfDivFactorialRoot_pos strictAnti_ratio_selfDivFactorialRoot
     ha hb hab (Or.inl hsum)
 
-/-- **Theorem 3.2(3) (``, `Project.tex`, line 236)**:
+/-- **Theorem 3.2(3) (`Project.tex`, line 236)**:
 For non-increasing sequences `(a₁, …, aₙ) ≻ (b₁, …, bₖ)` of positive integers,
 `∏_{i=1}^n a_i^{a_i+1} / ((a_i - 1)!)^{1/(a_i - 1)} =
 ∏_{i=1}^k b_i^{b_i+1} / ((b_i - 1)!)^{1/(b_i - 1)}` if and only if `a = b`. -/
@@ -180,7 +180,9 @@ theorem thm3_2_part3 {a b : PosSeq}
   prod_eq_iff_of_majorizes_of_strictMono_ratio
     selfPowDivFactorialRoot_zero selfPowDivFactorialRoot_pos
     strictMono_ratio_selfPowDivFactorialRoot
-    ha hb hab (Or.inr (by norm_num [selfPowDivFactorialRoot]))
+    ha hb hab (Or.inr (by
+      rw [selfPowDivFactorialRoot_one, selfPowDivFactorialRoot_of_two_le (by omega)]
+      norm_num))
 
 private theorem evalProd_congr_of_two_le {f g : ℕ → ℝ} (hfg : ∀ x : ℕ, 2 ≤ x → f x = g x)
     {s : PosSeq} (hs : ∀ x ∈ s.toList, 2 ≤ (x : ℕ)) :
@@ -192,7 +194,7 @@ private theorem evalProd_congr_of_two_le {f g : ℕ → ℝ} (hfg : ∀ x : ℕ,
     simp only [List.mem_cons, forall_eq_or_imp] at hs
     rw [PosSeq.evalProd_cons, PosSeq.evalProd_cons, hfg (x : ℕ) hs.1, ih hs.2]
 
-/-- **Theorem 3.2(2) (``, `Project.tex`, line 234)** in literal form on sequences
+/-- **Theorem 3.2(2) (`Project.tex`, line 234)** in literal form on sequences
 with entries `≥ 2`. -/
 theorem thm3_2_part2_of_two_le {a b : PosSeq}
     (ha : a.IsNonIncreasing) (hb : b.IsNonIncreasing) (hab : Majorizes a b)
@@ -207,7 +209,7 @@ theorem thm3_2_part2_of_two_le {a b : PosSeq}
   rw [hcongr a ha2, hcongr b hb2]
   exact thm3_2_part2 ha hb hab hsum
 
-/-- **Theorem 3.2(3) (``, `Project.tex`, line 236)** in literal form on sequences
+/-- **Theorem 3.2(3) (`Project.tex`, line 236)** in literal form on sequences
 with entries `≥ 2`. -/
 theorem thm3_2_part3_of_two_le {a b : PosSeq}
     (ha : a.IsNonIncreasing) (hb : b.IsNonIncreasing) (hab : Majorizes a b)
@@ -510,7 +512,8 @@ theorem thm3_4_part1 {a b : PosSeq}
       (f := f) (by simp [f]) hmono ha hb hab (Or.inl hls.2)
     simpa [f, evalSum_sub_const, hls.1] using hiff
   · refine ⟨fun heq ↦ ?_, fun h ↦ by rw [h]⟩
-    have hfun : factorialAddOneRoot = fun n ↦ (((n + 1)! : ℕ) : ℝ) ^ (1 / ((n : ℝ) + 2)) := rfl
+    have hfun : factorialAddOneRoot = fun n ↦ (((n + 1)! : ℕ) : ℝ) ^ (1 / ((n : ℝ) + 2)) :=
+      funext factorialAddOneRoot_def
     rw [hfun] at heq
     refine eq_of_evalSum_rpow_eq (F := fun n ↦ (n + 1)!) (fun _ ↦ Nat.factorial_pos _)
       (fun x p hp ↦ ?_) (factorial_shift_diff_not_dvd 1 le_rfl (by omega)) ha hb heq
@@ -536,7 +539,8 @@ theorem thm3_4_part2 {a b : PosSeq}
       (f := f) (by simp [f]) hanti ha hb hab (Or.inl hls.2)
     simpa [f, evalSum_sub_const, hls.1] using hiff
   · refine ⟨fun heq ↦ ?_, fun h ↦ by rw [h]⟩
-    have hfun : factorialAddTwoRoot = fun n ↦ (((n + 2)! : ℕ) : ℝ) ^ (1 / ((n : ℝ) + 2)) := rfl
+    have hfun : factorialAddTwoRoot = fun n ↦ (((n + 2)! : ℕ) : ℝ) ^ (1 / ((n : ℝ) + 2)) :=
+      funext factorialAddTwoRoot_def
     rw [hfun] at heq
     refine eq_of_evalSum_rpow_eq (F := fun n ↦ (n + 2)!) (fun _ ↦ Nat.factorial_pos _)
       (fun x p hp ↦ ?_) (factorial_shift_diff_not_dvd 2 (by omega) le_rfl) ha hb heq

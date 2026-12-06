@@ -42,11 +42,11 @@ equivalence and $T = 0$, $T = 1$ special cases (Section 3.1–3.2) of Paul Domme
 
 Source file: `dynamicEquations2021Feb.tex` (`arXiv:2102.07464v1`).
 
-- Definition (`\label{def:Decomposable}`): `generatedSigma`, `IsDecomposableFun`,
+- Definition 2.6: `generatedSigma`, `IsDecomposableFun`,
   `IsDecomposableFun.finset_piecewise`, `isDecomposableFun_measurable`,
   `le_generatedSigma_measurable`, `isDecomposableFun_measurable_witness`.
-- Section `\label{sec:Multistage}`:
-  - Multistage problem (`\label{eq:Value}`, `\label{eq:v0}`): `multistageOptVal`,
+- Section 3:
+  - Multistage problem (Eq. (3.1), Eq. (3.2)): `multistageOptVal`,
     `multistageFunctionalOptVal`, `multistageOptVal_eq_functional`,
     `multistageFunctionalOptVal_eq_process`.
   - Decomposable policies: `IsDecomposablePolicySet`, `IsDecomposableProcessSet`,
@@ -54,7 +54,7 @@ Source file: `dynamicEquations2021Feb.tex` (`arXiv:2102.07464v1`).
     `not_isDecomposableProcessSet_id_nonanticipative`, `tailGluePolicy`,
     `IsTailDecomposablePolicySet`, `exists_isDecomposablePolicySet_not_isTailDecomposablePolicySet`,
     `stagewisePolicies`, `isTailDecomposablePolicySet_stagewise`.
-  - Special cases (`T = 0`, `T = 1`, `\label{eq:Classical-1}`, `\label{eq:Classical}`):
+  - Special cases (`T = 0`, `T = 1`, Eq. (3.5), Eq. (3.6)):
     `multistageOptVal_zero_eq_deterministic`, `multistageOptVal_zero_eq_deterministic_constrained`,
     `multistageOptVal_adapted_zero_eq_deterministic`, `multistageOptVal_one_eq_recourse`,
     `multistageOptVal_one_eq_recourse_constrained`.

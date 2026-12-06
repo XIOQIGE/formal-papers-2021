@@ -97,8 +97,8 @@ built on `ContDiffCompactMap` (`PaperLib.Analysis.ContDiffSpace`) and
 
 ## Source correspondence
 
-Anchored to `main.tex` (Section 6, `arXiv:2105.08417`):
-- ``: `Papers.arxiv_2105_08417.scrpObj`,
+Anchored to `main.tex` (Section 6, `arXiv:2105.08417v1`):
+- Eq. (6.1) (lines 1300–1307): `Papers.arxiv_2105_08417.scrpObj`,
   `Papers.arxiv_2105_08417.scrpConstraint`.
 - Proposition 6.1 (lines 1312–1327; interpreting the domain of $\psi_i$ as
   $\mathbb{R}^d \times \mathbb{R}^{\overline{m}}$ matching $u \in U \subset \mathbb{R}^d$):
@@ -133,24 +133,30 @@ Anchored to `main.tex` (Section 6, `arXiv:2105.08417`):
 
 ## Formalization Notes
 
-1. Example 6.2 defines $\sigma(v_w) := \varsigma |w|^2$ on $V = \{v_w : w \in W\}$ assuming only
+1. Proposition 6.1 and Section 6 carry `[Fact (m = 0 ∨ UniqueDiffOn ℝ U)]` (automatic for `m = 0`
+   and for convex `U` with nonempty interior) so `ContDiffCompactMap m U ℝ` has a well-defined
+   `C^m(U, ℝ)` norm and continuous/linear partial derivatives `multiIndexDerivWithin`, together
+   with `(hU_ne : U.Nonempty)`, `(hV_ne : V.Nonempty)`, and `(hI_ne : Nonempty I)` from
+   Conditions 2.1–2.2.
+2. Example 6.2 defines $\sigma(v_w) := \varsigma |w|^2$ on $V = \{v_w : w \in W\}$ assuming only
    compactness of $U$, which fails well-definedness on degenerate sets such as $U = \{0\}$
    (`Papers.arxiv_2105_08417.not_injective_polyDegLe_singleton`). Adding `(interior U).Nonempty`
-   yields
-   injectivity (`Papers.arxiv_2105_08417.injective_polyDegLeCLM`), while the coefficient-space
-   formulation
-   (`Papers.arxiv_2105_08417.isSipStrictlyConvex_polyCoeff`) holds without interior assumptions.
-2. Example 6.3 asserts that $\{v \in C^{m+1}(U, \mathbb{R}) : \|v\|_{C^{m+1}} \le R\}$ is compact
+   yields injectivity (`Papers.arxiv_2105_08417.injective_polyDegLeCLM`), while the
+   coefficient-space formulation (`Papers.arxiv_2105_08417.isSipStrictlyConvex_polyCoeff`) holds
+   without interior assumptions.
+3. Example 6.3 asserts that $\{v \in C^{m+1}(U, \mathbb{R}) : \|v\|_{C^{m+1}} \le R\}$ is compact
    in $C^m(U, \mathbb{R})$, whereas it is neither closed nor compact
-   (`Papers.arxiv_2105_08417.not_isClosed_and_not_isCompact_cSucc_ball`). Replacing it with
+   (`Papers.arxiv_2105_08417.not_isClosed_and_not_isCompact_cSucc_ball`); moreover, infinite
+   dimensionality requires `1 ≤ d` (for `d = 0`, `ℝ^0 = {0}` has nonempty interior yet
+   `C^m(U, ℝ)` is 1-dimensional). Replacing the ansatz set with
    `Papers.arxiv_2105_08417.nonparamBall` restores compactness
-   (`Papers.arxiv_2105_08417.isCompact_nonparamBall`),
-   infinite dimensionality (`Papers.arxiv_2105_08417.not_finite_span_nonparamBall`), and
+   (`Papers.arxiv_2105_08417.isCompact_nonparamBall`), infinite dimensionality for `1 ≤ d`
+   (`Papers.arxiv_2105_08417.not_finite_span_nonparamBall`), and
    `Papers.arxiv_2105_08417.IsSipStrictlyConvex`
    (`Papers.arxiv_2105_08417.isSipStrictlyConvex_nonparam`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -168,6 +174,7 @@ section Proposition61
 
 /-- Mean-squared error plus regularization objective for shape-constrained regression on
 `ContDiffCompactMap m U ℝ`. -/
+@[expose]
 def scrpObj {N m d : ℕ} {U : Set (EuclideanSpace ℝ (Fin d))}
     (uData : Fin N → U) (tData : Fin N → ℝ) (σ : ContDiffCompactMap m U ℝ → ℝ)
     (v : ContDiffCompactMap m U ℝ) : ℝ :=
@@ -189,6 +196,7 @@ theorem scrpObj_apply {N m d : ℕ} {U : Set (EuclideanSpace ℝ (Fin d))}
 
 /-- Derivative-based semi-infinite shape constraint `ψ i (u, (∂^α v(u))_{|α| ≤ m})` on
 `ContDiffCompactMap m U ℝ` with parameter space `↥U`. -/
+@[expose]
 def scrpConstraint {m d : ℕ} {U : Set (EuclideanSpace ℝ (Fin d))} {I : Type*}
     (ψ : I → EuclideanSpace ℝ (Fin d) × ({α : Fin d → ℕ // ∑ j, α j ≤ m} → ℝ) → ℝ)
     (i : I) (v : ContDiffCompactMap m U ℝ) (u : U) : ℝ :=
@@ -421,6 +429,7 @@ section Example62
 /-- Linear map sending a coefficient vector `w` over multi-indices of total degree at most `n`
 to the polynomial `∑ α, w α • ContDiffCompactMap.monomialMap m U α.1` in
 `ContDiffCompactMap m U ℝ`. -/
+@[expose]
 def polyDegLeMap (n m : ℕ) {d : ℕ} (U : Set (EuclideanSpace ℝ (Fin d))) :
     ({α : Fin d → ℕ // ∑ j, α j ≤ n} → ℝ) →ₗ[ℝ] ContDiffCompactMap m U ℝ :=
   Fintype.linearCombination ℝ (fun α : {α : Fin d → ℕ // ∑ j, α j ≤ n} ↦
@@ -460,6 +469,7 @@ theorem polyDegLeMap_eval (n m : ℕ) {d : ℕ} (U : Set (EuclideanSpace ℝ (Fi
 
 /-- Continuous linear map sending degree-`≤ n` polynomial coefficients to
 `ContDiffCompactMap m U ℝ`. -/
+@[expose]
 def polyDegLeCLM (n m : ℕ) {d : ℕ} (U : Set (EuclideanSpace ℝ (Fin d)))
     [CompactSpace U] [Fact (m = 0 ∨ UniqueDiffOn ℝ U)] :
     ({α : Fin d → ℕ // ∑ j, α j ≤ n} → ℝ) →L[ℝ] ContDiffCompactMap m U ℝ :=
@@ -531,6 +541,7 @@ theorem injective_polyDegLeCLM (n m : ℕ) {d : ℕ} {U : Set (EuclideanSpace �
 
 /-- Quadratic coefficient-norm regularization `ς * ∑ α, (w α)^2` pulled back to
 `ContDiffCompactMap m U ℝ` via `Function.invFun (Papers.arxiv_2105_08417.polyDegLeMap n m U)`. -/
+@[expose]
 def polyReg (n m : ℕ) {d : ℕ} (U : Set (EuclideanSpace ℝ (Fin d))) (ς : ℝ)
     (v : ContDiffCompactMap m U ℝ) : ℝ :=
   ς * ∑ α : {α : Fin d → ℕ // ∑ j, α j ≤ n},
@@ -786,6 +797,7 @@ theorem not_isClosed_and_not_isCompact_cSucc_ball (m : ℕ)
 
 /-- Repaired `C^{m,1}` ansatz ball `ContDiffCompactMap.lipschitzBall m U ℝ R R` for
 non-parametric shape-constrained regression. -/
+@[expose]
 def nonparamBall (m : ℕ) {d : ℕ} (U : Set (EuclideanSpace ℝ (Fin d))) (R : ℝ) :
     Set (ContDiffCompactMap m U ℝ) :=
   ContDiffCompactMap.lipschitzBall m U ℝ R R
@@ -843,6 +855,7 @@ theorem not_finite_span_nonparamBall (m : ℕ) {d : ℕ} (hd : 1 ≤ d)
 
 /-- `L^2` regularization `ς * ∫ x in U, (Function.extend Subtype.val v 0 x) ^ 2` on
 `ContDiffCompactMap m U ℝ`. -/
+@[expose]
 def l2Reg (ς : ℝ) {d m : ℕ} {U : Set (EuclideanSpace ℝ (Fin d))}
     (v : ContDiffCompactMap m U ℝ) : ℝ :=
   ς * ∫ x in U, (Function.extend Subtype.val v 0 x) ^ 2
@@ -1029,7 +1042,7 @@ theorem isSipStrictlyConvex_nonparam {N m d : ℕ} {U : Set (EuclideanSpace ℝ 
 
 /-- Concrete intended-domain non-vacuity witness on `ContDiffCompactMap.symmUnitInterval`: for
 `R > 0` and `ς > 0`, the `C^{m,1}` ball `Papers.arxiv_2105_08417.nonparamBall` is compact, convex,
-infinite-dimensional, and (with boundedness constraint `v(u) ≤ 1`) satisfies
+infinite-dimensional, and (with boundedness constraint `-1 ≤ v(u) ≤ 1`) satisfies
 `Papers.arxiv_2105_08417.IsSipStrictlyConvex` and strict feasibility. -/
 theorem nonparam_symmUnitInterval_witness (m : ℕ) {N : ℕ}
     (uData : Fin N → ContDiffCompactMap.symmUnitInterval) (tData : Fin N → ℝ)
@@ -1040,34 +1053,44 @@ theorem nonparam_symmUnitInterval_witness (m : ℕ) {N : ℕ}
           (Submodule.span ℝ (nonparamBall m ContDiffCompactMap.symmUnitInterval R)) ∧
       IsSipStrictlyConvex (nonparamBall m ContDiffCompactMap.symmUnitInterval R)
         (scrpObj uData tData (l2Reg ς))
-        (scrpConstraint (fun (_ : Unit)
+        (scrpConstraint (fun (i : Fin 2)
           (p : EuclideanSpace ℝ (Fin 1) × ({α : Fin 1 → ℕ // ∑ j, α j ≤ m} → ℝ)) ↦
-            p.2 ⟨0, by simp⟩ - 1)) ∧
+            if i = 0 then p.2 ⟨0, by simp⟩ - 1 else -p.2 ⟨0, by simp⟩ - 1)) ∧
       (sipStrictFeasibleSet (nonparamBall m ContDiffCompactMap.symmUnitInterval R)
-        (scrpConstraint (fun (_ : Unit)
+        (scrpConstraint (fun (i : Fin 2)
           (p : EuclideanSpace ℝ (Fin 1) × ({α : Fin 1 → ℕ // ∑ j, α j ≤ m} → ℝ)) ↦
-            p.2 ⟨0, by simp⟩ - 1))
+            if i = 0 then p.2 ⟨0, by simp⟩ - 1 else -p.2 ⟨0, by simp⟩ - 1))
         Set.univ).Nonempty := by
   let U := ContDiffCompactMap.symmUnitInterval
   let α₀ : {α : Fin 1 → ℕ // ∑ j, α j ≤ m} := ⟨0, by simp⟩
-  let ψ : Unit → EuclideanSpace ℝ (Fin 1) × ({α : Fin 1 → ℕ // ∑ j, α j ≤ m} → ℝ) → ℝ :=
-    fun _ p ↦ p.2 α₀ - 1
-  have hψ_cont : ∀ i : Unit, Continuous (ψ i) := fun _ ↦
-    ((continuous_apply α₀).comp continuous_snd).sub continuous_const
+  let ψ : Fin 2 → EuclideanSpace ℝ (Fin 1) × ({α : Fin 1 → ℕ // ∑ j, α j ≤ m} → ℝ) → ℝ :=
+    fun i p ↦ if i = 0 then p.2 α₀ - 1 else -p.2 α₀ - 1
+  have hψ_cont : ∀ i : Fin 2, Continuous (ψ i) := by
+    intro i
+    by_cases hi : i = 0
+    · simp only [ψ, hi, ↓reduceIte]
+      exact ((continuous_apply α₀).comp continuous_snd).sub continuous_const
+    · simp only [ψ, hi, ↓reduceIte]
+      exact (((continuous_apply α₀).comp continuous_snd).neg).sub continuous_const
   have hψ_aff : ∀ i (u : U),
       ∃ (L : ({α : Fin 1 → ℕ // ∑ j, α j ≤ m} → ℝ) →ₗ[ℝ] ℝ) (c : ℝ),
-        ∀ z, ψ i (u.1, z) = L z + c := fun _ _ ↦
-    ⟨LinearMap.proj α₀, -1, fun z ↦ by simp [ψ, sub_eq_add_neg]⟩
+        ∀ z, ψ i (u.1, z) = L z + c := fun i _ ↦
+    if hi : i = 0 then
+      ⟨LinearMap.proj α₀, -1, fun z ↦ by simp [ψ, hi, sub_eq_add_neg]⟩
+    else
+      ⟨-LinearMap.proj α₀, -1, fun z ↦ by simp [ψ, hi, sub_eq_add_neg]⟩
   have hstrict : (sipStrictFeasibleSet (nonparamBall m U R)
       (scrpConstraint ψ) Set.univ).Nonempty := by
-    refine ⟨0, mem_sipStrictFeasibleSet_iff.mpr ⟨?_, fun u _ _ ↦ ?_⟩⟩
+    refine ⟨0, mem_sipStrictFeasibleSet_iff.mpr ⟨?_, fun u _ i ↦ ?_⟩⟩
     · exact mem_nonparamBall_iff.mpr ⟨by simpa only [norm_zero] using hR.le, fun x y ↦ by
         simp only [ContDiffCompactMap.derivWithin_zero_eq, sub_self, norm_zero]
         exact mul_nonneg hR.le dist_nonneg⟩
-    · simp [ψ, scrpConstraint_apply, α₀, ContDiffCompactMap.multiIndexDerivWithin_zero]
+    · simp only [ψ, scrpConstraint_apply, α₀, ContDiffCompactMap.multiIndexDerivWithin_zero]
+      split_ifs <;> norm_num
   exact ⟨isCompact_nonparamBall m U R, convex_nonparamBall m U R,
     not_finite_span_nonparamBall m le_rfl U hR,
-    isSipStrictlyConvex_nonparam ⟨()⟩ inferInstance uData tData hR hς hψ_cont hψ_aff, hstrict⟩
+    isSipStrictlyConvex_nonparam ⟨(0 : Fin 2)⟩ inferInstance uData tData hR hς hψ_cont hψ_aff,
+    hstrict⟩
 
 end Example63
 

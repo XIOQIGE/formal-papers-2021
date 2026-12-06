@@ -9,7 +9,7 @@ Modifications: mathematical statements and proofs translated and formalized in L
 no endorsement by the original authors is implied. See README.md. -/
 
 public import PaperLib.MeasureTheory.Function.FamilyEssInf
-public import Papers.arxiv_2102_07464.Defs
+import Papers.arxiv_2102_07464.Defs
 
 /-!
 # Conditional Essential Infima and Measurable Lower Envelopes
@@ -38,7 +38,7 @@ envelopes, and the trivial $\sigma$-algebra caveat.
 Source file: `dynamicEquations2021Feb.tex` (`arXiv:2102.07464v1`,
 Section 2.2):
 
-- Remark (`\label{rem:EssInf}`) and conditional Doob–Dynkin factorization (lines 312–316):
+- Remark 2.3 and conditional Doob–Dynkin factorization (lines 312–316):
   `condFamilyEssInf`, `condFamilyEssInf_comp_eq`, `isFamilyEssInf_condFamilyEssInf_comp`,
   `exists_antitone_seq_tendsto_ae_condFamilyEssInf`.
 - Remark (singleton `σ(X)`-measurable envelope, lines 317–322):

@@ -37,7 +37,8 @@ import TauCeti.NumberTheory.LSeries.DirichletEulerLog
 /-!
 # Equivalence Between Totient Asymptotics and the Riemann Hypothesis
 
-This module formalizes Corollary `` at the level of the Cesàro and triangular Euler
+This module formalizes Corollary 4 (`BalancedWords4.tex:179-187`, Eq. (3) at
+`BalancedWords4.tex:182-185`) at the level of the Cesàro and triangular Euler
 totient sums (`Papers.arxiv_2103_13619.totientCesaroSum` and
 `Papers.arxiv_2103_13619.totientTriangleSum`):
 
@@ -59,8 +60,8 @@ in `Papers.arxiv_2103_13619.ZetaTotientAsymptotics`. The direct reformulation fo
 
 ## Source correspondence
 
-* `BalancedWords4.tex`, Section 1 (Corollary ``) and
-  Section 3 (lines 389–403).
+* `BalancedWords4.tex`, Section 1 (Corollary 4, Eq. (3), `BalancedWords4.tex:179-187`) and
+  Section 3 (`BalancedWords4.tex:389-403`).
 
 ## Formalization Notes
 
@@ -922,15 +923,17 @@ private lemma riemannHypothesis_of_totientCesaroSum_error
   · exact RiemannZeta.riemannZeta_ne_zero_of_neg_two_lt_re_le_zero
       (by simp; linarith) (by simp; linarith) hζ_sub1
 
-/-- Equivalence between the $O(n^{3/2+\varepsilon})$ error bound for `totientCesaroSum` and
-`RiemannHypothesis`. -/
+/-- **Corollary 4 (`BalancedWords4.tex:179-187`, Eq. (3))**, totient Cesàro form: equivalence
+between the $O(n^{3/2+\varepsilon})$ error bound for `totientCesaroSum` and `RiemannHypothesis`.
+-/
 theorem totientCesaroSum_error_iff_riemannHypothesis :
     (∀ ε > (0 : ℝ), (fun n : ℕ ↦ totientCesaroSum n - (n : ℝ) ^ 3 / Real.pi ^ 2) =O[Filter.atTop]
       (fun n : ℕ ↦ (n : ℝ) ^ ((3 / 2 : ℝ) + ε))) ↔ RiemannHypothesis :=
   ⟨riemannHypothesis_of_totientCesaroSum_error,
     fun hRH _ hε ↦ totientCesaroSum_sub_isBigO_of_riemannHypothesis hRH hε⟩
 
-/-- Equivalence between the $O(n^{3/2+\varepsilon})$ error bound for `totientTriangleSum` and
+/-- **Corollary 4 (`BalancedWords4.tex:179-187`, Eq. (3))**, totient triangle form: equivalence
+between the $O(n^{3/2+\varepsilon})$ error bound for `totientTriangleSum` and
 `RiemannHypothesis`. -/
 theorem totientTriangleSum_error_iff_riemannHypothesis :
     (∀ ε > (0 : ℝ),

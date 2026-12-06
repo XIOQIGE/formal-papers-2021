@@ -40,8 +40,8 @@ spin of constant-normal and circular planar line families in Lean with standard 
 
 ## Source correspondence
 
-* Uniform spin of affine tangent lines, Example 4.1 (1)–(2) (`\label{example1}`): Section 4.
-  (Parts (3)–(4) are formalized in `ExamplesSpinSingular.lean`.)
+* Uniform spin of affine tangent lines, Example 4.1 (1)–(2): Section 4.
+  (Part (3) is formalized in `ExamplesSpinSingular.lean` and Part (4) in `ExamplesSpinCusp.lean`.)
 -/
 
 public section

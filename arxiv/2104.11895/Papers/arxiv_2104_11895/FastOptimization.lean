@@ -24,7 +24,7 @@ Formalization of the ReLU perturbation bound, normalized fast descent direction
 `fastOptDirection`, and repaired `lemma::algo-performance` (`algo_opt_performance_repaired`)
 from Section 5.3 and Appendix I (`text.tex:763-797, 2153-2255`) of `arXiv:2104.11895v1`.
 
-## Source erratum and repair
+## Formalization Notes
 `lemma::algo-performance` (`text.tex:777-784`) fails as stated for weights `β` concentrated on
 outliers when `ε > 0` (`claim::concen-2`), for inputs `x_i = 0` (`claim::concen-3`), and under
 the factor-of-`2` / `4` exponent gaps in `claim::concen::1` / `claim::concen-2`. We prove
@@ -91,6 +91,7 @@ lemma relu_perturb_lower_bound {E : Type*} [NormedAddCommGroup E] [InnerProductS
 
 /-- Perturbation direction `v_j^*` in `algo::opt` (L770): normalized gradient vector over
 active samples `⟪ω, x_i⟫ ≥ 0` (or `0` when the sum vanishes). -/
+@[nolint defsWithUnderscore]
 def fastOptDirection {d n : ℕ} (β : Fin n → ℝ) (x : Fin n → EuclideanSpace ℝ (Fin d))
     (y : Fin n → ℝ) (ω : sphere (0 : EuclideanSpace ℝ (Fin d)) 1) : EuclideanSpace ℝ (Fin d) :=
   let g := ∑ i : Fin n,

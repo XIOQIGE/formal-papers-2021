@@ -8,14 +8,15 @@ provided without warranties (see https://creativecommons.org/licenses/by/4.0/leg
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
 no endorsement by the original authors is implied. See README.md. -/
 
+public import PaperLib.MeasureTheory.Function.FamilyEssInf
 public import Mathlib.MeasureTheory.Function.EssSup
 public import Mathlib.Probability.ConditionalExpectation
 public import Mathlib.Probability.Distributions.Bernoulli
-public import Papers.arxiv_2102_07464.ConditionalEssInf
 public import Papers.arxiv_2102_07464.MultistageProblem
 
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Lebesgue.Sub
+import Papers.arxiv_2102_07464.ConditionalEssInf
 
 /-!
 # The Interchangeability Principle and Conditional Interchangeability
@@ -49,7 +50,7 @@ Bernoulli probability space.
 Source file: `dynamicEquations2021Feb.tex` (`arXiv:2102.07464v1`,
 Section 2.3):
 
-- Proposition (`\label{prop:Interchange}`, `\label{eq:inf}`): `interchangeability_le`,
+- Proposition 2.7 (Eq. (2.2)): `interchangeability_le`,
   `interchangeability_le_integrable`, `interchangeability_eq_of_isDecomposable`,
   `interchangeability_eq_of_isDecomposable_of_measurable`, `interchangeability_lintegral_le`,
   `interchangeability_lintegral_eq_of_isDecomposable`, `condExp_familyEssInf_le`,
@@ -61,7 +62,7 @@ Section 2.3):
 ## Implementation notes
 
 See `Papers/arxiv-2102.07464/README.md` (`## Formalization Notes`, Note 1) for the
-$\sigma(\mathcal{U})$-measurability condition in Proposition 2.7 (`\label{prop:Interchange}`).
+$\sigma(\mathcal{U})$-measurability condition in Proposition 2.7.
 -/
 
 public section
@@ -234,7 +235,7 @@ theorem integrable_familyEssInf_comp {t d : ℕ} (X : Ω → Fin t → ℝ) (hX 
   rw [Real.norm_eq_abs]
   exact abs_le_abs_add_abs_of_le_of_le h1 h2
 
-/-- **Interchangeability inequality** (Proposition 2.7, `\label{eq:inf}`, partial integrability):
+/-- **Interchangeability inequality** (Proposition 2.7, Eq. (2.2), partial integrability):
 for any objective `v` bounded below and any policy class `𝒰` with at least one integrable policy,
 `𝔼[essinf_{u ∈ 𝒰} v(X, u(X))] ≤ inf_{u ∈ 𝒰, integrable} 𝔼[v(X, u(X))]`. -/
 theorem interchangeability_le_integrable {t d : ℕ} (X : Ω → Fin t → ℝ) (hX : Measurable X)
@@ -255,7 +256,7 @@ theorem interchangeability_le_integrable {t d : ℕ} (X : Ω → Fin t → ℝ) 
   rintro _ ⟨u, ⟨hu, hu_int⟩, rfl⟩
   exact integral_mono_ae hEss_int hu_int (familyEssInf_ae_le hℱ_meas hL ⟨u, hu, rfl⟩)
 
-/-- **Interchangeability inequality** (Proposition 2.7, `\label{eq:inf}`): when every `u ∈ 𝒰`
+/-- **Interchangeability inequality** (Proposition 2.7, Eq. (2.2)): when every `u ∈ 𝒰`
 yields an integrable objective `v (X ·) (u (X ·))`,
 `𝔼[essinf_{u ∈ 𝒰} v(X, u(X))] ≤ inf_{u ∈ 𝒰} 𝔼[v(X, u(X))]`. -/
 theorem interchangeability_le {t d : ℕ} (X : Ω → Fin t → ℝ) (hX : Measurable X)
@@ -393,7 +394,7 @@ private lemma interchangeability_bochner_ge_of_approx {t d : ℕ}
         (lower_bound_comp_family P X ⟨C, hC⟩ 𝒰) ⟨u, hu, rfl⟩)
   exact h1.trans (integral_mono (hu_n_int n) (hr_int n) fun ω ↦ hu_n_le n (X ω))
 
-/-- **Interchangeability equality** (Proposition 2.7, `\label{eq:inf}`, sharp measurability and
+/-- **Interchangeability equality** (Proposition 2.7, Eq. (2.2), sharp measurability and
 partial integrability): if `𝒰` is decomposable, every `x ↦ v x (u x)` is
 `generatedSigma 𝒰`-measurable, and at least one policy `u₀ ∈ 𝒰` has integrable objective, then
 `𝔼[essinf_{u ∈ 𝒰} v(X, u(X))] = inf_{u ∈ 𝒰, integrable} 𝔼[v(X, u(X))]`. -/
@@ -421,7 +422,7 @@ theorem interchangeability_eq_of_isDecomposable_of_measurable {t d : ℕ}
   exact interchangeability_bochner_ge_of_approx P X hX v hv hC 𝒰 h𝒰_meas hu₀ hu₀_int w hw0
     hw_mem hw_tend u_n hu_n_mem fun n x ↦ (hu_n_eq n x).le
 
-/-- **Interchangeability equality** (Proposition 2.7, `\label{eq:inf}`): if `𝒰` is decomposable,
+/-- **Interchangeability equality** (Proposition 2.7, Eq. (2.2)): if `𝒰` is decomposable,
 `(inferInstance : MeasurableSpace (Fin t → ℝ)) ≤ generatedSigma 𝒰` (so `σ(𝒰)` equals the full
 Borel $\sigma$-algebra on `ℝᵗ`), and every `u ∈ 𝒰` yields an integrable objective, then
 `𝔼[essinf_{u ∈ 𝒰} v(X, u(X))] = inf_{u ∈ 𝒰} 𝔼[v(X, u(X))]`. -/
@@ -1066,7 +1067,7 @@ end SharpnessCounterexamples
 
 section PositiveWitness
 
-/-- **Positive joint-hypothesis witness for Proposition 2.7 (`\label{prop:Interchange}`)**:
+/-- **Positive joint-hypothesis witness for Proposition 2.7**:
 on the fair Bernoulli probability space `Bool` with non-constant state
 `X b = ![if b then 1 else 0, 0]`, bounded nonnegative quadratic objective
 `v(x, u) = min 2 ((x₀ - u₀)² + (x₁ - u₁)²)`, and the full class `𝒰 = {u | Measurable u}` of

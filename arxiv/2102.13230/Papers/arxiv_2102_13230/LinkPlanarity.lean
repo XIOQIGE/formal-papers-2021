@@ -9,14 +9,13 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.AlgebraicTopology.SimplicialComplex.SurfaceTriangulation.Orientability
 public import PaperLib.Combinatorics.FrameworkGlobalRigidity.SphereTriangulation
-public import Papers.arxiv_2102_13230.Extension
-public import Papers.arxiv_2102_13230.Shells3DCyclic
-public import Papers.arxiv_2102_13230.ThreeManifoldLinks
+public import Papers.arxiv_2102_13230.Defs
 
 import PaperLib.AlgebraicTopology.SimplicialComplex.SurfaceTriangulation.LinkCycle
-import PaperLib.AlgebraicTopology.SimplicialComplex.SurfaceTriangulation.Orientability
 import PaperLib.Combinatorics.StructuralDecomposition.PlanarRotation
+import Papers.arxiv_2102_13230.ThreeManifoldLinks
 import TauCeti.AlgebraicTopology.SimplicialComplex.CombinatorialManifold.ZeroDimensional
 
 /-!
@@ -36,12 +35,12 @@ edge-wheel helpers used in Section 4 of Arocha and Fernández-Hidalgo (`arXiv:21
 - Source discrepancies: None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2102_13230
 
-open Finset PreAbstractSimplicialComplex AbstractSimplicialComplex SimpleGraph Equiv Equiv.Perm
-  MulAction TauCeti
+open Finset PreAbstractSimplicialComplex AbstractSimplicialComplex
+  PaperLib.PreAbstractSimplicialComplex SimpleGraph Equiv Equiv.Perm MulAction TauCeti
 
 /-! ### 1. Planarity of combinatorial 2-sphere links -/
 
@@ -316,8 +315,8 @@ theorem isKuratowskiPlanar_of_isSphereTriangulation {ι : Type*}
 $t$ is Kuratowski-planar. -/
 theorem isKuratowskiPlanar_activeComplex_link {V : Type*} [DecidableEq V]
     {K : AbstractSimplicialComplex V} (hK : IsThreeManifoldTriangulation K) (t : V) :
-    (PreAbstractSimplicialComplex.link
-      K.toPreAbstractSimplicialComplex {t}).activeComplex.oneSkeleton.IsKuratowskiPlanar :=
+    (activeComplex (PreAbstractSimplicialComplex.link
+      K.toPreAbstractSimplicialComplex {t})).oneSkeleton.IsKuratowskiPlanar :=
   isKuratowskiPlanar_of_isSphereTriangulation (isSphereTriangulation_activeComplex_link hK t)
 
 end SphereLinkPlanarity

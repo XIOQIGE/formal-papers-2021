@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bo-Yan Xi, Fuzhen Zhang, "Some matrix
-   inequalities of log-majorization type", arXiv:2103.06174, https://arxiv.org/abs/2103.06174,
+   inequalities of log-majorization type", arXiv:2103.06174 (v1), https://arxiv.org/abs/2103.06174,
    DOI: https://doi.org/10.4153/s0008439521000102. Original paper copyright (c) 2021 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -28,21 +28,20 @@ Zhang.
 
 ## Main declarations
 
-* `Papers.«arxiv-2103.06174».prod_add_ge_prod_add_prod_add_geom`: for nonnegative reals
+* `Papers.arxiv_2103_06174.prod_add_ge_prod_add_prod_add_geom`: for nonnegative reals
   `a₁, …, aₙ` and `b₁, …, bₙ` (`n ≥ 1`),
   `∏ t, a t + ∏ t, b t + (2 ^ n - 2) * √(∏ t, a t * b t) ≤ ∏ t, (a t + b t)`.
-* `Papers.«arxiv-2103.06174».rpow_add_rpow_pow_ge`: specialization to equal summands, giving
+* `Papers.arxiv_2103_06174.rpow_add_rpow_pow_ge`: specialization to equal summands, giving
   `x + y + (2 ^ n - 2) * √(x * y) ≤ (x ^ (1 / n) + y ^ (1 / n)) ^ n`.
-* `Papers.«arxiv-2103.06174».hartfiel_det_add_ge`: Hartfiel's determinant inequality for
+* `Papers.arxiv_2103_06174.hartfiel_det_add_ge`: Hartfiel's determinant inequality for
   positive-semidefinite matrices `A` and `B`.
-* `Papers.«arxiv-2103.06174».partial_isometry_diag_det_ge`: determinant lower bound for a partial
+* `Papers.arxiv_2103_06174.partial_isometry_diag_det_ge`: determinant lower bound for a partial
   isometry whose first column is supported on the first `m` coordinates.
 
 ## Source correspondence
 
-* `main.tex` (Lemma 2.3, `\label{lem5Z}`, `\label{lem2.3-1}`,
-  `\label{lem-5-1}`, lines 174–195; Hartfiel's inequality `\label{Hartfiel-1}`, lines 243–250;
-  Lemma 3.1, `\label{lem2-N}`, `\label{lem2-N-1}`, lines 261–292) of `arXiv:2103.06174`.
+* `main.tex` (Lemma 2.3, Eqs. (2.2)–(2.3), lines 174–195; Hartfiel's inequality, Eq. (2.4),
+  lines 243–250; Lemma 3.1, Eq. (3.1), lines 261–292) of `arXiv:2103.06174v1`.
 
 ## Formalization notes
 

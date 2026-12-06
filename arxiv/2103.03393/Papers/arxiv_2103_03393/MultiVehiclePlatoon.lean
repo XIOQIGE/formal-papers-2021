@@ -28,37 +28,37 @@ import Mathlib.Tactic.Ring
 # Multi-Vehicle Platoon Formation Control and Feasibility Analysis (`N > 2`)
 
 Analytical CAV control law, transition-duration feasibility bounds, two-vehicle reduction, and
-intended-domain numerical witnesses for mixed-traffic platoon formation (`arXiv:2103.03393`,
+intended-domain numerical witnesses for mixed-traffic platoon formation (`arXiv:2103.03393v2`,
 Section III-C and Section IV), formalized under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.03393».cumulativePlatoonGap`,
-  `Papers.«arxiv-2103.03393».cumulativePlatoonGap_eq_sum_platoonGap`: cumulative platoon gap
+- `Papers.arxiv_2103_03393.cumulativePlatoonGap`,
+  `Papers.arxiv_2103_03393.cumulativePlatoonGap_eq_sum_platoonGap`: cumulative platoon gap
   `Δ(t) = p_1(t) - p_N(t) - ∑_{j=2}^N (s_j(t) + l_c)` and its telescoping identity as the sum of
   consecutive platoon gaps `∑_{j=2}^N δ_j(t)`.
-- `Papers.«arxiv-2103.03393».multiCumulativeTimeGap`,
-  `Papers.«arxiv-2103.03393».multiCavTransitionInput`,
-  `Papers.«arxiv-2103.03393».theorem3_short_duration_counterexample`,
-  `Papers.«arxiv-2103.03393».cumulativePlatoonGap_at_transition`,
-  `Papers.«arxiv-2103.03393».existsUnique_transitionInput_multiVehicle`: intermediate HDV
+- `Papers.arxiv_2103_03393.multiCumulativeTimeGap`,
+  `Papers.arxiv_2103_03393.multiCavTransitionInput`,
+  `Papers.arxiv_2103_03393.theorem3_short_duration_counterexample`,
+  `Papers.arxiv_2103_03393.cumulativePlatoonGap_at_transition`,
+  `Papers.arxiv_2103_03393.existsUnique_transitionInput_multiVehicle`: intermediate HDV
   time-gap sum `C_1 = ∑_{j=2}^{N-1} ρ_j`, unconstrained CAV deceleration law
   `u_p = -2 Δ(t^c) / (τ^t (τ^t - 2 C_1))`, impossibility when `τ^t ≤ 2 C_1`, transition-time
   cumulative-gap law, existence/uniqueness, converse parameterization, and explicit `N`-vehicle
   double-integrator trajectory realization.
-- `Papers.«arxiv-2103.03393».multiLowerBound`,
-  `Papers.«arxiv-2103.03393».multiControlZoneMargin`,
-  `Papers.«arxiv-2103.03393».multiPhi3`,
-  `Papers.«arxiv-2103.03393».multiPhi4`,
-  `Papers.«arxiv-2103.03393».multiUpperBound`,
-  `Papers.«arxiv-2103.03393».multiDiscriminant_pos`,
-  `Papers.«arxiv-2103.03393».feasible_transitionDuration_iff_multiVehicle`,
-  `Papers.«arxiv-2103.03393».multiBounds_twoVehicle_reduction`: exact feasibility equivalence for
+- `Papers.arxiv_2103_03393.multiLowerBound`,
+  `Papers.arxiv_2103_03393.multiControlZoneMargin`,
+  `Papers.arxiv_2103_03393.multiPhi3`,
+  `Papers.arxiv_2103_03393.multiPhi4`,
+  `Papers.arxiv_2103_03393.multiUpperBound`,
+  `Papers.arxiv_2103_03393.multiDiscriminant_pos`,
+  `Papers.arxiv_2103_03393.feasible_transitionDuration_iff_multiVehicle`,
+  `Papers.arxiv_2103_03393.multiBounds_twoVehicle_reduction`: exact feasibility equivalence for
   the transition duration `τ^t` under speed, acceleration, and control-zone length constraints,
   strict positivity of the quadratic discriminant even when `φ_4 < 0`, and reduction to `N = 2`
   at `C_1 = 0`.
-- `Papers.«arxiv-2103.03393».twoVehicle_nonvacuity_witness`,
-  `Papers.«arxiv-2103.03393».sectionFour_threeVehicle_witness`: non-degenerate `N = 2` and `N = 3`
+- `Papers.arxiv_2103_03393.twoVehicle_nonvacuity_witness`,
+  `Papers.arxiv_2103_03393.sectionFour_threeVehicle_witness`: non-degenerate `N = 2` and `N = 3`
   corridor trajectory witnesses verifying joint satisfiability of all hypotheses and conclusions.
 
 ## Source correspondence
@@ -79,7 +79,7 @@ One statement discrepancy in Section III-C (Theorem 3) of `LCSS_revision_FINAL.t
 (`existsUnique_transitionInput_multiVehicle`); see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 
@@ -88,7 +88,8 @@ namespace Papers.arxiv_2103_03393
 /-! ### 1. Cumulative Platoon Gap -/
 
 /-- Cumulative platoon gap `Δ(t) = p_1(t) - p_N(t) - ∑_{j=2}^N (s_j(t) + l_c)` across an
-`N`-vehicle mixed-traffic platoon. -/
+`N`-vehicle mixed-traffic platoon (Definition 6, Eq. (16),
+`LCSS_revision_FINAL.tex:406-411`). -/
 def cumulativePlatoonGap (c : MixedTrafficCorridor) (N : ℕ) (ρ : ℕ → ℝ)
     (p v : ℕ → ℝ → ℝ) (t : ℝ) : ℝ :=
   p 1 t - p N t -
@@ -96,10 +97,9 @@ def cumulativePlatoonGap (c : MixedTrafficCorridor) (N : ℕ) (ρ : ℕ → ℝ)
 
 theorem cumulativePlatoonGap_def (c : MixedTrafficCorridor) (N : ℕ) (ρ : ℕ → ℝ)
     (p v : ℕ → ℝ → ℝ) :
-    cumulativePlatoonGap c N ρ p v = fun t ↦
-      p 1 t - p N t -
-        ∑ j ∈ Finset.Icc 2 N, (dynamicSpacing (ρ j) c.standstillGap (v j) t + c.vehLength) :=
-  rfl
+    cumulativePlatoonGap c N ρ p v = fun t ↦ p 1 t - p N t -
+      ∑ j ∈ Finset.Icc 2 N, (dynamicSpacing (ρ j) c.standstillGap (v j) t + c.vehLength) :=
+  by rfl
 
 @[simp, grind =]
 theorem cumulativePlatoonGap_apply (c : MixedTrafficCorridor) (N : ℕ) (ρ : ℕ → ℝ)
@@ -107,7 +107,8 @@ theorem cumulativePlatoonGap_apply (c : MixedTrafficCorridor) (N : ℕ) (ρ : �
     cumulativePlatoonGap c N ρ p v t =
       p 1 t - p N t -
         ∑ j ∈ Finset.Icc 2 N, (ρ j * v j t + c.standstillGap + c.vehLength) := by
-  simp [cumulativePlatoonGap_def]
+  rw [cumulativePlatoonGap_def c]
+  simp
 
 private lemma sum_Icc_sub_pred {N : ℕ} (hN : 2 ≤ N) (f : ℕ → ℝ) :
     ∑ j ∈ Finset.Icc 2 N, (f (j - 1) - f j) = f 1 - f N := by
@@ -150,7 +151,7 @@ def multiCumulativeTimeGap (N : ℕ) (ρ : ℕ → ℝ) : ℝ :=
   ∑ j ∈ Finset.Icc 2 (N - 1), ρ j
 
 theorem multiCumulativeTimeGap_def (N : ℕ) (ρ : ℕ → ℝ) :
-    multiCumulativeTimeGap N ρ = ∑ j ∈ Finset.Icc 2 (N - 1), ρ j := rfl
+    multiCumulativeTimeGap N ρ = ∑ j ∈ Finset.Icc 2 (N - 1), ρ j := by rfl
 
 @[simp]
 theorem multiCumulativeTimeGap_two (ρ : ℕ → ℝ) :
@@ -163,7 +164,7 @@ noncomputable def multiCavTransitionInput (Δ_tc τ_t C₁ : ℝ) : ℝ :=
   -2 * Δ_tc / (τ_t * (τ_t - 2 * C₁))
 
 theorem multiCavTransitionInput_def (Δ_tc τ_t C₁ : ℝ) :
-    multiCavTransitionInput Δ_tc τ_t C₁ = -2 * Δ_tc / (τ_t * (τ_t - 2 * C₁)) := rfl
+    multiCavTransitionInput Δ_tc τ_t C₁ = -2 * Δ_tc / (τ_t * (τ_t - 2 * C₁)) := by rfl
 
 /-- Algebraic equivalence between the multi-vehicle transition relation and the explicit CAV
 control formula when `τ^t ≠ 0` and `τ^t ≠ 2 C_1`. -/
@@ -189,7 +190,8 @@ theorem eq_multiCavTransitionInput_iff {Δ_tc τ_t C₁ u_p : ℝ}
       _ = 0 := by ring
 
 /-- When `0 < Δ(t^c)` and `0 < τ^t ≤ 2 C_1`, no negative deceleration `u_p < 0` can satisfy the
-multi-vehicle transition equation. -/
+multi-vehicle transition equation (counterexample to unguarded Theorem 3, Eq. (17),
+`LCSS_revision_FINAL.tex:422-434`). -/
 theorem theorem3_short_duration_counterexample {Δ_tc τ_t C₁ : ℝ}
     (hΔ : 0 < Δ_tc) (hτ : 0 < τ_t) (hshort : τ_t ≤ 2 * C₁) :
     ¬ ∃ u_p : ℝ, u_p < 0 ∧ 2 * Δ_tc + u_p * τ_t ^ 2 - 2 * u_p * τ_t * C₁ = 0 := by
@@ -282,7 +284,9 @@ theorem cumulativePlatoonGap_at_transition (c : MixedTrafficCorridor) {N : ℕ} 
 /-- Multi-vehicle unconstrained CAV control law: for `N > 2`, `Δ(t^c) > 0`, and
 `τ^t > max(0, 2 C_1)` with `t^c + τ^t ≤ t^f`, there exists a unique CAV deceleration input `u_p`
 solving the transition equation, `u_p < 0`, any `u_p < 0` yields a valid transition duration
-`τ^t > 2 C_1`, and an explicit `N`-vehicle double-integrator trajectory achieves `Δ(t^s) = 0`. -/
+`τ^t > 2 C_1`, and an explicit `N`-vehicle double-integrator trajectory achieves `Δ(t^s) = 0`
+with positive uniform initial consecutive platoon gaps `δ_i(t^c) = Δ(t^c) / (N - 1)`
+(amended Theorem 3, Eq. (17), `LCSS_revision_FINAL.tex:422-434`). -/
 theorem existsUnique_transitionInput_multiVehicle (c : MixedTrafficCorridor) {N : ℕ}
     (hN : 2 < N) (ρ : ℕ → ℝ) {Δ_tc τ_t : ℝ} (hΔ : 0 < Δ_tc) (hτ_pos : 0 < τ_t)
     (hτ_gap : 2 * multiCumulativeTimeGap N ρ < τ_t)
@@ -302,6 +306,9 @@ theorem existsUnique_transitionInput_multiVehicle (c : MixedTrafficCorridor) {N 
       u 1 = bangCoastControl (c.entryControlTime + τ_t)
         (multiCavTransitionInput Δ_tc τ_t (multiCumulativeTimeGap N ρ)) ∧
       (∀ t, v N t = c.vMax) ∧
+      (∀ i ∈ Finset.Icc 2 N,
+        platoonGap c.vehLength (ρ i) c.standstillGap (p (i - 1)) (p i) (v i)
+          c.entryControlTime = Δ_tc / ((N : ℝ) - 1)) ∧
       cumulativePlatoonGap c N ρ p v c.entryControlTime = Δ_tc ∧
       cumulativePlatoonGap c N ρ p v (c.entryControlTime + τ_t) = 0) := by
   set C₁ : ℝ := multiCumulativeTimeGap N ρ
@@ -345,7 +352,9 @@ theorem existsUnique_transitionInput_multiVehicle (c : MixedTrafficCorridor) {N 
     set t_f := c.exitControlTime
     let baseSum : ℝ :=
       ∑ j ∈ Finset.Icc 2 N, (ρ j * c.vMax + c.standstillGap + c.vehLength)
-    let p₀ : ℕ → ℝ := fun i ↦ if i = 1 then Δ_tc + baseSum else 0
+    let gapStep : ℝ := Δ_tc / ((N : ℝ) - 1)
+    let p₀ : ℕ → ℝ := fun i ↦
+      ∑ j ∈ Finset.Icc (i + 1) N, (ρ j * c.vMax + c.standstillGap + c.vehLength + gapStep)
     let p : ℕ → ℝ → ℝ := fun i ↦
       if i < N then bangCoastPos t_c t_s (p₀ i) c.vMax u_p
       else bangCoastPos t_c t_s (p₀ N) c.vMax 0
@@ -370,19 +379,62 @@ theorem existsUnique_transitionInput_multiVehicle (c : MixedTrafficCorridor) {N 
         ring
       · rw [bangCoastVel_apply_le htc_le_ts]
         ring
+    have hN1_pos : (0 : ℝ) < (N : ℝ) - 1 := by
+      have hN_cast : (2 : ℝ) < (N : ℝ) := Nat.cast_lt.mpr hN
+      linarith
+    have hp0_one : p₀ 1 = Δ_tc + baseSum := by
+      dsimp only [p₀, baseSum]
+      rw [Finset.sum_add_distrib, Finset.sum_const, Nat.card_Icc]
+      have hcard : N + 1 - 2 = N - 1 := by omega
+      rw [hcard, nsmul_eq_mul, Nat.cast_sub (by omega : 1 ≤ N), Nat.cast_one]
+      have hmul : ((N : ℝ) - 1) * gapStep = Δ_tc := mul_div_cancel₀ Δ_tc hN1_pos.ne'
+      rw [hmul]
+      ring
+    have hp0_N : p₀ N = 0 := by
+      dsimp only [p₀]
+      rw [Finset.Icc_eq_empty (by omega), Finset.sum_empty]
     have hp1_tc : p 1 t_c = Δ_tc + baseSum := by
       dsimp only [p]
       split_ifs with h1N
       · rw [bangCoastPos_apply_le htc_le_ts]
-        simp [p₀]
+        simp [hp0_one]
       · omega
     have hpN_tc : p N t_c = 0 := by
       dsimp only [p]
       split_ifs with hNN
       · omega
       · rw [bangCoastPos_apply_le htc_le_ts]
-        have hN1 : N ≠ 1 := by omega
-        simp [p₀, hN1]
+        simp [hp0_N]
+    have hgap_consec : ∀ i ∈ Finset.Icc 2 N,
+        platoonGap c.vehLength (ρ i) c.standstillGap (p (i - 1)) (p i) (v i) t_c = gapStep := by
+      intro i hi
+      rw [Finset.mem_Icc] at hi
+      have hp_prev_tc : p (i - 1) t_c = p₀ (i - 1) := by
+        dsimp only [p]
+        rw [ite_eq_left (by omega), bangCoastPos_apply_le htc_le_ts]
+        ring
+      have hp_curr_tc : p i t_c = p₀ i := by
+        dsimp only [p]
+        rcases lt_or_eq_of_le hi.2 with hi_lt | rfl
+        · rw [ite_eq_left hi_lt, bangCoastPos_apply_le htc_le_ts]
+          ring
+        · rw [ite_eq_right (Nat.lt_irrefl i), bangCoastPos_apply_le htc_le_ts]
+          ring
+      have hIcc_eq : Finset.Icc ((i - 1) + 1) N = insert i (Finset.Icc (i + 1) N) := by
+        ext j
+        simp only [Finset.mem_Icc, Finset.mem_insert]
+        omega
+      have hi_not_mem : i ∉ Finset.Icc (i + 1) N := by
+        simp only [Finset.mem_Icc, not_and, not_le]
+        omega
+      have hp0_diff : p₀ (i - 1) - p₀ i =
+          ρ i * c.vMax + c.standstillGap + c.vehLength + gapStep := by
+        dsimp only [p₀]
+        rw [hIcc_eq, Finset.sum_insert hi_not_mem]
+        ring
+      have hvi_tc : v i t_c = c.vMax := hv_init i (Finset.mem_Icc.mpr ⟨by omega, hi.2⟩)
+      rw [platoonGap_apply, hp_prev_tc, hp_curr_tc, hvi_tc]
+      linarith
     have hgap_tc : cumulativePlatoonGap c N ρ p v t_c = Δ_tc := by
       rw [cumulativePlatoonGap_apply, hp1_tc, hpN_tc]
       have hsum_eq :
@@ -448,7 +500,7 @@ theorem existsUnique_transitionInput_multiVehicle (c : MixedTrafficCorridor) {N 
         ring
       · rw [bangCoastVel_apply_gt hgt]
         ring
-    exact ⟨p, v, u, hdi, hv_init, hu1_eq, hvN_const, hgap_tc, hgap_ts⟩
+    exact ⟨p, v, u, hdi, hv_init, hu1_eq, hvN_const, hgap_consec, hgap_tc, hgap_ts⟩
 
 /-! ### 3. Feasibility of Platoon Transition Duration (`N > 2`) -/
 
@@ -461,7 +513,7 @@ noncomputable def multiLowerBound (c : MixedTrafficCorridor) (Δ_tc v₁_tc C₁
 theorem multiLowerBound_def (c : MixedTrafficCorridor) (Δ_tc v₁_tc C₁ : ℝ) :
     multiLowerBound c Δ_tc v₁_tc C₁ =
       max (C₁ + Real.sqrt (C₁ ^ 2 - 2 * Δ_tc / c.uMin))
-        (2 * C₁ + 2 * Δ_tc / (v₁_tc - c.vMin)) := rfl
+        (2 * C₁ + 2 * Δ_tc / (v₁_tc - c.vMin)) := by rfl
 
 /-- Remaining control-zone distance margin `C_2 = L_c - v_1(t^c) τ^s`. -/
 def multiControlZoneMargin (c : MixedTrafficCorridor) (v₁_tc : ℝ) : ℝ :=
@@ -469,7 +521,7 @@ def multiControlZoneMargin (c : MixedTrafficCorridor) (v₁_tc : ℝ) : ℝ :=
 
 theorem multiControlZoneMargin_def (c : MixedTrafficCorridor) (v₁_tc : ℝ) :
     multiControlZoneMargin c v₁_tc =
-      c.controlLength - v₁_tc * c.stabilizationDuration := rfl
+      c.controlLength - v₁_tc * c.stabilizationDuration := by rfl
 
 /-- Linear coefficient `φ_3 = (2 C_1 v_1(t^c) + Δ(t^c) + C_2) / v_1(t^c)` in the multi-vehicle
 control-zone length quadratic inequality. -/
@@ -478,7 +530,7 @@ noncomputable def multiPhi3 (c : MixedTrafficCorridor) (Δ_tc v₁_tc C₁ : ℝ
 
 theorem multiPhi3_def (c : MixedTrafficCorridor) (Δ_tc v₁_tc C₁ : ℝ) :
     multiPhi3 c Δ_tc v₁_tc C₁ =
-      (2 * C₁ * v₁_tc + Δ_tc + multiControlZoneMargin c v₁_tc) / v₁_tc := rfl
+      (2 * C₁ * v₁_tc + Δ_tc + multiControlZoneMargin c v₁_tc) / v₁_tc := by rfl
 
 /-- Constant coefficient `φ_4 = (2 Δ(t^c) τ^s - 2 C_1 C_2) / v_1(t^c)` in the multi-vehicle
 control-zone length quadratic inequality. -/
@@ -488,7 +540,7 @@ noncomputable def multiPhi4 (c : MixedTrafficCorridor) (Δ_tc v₁_tc C₁ : ℝ
 theorem multiPhi4_def (c : MixedTrafficCorridor) (Δ_tc v₁_tc C₁ : ℝ) :
     multiPhi4 c Δ_tc v₁_tc C₁ =
       (2 * Δ_tc * c.stabilizationDuration -
-        2 * C₁ * multiControlZoneMargin c v₁_tc) / v₁_tc := rfl
+        2 * C₁ * multiControlZoneMargin c v₁_tc) / v₁_tc := by rfl
 
 /-- Upper bound `(φ_3 + √(φ_3^2 + 4 φ_4)) / 2` on the feasible multi-vehicle platoon transition
 duration `τ^t` imposed by the control-zone length `L_c`. -/
@@ -500,7 +552,7 @@ theorem multiUpperBound_def (c : MixedTrafficCorridor) (Δ_tc v₁_tc C₁ : ℝ
     multiUpperBound c Δ_tc v₁_tc C₁ =
       (multiPhi3 c Δ_tc v₁_tc C₁ +
         Real.sqrt ((multiPhi3 c Δ_tc v₁_tc C₁) ^ 2 +
-          4 * multiPhi4 c Δ_tc v₁_tc C₁)) / 2 := rfl
+          4 * multiPhi4 c Δ_tc v₁_tc C₁)) / 2 := by rfl
 
 /-- Strict positivity of the quadratic discriminant `φ_3^2 + 4 φ_4 > 0` whenever `Δ(t^c) > 0`,
 `v_1(t^c) > 0`, and `C_1 ≥ 0` (even when `φ_4 < 0`). -/
@@ -771,7 +823,8 @@ private lemma bangCoastPos_sub_le_controlLength_iff (c : MixedTrafficCorridor)
 /-- Feasibility equivalence for the multi-vehicle platoon transition duration `τ^t`:
 `multiLowerBound ≤ τ^t ≤ multiUpperBound` holds if and only if `τ^t > 2 C_1`, the bang-coast
 CAV trajectory satisfies all speed and acceleration bounds on `[t^c, t^p]`, and the CAV completes
-platoon formation within the control zone (`p_1(t^p) - p_1(t^c) ≤ L_c`). -/
+platoon formation within the control zone (`p_1(t^p) - p_1(t^c) ≤ L_c`;
+Theorem 4, Eq. (19), `LCSS_revision_FINAL.tex:437-455`). -/
 theorem feasible_transitionDuration_iff_multiVehicle (c : MixedTrafficCorridor)
     {Δ_tc v₁_tc C₁ τ_t : ℝ} (p₁_tc : ℝ)
     (hΔ : 0 < Δ_tc) (hC₁ : 0 ≤ C₁) (hv_min : c.vMin < v₁_tc) (hv_max : v₁_tc ≤ c.vMax)
@@ -843,7 +896,7 @@ bound. -/
 theorem multiLowerBound_zero (c : MixedTrafficCorridor) (Δ_tc v₁_tc : ℝ) :
     multiLowerBound c Δ_tc v₁_tc 0 =
       max (Real.sqrt (-2 * Δ_tc / c.uMin)) (2 * Δ_tc / (v₁_tc - c.vMin)) := by
-  rw [multiLowerBound_def]
+  rw [multiLowerBound_def c]
   ring_nf
 
 /-- Reduction of `multiUpperBound` at `C_1 = 0` to the two-vehicle transition duration upper

@@ -67,52 +67,53 @@ the general run-length theory of Section III-B.1:
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.03540».Nucleotide`, `Papers.«arxiv-2103.03540».nucleotideA`,
-  `Papers.«arxiv-2103.03540».nucleotideC`, `Papers.«arxiv-2103.03540».nucleotideG`,
-  `Papers.«arxiv-2103.03540».nucleotideT`, `Papers.«arxiv-2103.03540».isGCBase`
-- `Papers.«arxiv-2103.03540».gcCount`, `Papers.«arxiv-2103.03540».tupleGCCount`,
-  `Papers.«arxiv-2103.03540».gcBalanceRatio`, `Papers.«arxiv-2103.03540».tupleGCBalanceRatio`,
-  `Papers.«arxiv-2103.03540».IsGCBalanced`, `Papers.«arxiv-2103.03540».IsTupleGCBalanced`
-- `Papers.«arxiv-2103.03540».maxRunLength`, `Papers.«arxiv-2103.03540».SatisfiesMaxRunLength`,
-  `Papers.«arxiv-2103.03540».satisfiesMaxRunLength_iff_forall_getElem`
-- `Papers.«arxiv-2103.03540».runLengthBlockSet`, `Papers.«arxiv-2103.03540».concatBlocks`,
-  `Papers.«arxiv-2103.03540».satisfiesMaxRunLength_sub_one_append_of_ne`,
-  `Papers.«arxiv-2103.03540».satisfiesMaxRunLength_concatBlocks_of_mem_runLengthBlockSet`,
-  `Papers.«arxiv-2103.03540».card_runLengthBlockSet`,
-  `Papers.«arxiv-2103.03540».exists_block_set_card_ge_three_mul_four_pow_satisfiesMaxRunLength`
+- `Papers.arxiv_2103_03540.Nucleotide`, `Papers.arxiv_2103_03540.nucleotideA`,
+  `Papers.arxiv_2103_03540.nucleotideC`, `Papers.arxiv_2103_03540.nucleotideG`,
+  `Papers.arxiv_2103_03540.nucleotideT`, `Papers.arxiv_2103_03540.isGCBase`
+- `Papers.arxiv_2103_03540.gcCount`, `Papers.arxiv_2103_03540.tupleGCCount`,
+  `Papers.arxiv_2103_03540.gcBalanceRatio`, `Papers.arxiv_2103_03540.tupleGCBalanceRatio`,
+  `Papers.arxiv_2103_03540.IsGCBalanced`, `Papers.arxiv_2103_03540.IsTupleGCBalanced`
+- `Papers.arxiv_2103_03540.maxRunLength`, `Papers.arxiv_2103_03540.SatisfiesMaxRunLength`,
+  `Papers.arxiv_2103_03540.satisfiesMaxRunLength_iff_forall_getElem`
+- `Papers.arxiv_2103_03540.runLengthBlockSet`, `Papers.arxiv_2103_03540.concatBlocks`,
+  `Papers.arxiv_2103_03540.satisfiesMaxRunLength_sub_one_append_of_ne`,
+  `Papers.arxiv_2103_03540.satisfiesMaxRunLength_concatBlocks_of_mem_runLengthBlockSet`,
+  `Papers.arxiv_2103_03540.card_runLengthBlockSet`,
+  `Papers.arxiv_2103_03540.exists_block_set_card_ge_three_mul_four_pow_satisfiesMaxRunLength`
 
 ## Source correspondence
 
-- `arXiv:2103.03540v1`, Section II (`\label{section2}`), line 611 and Definition 1 (lines 613–619)
+- `arXiv:2103.03540v1`, Section II (`main.tex:608–619`) and Definition 1 (`main.tex:613–619`)
   — `Nucleotide`, `nucleotideA`, `nucleotideC`, `nucleotideG`, `nucleotideT`, `isGCBase`,
   `gcCount`, `tupleGCCount`, `gcBalanceRatio`, `tupleGCBalanceRatio`, `IsGCBalanced`,
   `IsTupleGCBalanced`.
-- `arXiv:2103.03540v1`, Section II (`\label{section2}`), Definition 2 (lines 622–624) —
+- `arXiv:2103.03540v1`, Section II (`main.tex:622–624`), Definition 2 (`main.tex:622–624`) —
   `maxRunLength`, `SatisfiesMaxRunLength`, `satisfiesMaxRunLength_iff_forall_hasMaxRun`,
   `satisfiesMaxRunLength_iff_forall_getElem`.
-- `arXiv:2103.03540v1`, Section III-B.1 (`\label{section_greedy}`), Lemma 1
-  (`\label{lemma_run_length}`, lines 679–699) — `runLengthBlockSet`, `concatBlocks`,
-  `satisfiesMaxRunLength_of_mem_runLengthBlockSet`,
+- `arXiv:2103.03540v1`, Section III-B.1 (`main.tex:672–699`), Lemma 1 (`main.tex:679–699`) —
+  `runLengthBlockSet`, `concatBlocks`, `satisfiesMaxRunLength_of_mem_runLengthBlockSet`,
   `satisfiesMaxRunLength_sub_one_append_of_ne`,
   `exists_maxRunLength_append_eq_of_mem_runLengthBlockSet`,
   `satisfiesMaxRunLength_append_of_mem_runLengthBlockSet`,
   `satisfiesMaxRunLength_concatBlocks_of_mem_runLengthBlockSet`.
-- `arXiv:2103.03540v1`, Section III-B.1 (`\label{section_greedy}`), Theorem 1
-  (`\label{thm_run_length}`, lines 702–710) — `card_runLengthBlockSet`,
+- `arXiv:2103.03540v1`, Section III-B.1 (`main.tex:702–710`), Theorem 1 (`main.tex:702–710`) —
+  `card_runLengthBlockSet`,
   `exists_block_set_card_ge_three_mul_four_pow_satisfiesMaxRunLength`,
   `not_exists_nonempty_block_set_satisfiesMaxRunLength_one`.
 
 ## Formalization notes
 
-In Theorem 1 (`\label{thm_run_length}`, `main.tex:702–710`, `arXiv:2103.03540v1`), the source
-statement omits a lower bound on the block length $m$. Because no nonempty subset of $\{0,1,2,3\}^1$
-has all concatenations of run-length at most $1$ (repeating any element yields a run of length $2$,
-proved in `not_exists_nonempty_block_set_satisfiesMaxRunLength_one`) and $\{0,1,2,3\}^0$ has size
-$1 < 3$, `exists_block_set_card_ge_three_mul_four_pow_satisfiesMaxRunLength` includes the explicit
-boundary guard `2 ≤ m`.
+In Theorem 1 (`main.tex:702–710`, `arXiv:2103.03540v1`), the vector notation
+$\mathbf{v} = (v_1, \dots, v_m)$ and integer cardinality formula $3 \cdot 4^{m-1}$ assume positive
+block length $m \ge 1$ (since $3 \cdot 4^{0-1} = 3/4 \notin \mathbb{N}$), while the source statement
+omits the lower bound $m \ge 2$ required among $m \ge 1$: no nonempty subset of $\{0,1,2,3\}^1$
+has all concatenations of run-length at most $1$ (repeating any element yields a run of length
+$2$, proved in `not_exists_nonempty_block_set_satisfiesMaxRunLength_one`). Accordingly,
+`exists_block_set_card_ge_three_mul_four_pow_satisfiesMaxRunLength` includes the explicit boundary
+guard `2 ≤ m`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_03540
 
@@ -124,16 +125,16 @@ open scoped BigOperators Matrix
 abbrev Nucleotide : Type := Fin 4
 
 /-- Adenine ($A = 0$). -/
-def nucleotideA : Nucleotide := 0
+@[expose] def nucleotideA : Nucleotide := 0
 
 /-- Cytosine ($C = 1$). -/
-def nucleotideC : Nucleotide := 1
+@[expose] def nucleotideC : Nucleotide := 1
 
 /-- Guanine ($G = 2$). -/
-def nucleotideG : Nucleotide := 2
+@[expose] def nucleotideG : Nucleotide := 2
 
 /-- Thymine ($T = 3$). -/
-def nucleotideT : Nucleotide := 3
+@[expose] def nucleotideT : Nucleotide := 3
 
 lemma nucleotideA_def : nucleotideA = 0 := rfl
 lemma nucleotideC_def : nucleotideC = 1 := rfl
@@ -158,7 +159,7 @@ lemma nucleotide_cases (b : Nucleotide) :
    revert b; decide
 
 /-- Boolean predicate identifying the GC nucleotides $C = 1$ and $G = 2$. -/
-def isGCBase (b : Nucleotide) : Bool :=
+@[expose] def isGCBase (b : Nucleotide) : Bool :=
   b == 1 || b == 2
 
 lemma isGCBase_def (b : Nucleotide) : isGCBase b = (b == 1 || b == 2) := rfl
@@ -184,7 +185,7 @@ lemma isGCBase_eq_false_iff (b : Nucleotide) :
   revert b; decide
 
 /-- The number $\eta(G, C)$ of $C$ ($1$) and $G$ ($2$) bases in a DNA strand `v`. -/
-def gcCount (v : List Nucleotide) : ℕ :=
+@[expose] def gcCount (v : List Nucleotide) : ℕ :=
   v.countP isGCBase
 
 lemma gcCount_def (v : List Nucleotide) : gcCount v = v.countP isGCBase := rfl
@@ -222,7 +223,7 @@ lemma gcCount_eq_count_C_add_count_G (v : List Nucleotide) :
     omega
 
 /-- The GC count $\eta(G, C)$ of a fixed-length nucleotide tuple `v : Fin n → Nucleotide`. -/
-def tupleGCCount {n : ℕ} (v : Fin n → Nucleotide) : ℕ :=
+@[expose] def tupleGCCount {n : ℕ} (v : Fin n → Nucleotide) : ℕ :=
   gcCount (List.ofFn v)
 
 lemma tupleGCCount_def {n : ℕ} (v : Fin n → Nucleotide) :
@@ -250,13 +251,13 @@ lemma tupleGCCount_eq_card_filter {n : ℕ} (v : Fin n → Nucleotide) :
     tupleGCCount v = (Finset.univ.filter (fun i : Fin n ↦ isGCBase (v i) = true)).card := by
   rw [tupleGCCount_eq_sum, Finset.card_filter]
 
-/-- The GC balance ratio $r_{GC} = \eta(G, C) / n$ of a DNA strand `v`
-(with $r_{GC}([]) = 0$ on the empty strand). -/
+/-- Definition 1 (`main.tex:613–619`): the GC balance ratio $r_{GC} = \eta(G, C) / n$ of a DNA
+strand `v` (with $r_{GC}([]) = 0$ on the empty strand). -/
 noncomputable def gcBalanceRatio (v : List Nucleotide) : ℝ :=
   (gcCount v : ℝ) / (v.length : ℝ)
 
 lemma gcBalanceRatio_def (v : List Nucleotide) :
-    gcBalanceRatio v = (gcCount v : ℝ) / (v.length : ℝ) := rfl
+    gcBalanceRatio v = (gcCount v : ℝ) / (v.length : ℝ) := by rfl
 
 @[simp, grind =] lemma gcBalanceRatio_nil : gcBalanceRatio [] = 0 := by
   simp [gcBalanceRatio]
@@ -276,7 +277,7 @@ noncomputable def tupleGCBalanceRatio {n : ℕ} (v : Fin n → Nucleotide) : ℝ
   (tupleGCCount v : ℝ) / (n : ℝ)
 
 lemma tupleGCBalanceRatio_def {n : ℕ} (v : Fin n → Nucleotide) :
-    tupleGCBalanceRatio v = (tupleGCCount v : ℝ) / (n : ℝ) := rfl
+    tupleGCBalanceRatio v = (tupleGCCount v : ℝ) / (n : ℝ) := by rfl
 
 /-- The tuple GC balance ratio coincides with the list GC balance ratio of `List.ofFn v`. -/
 lemma tupleGCBalanceRatio_eq_gcBalanceRatio_ofFn {n : ℕ} (v : Fin n → Nucleotide) :
@@ -293,7 +294,8 @@ lemma tupleGCBalanceRatio_le_one {n : ℕ} (v : Fin n → Nucleotide) :
   rw [tupleGCBalanceRatio_eq_gcBalanceRatio_ofFn]
   exact gcBalanceRatio_le_one _
 
-/-- A DNA strand `v` is $\alpha$-GC-balanced if $1/2 - \alpha \le r_{GC}(v) \le 1/2 + \alpha$. -/
+/-- Definition 1 (`main.tex:613–619`): a DNA strand `v` is $\alpha$-GC-balanced if
+$1/2 - \alpha \le r_{GC}(v) \le 1/2 + \alpha$. -/
 def IsGCBalanced (α : ℝ) (v : List Nucleotide) : Prop :=
   1 / 2 - α ≤ gcBalanceRatio v ∧ gcBalanceRatio v ≤ 1 / 2 + α
 
@@ -363,8 +365,9 @@ lemma not_isGCBalanced_aaaa :
 
 /-! ## Section II: Maximum Run-Length (Definition 2) -/
 
-/-- The maximum contiguous run length of identical nucleotides in a DNA strand `v`. -/
-def maxRunLength (v : List Nucleotide) : ℕ :=
+/-- Definition 2 (`main.tex:622–624`): the maximum contiguous run length of identical nucleotides in
+a DNA strand `v`. -/
+@[expose] def maxRunLength (v : List Nucleotide) : ℕ :=
   (Finset.univ : Finset Nucleotide).sup (fun a ↦ List.longestRun a v)
 
 lemma maxRunLength_def (v : List Nucleotide) :
@@ -389,8 +392,9 @@ lemma maxRunLength_le_iff (v : List Nucleotide) (m : ℕ) :
   unfold maxRunLength
   simp
 
-/-- Predicate asserting that a DNA strand `v` satisfies maximum run-length limit `m`. -/
-def SatisfiesMaxRunLength (m : ℕ) (v : List Nucleotide) : Prop :=
+/-- Definition 2 (`main.tex:622–624`): predicate asserting that a DNA strand `v` satisfies maximum
+run-length limit `m`. -/
+@[expose] def SatisfiesMaxRunLength (m : ℕ) (v : List Nucleotide) : Prop :=
   maxRunLength v ≤ m
 
 lemma satisfiesMaxRunLength_def (m : ℕ) (v : List Nucleotide) :
@@ -574,10 +578,10 @@ theorem satisfiesMaxRunLength_iff_forall_getElem (m : ℕ) (v : List Nucleotide)
 
 /-! ## Section III-B.1: Constrained Block Set $\mathbf{X}_i$, Lemma 1, and Theorem 1 -/
 
-/-- The constrained block set $\mathbf{X}_i = \{\mathbf{x} \in \{0, 1, 2, 3\}^m \mid x_i \neq
-x_{i+1}\}$, indexed using 0-based position `i` with `i + 1 < m` (corresponding to 1-based index
-$1 \le i \le m - 1$). -/
-def runLengthBlockSet (m i : ℕ) : Finset (Fin m → Nucleotide) :=
+/-- Lemma 1 (`main.tex:679–687`): the constrained block set
+$\mathbf{X}_i = \{\mathbf{x} \in \{0, 1, 2, 3\}^m \mid x_i \neq x_{i+1}\}$, indexed using 0-based
+position `i` with `i + 1 < m` (corresponding to 1-based index $1 \le i \le m - 1$). -/
+@[expose] def runLengthBlockSet (m i : ℕ) : Finset (Fin m → Nucleotide) :=
   Finset.univ.filter fun x ↦ ∃ h : i + 1 < m, x ⟨i, Nat.lt_of_succ_lt h⟩ ≠ x ⟨i + 1, h⟩
 
 lemma runLengthBlockSet_def (m i : ℕ) :
@@ -606,7 +610,7 @@ lemma lemma1_example_mem_runLengthBlockSet :
   decide
 
 /-- Concatenation of a list of length-$m$ nucleotide blocks into a single DNA strand. -/
-def concatBlocks {m : ℕ} (xs : List (Fin m → Nucleotide)) : List Nucleotide :=
+@[expose] def concatBlocks {m : ℕ} (xs : List (Fin m → Nucleotide)) : List Nucleotide :=
   (xs.map List.ofFn).flatten
 
 lemma concatBlocks_def {m : ℕ} (xs : List (Fin m → Nucleotide)) :
@@ -665,8 +669,8 @@ lemma getElem_concatBlocks {m : ℕ} (xs : List (Fin m → Nucleotide)) {q r : �
       rw [List.getElem_append_right hle]
       simpa [hsub] using ih hq' hidx'
 
-/-- If every block in `xs` belongs to `runLengthBlockSet m i`, then `concatBlocks xs` satisfies
-maximum run-length limit `m`. -/
+/-- Lemma 1 (`main.tex:679–699`): if every block in `xs` belongs to `runLengthBlockSet m i`, then
+`concatBlocks xs` satisfies maximum run-length limit `m`. -/
 theorem satisfiesMaxRunLength_concatBlocks_of_mem_runLengthBlockSet {m i : ℕ}
     {xs : List (Fin m → Nucleotide)}
     (hxs : ∀ x ∈ xs, x ∈ runLengthBlockSet m i) :
@@ -914,8 +918,8 @@ private lemma duplicateCoordAt_dropSuccCoordAt_of_eq {m i : ℕ} (hi : i + 1 < m
     · have hsub : j - 1 + 1 = j := by omega
       simp [h1, h2, hsub]
 
-/-- For every `i` with `i + 1 < m`, the constrained block set $\mathbf{X}_i$ has exact cardinality
-$|\mathbf{X}_i| = 3 \cdot 4^{m-1}$. -/
+/-- Theorem 1 (`main.tex:702–710`): for every `i` with `i + 1 < m`, the constrained block set
+$\mathbf{X}_i$ has exact cardinality $|\mathbf{X}_i| = 3 \cdot 4^{m-1}$. -/
 theorem card_runLengthBlockSet {m i : ℕ} (hi : i + 1 < m) :
     (runLengthBlockSet m i).card = 3 * 4 ^ (m - 1) := by
   let p : (Fin m → Nucleotide) → Prop :=
@@ -947,9 +951,9 @@ theorem card_runLengthBlockSet {m i : ℕ} (hi : i + 1 < m) :
     ring
   omega
 
-/-- For every block length $m \ge 2$, there exists a subset $S \subseteq \{0, 1, 2, 3\}^m$ of size
-at least $3 \cdot 4^{m-1}$ such that any DNA strand formed by concatenating vectors from $S$ has
-maximum run-length at most $m$. -/
+/-- Theorem 1 (`main.tex:702–710`): for every block length $m \ge 2$, there exists a subset
+$S \subseteq \{0, 1, 2, 3\}^m$ of size at least $3 \cdot 4^{m-1}$ such that any DNA strand formed by
+concatenating vectors from $S$ has maximum run-length at most $m$. -/
 theorem exists_block_set_card_ge_three_mul_four_pow_satisfiesMaxRunLength {m : ℕ} (hm : 2 ≤ m) :
     ∃ S : Finset (Fin m → Nucleotide),
       3 * 4 ^ (m - 1) ≤ S.card ∧
@@ -961,9 +965,10 @@ theorem exists_block_set_card_ge_three_mul_four_pow_satisfiesMaxRunLength {m : �
   · intro xs hxs
     exact satisfiesMaxRunLength_concatBlocks_of_mem_runLengthBlockSet hxs
 
-/-- Sharpness of Theorem 1 at $m = 1$: no nonempty subset $S \subseteq \{0, 1, 2, 3\}^1$ has the
-property that arbitrary concatenations of elements from $S$ satisfy maximum run-length $1$
-(since repeating any element `x ∈ S` produces a homopolymer run of length $2$). -/
+/-- Sharpness of Theorem 1 (`main.tex:702–710`) at $m = 1$: no nonempty subset
+$S \subseteq \{0, 1, 2, 3\}^1$ has the property that arbitrary concatenations of elements from $S$
+satisfy maximum run-length $1$ (since repeating any element `x ∈ S` produces a homopolymer run of
+length $2$). -/
 theorem not_exists_nonempty_block_set_satisfiesMaxRunLength_one :
     ¬ ∃ S : Finset (Fin 1 → Nucleotide),
       S.Nonempty ∧

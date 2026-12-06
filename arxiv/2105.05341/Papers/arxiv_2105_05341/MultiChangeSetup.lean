@@ -51,7 +51,7 @@ From `main.tex` (`arXiv:2105.05341v1`), Sections 3.3–3.4:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function Set
 open scoped BigOperators
@@ -62,7 +62,7 @@ namespace Papers.arxiv_2105_05341
 
 /-- Predicate asserting that `τ : Fin k → ℕ` is a strictly increasing sequence of `k` interior
 change-point locations in `(0, N)`. -/
-def IsOrderedCuts (N k : ℕ) (τ : Fin k → ℕ) : Prop :=
+@[nolint defsWithUnderscore, expose] def IsOrderedCuts (N k : ℕ) (τ : Fin k → ℕ) : Prop :=
   StrictMono τ ∧ ∀ i : Fin k, 0 < τ i ∧ τ i < N
 
 /-- Definitional unfolding of `IsOrderedCuts`. -/
@@ -95,6 +95,7 @@ lemma canonicalCuts_ofFn_of_isOrderedCuts {N k : ℕ} {τ : Fin k → ℕ}
   exact hτ.2 i
 
 /-- Extended boundary-and-cut vector `(0, τ_0, ..., τ_{k-1}, N) : Fin (k + 2) → ℕ`. -/
+@[nolint defsWithUnderscore, expose]
 def extendedCut (N k : ℕ) (τ : Fin k → ℕ) (i : Fin (k + 2)) : ℕ :=
   if h0 : i.1 = 0 then 0 else if hk1 : i.1 = k + 1 then N else τ ⟨i.1 - 1, by omega⟩
 
@@ -163,6 +164,7 @@ theorem segmentIntervals_ofFn_of_isOrderedCuts {N k : ℕ} (hN : 0 < N) {τ : Fi
 
 /-- Ordered list of detected change-point locations in sequence `j` across those `i : Fin k`
 for which `j ∈ C i`. -/
+@[nolint defsWithUnderscore, expose]
 def seqDetectedCuts {V k : ℕ} (C : Fin k → Finset (Fin V)) (τHatSeq : Fin V → Fin k → ℕ)
     (j : Fin V) : List ℕ :=
   (((Finset.univ : Finset (Fin k)).filter (fun i ↦ j ∈ C i)).sort (· ≤ ·)).map (τHatSeq j)
@@ -182,6 +184,7 @@ lemma mem_seqDetectedCuts {V k : ℕ} (C : Fin k → Finset (Fin V)) (τHatSeq :
 
 /-- Multi-cut within-group variance aggregation objective `\hat{G}(\tau_1, \dots, \tau_k)`
 evaluated on reconstructed per-sequence parameter vectors across `V` Bernoulli sequences. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def multiCutVariance {V k : ℕ} (E : Fin V → ℕ → ℕ)
     (C : Fin k → Finset (Fin V)) (τHatSeq : Fin V → Fin k → ℕ) (N : ℕ)
     (τ : Fin k → ℕ) : ℝ :=
@@ -211,6 +214,7 @@ theorem reconstructedParamVec_mem_Icc {V : ℕ} (E : Fin V → ℕ → ℕ) (cut
 
 /-- Maximum normalized change-point estimation error
 `\max_{0 \le i < k} |\tau_i / N - \gamma^*_{i+1}|`. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def maxChangePointError {k : ℕ} (hk : 1 ≤ k) (τ : Fin k → ℕ) (N : ℕ)
     (γStar : Fin (k + 2) → ℝ) : ℝ :=
   (Finset.univ : Finset (Fin k)).sup' ⟨⟨0, hk⟩, Finset.mem_univ _⟩
@@ -244,7 +248,7 @@ theorem maxChangePointError_lt_iff {k : ℕ} (hk : 1 ≤ k) (τ : Fin k → ℕ)
 
 /-- Minimum spacing `\min_{0 \le i \le k} (\gamma^*_{i+1} - \gamma^*_i)` between consecutive
 normalized change-point locations `\gamma^* : \mathrm{Fin}(k + 2) \to \mathbb{R}`. -/
-def minGap {k : ℕ} (γStar : Fin (k + 2) → ℝ) : ℝ :=
+@[nolint defsWithUnderscore, expose] def minGap {k : ℕ} (γStar : Fin (k + 2) → ℝ) : ℝ :=
   (Finset.univ : Finset (Fin (k + 1))).inf' ⟨0, Finset.mem_univ _⟩
     fun i ↦ γStar i.succ - γStar i.castSucc
 
@@ -278,6 +282,7 @@ lemma minGap_le_sub_of_lt {k : ℕ} {γStar : Fin (k + 2) → ℝ} (hγ : Monoto
   linarith
 
 /-- Minimum squared coordinate jump across active encoded sequences and true change points. -/
+@[nolint defsWithUnderscore, expose]
 def minJumpSq {k V : ℕ} (p : Fin V → Fin (k + 1) → ℝ) (C : Fin k → Finset (Fin V))
     (hk : 1 ≤ k) (hC_ne : ∀ i : Fin k, (C i).Nonempty) : ℝ :=
   (Finset.univ : Finset (Fin k)).inf' ⟨⟨0, hk⟩, Finset.mem_univ _⟩
@@ -301,16 +306,17 @@ theorem minJumpSq_nonneg {k V : ℕ} (p : Fin V → Fin (k + 1) → ℝ) (C : Fi
   exact le_trans (sq_nonneg _)
     (Finset.le_sup' (fun j' ↦ (p j' i.castSucc - p j' i.succ) ^ 2) hj₀)
 
-/-- Positivity of `minJumpSq` whenever every active channel has a nonzero parameter jump. -/
+/-- Positivity of `minJumpSq` whenever every change point has at least one active channel in `C i`
+with a nonzero parameter jump. -/
 theorem minJumpSq_pos {k V : ℕ} {p : Fin V → Fin (k + 1) → ℝ} {C : Fin k → Finset (Fin V)}
     (hk : 1 ≤ k) (hC_ne : ∀ i : Fin k, (C i).Nonempty)
-    (hC_iff : ∀ (i : Fin k) (j : Fin V), j ∈ C i ↔ p j i.castSucc ≠ p j i.succ) :
+    (hC_jump : ∀ i : Fin k, ∃ j ∈ C i, p j i.castSucc ≠ p j i.succ) :
     0 < minJumpSq p C hk hC_ne := by
   have hne : (Finset.univ : Finset (Fin k)).Nonempty := ⟨⟨0, hk⟩, Finset.mem_univ _⟩
   rw [minJumpSq_def, Finset.lt_inf'_iff hne]
   intro i _
-  obtain ⟨j, hj⟩ := hC_ne i
-  exact lt_of_lt_of_le (sq_pos_of_ne_zero (sub_ne_zero.mpr ((hC_iff i j).mp hj)))
+  obtain ⟨j, hj, hne_j⟩ := hC_jump i
+  exact lt_of_lt_of_le (sq_pos_of_ne_zero (sub_ne_zero.mpr hne_j))
     (Finset.le_sup' (fun j' ↦ (p j' i.castSucc - p j' i.succ) ^ 2) hj)
 
 /-- For every change point `i`, there exists an active channel `j ∈ C i` whose squared jump is at
@@ -327,6 +333,7 @@ theorem exists_mem_minJumpSq_le {k V : ℕ} (p : Fin V → Fin (k + 1) → ℝ)
 
 /-- Maximum absolute deviation `\zeta_i = \max_{j \in C_i} |\hat{\tau}_i^{(j)} - \tau^*_{i+1}|`
 of sequence-specific change-point estimators from `\tau^*_{i+1}` across `j \in C_i`. -/
+@[nolint defsWithUnderscore, expose]
 def seqCutMaxDev {V k : ℕ} (C : Fin k → Finset (Fin V)) (τHatSeq : Fin V → Fin k → ℕ)
     (τStar : Fin (k + 2) → ℕ) (i : Fin k) : ℕ :=
   (C i).sup fun j ↦ Int.natAbs ((τHatSeq j i : ℤ) - (τStar i.succ.castSucc : ℤ))

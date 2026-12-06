@@ -157,9 +157,9 @@ private lemma one_le_abs_pnat_sub {n m : ℕ+} (hne : n ≠ m) :
 
 /-! ### Corollary 1: Negatively correlated real `L²` random variables -/
 
-/-- Almost sure convergence for a series of negatively correlated real `L²` random variables
-with unit second moments under the weighted `ℓ²` log condition
-`∑ |a_n|² (log₂(n + 1))² < ∞`. -/
+/-- **Corollary 1** (`main.tex:221-224`, label: `th02`): almost sure convergence for a series of
+negatively correlated real `L²` random variables with unit second moments under the weighted `ℓ²`
+log condition `∑ |a_n|² (log₂(n + 1))² < ∞`. -/
 theorem corollary1_negatively_correlated {Ω 𝕜 : Type*} [MeasurableSpace Ω] [RCLike 𝕜]
     {P : Measure Ω} {a : ℕ → 𝕜} {X : ℕ → Ω → ℝ}
     (hX_meas : ∀ n : ℕ+, AEStronglyMeasurable (X n) P)
@@ -256,9 +256,9 @@ theorem corollary1_negatively_correlated {Ω 𝕜 : Type*} [MeasurableSpace Ω] 
 
 /-! ### Corollary 2: Bounded weighted Gram operators on `ℓ²` -/
 
-/-- Almost sure convergence when the weighted Gram matrix `‖γ(n, m)‖ n^{-b} m^{-b}` (`b ≥ 0`)
-represents a bounded linear operator on `ℓ²(ℕ⁺, ℝ)` and
-`∑ |a_n|² n^{2b} (log₂(n + 1))² < ∞`. -/
+/-- **Corollary 2** (`main.tex:238-250`, Eq. (2), label: `VK1`): almost sure convergence when the
+weighted Gram matrix `‖γ(n, m)‖ n^{-b} m^{-b}` (`b ≥ 0`) represents a bounded linear operator on
+`ℓ²(ℕ⁺, ℝ)` and `∑ |a_n|² n^{2b} (log₂(n + 1))² < ∞`. -/
 theorem corollary2_bounded_weighted_gram {Ω 𝕜 : Type*} [MeasurableSpace Ω] [RCLike 𝕜]
     {P : Measure Ω} {a : ℕ → 𝕜} {X : ℕ → Ω → 𝕜} {b : ℝ}
     (_hb : 0 ≤ b) (hX : ∀ n : ℕ+, MemLp (X n) 2 P)
@@ -879,9 +879,10 @@ private lemma row_sum_power_kernel_uniform {α b : ℝ}
         (Real.rpow_le_rpow_of_exponent_le hm1 (neg_le_neg (min_le_left _ _)))
         (by positivity) (by positivity)
 
-/-- Power-decay Gram convergence criterion for `L²` random sequences with uniformly bounded
-diagonal second moments `‖γ(n, n)‖ ≤ D` and off-diagonal power decay
-`‖γ(n, m)‖ ≤ K |n - m|^{-α}` (`K > 0`, `α ≥ 0`, `b ≥ 0`, `b > (1 - α) / 2`). -/
+/-- **Corollary 3** (`main.tex:267-269`, label: `Ferdinand`, repaired with `0 ≤ b`): power-decay
+Gram convergence criterion for `L²` random sequences with uniformly bounded diagonal second moments
+`‖γ(n, n)‖ ≤ D` and off-diagonal power decay `‖γ(n, m)‖ ≤ K |n - m|^{-α}`
+(`K > 0`, `α ≥ 0`, `b ≥ 0`, `b > (1 - α) / 2`). -/
 theorem corollary3_power_decay_gram {Ω 𝕜 : Type*} [MeasurableSpace Ω] [RCLike 𝕜]
     {P : Measure Ω} {a : ℕ → 𝕜} {X : ℕ → Ω → 𝕜} {K D α b : ℝ}
     (hK : 0 < K) (hD : 0 ≤ D) (hα : 0 ≤ α) (hb0 : 0 ≤ b) (hb : (1 - α) / 2 < b)
@@ -891,7 +892,7 @@ theorem corollary3_power_decay_gram {Ω 𝕜 : Type*} [MeasurableSpace Ω] [RCLi
     (ha : Summable fun n : ℕ+ ↦
       ‖a n‖ ^ 2 * (n : ℝ) ^ (2 * b) * (Real.logb 2 ((n : ℝ) + 1)) ^ 2) :
     Summable (menshovWeight P a X) ∧
-      ∀ᵐ ω ∂P, ∃ S : 𝕜, Tendsto (fun N : ℕ ↦ partialSum a X N ω) atTop (nhds S) := by
+      ∀ᵐ ω ∂P, ∃ S : 𝕜, Tendsto (fun N ↦ partialSum a X N ω) atTop (nhds S) := by
   obtain ⟨M, hM0, hM⟩ := row_sum_power_kernel_uniform hα hb0 hb
   let β : ℕ+ → ℕ+ → ℝ := fun n m ↦ ‖gramEntry P X n m‖ * (n : ℝ) ^ (-b) * (m : ℝ) ^ (-b)
   let p : ℕ+ → ℝ := fun n ↦ (n : ℝ) ^ (-b)
@@ -947,8 +948,9 @@ theorem corollary3_power_decay_gram {Ω 𝕜 : Type*} [MeasurableSpace Ω] [RCLi
   obtain ⟨T, _, hT⟩ := schur_test_bounded_operator hβ_nonneg hβ_symm hp_pos hC hrow
   exact corollary2_bounded_weighted_gram hb0 hX T hT ha
 
-/-- Power-decay Gram convergence criterion under the unit second-moment condition
-`𝔼[‖X_n‖^2] = 1` (`K > 0`, `α ≥ 0`, `b ≥ 0`, `b > (1 - α) / 2`). -/
+/-- **Corollary 3** (`main.tex:267-269`, label: `Ferdinand`, repaired with `0 ≤ b`): power-decay
+Gram convergence criterion under the unit second-moment condition `𝔼[‖X_n‖^2] = 1`
+(`K > 0`, `α ≥ 0`, `b ≥ 0`, `b > (1 - α) / 2`). -/
 theorem corollary3_unit_second_moment {Ω 𝕜 : Type*} [MeasurableSpace Ω] [RCLike 𝕜]
     {P : Measure Ω} {a : ℕ → 𝕜} {X : ℕ → Ω → 𝕜} {K α b : ℝ}
     (hK : 0 < K) (hα : 0 ≤ α) (hb0 : 0 ≤ b) (hb : (1 - α) / 2 < b)

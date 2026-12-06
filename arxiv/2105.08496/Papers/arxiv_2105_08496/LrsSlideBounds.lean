@@ -25,8 +25,8 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the longest repeating suffix (`lrsLen`) / longest repeating prefix
 (`lrpLen`) potential telescoping proof of Crochemore et al.'s `O(σ n)` total slide upper bound
-(`\label{lem:sigma_slide_MAW_Crochemore}`) and the `O(d(n - d))` window-length total slide bound
-with tightness for `σ ≥ d + 1` (`\label{lem:d_slide_MAW}`) from Akagi et al., *Combinatorics of
+(Lemma 7) and the `O(d(n - d))` window-length total slide bound
+with tightness for `σ ≥ d + 1` (Lemma 9) from Akagi et al., *Combinatorics of
 minimal absent words for a sliding window* (`arXiv:2105.08496`), under standard Lean axioms.
 
 ## Main declarations
@@ -49,10 +49,8 @@ minimal absent words for a sliding window* (`arXiv:2105.08496`), under standard 
 
 ## Source correspondence
 
-Corresponds to `introduction.tex` (§1.1,
-`\label{eqn:Crochemore_bound}`, `\label{eqn:total_Crochremore}`) and
-`maw.tex` (§3.3, `\label{lem:sigma_slide_MAW_Crochemore}`,
-`\label{lem:d_slide_MAW}`).
+Corresponds to `introduction.tex` (§1.1, Equations (1) and (2)) and
+`maw.tex` (§3.3, Lemma 7 and Lemma 9).
 -/
 
 public section
@@ -353,7 +351,7 @@ private theorem telescope_sum_rev_succ_sub (g : ℕ → ℕ) :
     rw [Finset.sum_range_succ, hsum]
     exact ⟨by omega, by omega⟩
 
-/-- Concrete LRS/LRP telescoping upper bound (`\label{lem:sigma_slide_MAW_Crochemore}`): for every
+/-- Concrete LRS/LRP telescoping upper bound (Lemma 7): for every
 word `T : List α` and window length `d : ℕ`,
 `totalSlideChanges T d ≤ 8 * Fintype.card α * T.length`. -/
 theorem totalSlideChanges_le_eight_mul_card_mul_length (T : List α) (d : ℕ) :
@@ -450,7 +448,7 @@ theorem totalSlideChanges_le_eight_mul_card_mul_length (T : List α) (d : ℕ) :
     exact (totalSlideChanges_le_sum_ext_red T d).trans
       ((Nat.add_le_add hext_le hred_le).trans_eq (by ring))
 
-/-- Asymptotic `O(σ n)` upper bound (`\label{lem:sigma_slide_MAW_Crochemore}`) over a fixed finite
+/-- Asymptotic `O(σ n)` upper bound (Lemma 7) over a fixed finite
 alphabet `α`. -/
 theorem isBigO_totalSlideChanges_card_mul_length (T : ℕ → List α) (d : ℕ → ℕ) :
     (fun k : ℕ ↦ (totalSlideChanges (T k) (d k) : ℝ)) =O[Filter.atTop]
@@ -458,7 +456,7 @@ theorem isBigO_totalSlideChanges_card_mul_length (T : ℕ → List α) (d : ℕ 
   isBigO_of_nat_bound 8 fun k ↦ by
     simpa [mul_assoc] using totalSlideChanges_le_eight_mul_card_mul_length (T k) (d k)
 
-/-- Uniform variable-alphabet `O(σ n)` upper bound (`\label{lem:sigma_slide_MAW_Crochemore}`) for
+/-- Uniform variable-alphabet `O(σ n)` upper bound (Lemma 7) for
 any family of strings `T k : List (Fin (σ k))` over alphabets of varying size `σ k`. -/
 theorem isBigO_totalSlideChanges_sigma_mul_length (σ : ℕ → ℕ)
     (T : ∀ k : ℕ, List (Fin (σ k))) (d : ℕ → ℕ) :
@@ -485,7 +483,7 @@ theorem totalSlideChanges_map_of_injective {β : Type*} [Fintype β] [DecidableE
     simp [window_def, List.map_drop, List.map_take]
   rw [hw i, hw (i + 1), List.card_symmDiff_minimalAbsentWords_map_of_injective hf]
 
-/-- Concrete upper bound (`\label{lem:d_slide_MAW}`): for every word `T : List α` and window
+/-- Concrete upper bound (Lemma 9): for every word `T : List α` and window
 length `d : ℕ`, `totalSlideChanges T d ≤ (4 * d + 2) * (T.length - d)`. -/
 theorem totalSlideChanges_le_mul_sub (T : List α) (d : ℕ) :
     totalSlideChanges T d ≤ (4 * d + 2) * (T.length - d) := by
@@ -506,7 +504,7 @@ theorem totalSlideChanges_le_six_mul_sub (T : List α) (d : ℕ) :
   · subst hd0; simp [totalSlideChanges_def]
   · exact (totalSlideChanges_le_mul_sub T d).trans (Nat.mul_le_mul_right _ (by omega))
 
-/-- Asymptotic `O(d(n - d))` upper bound (`\label{lem:d_slide_MAW}`) over a fixed finite alphabet
+/-- Asymptotic `O(d(n - d))` upper bound (Lemma 9) over a fixed finite alphabet
 `α`. -/
 theorem isBigO_totalSlideChanges_mul_sub (T : ℕ → List α) (d : ℕ → ℕ) :
     (fun k : ℕ ↦ (totalSlideChanges (T k) (d k) : ℝ)) =O[Filter.atTop]
@@ -514,7 +512,7 @@ theorem isBigO_totalSlideChanges_mul_sub (T : ℕ → List α) (d : ℕ → ℕ)
   isBigO_of_nat_bound 6 fun k ↦ by
     simpa [mul_assoc] using totalSlideChanges_le_six_mul_sub (T k) (d k)
 
-/-- Uniform variable-alphabet `O(d(n - d))` upper bound (`\label{lem:d_slide_MAW}`) for any family
+/-- Uniform variable-alphabet `O(d(n - d))` upper bound (Lemma 9) for any family
 `T k : List (Fin (σ k))`. -/
 theorem isBigO_totalSlideChanges_fin_mul_sub (σ : ℕ → ℕ)
     (T : ∀ k : ℕ, List (Fin (σ k))) (d : ℕ → ℕ) :
@@ -697,7 +695,7 @@ private theorem exists_totalSlideChanges_fin_ge_of_lt {d n : ℕ} (hd : 1 ≤ d)
   rw [totalSlideChanges_def, hT₀_len, mul_comm]
   simpa [Finset.sum_const, Finset.card_range, smul_eq_mul] using Finset.sum_le_sum hslide
 
-/-- Matching lower bound (`\label{lem:d_slide_MAW}`): when `1 ≤ d < n` and
+/-- Matching lower bound (Lemma 9): when `1 ≤ d < n` and
 `d + 1 ≤ Fintype.card α`, there exists a string `T' : List α` of length `n` with
 `(4 * d - 2) * (n - d) ≤ totalSlideChanges T' d`. -/
 theorem exists_totalSlideChanges_ge_of_lt_card {d n : ℕ} (hd : 1 ≤ d) (hdn : d < n)
@@ -742,7 +740,7 @@ private theorem exists_isTheta_mul_sub_of_witness {β : ℕ → Type*} [∀ k, F
   have h0 := totalSlideChanges_le_six_mul_sub (T' k) (d k)
   rw [(hspec k hk).1] at h0; simpa [mul_assoc] using h0
 
-/-- Tight `Θ(d(n - d))` characterization (`\label{lem:d_slide_MAW}`) over a fixed alphabet `α`
+/-- Tight `Θ(d(n - d))` characterization (Lemma 9) over a fixed alphabet `α`
 when `1 ≤ d k < n k` and `d k + 1 ≤ Fintype.card α` eventually. -/
 theorem exists_isTheta_totalSlideChanges_of_lt_card {d n : ℕ → ℕ}
     (h : ∀ᶠ k in Filter.atTop, 1 ≤ d k ∧ d k < n k ∧ d k + 1 ≤ Fintype.card α) :
@@ -756,7 +754,7 @@ theorem exists_isTheta_totalSlideChanges_of_lt_card {d n : ℕ → ℕ}
     (fun k hk ↦ exists_totalSlideChanges_ge_of_lt_card hk.1 hk.2.1 hk.2.2)
   exact ⟨T', fun k h1 h2 h3 ↦ hlen k ⟨h1, h2, h3⟩, hΘ⟩
 
-/-- Uniform variable-alphabet `Θ(d(n - d))` tightness (`\label{lem:d_slide_MAW}`) for growing
+/-- Uniform variable-alphabet `Θ(d(n - d))` tightness (Lemma 9) for growing
 window lengths `d k` and alphabet sizes `σ k` satisfying `1 ≤ d k < n k` and `d k + 1 ≤ σ k`. -/
 theorem exists_isTheta_totalSlideChanges_fin_of_lt_sigma {σ d n : ℕ → ℕ}
     (h : ∀ᶠ k in Filter.atTop, 1 ≤ d k ∧ d k < n k ∧ d k + 1 ≤ σ k) :

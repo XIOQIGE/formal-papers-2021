@@ -8,16 +8,17 @@ The notes below record statement adjustments and mathematical discrepancies iden
 
 ### 1. Section 2, Corollary 1 Summation Lower Bound
 
-- **Source location**: `main.tex`, Section 2, Corollary 1 (`arXiv:2101.04298v3`).
+- **Source location**: `main.tex:328-334`, Section 2, Corollary 1 (`arXiv:2101.04298v3`).
 - **Note**: Corollary 1 prints
   $$\sum_{n\in{\rm NR}(A)}(-1)^n n=-\frac{1}{2}\sum_{i=0}^{a_1-1}(-1)^{m_i}m_i+\frac{a_1}{4}\sum_{i=0}^{a_1-1}(-1)^{m_i}+\frac{a_1-1}{4}\,.$$
   Since $m_0 = 0$, the $i = 0$ summand in the first sum vanishes, whereas $(-1)^{m_0} = 1$ in the second sum. Including $i = 0$ in $\sum_{i=0}^{a_1-1}(-1)^{m_i}$ double-counts the $1$ already absorbed into $+\frac{a_1 - 1}{4}$ from Theorem 3, overshooting the true value by $+\frac{a_1}{4}$ for every odd $a_1$.
-- **Lean repair (`Papers/arxiv_2101_04298/WeightedSums.lean`)**:
-  - `Papers.arxiv_2101_04298.cor1` restricts both Apéry sums to `Finset.Ico 1 (a 0)` ($\sum_{i=1}^{a_1-1}$), yielding the exact identity for all odd $a_1$.
+- **Lean counterexample and repair (`Papers/arxiv_2101_04298/WeightedSums.lean`)**:
+  - `Papers.arxiv_2101_04298.cor1_printed_counterexample`: proves that the literal `Finset.range (a 0)` formula fails already on `![3, 4]` (and for any odd `a 0`).
+  - `Papers.arxiv_2101_04298.cor1`: restricts both Apéry sums to `Finset.Ico 1 (a 0)` ($\sum_{i=1}^{a_1-1}$), yielding the exact identity for all odd $a_1$.
 
 ### 2. Section 4, Impossibility Claim for $\lambda^a \ne 1$ and $\lambda^b = \lambda^c = 1$
 
-- **Source location**: `main.tex`, Section 4 (`arXiv:2101.04298v3`).
+- **Source location**: `main.tex:538`, Section 4 (`arXiv:2101.04298v3`).
 - **Note**: Section 4 asserts that under $\gcd(a, b, c) = 1$ and $a \mid \mathrm{lcm}(b, c)$, it is impossible for $\lambda^a \ne 1$ and $\lambda^b = \lambda^c = 1$ to hold simultaneously (the source writes $\zeta$). While $\gcd(a, b, c) = 1$ prevents $\lambda^a = \lambda^b = \lambda^c = 1$ for $\lambda \ne 1$, it does not prevent $\lambda^b = \lambda^c = 1$ with $\lambda^a \ne 1$ whenever $d = \gcd(b, c) > 1$: taking any primitive $d$-th root of unity $\lambda$ (for example $(a, b, c) = (15, 6, 10)$ with $\lambda = -1$, where $15 \mid 30 = \mathrm{lcm}(6, 10)$, $\gcd(15, 6, 10) = 1$, and $\{15, 6, 10\}$ is minimal) satisfies every standing assumption of Section 4 together with $\lambda^6 = \lambda^{10} = 1$ and $\lambda^{15} = -1 \ne 1$.
 - **Lean counterexample and repair (`Papers/arxiv_2101_04298/ThreeVariables.lean`)**:
   - `Papers.arxiv_2101_04298.exists_pow_ne_one_pow_b_eq_one_pow_c_eq_one`: constructs the explicit witness `(a, b, c, lam) = (15, 6, 10, -1)` in `ℚ` satisfying `0 < a`, `0 < b`, `0 < c`, `Nat.setGcd {a, b, c} = 1`, `a ∣ Nat.lcm b c`, `lam ≠ 0`, `lam ^ a ≠ 1`, `lam ^ b = 1`, and `lam ^ c = 1`.
@@ -39,7 +40,7 @@ The notes below record statement adjustments and mathematical discrepancies iden
 ## Scope
 
 - **Compiled source scope**: Formalizes all theorems, lemmas, corollaries, specializations, and concrete numerical examples in `main.tex` (`arXiv:2101.04298v3`). `Examples.lean` also includes supplementary worked examples: the `(3, 8)` example from an earlier preprint revision (`v1`, removed in `v3`) and two additional three-variable examples `(6, 9, 10)` and `(5, 15, 6)`.
-- **Mathematical representation**: Models representable semigroups directly via `AddSubmonoid.closure` in `ℕ`, `AddSubmonoid.IsNumericalSemigroup`, `AddSubmonoid.numericalFrobenius`, `AddSubmonoid.numericalGenus`, `AddSubmonoid.gapPowerSum`, `AddSubmonoid.gapWeightedPowerSum`, `AddSubmonoid.aperyMin`, and `AddSubmonoid.aperySet`, together with `Nat.eulerianNumber`, `Polynomial.hirzebruchEulerianPoly`, and `bernoulli`. All paper-specific symbols live in `namespace Papers.arxiv_2101_04298` and are exported through `Papers/arxiv-2101.04298.lean` (`Papers.arxiv_2101_04298`).
+- **Mathematical representation**: Models representable semigroups directly via `AddSubmonoid.closure` in `ℕ`, `AddSubmonoid.IsNumericalSemigroup`, `AddSubmonoid.numericalFrobenius`, `AddSubmonoid.numericalGenus`, `AddSubmonoid.gapPowerSum`, `AddSubmonoid.gapWeightedPowerSum`, `AddSubmonoid.aperyMin`, and `AddSubmonoid.aperySet`, together with `Nat.eulerianNumber`, `Polynomial.hirzebruchEulerianPoly`, and `bernoulli`. All paper-specific symbols live in `namespace Papers.arxiv_2101_04298` across `Papers/arxiv_2101_04298/*.lean`.
 - **Generality notes**:
   - Weighted formulas in `WeightedSums.lean` and `ThreeVariables.lean` are proved purely algebraically over arbitrary fields `K` (and `[CharZero K]` wherever `2`, `a 0`, or `c` appears in denominators or rational Bernoulli coefficients are embedded via `algebraMap ℚ K`), requiring no analytic convergence assumptions on `lam`.
   - In `BernoulliPowerSums.lean`, `th_h1` applies to all `μ : ℕ` (including `μ = 0`), and the Bernoulli index `κ - j + 1` is written `κ + 1 - j` so that `ℕ`-subtraction agrees with the mathematical index when `j = κ + 1`.
@@ -59,7 +60,7 @@ The notes below record statement adjustments and mathematical discrepancies iden
 | Section 2, Theorem 2 | `WeightedSums.lean` | `gapWeightedPowerSum_two_of_isNumericalSemigroup`, `th_h2` |
 | Section 2, Theorem 3 | `WeightedSums.lean` | `gapWeightedPowerSum_one_of_isNumericalSemigroup`, `th1` |
 | Section 2, Theorem 4 | `WeightedSums.lean` | `gapWeightedPowerSum_one_of_pow_eq_one`, `th1b` |
-| Section 2, Corollary 1 | `WeightedSums.lean` | `cor1` |
+| Section 2, Corollary 1 | `WeightedSums.lean` | `cor1`, `cor1_printed_counterexample` |
 | Section 2, two-variable $s^{(\lambda)}(a,b)$ & Eq. (3) | `WeightedSums.lean` | `weightedSylvesterSum_pair`, `weightedSylvesterSum_pair_of_pow_eq_one` |
 | Section 2.1, `(5, 17, 19, 23)` & `(3, 11, 17)` examples | `Examples.lean` | `numericalGaps_5_17_19_23`, `aperyMin_5_17_19_23`, `example_5_17_19_23_neg_one`, `example_5_17_19_23_two`, `example_5_17_19_23_omega`, `numericalGaps_3_11_17`, `aperyMin_3_11_17`, `example_3_11_17_neg_two` |
 | Supplementary worked example (`(3, 8)`, from `v1`) | `Examples.lean` | `numericalGaps_3_8`, `erratum_zeta8_candidate_pow_eq`, `erratum_zeta8_candidate_pow_ne_one`, `example_3_8_zeta8_repaired`, `erratum_3_8_zeta8_ne_paper` |

@@ -26,7 +26,7 @@ This module formalizes Sections III and IV-A/B of Feng Wang and Vincent K. N. La
 
 1. **Effective multihop channel gain (`effChannel`, `effChannel_mul_of_isAncestor`,
    `hop_mul_inv_effChannel_eq`)**: inductive product of one-hop D2D channel coefficients along
-   unique tree paths (`\eqref{eq.x_leaf}`–`\eqref{eq.y-j}`), multiplicative splitting along
+   unique tree paths (Eq. (7)–Eq. (12)), multiplicative splitting along
    ancestors, and one-hop channel inversion cancellation.
 2. **Multi-level OTA aggregation protocol and inductive tree expansion (`leafTxSignal`,
    `interRxSignal`, `interTxSignal`, `interTxSignal_eq_expanded`, `interRxSignal_eq_expanded`,
@@ -42,7 +42,7 @@ This module formalizes Sections III and IV-A/B of Feng Wang and Vincent K. N. La
 4. **Probabilistic AWGN MSE derivation (`effNoiseVar`, `aggNoise_normSq_integral_eq`,
    `reconstructedIVA_mse_integral_eq`)**: exact Bochner-integral second-moment identity for
    uncorrelated zero-mean AWGN across intermediate WDs and root `o`, recovering
-   `{\rm MSE}(\bm\eta, \gamma)` (`\eqref{eq.MSE}`).
+   `{\rm MSE}(\bm\eta, \gamma)` (Eq. (18)).
 5. **Source WDs' transmit power constraints (`powerSupportVec`, `effPowerBudget`,
    `decoupledPowerBound`, `leaf_txPower_iff`, `inter_expected_txPower_eq`,
    `inter_expected_txPower_le_iff_coupled`, `inter_coupled_iff_decoupled_of_const_and_equal_iva`)**:
@@ -69,16 +69,16 @@ Compiled source `main-single-column.tex` (`arXiv:2105.00471v1`):
 * Sec. III-A Eq. `(4)` (L223–236): `uniformQuantizeBitSum`, `digitalResourceBlocks`.
 * Sec. III-B Eq. `(6)` (L259–263): `effChannel`, `effChannel_mul_of_isAncestor`,
   `hop_mul_inv_effChannel_eq`.
-* Sec. III-B.1–2 `\eqref{eq.x_leaf}`–`\eqref{eq.x_intermediate}` (L268–282): `leafTxSignal`,
+* Sec. III-B.1–2 Eq. (7)–Eq. (9) (L268–282): `leafTxSignal`,
   `interTxSignal_of_leaf`, `interTxSignal_of_inter`.
-* Sec. III-B.3–4 & Remark 1 `\eqref{eq.level-l-OTA}`–`\eqref{eq.a-hat}` (L288–335):
+* Sec. III-B.3–4 & Remark 1 Eq. (10)–Eq. (16) (L288–335):
   `interRxSignal`, `interTxSignal`, `interTxSignal_eq_expanded`, `interRxSignal_eq_expanded`,
   `rootRxSignal`, `aggNoise`, `reconstructedIVA`, `rootRxSignal_eq_expanded`,
   `reconstructedIVA_eq_expanded`, `otaResourceBlocks`,
   `otaResourceBlocks_le_digitalResourceBlocks`, `otaResourceBlocks_lt_digitalResourceBlocks`.
-* Sec. IV-A `\eqref{eq.error}`–`\eqref{eq.MSE}` (L344–357): `effNoiseVar`,
+* Sec. IV-A Eq. (17)–Eq. (18) (L344–357): `effNoiseVar`,
   `aggNoise_normSq_integral_eq`, `reconstructedIVA_mse_integral_eq`.
-* Sec. IV-B `\eqref{eq.bar-power}` & Lemma 2 `\label{lem:Tx-power}` (L366–381):
+* Sec. IV-B Eq. (19) & Lemma 2 (L366–381):
   `powerSupportVec`, `effPowerBudget`, `decoupledPowerBound`, `leaf_txPower_iff`,
   `inter_expected_txPower_eq`, `inter_expected_txPower_le_iff_coupled`,
   `inter_coupled_iff_decoupled_of_const_and_equal_iva`.
@@ -88,8 +88,8 @@ Compiled source `main-single-column.tex` (`arXiv:2105.00471v1`):
 * Eq. `(4)` (L224) writes `\sum_{i=1}^Q` for the summation dummy variable
   while indexing `b^R_{i,q}` and `2^{-q}`; the true summation index is `q`
   (`uniformQuantizeBitSum`).
-* Equation `\eqref{eq.x_leaf}` (L269) writes `\eta` for `\eta_i` (defined on L271).
-* Equation `\eqref{eq.L-OTA}` (L318) writes `\mathcal{N}_K^+` under the first sum instead of
+* Eq. (7) (L269) writes `\eta` for `\eta_i` (defined on L271).
+* Eq. (15) (L318) writes `\mathcal{N}_K^+` under the first sum instead of
   the direct-neighbor set `\mathcal{N}_K = \mathcal{K}_1` stated on L316 (`rootRxSignal`).
 -/
 
@@ -231,7 +231,7 @@ section LeafSignal
 
 variable {V : Type*}
 
-/-- Analog transmit signal of a leaf WD `i \in \mathcal{K}_{\mathrm{leaf}}` (`\eqref{eq.x_leaf}`):
+/-- Analog transmit signal of a leaf WD `i \in \mathcal{K}_{\mathrm{leaf}}` (Eq. (7)):
 `x_i = (h_{i \to o}^* / |h_{i \to o}|^2) \eta_i a_i`. -/
 noncomputable def leafTxSignal {T : SimpleGraph V} (hT : T.IsTree) (h : V → V → ℂ) (o : V)
     (η a : V → ℂ) (i : V) : ℂ :=
@@ -250,7 +250,7 @@ section ProtocolExpansion
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Transmit signal `x_j` of WD `j` defined bottom-up along the rooted tree `(T, o)`
-(`\eqref{eq.x_leaf}`–`\eqref{eq.x-i}`): leaf WDs transmit `leafTxSignal`, while intermediate WDs
+(Eq. (7)–Eq. (11)): leaf WDs transmit `leafTxSignal`, while intermediate WDs
 add their received child superposition and local AWGN to `leafTxSignal`. -/
 noncomputable def interTxSignal {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyFinite]
     (h : V → V → ℂ) (o : V) (η a n : V → ℂ) (j : V) : ℂ :=
@@ -275,7 +275,7 @@ noncomputable def interTxSignal {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyFi
     j rfl
 
 /-- Received signal `y_j = \sum_{c \in \mathcal{N}_j \setminus \{\pi(j)\}} h_{j,c} x_c + n_j`
-at WD `j` during multi-level OTA aggregation (`\eqref{eq.level-l-OTA}`). -/
+at WD `j` during multi-level OTA aggregation (Eq. (10)). -/
 noncomputable def interRxSignal {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyFinite]
     (h : V → V → ℂ) (o : V) (η a n : V → ℂ) (j : V) : ℂ :=
   (∑ c ∈ hT.childrenFinset o j, h j c * interTxSignal hT h o η a n c) + n j
@@ -287,7 +287,7 @@ theorem interRxSignal_def {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyFinite]
   unfold interRxSignal; rfl
 
 /-- At a leaf WD `i \in \mathcal{K}_{\mathrm{leaf}}`, `interTxSignal` reduces to `leafTxSignal`
-(`\eqref{eq.x_leaf}`). -/
+(Eq. (7)). -/
 theorem interTxSignal_of_leaf {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyFinite]
     (h : V → V → ℂ) (o : V) (η a n : V → ℂ) {i : V} (hi : i ∈ leafWDs hT o) :
     interTxSignal hT h o η a n i = leafTxSignal hT h o η a i := by
@@ -298,7 +298,7 @@ theorem interTxSignal_of_leaf {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyFini
   · exact (h hi.2).elim
 
 /-- At an intermediate WD `j \in \mathcal{K}_{\mathrm{inter}}`, `interTxSignal` equals
-`interRxSignal + leafTxSignal` (`\eqref{eq.x_intermediate}`). -/
+`interRxSignal + leafTxSignal` (Eq. (9)). -/
 theorem interTxSignal_of_inter {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyFinite]
     (h : V → V → ℂ) (o : V) (η a n : V → ℂ) {j : V} (hj : j ∈ interWDs hT o) :
     interTxSignal hT h o η a n j =
@@ -435,7 +435,7 @@ theorem interTxSignal_eq_unified {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyF
       ring
 
 /-- Closed-form subtree expansion of the received signal `y_j` at an intermediate WD
-`j \in \mathcal{K}_{\mathrm{inter}}` (`\eqref{eq.y-j}`). -/
+`j \in \mathcal{K}_{\mathrm{inter}}` (Eq. (12)). -/
 theorem interRxSignal_eq_expanded {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyFinite]
     {h : V → V → ℂ} {o : V} (hchan : ∀ v ≠ o, effChannel hT h o v ≠ 0)
     (η a n : V → ℂ) {j : V} (hj : j ∈ interWDs hT o) :
@@ -475,7 +475,7 @@ theorem interRxSignal_eq_expanded {T : SimpleGraph V} (hT : T.IsTree) [T.Locally
   linear_combination htx
 
 /-- Closed-form subtree expansion of the transmit signal `x_j` at an intermediate WD
-`j \in \mathcal{K}_{\mathrm{inter}}` (`\eqref{eq.x-j}`). -/
+`j \in \mathcal{K}_{\mathrm{inter}}` (Eq. (13)). -/
 theorem interTxSignal_eq_expanded {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyFinite]
     {h : V → V → ℂ} {o : V} (hchan : ∀ v ≠ o, effChannel hT h o v ≠ 0)
     (η a n : V → ℂ) {j : V} (hj : j ∈ interWDs hT o) :
@@ -500,7 +500,7 @@ theorem aggNoise_def {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyFinite]
   unfold aggNoise; rfl
 
 /-- Received signal `y_o = \gamma^{-1} (\sum_{c \in \mathcal{N}_o} h_{o, c} x_c + n_o)`
-after receive filtering at destination WD `o` (`\eqref{eq.L-OTA}`). -/
+after receive filtering at destination WD `o` (Eq. (15)). -/
 noncomputable def rootRxSignal {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyFinite]
     (h : V → V → ℂ) (o : V) (η a n : V → ℂ) (γ : ℝ) : ℂ :=
   ((γ : ℂ))⁻¹ *
@@ -514,7 +514,7 @@ theorem rootRxSignal_def {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyFinite]
   unfold rootRxSignal; rfl
 
 /-- Reconstructed aggregated IVA `\hat{a} = y_o + a_o` at destination WD `o`
-(`\eqref{eq.a-hat}`). -/
+(Eq. (16)). -/
 noncomputable def reconstructedIVA {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyFinite]
     (h : V → V → ℂ) (o : V) (η a n : V → ℂ) (γ : ℝ) : ℂ :=
   rootRxSignal hT h o η a n γ + a o
@@ -524,7 +524,7 @@ theorem reconstructedIVA_def {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyFinit
     reconstructedIVA hT h o η a n γ = rootRxSignal hT h o η a n γ + a o := by
   unfold reconstructedIVA; rfl
 
-/-- End-to-end expansion of the root received signal (`\eqref{eq.L-OTA}`):
+/-- End-to-end expansion of the root received signal (Eq. (15)):
 `y_o = \sum_{i \neq o} (\eta_i / \gamma) a_i + \gamma^{-1} \tilde{n}`. -/
 theorem rootRxSignal_eq_expanded {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyFinite]
     {h : V → V → ℂ} {o : V} (hchan : ∀ v ≠ o, effChannel hT h o v ≠ 0)
@@ -576,7 +576,7 @@ theorem rootRxSignal_eq_expanded {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyF
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   ring
 
-/-- Error decomposition (`\eqref{eq.error}`):
+/-- Error decomposition (Eq. (17)):
 `\hat{a} - \sum_i a_i = \sum_{i \neq o} (\eta_i / \gamma - 1) a_i + \gamma^{-1} \tilde{n}`. -/
 theorem reconstructedIVA_eq_expanded {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyFinite]
     {h : V → V → ℂ} {o : V} (hchan : ∀ v ≠ o, effChannel hT h o v ≠ 0)
@@ -862,7 +862,7 @@ theorem aggNoise_normSq_integral_eq {T : SimpleGraph V} (hT : T.IsTree) [T.Local
   exact integral_normSq_weighted_sum μ (insert o (interWDs hT o))
     (fun j ↦ effChannel hT h o j) hint1 hint2 huncorr hvar
 
-/-- Computation MSE identity (`\eqref{eq.MSE}`, L350–355):
+/-- Computation MSE identity (Eq. (18), L350–355):
 `\mathbb{E}[|\hat{a} - \sum_i a_i|^2] = |\gamma^{-1} \bm\eta^T \bm a - \bm 1^T \bm a|^2 +
 \sigma^2 / \gamma^2`. -/
 theorem reconstructedIVA_mse_integral_eq {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyFinite]
@@ -979,7 +979,7 @@ theorem sum_powerSupportVec_eq {T : SimpleGraph V} (hT : T.IsTree) {o i : V} (hi
     exact ⟨fun h ↦ h.2, fun h ↦ ⟨hsub h, h⟩⟩
   rw [hfilt, Finset.sum_const, nsmul_eq_mul]
 
-/-- Effective transmit power budget `\bar{P}_i` of source WD `i` (`\eqref{eq.bar-power}`,
+/-- Effective transmit power budget `\bar{P}_i` of source WD `i` (Eq. (19),
 L367): equal to `P_i` for leaf WDs and
 `P_i - \sum_{j \in \mathcal{N}_i^+ \cap \mathcal{K}_{\mathrm{inter}}} |h_{j \to i}|^2 \sigma_j^2 -
 \sigma_i^2` for intermediate WDs. -/
@@ -1009,7 +1009,7 @@ theorem effPowerBudget_of_inter {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyFi
 
 /-- Decoupled transmit coefficient power bound
 `(|h_{i \to o}|^2 / |\bm{1}^T \bm{b}_i|^2) \bar{P}_i` for source WD `i`
-(`Lemma 2`, `\eqref{eq:power-x}`, L379). -/
+(`Lemma 2`, Eq. (20), L379). -/
 noncomputable def decoupledPowerBound {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyFinite]
     (h : V → V → ℂ) (o : V) (a : V → ℂ) (P σ_sq : V → ℝ) (i : V) : ℝ :=
   (‖effChannel hT h o i‖ ^ 2 / ‖∑ j ∈ Finset.univ.erase o, powerSupportVec hT o a i j‖ ^ 2) *
@@ -1022,8 +1022,8 @@ theorem decoupledPowerBound_def {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyFi
         effPowerBudget hT h o P σ_sq i := by
   unfold decoupledPowerBound; rfl
 
-/-- Lemma 2 (`\label{lem:Tx-power}`, leaf case): for a leaf WD `i \in \mathcal{K}_{\mathrm{leaf}}`,
-the transmit power constraint `|x_i|^2 \le P_i` (`\eqref{eq.power-x-leaf}`) is equivalent to
+/-- Lemma 2 (leaf case): for a leaf WD `i \in \mathcal{K}_{\mathrm{leaf}}`,
+the transmit power constraint `|x_i|^2 \le P_i` (Eq. (8)) is equivalent to
 `|\eta_i|^2 \le (|h_{i \to o}|^2 / |\bm{1}^T \bm{b}_i|^2) \bar{P}_i`. -/
 theorem leaf_txPower_iff {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyFinite]
     {h : V → V → ℂ} {o : V} (a η : V → ℂ) (P σ_sq : V → ℝ) {i : V}
@@ -1065,7 +1065,7 @@ theorem leaf_txPower_iff {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyFinite]
       _ = P i := by field_simp [hch_pos.ne', ha_pos.ne']
 
 /-- Expected transmit power `\mathbb{E}[|x_i|^2]` of an intermediate WD
-`i \in \mathcal{K}_{\mathrm{inter}}` under uncorrelated zero-mean AWGN (`\eqref{eq.power-x-inter}`,
+`i \in \mathcal{K}_{\mathrm{inter}}` under uncorrelated zero-mean AWGN (Eq. (14),
 L310). -/
 theorem inter_expected_txPower_eq {T : SimpleGraph V} (hT : T.IsTree) [T.LocallyFinite]
     {h : V → V → ℂ} {o : V} (hchan : ∀ v ≠ o, effChannel hT h o v ≠ 0)
@@ -1143,7 +1143,7 @@ theorem inter_expected_txPower_eq {T : SimpleGraph V} (hT : T.IsTree) [T.Locally
   simp_rw [htx_eq]
   rw [integral_normSq_const_add μ S hintN hintN2 hmeanN, hS_norm, hN2_int, add_assoc]
 
-/-- Lemma 2 (`\label{lem:Tx-power}`, intermediate WD coupled power form): the expected transmit
+/-- Lemma 2 (intermediate WD coupled power form): the expected transmit
 power constraint `\mathbb{E}[|x_i|^2] \le P_i` is equivalent to
 `|\sum_{j \in \{i\} \cup \mathcal{N}_i^+} \eta_j a_j|^2 \le |h_{i \to o}|^2 \bar{P}_i`. -/
 theorem inter_expected_txPower_le_iff_coupled {T : SimpleGraph V} (hT : T.IsTree)
@@ -1166,7 +1166,7 @@ theorem inter_expected_txPower_le_iff_coupled {T : SimpleGraph V} (hT : T.IsTree
     effPowerBudget_of_inter hT h o P σ_sq hi, ← div_le_iff₀' hch_pos]
   constructor <;> intro hle <;> linarith
 
-/-- Lemma 2 (`\label{lem:Tx-power}`, decoupled bound specialization): when `\eta_j = \eta_0` and
+/-- Lemma 2 (decoupled bound specialization): when `\eta_j = \eta_0` and
 `a_j = a_i` for all `j \in \{i\} \cup \mathcal{N}_i^+` (with `a_i \neq 0`), the intermediate WD
 power constraint reduces to `|\eta_0|^2 \le (|h_{i \to o}|^2 / |\bm{1}^T \bm{b}_i|^2) \bar{P}_i`. -/
 theorem inter_coupled_iff_decoupled_of_const_and_equal_iva {T : SimpleGraph V} (hT : T.IsTree)

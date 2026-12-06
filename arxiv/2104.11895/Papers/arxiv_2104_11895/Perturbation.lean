@@ -65,6 +65,7 @@ namespace Papers.arxiv_2104_11895
 
 /-- Dual correlation objective
 `G(u; ψ, θ) = |∑ i, ℓ'(-y_i f(x_i; θ)) y_i (⟪u, x_i ⊙ ψ⟫)_+|` (`text.tex:724, 1657`). -/
+@[nolint defsWithUnderscore]
 def dualCorr {d n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (θ : NetParams d m) (ψ : Fin d → ℝ) (u : EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -136,6 +137,7 @@ lemma dualCorr_sub_le {d n m : ℕ} {ℓ : ℝ → ℝ} {a_loss : ℝ}
 
 /-- Nonvanishing sign choice `if 0 ≤ S then 1 else -1` for inactive-neuron perturbation,
 agreeing with `sgn S` whenever `S ≠ 0` while preserving unit-norm weights at `S = 0`. -/
+@[nolint defsWithUnderscore]
 def perturbationSign (S : ℝ) : ℝ := if 0 ≤ S then 1 else -1
 
 lemma perturbationSign_def (S : ℝ) :
@@ -165,6 +167,7 @@ lemma perturbationSign_eq_sgn {S : ℝ} (hS : S ≠ 0) : perturbationSign S = sg
   · simp [hgt.le, sgn_pos hgt]
 
 /-- Perturbed second-layer weights `ã` replacing `a_{j₀}` by `perturbationSign S / √λ₀`. -/
+@[nolint defsWithUnderscore]
 def perturbNeuronA {m : ℕ} (a : Fin m → ℝ) (j₀ : Fin m) (lambda0 S : ℝ) : Fin m → ℝ :=
   Function.update a j₀ (perturbationSign S / Real.sqrt lambda0)
 
@@ -184,6 +187,7 @@ lemma perturbNeuronA_ne {m : ℕ} (a : Fin m → ℝ) {j₀ j : Fin m} (hj : j �
     (lambda0 S : ℝ) : perturbNeuronA a j₀ lambda0 S j = a j := by simp [hj]
 
 /-- Perturbed unit directions `ũ` replacing `u_{j₀}` by `perturbationSign S • v`. -/
+@[nolint defsWithUnderscore]
 def perturbNeuronU {d m : ℕ} (u : Fin m → EuclideanSpace ℝ (Fin d)) (j₀ : Fin m)
     (S : ℝ) (v : EuclideanSpace ℝ (Fin d)) : Fin m → EuclideanSpace ℝ (Fin d) :=
   Function.update u j₀ (perturbationSign S • v)
@@ -329,6 +333,7 @@ theorem perturbation_loss_decrease {d n m : ℕ} {ℓ : ℝ → ℝ} {a_loss : �
 /-- Repaired symmetric normalized finite grid `𝒜` over the support
 `{k : Fin d | ψ k = 1}` with step `1 / K`, where `K = max 1 ⌈n √r / λ₀⌉`
 (repairing `text.tex:726, 1657`). -/
+@[nolint defsWithUnderscore]
 def approxUnitBallGrid (d r n : ℕ) (lambda0 : ℝ) (ψ : Fin d → ℝ) :
     Finset (EuclideanSpace ℝ (Fin d)) :=
   let K : ℕ := max 1 (Nat.ceil ((n : ℝ) * Real.sqrt (r : ℝ) / lambda0))
@@ -504,6 +509,7 @@ theorem exists_approxUnitBallGrid_dualCorr_le {d r n m : ℕ} {ℓ : ℝ → ℝ
 
 /-- Unit-norm approximate maximizer `v*` of `dualCorr ℓ φ x y θ ψ` over `‖u‖ ≤ 1`,
 computed by maximizing over `approxUnitBallGrid d r n lambda0 ψ` and normalizing. -/
+@[nolint defsWithUnderscore]
 def approxDualMaximizer {d n m : ℕ} [NeZero d] (r : ℕ) (lambda0 : ℝ)
     (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ) (x : Fin n → EuclideanSpace ℝ (Fin d))
     (y : Fin n → ℝ) (θ : NetParams d m) (ψ : Fin d → ℝ) : EuclideanSpace ℝ (Fin d) :=

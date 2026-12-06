@@ -21,10 +21,10 @@ import Mathlib.Analysis.Normed.Operator.BanachSteinhaus
 import Mathlib.Topology.Algebra.Module.Spaces.WeakDual
 
 /-!
-# Section 5: Maximization of Lipschitz Affine Preorders and Erratum 2
+# Section 5: Maximization of Lipschitz Affine Preorders
 
 Formalizes Section 5 (`main.tex`, lines 1408–1483) of Ok & Weaver,
-*Lipschitz Bernoulli utility functions* (`arXiv:2104.11205`) under standard Lean axioms:
+*Lipschitz Bernoulli utility functions* (`arXiv:2104.11205v1`) under standard Lean axioms:
 
 1. **Definitions (`main.tex:1414-1433`)**: `IsWeakStarCompactLipZero`,
    `IsStrictlyIncreasingLipZero`, `maxSet`, and `argMaxSet` together with their `_def` and
@@ -32,10 +32,11 @@ Formalizes Section 5 (`main.tex`, lines 1408–1483) of Ok & Weaver,
 2. **Phelps Proposition 1.1 barycenter lemma (`main.tex:1439-1459`)**:
    - `isBounded_of_isWeakStarCompactLipZero` via Banach–Steinhaus on
      `OptimalTransport.ArensEellsSpace X`.
-   - `existsUnique_barycenter_lipZero`, `barycenter_integral_eq`, and equation `\label{argmax}`
+   - `existsUnique_barycenter_lipZero`, `barycenter_integral_eq`, and eq. (21)
      (`biUnion_argMaxSet_eq_biUnion_probMeasure`).
-3. **Erratum 2 (`maximization_nonconvex_counterexample`)**: explicit counterexample on `Fin 3`
-   showing that literal Proposition 5.1 fails when the choice set `P` is not convex.
+3. **Counterexamples to literal Proposition 5.1 (`maximization_nonconvex_counterexample`,
+   `maximization_empty_utility_counterexample`)**: explicit witnesses showing why convexity of
+   `P` and nonemptiness of `𝒰` are required for the upper maximizer inclusion.
 4. **Repaired Proposition 5.1 (`maximization_repaired`)**: `biUnion_argMaxSet_subset_maxSet`
    (unconditional on convexity of `P`), `maxSet_subset_biUnion_argMaxSet` (under
    `IsDeltaOneConvex P` and `𝒰.Nonempty`), and the combined sandwich inclusion.
@@ -370,9 +371,9 @@ theorem biUnion_argMaxSet_eq_biUnion_probMeasure
 
 end PhelpsBarycenter
 
-/-! ### 3. Erratum 2: Non-convex `P` Counterexample to Literal Proposition 5.1 -/
+/-! ### 3. Counterexamples to Literal Proposition 5.1 -/
 
-section Erratum2
+section CounterexampleProp5_1
 
 private lemma exists_lipZero_fin3_indicator (k : Fin 3) (hk : k ≠ 0) :
     let _inst : MetricSpace (Fin 3) := discreteMetricSpace (Fin 3)
@@ -666,7 +667,54 @@ theorem not_maximization_literal :
   have hpP : pStar ∈ P := ((mem_maxSet_iff P r pStar).1 hmax).1
   exact hnot (H r hpre haff 𝒰 𝒱 h𝒰 h𝒱 hconvU hconvV hcomp hinc hUne hVne P ⟨pStar, hpP⟩ hmax)
 
-end Erratum2
+/-- Counterexample showing that `𝒰.Nonempty` is also required for the upper inclusion in
+Proposition 5.1 even when `P` is convex and nonempty: with `𝒰 = ∅` (inducing total indifference),
+every element of `P` is maximal while `⋃ u ∈ ∅, argMaxSet P u = ∅`. -/
+theorem maximization_empty_utility_counterexample :
+    let _inst : MetricSpace (Fin 3) := discreteMetricSpace (Fin 3)
+    ∃ (r : TauCeti.WassersteinSpace 1 (Fin 3) → TauCeti.WassersteinSpace 1 (Fin 3) → Prop)
+      (𝒰 𝒱 : Set (OptimalTransport.LipZero (Fin 3) 0))
+      (P : Set (TauCeti.WassersteinSpace 1 (Fin 3)))
+      (pStar : TauCeti.WassersteinSpace 1 (Fin 3)),
+      IsPreorder (TauCeti.WassersteinSpace 1 (Fin 3)) r ∧
+        IsAffinePreorder r ∧
+        IsLipZeroMultiUtility r 𝒰 ∧ IsLipZeroMultiUtility r 𝒱 ∧
+        Convex ℝ 𝒰 ∧ Convex ℝ 𝒱 ∧
+        IsWeakStarCompactLipZero (0 : Fin 3) 𝒰 ∧
+        IsStrictlyIncreasingLipZero r 𝒱 ∧
+        IsDeltaOneConvex P ∧ P.Nonempty ∧
+        pStar ∈ maxSet P r ∧
+        pStar ∉ ⋃ u ∈ 𝒰, argMaxSet P (fun x ↦ u x) := by
+  let _inst : MetricSpace (Fin 3) := discreteMetricSpace (Fin 3)
+  let r : TauCeti.WassersteinSpace 1 (Fin 3) → TauCeti.WassersteinSpace 1 (Fin 3) → Prop :=
+    fun _ _ ↦ True
+  let 𝒰 : Set (OptimalTransport.LipZero (Fin 3) 0) := ∅
+  let 𝒱 : Set (OptimalTransport.LipZero (Fin 3) 0) := ∅
+  let P : Set (TauCeti.WassersteinSpace 1 (Fin 3)) := Set.univ
+  let pStar : TauCeti.WassersteinSpace 1 (Fin 3) := diracDeltaOne 0
+  refine ⟨r, 𝒰, 𝒱, P, pStar,
+    { refl := fun _ ↦ trivial, trans := fun _ _ _ _ _ ↦ trivial },
+    ?_, ?_, ?_, convex_empty, convex_empty, ?_, ?_, univ_isDeltaOneConvex,
+    ⟨pStar, mem_univ _⟩, ?_, ?_⟩
+  · rw [isAffinePreorder_iff]
+    intro _ _ _ _ _ _
+    exact Iff.rfl
+  · rw [isLipZeroMultiUtility_iff]
+    intro _ _
+    simp [r, 𝒰]
+  · rw [isLipZeroMultiUtility_iff]
+    intro _ _
+    simp [r, 𝒱]
+  · rw [isWeakStarCompactLipZero_iff]
+    simp [𝒰]
+  · rw [isStrictlyIncreasingLipZero_iff]
+    intro p q hpq
+    exact False.elim (((strictPart_apply r p q).1 hpq).2 trivial)
+  · rw [mem_maxSet_iff]
+    exact ⟨mem_univ _, fun q _ hqp ↦ ((strictPart_apply r q pStar).1 hqp).2 trivial⟩
+  · simp [𝒰]
+
+end CounterexampleProp5_1
 
 /-! ### 4. Repaired Proposition 5.1 (`maximization_repaired`, `main.tex:1422-1478`) -/
 
@@ -910,5 +958,8 @@ theorem maximization_repaired
    maxSet_subset_biUnion_argMaxSet e h𝒰 hconv hcomp h𝒰ne hP⟩
 
 end RepairedProp5_1
+
+attribute [nolint defsWithUnderscore]
+  IsStrictlyIncreasingLipZero IsWeakStarCompactLipZero argMaxSet maxSet
 
 end Papers.arxiv_2104_11205

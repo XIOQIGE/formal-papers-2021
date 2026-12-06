@@ -42,8 +42,7 @@ Sections IV.C and VI).
 
 Anchored to `Paper.tex` (`arXiv:2105.00163v1`):
 - Section IV.C (`optimal_placement_mem_Icc_half_univ`, `optimal_placement_le_half_Icc` for the
-  reduced placement objective `` in Proposition 1
-  ``).
+  reduced placement objective Eq. (17) in Proposition 1).
 - Section VI (`swapTxRx`, `snr_swapTxRx`, `maxHarvestedPower_lt_of_abs_lt`,
   `maxHarvestedPower_swapTxRx_lt`, `not_exists_isFeasibleConfig_swapTxRx_of_lt`, formalizing the
   link reciprocity vs. energy-harvesting asymmetry analysis).

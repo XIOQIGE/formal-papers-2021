@@ -56,7 +56,7 @@ models of `arXiv:2104.11131v1`.
   ``), Section 3.3 (``, ``).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_11131
 
@@ -373,6 +373,7 @@ theorem svkAHat_diag_pos {κ ν δc : ℝ} (hκ : 0 < κ) (hν1 : -1 < ν) (hν2
     (hδ : 0 < δc) (hflat : δc < svkDeltaFlat ν) :
     0 < powerAHat svkExponents κ (svkAlpha ν) δc δc := by
   rw [svkAHat_diag κ ν (by linarith) hδ]
+  rw [svkDeltaFlat_def] at hflat
   have hpow := rpow_two_thirds_lt hδ (div_pos (by linarith) (by linarith)) hflat
   have hmul := (lt_div_iff₀ (by linarith : (0 : ℝ) < 1 + ν)).mp hpow
   exact mul_pos hκ (div_pos (by linarith) (mul_pos (by linarith) (Real.rpow_pos_of_pos hδ _)))
@@ -393,6 +394,7 @@ theorem svkAHat_diag_le {κ ν δ η δc : ℝ} (hκ : 0 < κ) (hν1 : -1 < ν) 
   have hη_pow : η ^ (2 / 3 : ℝ) ≤ δc ^ (2 / 3 : ℝ) := Real.rpow_le_rpow hη.le hηc (by norm_num)
   have hbr_nn :
       0 ≤ 9 * (1 - ν) / (2 * (1 + ν)) + 3 * ν / (1 + ν) - 3 / 2 * δc ^ (2 / 3 : ℝ) := by
+    rw [svkDeltaFlat_def] at hflat
     have hmul := (le_div_iff₀ h1ν).mp (rpow_two_thirds_le hδc (div_pos (by linarith) h1ν) hflat)
     rw [show 9 * (1 - ν) / (2 * (1 + ν)) + 3 * ν / (1 + ν) - 3 / 2 * δc ^ (2 / 3 : ℝ) =
         3 * (3 - ν - (1 + ν) * δc ^ (2 / 3 : ℝ)) / (2 * (1 + ν)) by field_simp [h1ν.ne']; ring]
@@ -422,6 +424,7 @@ theorem svkBHat_nonpos {κ ν δ η : ℝ} (hκ : 0 < κ) (hν1 : -1 < ν) (hν2
   have h1ν : 0 < 1 + ν := by linarith
   have hpoly : 6 ≤ 1 + 2 * (η / δ) + 3 * (η / δ) ^ 2 := by
     have := (one_le_div hδ).mpr hδη; nlinarith
+  rw [svkDeltaFlat_def] at hflat
   have hle := rpow_two_thirds_le hη (div_pos (by linarith) h1ν) hflat
   have hbr : 0 ≤ 3 * (1 - ν) / (1 + ν) * (1 + 2 * (η / δ) + 3 * (η / δ) ^ 2) +
       3 * ν / (1 + ν) - 3 * η ^ (2 / 3 : ℝ) := by
@@ -785,12 +788,14 @@ theorem hadBHat_eq (κ ν : ℝ) {δ η : ℝ} (hδ : 0 < δ) (hη : 0 < η) :
 
 private lemma had_nu_rpow_lt {ν η : ℝ} (hν : 0 < ν) (hη : 0 < η) (h : η < hadDeltaFlat ν) :
     ν * η ^ (2 / 3 : ℝ) < 1 := by
+  rw [hadDeltaFlat_def] at h
   have h' := rpow_two_thirds_lt hη (one_div_pos.mpr hν) h
   calc ν * η ^ (2 / 3 : ℝ) < ν * (1 / ν) := mul_lt_mul_of_pos_left h' hν
     _ = 1 := mul_one_div_cancel hν.ne'
 
 private lemma had_two_nu_rpow_le {ν η : ℝ} (hν : 0 < ν) (hη : 0 < η) (h : η ≤ hadDeltaSharp ν) :
     2 * ν * η ^ (2 / 3 : ℝ) ≤ 1 := by
+  rw [hadDeltaSharp_def] at h
   have h' := rpow_two_thirds_le hη (div_pos one_pos (by linarith : (0 : ℝ) < 2 * ν)) h
   calc 2 * ν * η ^ (2 / 3 : ℝ) ≤ 2 * ν * (1 / (2 * ν)) :=
         mul_le_mul_of_nonneg_left h' (by linarith)
@@ -829,6 +834,7 @@ theorem hadAHat_diag_le {κ ν δ η δc : ℝ} (hκ : 0 < κ) (hν : 0 < ν) (h
   have hc : 0 < 3 / (1 + ν) := div_pos (by norm_num) (by linarith)
   have hη_pow : η ^ (2 / 3 : ℝ) ≤ δc ^ (2 / 3 : ℝ) := Real.rpow_le_rpow hη.le hηc (by norm_num)
   have hbr_nn : 0 ≤ 1 - ν * δc ^ (2 / 3 : ℝ) := by
+    rw [hadDeltaFlat_def] at hflat
     have h' := rpow_two_thirds_le hδc (one_div_pos.mpr hν) hflat
     have : ν * δc ^ (2 / 3 : ℝ) ≤ 1 := by
       calc ν * δc ^ (2 / 3 : ℝ) ≤ ν * (1 / ν) := mul_le_mul_of_nonneg_left h' hν.le
@@ -903,6 +909,7 @@ theorem hadPrad_one_neg {κ ν η : ℝ} (hκ : 0 < κ) (hν1 : 0 < ν) (hν2 : 
   set s := η ^ (2 / 3 : ℝ)
   have hs1 : 1 < s := Real.one_lt_rpow hη (by norm_num)
   have h2νs : 2 * ν * s < 1 := by
+    rw [hadDeltaSharp_def] at hsharp
     have h' := rpow_two_thirds_lt hηpos (div_pos one_pos (by linarith : (0 : ℝ) < 2 * ν)) hsharp
     calc 2 * ν * s < 2 * ν * (1 / (2 * ν)) := mul_lt_mul_of_pos_left h' (by linarith)
       _ = 1 := mul_one_div_cancel (by linarith)

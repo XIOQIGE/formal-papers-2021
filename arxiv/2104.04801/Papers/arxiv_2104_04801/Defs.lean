@@ -47,9 +47,11 @@ open scoped ContDiff InnerProductSpace Manifold Topology
 
 /-- Qualitative classification of a Ricci soliton as shrinking (`λ > 0`), steady (`λ = 0`), or
 expanding (`λ < 0`). -/
+@[nolint defsWithUnderscore]
 abbrev SolitonRegime : Type := RiemannianGeometry.SolitonRegime
 
 /-- The `SolitonRegime` determined by a scalar parameter `lam : ℝ`. -/
+@[nolint defsWithUnderscore]
 abbrev solitonRegimeOfReal : ℝ → SolitonRegime := RiemannianGeometry.solitonRegimeOfReal
 
 section ContactDefinitions
@@ -59,6 +61,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- A smooth **almost contact structure** `(φ, ξ, η)` on a smooth manifold `M`, without a pre-fixed
 Riemannian metric (Section 2, Equations 2.1–2.2). -/
+@[nolint defsWithUnderscore]
 abbrev SmoothAlmostContactStructure
     (I : ModelWithCorners ℝ E H)
     (M : Type*) [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] : Type _ :=
@@ -66,6 +69,7 @@ abbrev SmoothAlmostContactStructure
 
 /-- The contact distribution `D = ker η ⊂ TM` of an almost contact metric manifold
 (Section 2, Equation 2.5). -/
+@[nolint defsWithUnderscore]
 abbrev ContactDistribution
     {I : ModelWithCorners ℝ E H}
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
@@ -86,6 +90,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- A **concurrent vector field** on a smooth Riemannian manifold (Definition 3.1, Equation 3.25),
 recalled directly from `Bundle.ContMDiffRiemannianMetric.IsConcurrent`. -/
+@[nolint defsWithUnderscore]
 abbrev IsConcurrentVectorField (V : Π x : M, TangentSpace I x) : Prop :=
   (Bundle.ContMDiffRiemannianMetric.ofIsContMDiffRiemannianBundle (IB := I) (n := ∞) (F := E)
     (V := fun x : M ↦ TangentSpace I x)).IsConcurrent V
@@ -94,12 +99,14 @@ variable [T2Space M]
 
 /-- An **almost conformal Ricci soliton** `(V, λ)` with non-dynamical scalar pressure field `p`:
 `𝓛_V g + 2 Ric = (2 λ - (p + 2 / dim M)) g` (Section 1, Equation 1.8). -/
+@[nolint defsWithUnderscore]
 abbrev IsAlmostConformalRicciSoliton
     (V : Π x : M, TangentSpace I x) (lam p : M → ℝ) : Prop :=
   RiemannianGeometry.IsAlmostConformalRicciSoliton I V lam p
 
 /-- A **conformal Ricci soliton** `(V, λ)` with constant parameter `λ : ℝ`:
 `𝓛_V g + 2 Ric = (2 λ - (p + 2 / dim M)) g` (Section 1, Equation 1.7). -/
+@[nolint defsWithUnderscore]
 abbrev IsConformalRicciSoliton
     (V : Π x : M, TangentSpace I x) (lam : ℝ) (p : M → ℝ) : Prop :=
   RiemannianGeometry.IsConformalRicciSoliton I V lam p
@@ -107,16 +114,19 @@ abbrev IsConformalRicciSoliton
 /-- An **almost conformal gradient Ricci soliton** with smooth potential `f : M → ℝ`, smooth
 soliton function `λ : M → ℝ`, and pressure field `p : M → ℝ`, satisfying
 `Hess f + Ric = (λ - (p / 2 + 1 / dim M)) g` (Section 1, Equation 1.8). -/
+@[nolint defsWithUnderscore]
 abbrev IsAlmostConformalGradientRicciSoliton (f lam p : M → ℝ) : Prop :=
   RiemannianGeometry.IsAlmostConformalGradientRicciSoliton I f lam p
 
 /-- A **conformal gradient Ricci soliton** with constant parameter `λ : ℝ`:
 `Hess f + Ric = (λ - (p / 2 + 1 / dim M)) g`. -/
+@[nolint defsWithUnderscore]
 abbrev IsConformalGradientRicciSoliton (f : M → ℝ) (lam : ℝ) (p : M → ℝ) : Prop :=
   RiemannianGeometry.IsConformalGradientRicciSoliton I f lam p
 
 /-- The covariant derivative `(∇_u Q) v` of the Ricci operator `Q`, characterized by metric
 duality `⟪(∇_u Q) v, w⟫ = (∇_u Ric)(v, w)`. -/
+@[nolint defsWithUnderscore]
 abbrev covDerivRicciOperator (x : M) (u v : TangentSpace I x) : TangentSpace I x :=
   RiemannianGeometry.covDerivRicciOperator I x u v
 

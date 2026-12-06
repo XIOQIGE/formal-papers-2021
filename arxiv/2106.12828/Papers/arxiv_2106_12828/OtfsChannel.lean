@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Measure.Dirac.Basic
 # OTFS Modulation, Time-Frequency Dispersive Channels, and DD Input-Output Relation
 
 Formalization of Section 4 (`OTFS.tex`) of `arXiv:2106.12828v1`: the PAM OTFS transmitter with
-cyclic prefix (`eq:transmittSignal`, Remark 1), time-frequency dispersive and discrete-scatterer
+cyclic prefix (`eq:transmittSignal`, Remark 2), time-frequency dispersive and discrete-scatterer
 channels (`eq:r_tf_dispersive`, `eq:channel`, `eq:rx`), matched filtering with a rigorous
 narrow-Doppler ambiguity approximation bound (`eq:mf`, `eq:ambiguity_function`), sampled linear
 convolution (`eq:Doppler_res`, `eq:linConv`), windowed pulse and raised-cosine Nyquist pulse
@@ -37,11 +37,12 @@ i.i.d. proper complex Gaussian noise (`properComplexGaussianMeasure`).
 ## Main declarations
 
 * `otfsTransmitSignal`, `otfsTransmitSignal_singleCarrier`, `otfsTransmitSignal_ofdm`:
-  PAM transmitter with cyclic prefix and Remark 1 single-carrier / OFDM specializations.
+  PAM transmitter with cyclic prefix and Remark 2 single-carrier / OFDM specializations.
 * `tfDispersiveChannel`, `scatterChannel`, `scatterChannel_eq_sum_dirac`:
   continuous TF-dispersive channel, discrete scatterers, and Dirac-measure equivalence.
-* `matchedFilter`, `nyquistPulse`, `ambiguityIntegral`, `norm_ambiguity_sub_approx_le`:
-  matched-filter expansion, ambiguity shift identity, and narrow-Doppler error bound.
+* `matchedFilter`, `nyquistPulse`, `ambiguityIntegral`, `norm_ambiguity_sub_approx_le`,
+  `tendsto_ambiguity_sub_approx`: matched-filter expansion, ambiguity shift identity, and
+  narrow-Doppler error bound and limit.
 * `windowedPulseSample`, `raisedCosine`, `raisedCosine_int_mul`, `continuous_raisedCosine`:
   time-windowed sampled pulse and raised-cosine Nyquist zero-ISI and continuity properties.
 * `ddModSeq`, `pathLinearConv`, `pathCircularConv`, `sampledLinearConv`, `sampledCircularConv`:
@@ -52,7 +53,7 @@ i.i.d. proper complex Gaussian noise (`properComplexGaussianMeasure`).
 
 ## Source correspondence
 
-* `OTFS.tex`: `eq:transmittSignal`, Remark 1, `eq:r_tf_dispersive`, `eq:channel`, `eq:rx`,
+* `OTFS.tex`: `eq:transmittSignal`, Remark 2, `eq:r_tf_dispersive`, `eq:channel`, `eq:rx`,
   `eq:mf`, `eq:ambiguity_function`, `eq:linConv`, `eq:Doppler_res`, `eq:pulse_per`,
   `ex:pulse_periodic`, `eq:circConv`, `eq:y_p`, `eq:DD_rx`, `eq:dzt_conv`, noise statistics.
 
@@ -63,7 +64,7 @@ i.i.d. proper complex Gaussian noise (`properComplexGaussianMeasure`).
 * `OTFS.tex:114` states that integer delays `τ_p = n_p T` make `eq:y_p` exact; exact equivalence
   on `0 ≤ m < K * L` also requires integer Doppler `k_p ∈ ℤ` for indices `0 ≤ m < n_p` (fractional
   Doppler introduces a phase factor `exp(2π i k_p)` on wrap-around terms, while indices
-  `L_CP ≤ m < K * L` are exact for arbitrary real `k_p`).
+  `n_p ≤ m < K * L` are exact for arbitrary real `k_p`).
 -/
 
 public section
@@ -107,14 +108,14 @@ theorem otfsTransmitSignal_eq_cp_add_frame (N Lcp : ℕ) (T : ℝ) (p : ℝ → 
   · refine Finset.sum_congr rfl fun n _ ↦ ?_
     push_cast; rw [add_sub_cancel_left, add_comm (Lcp : ℝ)]
 
-/-- Remark 1 (`OTFS.tex:17-19`, case `K = 1`): single-carrier specialization where the DZT agrees
+/-- Remark 2 (`OTFS.tex:17-19`, case `K = 1`): single-carrier specialization where the DZT agrees
 directly with the time-domain sequence `x`. -/
 theorem otfsTransmitSignal_singleCarrier (L Lcp : ℕ) (T : ℝ) (p : ℝ → ℂ) (x : ℤ → ℂ) (t : ℝ) :
     otfsTransmitSignal L Lcp T p (fun n ↦ dzt L 1 x n 0) t =
       otfsTransmitSignal L Lcp T p x t := by
   simp only [otfsTransmitSignal_apply, dzt_one_right]
 
-/-- Remark 1 (`OTFS.tex:17-19`, case `L = 1`): OFDM specialization where the time-domain sequence
+/-- Remark 2 (`OTFS.tex:17-19`, case `L = 1`): OFDM specialization where the time-domain sequence
 is the IDFT of `dft K x`, equivalently the IDFT of `k ↦ dzt 1 K x 0 k`. -/
 theorem otfsTransmitSignal_ofdm {K : ℕ} [NeZero K] (Lcp : ℕ) (T : ℝ) (p : ℝ → ℂ)
     {x : ℤ → ℂ} (hx : Function.Periodic x (K : ℤ)) (t : ℝ) :
@@ -379,6 +380,25 @@ theorem norm_ambiguity_sub_approx_le (p : ℝ → ℂ) (nT τ_p ν_p t : ℝ)
         MeasureTheory.integral_mono hdiff_int.norm (hmom.const_mul _) hpoint
     _ = 2 * Real.pi * |ν_p| * ∫ u : ℝ, |u| * ‖p u * star (p (u - (t - nT - τ_p)))‖ :=
         MeasureTheory.integral_const_mul _ _
+
+/-- Narrow-Doppler limit (`OTFS.tex:52-57`, `eq:ambiguity_function`): as `ν_p → 0`, the ambiguity
+approximation residual vanishes. -/
+theorem tendsto_ambiguity_sub_approx (p : ℝ → ℂ) (nT τ_p t : ℝ)
+    (hf : MeasureTheory.Integrable (fun u ↦ p u * star (p (u - (t - nT - τ_p)))))
+    (hmom : MeasureTheory.Integrable (fun u ↦ |u| * ‖p u * star (p (u - (t - nT - τ_p)))‖)) :
+    Filter.Tendsto
+      (fun ν_p : ℝ ↦ ambiguityIntegral p nT τ_p ν_p t -
+        Complex.exp (2 * Real.pi * Complex.I * ν_p * (nT + τ_p)) *
+          nyquistPulse p (t - nT - τ_p))
+      (nhds 0) (nhds 0) := by
+  rw [tendsto_zero_iff_norm_tendsto_zero]
+  refine squeeze_zero (fun _ ↦ norm_nonneg _)
+    (fun ν_p ↦ norm_ambiguity_sub_approx_le p nT τ_p ν_p t hf hmom) ?_
+  have hcont : Continuous
+      (fun ν_p : ℝ ↦ 2 * Real.pi * |ν_p| *
+        ∫ u : ℝ, |u| * ‖p u * star (p (u - (t - nT - τ_p)))‖) := by
+    fun_prop
+  simpa using hcont.tendsto 0
 
 /-- Zero-Doppler specialization of `ambiguityIntegral`. -/
 theorem ambiguityIntegral_zero_doppler (p : ℝ → ℂ) (nT τ_p t : ℝ) :
@@ -923,6 +943,44 @@ theorem pathLinearConv_eq_of_support_le_Lcp {K L Lcp : ℕ} {h_lin h_per : ℤ �
   · rw [hagree (m - n) hmn (by omega)]
   · rw [(hh_KL (m - n)).symm, hagree (m - n + (K * L : ℕ)) (by omega) (by omega),
       hsupp (m - n + (K * L : ℕ)) (Or.inr (by omega)), hsupp (m - n) (Or.inl (by omega))]
+
+/-- Non-wrap-around integer-delay CP equivalence (`OTFS.tex:114`): when `n_p ≤ m < K * L`, linear
+convolution with `δ[· - n_p]` equals circular convolution with `periodicDelta (K * L) (· - n_p)`
+for arbitrary `Lcp : ℕ`, arbitrary real Doppler `k_p : ℝ`, and arbitrary `x`. -/
+theorem pathLinearConv_kroneckerDelta_eq_pathCircularConv_of_ge {K L Lcp n_p : ℕ}
+    (k_p : ℝ) (x : ℤ → ℂ) {m : ℤ} (hm : (n_p : ℤ) ≤ m) (hmKL : m < (K * L : ℕ)) :
+    pathLinearConv K L Lcp k_p (fun r ↦ kroneckerDelta (r - (n_p : ℤ))) x m =
+      pathCircularConv K L k_p (fun r ↦ periodicDelta (K * L) (r - (n_p : ℤ))) x m := by
+  have hlin :
+      pathLinearConv K L Lcp k_p (fun r ↦ kroneckerDelta (r - (n_p : ℤ))) x m =
+        x (m - (n_p : ℤ)) * ddModSeq K L k_p (m - (n_p : ℤ)) := by
+    rw [pathLinearConv_apply, Finset.sum_eq_single (m - (n_p : ℤ))]
+    · simp [kroneckerDelta_apply]
+    · intro n _ hne; simp [kroneckerDelta_apply, show m - n - (n_p : ℤ) ≠ 0 by omega]
+    · intro hmem; exact False.elim (hmem (Finset.mem_Ico.mpr (by omega)))
+  have hcirc :
+      pathCircularConv K L k_p (fun r ↦ periodicDelta (K * L) (r - (n_p : ℤ))) x m =
+        x (m - (n_p : ℤ)) * ddModSeq K L k_p (m - (n_p : ℤ)) := by
+    set q₀ : ℕ := (m - (n_p : ℤ)).toNat
+    have hq₀_Z : (q₀ : ℤ) = m - (n_p : ℤ) := by omega
+    rw [pathCircularConv_apply, circConv_apply, Finset.sum_eq_single q₀]
+    · simp [periodicDelta_apply, hq₀_Z]
+    · intro q hq hne
+      have hqKL : (q : ℤ) < (K * L : ℕ) := Int.ofNat_lt.mpr (Finset.mem_range.mp hq)
+      have hnd : ¬ ((K * L : ℕ) : ℤ) ∣ (m - (q : ℤ) - (n_p : ℤ)) := by
+        rintro ⟨c, hc⟩
+        apply hne
+        have hc0 : c = 0 := by
+          by_contra hnc
+          rcases Int.lt_or_lt_of_ne hnc with hlt | hgt
+          · have : c ≤ -1 := by omega
+            nlinarith
+          · have : 1 ≤ c := by omega
+            nlinarith
+        subst hc0; omega
+      rw [periodicDelta_apply, ite_eq_right_iff.mpr (fun h ↦ absurd h hnd), mul_zero]
+    · intro hmem; exact False.elim (hmem (Finset.mem_range.mpr (by omega)))
+  rw [hlin, hcirc]
 
 end CircularEquivalence
 

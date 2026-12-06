@@ -27,20 +27,20 @@ import Mathlib.Topology.Order.DenselyOrdered
 
 Formalization of the 1D nonlinear stochastic diffusion (Richards) equation with the van Genuchten
 constitutive model from Ramakrishna Tipireddy, Panos Stinis, and Alexandre M. Tartakovsky,
-*Time-dependent stochastic basis adaptation for uncertainty quantification* (`arXiv:2103.03316`,
+*Time-dependent stochastic basis adaptation for uncertainty quantification* (`arXiv:2103.03316v1`,
 2021-03-04):
 
-- Classical 1D Richards equation (``):
+- Classical 1D Richards equation (Eq. (22)):
   $$\frac{\partial \psi}{\partial t} - \frac{\partial}{\partial x}
     \left[ K(x, \psi) \left(\frac{\partial \psi}{\partial x} + 1\right) \right] = 0,
     \quad 0 < x < L,$$
   with spatial continuity up to `[0, L]`, temporal continuity at `t = 0`, Dirichlet boundary
-  conditions $\psi(t, 0) = \psi_0$, $\psi(t, L) = \psi_L$ (``), and
+  conditions $\psi(t, 0) = \psi_0$, $\psi(t, L) = \psi_L$ (Eq. (23)), and
   interior initial condition $\psi(0, x) = \psi_{\mathrm{init}}(x)$ on $(0, L)$, together with
   direct bridges (`IsRichardsSol.toIsSPDESolution`, `IsRichardsSol.toIsSPDESolutionOn`) to Section
   2's `IsSPDESolution` on `frontier (Ioo 0 L)`.
-- van Genuchten water-retention function (``), water content $\theta(\psi)$, and
-  van Genuchten–Mualem hydraulic conductivity (``), with positivity, saturation
+- van Genuchten water-retention function (Eq. (24)), water content $\theta(\psi)$, and
+  van Genuchten–Mualem hydraulic conductivity (Eq. (25)), with positivity, saturation
   bounds, strict monotonicity on `[0, ∞)` and `(-∞, 0]`, and explicit failure of linear
   superposition both at the flux level (`richards_superposition_fails`) and at the PDE solution
   level (`richards_pde_superposition_fails`).
@@ -64,8 +64,7 @@ constitutive model from Ramakrishna Tipireddy, Panos Stinis, and Alexandre M. Ta
 ## Source correspondence
 
 - `main.tex`:
-  - Section 4.2 (``, lines 244–264): ``,
-    ``, ``, ``, failure of linear
+  - Section 4.2 (`main.tex` lines 244–264): Eqs. (22)–(25), failure of linear
     superposition. (Domain decomposition and Section 5.2 benchmark parameters appear in
     `Papers.arxiv_2103_03316.RichardsBenchmark`.)
 
@@ -80,7 +79,7 @@ open Set
 
 namespace Papers.arxiv_2103_03316
 
-/-! ### van Genuchten constitutive model (`eq:vg_Se`, `eq:vg_K`) -/
+/-! ### van Genuchten constitutive model (Eqs. (24)–(25)) -/
 
 section VanGenuchten
 
@@ -105,7 +104,7 @@ theorem vgM_lt_one {n : ℝ} (hn : 1 < n) : vgM n < 1 := by
 
 /-- van Genuchten effective saturation (water retention)
 `S_e(\psi) = (1 / (1 + (\alpha_{vg} |\psi|)^n))^m` with `m = 1 - 1 / n`
-(equation `(23)` of Section 4.2). -/
+(equation `(24)` of Section 4.2). -/
 noncomputable def vgWaterRetention (αvg n ψ : ℝ) : ℝ :=
   (1 / (1 + (αvg * |ψ|) ^ n)) ^ (vgM n)
 
@@ -114,7 +113,7 @@ theorem vgWaterRetention_def (αvg n ψ : ℝ) :
   rfl
 
 /-- Water content `\theta(\psi) = \theta_r + (\theta_s - \theta_r) S_e(\psi)` satisfying
-`(\theta - \theta_r) / (\theta_s - \theta_r) = S_e(\psi)` (equation `(23)` of Section 4.2). -/
+`(\theta - \theta_r) / (\theta_s - \theta_r) = S_e(\psi)` (equation `(24)` of Section 4.2). -/
 noncomputable def vgWaterContent (θr θs αvg n ψ : ℝ) : ℝ :=
   θr + (θs - θr) * vgWaterRetention αvg n ψ
 
@@ -123,7 +122,7 @@ theorem vgWaterContent_def (θr θs αvg n ψ : ℝ) :
   rfl
 
 /-- Normalized water-content identity `(\theta - \theta_r) / (\theta_s - \theta_r) = S_e(\psi)`
-(equation `(23)` of Section 4.2). -/
+(equation `(24)` of Section 4.2). -/
 theorem vgWaterContent_ratio {θr θs : ℝ} (hθ : θr < θs) (αvg n ψ : ℝ) :
     (vgWaterContent θr θs αvg n ψ - θr) / (θs - θr) = vgWaterRetention αvg n ψ := by
   rw [vgWaterContent]
@@ -244,7 +243,7 @@ theorem vgWaterContent_strictMonoOn_nonpos {θr θs αvg n : ℝ}
 
 /-- van Genuchten–Mualem hydraulic conductivity
 `K(\psi) = K_s \sqrt{S_e(\psi)} [1 - (1 - S_e(\psi)^{1/m})^m]^2`
-(equation `(24)` of Section 4.2). -/
+(equation `(25)` of Section 4.2). -/
 noncomputable def vgHydraulicConductivity (Ks αvg n ψ : ℝ) : ℝ :=
   let Se := vgWaterRetention αvg n ψ
   let m := vgM n
@@ -372,12 +371,12 @@ theorem vgHydraulicConductivity_strictMonoOn_nonpos {Ks αvg n : ℝ}
 
 end VanGenuchten
 
-/-! ### 1D Richards equation (`eqn:1d_richards`, `RK:eqn:rich_boundary2`) and nonlinearity -/
+/-! ### 1D Richards equation (Eqs. (22)–(23)) and nonlinearity -/
 
 section RichardsPDE
 
 /-- Darcy–Buckingham flux for the 1D Richards equation:
-`q(t, x) = K(x, \psi(t, x)) * (\partial_x \psi(t, x) + 1)` (equation `(21)` of Section 4.2). -/
+`q(t, x) = K(x, \psi(t, x)) * (\partial_x \psi(t, x) + 1)` (equation `(22)` of Section 4.2). -/
 noncomputable def richardsFlux (K : ℝ → ℝ → ℝ) (ψ : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
   K x (ψ t x) * (deriv (ψ t) x + 1)
 
@@ -386,9 +385,9 @@ theorem richardsFlux_def (K : ℝ → ℝ → ℝ) (ψ : ℝ → ℝ → ℝ) (t
   rfl
 
 /-- Classical 1D nonlinear Richards equation on `(0, L)` for `t ∈ I`:
-`∂_t ψ - ∂_x [ K(x, ψ) (∂_x ψ + 1) ] = 0` (equation `(21)`), with spatial continuity up to
+`∂_t ψ - ∂_x [ K(x, ψ) (∂_x ψ + 1) ] = 0` (equation `(22)`), with spatial continuity up to
 `[0, L]`, temporal continuity at `t = 0`, Dirichlet boundary values `ψ(t, 0) = ψ₀`,
-`ψ(t, L) = ψL` (equation `(22)`), and interior initial profile `ψ(0, x) = ψInit x` on `(0, L)`. -/
+`ψ(t, L) = ψL` (equation `(23)`), and interior initial profile `ψ(0, x) = ψInit x` on `(0, L)`. -/
 def IsRichardsSol (I : Set ℝ) (L : ℝ) (K : ℝ → ℝ → ℝ)
     (ψ₀ ψL : ℝ) (ψInit : ℝ → ℝ) (ψ : ℝ → ℝ → ℝ) : Prop :=
   (∀ t ∈ I, ContinuousOn (ψ t) (Icc 0 L)) ∧
@@ -432,7 +431,7 @@ theorem isRichardsSol_iff (I : Set ℝ) (L : ℝ) (K : ℝ → ℝ → ℝ)
 
 /-- Bridge from Section 4.2's pathwise van Genuchten–Richards PDE `IsRichardsSol` (with random
 saturated hydraulic conductivity `Ks : ℝ → Ω → ℝ` on `I = univ` and `0 < L`) to Section 2's
-general stochastic PDE formulation `IsSPDESolution` (``, ``). -/
+general stochastic PDE formulation `IsSPDESolution` (Eqs. (1)–(2)). -/
 theorem IsRichardsSol.toIsSPDESolution {Ω : Type*} {L : ℝ} (hL : 0 < L)
     (αvg n : ℝ) {Ks : ℝ → Ω → ℝ} {ψ₀ ψL : ℝ} {ψInit : ℝ → Ω → ℝ} {ψ : ℝ → ℝ → Ω → ℝ}
     (hSol : ∀ ω, IsRichardsSol univ L

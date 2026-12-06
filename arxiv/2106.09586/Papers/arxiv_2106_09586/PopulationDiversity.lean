@@ -20,8 +20,8 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 # Population Diversity and Sharing Rate Attenuation
 
 This module formalizes the analytical fixed-bias optimality statement of Section 3.2
-(``) and Appendix D (``, "Proof that Population
-Diversity Reduces Sharing Rates") of Behzad, Bheem, Elizondo, Marsh, and Martonosi
+(`FakeNews_arXiv.tex:173–222`) and Appendix D (`FakeNews_arXiv.tex:1233–1246`, "Proof that
+Population Diversity Reduces Sharing Rates") of Behzad, Bheem, Elizondo, Marsh, and Martonosi
 (`arXiv:2106.09586v1`), together with the counterexample and sharp repairs for the paper's
 attenuation claim regarding low-truthfulness content.
 
@@ -54,18 +54,20 @@ attenuation claim regarding low-truthfulness content.
 
 ## Source correspondence
 
-Formalizes Section 3.2 bullet 3 (``) and Appendix D (``)
-of `FakeNews_arXiv.tex` (`arXiv:2106.09586v1`).
+Formalizes Section 3.2 bullet 3 (`FakeNews_arXiv.tex:218–221`) and Appendix D
+(`FakeNews_arXiv.tex:1233–1246`) of `FakeNews_arXiv.tex` (`arXiv:2106.09586v1`).
 
 ## Formalization Notes
 
-Appendix D (``) asserts that because the bias-belief deviation is multiplied by
-`exp (-k * t)` in ``, the decrease in sharing probability `p^U(b, t) - p^P(b, t)`
-between unimodal and partisan populations is greatest for low-truth content. That absolute
-decrease is instead strictly increasing in `t` for `t ≤ b ^ 2 + B₀ ^ 2` and strictly decreasing
-only for `t ≥ b ^ 2 + B₀ ^ 2` (disproved in `errata_absDecrease_counterexample`). The relative
-decrease `(p^U - p^P) / p^U` and the odds-ratio deviation are genuinely strictly decreasing in `t`
-everywhere (`relDecrease_eq_and_strictAnti`, `oddsDeviation_eq_and_strictAnti`).
+Appendix D (`FakeNews_arXiv.tex:1245`) asserts that because the bias-belief deviation is multiplied
+by `exp (-k * t)` in Equation (1) (`FakeNews_arXiv.tex:97–103`), the decrease in sharing
+probability `p^U(b, t) - p^P(b, t)` between unimodal and partisan populations is greatest for
+low-truth content. That absolute decrease is instead strictly increasing in `t` for
+`t ≤ b ^ 2 + B₀ ^ 2` and strictly decreasing only for `t ≥ b ^ 2 + B₀ ^ 2` (disproved in
+`errata_absDecrease_counterexample`). The relative decrease `(p^U - p^P) / p^U` and the odds-ratio
+deviation are genuinely strictly decreasing in `t` everywhere (`relDecrease_eq_and_strictAnti`,
+`oddsDeviation_eq_and_strictAnti`). Additionally, the Section 2 positivity conditions on `f, k`
+left implicit in `FakeNews_arXiv.tex:89–103` are stated explicitly in the theorem hypotheses.
 -/
 
 public section
@@ -278,13 +280,21 @@ theorem popSharingProb_partisan_lt_unimodal {f k : ℝ} (hf : 0 < f) (hk : 0 < k
 
 end UnimodalAndPartisan
 
-section AttenuationErratumAndRepairs
+section AttenuationCounterexampleAndRepairs
 
 /-- The absolute sharing-rate reduction `p^U(b, t) - p^P(b, t)` between unimodal and partisan
 populations. -/
 noncomputable def absDiversityDecrease (f k b t B₀ q : ℝ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) : ℝ :=
   popSharingProb f f k k b t (unimodalPop B₀) -
     popSharingProb f f k k b t (partisanPop q hq0 hq1 B₀)
+
+/-- Unfolding formula for `absDiversityDecrease`. -/
+lemma absDiversityDecrease_def (f k b t B₀ q : ℝ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) :
+    absDiversityDecrease f k b t B₀ q hq0 hq1 =
+      popSharingProb f f k k b t (unimodalPop B₀) -
+        popSharingProb f f k k b t (partisanPop q hq0 hq1 B₀) := by
+  unfold absDiversityDecrease
+  rfl
 
 private lemma absDiversityDecrease_eq (f k b t B₀ q : ℝ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) :
     absDiversityDecrease f k b t B₀ q hq0 hq1 =
@@ -293,7 +303,7 @@ private lemma absDiversityDecrease_eq (f k b t B₀ q : ℝ) (hq0 : 0 ≤ q) (hq
   rw [popSharingProb_unimodalPop, popSharingProb_partisanPop]
   ring
 
-/-- Errata counterexample for Appendix D (``): for feasible article parameters
+/-- Counterexample for Appendix D (`FakeNews_arXiv.tex:1245`): for feasible article parameters
 `b = 1 / 2`, `B₀ = 1 / 2`, `k = 4` (inside the Table 2 sensitivity interval), `q = 1 / 2`, and
 any `f > 0` (in particular any `0 < f ≤ 1`), the absolute reduction `p^U - p^P` is strictly
 smaller at `t = 0` than at `t = 1 / 2`. Thus the absolute decrease is not maximized for
@@ -653,7 +663,7 @@ theorem absDecrease_strictAntiOn_ge {f k b B₀ q : ℝ} (hf : 0 < f) (hk : 0 < 
     have hpref : 0 < (1 - q) * f * k := mul_pos (mul_pos (sub_pos.mpr hq_lt) hf) hk
     exact mul_neg_of_pos_of_neg hpref (div_neg_of_neg_of_pos hnum hden)
 
-end AttenuationErratumAndRepairs
+end AttenuationCounterexampleAndRepairs
 
 section NonVacuity
 

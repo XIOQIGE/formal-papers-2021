@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vojtech Dvorak, Ohad Klein, "Probability
-   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005,
+   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005v2,
    https://arxiv.org/abs/2104.10005, DOI: https://doi.org/10.1137/21m1428212. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Tactic
 
 This module establishes the open-interval Littlewood–Offord chain anti-concentration bounds and
 the 2-variable and 3-variable pairwise-separated anti-concentration observations for Rademacher
-sums in `arXiv:2104.10005` under standard Lean axioms:
+sums in `arXiv:2104.10005v2` under standard Lean axioms:
 
 - **Erdős `k`-chain anti-concentration bounds**: `obs_keyantichain_inj`,
   `obs_keyantichain_inj_antitone`, `obs_keyantichain`, and two-sided tail complement corollaries
@@ -33,13 +33,13 @@ sums in `arXiv:2104.10005` under standard Lean axioms:
 ## Source correspondence
 
 - `editedarxivjune.tex`:
-  - Section 3.1, Observation 3.1 (`\label{keyantichain}`, lines 292–307): `obs_keyantichain`,
+  - Section 3.1, Observation 3.1 (lines 292–307): `obs_keyantichain`,
     `obs_keyantichain_inj`, `obs_keyantichain_inj_antitone`,
     `cubeProb_abs_ge_of_keyantichain_inj`, `cubeProb_abs_ge_of_keyantichain_inj_antitone`,
     `cubeProb_abs_ge_of_keyantichain`.
-  - Section 3.1, Observation 3.2 (`\label{k2}`, lines 320–332): `obs_k2_two_indices`, `obs_k2`,
+  - Section 3.1, Observation 3.2 (lines 320–332): `obs_k2_two_indices`, `obs_k2`,
     `cubeProb_abs_ge_of_obs_k2_two_indices`, `cubeProb_abs_ge_of_obs_k2`.
-  - Section 3.1, Observation 3.3 (`\label{k3}`, lines 334–343): `obs_k3_three_indices`, `obs_k3`,
+  - Section 3.1, Observation 3.3 (lines 334–343): `obs_k3_three_indices`, `obs_k3`,
     `cubeProb_abs_ge_of_obs_k3_three_indices`, `cubeProb_abs_ge_of_obs_k3`.
 -/
 

@@ -22,31 +22,30 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Counterexamples for the Printed Positive-`ζ` Stability Statement
 
 Rigorous counterexamples demonstrating the necessity of each of the four repairs (a)–(d) to
-the printed stability statement for `ζ > 0` (`\label{t:asymptotic_stability_poszeta}`,
+the printed stability statement for `ζ > 0` (Theorem 4.3, `t:asymptotic_stability_poszeta`,
 `LongMotionSLStrings2.tex`, Section 4.2), proved under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2102.07600».posZeta_printed_perturbation_unbounded`: for every classical shock
+- `Papers.arxiv_2102_07600.posZeta_printed_perturbation_unbounded`: for every classical shock
   front initial data when `ζ > 0`, the uncentered printed pointwise weighted expression is
   unbounded above on `[σ₀, ∞)`.
-- `Papers.«arxiv-2102.07600».posZeta_printed_tension_ref_counterexample`: refutes the printed
+- `Papers.arxiv_2102_07600.posZeta_printed_tension_ref_counterexample`: refutes the printed
   inextensible-segment tension bound omitting the leading `ζ t + τ` term using the unperturbed
   piecewise-constant stretched solution (`B = 0`).
-- `Papers.«arxiv-2102.07600».posZeta_printed_mixed_deriv_counterexample`: refutes the printed
+- `Papers.arxiv_2102_07600.posZeta_printed_mixed_deriv_counterexample`: refutes the printed
   mixed-derivative bound writing `|χ_{st}|` instead of `|χ_{st} - ζ|` using the unperturbed
   piecewise-constant stretched solution (`B = 0`).
-- `Papers.«arxiv-2102.07600».posZeta_quantifier_order_counterexample`: refutes placing
+- `Papers.arxiv_2102_07600.posZeta_quantifier_order_counterexample`: refutes placing
   `∃ ε₀ > 0, ∃ C > 0` before `∀ r > 0` even after applying the perturbation-norm, reference-tension,
   and mixed-derivative repairs.
 
 ## Source correspondence
 
 - Counterexamples for repairs (a)–(d) to printed Theorem 4.3
-  (`\label{t:asymptotic_stability_poszeta}`, `\label{eq:pertubation_g02}`,
-  `\label{eq:asymptotic2}`): `LongMotionSLStrings2.tex`,
-  Section 4.2.
+  (`t:asymptotic_stability_poszeta`, `eq:pertubation_g02`,
+  `eq:asymptotic2`): `LongMotionSLStrings2.tex`, Section 4.2.
 -/
 
 namespace Papers.arxiv_2102_07600

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Federico Milano, "Complex Frequency",
-   arXiv:2105.07769 (v1), https://arxiv.org/abs/2105.07769, DOI:
+   arXiv:2105.07769 (v2), https://arxiv.org/abs/2105.07769, DOI:
    https://doi.org/10.1109/TPWRS.2021.3107501. Original paper copyright (c) 2021 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -72,7 +72,7 @@ Formalizes Section IV-B (`sub:syn`, equations `(68)`–`(77)` / `eq:vg`–`eq:sy
 $2n \times 2n$ block system), Section IV-C (`sub:vdl`, equations `(78)`–`(82)` /
 `eq:vdl1`–`eq:vdl5`), and Section IV-D (`sub:cig`, equation `(83)` / `eq:cig1` and block diagrams
 `figs/converter.pdf`, `figs/cig1.pdf`, `figs/cig2.pdf`) of Federico Milano, *Complex Frequency*,
-`arXiv:2105.07769v1` (`freqcomplex.tex`, lines 1536–2005).
+`arXiv:2105.07769v2` (`freqcomplex.tex`, lines 1536–2005).
 
 ## Formalization Notes
 

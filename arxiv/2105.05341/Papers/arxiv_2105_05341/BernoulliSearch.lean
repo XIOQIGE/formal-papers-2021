@@ -43,7 +43,7 @@ Section 2.2 of Wang and Hsieh (2021), *An Encoding Approach for Stable Change Po
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_05341
 
@@ -58,7 +58,13 @@ structure RecurrenceWindow where
   rightIdx : ℕ
   deriving DecidableEq, Repr
 
+attribute [nolint defsWithUnderscore]
+  RecurrenceWindow.leftIdx RecurrenceWindow.rightIdx
+  instDecidableEqRecurrenceWindow instDecidableEqRecurrenceWindow.decEq
+  instReprRecurrenceWindow instReprRecurrenceWindow.repr
+
 /-- Number of recurrence times absorbed into `w` (`rightIdx - leftIdx + 1`). -/
+@[nolint defsWithUnderscore, expose]
 def RecurrenceWindow.absorbedCount (w : RecurrenceWindow) : ℕ :=
   w.rightIdx - w.leftIdx + 1
 
@@ -67,18 +73,20 @@ theorem RecurrenceWindow.absorbedCount_def (w : RecurrenceWindow) :
     w.absorbedCount = w.rightIdx - w.leftIdx + 1 := rfl
 
 /-- A recurrence window is valid/non-empty when `leftIdx ≤ rightIdx`. -/
-def RecurrenceWindow.Nonempty (w : RecurrenceWindow) : Prop :=
+@[nolint defsWithUnderscore, expose] def RecurrenceWindow.Nonempty (w : RecurrenceWindow) : Prop :=
   w.leftIdx ≤ w.rightIdx
 
 /-- Unfolding lemma for `RecurrenceWindow.Nonempty`. -/
 theorem RecurrenceWindow.nonempty_def (w : RecurrenceWindow) :
-    w.Nonempty ↔ w.leftIdx ≤ w.rightIdx := Iff.rfl
+    w.Nonempty ↔ w.leftIdx ≤ w.rightIdx := by rfl
 
 /-- Two recurrence windows are disjoint when their index intervals do not overlap. -/
+@[nolint defsWithUnderscore, expose]
 def RecurrenceWindow.Disjoint (w₁ w₂ : RecurrenceWindow) : Prop :=
   w₁.rightIdx < w₂.leftIdx ∨ w₂.rightIdx < w₁.leftIdx
 
 /-- Two recurrence windows are separated when at least one unmarked index lies between them. -/
+@[nolint defsWithUnderscore, expose]
 def RecurrenceWindow.Separated (w₁ w₂ : RecurrenceWindow) : Prop :=
   w₁.rightIdx + 1 < w₂.leftIdx ∨ w₂.rightIdx + 1 < w₁.leftIdx
 
@@ -92,6 +100,7 @@ theorem RecurrenceWindow.separated_imp_disjoint {w₁ w₂ : RecurrenceWindow}
   rcases h with h | h <;> [exact Or.inl (by omega); exact Or.inr (by omega)]
 
 /-- Boolean membership test for recurrence-time index `t` in `[w.leftIdx, w.rightIdx]`. -/
+@[nolint defsWithUnderscore, expose]
 def RecurrenceWindow.contains (w : RecurrenceWindow) (t : ℕ) : Bool :=
   w.leftIdx ≤ t && t ≤ w.rightIdx
 
@@ -102,7 +111,8 @@ theorem RecurrenceWindow.contains_iff (w : RecurrenceWindow) (t : ℕ) :
   simp [RecurrenceWindow.contains]
 
 /-- Insert a recurrence window into a list sorted by `leftIdx`. -/
-def insertWindow (w : RecurrenceWindow) : List RecurrenceWindow → List RecurrenceWindow
+@[nolint defsWithUnderscore, expose] def insertWindow (w : RecurrenceWindow) :
+    List RecurrenceWindow → List RecurrenceWindow
   | [] => [w]
   | u :: us =>
     if w.leftIdx ≤ u.leftIdx then w :: u :: us
@@ -161,6 +171,7 @@ private theorem pairwise_rel_of_ne {α : Type*} {R : α → α → Prop}
 
 /-- Single merge step of Algorithm 1 when marking recurrence-time index `t`:
 implements the 4-case merge with adjacent marked windows `W(R_{t-1})` and `W(R_{t+1})`. -/
+@[nolint defsWithUnderscore, expose]
 def algorithm1Step (W : List RecurrenceWindow) (t : ℕ) : List RecurrenceWindow :=
   if W.any (fun w => w.contains t) then W
   else
@@ -246,30 +257,32 @@ theorem algorithm1Step_disjoint (W : List RecurrenceWindow) (t : ℕ)
   (algorithm1Step_separated W t hne hsep).imp (fun h => RecurrenceWindow.separated_imp_disjoint h)
 
 /-- Pair list elements with consecutive indices starting at `start`. -/
-def indexFrom (start : ℕ) : List ℕ → List (ℕ × ℕ)
+@[nolint defsWithUnderscore, expose] def indexFrom (start : ℕ) : List ℕ → List (ℕ × ℕ)
   | [] => []
   | x :: xs => (start, x) :: indexFrom (start + 1) xs
 
 /-- Insert an `(index, value)` pair stably by non-decreasing value. -/
-def insertIndexedVal (p : ℕ × ℕ) : List (ℕ × ℕ) → List (ℕ × ℕ)
+@[nolint defsWithUnderscore, expose] def insertIndexedVal (p : ℕ × ℕ) : List (ℕ × ℕ) → List (ℕ × ℕ)
   | [] => [p]
   | q :: qs => if p.2 ≤ q.2 then p :: q :: qs else q :: insertIndexedVal p qs
 
 /-- Sort `(index, value)` pairs stably by non-decreasing value. -/
-def sortIndexedVals : List (ℕ × ℕ) → List (ℕ × ℕ)
+@[nolint defsWithUnderscore, expose] def sortIndexedVals : List (ℕ × ℕ) → List (ℕ × ℕ)
   | [] => []
   | p :: ps => insertIndexedVal p (sortIndexedVals ps)
 
 /-- Indices of `R` ordered by non-decreasing recurrence-time value `R_{(1)} ≤ \dots ≤ R_{(M+1)}`. -/
-def orderStatIndices (R : List ℕ) : List ℕ :=
+@[nolint defsWithUnderscore, expose] def orderStatIndices (R : List ℕ) : List ℕ :=
   (sortIndexedVals (indexFrom 0 R)).map Prod.fst
 
 /-- Auxiliary scan of `algorithm1Step` across a list of recurrence-time indices. -/
-def algorithm1WindowsAux (W : List RecurrenceWindow) : List ℕ → List (List RecurrenceWindow)
+@[nolint defsWithUnderscore, expose] def algorithm1WindowsAux (W : List RecurrenceWindow) :
+    List ℕ → List (List RecurrenceWindow)
   | [] => []
   | t :: ts => let W' := algorithm1Step W t; W' :: algorithm1WindowsAux W' ts
 
 /-- Sequence of active window sets produced by Algorithm 1 across order statistics of `R`. -/
+@[nolint defsWithUnderscore, expose]
 def algorithm1Windows (R : List ℕ) : List (List RecurrenceWindow) :=
   algorithm1WindowsAux [] (orderStatIndices R)
 
@@ -297,16 +310,19 @@ theorem algorithm1Windows_invariant (R : List ℕ) :
   exact ⟨hinv.1, hinv.2, hinv.2.imp fun h => RecurrenceWindow.separated_imp_disjoint h⟩
 
 /-- Filter active windows to high-intensity segments whose absorbed count exceeds `cStar`. -/
-def filterWindowsByCount (cStar : ℕ) (W : List RecurrenceWindow) : List RecurrenceWindow :=
+@[nolint defsWithUnderscore, expose]
+def filterWindowsByCount (cStar : ℕ) (W : List RecurrenceWindow) :
+    List RecurrenceWindow :=
   W.filter (fun w => cStar < w.absorbedCount)
 
 /-- Auxiliary accumulator for `cumulativePositions`. -/
-def cumulativePositionsAux (cur : ℕ) : List ℕ → List ℕ
+@[nolint defsWithUnderscore, expose] def cumulativePositionsAux (cur : ℕ) : List ℕ → List ℕ
   | [] => [cur]
   | [rLast] => [cur, cur + rLast]
   | r :: rNext :: rest => cur :: cumulativePositionsAux (cur + r + 1) (rNext :: rest)
 
 /-- Cumulative time-axis positions `[0, j_1, \dots, j_M, N]` corresponding to `R`. -/
+@[nolint defsWithUnderscore, expose]
 def cumulativePositions (R : List ℕ) : List ℕ := cumulativePositionsAux 0 R
 
 private theorem cumulativePositionsAux_ne_nil (cur : ℕ) (R : List ℕ) :
@@ -337,13 +353,13 @@ theorem cumulativePositions_recurrenceTimes_last (E : List Bool) :
   simpa [recurrenceTimes_length] using recurrenceTimes_sum_add_count_true E
 
 /-- Insert `x : \mathbb{N}` into a strictly increasing list, deduplicating equal entries. -/
-def insertSortedUnique (x : ℕ) : List ℕ → List ℕ
+@[nolint defsWithUnderscore, expose] def insertSortedUnique (x : ℕ) : List ℕ → List ℕ
   | [] => [x]
   | y :: ys =>
     if x < y then x :: y :: ys else if x = y then y :: ys else y :: insertSortedUnique x ys
 
 /-- Sort and deduplicate a list of natural numbers in strictly increasing order. -/
-def sortUniqueNat : List ℕ → List ℕ
+@[nolint defsWithUnderscore, expose] def sortUniqueNat : List ℕ → List ℕ
   | [] => []
   | x :: xs => insertSortedUnique x (sortUniqueNat xs)
 
@@ -383,6 +399,7 @@ private theorem pairwise_sortUniqueNat (xs : List ℕ) :
     exact pairwise_insertSortedUnique x _ ih
 
 /-- Extract strictly increasing interior change-point locations in `(0, N)` from windows `W`. -/
+@[nolint defsWithUnderscore, expose]
 def extractWindowBoundaries (R : List ℕ) (W : List RecurrenceWindow) : List ℕ :=
   let pos := cumulativePositions R
   let n := pos.getLastD 0
@@ -409,12 +426,13 @@ theorem segmentBounds_extractWindowBoundaries_sum_length
   rwa [cumulativePositions_recurrenceTimes_last] at h
 
 /-- Candidate change-point partitions generated for threshold `cStar`. -/
+@[nolint defsWithUnderscore, expose]
 def candidatePartitionsForThreshold (R : List ℕ) (cStar : ℕ) : List (List ℕ) :=
   [] :: (algorithm1Windows R).map (fun W =>
     extractWindowBoundaries R (filterWindowsByCount cStar W))
 
 /-- All candidate change-point partitions across thresholds `C^* \in \{0, \dots, M\}`. -/
-def candidatePartitions (E : List Bool) : List (List ℕ) :=
+@[nolint defsWithUnderscore, expose] def candidatePartitions (E : List Bool) : List (List ℕ) :=
   (List.range (E.count true + 1)).flatMap (candidatePartitionsForThreshold (recurrenceTimes E))
 
 private theorem indexFrom_length (start : ℕ) (R : List ℕ) :
@@ -465,17 +483,18 @@ theorem candidatePartitions_length (E : List Bool) :
   simp [candidatePartitionsForThreshold_length, recurrenceTimes_length]
 
 /-- 1-based indicator sequence `E_t \in \{0, 1\}` backed by `E : List Bool`. -/
-def boolSeqIndicator (E : List Bool) (t : ℕ) : ℕ := if E.getD (t - 1) false then 1 else 0
+@[nolint defsWithUnderscore, expose] def boolSeqIndicator (E : List Bool) (t : ℕ) : ℕ :=
+  if E.getD (t - 1) false then 1 else 0
 
 /-- Choose between two candidate partitions by strictly comparing their penalized losses. -/
-noncomputable def chooseBetterPartition
+@[nolint defsWithUnderscore, expose] noncomputable def chooseBetterPartition
     (loss : List ℕ → ℝ) (best cand : List ℕ) : List ℕ := by
   classical
   exact if loss cand < loss best then cand else best
 
 /-- Algorithm 1 search for optimal Bernoulli change points minimizing `penalizedLoss`
 across all thresholds `C^* \in \{0, \dots, M\}`. -/
-noncomputable def searchBernoulliChangePoints
+@[nolint defsWithUnderscore, expose] noncomputable def searchBernoulliChangePoints
     (E : List Bool) (φ : ℕ → ℝ) (Q : ℕ → ℝ) : List ℕ :=
   (candidatePartitions E).foldl
     (chooseBetterPartition (penalizedLoss (boolSeqIndicator E) E.length φ Q)) []
@@ -520,7 +539,7 @@ private theorem foldl_chooseBetter_eq (loss : List ℕ → ℝ) (bestStar : List
         · simp [hmem'']
 
 /-- Concrete 12-point binary sequence with a central high-intensity cluster at indices `5..8`. -/
-def exampleSeq : List Bool :=
+@[nolint defsWithUnderscore, expose] def exampleSeq : List Bool :=
   [false, false, false, false, true, true, true, true, false, false, false, false]
 
 /-- Concrete verification of `recurrenceTimes` on a two-cluster binary sequence of length 10. -/

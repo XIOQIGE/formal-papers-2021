@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Federico Milano, "Complex Frequency",
-   arXiv:2105.07769 (v1), https://arxiv.org/abs/2105.07769, DOI:
+   arXiv:2105.07769 (v2), https://arxiv.org/abs/2105.07769, DOI:
    https://doi.org/10.1109/TPWRS.2021.3107501. Original paper copyright (c) 2021 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -60,7 +60,7 @@ Formalizes Section III (`sec:derivation`, equations `(30)`–`(32)` / `eq:dsh`�
 `(35)`–`(36)` / `eq:sdot2`–`eq:sdot3`), Section III-A (`sub:alternative`, equations `(37)`–`(41)` /
 `eq:vdot`–`eq:idot` and the converse derivation), Section IV-A (`sub:ratio`, equation `(67)` /
 `eq:sdot2bis`), and Appendix A (`app:vdot`) of Federico Milano, *Complex Frequency*,
-`arXiv:2105.07769v1` (`freqcomplex.tex`, lines 803–1005, 1450–1461, 2072–2095).
+`arXiv:2105.07769v2` (`freqcomplex.tex`, lines 803–1005, 1450–1461, 2072–2095).
 
 ## Formalization Notes
 

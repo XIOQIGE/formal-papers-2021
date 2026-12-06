@@ -493,7 +493,8 @@ private theorem derive_local_odd_clause (v : V) (e_par : IncEdge G v) :
       obtain ⟨e', he'S, he'ne⟩ := hex
       refine ⟨litAA G v e', Finset.mem_insert_of_mem (Finset.mem_image.2
         ⟨e', Finset.mem_erase.2 ⟨he'ne, Finset.mem_univ _⟩, rfl⟩), ?_⟩
-      refine type3_mem_isoFormula (cfiGraph G) (twistedCfiGraph G e₀) (by simp) (by simp) ?_
+      refine type3_mem_isoFormula (cfiGraph G) (twistedCfiGraph G e₀) (by simp) (by simp)
+        (by simp) (by simp) ?_
       have h1 : ¬ (cfiGraph G).graph.Adj (.m v (.empty _)) (.a v e') := by
         simp
       have h2 : (twistedCfiGraph G e₀).graph.Adj (.m v S) (.a v e') := by
@@ -501,7 +502,8 @@ private theorem derive_local_odd_clause (v : V) (e_par : IncEdge G v) :
       rw [decide_eq_false h1, decide_eq_true h2]
       decide
     · refine ⟨litAB G v e_par, Finset.mem_insert_self _ _, ?_⟩
-      refine type3_mem_isoFormula (cfiGraph G) (twistedCfiGraph G e₀) (by simp) (by simp) ?_
+      refine type3_mem_isoFormula (cfiGraph G) (twistedCfiGraph G e₀) (by simp) (by simp)
+        (by simp) (by simp) ?_
       have h1 : ¬ (cfiGraph G).graph.Adj (.m v (.empty _)) (.a v e_par) := by
         simp
       have h2 : (twistedCfiGraph G e₀).graph.Adj (.m v S) (.b v e_par) := by
@@ -547,7 +549,8 @@ private theorem derive_local_odd_clause (v : V) (e_par : IncEdge G v) :
 private theorem cfi_untwisted_aa_ab_mem {u v : V} (huv : u ≠ v) (eu : IncEdge G u)
     (ev : IncEdge G v) (heq : eu.1 = ev.1) (hne₀ : eu.1 ≠ e₀) :
     ({litAA G u eu, litAB G v ev} : SetClause (CFIVertex G × CFIVertex G)) ∈ cfiF G e₀ := by
-  refine type3_mem_isoFormula (cfiGraph G) (twistedCfiGraph G e₀) (by simp) (by simp) ?_
+  refine type3_mem_isoFormula (cfiGraph G) (twistedCfiGraph G e₀) (by simp [huv]) (by simp)
+    (by simp) (by simp) ?_
   have h1 : (cfiGraph G).graph.Adj (.a u eu) (.a v ev) := by simp [huv, heq]
   have h2 : ¬ (twistedCfiGraph G e₀).graph.Adj (.a u eu) (.b v ev) := by
     simp [hne₀]
@@ -558,7 +561,8 @@ private theorem cfi_untwisted_aa_ab_mem {u v : V} (huv : u ≠ v) (eu : IncEdge 
 private theorem cfi_untwisted_ab_aa_mem {u v : V} (huv : u ≠ v) (eu : IncEdge G u)
     (ev : IncEdge G v) (heq : eu.1 = ev.1) (hne₀ : eu.1 ≠ e₀) :
     ({litAB G u eu, litAA G v ev} : SetClause (CFIVertex G × CFIVertex G)) ∈ cfiF G e₀ := by
-  refine type3_mem_isoFormula (cfiGraph G) (twistedCfiGraph G e₀) (by simp) (by simp) ?_
+  refine type3_mem_isoFormula (cfiGraph G) (twistedCfiGraph G e₀) (by simp [huv]) (by simp)
+    (by simp) (by simp) ?_
   have h1 : (cfiGraph G).graph.Adj (.a u eu) (.a v ev) := by simp [huv, heq]
   have h2 : ¬ (twistedCfiGraph G e₀).graph.Adj (.b u eu) (.a v ev) := by
     simp [hne₀]
@@ -569,7 +573,8 @@ private theorem cfi_untwisted_ab_aa_mem {u v : V} (huv : u ≠ v) (eu : IncEdge 
 private theorem cfi_twisted_aa_aa_mem {u v : V} (huv : u ≠ v) (eu : IncEdge G u)
     (ev : IncEdge G v) (heq : eu.1 = ev.1) (he₀eq : eu.1 = e₀) :
     ({litAA G u eu, litAA G v ev} : SetClause (CFIVertex G × CFIVertex G)) ∈ cfiF G e₀ := by
-  refine type3_mem_isoFormula (cfiGraph G) (twistedCfiGraph G e₀) (by simp) (by simp) ?_
+  refine type3_mem_isoFormula (cfiGraph G) (twistedCfiGraph G e₀) (by simp [huv]) (by simp [huv])
+    (by simp) (by simp) ?_
   have h1 : (cfiGraph G).graph.Adj (.a u eu) (.a v ev) := by simp [huv, heq]
   have h2 : ¬ (twistedCfiGraph G e₀).graph.Adj (.a u eu) (.a v ev) := by
     simp [he₀eq]

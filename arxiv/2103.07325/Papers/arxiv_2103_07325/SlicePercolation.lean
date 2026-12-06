@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lyuben Lichev, "The giant component after
-   percolation of product graphs", arXiv:2103.07325v1, https://arxiv.org/abs/2103.07325, DOI:
+   percolation of product graphs", arXiv:2103.07325v2, https://arxiv.org/abs/2103.07325, DOI:
    https://doi.org/10.1002/jgt.22758. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,17 +10,23 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2103_07325.Defs
+public import PaperLib.Combinatorics.SimpleGraph.BoxProductMetric
+public import PaperLib.Combinatorics.SimpleGraph.MaxAverageDegree
+public import PaperLib.Combinatorics.SpectralGraph.BoxProduct
+public import PaperLib.Probability.Percolation.GraphPercolation
+public import PaperLib.Probability.Percolation.ThinningSprinkling
 
+import PaperLib.Combinatorics.SimpleGraph.BoxProductIsoperimetry
 import Papers.arxiv_2103_07325.BranchingBounds
+import Papers.arxiv_2103_07325.Defs
 
 /-!
 # Degree Concentration, Subcube Slices, Bond Bridges, and FKG Monotonicity
 
-Vertex-degree concentration in `piBoxProd` (``), coordinate subcube slice embeddings,
+Vertex-degree concentration in `piBoxProd` (Equation (3)), coordinate subcube slice embeddings,
 bond-percolation restriction and sprinkling bridges, Harris–FKG monotonicity and conditional lower
 bounds, and the disjoint neighbor-seeded coordinate slice family for Lyuben Lichev, *The giant
-component after percolation of product graphs* (`arXiv:2103.07325v1`,
+component after percolation of product graphs* (`arXiv:2103.07325v2`,
 `main.tex`), proved under standard Lean axioms.
 
 ## Main declarations
@@ -40,10 +46,10 @@ component after percolation of product graphs* (`arXiv:2103.07325v1`,
   `degree_sliceTailRoot_ge`, `averageDegree_piBoxProd_le_sliceTail_add`,
   `iIndepFun_bondRestrict_sliceNeighborEmbedding`.
 
-## Source correspondence & errata
+## Source correspondence
 
-`main.tex` (`arXiv:2103.07325v1`): Section 3 (``) and
-Section 4 (lines 312–316, 358–401, 455–487). Errata: None.
+`main.tex` (`arXiv:2103.07325v2`): Section 3 (Equation (3), lines 273–277) and
+Section 4 (lines 312–316, 358–401, 455–487).
 -/
 
 public section
@@ -316,6 +322,7 @@ end DegreeConcentration
 section SubcubeSlices
 
 /-- Coordinate-splitting constructor assembling `z` on `J` and `w` on `Jᶜ`. -/
+@[nolint defsWithUnderscore]
 def splitCoordConfig {n : ℕ} {V : Fin n → Type*} (J : Finset (Fin n))
     (z : ∀ j : J, V j.1) (w : ∀ j : {j : Fin n // j ∉ J}, V j.1) (j : Fin n) : V j :=
   if hj : j ∈ J then z ⟨j, hj⟩ else w ⟨j, hj⟩
@@ -324,6 +331,7 @@ theorem splitCoordConfig_def {n : ℕ} {V : Fin n → Type*} (J : Finset (Fin n)
     splitCoordConfig J z w j = if hj : j ∈ J then z ⟨j, hj⟩ else w ⟨j, hj⟩ := by rfl
 
 /-- Canonical graph embedding of `piBoxProd (fun j : J ↦ G j.1)` into `piBoxProd G`. -/
+@[nolint defsWithUnderscore]
 def piBoxSliceEmbedding {n : ℕ} {V : Fin n → Type*} (G : ∀ j, SimpleGraph (V j))
     (J : Finset (Fin n)) (w : ∀ j : {j : Fin n // j ∉ J}, V j.1) :
     piBoxProd (fun j : J ↦ G j.1) ↪g piBoxProd G where
@@ -416,6 +424,7 @@ end SubcubeSlices
 section BondPercolationBridges
 
 /-- Lifts an edge `e ∈ H.edgeSet` along a graph embedding `φ : H ↪g G` to an edge of `G`. -/
+@[nolint defsWithUnderscore]
 def edgeLift {U W : Type*} {H : SimpleGraph U} {G : SimpleGraph W} (φ : H ↪g G)
     (e : H.edgeSet) : G.edgeSet :=
   ⟨Sym2.map φ e.1, Sym2.ind (fun _ _ huv ↦ by
@@ -436,6 +445,7 @@ theorem edgeLift_injective {U W : Type*} {H : SimpleGraph U} {G : SimpleGraph W}
   Subtype.ext ((Sym2.map.injective φ.injective) (congrArg Subtype.val h))
 
 /-- Restricts a bond configuration `ω : G.edgeSet → Bool` along `φ : H ↪g G`. -/
+@[nolint defsWithUnderscore]
 def bondRestrict {U W : Type*} {H : SimpleGraph U} {G : SimpleGraph W} (φ : H ↪g G)
     (ω : G.edgeSet → Bool) : H.edgeSet → Bool := fun e ↦ ω (edgeLift φ e)
 theorem bondRestrict_def {U W : Type*} {H : SimpleGraph U} {G : SimpleGraph W} (φ : H ↪g G)
@@ -462,6 +472,7 @@ theorem measurePreserving_bondRestrict {U W : Type*} {H : SimpleGraph U} {G : Si
   ⟨measurable_bondRestrict φ, map_bondRestrict_bondMeasure φ p⟩
 
 /-- Lifting `φ : H ↪g G` to an embedding of open bond subgraphs. -/
+@[nolint defsWithUnderscore]
 def bondOpenGraphEmbedding {U W : Type*} {H : SimpleGraph U} {G : SimpleGraph W} (φ : H ↪g G)
     (ω : G.edgeSet → Bool) : H.bondOpenGraph (bondRestrict φ ω) ↪g G.bondOpenGraph ω where
   toEmbedding := φ.toEmbedding
@@ -575,6 +586,7 @@ theorem iIndepFun_bondRestrict_of_disjoint_range {ι W : Type*} {U : ι → Type
   exact Set.disjoint_left.mp (hdisj hne) ⟨u₁, rfl⟩ ⟨x₂, hx₂⟩
 
 /-- Pointwise OR of two bond configurations `ω₁, ω₂ : G.edgeSet → Bool` (two-round sprinkling). -/
+@[nolint defsWithUnderscore]
 def bondUnion {W : Type*} {G : SimpleGraph W} (ω₁ ω₂ : G.edgeSet → Bool) : G.edgeSet → Bool :=
   fun e ↦ ω₁ e || ω₂ e
 theorem bondUnion_def {W : Type*} {G : SimpleGraph W} (ω₁ ω₂ : G.edgeSet → Bool) :
@@ -679,6 +691,7 @@ theorem exists_adj_of_connected_of_edgeSet_nonempty {W : Type*} {H : SimpleGraph
   cases p with | nil => exact False.elim (hzx rfl) | cons hadj _ => exact ⟨_, hadj⟩
 
 /-- Tail coordinates `{k : Fin n | (i : ℕ) < (k : ℕ)}` strictly after `i : Fin n`. -/
+@[nolint defsWithUnderscore]
 def sliceTailCoords (n : ℕ) (i : Fin n) : Finset (Fin n) :=
   Finset.univ.filter fun k : Fin n ↦ (i : ℕ) < (k : ℕ)
 theorem sliceTailCoords_def (n : ℕ) (i : Fin n) :
@@ -697,6 +710,7 @@ theorem card_sliceTailCoords {n : ℕ} (i : Fin n) :
       (mem_sliceTailCoords i _).mpr (by dsimp; have := (Finset.mem_Ico.mp hm).1; omega), rfl⟩
 
 /-- Fixed prefix/anchor configuration outside `sliceTailCoords n i`. -/
+@[nolint defsWithUnderscore]
 def sliceTailBase {n : ℕ} {V : Fin n → Type*} (v : ∀ j, V j) (i : Fin n) (u_i : V i) :
     ∀ k : {k : Fin n // k ∉ sliceTailCoords n i}, V k.1 := fun k ↦ Function.update v i u_i k.1
 theorem sliceTailBase_def {n : ℕ} {V : Fin n → Type*} (v : ∀ j, V j) (i : Fin n) (u_i : V i)
@@ -713,6 +727,7 @@ theorem sliceTailBase_of_ne {n : ℕ} {V : Fin n → Type*} (v : ∀ j, V j) (i 
   rw [sliceTailBase_def]; exact Function.update_of_ne hki u_i v
 
 /-- Root vertex `v|_{sliceTailCoords n i}` inside the coordinate subcube slice indexed by `i`. -/
+@[nolint defsWithUnderscore]
 def sliceTailRoot {n : ℕ} {V : Fin n → Type*} (v : ∀ j, V j) (i : Fin n) :
     ∀ j : sliceTailCoords n i, V j.1 := fun j ↦ v j.1
 theorem sliceTailRoot_def {n : ℕ} {V : Fin n → Type*} (v : ∀ j, V j) (i : Fin n) :
@@ -723,6 +738,7 @@ theorem sliceTailRoot_apply {n : ℕ} {V : Fin n → Type*} (v : ∀ j, V j) (i 
 
 /-- Neighbor-seeded coordinate subcube embedding `H_i ↪g piBoxProd G` fixing `j < i` to `v j`,
 `i` to a neighbor `u_i` of `v i`, and varying `k > i`. -/
+@[nolint defsWithUnderscore]
 def sliceNeighborEmbedding {n : ℕ} {V : Fin n → Type*} (G : ∀ j, SimpleGraph (V j))
     (v : ∀ j, V j) (i : Fin n) (u_i : V i) :
     piBoxProd (fun j : sliceTailCoords n i ↦ G j.1) ↪g piBoxProd G :=

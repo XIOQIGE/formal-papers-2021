@@ -45,15 +45,14 @@ covering:
 
 ## Source correspondence
 
-- `SGPMNonMon4Junho2021.tex` (`arXiv:2106.04786v1`),
-  Section 2.1:
-  - ``, `\eqref{eq:qppq}`, ``, ``
-    (lines 169–205): `inexactProjP`, `quadSurrogate`,
+- `SGPMNonMon4Junho2021.tex` (`arXiv:2106.04786v1`), Section 2.1:
+  - Definition 2, Eq. (6), Remark 2 (Eq. (7)), Remark 3, Lemma 4
+    (`SGPMNonMon4Junho2021.tex:169–205`): `inexactProjP`, `quadSurrogate`,
     `weightedNorm_sq_eq_two_mul_quadSurrogate_add`, `exactProj_eq_iff_isMinOn_quadSurrogate`,
     `mem_inexactProjP_iff_quadSurrogate`, `inexactProjP_one`, `inexactProjP_antitone_param`,
     `inner_le_of_mem_inexactProjP`.
-  - ``, ``, ``, ``,
-    `` (lines 207–267): `inexactProjR`, `inexactProjR_zero`,
+  - Definition 3, Eq. (8), Remark 4, Lemma 5 (Eq. (9)), Lemma 6, Remark 5
+    (`SGPMNonMon4Junho2021.tex:207–267`): `inexactProjR`, `inexactProjR_zero`,
     `weightedNorm_sub_sq_le_of_mem_inexactProjR`, `inexactProjR_subset_inexactProjP`,
     `midpoint_mem_inexactProjP_not_mem_inexactProjR`,
     `exists_not_inexactProjP_subset_inexactProjR`.
@@ -63,7 +62,7 @@ covering:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped BigOperators InnerProductSpace Matrix MatrixOrder RealInnerProductSpace
@@ -78,6 +77,7 @@ section InexactProjP
 
 /-- Birgin–Martínez–Raydan relative feasible inexact projection set
 $\mathcal{P}_{C,\zeta}^D(u, v)$. -/
+@[nolint defsWithUnderscore]
 def inexactProjP (C : Set (EuclideanSpace ℝ (Fin n))) (D : Matrix (Fin n) (Fin n) ℝ)
     (ζ : ℝ) (u v : EuclideanSpace ℝ (Fin n)) : Set (EuclideanSpace ℝ (Fin n)) :=
   {w ∈ C | Matrix.weightedNorm D (w - v) ^ 2 ≤
@@ -89,19 +89,20 @@ theorem inexactProjP_def (C : Set (EuclideanSpace ℝ (Fin n))) (D : Matrix (Fin
     inexactProjP C D ζ u v =
       {w ∈ C | Matrix.weightedNorm D (w - v) ^ 2 ≤
         ζ * Matrix.weightedNorm D (exactProj C D v - v) ^ 2 +
-          (1 - ζ) * Matrix.weightedNorm D (u - v) ^ 2} := rfl
+          (1 - ζ) * Matrix.weightedNorm D (u - v) ^ 2} := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_inexactProjP_iff {C : Set (EuclideanSpace ℝ (Fin n))} {D : Matrix (Fin n) (Fin n) ℝ}
     {ζ : ℝ} {u v w : EuclideanSpace ℝ (Fin n)} :
     w ∈ inexactProjP C D ζ u v ↔
       w ∈ C ∧ Matrix.weightedNorm D (w - v) ^ 2 ≤
         ζ * Matrix.weightedNorm D (exactProj C D v - v) ^ 2 +
           (1 - ζ) * Matrix.weightedNorm D (u - v) ^ 2 :=
-  Iff.rfl
+  by rfl
 
 /-- Quadratic surrogate $Q(z) = \frac{1}{2}\langle D(z - u), z - u \rangle +
 \langle D(u - v), z - u \rangle$. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadSurrogate (D : Matrix (Fin n) (Fin n) ℝ)
     (u v z : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (1 / 2 : ℝ) * ⟪D.toEuclideanLin (z - u), z - u⟫_ℝ + ⟪D.toEuclideanLin (u - v), z - u⟫_ℝ
@@ -109,7 +110,7 @@ noncomputable def quadSurrogate (D : Matrix (Fin n) (Fin n) ℝ)
 theorem quadSurrogate_def (D : Matrix (Fin n) (Fin n) ℝ) (u v z : EuclideanSpace ℝ (Fin n)) :
     quadSurrogate D u v z =
       (1 / 2 : ℝ) * ⟪D.toEuclideanLin (z - u), z - u⟫_ℝ +
-        ⟪D.toEuclideanLin (u - v), z - u⟫_ℝ := rfl
+        ⟪D.toEuclideanLin (u - v), z - u⟫_ℝ := by rfl
 
 /-- Decomposition $\|z - v\|_D^2 = 2 Q(z) + \|u - v\|_D^2$ relating the squared $D$-distance
 and `quadSurrogate`. -/
@@ -225,6 +226,7 @@ end InexactProjP
 section InexactProjR
 
 /-- Variational relative feasible inexact projection set $\mathcal{R}_{C,\gamma}^D(u, v)$. -/
+@[nolint defsWithUnderscore]
 def inexactProjR (C : Set (EuclideanSpace ℝ (Fin n))) (D : Matrix (Fin n) (Fin n) ℝ)
     (γ : ℝ) (u v : EuclideanSpace ℝ (Fin n)) : Set (EuclideanSpace ℝ (Fin n)) :=
   {w ∈ C | ∀ y ∈ C, ⟪D.toEuclideanLin (v - w), y - w⟫_ℝ ≤ γ * Matrix.weightedNorm D (w - u) ^ 2}
@@ -233,15 +235,15 @@ theorem inexactProjR_def (C : Set (EuclideanSpace ℝ (Fin n))) (D : Matrix (Fin
     (γ : ℝ) (u v : EuclideanSpace ℝ (Fin n)) :
     inexactProjR C D γ u v =
       {w ∈ C | ∀ y ∈ C,
-        ⟪D.toEuclideanLin (v - w), y - w⟫_ℝ ≤ γ * Matrix.weightedNorm D (w - u) ^ 2} := rfl
+        ⟪D.toEuclideanLin (v - w), y - w⟫_ℝ ≤ γ * Matrix.weightedNorm D (w - u) ^ 2} := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_inexactProjR_iff {C : Set (EuclideanSpace ℝ (Fin n))} {D : Matrix (Fin n) (Fin n) ℝ}
     {γ : ℝ} {u v w : EuclideanSpace ℝ (Fin n)} :
     w ∈ inexactProjR C D γ u v ↔
       w ∈ C ∧ ∀ y ∈ C,
         ⟪D.toEuclideanLin (v - w), y - w⟫_ℝ ≤ γ * Matrix.weightedNorm D (w - u) ^ 2 :=
-  Iff.rfl
+  by rfl
 
 /-- At `γ = 0`, `inexactProjR C D 0 u v = {exactProj C D v}`. -/
 theorem inexactProjR_zero {μ : ℝ} (hμ : 1 ≤ μ) {D : Matrix (Fin n) (Fin n) ℝ}

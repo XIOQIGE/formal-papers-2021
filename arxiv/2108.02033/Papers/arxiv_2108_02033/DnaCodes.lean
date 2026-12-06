@@ -11,13 +11,12 @@ module
 -/
 
 public import Mathlib.Algebra.MvPolynomial.CommRing
-public import Mathlib.Algebra.MvPolynomial.Eval
+import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.Data.Fin.Rev
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.InformationTheory.Hamming
-public import TauCeti.InformationTheory.Coding.Basic
-public import TauCeti.InformationTheory.Coding.MinimumDistance.Basic
-public import TauCeti.InformationTheory.Hamming
+import Mathlib.Tactic.Linter.Style
+import TauCeti.InformationTheory.Hamming
 
 /-!
 # Linear Codes, DNA Codes, and Weight Enumerators
@@ -55,18 +54,18 @@ GC-weight enumerators, and the identity $A_4^{RC}(n, d) = A_4^{R}(n, d)$ for eve
 ## Source correspondence
 
 * `main.tex`:
-  * Subsection `\label{LinearandDNACodes}` (lines 58--93): `DnaBase`, `DnaBase.complement`,
+  * Section 2.1 (lines 58--93): `DnaBase`, `DnaBase.complement`,
     `reverseWord`, `dnaComplement`, `dnaRevComp`, `gcWeight`, `SatisfiesHammingConstraint`,
     `SatisfiesReverseConstraint`, `SatisfiesRevCompConstraint`, `SatisfiesFixedGCConstraint`,
     `eta`, `etaWord`, `completeWeightEnumerator`, `gcWeightEnumerator`.
-  * Equation `\label{even}` (lines 90--92): `maxDnaCardRC_eq_maxDnaCardR_of_even`.
+  * Eq. (2.1) (lines 90--92): `maxDnaCardRC_eq_maxDnaCardR_of_even`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2108_02033
 
@@ -85,8 +84,10 @@ inductive DnaBase : Type
 namespace DnaBase
 
 /-- Enumeration of all four DNA bases. -/
+@[nolint defsWithUnderscore]
 def all : List DnaBase := [DnaBase.A, DnaBase.T, DnaBase.C, DnaBase.G]
 
+@[nolint defsWithUnderscore]
 instance : Fintype DnaBase where
   elems := ⟨[DnaBase.A, DnaBase.T, DnaBase.C, DnaBase.G], by decide⟩
   complete x := by cases x <;> decide
@@ -95,6 +96,7 @@ instance : Fintype DnaBase where
 theorem card_eq_four : Fintype.card DnaBase = 4 := rfl
 
 /-- The Watson--Crick complement on DNA bases: $\hat{A}=T, \hat{T}=A, \hat{C}=G, \hat{G}=C$. -/
+@[expose, nolint defsWithUnderscore]
 def complement : DnaBase → DnaBase
   | .A => .T
   | .T => .A
@@ -116,6 +118,7 @@ theorem complement_injective : Function.Injective complement :=
   Function.Involutive.injective complement_complement
 
 /-- Watson--Crick complementation is an equivalence on `DnaBase`. -/
+@[nolint defsWithUnderscore]
 def complementEquiv : DnaBase ≃ DnaBase where
   toFun := complement
   invFun := complement
@@ -123,11 +126,14 @@ def complementEquiv : DnaBase ≃ DnaBase where
   right_inv := complement_complement
 
 @[simp]
-theorem complementEquiv_apply (b : DnaBase) : complementEquiv b = b.complement := rfl
+theorem complementEquiv_apply (b : DnaBase) : complementEquiv b = b.complement := by
+  unfold complementEquiv
+  rfl
 
 end DnaBase
 
 /-- Reversal of a finite word $\mathbf{x} = (x_0, \dots, x_{n-1}) \mapsto (x_{n-1}, \dots, x_0)$. -/
+@[expose, nolint defsWithUnderscore]
 def reverseWord {α : Type*} {n : ℕ} (x : Fin n → α) : Fin n → α :=
   fun i => x (Fin.rev i)
 
@@ -149,6 +155,7 @@ theorem hammingDist_reverseWord {α : Type*} [DecidableEq α] {n : ℕ} (x y : F
   Equiv.hammingDist_comp Fin.revPerm x y
 
 /-- Coordinatewise Watson--Crick complement $\mathbf{x}^c$ of a DNA word. -/
+@[expose, nolint defsWithUnderscore]
 def dnaComplement {n : ℕ} (x : Fin n → DnaBase) : Fin n → DnaBase :=
   fun i => (x i).complement
 
@@ -170,6 +177,7 @@ theorem hammingDist_dnaComplement {n : ℕ} (x y : Fin n → DnaBase) :
   hammingDist_comp (fun _ => DnaBase.complement) (fun _ => DnaBase.complement_injective)
 
 /-- Reverse-complement $\mathbf{x}^{rc} = (\mathbf{x}^r)^c$ of a DNA word. -/
+@[expose, nolint defsWithUnderscore]
 def dnaRevComp {n : ℕ} (x : Fin n → DnaBase) : Fin n → DnaBase :=
   dnaComplement (reverseWord x)
 
@@ -196,11 +204,14 @@ theorem hammingDist_dnaRevComp {n : ℕ} (x y : Fin n → DnaBase) :
 
 /-- The GC-weight $w_{\mathbf{x}_{DNA}}$ of a DNA word: the number of coordinates equal to $C$ or
 $G$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gcWeight {n : ℕ} (x : Fin n → DnaBase) : ℕ :=
   {i : Fin n | x i = DnaBase.C ∨ x i = DnaBase.G}.ncard
 
 theorem gcWeight_def {n : ℕ} (x : Fin n → DnaBase) :
-    gcWeight x = {i : Fin n | x i = DnaBase.C ∨ x i = DnaBase.G}.ncard := rfl
+    gcWeight x = {i : Fin n | x i = DnaBase.C ∨ x i = DnaBase.G}.ncard := by
+  unfold gcWeight
+  rfl
 
 @[simp]
 theorem gcWeight_reverseWord {n : ℕ} (x : Fin n → DnaBase) :
@@ -230,27 +241,32 @@ theorem gcWeight_dnaRevComp {n : ℕ} (x : Fin n → DnaBase) :
 
 /-- A DNA code `D` satisfies the Hamming distance constraint (HD) with parameter `d` if any two
 distinct codewords have Hamming distance at least `d`. -/
+@[expose, nolint defsWithUnderscore]
 def SatisfiesHammingConstraint {n : ℕ} (D : Set (Fin n → DnaBase)) (d : ℕ) : Prop :=
   ∀ x ∈ D, ∀ y ∈ D, x ≠ y → d ≤ hammingDist x y
 
 /-- A DNA code `D` satisfies the reverse constraint (RV) with parameter `d` if `d(x^r, y) ≥ d`
 for all codewords `x, y ∈ D` (including `x = y`). -/
+@[expose, nolint defsWithUnderscore]
 def SatisfiesReverseConstraint {n : ℕ} (D : Set (Fin n → DnaBase)) (d : ℕ) : Prop :=
   ∀ x ∈ D, ∀ y ∈ D, d ≤ hammingDist (reverseWord x) y
 
 /-- A DNA code `D` satisfies the reverse-complement constraint (RC) with parameter `d` if
 `d(x^{rc}, y) ≥ d` for all codewords `x, y ∈ D` (including `x = y`). -/
+@[expose, nolint defsWithUnderscore]
 def SatisfiesRevCompConstraint {n : ℕ} (D : Set (Fin n → DnaBase)) (d : ℕ) : Prop :=
   ∀ x ∈ D, ∀ y ∈ D, d ≤ hammingDist (dnaRevComp x) y
 
 /-- A DNA code `D` satisfies the fixed GC-content constraint (GC) with weight `w` if every
 codeword has GC-weight `w`. -/
+@[expose, nolint defsWithUnderscore]
 def SatisfiesFixedGCConstraint {n : ℕ} (D : Set (Fin n → DnaBase)) (w : ℕ) : Prop :=
   ∀ x ∈ D, gcWeight x = w
 
 /-! ### Canonical Correspondence $\eta : \mathbb{F}_4 \simeq S_{D_4}$ -/
 
 /-- The four-element finite field $\mathbb{F}_4 = \mathrm{GaloisField}\ 2\ 2$. -/
+@[nolint defsWithUnderscore]
 abbrev F4 := GaloisField 2 2
 
 private theorem natCard_f4 : Nat.card F4 = 4 :=
@@ -275,6 +291,7 @@ theorem exists_f4Omega : ∃ ω : F4, ω ≠ 0 ∧ ω ≠ 1 := by
 
 /-- A primitive element $\omega \in \mathbb{F}_4 \setminus \{0, 1\}$ satisfying
 $\omega^2 + \omega + 1 = 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def f4Omega : F4 :=
   Classical.choose exists_f4Omega
 
@@ -356,6 +373,7 @@ theorem f4Omega_sq_add_one : f4Omega ^ 2 + 1 = f4Omega := by
     _ = f4Omega := by rw [add_self_f4 (f4Omega ^ 2), add_self_f4 1, add_zero, add_zero]
 
 /-- Encoding of DNA nucleotides into $\mathbb{F}_4$. -/
+@[nolint defsWithUnderscore]
 noncomputable def f4FromBase : DnaBase → F4
   | .A => 0
   | .T => 1
@@ -390,6 +408,7 @@ theorem f4FromBase_surjective : Function.Surjective f4FromBase := by
 
 /-- The canonical bijection $\eta : \mathbb{F}_4 \simeq S_{D_4}$ mapping
 $0 \mapsto A$, $1 \mapsto T$, $\omega \mapsto C$, $\omega^2 \mapsto G$. -/
+@[nolint defsWithUnderscore]
 noncomputable def eta : F4 ≃ DnaBase :=
   (Equiv.ofBijective f4FromBase ⟨f4FromBase_injective, f4FromBase_surjective⟩).symm
 
@@ -424,16 +443,21 @@ theorem eta_add_one (x : F4) : eta (x + 1) = (eta x).complement := by
   cases b <;> simp [add_self_f4]
 
 /-- Coordinatewise extension of $\eta$ identifying $\mathbb{F}_4^n$ with DNA words $S_{D_4}^n$. -/
+@[nolint defsWithUnderscore]
 noncomputable def etaWord (n : ℕ) : (Fin n → F4) ≃ (Fin n → DnaBase) :=
   Equiv.piCongrRight fun _ => eta
 
 @[simp]
 theorem etaWord_apply {n : ℕ} (x : Fin n → F4) (i : Fin n) :
-    etaWord n x i = eta (x i) := rfl
+    etaWord n x i = eta (x i) := by
+  unfold etaWord
+  rfl
 
 @[simp]
 theorem etaWord_reverseWord {n : ℕ} (x : Fin n → F4) :
-    etaWord n (reverseWord x) = reverseWord (etaWord n x) := rfl
+    etaWord n (reverseWord x) = reverseWord (etaWord n x) := by
+  ext i
+  simp
 
 @[simp]
 theorem etaWord_add_one {n : ℕ} (x : Fin n → F4) :
@@ -447,6 +471,7 @@ theorem etaWord_reverseWord_add_one {n : ℕ} (x : Fin n → F4) :
   simp
 
 /-- Scoped `DecidableEq` instance on $\mathbb{F}_4$ transported from `DnaBase` via $\eta$. -/
+@[nolint defsWithUnderscore]
 noncomputable scoped instance instDecidableEqF4 : DecidableEq F4 :=
   Equiv.decidableEq eta
 
@@ -457,8 +482,14 @@ theorem hammingDist_etaWord {n : ℕ} (x y : Fin n → F4) :
 
 /-- The GC-weight of an $\mathbb{F}_4$-word: number of coordinates equal to $\omega$ or
 $\omega^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def f4GcWeight {n : ℕ} (x : Fin n → F4) : ℕ :=
   gcWeight (etaWord n x)
+
+theorem f4GcWeight_def {n : ℕ} (x : Fin n → F4) :
+    f4GcWeight x = gcWeight (etaWord n x) := by
+  unfold f4GcWeight
+  rfl
 
 theorem f4GcWeight_eq_ncard {n : ℕ} (x : Fin n → F4) :
     f4GcWeight x = {i : Fin n | x i = f4Omega ∨ x i = f4Omega ^ 2}.ncard := by
@@ -479,10 +510,12 @@ theorem f4GcWeight_eq_ncard {n : ℕ} (x : Fin n → F4) :
 /-! ### Complete Weight Enumerator and GC-Weight Enumerator -/
 
 /-- Number of occurrences of symbol `s` in a finite word `x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def symbolCount {α : Type*} {n : ℕ} (s : α) (x : Fin n → α) : ℕ :=
   {i : Fin n | x i = s}.ncard
 
 /-- The complete weight enumerator $CWE_C(a, b, c, d)$ of a code $C \subseteq \mathbb{F}_4^n$. -/
+@[nolint defsWithUnderscore]
 noncomputable def completeWeightEnumerator {n : ℕ} (C : Set (Fin n → F4)) :
     MvPolynomial (Fin 4) ℤ := by
   classical
@@ -493,6 +526,7 @@ noncomputable def completeWeightEnumerator {n : ℕ} (C : Set (Fin n → F4)) :
 
 /-- The GC-weight enumerator $GCW_C(a, b) = CWE_C(a, a, b, b)$ of a code
 $C \subseteq \mathbb{F}_4^n$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gcWeightEnumerator {n : ℕ} (C : Set (Fin n → F4)) :
     MvPolynomial (Fin 2) ℤ :=
   MvPolynomial.aeval
@@ -561,24 +595,28 @@ theorem gcWeightEnumerator_eq_sum_gcWeight {n : ℕ} (C : Set (Fin n → F4)) :
 
 /-- $A_4^R(n, d)$: maximum cardinality of a DNA code of length $n$ satisfying the HD and RV
 constraints with minimum distance $d$. -/
+@[nolint defsWithUnderscore]
 noncomputable def maxDnaCardR (n d : ℕ) : ℕ :=
   sSup {m : ℕ | ∃ D : Set (Fin n → DnaBase),
     SatisfiesHammingConstraint D d ∧ SatisfiesReverseConstraint D d ∧ D.ncard = m}
 
 /-- $A_4^{RC}(n, d)$: maximum cardinality of a DNA code of length $n$ satisfying the HD and RC
 constraints with minimum distance $d$. -/
+@[nolint defsWithUnderscore]
 noncomputable def maxDnaCardRC (n d : ℕ) : ℕ :=
   sSup {m : ℕ | ∃ D : Set (Fin n → DnaBase),
     SatisfiesHammingConstraint D d ∧ SatisfiesRevCompConstraint D d ∧ D.ncard = m}
 
 /-- $A_4^{GC}(n, d, w)$: maximum cardinality of a DNA code of length $n$ satisfying the HD
 constraint with distance $d$ and fixed GC-weight $w$. -/
+@[nolint defsWithUnderscore]
 noncomputable def maxDnaCardGC (n d w : ℕ) : ℕ :=
   sSup {m : ℕ | ∃ D : Set (Fin n → DnaBase),
     SatisfiesHammingConstraint D d ∧ SatisfiesFixedGCConstraint D w ∧ D.ncard = m}
 
 /-- $A_4^{RC,GC}(n, d, w)$: maximum cardinality of a DNA code of length $n$ satisfying the HD
 and RC constraints with distance $d$ and fixed GC-weight $w$. -/
+@[nolint defsWithUnderscore]
 noncomputable def maxDnaCardRCGC (n d w : ℕ) : ℕ :=
   sSup {m : ℕ | ∃ D : Set (Fin n → DnaBase),
     SatisfiesHammingConstraint D d ∧ SatisfiesRevCompConstraint D d ∧
@@ -665,3 +703,8 @@ theorem maxDnaCardRC_eq_maxDnaCardR_of_even {n : ℕ} (hn : Even n) (d : ℕ) :
     · rw [Set.ncard_image_of_injective D (halfComplementEquiv m).injective, hcard]
 
 end Papers.arxiv_2108_02033
+
+attribute [nolint defsWithUnderscore]
+  Papers.arxiv_2108_02033.instDecidableEqDnaBase
+  Papers.arxiv_2108_02033.instReprDnaBase
+  Papers.arxiv_2108_02033.instReprDnaBase.repr

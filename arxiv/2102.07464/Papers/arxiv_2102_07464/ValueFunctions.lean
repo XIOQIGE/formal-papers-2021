@@ -24,8 +24,8 @@ the general value processes $\boldsymbol{v}_t^U$ and $\boldsymbol{V}_t^U$ (Defin
 
 ## Main declarations
 
-- **Intermediate value functions (`\label{def:IntermediateValue}`, `\label{thm:21}`,
-  `\label{thm:22}`, Remark 4.5)**: `rawStageLittleV`, `measurable_rawStageLittleV`,
+- **Intermediate value functions (Definition 4.1, Theorem 4.2,
+  Theorem 4.3, Remark 4.5)**: `rawStageLittleV`, `measurable_rawStageLittleV`,
   `isFamilyEssInf_rawStageLittleV`, `rawStageLittleV_local_bound_ae`,
   `gowrisankaran_measurable_suslin`, `gowrisankaran_measurable_suslin_of_isComplete`,
   `stageLittleV`, `measurable_stageLittleV`, `continuous_stageLittleV`,
@@ -41,7 +41,7 @@ the general value processes $\boldsymbol{v}_t^U$ and $\boldsymbol{V}_t^U$ (Defin
   `exists_measurable_version_stageBigV_of_bddBelow`,
   `isStageHolderVersion_stageBigV_of_bddBelow`,
   `exists_measurable_version_stageBigV_of_lipschitz`.
-- **Value processes (`\label{def:Value-1-1}`, `\label{eq:v-4}`, `\label{eq:V-4}`)**:
+- **Value processes (Definition 4.6, Eq. (4.5), Eq. (4.6))**:
   `valueProcessLittle`, `valueProcessBig`, `measurable_valueProcessLittle`,
   `measurable_valueProcessBig`.
 - **Intended-domain witness**: `exists_stageLittleV_and_stageBigV_witness_bernoulli`.
@@ -51,20 +51,20 @@ the general value processes $\boldsymbol{v}_t^U$ and $\boldsymbol{V}_t^U$ (Defin
 Source file: `dynamicEquations2021Feb.tex` (`arXiv:2102.07464v1`,
 Sections 4.1–4.2):
 
-- Definition (`\label{def:IntermediateValue}`, `\label{eq:v3}`, `\label{eq:V3}`):
+- Definition 4.1 (Eqs. (4.2)–(4.3)):
   `rawStageLittleV`, `stageLittleV`, `rawStageBigV`, `stageBigV`.
-- Theorem (`\label{thm:21}`) and Remark 4.5: `exists_measurable_version_stageLittleV`,
+- Theorem 4.2 and Remark 4.5: `exists_measurable_version_stageLittleV`,
   `exists_measurable_version_stageBigV`, `exists_measurable_version_stageLittleV_of_lipschitz`,
   `exists_measurable_version_stageBigV_of_lipschitz`.
-- Theorem (`\label{thm:22}`): `gowrisankaran_measurable_suslin`,
+- Theorem 4.3: `gowrisankaran_measurable_suslin`,
   `gowrisankaran_measurable_suslin_of_isComplete`.
-- Definition (`\label{def:Value-1-1}`, `\label{eq:v-4}`, `\label{eq:V-4}`):
+- Definition 4.6 (Eqs. (4.5)–(4.6)):
   `valueProcessLittle`, `valueProcessBig`.
 
 ## Implementation notes
 
 See `Papers/arxiv-2102.07464/README.md` (`## Formalization Notes`, Note 3) for the domain
-dimension in `\label{eq:Hoelder}` and exponent scaling in Theorem 4.2 (`\label{thm:21}`).
+dimension in Eq. (4.4) and exponent scaling in Theorem 4.2.
 -/
 
 public section
@@ -84,7 +84,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {T : ℕ} (P : Measure Ω) (X : Ω �
   : ℕ} (ht : t ≤ T)
 
 /-- Raw intermediate value function $v_t(x_{:t}, u_{:t})$ defined via `familyEssInf` over `u ∈ 𝒰`
-on `(Fin (t + 1) → ℝ, prefixLaw P X t ht)` (`\label{def:IntermediateValue}`, `\label{eq:v3}`). -/
+on `(Fin (t + 1) → ℝ, prefixLaw P X t ht)` (Definition 4.1, Eq. (4.2)). -/
 def rawStageLittleV (uPre : Fin (t + 1) → ℝ) : (Fin (t + 1) → ℝ) → ℝ :=
   familyEssInf (prefixLaw P X t ht) {f | ∃ u ∈ 𝒰, f = stageCondExpFun P X v ht uPre u}
 /-- `rawStageLittleV P X v 𝒰 ht uPre` is Borel-measurable. -/
@@ -92,7 +92,7 @@ def rawStageLittleV (uPre : Fin (t + 1) → ℝ) : (Fin (t + 1) → ℝ) → ℝ
 theorem measurable_rawStageLittleV (uPre : Fin (t + 1) → ℝ) : Measurable (rawStageLittleV P X v 𝒰
     ht uPre) := measurable_familyEssInf _ _
 
-/-- Canonical jointly Borel-measurable version `v_t(x_{:t}, u_{:t})` (`\label{eq:v3}`), continuous
+/-- Canonical jointly Borel-measurable version `v_t(x_{:t}, u_{:t})` (Eq. (4.2)), continuous
 in `u_{:t}` at every `x_{:t}` and locally Hölder when `v` satisfies `IsLocallyHolderInU`. -/
 def stageLittleV : (Fin (t + 1) → ℝ) → (Fin (t + 1) → ℝ) → ℝ := by
   classical
@@ -198,7 +198,7 @@ private lemma stageLittleV_spec : IsStageHolderVersion (prefixLaw P X t ht) v (r
       hX hv_meas h' h𝒰_ne h𝒰_meas ht hInt0 hL0 hw) ((t : ℝ) + 2) (by linarith)
   dsimp only [stageLittleV]; rw [dite_eq_left hex]; exact hex.choose_spec
 
-/-- **Theorem 4.2 (`\label{thm:21}`): Existence of a jointly Borel-measurable locally Hölder
+/-- **Theorem 4.2: Existence of a jointly Borel-measurable locally Hölder
 version of $v_t$** for every `0 < γ < α / (t + 2)`. -/
 theorem exists_measurable_version_stageLittleV : ∃ vHat : (Fin (t + 1) → ℝ) → (Fin (t + 1) → ℝ) →
     ℝ, Measurable (Function.uncurry vHat) ∧ (∀ uPre, (fun x ↦ vHat x uPre) =ᵐ[prefixLaw P X t ht]
@@ -295,8 +295,8 @@ variable {Ω : Type*} [MeasurableSpace Ω] {T : ℕ} (P : Measure Ω) (X : Ω �
   (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ) → ℝ) (𝒰 : Set ((Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ))) {t
   : ℕ} (ht : t ≤ T)
 
-/-- Raw intermediate value function $V_t(x_{:t}, u_{:t-1})$ (`\label{def:IntermediateValue}`,
-`\label{eq:V3}`). -/
+/-- Raw intermediate value function $V_t(x_{:t}, u_{:t-1})$ (Definition 4.1,
+Eq. (4.3)). -/
 def rawStageBigV (uPre : Fin t → ℝ) : (Fin (t + 1) → ℝ) → ℝ :=
   familyEssInf (prefixLaw P X t ht)
     {f | ∃ u ∈ 𝒰, f = fun x ↦ stageLittleV P X v 𝒰 ht x (snocPrefix uPre (policyStageFun t ht u x))}
@@ -305,7 +305,7 @@ def rawStageBigV (uPre : Fin t → ℝ) : (Fin (t + 1) → ℝ) → ℝ :=
 theorem measurable_rawStageBigV (uPre : Fin t → ℝ) : Measurable (rawStageBigV P X v 𝒰 ht uPre) :=
   measurable_familyEssInf _ _
 
-/-- Canonical jointly Borel-measurable version `V_t(x_{:t}, u_{:t-1})` (`\label{eq:V3}`), continuous
+/-- Canonical jointly Borel-measurable version `V_t(x_{:t}, u_{:t-1})` (Eq. (4.3)), continuous
 in `u_{:t-1}` at every `x_{:t}` and locally Hölder when `v` satisfies `IsLocallyHolderInU`. -/
 def stageBigV : (Fin (t + 1) → ℝ) → (Fin t → ℝ) → ℝ := by
   classical
@@ -489,7 +489,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {T : ℕ} (P : Measure Ω) (X : Ω �
   : ℕ} (ht : t ≤ T)
 
 /-- Value process $\boldsymbol{v}_t^U(\omega) = v_t(X_{:t}(\omega), U_{:t}(\omega))$
-(Definition `\label{def:Value-1-1}`, `\label{eq:v-4}`). -/
+(Definition 4.6, Eq. (4.5)). -/
 @[expose]
 def valueProcessLittle (U : Ω → Fin (T + 1) → ℝ) (ω : Ω) : ℝ :=
   stageLittleV P X v 𝒰 ht (prefixVec t ht (X ω)) (prefixVec t ht (U ω))
@@ -498,7 +498,7 @@ theorem valueProcessLittle_def (U : Ω → Fin (T + 1) → ℝ) (ω : Ω) : valu
     ω = stageLittleV P X v 𝒰 ht (prefixVec t ht (X ω)) (prefixVec t ht (U ω)) := rfl
 
 /-- Value process $\boldsymbol{V}_t^U(\omega) = V_t(X_{:t}(\omega), U_{:t-1}(\omega))$
-(Definition `\label{def:Value-1-1}`, `\label{eq:V-4}`). -/
+(Definition 4.6, Eq. (4.6)). -/
 @[expose]
 def valueProcessBig (U : Ω → Fin (T + 1) → ℝ) (ω : Ω) : ℝ :=
   stageBigV P X v 𝒰 ht (prefixVec t ht (X ω)) (strictPrefixVec t ht (U ω))
@@ -528,7 +528,7 @@ end ValueProcesses
 section IntendedDomainWitness
 
 /-- **Unconditional non-degenerate witness for `stageLittleV` and `stageBigV`** (Theorem 4.2,
-`\label{thm:21}`): on the fair Bernoulli probability space `Bool` with `T = 1`, non-constant state
+Theorem 4.2): on the fair Bernoulli probability space `Bool` with `T = 1`, non-constant state
 `X b = ![0, if b then 1 else 0]`, Lipschitz cost `v(x, u) = |x₁ - u₁|`, and the stagewise
 box-constrained nonanticipative policy class
 `𝒰 = stagewisePolicies (fun _ _ ↦ Set.Icc (-1) 1)`, all standing hypotheses hold jointly and both

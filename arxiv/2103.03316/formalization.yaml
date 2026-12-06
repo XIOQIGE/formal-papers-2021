@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2103.03316"
     source_category: "arxiv"
     arxiv: "2103.03316"
+    arxiv_version: "v1"
     submitted_date: "2021-03-04"
 
 classification:
@@ -45,14 +46,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "Minor Case-1 Section 2.1 discrepancy (main.tex lines 107 vs. 120-124): uniform input distribution vs. L^2-orthonormal multivariate Hermite polynomials; formal counterexamples proved in UniformHermiteCounterexample.lean and Gaussian resolution in StochasticExpansions.lean; see README.md ## Formalization Notes."
+  divergences: "Documented Section 2.1 discrepancy (main.tex lines 88, 95-98, 107, 120-124: uniform input variables vs. Gaussian log-field and L^2-orthonormal Hermite polynomials, with counterexamples in UniformHermiteCounterexample.lean and standard-Gaussian resolution in StochasticExpansions.lean and BasisAdaptationGaussian.lean), plus disclosed modeling specifications for Section 4.1 (0 not-in I guard vs. time-varying traces vs. semi-discrete step superposition in LinearDiffusionDD.lean) and Section 5.1 (exponential correlation kernel on g and open (0, 1) vs. (0, 1] four-subdomain partitions in LinearDiffusionBenchmark.lean); see README.md ## Formalization Notes."
 
 review:
   status: "agent-reviewed"

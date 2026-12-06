@@ -63,10 +63,9 @@ canonical link derivative, and twist-properness of the extended `α`-loss family
 ## Source correspondence
 
 * Section 3 (`main.tex:304`): `bayesRisk_alphaLoss_one`, `surrogateLoss_alphaLoss_one`.
-* Section 4, Definition `\ref{defALPHALOSS}` (`main.tex:437–453`): `isWellBehaved_alphaLoss`,
+* Section 4, Definition 7 (`main.tex:437–453`): `isWellBehaved_alphaLoss`,
   `bayesTiltedEstimate_alphaLoss_one`, `isStrictlyProper_alphaLoss_one`.
-* Section 4, Lemma `\ref{lemPointwise}` and Appendix `\ref{app-proof-lemPointwise}`
-  (`main.tex:461–469, 1195–1248`):
+* Section 4, Lemma 8 and Appendix A.4 (`main.tex:461–469, 1195–1248`):
   * Part (a): `isStandardMonotone_alphaLoss_of_pos`, `isMonotone_alphaLoss`,
     `isDifferentiableOnOpen_alphaLoss`, `isSymmetric_alphaLoss_coe`, `alphaLoss_mds`.
   * Part (b): `bayesTiltedEstimate_alphaLoss_zero`, `bayesTiltedEstimate_alphaLoss_top_half`,

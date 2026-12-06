@@ -49,26 +49,24 @@ and Munther Dahleh, *"Network Consensus with Privacy: A Secret Sharing Method"*
 
 * `shamir_secret_sharing_scheme` ↔ Section II.B, $(n, p)$-threshold Shamir secret sharing
   scheme (lines 380–392)
-* `reconstructState`, `reconstructState_encodeState` ↔ Section IV.C, Lemma 5
-  (`\label{lem:recon_unrecon_poly}`), eq. (11) (`\label{eq:recon_poly_larger_than_pi}`)
+* `reconstructState`, `reconstructState_encodeState` ↔ Section IV.C, Lemma 5, eq. (11)
 * `existsUnique_coeff_of_card_eq`, `exists_coeff_of_card_le`, `coeffFiberEquiv` ↔ Section IV.C,
-  proof of Lemma 5 (`\label{lem:recon_unrecon_poly}`, lines 838–852)
-* `HasPrivacyDegree` ↔ Section III.A, Definition 2 (`\label{def:privacy_degree}`)
+  proof of Lemma 5 (lines 838–852)
+* `HasPrivacyDegree` ↔ Section III.A, Definition 2
 * `HasPrivacyDegree.confidential_singleton`, `HasPrivacyDegree.eq_neighborFinset_of_card_gt`,
   `HasPrivacyDegree.confidential_of_ssubset_neighborFinset`,
   `HasPrivacyDegree.confidential_neighborFinset`,
   `HasPrivacyDegree.confidential_incident_edges` ↔ Section III.A, Remark 1 (lines 447–452)
 * `not_hasPrivacyDegree_plaintext_of_adj` ↔ Section III.A, sharpness of positive privacy degree
-* `HasExactPrivacyDegree` ↔ Section III.A, Definition 3 (`\label{def:strict_privacy_degree}`)
+* `HasExactPrivacyDegree` ↔ Section III.A, Definition 3
 * `SolvesPrivacyPreservingConsensus`, `SolvesPrivacyPreservingAverageConsensus` ↔ Section III.B,
-  Problem 1 (`\label{prob:1}`, eq. (4) `\label{eq:consensus_in_problem}`, lines 486–515)
+  Problem 1, eq. (4) (lines 486–515)
 * `hasPrivacyDegree_encodeState`, `hasExactPrivacyDegree_encodeState` ↔ Section IV.C, Lemma 5
-  (`\label{lem:recon_unrecon_poly}`)
 * `HasPrivacyDegreeVec`, `HasExactPrivacyDegreeVec`, `SolvesPrivacyPreservingConsensusVec`,
   `SolvesPrivacyPreservingAverageConsensusVec`,
   `SolvesPrivacyPreservingAverageConsensusVec.solvesPrivacyPreservingConsensusVec`,
   `hasPrivacyDegreeVec_encodeState`, `hasExactPrivacyDegreeVec_encodeState` ↔ Section III.A–B &
-  Section IV.A, Remark 7 (`\label{rem:high_dim}`, lines 539, 1356–1358)
+  Section IV.A, Remark 7 (lines 539, 1356–1358)
 
 ## Formalization notes
 
@@ -408,11 +406,11 @@ section PrivacyDegreeAndProblem1
 
 variable {N M d : ℕ}
 
-/-- A distributed algorithm with edge-message encoding family `R` has privacy degree
-$p \in \mathbb{N}^N$ on the communication graph $G$ if for every agent $i$ and every colluding
-neighbor subset $I \subseteq \mathcal{N}_i$ with $|I| \le p_i$, every candidate state $x'$ is
-consistent with any valid message profile on $I$ and any two candidate states $x_1', x_2'$ have
-bijective fibers of consistent secret parameters. -/
+/-- Definition 2 (Section III.A, `privacy.tex:436–440`): a distributed algorithm with edge-message
+encoding family `R` has privacy degree $p \in \mathbb{N}^N$ on the communication graph $G$ if for
+every agent $i$ and every colluding neighbor subset $I \subseteq \mathcal{N}_i$ with
+$|I| \le p_i$, every candidate state $x'$ is consistent with any valid message profile on $I$ and
+any two candidate states $x_1', x_2'$ have bijective fibers of consistent secret parameters. -/
 def HasPrivacyDegree (G : SimpleGraph (Fin N)) (p : Fin N → ℕ) {α : Fin N → Type*}
     (R : ∀ i : Fin N, ℝ → α i → Fin N → ℝ) : Prop :=
   ∀ (i : Fin N) (I : Finset (Fin N)), (∀ ℓ ∈ I, G.Adj i ℓ) → I.card ≤ p i →
@@ -527,10 +525,10 @@ theorem not_hasPrivacyDegree_plaintext_of_adj {G : SimpleGraph (Fin N)} {p : Fin
   have h10 := ha' j (Finset.mem_singleton_self j)
   norm_num at h10
 
-/-- A distributed algorithm with edge-message encoding family `R` has exact privacy degree
-$p \in \mathbb{N}^N$ on $G$ if it has privacy degree $p$ and any neighbor subset
-$I \subseteq \mathcal{N}_i$ with $|I| \ge p_i + 1$ admits a state reconstruction functional
-depending only on the messages on $I$. -/
+/-- Definition 3 (Section III.A, `privacy.tex:461–468`): a distributed algorithm with edge-message
+encoding family `R` has exact privacy degree $p \in \mathbb{N}^N$ on $G$ if it has privacy degree
+$p$ and any neighbor subset $I \subseteq \mathcal{N}_i$ with $|I| \ge p_i + 1$ admits a state
+reconstruction functional depending only on the messages on $I$. -/
 def HasExactPrivacyDegree (G : SimpleGraph (Fin N)) (p : Fin N → ℕ) {α : Fin N → Type*}
     (R : ∀ i : Fin N, ℝ → α i → Fin N → ℝ) : Prop :=
   HasPrivacyDegree G p R ∧
@@ -558,10 +556,11 @@ theorem hasExactPrivacyDegree_iff (G : SimpleGraph (Fin N)) (p : Fin N → ℕ) 
             (∀ m₁ m₂ : Fin N → ℝ, (∀ ℓ ∈ I, m₁ ℓ = m₂ ℓ) → reconstruct m₁ = reconstruct m₂) ∧
             ∀ (x : ℝ) (a : α i), reconstruct (R i x a) = x := by rfl
 
-/-- A time-indexed distributed consensus algorithm solves the privacy-preserving consensus problem
-with exact privacy degree $p \in \mathbb{N}^N$ and non-constant consensus function
-$g : \mathbb{R}^N \to \mathbb{R}$ if `R t` has exact privacy degree $p$ at every time $t$ and
-every agent's state trajectory converges to $g(x_0)$. -/
+/-- Problem 1 (Section III.B, eq. (4), `privacy.tex:486–501`): a time-indexed distributed consensus
+algorithm solves the privacy-preserving consensus problem with exact privacy degree
+$p \in \mathbb{N}^N$ and non-constant consensus function $g : \mathbb{R}^N \to \mathbb{R}$ if
+`R t` has exact privacy degree $p$ at every time $t$ and every agent's state trajectory converges to
+$g(x_0)$. -/
 def SolvesPrivacyPreservingConsensus (G : SimpleGraph (Fin N)) (p : Fin N → ℕ)
     {α : Fin N → Type*} (R : ℕ → ∀ i : Fin N, ℝ → α i → Fin N → ℝ)
     (x : (Fin N → ℝ) → ℕ → Fin N → ℝ) (g : (Fin N → ℝ) → ℝ) : Prop :=
@@ -585,9 +584,10 @@ theorem solvesPrivacyPreservingConsensus_iff (G : SimpleGraph (Fin N)) (p : Fin 
         ∀ (x₀ : Fin N → ℝ) (i : Fin N),
           Filter.Tendsto (fun t ↦ x x₀ t i) Filter.atTop (nhds (g x₀)) := by rfl
 
-/-- A distributed consensus algorithm reaches privacy-preserving average consensus with exact
-privacy degree $p \in \mathbb{N}^N$ if `R t` has exact privacy degree $p$ at every time $t$ and
-every agent's state converges to $\frac{1}{N} \sum_{j=1}^N x_0(j)$. -/
+/-- Problem 1 (Section III.B, `privacy.tex:510–514`), average-consensus specialization: a
+distributed consensus algorithm reaches privacy-preserving average consensus with exact privacy
+degree $p \in \mathbb{N}^N$ if `R t` has exact privacy degree $p$ at every time $t$ and every
+agent's state converges to $\frac{1}{N} \sum_{j=1}^N x_0(j)$. -/
 def SolvesPrivacyPreservingAverageConsensus (G : SimpleGraph (Fin N)) (p : Fin N → ℕ)
     {α : Fin N → Type*} (R : ℕ → ∀ i : Fin N, ℝ → α i → Fin N → ℝ)
     (x : (Fin N → ℝ) → ℕ → Fin N → ℝ) : Prop :=
@@ -710,9 +710,10 @@ theorem hasPrivacyDegree_encodeState (G : SimpleGraph (Fin N)) (p : Fin N → �
       Equiv.subtypeEquivRight (fun a' ↦ (hiff m r hr x₂' a').symm)
     exact ⟨e₁.trans ((coeffFiberEquiv hs hJ0 hJ_card r x₁' x₂').trans e₂)⟩
 
-/-- Under injective non-zero channel keys $s : \mathrm{Fin}\,M \to \mathbb{R}$ and any channel
-assignment $c : \mathrm{Fin}\,N \to \mathrm{Fin}\,N \to \mathrm{Fin}\,M$ that assigns distinct
-channels to edges incident to each agent $i$, the polynomial secret-sharing encoding
+/-- Lemma 5 (Section IV.C, eq. (11), `privacy.tex:828–835`): under injective non-zero channel keys
+$s : \mathrm{Fin}\,M \to \mathbb{R}$ and any channel assignment
+$c : \mathrm{Fin}\,N \to \mathrm{Fin}\,N \to \mathrm{Fin}\,M$ that assigns distinct channels to
+edges incident to each agent $i$, the polynomial secret-sharing encoding
 $\ell \mapsto \mathrm{encodeState}\,s\,x_i\,a\,(c_i\,\ell)$ has exact privacy degree $p$. -/
 theorem hasExactPrivacyDegree_encodeState (G : SimpleGraph (Fin N)) (p : Fin N → ℕ)
     {s : Fin M → ℝ} (hs : Function.Injective s) (hs0 : ∀ k : Fin M, s k ≠ 0)

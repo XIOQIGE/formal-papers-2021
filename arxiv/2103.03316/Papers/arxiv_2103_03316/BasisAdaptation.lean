@@ -29,14 +29,14 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 # Time-Dependent Stochastic Basis Adaptation (`arXiv:2103.03316`, §3)
 
 Formalization of the time-dependent subdomain Hilbert Karhunen–Loève (KL) basis adaptation
-construction from Section 3 (``) of Tipireddy, Stinis, and Tartakovsky,
-*Time-dependent stochastic basis adaptation for uncertainty quantification* (`arXiv:2103.03316`,
+construction from Section 3 (`main.tex` lines 129–191) of Tipireddy, Stinis, and Tartakovsky,
+*Time-dependent stochastic basis adaptation for uncertainty quantification* (`arXiv:2103.03316v1`,
 2021-03-04), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
-linear PC equivalence (``), domain decomposition (``),
-subdomain restriction (``), expectation and covariance
-(``), Gram-matrix symmetry/PSD via `Matrix.gram`, `HilbertKLBasis`
-existence, adaptation map equivalence (``, ``), `L²(P)`
-covariance of adapted variables, and Hilbert KL reconstruction (``).
+linear PC equivalence (Eq. (9)), domain decomposition (Eq. (10)),
+subdomain restriction (Eq. (11)), expectation and covariance
+(Eq. (12)), Gram-matrix symmetry/PSD via `Matrix.gram`, `HilbertKLBasis`
+existence, adaptation map equivalence (Eq. (15), Eq. (16)), `L²(P)`
+covariance of adapted variables, and Hilbert KL reconstruction (Eq. (13)).
 -/
 
 public section
@@ -46,7 +46,7 @@ open scoped BigOperators InnerProductSpace Matrix
 
 namespace Papers.arxiv_2103_03316
 
-/-! ### Linear PC surrogate and domain decomposition (`RK:eq:pce_ug2`, `eq:dd`, `RK:eq:pce_ug_s`) -/
+/-! ### Linear PC surrogate and domain decomposition (Eqs. (9)–(11)) -/
 
 section LinearPC
 
@@ -74,9 +74,9 @@ theorem mem_linearMultiIndexSet_iff {d : ℕ} {α : Fin d → ℕ} :
       · subst hji; simp only [Pi.single_eq_same]; omega
       · simp [Pi.single_eq_of_ne hji, hrest0 j hji]
 
-/-- Exact bridge between Section 3.2's linear PC surrogate `linearPC` (``)
+/-- Exact bridge between Section 3.2's linear PC surrogate `linearPC` (Eq. (9))
 and Section 2.1's general multivariate Hermite chaos evaluation `truncatedPCEval`
-(``) restricted to the degree-`≤ 1` multi-index set `linearMultiIndexSet d`. -/
+(Eq. (7)) restricted to the degree-`≤ 1` multi-index set `linearMultiIndexSet d`. -/
 theorem linearPC_eq_truncatedPCEval {d : ℕ} (u₀ : T → X → ℝ) (u : Fin d → T → X → ℝ)
     (c : (Fin d → ℕ) → ℝ) (t : T) (x : X) (hc0 : c 0 = u₀ t x)
     (hc1 : ∀ i : Fin d, c (Pi.single i 1) = u i t x) (ξ : Fin d → ℝ) :
@@ -222,7 +222,7 @@ theorem integral_subdomainRestrict_linearPC {T Ω : Type*} [MeasurableSpace Ω] 
     simp [integral_const_mul, hZero]
   · simp [subdomainRestrict_of_notMem hx]
 
-/-- Stochastic covariance identity for equation `(12)` (``):
+/-- Stochastic covariance identity for equation `(12)` (Section 3.2):
 for any `L^2(P)`-orthonormal random vector `ξ : Ω → Fin d → ℝ` and any `x₁, x₂ ∈ D_s`, the
 stochastic covariance of the restricted linear PC field `u_g^s(t, ·, ξ(ω))` around `u_0^s(t, ·)`
 equals `subdomainCovKernel (fun i ↦ u i t) x₁ x₂`. -/
@@ -243,7 +243,7 @@ theorem cov_subdomainRestrict_linearPC {T Ω : Type*} [MeasurableSpace Ω] {P : 
   rw [integral_sum_mul_sum_orth ξ hProdInt hOrth (fun i ↦ u i t x₁) (fun j ↦ u j t x₂),
     subdomainCovKernel_def]
 
-/-- `ProbabilityTheory.covariance` bridge for equation `(12)` (``):
+/-- `ProbabilityTheory.covariance` bridge for equation `(12)` (Section 3.2):
 for zero-mean `L^2(P)`-orthonormal `ξ : Ω → Fin d → ℝ` and `x₁, x₂ ∈ D_s`,
 `cov[u_g^s(t, x_1, \xi), u_g^s(t, x_2, \xi); P] = C_{u_g}^{s, t}(x_1, x_2)`. -/
 theorem covariance_subdomainRestrict_linearPC {T Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}

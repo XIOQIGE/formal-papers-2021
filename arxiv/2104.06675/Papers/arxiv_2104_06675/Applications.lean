@@ -73,7 +73,7 @@ and 4.2 of Besançon, Carderera, and Pokutta (*FrankWolfe.jl*,
   `exists_isMinOn_matrixCompObj_nuclearNormBall`, `sub_le_and_rank_le_matrixCompIterates`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Set
 open scoped Matrix InnerProductSpace Matrix.Norms.Frobenius
@@ -84,6 +84,7 @@ section MonomialFeatureLibrary
 
 /-- Multi-indices `a : Fin n → ℕ` of total degree `∑ j, a j ≤ d` indexing the multivariate
 monomial basis `∏ j, x_j ^ (a_j)` (Section 4.1, line 371). -/
+@[expose, nolint defsWithUnderscore]
 def monomialExponents (n d : ℕ) : Set (Fin n → ℕ) :=
   {a | ∑ j : Fin n, a j ≤ d}
 
@@ -201,6 +202,7 @@ theorem card_monomialExponents_fifteen_four :
 
 /-- Evaluation of a multivariate monomial `∏ j, (x j) ^ (a j)` on `x : Fin n → ℝ`
 (Section 4.1, line 371). -/
+@[expose, nolint defsWithUnderscore]
 def monomialEval {n : ℕ} (a : Fin n → ℕ) (x : Fin n → ℝ) : ℝ :=
   ∏ j : Fin n, (x j) ^ (a j)
 
@@ -215,6 +217,7 @@ theorem monomialEval_apply {n : ℕ} (a : Fin n → ℕ) (x : Fin n → ℝ) :
 /-- Polynomial regression design matrix `A ∈ ℝ^{N × m}` constructed from sample points
 `pts : Fin N → (Fin n → ℝ)` and basis multi-indices `basis : Fin m → (Fin n → ℕ)`:
 `A k i = ∏ j, (pts k j) ^ (basis i j)`. -/
+@[expose, nolint defsWithUnderscore]
 def polyDesignMatrix {N m n : ℕ} (pts : Fin N → (Fin n → ℝ))
     (basis : Fin m → (Fin n → ℕ)) : Matrix (Fin N) (Fin m) ℝ :=
   Matrix.of fun k i ↦ monomialEval (basis i) (pts k)
@@ -230,6 +233,7 @@ section PolynomialRegression
 
 /-- Least-squares objective `‖y - A c‖₂ ^ 2` on `EuclideanSpace ℝ (Fin m)` for Equation (2)
 (Section 4.1, line 363). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def polyRegObj {N m : ℕ} (A : Matrix (Fin N) (Fin m) ℝ)
     (y : EuclideanSpace ℝ (Fin N)) (c : EuclideanSpace ℝ (Fin m)) : ℝ :=
   ‖y - A.toEuclideanLin c‖ ^ 2
@@ -240,6 +244,7 @@ theorem polyRegObj_def {N m : ℕ} (A : Matrix (Fin N) (Fin m) ℝ)
     polyRegObj A y c = ‖y - A.toEuclideanLin c‖ ^ 2 := rfl
 
 /-- Exact Euclidean gradient `2 • Aᵀ (A c - y)` of `polyRegObj A y`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def polyRegGrad {N m : ℕ} (A : Matrix (Fin N) (Fin m) ℝ)
     (y : EuclideanSpace ℝ (Fin N)) (c : EuclideanSpace ℝ (Fin m)) :
     EuclideanSpace ℝ (Fin m) :=
@@ -360,6 +365,7 @@ theorem exists_isMinOn_polyRegObj_l1Ball {N m : ℕ} (A : Matrix (Fin N) (Fin m)
 
 /-- Explicit Frank–Wolfe trajectory for polynomial regression on `Optimization.l1Ball r` using
 `l1BallLMO r` and `TauCeti.frankWolfeStepSize`, initialized at `0`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def polyRegIterates {N m : ℕ} [NeZero m] (A : Matrix (Fin N) (Fin m) ℝ)
     (y : EuclideanSpace ℝ (Fin N)) (r : ℝ) : ℕ → EuclideanSpace ℝ (Fin m)
   | 0 => 0
@@ -442,6 +448,7 @@ section MatrixCompletion
 
 /-- Entrywise projection onto an observed-entry index set `I : Finset (Fin m × Fin n)`: retains
 `A i j` when `(i, j) ∈ I` and sets unobserved entries to `0`. -/
+@[expose, nolint defsWithUnderscore]
 def matrixCompMask {m n : ℕ} (I : Finset (Fin m × Fin n))
     (A : Matrix (Fin m) (Fin n) ℝ) : Matrix (Fin m) (Fin n) ℝ :=
   Matrix.of fun i j ↦ if (i, j) ∈ I then A i j else 0
@@ -453,6 +460,7 @@ theorem matrixCompMask_apply {m n : ℕ} (I : Finset (Fin m × Fin n))
 
 /-- Observed-entry least-squares objective `∑ p ∈ I, (X p.1 p.2 - Y p.1 p.2) ^ 2` for
 Equation (3) (Section 4.2, line 419). -/
+@[expose, nolint defsWithUnderscore]
 def matrixCompObj {m n : ℕ} (I : Finset (Fin m × Fin n))
     (Y X : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
   ∑ p ∈ I, (X p.1 p.2 - Y p.1 p.2) ^ 2
@@ -463,6 +471,7 @@ theorem matrixCompObj_def {m n : ℕ} (I : Finset (Fin m × Fin n))
     matrixCompObj I Y X = ∑ p ∈ I, (X p.1 p.2 - Y p.1 p.2) ^ 2 := rfl
 
 /-- Exact Frobenius gradient `2 • P_I(X - Y)` of `matrixCompObj I Y`. -/
+@[expose, nolint defsWithUnderscore]
 def matrixCompGrad {m n : ℕ} (I : Finset (Fin m × Fin n))
     (Y X : Matrix (Fin m) (Fin n) ℝ) : Matrix (Fin m) (Fin n) ℝ :=
   Matrix.of fun i j ↦ if (i, j) ∈ I then 2 * (X i j - Y i j) else 0
@@ -598,6 +607,7 @@ private lemma ip_smul_eq_matrix_smul {m n : ℕ} (r : ℝ) (M : Matrix (Fin m) (
 
 /-- Explicit Frank–Wolfe trajectory for nuclear-norm matrix completion using `nuclearNormLMO τ`
 and `TauCeti.frankWolfeStepSize`, initialized at `0`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def matrixCompIterates {m n : ℕ} [NeZero m] [NeZero n]
     (I : Finset (Fin m × Fin n)) (Y : Matrix (Fin m) (Fin n) ℝ) (τ : ℝ) :
     ℕ → Matrix (Fin m) (Fin n) ℝ

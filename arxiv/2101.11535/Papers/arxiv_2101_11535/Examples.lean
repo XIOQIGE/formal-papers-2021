@@ -11,10 +11,11 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2101_11535.ConcreteFields
 public import Papers.arxiv_2101_11535.GoldType.Theorem31
 public import Papers.arxiv_2101_11535.GoldType.Remarks
 public import Papers.arxiv_2101_11535.BinomialType
+
+import Papers.arxiv_2101_11535.ConcreteFields
 
 /-!
 # Concrete `GF(2^{10})` Examples, Universal `m = 5` Theorems, and Joint Non-Vacuity Witnesses
@@ -22,19 +23,20 @@ public import Papers.arxiv_2101_11535.BinomialType
 Formalization of the `GF(2^{10})` (`m = 5`) examples and tables in `arXiv:2101.11535v1`
 (Section 3.2, Example 1 and Table III; Section 3.1, Remark 3.6):
 
-- `exists_example1_isAPN_galoisField_two_ten`: existence of a primitive element
-  `z : GaloisField 2 10` (root of `X^10 + X^6 + X^5 + X^3 + X^2 + X + 1`) such that
-  `cubicBinomialPairFn 5 a 1 z (z ^ 369) 2` is APN for every `a ∉ subFieldHalf _ 5`.
-- `exists_example1_not_isAPN_galoisField_two_ten`: existence of a primitive element
-  `z : GaloisField 2 10` (root of `X^10 + X^3 + 1`) for which
-  `cubicBinomialPairFn 5 a 1 z (z ^ 369) 2` is not APN for any `a ∉ subFieldHalf _ 5`
-  (discrepancy item 5 in `README.md#formalization-notes`).
+- `exists_example1_isAPN_galoisField_two_ten` and `example1_isAPN_of_root`: existence and
+  universal root-quantified APN verification for `cubicBinomialPairFn 5 a 1 z (z ^ 369) 2`
+  whenever `z` is a root of the Conway polynomial `X^10 + X^6 + X^5 + X^3 + X^2 + X + 1` in any
+  finite field `E` of order `2^10` and `a ∉ subFieldHalf E 5`.
+- `exists_example1_not_isAPN_galoisField_two_ten` and `example1_not_isAPN_of_root`: existence
+  and universal root-quantified counterexample for `cubicBinomialPairFn 5 a 1 z (z ^ 369) 2`
+  whenever `z` is a root of `X^10 + X^3 + 1` in any finite field `E` of order `2^10` and
+  `a ∉ subFieldHalf E 5` (discrepancy item 5 in `README.md#formalization-notes`).
 - `exists_propPMSubTwo_galoisField_two_ten`, `propPMSubTwo_of_mem_propPCandidateSet_two_pow_ten`,
   `goldType_isAPN_of_mem_propPCandidateSet_two_pow_ten`, and `goldType_f5_table3_isAPN`: universal
   verification over any finite field `E` of order `2 ^ (2 * 5) = 1024` that every primitive
   `1023`-rd root `z` and every pair `(b, c)` with `b ≠ 0`, `IsCube b`, and
   `c ^ 4 / b ∈ propPCandidateSet E 5 z` satisfies `PropPMSubTwo E 5 b c` and yields an APN
-  quadrinomial `goldPairFn 5 a b c 3` for all `a ∉ subFieldHalf E 5`, including Table III row 13
+  quadrinomial `goldPairFn 5 a b c 3` for all `a ∉ subFieldHalf E 5`, including Table III row 12
   `goldPairFn 5 α 1 (α ^ 11) 3` for every primitive element `α` (Remark 3.6,
   lines 549–550, and Table III, line 784).
 - `exists_gammaSet_nonempty_galoisField_two_ten`: nonemptiness of `gammaSetOne`, `gammaSetTwo`, and
@@ -698,16 +700,63 @@ private lemma mem_subFieldHalf_ten_iff_dvd {z : GaloisField 2 10} (hprim : IsPri
     rw [← pow_mul, show 33 * q * 32 = 1023 * q + 33 * q by ring, pow_add, pow_mul,
       hprim.pow_eq_one, one_pow, one_mul]
 
-/-- There exists a primitive element `z : GaloisField 2 10` (a root of
-`X^10 + X^6 + X^5 + X^3 + X^2 + X + 1`) such that for every
+private lemma polyOfMask_p10 :
+    polyOfMask p10 = X ^ 10 + X ^ 6 + X ^ 5 + X ^ 3 + X ^ 2 + X + 1 := by
+  have hflt : (Finset.range 32).filter (fun i ↦ p10.testBit i) = {0, 1, 2, 3, 5, 6, 10} := by
+    decide
+  rw [polyOfMask_def, ← Finset.sum_filter, hflt]
+  rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+    Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+    Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+    Finset.sum_singleton]
+  ring
+
+private lemma polyOfMask_q10 :
+    polyOfMask q10 = X ^ 10 + X ^ 3 + 1 := by
+  have hflt : (Finset.range 32).filter (fun i ↦ q10.testBit i) = {0, 3, 10} := by decide
+  rw [polyOfMask_def, ← Finset.sum_filter, hflt]
+  rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton]
+  ring
+
+private lemma aeval_p10_iff {E : Type*} [CommRing E] [Algebra (ZMod 2) E] (z : E) :
+    Polynomial.aeval z (polyOfMask p10) = 0 ↔
+      z ^ 10 + z ^ 6 + z ^ 5 + z ^ 3 + z ^ 2 + z + 1 = 0 := by
+  rw [polyOfMask_p10]; simp [add_assoc]
+
+private lemma aeval_q10_iff {E : Type*} [CommRing E] [Algebra (ZMod 2) E] (z : E) :
+    Polynomial.aeval z (polyOfMask q10) = 0 ↔ z ^ 10 + z ^ 3 + 1 = 0 := by
+  rw [polyOfMask_q10]; simp [add_assoc]
+
+private lemma isAPN_conj_algEquiv {F E : Type*} [Field F] [Field E] [Finite F] [Finite E]
+    [Algebra (ZMod 2) F] [Algebra (ZMod 2) E] (e : F ≃ₐ[ZMod 2] E) (f : F → F) {g : E → E}
+    (hfg : ∀ x : F, g (e x) = e (f x)) :
+    Function.IsAPN g ↔ Function.IsAPN f := by
+  have heq : Function.IsEAEquiv g f := by
+    refine ⟨e.symm.toLinearEquiv.toAffineEquiv, e.toLinearEquiv.toAffineEquiv, 0, fun x ↦ ?_⟩
+    have hx := hfg (e.symm x)
+    rw [e.apply_symm_apply] at hx
+    simpa using hx
+  exact heq.isAPN_iff
+
+private lemma cubicBinomialPairFn_algEquiv {F E : Type*} [Field F] [Field E]
+    [Algebra (ZMod 2) F] [Algebra (ZMod 2) E] (e : F ≃ₐ[ZMod 2] E)
+    (m : ℕ) (a b g k : F) (s : ℕ) (x : F) :
+    cubicBinomialPairFn m (e a) (e b) (e g) (e k) s (e x) =
+      e (cubicBinomialPairFn m a b g k s x) := by
+  simp [cubicBinomialPairFn_apply, relativeTracePairFn_apply, relTraceHalf_apply]
+
+/-- There exists a primitive element `z : GaloisField 2 10` that is a root of
+`X^10 + X^6 + X^5 + X^3 + X^2 + X + 1` such that for every
 `a ∉ subFieldHalf (GaloisField 2 10) 5`, the hexanomial `cubicBinomialPairFn 5 a 1 z (z ^ 369) 2`
 is APN over `GaloisField 2 10`. -/
 theorem exists_example1_isAPN_galoisField_two_ten :
-    ∃ z : GaloisField 2 10, IsPrimitiveRoot z 1023 ∧
+    ∃ z : GaloisField 2 10,
+      z ^ 10 + z ^ 6 + z ^ 5 + z ^ 3 + z ^ 2 + z + 1 = 0 ∧
+      IsPrimitiveRoot z 1023 ∧
       ∀ a ∉ subFieldHalf (GaloisField 2 10) 5,
         Function.IsAPN (cubicBinomialPairFn 5 a 1 z (z ^ 369) 2) := by
   obtain ⟨z, hz, hprim, hbij, hsurj, hpow_ok, hpow_lt, hlog_ok⟩ := exists_p10_root
-  refine ⟨z, hprim, fun a ha ↦ ?_⟩
+  refine ⟨z, (aeval_p10_iff z).mp hz, hprim, fun a ha ↦ ?_⟩
   have hE : Nat.card (GaloisField 2 10) = 2 ^ (2 * 5) := GaloisField.card 2 10 (by omega)
   rw [isAPN_cubicBinomialPairFn_iff hE ha 1 z (z ^ 369) 2]
   intro d hd0 x hF hG
@@ -900,6 +949,31 @@ theorem exists_example1_isAPN_galoisField_two_ten :
   rw [hmod_s] at hchk
   exact Bool.false_ne_true hchk.2
 
+/-- Over any finite field `E` of order `2 ^ (2 * 5) = 1024`, every root `z : E` of the Conway
+polynomial `X^10 + X^6 + X^5 + X^3 + X^2 + X + 1` is a primitive `1023`-rd root of unity and
+yields an APN hexanomial `cubicBinomialPairFn 5 a 1 z (z ^ 369) 2` for every
+`a ∉ subFieldHalf E 5` (Section 3.2, Example 1, lines 734–738). -/
+theorem example1_isAPN_of_root {E : Type*} [Field E] [Algebra (ZMod 2) E]
+    (hE : Nat.card E = 2 ^ (2 * 5)) {z : E}
+    (hz : z ^ 10 + z ^ 6 + z ^ 5 + z ^ 3 + z ^ 2 + z + 1 = 0) :
+    IsPrimitiveRoot z 1023 ∧
+      ∀ a ∉ subFieldHalf E 5,
+        Function.IsAPN (cubicBinomialPairFn 5 a 1 z (z ^ 369) 2) := by
+  obtain ⟨z₀, hz₀_poly, hprim₀, hAPN₀⟩ := exists_example1_isAPN_galoisField_two_ten
+  have hdeg : (polyOfMask p10).natDegree = 10 :=
+    polyOfMask_natDegree (by decide) (by decide) (by decide)
+  obtain ⟨e, he⟩ := algEquiv_of_primitive_root_ten hE hdeg
+    ((aeval_p10_iff z₀).mpr hz₀_poly) hprim₀ ((aeval_p10_iff z).mpr hz)
+  refine ⟨he ▸ hprim₀.map_of_injective e.injective, fun a ha ↦ ?_⟩
+  have ha₀ : e.symm a ∉ subFieldHalf (GaloisField 2 10) 5 := fun hm ↦ ha <| by
+    rw [mem_subFieldHalf] at hm ⊢
+    simpa [map_pow] using congrArg e hm
+  have : Finite E := Nat.finite_of_card_ne_zero (by rw [hE]; positivity)
+  rw [isAPN_conj_algEquiv e (cubicBinomialPairFn 5 (e.symm a) 1 z₀ (z₀ ^ 369) 2) (fun x ↦ by
+    have hc := cubicBinomialPairFn_algEquiv e 5 (e.symm a) 1 z₀ (z₀ ^ 369) 2 x
+    rwa [e.apply_symm_apply, map_one, map_pow, he] at hc)]
+  exact hAPN₀ (e.symm a) ha₀
+
 private lemma q10_fermat : gfPow q10 10 2 1024 = 2 :=
   gfPow_of_checkPowTrace [(1, 2), (2, 4), (4, 16), (8, 256), (16, 576), (32, 310),
     (64, 861), (128, 551), (256, 270), (512, 532), (1024, 2)] (by decide) rfl (by decide)
@@ -956,11 +1030,13 @@ private lemma q10_witness_g :
   exact gfPow_of_checkPowTrace [(1, 15), (2, 85), (4, 309), (8, 856), (16, 566), (32, 15)]
     (by decide) rfl (by decide)
 
-/-- For a primitive element `z : GaloisField 2 10` defined by `X^10 + X^3 + 1`, the hexanomial
-`cubicBinomialPairFn 5 a 1 z (z ^ 369) 2` is not APN for any
+/-- There exists a primitive element `z : GaloisField 2 10` that is a root of `X^10 + X^3 + 1`
+such that `cubicBinomialPairFn 5 a 1 z (z ^ 369) 2` is not APN for any
 `a ∉ subFieldHalf (GaloisField 2 10) 5`, showing dependence on the minimal polynomial of `z`. -/
 theorem exists_example1_not_isAPN_galoisField_two_ten :
-    ∃ z : GaloisField 2 10, IsPrimitiveRoot z 1023 ∧
+    ∃ z : GaloisField 2 10,
+      z ^ 10 + z ^ 3 + 1 = 0 ∧
+      IsPrimitiveRoot z 1023 ∧
       ∀ a ∉ subFieldHalf (GaloisField 2 10) 5,
         ¬ Function.IsAPN (cubicBinomialPairFn 5 a 1 z (z ^ 369) 2) := by
   have hd10 : (10 : ℕ) ≤ 14 := by omega
@@ -974,7 +1050,7 @@ theorem exists_example1_not_isAPN_galoisField_two_ten :
     (by omega) (by omega) q10_bezout1
     (by omega) (by omega) q10_bezout2
     (by omega) (by omega) q10_bezout3 hz
-  refine ⟨z, hprim, fun a ha hapn ↦ ?_⟩
+  refine ⟨z, (aeval_q10_iff z).mp hz, hprim, fun a ha hapn ↦ ?_⟩
   have hE : Nat.card (GaloisField 2 10) = 2 ^ (2 * 5) := GaloisField.card 2 10 (by omega)
   rw [isAPN_cubicBinomialPairFn_iff hE ha 1 z (z ^ 369) 2] at hapn
   let x : GaloisField 2 10 := evalMask z 992
@@ -1024,6 +1100,30 @@ theorem exists_example1_not_isAPN_galoisField_two_ten :
     exact absurd (mask_eq_of_evalMask_eq hbij.1 h992_10 (by omega) hx0) (by omega)
   · rw [← evalMask_one z] at hx1
     exact absurd (mask_eq_of_evalMask_eq hbij.1 h992_10 (by omega) hx1) (by omega)
+
+/-- Over any finite field `E` of order `2 ^ (2 * 5) = 1024`, every root `z : E` of `X^10 + X^3 + 1`
+is a primitive `1023`-rd root of unity for which `cubicBinomialPairFn 5 a 1 z (z ^ 369) 2` is not
+APN for any `a ∉ subFieldHalf E 5`, showing dependence on the minimal polynomial of `z`. -/
+theorem example1_not_isAPN_of_root {E : Type*} [Field E] [Algebra (ZMod 2) E]
+    (hE : Nat.card E = 2 ^ (2 * 5)) {z : E}
+    (hz : z ^ 10 + z ^ 3 + 1 = 0) :
+    IsPrimitiveRoot z 1023 ∧
+      ∀ a ∉ subFieldHalf E 5,
+        ¬ Function.IsAPN (cubicBinomialPairFn 5 a 1 z (z ^ 369) 2) := by
+  obtain ⟨z₀, hz₀_poly, hprim₀, hnot₀⟩ := exists_example1_not_isAPN_galoisField_two_ten
+  have hdeg : (polyOfMask q10).natDegree = 10 :=
+    polyOfMask_natDegree (by decide) (by decide) (by decide)
+  obtain ⟨e, he⟩ := algEquiv_of_primitive_root_ten hE hdeg
+    ((aeval_q10_iff z₀).mpr hz₀_poly) hprim₀ ((aeval_q10_iff z).mpr hz)
+  refine ⟨he ▸ hprim₀.map_of_injective e.injective, fun a ha ↦ ?_⟩
+  have ha₀ : e.symm a ∉ subFieldHalf (GaloisField 2 10) 5 := fun hm ↦ ha <| by
+    rw [mem_subFieldHalf] at hm ⊢
+    simpa [map_pow] using congrArg e hm
+  have : Finite E := Nat.finite_of_card_ne_zero (by rw [hE]; positivity)
+  rw [isAPN_conj_algEquiv e (cubicBinomialPairFn 5 (e.symm a) 1 z₀ (z₀ ^ 369) 2) (fun x ↦ by
+    have hc := cubicBinomialPairFn_algEquiv e 5 (e.symm a) 1 z₀ (z₀ ^ 369) 2 x
+    rwa [e.apply_symm_apply, map_one, map_pow, he] at hc)]
+  exact hnot₀ (e.symm a) ha₀
 
 /-- Over `GaloisField 2 10` (`m = 5`), there exists a primitive element `z` such that
 `(z ^ 11) ^ 4 / 1 ∈ propPCandidateSet _ 5 z`, `PropPMSubTwo (GaloisField 2 10) 5 1 (z ^ 11)`,

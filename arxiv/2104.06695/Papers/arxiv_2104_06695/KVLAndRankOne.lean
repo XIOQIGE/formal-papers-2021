@@ -3,22 +3,23 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frederik Geth and James Foster,
    "Improving Optimal Power Flow Relaxations Using 3-Cycle Second-Order Cone Constraints",
-   arXiv:2104.06695 (UnbalancedSDPSOC.tex), https://arxiv.org/abs/2104.06695.
+   arXiv:2104.06695v1 (UnbalancedSDPSOC.tex), https://arxiv.org/abs/2104.06695.
    Original paper copyright (c) 2021 Frederik Geth and James Foster, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
    and proofs translated and formalized in Lean 4; no endorsement by the original authors or
    copyright holders is implied. See README.md. -/
 
-public import Papers.arxiv_2104_06695.KVLAndCompletingSquare
+public import Papers.arxiv_2104_06695.Defs
 
+import Papers.arxiv_2104_06695.KVLAndCompletingSquare
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
-# 9-SOC Rank-1 and Positive Semidefiniteness Certification (`arXiv:2104.06695`)
+# 9-SOC Rank-1 and Positive Semidefiniteness Certification (`arXiv:2104.06695v1`)
 
-Formalizes Section 6 (Conclusions) of Geth and Foster (`arXiv:2104.06695`,
+Formalizes Section 6 (Conclusions) of Geth and Foster (`arXiv:2104.06695v1`,
 `UnbalancedSDPSOC.tex`) under standard Lean axioms inside `namespace Papers.arxiv_2104_06695`:
 
 1. **9-SOC Rank-1 & PSD Certification** (Section 6, Conclusions, lines 658–660):
@@ -27,8 +28,7 @@ Formalizes Section 6 (Conclusions) of Geth and Foster (`arXiv:2104.06695`,
      rank 1 iff it satisfies all 9 second-order cone (SOC) constraints in equality (the 3
      principal-minor SOCs plus the 6 Kim–Kojima SOCs at `r = 1, θ ∈ {0, π / 2}`), in which case
      `M = voltageOuter3 U` and all three complex 3-cycle KVL identities hold (using the repaired
-     permuted KVL equations documented in `Papers/arxiv_2104_06695/README.md` under
-     `## Formalization Notes`).
+     permuted KVL equations documented in `README.md` under `## Formalization Notes`).
    - Sharpness witnesses (`neg_voltageOuter3_nine_soc_eq_not_posSemidef` and
      `zero_nine_soc_eq_rank_zero`) show that dropping `0 ≤ (M i i).re` admits `-voltageOuter3 U`
      and dropping `M ≠ 0` admits `0` (with rank 0).

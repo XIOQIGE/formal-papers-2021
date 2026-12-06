@@ -33,27 +33,27 @@ repaired statements for the typographical and algebraic discrepancies documented
 *Generalized symmetries, first integrals, and exact solutions of chains of differential equations*
 (`arXiv:2104.04800v1`):
 
-1. **Table 2 (`\label{SR}`, rows `n = 3, 4`, `main.tex` lines 684, 688)**:
+1. **Table 2 (rows `n = 3, 4`, `main.tex` lines 684, 688)**:
    Row `n = 3` prints leading denominator `t^3` instead of `2 t^3`, and row `n = 4` prints
    numerator `4! = 24` and leading denominator `t^4` instead of numerator `12` and leading
    denominator `3 t^4`.
-2. **Table 3 (`\label{tablagsA}`, rows `n = 1, 3`, `main.tex` lines 720, 722)**:
+2. **Table 3 (rows `n = 1, 3`, `main.tex` lines 720, 722)**:
    Row `n = 1` prints `u_1 + k u^2` instead of `A_1 = u_1 + k u^3`, and row `n = 3` repeats `R_3`
    instead of `A_3 = u_3 + 5 k u^2 u_2 + 8 k u u_1^2 + 9 k^2 u^4 u_1 + k^3 u^7`.
-3. **Table 4 (`\label{SA}`, row `n = 3`, `main.tex` line 752)**:
+3. **Table 4 (row `n = 3`, `main.tex` line 752)**:
    Printed denominator prints `(30 C_3 C_2) t^3` instead of `30 C_2 C_3 t^2`.
-4. **Section 7, Eq. (59) (`\label{Isejemplo}`, line 784) & `I_{(3;1)}` display (line 792)**:
+4. **Section 7, Eq. (59) (line 784) & `I_{(3;1)}` display (line 792)**:
    Eq. (59) prints `-P_0 / P_2` instead of `+P_0 / P_2` in `I_{(3;3)}`, and line 792 prints
    `√u` instead of `1 / √u` and `(t - I_{(3,2)}) / J` instead of `(t - I_{(3,2)}) / (√2 J)` in
    `I_{(3;1)}`.
-5. **Section 6, Eq. (55) (`\label{chachiA}`, `main.tex` line 736)**:
+5. **Section 6, Eq. (55) (`main.tex` line 736)**:
    Omits the factor `m = 2` in front of `k ∫ (T_{n-1}(t))^2 dt` in the denominator.
 6. **Section 4, Cramer sign and `C_1` scaling (`main.tex` lines 505, 528)**:
    Line 505 omits `σ_n = (-1)^{(n-2)(n-1)/2}` in `P_{n-1}|_Δ = σ_n P_0 / S_{n-1}(t)`, and line
    528 writes `C_1 := σ_n (n-1)! c_{(n;1)}` missing the exponent `m` for `m ≠ 1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_04800
 
@@ -83,9 +83,9 @@ private lemma deriv_const_div_pow_eventuallyEq (c : ℝ) (n : ℕ) (hn : 1 ≤ n
   filter_upwards [eventually_ne_nhds ht] with x hx
   exact deriv_const_div_pow_at c n hn hx
 
-/-! ### 1. Table 2 (`\label{SR}`, Rows `n = 3, 4`) -/
+/-! ### 1. Table 2 (Rows `n = 3, 4`) -/
 
-/-- **Counterexample for Table 2 (`\label{SR}`, row `n = 3`, `main.tex` line 684)**:
+/-- **Counterexample for Table 2 (row `n = 3`, `main.tex` line 684)**:
 For `k = 1` and `C₁ = C₂ = C₃ = 0` on `{t | 0 < t}`, the printed Table 2 formula
 `u_printed(t) = 6 (t^2 + C_2 t + C_3) / (k (t^3 + 3 C_2 t^2 + 6 C_3 t) + 6 C_1)`
 simplifies to `6 / t` and fails `R_3(u_printed)(1) = 0` (evaluating to `360 ≠ 0`), whereas
@@ -129,7 +129,7 @@ theorem erratum1_table2_riccati_n3_counterexample :
   simp only [jetU_def, jetOf_def, hd0, hd1, hd2, hd3]
   norm_num
 
-/-- **Repaired Table 2 (`\label{SR}`, row `n = 3`)**:
+/-- **Repaired Table 2 (row `n = 3`)**:
 With leading denominator `2 t^3`, `u(t)` solves `R_3 = 0` on any open set `s` where the
 denominator is nonzero, for all parameters `k, C₁, C₂, C₃ ∈ ℝ` (no positivity needed). -/
 theorem erratum1_table2_riccati_n3_repaired (k C₁ C₂ C₃ : ℝ) {s : Set ℝ}
@@ -141,7 +141,7 @@ theorem erratum1_table2_riccati_n3_repaired (k C₁ C₂ C₃ : ℝ) {s : Set �
         (k * (2 * τ ^ 3 + 3 * C₂ * τ ^ 2 + 6 * C₃ * τ) + 6 * C₁)) t) = 0 :=
   (table2_riccati_general_solutions k C₁ C₂ C₃ 0).2.2.1 hs_open ht hD_ne
 
-/-- **Counterexample for Table 2 (`\label{SR}`, row `n = 4`, `main.tex` line 688)**:
+/-- **Counterexample for Table 2 (row `n = 4`, `main.tex` line 688)**:
 For `k = 1` and `C₁ = C₂ = C₃ = C₄ = 0` on `{t | 0 < t}`, the printed Table 2 formula
 `u_printed(t) = 24 (t^3 + C_2 t^2 + C_3 t + C_4) /
   (k (t^4 + 4 C_2 t^3 + 6 C_3 t^2 + 12 C_4 t) + 12 C_1)`
@@ -198,7 +198,7 @@ theorem erratum1_table2_riccati_n4_counterexample :
   simp only [jetU_def, jetOf_def, hd0, hd1, hd2, hd3, hd4]
   norm_num
 
-/-- **Repaired Table 2 (`\label{SR}`, row `n = 4`)**:
+/-- **Repaired Table 2 (row `n = 4`)**:
 With numerator `12` and leading denominator `3 t^4`, `u(t)` solves `R_4 = 0` on any open set `s`
 where the denominator is nonzero, for all parameters `k, C₁, C₂, C₃, C₄ ∈ ℝ`. -/
 theorem erratum1_table2_riccati_n4_repaired (k C₁ C₂ C₃ C₄ : ℝ) {s : Set ℝ}
@@ -210,9 +210,9 @@ theorem erratum1_table2_riccati_n4_repaired (k C₁ C₂ C₃ C₄ : ℝ) {s : S
         (k * (3 * τ ^ 4 + 4 * C₂ * τ ^ 3 + 6 * C₃ * τ ^ 2 + 12 * C₄ * τ) + 12 * C₁)) t) = 0 :=
   (table2_riccati_general_solutions k C₁ C₂ C₃ C₄).2.2.2 hs_open ht hD_ne
 
-/-! ### 2. Table 3 (`\label{tablagsA}`, Rows `n = 1, 3`) -/
+/-! ### 2. Table 3 (Rows `n = 1, 3`) -/
 
-/-- **Counterexample for Table 3 (`\label{tablagsA}`, rows `n = 1, 3`, `main.tex` lines 720, 722)**:
+/-- **Counterexample for Table 3 (rows `n = 1, 3`, `main.tex` lines 720, 722)**:
 At `k = 1`, `u_0 = 2 > 0`, `u_1 = -8`, `u_2 = 0`, `u_3 = 0`, the true first-order Abel polynomial
 `A_1(p)` vanishes (`0`) whereas the printed `u_1 + k u_0^2` equals `-4 ≠ 0`; and at `k = 1`,
 `u_0 = 2 > 0`, `u_1 = u_2 = u_3 = 0`, `A_3(p) = 128 ≠ 16` (the printed `R_3` formula). -/
@@ -228,7 +228,7 @@ theorem erratum2_table3_abel_n1_n3_counterexample :
   simp only [jetU_def]
   norm_num
 
-/-- **Repaired Table 3 (`\label{tablagsA}`, rows `n = 1, 3`)**:
+/-- **Repaired Table 3 (rows `n = 1, 3`)**:
 Exact jet polynomials `A_1` and `A_3` for the Abel chain (`m = 2`). -/
 theorem erratum2_table3_abel_n1_n3_repaired (k : ℝ) (p : JetPoint) :
     abelPoly k 1 p = jetU 1 p + k * (jetU 0 p) ^ 3 ∧
@@ -237,9 +237,9 @@ theorem erratum2_table3_abel_n1_n3_repaired (k : ℝ) (p : JetPoint) :
         9 * k ^ 2 * (jetU 0 p) ^ 4 * jetU 1 p + k ^ 3 * (jetU 0 p) ^ 7 :=
   ⟨(table3_abel_equations k p).1, (table3_abel_equations k p).2.2⟩
 
-/-! ### 3. Table 4 (`\label{SA}`, Row `n = 3`) -/
+/-! ### 3. Table 4 (Row `n = 3`) -/
 
-/-- **Counterexample for Table 4 (`\label{SA}`, row `n = 3`, `main.tex` line 752)**:
+/-- **Counterexample for Table 4 (row `n = 3`, `main.tex` line 752)**:
 For `k = 1`, `C₁ = 0`, `C₂ = 1`, `C₃ = 1` at `t = 2`, the printed denominator term
 `(30 C_3 C_2) t^3` evaluates to `972` instead of the true denominator `852`
 (with `30 C_2 C_3 t^2`), giving a distinct function value `245 / 324 ≠ 245 / 284`. -/
@@ -257,7 +257,7 @@ theorem erratum3_table4_abel_n3_counterexample :
       15 * (t ^ 2 + C₂ * t + C₃) ^ 2 / denomRepaired := by
   norm_num
 
-/-- **Repaired Table 4 (`\label{SA}`, row `n = 3`)**:
+/-- **Repaired Table 4 (row `n = 3`)**:
 Replacing `(30 C_3 C_2) t^3` with `30 C_2 C_3 t^2` yields an exact solution of `A_3 = 0` on any
 open set `s` with positive denominator (without requiring `0 < t^2 + C_2 t + C_3`). -/
 theorem erratum3_table4_abel_n3_repaired (k C₁ C₂ C₃ : ℝ) {s : Set ℝ}
@@ -272,7 +272,7 @@ theorem erratum3_table4_abel_n3_repaired (k C₁ C₂ C₃ : ℝ) {s : Set ℝ}
 
 /-! ### 4. Section 7, Eq. (59) and `I_{(3;1)}` Display -/
 
-/-- **Counterexample for Section 7, Eq. (59) (`\label{Isejemplo}`, line 784) & `I_{(3;1)}`
+/-- **Counterexample for Section 7, Eq. (59) (line 784) & `I_{(3;1)}`
 (line 792)**:
 At the non-degenerate jet point `p` with `t = 0`, `u_0 = 4 > 0`, `u_1 = u_2 = u_3 = 0`
 (`P_0 = 4`, `P_1 = 32`, `P_2 = 256 ≠ 0`), Eq. (59)'s printed `t^2 / 2 - (P_1 / P_2) t - P_0 / P_2`
@@ -352,7 +352,7 @@ theorem erratum4_section7_I33_and_I31_repaired {p : JetPoint} (hP2 : exampleHalf
 
 /-! ### 5. Section 6, Eq. (55) -/
 
-/-- **Counterexample for Section 6, Eq. (55) (`\label{chachiA}`, `main.tex` line 736)**:
+/-- **Counterexample for Section 6, Eq. (55) (`main.tex` line 736)**:
 Eq. (55) omits the factor `m = 2` in front of `k ∫ (T_{n-1}(t))^2 dt` in the denominator.
 For `n = 1` (`T_0 = 1`), `k = 1`, `C₁ = 0`, the printed formula gives `u(t)^2 = 1 / t`, i.e.,
 `u(t) = t^{-1/2}`, which fails `A_1(u)(1) = 0` (evaluating to `1 / 2 ≠ 0`). -/

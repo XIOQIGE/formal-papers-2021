@@ -15,14 +15,14 @@ public import Papers.arxiv_2103_13560.AsynchronousPCPM
 # Counterexamples for Asynchronous N-Block PCPM Theorem 3.2
 
 This module provides explicit Lean counterexamples (proved under standard Lean axioms) establishing
-two source discrepancies in `arXiv:2103.13560v1` Section 3.2 (`\label{thm: sub-linear convergence}`)
+two source discrepancies in `arXiv:2103.13560v1` Section 3.2 (`thm: sub-linear convergence`)
 and Appendix B:
 
-1. `Papers.«arxiv-2103.13560».exists_counterexample_printed_async_stepSize`: a 1-block synchronous
+1. `Papers.arxiv_2103_13560.exists_counterexample_printed_async_stepSize`: a 1-block synchronous
    strongly convex problem satisfying all standing assumptions and the literal printed Equation (28)
    step-size bound (`main.tex` lines 551–553) with $A_{\max}$ in the denominator, whose iterates
    diverge exponentially.
-2. `Papers.«arxiv-2103.13560».exists_counterexample_timeVarying_async_delays`: a 2-block $\tau = 4$
+2. `Papers.arxiv_2103_13560.exists_counterexample_timeVarying_async_delays`: a 2-block $\tau = 4$
    bounded-delay strongly convex instance satisfying all standing assumptions, printed
    Equation (28), and the corrected Appendix B $A_{\max}^2$ step-size bound, where alternating
    delay regimes (`1` vs `4`) violate `HasNonincreasingDelays` and cause exponential divergence by
@@ -30,11 +30,11 @@ and Appendix B:
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.13560».exists_counterexample_printed_async_stepSize`
-- `Papers.«arxiv-2103.13560».exists_counterexample_timeVarying_async_delays`
+- `Papers.arxiv_2103_13560.exists_counterexample_printed_async_stepSize`
+- `Papers.arxiv_2103_13560.exists_counterexample_timeVarying_async_delays`
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Matrix Metric Set Topology
 open scoped InnerProductSpace Matrix.Norms.L2Operator NNReal

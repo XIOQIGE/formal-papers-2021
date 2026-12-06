@@ -183,110 +183,109 @@ def pair (e : BilinearPairing r G₁ G₂ GT) (P : G₁) (Q : G₂) : GT :=
 
 /-- Evaluation of `e.pair P Q` via the underlying biadditive map `e.bilin`. -/
 theorem pair_eq_toMul_bilin (e : BilinearPairing r G₁ G₂ GT) (P : G₁) (Q : G₂) :
-    e.pair P Q = Additive.toMul (e.bilin P Q) := by
-  rfl
+    e.pair P Q = Additive.toMul (e.bilin P Q) := by rfl
 
 /-- Left additivity: `e(P + Q, R) = e(P, R) * e(Q, R)` (`main.tex:66`). -/
 @[simp]
 theorem pair_add_left (e : BilinearPairing r G₁ G₂ GT) (P Q : G₁) (R : G₂) :
     e.pair (P + Q) R = e.pair P R * e.pair Q R := by
-  simp only [pair, map_add, AddMonoidHom.add_apply, toMul_add]
+  simp only [e.pair_eq_toMul_bilin, map_add, AddMonoidHom.add_apply, toMul_add]
 
 /-- Right additivity: `e(P, Q + R) = e(P, Q) * e(P, R)` (`main.tex:66`). -/
 @[simp]
 theorem pair_add_right (e : BilinearPairing r G₁ G₂ GT) (P : G₁) (Q R : G₂) :
     e.pair P (Q + R) = e.pair P Q * e.pair P R := by
-  simp only [pair, map_add, toMul_add]
+  simp only [e.pair_eq_toMul_bilin, map_add, toMul_add]
 
 /-- Left zero: `e(0, Q) = 1` (`main.tex:108`). -/
 @[simp]
 theorem pair_zero_left (e : BilinearPairing r G₁ G₂ GT) (Q : G₂) :
     e.pair 0 Q = 1 := by
-  simp only [pair, map_zero, AddMonoidHom.zero_apply, toMul_zero]
+  simp only [e.pair_eq_toMul_bilin, map_zero, AddMonoidHom.zero_apply, toMul_zero]
 
 /-- Right zero: `e(P, 0) = 1` (`main.tex:108`). -/
 @[simp]
 theorem pair_zero_right (e : BilinearPairing r G₁ G₂ GT) (P : G₁) :
     e.pair P 0 = 1 := by
-  simp only [pair, map_zero, toMul_zero]
+  simp only [e.pair_eq_toMul_bilin, map_zero, toMul_zero]
 
 /-- Left negation: `e(-P, Q) = e(P, Q)⁻¹`. -/
 @[simp]
 theorem pair_neg_left (e : BilinearPairing r G₁ G₂ GT) (P : G₁) (Q : G₂) :
     e.pair (-P) Q = (e.pair P Q)⁻¹ := by
-  simp only [pair, map_neg, AddMonoidHom.neg_apply, toMul_neg]
+  simp only [e.pair_eq_toMul_bilin, map_neg, AddMonoidHom.neg_apply, toMul_neg]
 
 /-- Right negation: `e(P, -Q) = e(P, Q)⁻¹`. -/
 @[simp]
 theorem pair_neg_right (e : BilinearPairing r G₁ G₂ GT) (P : G₁) (Q : G₂) :
     e.pair P (-Q) = (e.pair P Q)⁻¹ := by
-  simp only [pair, map_neg, toMul_neg]
+  simp only [e.pair_eq_toMul_bilin, map_neg, toMul_neg]
 
 /-- Left subtraction: `e(P - Q, R) = e(P, R) / e(Q, R)`. -/
 theorem pair_sub_left (e : BilinearPairing r G₁ G₂ GT) (P Q : G₁) (R : G₂) :
     e.pair (P - Q) R = e.pair P R / e.pair Q R := by
-  rw [sub_eq_add_neg, pair_add_left, pair_neg_left, div_eq_mul_inv]
+  rw [sub_eq_add_neg, e.pair_add_left, e.pair_neg_left, div_eq_mul_inv]
 
 /-- Right subtraction: `e(P, Q - R) = e(P, Q) / e(P, R)`. -/
 theorem pair_sub_right (e : BilinearPairing r G₁ G₂ GT) (P : G₁) (Q R : G₂) :
     e.pair P (Q - R) = e.pair P Q / e.pair P R := by
-  rw [sub_eq_add_neg, pair_add_right, pair_neg_right, div_eq_mul_inv]
+  rw [sub_eq_add_neg, e.pair_add_right, e.pair_neg_right, div_eq_mul_inv]
 
 /-- Left natural-number scalar: `e(a • P, Q) = e(P, Q) ^ a`. -/
 theorem pair_nsmul_left (e : BilinearPairing r G₁ G₂ GT) (a : ℕ) (P : G₁) (Q : G₂) :
     e.pair (a • P) Q = e.pair P Q ^ a := by
   induction a with
-  | zero => simp only [zero_smul, pair_zero_left, pow_zero]
-  | succ n ih => simp only [succ_nsmul, pair_add_left, ih, pow_succ]
+  | zero => simp only [zero_smul, e.pair_zero_left, pow_zero]
+  | succ n ih => simp only [succ_nsmul, e.pair_add_left, ih, pow_succ]
 
 /-- Right natural-number scalar: `e(P, b • Q) = e(P, Q) ^ b`. -/
 theorem pair_nsmul_right (e : BilinearPairing r G₁ G₂ GT) (b : ℕ) (P : G₁) (Q : G₂) :
     e.pair P (b • Q) = e.pair P Q ^ b := by
-  simp only [pair, map_nsmul, toMul_nsmul]
+  simp only [e.pair_eq_toMul_bilin, map_nsmul, toMul_nsmul]
 
 /-- Natural-number scalar bilinearity: `e(a • P, b • Q) = e(P, Q) ^ (a * b)` (`main.tex:66`). -/
 theorem pair_nsmul_nsmul (e : BilinearPairing r G₁ G₂ GT) (a b : ℕ) (P : G₁) (Q : G₂) :
     e.pair (a • P) (b • Q) = e.pair P Q ^ (a * b) := by
-  rw [pair_nsmul_left, pair_nsmul_right, ← pow_mul, mul_comm]
+  rw [e.pair_nsmul_left, e.pair_nsmul_right, ← pow_mul, mul_comm]
 
 /-- Left integer scalar: `e(a • P, Q) = e(P, Q) ^ a`. -/
 theorem pair_zsmul_left (e : BilinearPairing r G₁ G₂ GT) (a : ℤ) (P : G₁) (Q : G₂) :
     e.pair (a • P) Q = e.pair P Q ^ a := by
   cases a with
   | ofNat n =>
-    simp only [Int.ofNat_eq_natCast, natCast_zsmul, zpow_natCast, pair_nsmul_left]
+    simp only [Int.ofNat_eq_natCast, natCast_zsmul, zpow_natCast, e.pair_nsmul_left]
   | negSucc n =>
-    simp only [negSucc_zsmul, pair_neg_left, pair_nsmul_left, zpow_negSucc]
+    simp only [negSucc_zsmul, e.pair_neg_left, e.pair_nsmul_left, zpow_negSucc]
 
 /-- Right integer scalar: `e(P, b • Q) = e(P, Q) ^ b`. -/
 theorem pair_zsmul_right (e : BilinearPairing r G₁ G₂ GT) (b : ℤ) (P : G₁) (Q : G₂) :
     e.pair P (b • Q) = e.pair P Q ^ b := by
-  simp only [pair, map_zsmul, toMul_zsmul]
+  simp only [e.pair_eq_toMul_bilin, map_zsmul, toMul_zsmul]
 
 /-- Integer scalar bilinearity: `e(a • P, b • Q) = e(P, Q) ^ (a * b)` (`main.tex:66`). -/
 theorem pair_zsmul_zsmul (e : BilinearPairing r G₁ G₂ GT) (a b : ℤ) (P : G₁) (Q : G₂) :
     e.pair (a • P) (b • Q) = e.pair P Q ^ (a * b) := by
-  rw [pair_zsmul_left, pair_zsmul_right, ← zpow_mul, mul_comm]
+  rw [e.pair_zsmul_left, e.pair_zsmul_right, ← zpow_mul, mul_comm]
 
 /-- Left `ZMod r`-scalar power law: `e(a • P, Q) = e(P, Q) ^ a.val`. -/
 theorem pair_smul_left (e : BilinearPairing r G₁ G₂ GT) (a : ZMod r) (P : G₁) (Q : G₂) :
     e.pair (a • P) Q = e.pair P Q ^ a.val := by
   have ha : a • P = a.val • P := by
     rw [← Nat.cast_smul_eq_nsmul (ZMod r), ZMod.natCast_zmod_val]
-  rw [ha, pair_nsmul_left]
+  rw [ha, e.pair_nsmul_left]
 
 /-- Right `ZMod r`-scalar power law: `e(P, b • Q) = e(P, Q) ^ b.val`. -/
 theorem pair_smul_right (e : BilinearPairing r G₁ G₂ GT) (b : ZMod r) (P : G₁) (Q : G₂) :
     e.pair P (b • Q) = e.pair P Q ^ b.val := by
   have hb : b • Q = b.val • Q := by
     rw [← Nat.cast_smul_eq_nsmul (ZMod r), ZMod.natCast_zmod_val]
-  rw [hb, pair_nsmul_right]
+  rw [hb, e.pair_nsmul_right]
 
 /-- Moving a `ZMod r`-scalar across the pairing: `e(a • P, Q) = e(P, a • Q)` (`main.tex:66`). -/
 theorem pair_smul_left_eq_right (e : BilinearPairing r G₁ G₂ GT)
     (a : ZMod r) (P : G₁) (Q : G₂) :
     e.pair (a • P) Q = e.pair P (a • Q) := by
-  rw [pair_smul_left, pair_smul_right]
+  rw [e.pair_smul_left, e.pair_smul_right]
 
 /-- Scalar-moving bilinearity over `ZMod r`:
 `e(a • P, b • Q) = e((a * b) • P, Q) = e(b • P, a • Q) = e(P, (a * b) • Q)` (`main.tex:66`). -/
@@ -307,15 +306,15 @@ theorem pair_smul_smul_comm (e : BilinearPairing r G₁ G₂ GT)
 theorem pair_list_sum_left (e : BilinearPairing r G₁ G₂ GT) (ps : List G₁) (Q : G₂) :
     e.pair ps.sum Q = (ps.map (fun P ↦ e.pair P Q)).prod := by
   induction ps with
-  | nil => simp only [List.sum_nil, pair_zero_left, List.map_nil, List.prod_nil]
-  | cons P ps ih => simp only [List.sum_cons, pair_add_left, List.map_cons, List.prod_cons, ih]
+  | nil => simp only [List.sum_nil, e.pair_zero_left, List.map_nil, List.prod_nil]
+  | cons P ps ih => simp only [List.sum_cons, e.pair_add_left, List.map_cons, List.prod_cons, ih]
 
 /-- Pairing a list sum on the right equals the product of pairings (`main.tex:86–93`). -/
 theorem pair_list_sum_right (e : BilinearPairing r G₁ G₂ GT) (P : G₁) (qs : List G₂) :
     e.pair P qs.sum = (qs.map (fun Q ↦ e.pair P Q)).prod := by
   induction qs with
-  | nil => simp only [List.sum_nil, pair_zero_right, List.map_nil, List.prod_nil]
-  | cons Q qs ih => simp only [List.sum_cons, pair_add_right, List.map_cons, List.prod_cons, ih]
+  | nil => simp only [List.sum_nil, e.pair_zero_right, List.map_nil, List.prod_nil]
+  | cons Q qs ih => simp only [List.sum_cons, e.pair_add_right, List.map_cons, List.prod_cons, ih]
 
 /-- Pairing a finite sum on the left equals the finite product of pairings. -/
 theorem pair_finset_sum_left {ι : Type*} (e : BilinearPairing r G₁ G₂ GT)
@@ -323,9 +322,9 @@ theorem pair_finset_sum_left {ι : Type*} (e : BilinearPairing r G₁ G₂ GT)
     e.pair (∑ i ∈ s, f i) Q = ∏ i ∈ s, e.pair (f i) Q := by
   classical
   induction s using Finset.induction with
-  | empty => simp only [Finset.sum_empty, pair_zero_left, Finset.prod_empty]
+  | empty => simp only [Finset.sum_empty, e.pair_zero_left, Finset.prod_empty]
   | insert a s ha ih =>
-    simp only [Finset.sum_insert ha, pair_add_left, Finset.prod_insert ha, ih]
+    simp only [Finset.sum_insert ha, e.pair_add_left, Finset.prod_insert ha, ih]
 
 /-- Pairing a finite sum on the right equals the finite product of pairings. -/
 theorem pair_finset_sum_right {ι : Type*} (e : BilinearPairing r G₁ G₂ GT)
@@ -333,9 +332,9 @@ theorem pair_finset_sum_right {ι : Type*} (e : BilinearPairing r G₁ G₂ GT)
     e.pair P (∑ i ∈ s, g i) = ∏ i ∈ s, e.pair P (g i) := by
   classical
   induction s using Finset.induction with
-  | empty => simp only [Finset.sum_empty, pair_zero_right, Finset.prod_empty]
+  | empty => simp only [Finset.sum_empty, e.pair_zero_right, Finset.prod_empty]
   | insert a s ha ih =>
-    simp only [Finset.sum_insert ha, pair_add_right, Finset.prod_insert ha, ih]
+    simp only [Finset.sum_insert ha, e.pair_add_right, Finset.prod_insert ha, ih]
 
 /-- Non-degeneracy of the generators: `e(P₁, P₂) ≠ 1`. -/
 theorem pair_gen₁_gen₂_ne_one (e : BilinearPairing r G₁ G₂ GT) :
@@ -475,8 +474,8 @@ theorem publicKey_zero (e : BilinearPairing r G₁ G₂ GT) :
 theorem publicKey_list_sum (e : BilinearPairing r G₁ G₂ GT) (sks : List (ZMod r)) :
     (sks.map e.publicKey).sum = e.publicKey sks.sum := by
   induction sks with
-  | nil => simp only [List.map_nil, List.sum_nil, publicKey_zero]
-  | cons x xs ih => simp only [List.map_cons, List.sum_cons, ih, publicKey_add]
+  | nil => simp only [List.map_nil, List.sum_nil, e.publicKey_zero]
+  | cons x xs ih => simp only [List.map_cons, List.sum_cons, ih, e.publicKey_add]
 
 /-- Raw BLS single-signature verification equation `e(P₁, σ) = e(X, H(m))` without checking
 `X ≠ 0` (`main.tex:73`, as in `herumi/bls`, `main.tex:144`). -/
@@ -487,8 +486,7 @@ def verifyRaw {M : Type uM} (e : BilinearPairing r G₁ G₂ GT)
 /-- Characterization of `verifyRaw`. -/
 theorem verifyRaw_iff {M : Type uM} (e : BilinearPairing r G₁ G₂ GT)
     (H : M → G₂) (X : G₁) (m : M) (σ : G₂) :
-    e.verifyRaw H X m σ ↔ e.pair e.gen₁ σ = e.pair X (H m) :=
-  Iff.rfl
+    e.verifyRaw H X m σ ↔ e.pair e.gen₁ σ = e.pair X (H m) := by rfl
 
 /-- Key-validated BLS single-signature verification: `X ≠ 0 ∧ e(P₁, σ) = e(X, H(m))`
 (`main.tex:73, 138–142`). -/
@@ -499,8 +497,7 @@ def verify {M : Type uM} (e : BilinearPairing r G₁ G₂ GT)
 /-- Characterization of `verify`. -/
 theorem verify_iff {M : Type uM} (e : BilinearPairing r G₁ G₂ GT)
     (H : M → G₂) (X : G₁) (m : M) (σ : G₂) :
-    e.verify H X m σ ↔ keyValidate X ∧ e.verifyRaw H X m σ :=
-  Iff.rfl
+    e.verify H X m σ ↔ keyValidate X ∧ e.verifyRaw H X m σ := by rfl
 
 /-- Correctness of raw BLS verification (`main.tex:73–74`):
 `e(P₁, x • H(m)) = e(x • P₁, H(m))`. -/
@@ -542,14 +539,16 @@ def aggregatePairingProd {M : Type uM} (e : BilinearPairing r G₁ G₂ GT)
 theorem aggregatePairingProd_nil_left {M : Type uM} (e : BilinearPairing r G₁ G₂ GT)
     (H : M → G₂) (ms : List M) :
     e.aggregatePairingProd H [] ms = 1 := by
-  simp only [aggregatePairingProd, List.zip_nil_left, List.map_nil, List.prod_nil]
+  change (([].zip ms).map fun p ↦ e.pair p.1 (H p.2)).prod = 1
+  simp only [List.zip_nil_left, List.map_nil, List.prod_nil]
 
 /-- Empty right list yields `1` in `aggregatePairingProd`. -/
 @[simp]
 theorem aggregatePairingProd_nil_right {M : Type uM} (e : BilinearPairing r G₁ G₂ GT)
     (H : M → G₂) (pks : List G₁) :
     e.aggregatePairingProd H pks [] = 1 := by
-  simp only [aggregatePairingProd, List.zip_nil_right, List.map_nil, List.prod_nil]
+  change ((pks.zip ([] : List M)).map fun p ↦ e.pair p.1 (H p.2)).prod = 1
+  simp only [List.zip_nil_right, List.map_nil, List.prod_nil]
 
 /-- Cons equation for `aggregatePairingProd`. -/
 @[simp]
@@ -557,6 +556,7 @@ theorem aggregatePairingProd_cons_cons {M : Type uM} (e : BilinearPairing r G₁
     (H : M → G₂) (X : G₁) (pks : List G₁) (m : M) (ms : List M) :
     e.aggregatePairingProd H (X :: pks) (m :: ms) =
       e.pair X (H m) * e.aggregatePairingProd H pks ms := by
+  change (((X :: pks).zip (m :: ms)).map fun p ↦ e.pair p.1 (H p.2)).prod = _
   simp only [aggregatePairingProd, List.zip_cons_cons, List.map_cons, List.prod_cons]
 
 /-- Raw aggregate verification equation: equal lengths and
@@ -569,8 +569,7 @@ def aggregateVerifyRaw {M : Type uM} (e : BilinearPairing r G₁ G₂ GT)
 theorem aggregateVerifyRaw_iff {M : Type uM} (e : BilinearPairing r G₁ G₂ GT)
     (H : M → G₂) (pks : List G₁) (ms : List M) (σ : G₂) :
     e.aggregateVerifyRaw H pks ms σ ↔
-      pks.length = ms.length ∧ e.pair e.gen₁ σ = e.aggregatePairingProd H pks ms :=
-  Iff.rfl
+      pks.length = ms.length ∧ e.pair e.gen₁ σ = e.aggregatePairingProd H pks ms := by rfl
 
 /-- Proof-of-possession aggregate verification (`AggregateVerify` in BLS RFC draft v4 §3.3,
 `main.tex:101, 148, 181`): non-empty equal-length lists, every public key passes `KeyValidate`,
@@ -583,8 +582,7 @@ def aggregateVerifyPoP {M : Type uM} (e : BilinearPairing r G₁ G₂ GT)
 theorem aggregateVerifyPoP_iff {M : Type uM} (e : BilinearPairing r G₁ G₂ GT)
     (H : M → G₂) (pks : List G₁) (ms : List M) (σ : G₂) :
     e.aggregateVerifyPoP H pks ms σ ↔
-      pks ≠ [] ∧ (∀ X ∈ pks, keyValidate X) ∧ e.aggregateVerifyRaw H pks ms σ :=
-  Iff.rfl
+      pks ≠ [] ∧ (∀ X ∈ pks, keyValidate X) ∧ e.aggregateVerifyRaw H pks ms σ := by rfl
 
 /-- Basic-scheme aggregate verification (BLS RFC draft v4 §3.1, `main.tex:97`): requires all
 messages `m₁, …, mₙ` to be pairwise distinct. -/
@@ -600,7 +598,13 @@ def signAugmented {M : Type uM} (e : BilinearPairing r G₁ G₂ GT)
 /-- Message-augmentation aggregate verification (BLS RFC draft v4 §3.2, `main.tex:99`). -/
 def aggregateVerifyAugmented {M : Type uM} (e : BilinearPairing r G₁ G₂ GT)
     (Haug : G₁ × M → G₂) (pks : List G₁) (ms : List M) (σ : G₂) : Prop :=
-  e.aggregateVerifyPoP Haug pks (pks.zip ms) σ
+  pks.length = ms.length ∧ e.aggregateVerifyPoP Haug pks (pks.zip ms) σ
+
+/-- Characterization of `aggregateVerifyAugmented`. -/
+theorem aggregateVerifyAugmented_iff {M : Type uM} (e : BilinearPairing r G₁ G₂ GT)
+    (Haug : G₁ × M → G₂) (pks : List G₁) (ms : List M) (σ : G₂) :
+    e.aggregateVerifyAugmented Haug pks ms σ ↔
+      pks.length = ms.length ∧ e.aggregateVerifyPoP Haug pks (pks.zip ms) σ := by rfl
 
 /-- Proof of possession generation: `PopProve(x) = x • H'(x • P₁)` (`main.tex:101`). -/
 def popProve (e : BilinearPairing r G₁ G₂ GT) (H' : G₁ → G₂) (x : ZMod r) : G₂ :=
@@ -612,8 +616,7 @@ def popVerifyRaw (e : BilinearPairing r G₁ G₂ GT) (H' : G₁ → G₂) (X : 
 
 /-- Characterization of `popVerifyRaw`. -/
 theorem popVerifyRaw_iff (e : BilinearPairing r G₁ G₂ GT) (H' : G₁ → G₂) (X : G₁) (Y : G₂) :
-    e.popVerifyRaw H' X Y ↔ e.pair X (H' X) = e.pair e.gen₁ Y :=
-  Iff.rfl
+    e.popVerifyRaw H' X Y ↔ e.pair X (H' X) = e.pair e.gen₁ Y := by rfl
 
 /-- Proof-of-possession verification with key validation: `X ≠ 0 ∧ e(X, H'(X)) = e(P₁, Y)`
 (`main.tex:101, 158`). -/
@@ -622,8 +625,7 @@ def popVerify (e : BilinearPairing r G₁ G₂ GT) (H' : G₁ → G₂) (X : G�
 
 /-- Characterization of `popVerify`. -/
 theorem popVerify_iff (e : BilinearPairing r G₁ G₂ GT) (H' : G₁ → G₂) (X : G₁) (Y : G₂) :
-    e.popVerify H' X Y ↔ keyValidate X ∧ e.popVerifyRaw H' X Y :=
-  Iff.rfl
+    e.popVerify H' X Y ↔ keyValidate X ∧ e.popVerifyRaw H' X Y := by rfl
 
 /-- Correctness of `popVerifyRaw` (`main.tex:101`). -/
 theorem popVerifyRaw_popProve (e : BilinearPairing r G₁ G₂ GT) (H' : G₁ → G₂) (x : ZMod r) :
@@ -650,8 +652,7 @@ theorem fastAggregateVerifyRFC_iff {M : Type uM} (e : BilinearPairing r G₁ G�
     (H : M → G₂) (pks : List G₁) (m : M) (σ : G₂) :
     e.fastAggregateVerifyRFC H pks m σ ↔
       pks ≠ [] ∧ (∀ X ∈ pks, keyValidate X) ∧ keyValidate pks.sum ∧
-        e.pair e.gen₁ σ = e.pair pks.sum (H m) :=
-  Iff.rfl
+        e.pair e.gen₁ σ = e.pair pks.sum (H m) := by rfl
 
 /-- `FastAggregateVerify` omitting the aggregated-key `KeyValidate(∑ᵢ Xᵢ)` check (e.g. `herumi`,
 `milagro_bls`; `main.tex:182`): validates individual keys and checks `e(P₁, σ) = e(∑ᵢ Xᵢ, H(m))`.
@@ -664,8 +665,7 @@ def fastAggregateVerifyUnchecked {M : Type uM} (e : BilinearPairing r G₁ G₂ 
 theorem fastAggregateVerifyUnchecked_iff {M : Type uM} (e : BilinearPairing r G₁ G₂ GT)
     (H : M → G₂) (pks : List G₁) (m : M) (σ : G₂) :
     e.fastAggregateVerifyUnchecked H pks m σ ↔
-      pks ≠ [] ∧ (∀ X ∈ pks, keyValidate X) ∧ e.pair e.gen₁ σ = e.pair pks.sum (H m) :=
-  Iff.rfl
+      pks ≠ [] ∧ (∀ X ∈ pks, keyValidate X) ∧ e.pair e.gen₁ σ = e.pair pks.sum (H m) := by rfl
 
 /-- RFC v4 `FastAggregateVerify` implies unchecked `FastAggregateVerify`. -/
 theorem fastAggregateVerifyRFC_to_unchecked {M : Type uM} (e : BilinearPairing r G₁ G₂ GT)
@@ -679,6 +679,7 @@ theorem aggregatePairingProd_append {M : Type uM} (e : BilinearPairing r G₁ G�
     (H : M → G₂) {pks₁ pks₂ : List G₁} {ms₁ ms₂ : List M} (h : pks₁.length = ms₁.length) :
     e.aggregatePairingProd H (pks₁ ++ pks₂) (ms₁ ++ ms₂) =
       e.aggregatePairingProd H pks₁ ms₁ * e.aggregatePairingProd H pks₂ ms₂ := by
+  change (((pks₁ ++ pks₂).zip (ms₁ ++ ms₂)).map fun p ↦ e.pair p.1 (H p.2)).prod = _
   simp only [aggregatePairingProd, List.zip_append h, List.map_append, List.prod_append]
 
 /-- Evaluating `aggregatePairingProd` on a single common message `m` collapses to `e(∑ᵢ Xᵢ, H(m))`
@@ -689,10 +690,10 @@ theorem aggregatePairingProd_replicate {M : Type uM} (e : BilinearPairing r G₁
   induction pks with
   | nil =>
     simp only [aggregatePairingProd, List.length_nil, List.replicate_zero, List.zip_nil_left,
-      List.map_nil, List.prod_nil, List.sum_nil, pair_zero_left]
+      List.map_nil, List.prod_nil, List.sum_nil, e.pair_zero_left]
   | cons X pks ih =>
     simp only [aggregatePairingProd, List.length_cons, List.replicate_succ, List.zip_cons_cons,
-      List.map_cons, List.prod_cons, List.sum_cons, pair_add_left] at ih ⊢
+      List.map_cons, List.prod_cons, List.sum_cons, e.pair_add_left] at ih ⊢
     rw [ih]
 
 /-- Equivalence of raw pairing checks for `AggregateVerify` on `(m, …, m)` and
@@ -701,14 +702,14 @@ theorem aggregateVerifyRaw_replicate_iff {M : Type uM} (e : BilinearPairing r G�
     (H : M → G₂) (pks : List G₁) (m : M) (σ : G₂) :
     e.aggregateVerifyRaw H pks (List.replicate pks.length m) σ ↔
       e.pair e.gen₁ σ = e.pair pks.sum (H m) := by
-  simp only [aggregateVerifyRaw, List.length_replicate, true_and, aggregatePairingProd_replicate]
+  simp only [aggregateVerifyRaw, List.length_replicate, true_and, e.aggregatePairingProd_replicate]
 
 /-- Equivalence of `aggregateVerifyPoP` on `(m, …, m)` and `fastAggregateVerifyUnchecked` on `m`. -/
 theorem aggregateVerifyPoP_replicate_iff_unchecked {M : Type uM} (e : BilinearPairing r G₁ G₂ GT)
     (H : M → G₂) (pks : List G₁) (m : M) (σ : G₂) :
     e.aggregateVerifyPoP H pks (List.replicate pks.length m) σ ↔
       e.fastAggregateVerifyUnchecked H pks m σ := by
-  simp only [aggregateVerifyPoP, fastAggregateVerifyUnchecked, aggregateVerifyRaw_replicate_iff]
+  simp only [aggregateVerifyPoP, fastAggregateVerifyUnchecked, e.aggregateVerifyRaw_replicate_iff]
 
 /-- Correctness of raw BLS signature aggregation (`main.tex:86–93`):
 for any list of `(xᵢ, mᵢ)` pairs, aggregating `σᵢ = xᵢ • H(mᵢ)` satisfies

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vojtech Dvorak, Ohad Klein, "Probability
-   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005,
+   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005v2,
    https://arxiv.org/abs/2104.10005, DOI: https://doi.org/10.1137/21m1428212. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,32 +22,33 @@ public import Papers.arxiv_2104_10005.ThreeClasses
 import Mathlib.Tactic
 
 /-!
-# Unconditional Headline Theorems and Normalized Tail Bounds for `arXiv:2104.10005`
+# Unconditional Headline Theorems and Normalized Tail Bounds for `arXiv:2104.10005v2`
 
 This module instantiates `dpAssumptions : DPAssumptions` via the certified dynamic-programming
 soundness theorem `dpBound_le_cubeProb_gt`, the certified pointwise `stash_*` and three-class
 bounds (`DPCert`), and the kernel-verified 2D and 3D adaptive mesh bounds (`MeshBounds`), and
-exports all unconditional headline theorems and normalized Rademacher bounds of `arXiv:2104.10005`
-under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+exports all unconditional headline theorems and normalized Rademacher bounds of
+`arXiv:2104.10005v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
 - `editedarxivjune.tex`:
-  - Introduction, Theorem 1.1 (`\label{thm:intro-olesz}`, lines 103–108): `thm_intro_olesz`,
-    `olesz_normalized` (`\eqref{eq:3/32}`, line 548).
-  - Introduction, Theorem 1.2 (`\label{thm:intro-olesz2}`, lines 113–118): `thm_intro_olesz2`,
-    `thm_intro_olesz2_fin`, `olesz2_normalized` (Section 5, line 989).
-  - Introduction, Theorem 1.3 (`\label{thm:intro-lowther}`, lines 121–126): `thm_intro_lowther`,
-    `lowther_abs_normalized` (Section 3.5, line 526), `lowther_normalized`.
-  - Introduction, Theorem 1.4 (`\label{thm:intro-dim}`, lines 134–139): `thm_intro_dim`,
-    `thm_intro_dim_fin` (re-exported from `HighDimensional`).
-  - Section 6, Proposition 6.1 (lines 1054–1056): `prop_a1_ge_14_15` (re-exported from
-    `NearExtremalF1Core`).
-  - Section 6, Proposition 6.2 (`\label{combinedprops}`, lines 1066–1068): `prop_combinedprops`.
-  - Section 6.1, Proposition 6.3 (`\label{firstpart}`, lines 1104–1106): `prop_firstpart`.
-  - Section 7, Proposition 7.1 (`\label{prop:0.035}`, lines 1384–1389): `prop_0_035`
+  - Introduction, Theorem 1.1 (`lines 103–108`): `thm_intro_olesz`, `olesz_normalized` (Eq. (15),
+    `line 548`).
+  - Introduction, Theorem 1.2 (`lines 113–118`): `thm_intro_olesz2`, `thm_intro_olesz2_fin`,
+    `olesz2_normalized` (Section 5, `line 989`).
+  - Introduction, Theorem 1.3 (`lines 121–126`): `thm_intro_lowther`,
+    `thm_intro_lowther_zero_eq_zero`, `thm_intro_lowther_zero_counterexample`,
+    `lowther_abs_normalized` (Section 3.5, `line 526`), `lowther_normalized`.
+  - Introduction, Theorem 1.4 (`lines 134–139`): `thm_intro_dim`, `thm_intro_dim_fin`
     (re-exported from `HighDimensional`).
-  - Appendix B, Proposition B.1 (`\label{secondpart}`, lines 1570–1572): `prop_secondpart`.
+  - Section 6, Proposition 6.1 (`lines 1054–1056`): `prop_a1_ge_14_15` (re-exported from
+    `NearExtremalF1Core`).
+  - Section 6, Proposition 6.2 (`lines 1066–1068`): `prop_combinedprops`.
+  - Section 6.1, Proposition 6.3 (`lines 1104–1106`): `prop_firstpart`.
+  - Section 7, Proposition 7.1 (`lines 1384–1389`): `prop_0_035`
+    (re-exported from `HighDimensional`).
+  - Appendix B, Proposition B.1 (`lines 1570–1572`): `prop_secondpart`.
 -/
 
 public section
@@ -82,6 +83,10 @@ noncomputable def dpAssumptions : DPAssumptions where
   mesh_16 := fun h4 h6 ha₂0 ha₂₁ h12 ↦
     mesh_16_cert tableRowAntitone tableColAntitone h4 h6 ha₂0 ha₂₁ h12
 
+/-- Definitional projection equality `dpAssumptions.D = dpBound`. -/
+theorem dpAssumptions_D : dpAssumptions.D = dpBound := by
+  unfold dpAssumptions; rfl
+
 /-! ### Unconditional Headline Theorems and Normalized Tail Bounds -/
 
 /-- Theorem 1.1: any finite Rademacher sum `X = ∑ i, a i * ε i`
@@ -92,7 +97,7 @@ theorem thm_intro_olesz {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
       P.real {ω | Real.sqrt (variance (fun ω ↦ ∑ i, a i * ε i ω) P) ≤ ∑ i, a i * ε i ω} :=
   thm_intro_olesz_of_DP dpAssumptions hε a
 
-/-- Normalized form (`\eqref{eq:3/32}`, Section 4): every normalized Rademacher sum
+/-- Normalized form (Eq. (15), Section 4): every normalized Rademacher sum
 satisfies `Pr[X ≥ 1] ≥ 3 / 32`. -/
 theorem olesz_normalized {n : ℕ} {a : Fin n → ℝ} (ha : IsNormalizedWeights a) :
     (3 / 32 : ℝ) ≤ cubeProb {ω : Fin n → Bool | 1 ≤ cubeRademacherSum a ω} :=
@@ -132,6 +137,45 @@ theorem thm_intro_lowther {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
         ∑ i, a i * ε i ω} :=
   thm_intro_lowther_of_DP dpAssumptions hε a ha
 
+/-- Degenerate zero-weight behavior for Theorem 1.3 (`editedarxivjune.tex:121-126`): whenever
+`∀ i, a i = 0`, the Rademacher sum vanishes identically and `Pr[X > 0.35 √Var(X)] = 0 < 1 / 4`,
+showing that the nonzero-weight hypothesis `(ha : ∃ i, a i ≠ 0)` in `thm_intro_lowther` is
+necessary and sharp. -/
+theorem thm_intro_lowther_zero_eq_zero {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
+    {P : Measure Ω} {ε : ι → Ω → ℝ} (hε : IsRademacherFamily P ε)
+    (a : ι → ℝ) (ha : ∀ i, a i = 0) :
+    P.real {ω | (35 / 100 : ℝ) * Real.sqrt (variance (fun ω ↦ ∑ i, a i * ε i ω) P) <
+      ∑ i, a i * ε i ω} = 0 := by
+  have hsum : ∀ ω, (∑ i, a i * ε i ω) = 0 := fun ω ↦
+    Finset.sum_eq_zero fun i _ ↦ by rw [ha i, zero_mul]
+  have hsq : ∑ i, a i ^ 2 = 0 :=
+    Finset.sum_eq_zero fun i _ ↦ by rw [ha i]; norm_num
+  rw [hε.variance_sum_eq a, hsq, Real.sqrt_zero, mul_zero]
+  simp only [hsum, lt_self_iff_false, Set.ofPred_false, measureReal_empty]
+
+/-- Concrete genuine-carrier counterexample to the unrestricted literal statement of Theorem 1.3
+(`editedarxivjune.tex:121-126`): on the canonical Boolean cube `(Fin 2 → Bool)` with
+`uniformBoolCubeMeasure (Fin 2)` and zero weights `a = 0`, `IsRademacherFamily P ε` holds while
+`Pr[X > 0.35 √Var(X)] = 0 < 1 / 4`. -/
+theorem thm_intro_lowther_zero_counterexample :
+    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (ε : Fin 2 → Ω → ℝ)
+      (a : Fin 2 → ℝ), IsRademacherFamily P ε ∧
+      P.real {ω | (35 / 100 : ℝ) * Real.sqrt (variance (fun ω ↦ ∑ i, a i * ε i ω) P) <
+        ∑ i, a i * ε i ω} = 0 ∧
+      ¬ ((1 / 4 : ℝ) ≤
+        P.real {ω | (35 / 100 : ℝ) * Real.sqrt (variance (fun ω ↦ ∑ i, a i * ε i ω) P) <
+          ∑ i, a i * ε i ω}) := by
+  refine ⟨Fin 2 → Bool, inferInstance, uniformBoolCubeMeasure (Fin 2),
+    fun i ω ↦ CommunicationComplexity.boolSign (ω i), (fun _ : Fin 2 ↦ (0 : ℝ)),
+    isRademacherFamily_uniformBoolCubeMeasure (Fin 2), ?_, ?_⟩
+  · exact thm_intro_lowther_zero_eq_zero
+      (isRademacherFamily_uniformBoolCubeMeasure (Fin 2))
+      (fun _ : Fin 2 ↦ (0 : ℝ)) (fun _ ↦ rfl)
+  · rw [thm_intro_lowther_zero_eq_zero
+      (isRademacherFamily_uniformBoolCubeMeasure (Fin 2))
+      (fun _ : Fin 2 ↦ (0 : ℝ)) (fun _ ↦ rfl)]
+    norm_num
+
 /-- Two-sided normalized `1 / √7`-type bound (Section 3.5):
 `Pr[|X| > 0.35] ≥ 1 / 2` for every normalized Rademacher sum. -/
 theorem lowther_abs_normalized {n : ℕ} {a : Fin n → ℝ} (ha : IsNormalizedWeights a) :
@@ -144,19 +188,19 @@ theorem lowther_normalized {n : ℕ} {a : Fin n → ℝ} (ha : IsNormalizedWeigh
     (1 / 4 : ℝ) ≤ cubeProb {ω : Fin n → Bool | (35 / 100 : ℝ) < cubeRademacherSum a ω} :=
   lowther_normalized_of_DP dpAssumptions ha
 
-/-- Proposition (`\label{firstpart}`, Section 6.1): every weight collection in `F₁(10⁻⁹)`
+/-- Proposition 6.3 (Section 6.1): every weight collection in `F₁(10⁻⁹)`
 satisfies `Pr[X ≥ 1] ≥ 7 / 64`. -/
 theorem prop_firstpart {n : ℕ} {a : Fin n → ℝ} (hF1 : InFamilyF1 (1 / 10 ^ 9) a) :
     (7 / 64 : ℝ) ≤ cubeProb {ω : Fin n → Bool | 1 ≤ cubeRademacherSum a ω} :=
   prop_firstpart_of_DP dpAssumptions hF1
 
-/-- Proposition (`\label{secondpart}`, Appendix B): every weight collection in `F₂(10⁻⁹)`
+/-- Proposition B.1 (Appendix B): every weight collection in `F₂(10⁻⁹)`
 satisfies `Pr[X ≥ 1] ≥ 7 / 64`. -/
 theorem prop_secondpart {n : ℕ} {a : Fin n → ℝ} (hF2 : InFamilyF2 (1 / 10 ^ 9) a) :
     (7 / 64 : ℝ) ≤ cubeProb {ω : Fin n → Bool | 1 ≤ cubeRademacherSum a ω} :=
   prop_secondpart_of_DP dpAssumptions hF2
 
-/-- Proposition (`\label{combinedprops}`, Section 6): every weight collection in
+/-- Proposition 6.2 (Section 6): every weight collection in
 `F₁(10⁻⁹) ∪ F₂(10⁻⁹)` satisfies `Pr[X ≥ 1] ≥ 7 / 64`. -/
 theorem prop_combinedprops {n : ℕ} {a : Fin n → ℝ}
     (hF : InFamilyF1 (1 / 10 ^ 9) a ∨ InFamilyF2 (1 / 10 ^ 9) a) :

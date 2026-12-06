@@ -50,7 +50,7 @@ standard axioms.
   differentiability of $\Phi(y) = \int_{a}^{b} g(\tau, y(\tau))\,d\tau$ on `C(Set.Icc a b, ℝ)`.
 * `Papers.arxiv_2103_16114.ambrosetti_rabinowitz_pointwise_bounds`,
   `lemma_2_3_growth_bounds`, `erratum_le2_not_integrableOn_without_assumptionH1`:
-  pointwise and $L^1$ Ambrosetti–Rabinowitz bounds for `\label{le2}` together with the
+  pointwise and $L^1$ Ambrosetti–Rabinowitz bounds for Lemma 2.3 together with the
   hypothesis-sharpness counterexample when `(H1)` is omitted.
 
 ## Source correspondence
@@ -62,18 +62,18 @@ standard axioms.
 * Section 2 (`main.tex`, lines 319–365, 423–428): $C^1$ calculus of
   the Carathéodory integral functional (`hasFDerivAt_integral_caratheodory`,
   `fderiv_integral_caratheodory`, `contDiff_integral_caratheodory`,
-  `tendsto_integral_abs_deriv_sub_zero`) and Lemma 2.3 (`\label{le2}`,
-  `ambrosetti_rabinowitz_pointwise_bounds`, `lemma_2_3_growth_bounds`).
+  `tendsto_integral_abs_deriv_sub_zero`) and Lemma 2.3
+  (`ambrosetti_rabinowitz_pointwise_bounds`, `lemma_2_3_growth_bounds`).
 
 ## Formalization Notes
 
-* Statement note on Lemma 2.3 (`\label{le2}`, lines 358–365 of `arXiv:2103.16114v1`): the lemma
+* Statement note on Lemma 2.3 (`main.tex`, lines 358–365 of `arXiv:2103.16114v1`): the lemma
   states that $M_i, m_i, b_i \in L^1(s_i, t_{i+1})$ under assumption `(H2)` alone. While all
   pointwise positivity and sub- and super-quadratic inequalities hold almost everywhere under the
   standing Carathéodory-$C^1$ hypothesis and `(H2)` alone
   (`ambrosetti_rabinowitz_pointwise_bounds`), Lebesgue integrability of $M_i$ and $m_i$ on
   $(s_i, t_{i+1}]$ additionally uses the $L^1$ domination in `(H1)` (`lemma_2_3_growth_bounds`),
-  which is in force in Lemma 2.5 (`\label{le3}`) and Theorem 1.2 (`\label{th1}`). Without `(H1)`,
+  which is in force in Lemma 2.5 and Theorem 1.2. Without `(H1)`,
   $F_i(\tau, x) = (\tau - s_i)^{-1} x^4$ on $(s_i, t_{i+1}]$ satisfies all standing hypotheses
   and `(H2)` with $\mu_i = 3$, whereas $m_0(\tau) = M_0(\tau) = \tau^{-1} \notin L^1(0, t_1]$
   (`erratum_le2_not_integrableOn_without_assumptionH1`).
@@ -90,7 +90,8 @@ namespace Papers.arxiv_2103_16114
 
 /-- Non-instantaneous impulsive partition
 $0 = s_0 < t_1 < s_1 < t_2 < \dots < t_N < s_N < t_{N+1} = T$ of $[0, T]$. -/
-@[expose] def IsImpulsivePartition (N : ℕ) (T : ℝ) (s t : ℕ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsImpulsivePartition (N : ℕ) (T : ℝ) (s t : ℕ → ℝ) : Prop :=
   s 0 = 0 ∧ t (N + 1) = T ∧
     (∀ i ≤ N, s i < t (i + 1)) ∧ (∀ i ∈ Finset.Icc 1 N, t i < s i)
 
@@ -226,7 +227,8 @@ theorem sum_range_impulse_eq_Icc (N : ℕ) (f α_imp : ℕ → ℝ) :
 
 /-- Pointwise maximum of $x \mapsto g(\tau, x)$ over the one-dimensional unit sphere
 $\{x \in \mathbb{R} : |x| = 1\}$. -/
-@[expose] noncomputable def unitSphereMax (g : ℝ → ℝ → ℝ) (τ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def unitSphereMax (g : ℝ → ℝ → ℝ) (τ : ℝ) : ℝ :=
   sSup (g τ '' {x : ℝ | |x| = 1})
 
 /-- Definitional unfolding of `unitSphereMax`. -/
@@ -235,7 +237,8 @@ theorem unitSphereMax_def (g : ℝ → ℝ → ℝ) (τ : ℝ) :
 
 /-- Pointwise minimum of $x \mapsto g(\tau, x)$ over the one-dimensional unit sphere
 $\{x \in \mathbb{R} : |x| = 1\}$. -/
-@[expose] noncomputable def unitSphereMin (g : ℝ → ℝ → ℝ) (τ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def unitSphereMin (g : ℝ → ℝ → ℝ) (τ : ℝ) : ℝ :=
   sInf (g τ '' {x : ℝ | |x| = 1})
 
 /-- Definitional unfolding of `unitSphereMin`. -/
@@ -271,7 +274,8 @@ theorem unitSphereMin_le_unitSphereMax (g : ℝ → ℝ → ℝ) (τ : ℝ) :
 for each $i \le N$, $\tau \mapsto F_i(\tau, x)$ is strongly measurable on $(s_i, t_{i+1}]$ for
 every $x \in \mathbb{R}$, and $x \mapsto F_i(\tau, x)$ belongs to $C^1(\mathbb{R})$ for almost
 every $\tau \in (s_i, t_{i+1}]$. -/
-@[expose] def IsCaratheodoryC1 (N : ℕ) (s t : ℕ → ℝ) (F : ℕ → ℝ → ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsCaratheodoryC1 (N : ℕ) (s t : ℕ → ℝ) (F : ℕ → ℝ → ℝ → ℝ) : Prop :=
   ∀ i ≤ N,
     (∀ x : ℝ, AEStronglyMeasurable (fun τ ↦ F i τ x)
       (volume.restrict (Ioc (s i) (t (i + 1))))) ∧
@@ -298,7 +302,8 @@ $\alpha : [0, \infty) \to [0, \infty)$ and a function $b : \mathbb{R} \to \mathb
 and almost everywhere nonnegative on each $(s_i, t_{i+1}]$ such that $F_i(\tau, 0) = 0$,
 $|F_i(\tau, x)| \le \alpha(|x|) b(\tau)$, and $|D_x F_i(\tau, x)| \le \alpha(|x|) b(\tau)$ for
 almost every $\tau \in (s_i, t_{i+1}]$ and all $x \in \mathbb{R}$. -/
-@[expose] def AssumptionH1 (N : ℕ) (s t : ℕ → ℝ) (F : ℕ → ℝ → ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def AssumptionH1 (N : ℕ) (s t : ℕ → ℝ) (F : ℕ → ℝ → ℝ → ℝ) : Prop :=
   ∃ (α : ℝ → ℝ) (b : ℝ → ℝ),
     ContinuousOn α (Ici 0) ∧
     (∀ r ≥ 0, 0 ≤ α r) ∧
@@ -335,7 +340,8 @@ theorem assumptionH1_iff (N : ℕ) (s t : ℕ → ℝ) (F : ℕ → ℝ → ℝ 
 /-- Ambrosetti–Rabinowitz condition `(H2)` with explicit exponents $\mu_i > 2$: for each
 $i \le N$ and almost every $\tau \in (s_i, t_{i+1}]$,
 $0 < \mu_i F_i(\tau, x) \le x D_x F_i(\tau, x)$ for all $x \in \mathbb{R} \setminus \{0\}$. -/
-@[expose] def AssumptionH2With (N : ℕ) (s t : ℕ → ℝ) (F : ℕ → ℝ → ℝ → ℝ) (μ : ℕ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def AssumptionH2With (N : ℕ) (s t : ℕ → ℝ) (F : ℕ → ℝ → ℝ → ℝ) (μ : ℕ → ℝ) : Prop :=
   ∀ i ≤ N,
     2 < μ i ∧
     ∀ᵐ τ ∂volume.restrict (Ioc (s i) (t (i + 1))),
@@ -358,7 +364,8 @@ theorem assumptionH2With_iff (N : ℕ) (s t : ℕ → ℝ) (F : ℕ → ℝ → 
           ∀ x : ℝ, x ≠ 0 → 0 < μ i * F i τ x ∧ μ i * F i τ x ≤ x * deriv (F i τ) x := Iff.rfl
 
 /-- Existential form of the Ambrosetti–Rabinowitz condition `(H2)`. -/
-@[expose] def AssumptionH2 (N : ℕ) (s t : ℕ → ℝ) (F : ℕ → ℝ → ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def AssumptionH2 (N : ℕ) (s t : ℕ → ℝ) (F : ℕ → ℝ → ℝ → ℝ) : Prop :=
   ∃ μ : ℕ → ℝ, AssumptionH2With N s t F μ
 
 /-- Definitional unfolding of `AssumptionH2`. -/

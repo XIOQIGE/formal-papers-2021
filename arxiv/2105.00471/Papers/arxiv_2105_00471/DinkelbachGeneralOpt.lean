@@ -33,7 +33,7 @@ Wireless Networks" (`arXiv:2105.00471v1`):
    to `\mathbb{R}^{\iota \oplus \iota}` over the convex per-device power ball.
 4. **Dinkelbach parametric equivalence and convergence (`dinkelbachF`,
    `isMinOn_quadRatioExt_iff_isMinOn_dinkelbachF`, `dinkelbachSeq_antitone_and_tendsto`)**:
-   Proposition 3 (`\label{prop:opt-xi}`, Appendix C) and monotone descent of `\xi[t]`.
+   Proposition 3 (Appendix C) and monotone descent of `\xi[t]`.
 5. **Semidefinite relaxation, rank-1 recovery, and Gaussian randomization scaling
    (`dinkelbachMatrix`, `sdpRelaxFeasible`, `rankOneRecovery_isMinOn`,
    `radialScale_mem_powerBallExt`, `reconstructSolution_feasible_and_mse`)**: Section VI-B.1
@@ -45,40 +45,50 @@ Wireless Networks" (`arXiv:2105.00471v1`):
 ## Main declarations
 
 * `optGammaVec`, `optGammaVec_pos`, `mseObj_eq_quadratic_inv_vec`, `mseObj_complete_square_vec`,
-  `optGammaVec_isMinOn`, `mseObj_optGammaVec_eq`, `unitPhaseConj`, `mseObj_optGammaVec_eq_phase`
+  `optGammaVec_isMinOn`, `not_isMinOn_mseObj_of_re_nonpos`, `mseObj_optGammaVec_eq`,
+  `unitPhaseConj`, `mseObj_optGammaVec_eq_phase`
 * `radialRayMSE`, `radialRayMSE_eq_mseObj`, `radialRayMSE_antitoneOn`, `radialRayMSE_strictAntiOn`
 * `realExtVec`, `complexOfRealExtVec`, `realExtVecA1`, `realExtVecA2`, `realExtVecA3`,
   `dotProduct_realExtVecA1`, `dotProduct_realExtVecA2`, `dotProduct_realExtVecA3`,
-  `quadRatioExt`, `mseObj_optGammaVec_eq_quadRatio`, `powerBallExt`, `convex_powerBallExt`
+  `quadRatioExt`, `mseObj_optGammaVec_eq_quadRatio`, `powerBallExt`, `convex_powerBallExt`,
+  `isCompact_powerBallExt`, `continuous_quadRatioExt`, `exists_isMinOn_quadRatioExt`
 * `dinkelbachF`, `dinkelbachF_self_eq_zero`, `isMinOn_quadRatioExt_iff_isMinOn_dinkelbachF`,
   `dinkelbachRatio_le_of_dinkelbachF_le`, `quadRatioExt_nonneg`, `quadRatioExt_le_one`,
-  `dinkelbachSeq_antitone_and_tendsto`
+  `dinkelbachSeq_antitone_and_tendsto`, `dinkelbachSeq_tendsto_globalOpt`
 * `dinkelbachMatrix`, `dinkelbachMatrix_isSymm`, `quadForm_dinkelbachMatrix_eq`,
   `sdpPowerConstraintMatrix`, `sdpRelaxFeasible`, `sdpRelaxObj`,
   `rankOneLift_mem_sdpRelaxFeasible`, `sdpRelaxObj_rankOneLift`, `rankOneRecovery_isMinOn`,
   `radialScale_mem_powerBallExt`, `gaussianRandomizationScale`,
-  `reconstructSolution_feasible_and_mse`
+  `gaussianRandomizationScale_isMinOn_of_quadForm_nonpos`,
+  `gaussianRandomization_best_mem_powerBallExt`, `reconstructSolution_feasible_and_mse`,
+  `reconstructSolution_exists_sign_aligned`
 * `rayleighNumeratorMatrix`, `rayleighDenominatorMatrix`, `rayleighQuotientExt_eq_quadRatioExt`
 
 ## Source correspondence
 
 Compiled source `main-single-column.tex` (`arXiv:2105.00471v1`):
-* Sec. VI-A `\eqref{eq.opt-gamma-vec}`–`\eqref{eq.mse-vec}` (L549–563): `optGammaVec`,
-  `optGammaVec_isMinOn`, `mseObj_optGammaVec_eq`, `unitPhaseConj`, `mseObj_optGammaVec_eq_phase`.
-* Lemma 4 `\label{lem.mono-mse}` & Appendix B `\eqref{eq.g-delta}`–`\eqref{eq.g-prime}`
+* Sec. VI-A Eq. (35)–Eq. (36) (L549–563): `optGammaVec`,
+  `optGammaVec_isMinOn`, `not_isMinOn_mseObj_of_re_nonpos`, `mseObj_optGammaVec_eq`,
+  `unitPhaseConj`, `mseObj_optGammaVec_eq_phase`.
+* Lemma 4 & Appendix B Eq. (50)–Eq. (51)
   (L564–572, L775–784): `radialRayMSE`, `radialRayMSE_eq_mseObj`, `radialRayMSE_antitoneOn`,
   `radialRayMSE_strictAntiOn`.
-* Sec. VI-A `\eqref{eq:mse-opt-vector}`–`\eqref{eq.prob3}` (L573–592): `realExtVec`,
+* Sec. VI-A Eq. (37)–Eq. (39) (L573–592): `realExtVec`,
   `complexOfRealExtVec`, `realExtVecA1`, `realExtVecA2`, `realExtVecA3`, `quadRatioExt`,
-  `mseObj_optGammaVec_eq_quadRatio`, `powerBallExt`, `convex_powerBallExt`.
-* `\eqref{eq.F-func}`, Proposition 3 `\label{prop:opt-xi}`, & Appendix C (L593–612, L787–797):
+  `mseObj_optGammaVec_eq_quadRatio`, `powerBallExt`, `convex_powerBallExt`,
+  `isCompact_powerBallExt`, `exists_isMinOn_quadRatioExt`.
+* Eq. (40), Proposition 3, & Appendix C (L593–612, L787–797):
   `dinkelbachF`, `dinkelbachF_self_eq_zero`, `isMinOn_quadRatioExt_iff_isMinOn_dinkelbachF`.
-* Sec. VI-B `\eqref{eq.def1-eta-t}`–`\eqref{eq.decreasing}` (L617–634):
-  `dinkelbachRatio_le_of_dinkelbachF_le`, `dinkelbachSeq_antitone_and_tendsto`.
-* Sec. VI-B.1, Algorithm 1 `\label{alg2}`, & Sec. VI-C `\eqref{eq.prob-Bt}`–`\eqref{eq.bar-eta}`
+* Sec. VI-B Eq. (42)–Eq. (44) (L617–634):
+  `dinkelbachRatio_le_of_dinkelbachF_le`, `dinkelbachSeq_antitone_and_tendsto`,
+  `dinkelbachSeq_tendsto_globalOpt`.
+* Sec. VI-B.1, Algorithm 1, & Sec. VI-C Eq. (45)–Eq. (47)
   (L635–695): `dinkelbachMatrix`, `quadForm_dinkelbachMatrix_eq`, `sdpPowerConstraintMatrix`,
   `sdpRelaxFeasible`, `sdpRelaxObj`, `rankOneLift_mem_sdpRelaxFeasible`, `sdpRelaxObj_rankOneLift`,
-  `rankOneRecovery_isMinOn`, `radialScale_mem_powerBallExt`, `reconstructSolution_feasible_and_mse`.
+  `rankOneRecovery_isMinOn`, `radialScale_mem_powerBallExt`,
+  `gaussianRandomizationScale_isMinOn_of_quadForm_nonpos`,
+  `gaussianRandomization_best_mem_powerBallExt`, `reconstructSolution_feasible_and_mse`,
+  `reconstructSolution_exists_sign_aligned`.
 * Sec. VII-1 (L701–707): `rayleighNumeratorMatrix`, `rayleighDenominatorMatrix`,
   `rayleighQuotientExt_eq_quadRatioExt`.
 
@@ -91,12 +101,12 @@ Compiled source `main-single-column.tex` (`arXiv:2105.00471v1`):
   `star (\sum_i a_i)` and `e^{-j\theta} = (\mathbf{1}^T_{K-1}\mathbf{a})^* /
   |\mathbf{1}^T_{K-1}\mathbf{a}|` are required for `\|t \boldsymbol{\eta}^T \mathbf{a} -
   \mathbf{1}^T \mathbf{a}\|^2` and `{\rm Re}(e^{-j\theta}\boldsymbol{\eta}^T\mathbf{a})`.
-* Eq. `(44)` (`\eqref{eq.decreasing}`, L631) contains a typographical
+* Eq. (44) (L631) contains a typographical
   `\boldsymbol{\eta}_{\mathrm{ext}}^T[t]` in the numerator of `\xi[t+1]` instead of
   `\boldsymbol{\eta}_{\mathrm{ext}}^T[t+1]`.
-* Appendix B Eqs. `(50)`–`(51)` (`\eqref{eq.g-delta}`–`\eqref{eq.g-prime}`, L778–782) use
-  `e^{j\theta}` in `\eqref{eq.g-delta}` and omit the phase factor `e^{-j\theta}` in
-  `\eqref{eq.g-prime}`.
+* Appendix B Eqs. (50)–(51) (L778–782) use
+  `e^{j\theta}` in Eq. (50) and omit the phase factor `e^{-j\theta}` in
+  Eq. (51).
 * Algorithm 1 (L649) prints `else {rank(X[t+1])=1}` instead of `else {rank(X[t+1])>1}`, and
   Sec. VII-1 (L706) writes `\beta = \min_i \bar{P}_i / \tilde{\boldsymbol{\eta}}` without
   modulus-squared and channel-gain normalization.
@@ -117,7 +127,7 @@ variable {ι : Type*} [Fintype ι]
 /-- Optimal receive filtering factor `\gamma^{\mathrm{opt}}(\boldsymbol{\eta}) =
 (\|\boldsymbol{\eta}^T \mathbf{a}\|^2 + \sigma^2) / {\rm Re}((\boldsymbol{\eta}^T \mathbf{a})
 (\mathbf{1}^T \mathbf{a})^*)` for a general complex transmit vector `\boldsymbol{\eta}`
-(`\eqref{eq.opt-gamma-vec}`). -/
+(Eq. (35)). -/
 noncomputable def optGammaVec (a : ι → ℂ) (σ_sq : ℝ) (η : ι → ℂ) : ℝ :=
   (‖∑ i : ι, η i * a i‖ ^ 2 + σ_sq) /
     Complex.re ((∑ i : ι, η i * a i) * star (∑ i : ι, a i))
@@ -191,7 +201,7 @@ theorem mseObj_complete_square_vec {a : ι → ℂ} {σ_sq : ℝ} {η : ι → �
 /-- Global optimality of `\gamma^{\mathrm{opt}}(\boldsymbol{\eta})` over `\gamma > 0` for any
 complex transmit vector `\boldsymbol{\eta}` with
 `{\rm Re}((\boldsymbol{\eta}^T \mathbf{a})(\mathbf{1}^T \mathbf{a})^*) > 0`
-(`\eqref{eq.opt-gamma-vec}`). -/
+(Eq. (35)). -/
 theorem optGammaVec_isMinOn {a : ι → ℂ} {σ_sq : ℝ} {η : ι → ℂ} (hσ : 0 ≤ σ_sq)
     (hre : 0 < Complex.re ((∑ i : ι, η i * a i) * star (∑ i : ι, a i))) :
     IsMinOn (mseObj a σ_sq η) (Set.Ioi 0) (optGammaVec a σ_sq η) := by
@@ -204,8 +214,39 @@ theorem optGammaVec_isMinOn {a : ι → ℂ} {σ_sq : ℝ} {η : ι → ℂ} (h�
   have hden : 0 ≤ ‖∑ i : ι, η i * a i‖ ^ 2 + σ_sq := by positivity
   exact mul_nonneg hden (sq_nonneg _)
 
+/-- Converse half-space guard for Eq. (35): when
+`0 < \|\boldsymbol{\eta}^T \mathbf{a}\|^2 + \sigma^2` and
+`{\rm Re}((\boldsymbol{\eta}^T \mathbf{a})(\mathbf{1}^T \mathbf{a})^*) \le 0`, `mseObj` has no
+minimizer on `\gamma > 0` (since `\gamma \mapsto {\rm MSE}(\boldsymbol{\eta}, \gamma)` is
+strictly decreasing on `(0, \infty)`). -/
+theorem not_isMinOn_mseObj_of_re_nonpos {a : ι → ℂ} {σ_sq : ℝ} {η : ι → ℂ}
+    (hpos : 0 < ‖∑ i : ι, η i * a i‖ ^ 2 + σ_sq)
+    (hre : Complex.re ((∑ i : ι, η i * a i) * star (∑ i : ι, a i)) ≤ 0) :
+    ¬ ∃ γ ∈ Set.Ioi (0 : ℝ), IsMinOn (mseObj a σ_sq η) (Set.Ioi 0) γ := by
+  rintro ⟨γ, hγ, hmin⟩
+  have hγ_pos : 0 < γ := hγ
+  have h2γ_mem : 2 * γ ∈ Set.Ioi (0 : ℝ) := mul_pos two_pos hγ_pos
+  have hle : mseObj a σ_sq η γ ≤ mseObj a σ_sq η (2 * γ) := hmin h2γ_mem
+  rw [mseObj_eq_quadratic_inv_vec, mseObj_eq_quadratic_inv_vec] at hle
+  have hinv_lt : (1 / (2 * γ)) ^ 2 < (1 / γ) ^ 2 := by
+    have h1 : 1 / (2 * γ) < 1 / γ := by
+      rw [one_div, one_div]
+      exact inv_strictAnti₀ hγ_pos (by linarith)
+    nlinarith [div_pos (one_pos : (0 : ℝ) < 1) (by positivity : (0 : ℝ) < 2 * γ)]
+  have hlin_le : -2 * Complex.re ((∑ i : ι, η i * a i) * star (∑ i : ι, a i)) * (1 / (2 * γ)) ≤
+      -2 * Complex.re ((∑ i : ι, η i * a i) * star (∑ i : ι, a i)) * (1 / γ) := by
+    have hnonneg : 0 ≤ -2 * Complex.re ((∑ i : ι, η i * a i) * star (∑ i : ι, a i)) := by linarith
+    have h1 : 1 / (2 * γ) ≤ 1 / γ := by
+      rw [one_div, one_div]
+      exact inv_anti₀ hγ_pos (by linarith)
+    exact mul_le_mul_of_nonneg_left h1 hnonneg
+  have hquad_lt : (‖∑ i : ι, η i * a i‖ ^ 2 + σ_sq) * (1 / (2 * γ)) ^ 2 <
+      (‖∑ i : ι, η i * a i‖ ^ 2 + σ_sq) * (1 / γ) ^ 2 :=
+    mul_lt_mul_of_pos_left hinv_lt hpos
+  linarith
+
 /-- Concentrated MSE `{\rm MSE}(\boldsymbol{\eta}, \gamma^{\mathrm{opt}}(\boldsymbol{\eta}))`
-in real-part form (`\eqref{eq.mse-vec}`, first equality). -/
+in real-part form (Eq. (36), first equality). -/
 theorem mseObj_optGammaVec_eq {a : ι → ℂ} {σ_sq : ℝ} {η : ι → ℂ} (hσ : 0 ≤ σ_sq)
     (hre : 0 < Complex.re ((∑ i : ι, η i * a i) * star (∑ i : ι, a i))) :
     mseObj a σ_sq η (optGammaVec a σ_sq η) =
@@ -235,7 +276,7 @@ private lemma norm_unitPhaseConj_mul {a : ι → ℂ} (ha : ∑ i : ι, a i ≠ 
     Real.norm_of_nonneg (norm_nonneg _), div_self (norm_ne_zero_iff.mpr ha), one_mul]
 
 /-- Concentrated MSE `{\rm MSE}(\boldsymbol{\eta}, \gamma^{\mathrm{opt}}(\boldsymbol{\eta}))`
-in imaginary-part phase-rotated form (`\eqref{eq.mse-vec}`, second equality). -/
+in imaginary-part phase-rotated form (Eq. (36), second equality). -/
 theorem mseObj_optGammaVec_eq_phase {a : ι → ℂ} {σ_sq : ℝ} {η : ι → ℂ} (hσ : 0 ≤ σ_sq)
     (ha : ∑ i : ι, a i ≠ 0)
     (hre : 0 < Complex.re ((∑ i : ι, η i * a i) * star (∑ i : ι, a i))) :
@@ -270,7 +311,7 @@ section RadialMonotonicity
 variable {ι : Type*} [Fintype ι]
 
 /-- Concentrated MSE along the ray `\boldsymbol{\eta} = \sqrt{\Delta} \tilde{\boldsymbol{\eta}}`
-parameterized by `\Delta = \|\boldsymbol{\eta}\|^2 > 0` (`\eqref{eq.g-delta}`). -/
+parameterized by `\Delta = \|\boldsymbol{\eta}\|^2 > 0` (Eq. (50)). -/
 noncomputable def radialRayMSE (a : ι → ℂ) (σ_sq : ℝ) (η_dir : ι → ℂ) (Δ : ℝ) : ℝ :=
   ‖∑ i : ι, a i‖ ^ 2 *
     ((Δ * (Complex.im (unitPhaseConj a * ∑ i : ι, η_dir i * a i)) ^ 2 + σ_sq) /
@@ -284,7 +325,7 @@ theorem radialRayMSE_def (a : ι → ℂ) (σ_sq : ℝ) (η_dir : ι → ℂ) (�
   unfold radialRayMSE; rfl
 
 /-- Evaluating `radialRayMSE` at `\Delta > 0` equals the concentrated MSE at
-`\boldsymbol{\eta} = \sqrt{\Delta}\tilde{\boldsymbol{\eta}}` (`\eqref{eq.g-delta}`). -/
+`\boldsymbol{\eta} = \sqrt{\Delta}\tilde{\boldsymbol{\eta}}` (Eq. (50)). -/
 theorem radialRayMSE_eq_mseObj {a : ι → ℂ} {σ_sq : ℝ} {η_dir : ι → ℂ} (hσ : 0 ≤ σ_sq)
     (ha : ∑ i : ι, a i ≠ 0)
     (hre : 0 < Complex.re ((∑ i : ι, η_dir i * a i) * star (∑ i : ι, a i)))
@@ -424,7 +465,7 @@ theorem realExtVec_def (η : ι → ℂ) :
 
 /-- Complex reconstruction `\bar{\boldsymbol{\eta}}_i = [\mathbf{x}]_{\mathrm{inl}\,i} +
 j [\mathbf{x}]_{\mathrm{inr}\,i}` from `\mathbf{x} \in \mathbb{R}^{\iota \oplus \iota}`
-(`\eqref{eq.bar-eta}`). -/
+(Eq. (47)). -/
 def complexOfRealExtVec (x : ι ⊕ ι → ℝ) : ι → ℂ :=
   fun i ↦ ⟨x (Sum.inl i), x (Sum.inr i)⟩
 
@@ -501,7 +542,7 @@ theorem dotProduct_realExtVecA3 [Fintype ι] (a η : ι → ℂ) :
   simp only [realExtVecA3_def, realExtVec_def, Sum.elim_inl, Sum.elim_inr, Complex.mul_im]
   ring
 
-/-- Objective ratio of problem `({\cal P}3)` (`\eqref{eq.prob3}`):
+/-- Objective ratio of problem `({\cal P}3)` (Eq. (39)):
 `((\mathbf{a}_3^T \mathbf{x})^2 + \sigma^2) /
 ((\mathbf{a}_1^T \mathbf{x})^2 + (\mathbf{a}_2^T \mathbf{x})^2 + \sigma^2)`. -/
 noncomputable def quadRatioExt [Fintype ι] (a : ι → ℂ) (σ_sq : ℝ) (x : ι ⊕ ι → ℝ) : ℝ :=
@@ -514,7 +555,7 @@ theorem quadRatioExt_def [Fintype ι] (a : ι → ℂ) (σ_sq : ℝ) (x : ι ⊕
         ((dotProduct (realExtVecA1 a) x) ^ 2 + (dotProduct (realExtVecA2 a) x) ^ 2 + σ_sq) := by
   unfold quadRatioExt; rfl
 
-/-- Equivalence `\eqref{eq:mse-opt-vector}` between `{\rm MSE}(\boldsymbol{\eta},
+/-- Equivalence Eq. (37) between `{\rm MSE}(\boldsymbol{\eta},
 \gamma^{\mathrm{opt}}(\boldsymbol{\eta}))` and `|\mathbf{1}^T \mathbf{a}|^2 \cdot
 \mathrm{quadRatioExt}(\boldsymbol{\eta}_{\mathrm{ext}})`. -/
 theorem mseObj_optGammaVec_eq_quadRatio [Fintype ι] {a : ι → ℂ} {σ_sq : ℝ} {η : ι → ℂ}
@@ -531,7 +572,7 @@ theorem mseObj_optGammaVec_eq_quadRatio [Fintype ι] {a : ι → ℂ} {σ_sq : �
     ring
   rw [hnorm, add_comm σ_sq]
 
-/-- Real extended per-device transmit power constraint set `\mathcal{B}` (`\eqref{eq.tx-p}`):
+/-- Real extended per-device transmit power constraint set `\mathcal{B}` (Eq. (38)):
 `x_{\mathrm{inl}\,i}^2 + x_{\mathrm{inr}\,i}^2 \le B_i` for all `i`. -/
 def powerBallExt (B : ι → ℝ) : Set (ι ⊕ ι → ℝ) :=
   {x : ι ⊕ ι → ℝ | ∀ i : ι, x (Sum.inl i) ^ 2 + x (Sum.inr i) ^ 2 ≤ B i}
@@ -551,7 +592,7 @@ theorem mem_powerBallExt_realExtVec_iff (B : ι → ℝ) (η : ι → ℂ) :
     Complex.normSq_apply]
   ring_nf
 
-/-- Convexity of the real extended power constraint set `\mathcal{B}` (`\eqref{eq.prob3}`). -/
+/-- Convexity of the real extended power constraint set `\mathcal{B}` (Eq. (39)). -/
 theorem convex_powerBallExt (B : ι → ℝ) : Convex ℝ (powerBallExt B) := by
   intro x hx y hy a b ha hb hab i
   simp only [mem_powerBallExt_iff, Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hx hy ⊢
@@ -579,6 +620,78 @@ theorem convex_powerBallExt (B : ι → ℝ) : Convex ℝ (powerBallExt B) := by
     rw [← add_mul, hab, one_mul]
   linarith
 
+/-- Compactness of the real extended power constraint set `\mathcal{B}` (Eq. (39)). -/
+theorem isCompact_powerBallExt [Finite ι] (B : ι → ℝ) : IsCompact (powerBallExt B) := by
+  let _ : Fintype ι := Fintype.ofFinite ι
+  have hclosed : IsClosed (powerBallExt B) := by
+    have heq : powerBallExt B =
+        ⋂ i : ι, (fun x : ι ⊕ ι → ℝ ↦ x (Sum.inl i) ^ 2 + x (Sum.inr i) ^ 2) ⁻¹' Set.Iic (B i) := by
+      ext x
+      simp [mem_powerBallExt_iff]
+    rw [heq]
+    refine isClosed_iInter fun i ↦ IsClosed.preimage ?_ isClosed_Iic
+    exact ((continuous_apply (Sum.inl i)).pow 2).add ((continuous_apply (Sum.inr i)).pow 2)
+  let R : ℝ := 1 + ∑ i : ι, max (B i) 0
+  have hR_pos : 0 < R := by
+    have hsum : 0 ≤ ∑ i : ι, max (B i) 0 := Finset.sum_nonneg fun i _ ↦ le_max_right _ _
+    linarith
+  have hsub : powerBallExt B ⊆
+      Set.pi Set.univ (fun _ : ι ⊕ ι ↦ Set.Icc (-Real.sqrt R) (Real.sqrt R)) := by
+    intro x hx p _
+    have hsq_le : x p ^ 2 ≤ R := by
+      rcases p with i | i
+      · have h1 : x (Sum.inl i) ^ 2 ≤ x (Sum.inl i) ^ 2 + x (Sum.inr i) ^ 2 :=
+          le_add_of_nonneg_right (sq_nonneg _)
+        have h2 : B i ≤ R := by
+          have hle : max (B i) 0 ≤ ∑ j : ι, max (B j) 0 :=
+            Finset.single_le_sum (fun j _ ↦ le_max_right (B j) 0) (Finset.mem_univ i)
+          linarith [le_max_left (B i) 0]
+        exact le_trans (le_trans h1 (hx i)) h2
+      · have h1 : x (Sum.inr i) ^ 2 ≤ x (Sum.inl i) ^ 2 + x (Sum.inr i) ^ 2 :=
+          le_add_of_nonneg_left (sq_nonneg _)
+        have h2 : B i ≤ R := by
+          have hle : max (B i) 0 ≤ ∑ j : ι, max (B j) 0 :=
+            Finset.single_le_sum (fun j _ ↦ le_max_right (B j) 0) (Finset.mem_univ i)
+          linarith [le_max_left (B i) 0]
+        exact le_trans (le_trans h1 (hx i)) h2
+    have habs : |x p| ≤ Real.sqrt R := by
+      rw [← Real.sqrt_sq_eq_abs]
+      exact Real.sqrt_le_sqrt hsq_le
+    exact abs_le.mp habs
+  exact IsCompact.of_isClosed_subset (isCompact_univ_pi fun _ ↦ isCompact_Icc) hclosed hsub
+
+/-- Continuity of `quadRatioExt a σ_sq` when `\sigma^2 > 0`. -/
+theorem continuous_quadRatioExt [Fintype ι] (a : ι → ℂ) {σ_sq : ℝ} (hσ : 0 < σ_sq) :
+    Continuous (quadRatioExt a σ_sq) := by
+  have hdot : ∀ u : ι ⊕ ι → ℝ, Continuous (fun x : ι ⊕ ι → ℝ ↦ dotProduct u x) := fun u ↦ by
+    unfold dotProduct
+    fun_prop
+  have hnum : Continuous
+      (fun x : ι ⊕ ι → ℝ ↦ (dotProduct (realExtVecA3 a) x) ^ 2 + σ_sq) :=
+    ((hdot _).pow 2).add continuous_const
+  have hden : Continuous
+      (fun x : ι ⊕ ι → ℝ ↦ (dotProduct (realExtVecA1 a) x) ^ 2 +
+        (dotProduct (realExtVecA2 a) x) ^ 2 + σ_sq) :=
+    (((hdot _).pow 2).add ((hdot _).pow 2)).add continuous_const
+  have hden_ne : ∀ x : ι ⊕ ι → ℝ,
+      (dotProduct (realExtVecA1 a) x) ^ 2 + (dotProduct (realExtVecA2 a) x) ^ 2 + σ_sq ≠ 0 :=
+    fun x ↦ by positivity
+  have hfun : quadRatioExt a σ_sq =
+      (fun x ↦ (dotProduct (realExtVecA3 a) x) ^ 2 + σ_sq) /
+        (fun x ↦ (dotProduct (realExtVecA1 a) x) ^ 2 +
+          (dotProduct (realExtVecA2 a) x) ^ 2 + σ_sq) := by
+    ext x
+    exact quadRatioExt_def a σ_sq x
+  rw [hfun]
+  exact hnum.div hden hden_ne
+
+/-- Existence of a global minimizer `\mathbf{x}^\star \in \mathcal{B}` for `({\cal P}3)`
+whenever `\sigma^2 > 0` and `\mathcal{B}` is nonempty. -/
+theorem exists_isMinOn_quadRatioExt [Fintype ι] (a : ι → ℂ) {σ_sq : ℝ} (hσ : 0 < σ_sq)
+    {B : ι → ℝ} (hne : (powerBallExt B).Nonempty) :
+    ∃ xstar ∈ powerBallExt B, IsMinOn (quadRatioExt a σ_sq) (powerBallExt B) xstar :=
+  (isCompact_powerBallExt B).exists_isMinOn hne (continuous_quadRatioExt a hσ).continuousOn
+
 end RealExtension
 
 /-! ### Proposition 3, Appendix C, and Dinkelbach Sequence Convergence -/
@@ -587,7 +700,7 @@ section DinkelbachIteration
 
 variable {ι : Type*} [Fintype ι]
 
-/-- Dinkelbach parametric objective `F(\mathbf{x}, \xi)` (`\eqref{eq.F-func}`). -/
+/-- Dinkelbach parametric objective `F(\mathbf{x}, \xi)` (Eq. (40)). -/
 noncomputable def dinkelbachF (a : ι → ℂ) (σ_sq : ℝ) (x : ι ⊕ ι → ℝ) (ξ : ℝ) : ℝ :=
   ((dotProduct (realExtVecA3 a) x) ^ 2 + σ_sq) -
     ξ * ((dotProduct (realExtVecA1 a) x) ^ 2 + (dotProduct (realExtVecA2 a) x) ^ 2 + σ_sq)
@@ -604,7 +717,7 @@ theorem dinkelbachF_self_eq_zero (a : ι → ℂ) (σ_sq : ℝ) (x : ι ⊕ ι �
     dinkelbachF a σ_sq x (quadRatioExt a σ_sq x) = 0 := by
   rw [dinkelbachF_def, quadRatioExt_def, div_mul_cancel₀ _ hden, sub_self]
 
-/-- Proposition 3 (`\label{prop:opt-xi}`, Appendix C): for `\sigma^2 > 0`, `\mathbf{x}^\star`
+/-- Proposition 3 (Appendix C): for `\sigma^2 > 0`, `\mathbf{x}^\star`
 minimizes `quadRatioExt` over `S` if and only if `\mathbf{x}^\star` minimizes
 `x \mapsto F(x, \mathrm{quadRatioExt}(\mathbf{x}^\star))` over `S`. -/
 theorem isMinOn_quadRatioExt_iff_isMinOn_dinkelbachF (a : ι → ℂ) {σ_sq : ℝ} (hσ : 0 < σ_sq)
@@ -629,7 +742,7 @@ theorem isMinOn_quadRatioExt_iff_isMinOn_dinkelbachF (a : ι → ℂ) {σ_sq : �
 
 /-- Single-step Dinkelbach descent: if `F(\mathbf{x}_{\mathrm{next}}, \xi_{\mathrm{curr}}) \le
 F(\mathbf{x}_{\mathrm{curr}}, \xi_{\mathrm{curr}})`, then `\xi_{\mathrm{next}} \le
-\xi_{\mathrm{curr}}` (`\eqref{eq.decreasing}`). -/
+\xi_{\mathrm{curr}}` (Eq. (44)). -/
 theorem dinkelbachRatio_le_of_dinkelbachF_le (a : ι → ℂ) {σ_sq : ℝ} (hσ : 0 < σ_sq)
     {x_curr x_next : ι ⊕ ι → ℝ}
     (hle : dinkelbachF a σ_sq x_next (quadRatioExt a σ_sq x_curr) ≤
@@ -670,7 +783,7 @@ theorem quadRatioExt_le_one (a : ι → ℂ) {σ_sq : ℝ} (hσ : 0 ≤ σ_sq) (
   linarith
 
 /-- Monotone descent and convergence of the Dinkelbach ratio sequence `\xi[t]`
-(`\eqref{eq.decreasing}`): any sequence `\mathbf{x}[t]` satisfying
+(Eq. (44)): any sequence `\mathbf{x}[t]` satisfying
 `F(\mathbf{x}[t+1], \xi[t]) \le 0` produces a non-increasing, bounded sequence `\xi[t] \to
 \inf_t \xi[t]` with `\xi[t] - \xi[t+1] \to 0`. -/
 theorem dinkelbachSeq_antitone_and_tendsto (a : ι → ℂ) {σ_sq : ℝ} (hσ : 0 < σ_sq)
@@ -700,6 +813,81 @@ theorem dinkelbachSeq_antitone_and_tendsto (a : ι → ℂ) {σ_sq : ℝ} (hσ :
     simpa only [sub_self] using htend.sub htend_succ
   exact ⟨hanti, hbdd, htend, hdiff⟩
 
+/-- Global optimality convergence of Dinkelbach's algorithm (Section VI-B,
+Eq. (42)–Eq. (44), L617–633): when `\sigma^2 > 0`, every
+iterate `\mathbf{x}[t]` lies in `\mathcal{B}`, and `\mathbf{x}[t+1]` minimizes
+`F(\cdot, \xi[t])` over `\mathcal{B}`, there exists a global minimizer
+`\mathbf{x}^\star \in \mathcal{B}` of `({\cal P}3)` and
+`\xi[t] \to \mathrm{quadRatioExt}(\mathbf{x}^\star)`. -/
+theorem dinkelbachSeq_tendsto_globalOpt (a : ι → ℂ) {σ_sq : ℝ} (hσ : 0 < σ_sq)
+    {B : ι → ℝ} {x : ℕ → (ι ⊕ ι → ℝ)} (hx_mem : ∀ t : ℕ, x t ∈ powerBallExt B)
+    (hmin : ∀ t : ℕ,
+      IsMinOn (fun y ↦ dinkelbachF a σ_sq y (quadRatioExt a σ_sq (x t)))
+        (powerBallExt B) (x (t + 1))) :
+    ∃ xstar ∈ powerBallExt B,
+      IsMinOn (quadRatioExt a σ_sq) (powerBallExt B) xstar ∧
+      Filter.Tendsto (fun t ↦ quadRatioExt a σ_sq (x t)) Filter.atTop
+        (nhds (quadRatioExt a σ_sq xstar)) ∧
+      (⨅ t, quadRatioExt a σ_sq (x t)) = quadRatioExt a σ_sq xstar := by
+  let ξ : ℕ → ℝ := fun t ↦ quadRatioExt a σ_sq (x t)
+  obtain ⟨xstar, hxstar_mem, hxstar_min⟩ :=
+    exists_isMinOn_quadRatioExt a hσ ⟨x 0, hx_mem 0⟩
+  have hden_pos : ∀ y : ι ⊕ ι → ℝ,
+      0 < (dotProduct (realExtVecA1 a) y) ^ 2 + (dotProduct (realExtVecA2 a) y) ^ 2 + σ_sq :=
+    fun y ↦ by positivity
+  have hstep : ∀ t : ℕ, dinkelbachF a σ_sq (x (t + 1)) (ξ t) ≤ 0 := by
+    intro t
+    have hle : dinkelbachF a σ_sq (x (t + 1)) (ξ t) ≤ dinkelbachF a σ_sq (x t) (ξ t) :=
+      hmin t (hx_mem t)
+    rwa [dinkelbachF_self_eq_zero a σ_sq (x t) (hden_pos (x t)).ne'] at hle
+  obtain ⟨hanti, hbdd, htend, hdiff⟩ := dinkelbachSeq_antitone_and_tendsto a hσ hstep
+  let den : (ι ⊕ ι → ℝ) → ℝ := fun y ↦
+    (dotProduct (realExtVecA1 a) y) ^ 2 + (dotProduct (realExtVecA2 a) y) ^ 2 + σ_sq
+  have hden_cont : Continuous den := by
+    have hdot : ∀ u : ι ⊕ ι → ℝ, Continuous (fun y : ι ⊕ ι → ℝ ↦ dotProduct u y) := fun u ↦ by
+      unfold dotProduct
+      fun_prop
+    exact (((hdot _).pow 2).add ((hdot _).pow 2)).add continuous_const
+  obtain ⟨M, hM⟩ := (isCompact_powerBallExt B).bddAbove_image hden_cont.continuousOn
+  have hbound : ∀ t : ℕ, (ξ (t + 1) - ξ t) * M ≤ dinkelbachF a σ_sq xstar (ξ t) := by
+    intro t
+    have hF_eq : dinkelbachF a σ_sq (x (t + 1)) (ξ t) = (ξ (t + 1) - ξ t) * den (x (t + 1)) := by
+      rw [dinkelbachF_def]
+      have hnum : (dotProduct (realExtVecA3 a) (x (t + 1))) ^ 2 + σ_sq =
+          ξ (t + 1) * den (x (t + 1)) := by
+        simp only [ξ, quadRatioExt_def, den]
+        exact (div_mul_cancel₀ _ (hden_pos (x (t + 1))).ne').symm
+      rw [hnum]
+      ring
+    have hnonpos : ξ (t + 1) - ξ t ≤ 0 := sub_nonpos.mpr (hanti (Nat.le_succ t))
+    have hden_le : den (x (t + 1)) ≤ M := hM ⟨x (t + 1), hx_mem (t + 1), rfl⟩
+    have h1 : (ξ (t + 1) - ξ t) * M ≤ (ξ (t + 1) - ξ t) * den (x (t + 1)) :=
+      mul_le_mul_of_nonpos_left hden_le hnonpos
+    have h2 : dinkelbachF a σ_sq (x (t + 1)) (ξ t) ≤ dinkelbachF a σ_sq xstar (ξ t) :=
+      hmin t hxstar_mem
+    linarith
+  have hlhs_tend : Filter.Tendsto (fun t ↦ (ξ (t + 1) - ξ t) * M) Filter.atTop (nhds 0) := by
+    have hneg : Filter.Tendsto (fun t ↦ -(ξ t - ξ (t + 1)) * M) Filter.atTop (nhds (-0 * M)) :=
+      (hdiff.neg).mul_const M
+    simpa [neg_sub, neg_zero, zero_mul] using hneg
+  have hrhs_tend : Filter.Tendsto (fun t ↦ dinkelbachF a σ_sq xstar (ξ t)) Filter.atTop
+      (nhds (dinkelbachF a σ_sq xstar (⨅ t, ξ t))) := by
+    have hconst : Filter.Tendsto
+        (fun _ : ℕ ↦ (dotProduct (realExtVecA3 a) xstar) ^ 2 + σ_sq) Filter.atTop
+        (nhds ((dotProduct (realExtVecA3 a) xstar) ^ 2 + σ_sq)) := tendsto_const_nhds
+    simpa [dinkelbachF_def, den] using hconst.sub (htend.mul_const (den xstar))
+  have hlim_nonneg : 0 ≤ dinkelbachF a σ_sq xstar (⨅ t, ξ t) :=
+    le_of_tendsto_of_tendsto' hlhs_tend hrhs_tend hbound
+  have hinf_le : (⨅ t, ξ t) ≤ quadRatioExt a σ_sq xstar := by
+    rw [dinkelbachF_def, sub_nonneg, ← le_div_iff₀ (hden_pos xstar), ← quadRatioExt_def]
+      at hlim_nonneg
+    exact hlim_nonneg
+  have hle_inf : quadRatioExt a σ_sq xstar ≤ ⨅ t, ξ t :=
+    le_ciInf fun t ↦ hxstar_min (hx_mem t)
+  have heq : (⨅ t, ξ t) = quadRatioExt a σ_sq xstar := le_antisymm hinf_le hle_inf
+  refine ⟨xstar, hxstar_mem, hxstar_min, ?_, heq⟩
+  exact heq ▸ htend
+
 end DinkelbachIteration
 
 /-! ### Section VI-B.1 & Algorithm 1: SDP Relaxation, Rank-1 Recovery, and Randomization Scaling -/
@@ -710,7 +898,7 @@ variable {ι : Type*}
 
 /-- Symmetric matrix `\mathbf{B}(\xi) = \mathbf{a}_3 \mathbf{a}_3^T - \xi (\mathbf{a}_1
 \mathbf{a}_1^T + \mathbf{a}_2 \mathbf{a}_2^T)` in the Dinkelbach quadratic subproblem
-(`\eqref{eq.prob-Bt}`). -/
+(Eq. (45)). -/
 noncomputable def dinkelbachMatrix [Fintype ι] (a : ι → ℂ) (ξ : ℝ) :
     Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ :=
   Matrix.vecMulVec (realExtVecA3 a) (realExtVecA3 a) -
@@ -748,7 +936,7 @@ private lemma star_dotProduct_vecMulVec_mulVec [Fintype ι] (u x : ι ⊕ ι →
     _ = (∑ p, u p * x p) * (∑ q, u q * x q) := (Finset.sum_mul_sum _ _ _ _).symm
 
 /-- Quadratic form identity `\mathbf{x}^T \mathbf{B}(\xi) \mathbf{x} + (1 - \xi)\sigma^2 =
-F(\mathbf{x}, \xi)` (`\eqref{eq.prob-Bt}`). -/
+F(\mathbf{x}, \xi)` (Eq. (45)). -/
 theorem quadForm_dinkelbachMatrix_eq [Fintype ι] (a : ι → ℂ) (σ_sq : ℝ) (x : ι ⊕ ι → ℝ)
     (ξ : ℝ) :
     star x ⬝ᵥ (dinkelbachMatrix a ξ *ᵥ x) + (1 - ξ) * σ_sq = dinkelbachF a σ_sq x ξ := by
@@ -759,7 +947,7 @@ theorem quadForm_dinkelbachMatrix_eq [Fintype ι] (a : ι → ℂ) (σ_sq : ℝ)
   ring
 
 /-- Per-device SDP trace-constraint matrix `E_{\mathrm{inl}\,i, \mathrm{inl}\,i} +
-E_{\mathrm{inr}\,i, \mathrm{inr}\,i}` (`\eqref{eq.SDR-prob}`). -/
+E_{\mathrm{inr}\,i, \mathrm{inr}\,i}` (Eq. (46)). -/
 def sdpPowerConstraintMatrix [DecidableEq ι] (i : ι) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ :=
   Matrix.single (Sum.inl i) (Sum.inl i) 1 + Matrix.single (Sum.inr i) (Sum.inr i) 1
 
@@ -795,7 +983,7 @@ theorem trace_sdpPowerConstraintMatrix_mul [Fintype ι] [DecidableEq ι] (i : ι
   rw [sdpPowerConstraintMatrix_def, Matrix.add_mul, Matrix.trace_add,
     trace_single_one_mul, trace_single_one_mul]
 
-/-- Feasible set of the semidefinite relaxation `\eqref{eq.SDR-prob}`:
+/-- Feasible set of the semidefinite relaxation Eq. (46):
 `\{\mathbf{X} \succeq 0 : \forall i,\, {\rm tr}(A_i \mathbf{X}) \le B_i\}`. -/
 def sdpRelaxFeasible [Fintype ι] [DecidableEq ι] (B : ι → ℝ) :
     Set (Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) :=
@@ -815,7 +1003,7 @@ theorem mem_sdpRelaxFeasible_iff [Fintype ι] [DecidableEq ι] {B : ι → ℝ}
       X.PosSemidef ∧ ∀ i : ι, (sdpPowerConstraintMatrix i * X).trace ≤ B i := Iff.rfl
 
 /-- Objective `{\rm tr}(\mathbf{B}(\xi) \mathbf{X})` of the SDP relaxation
-(`\eqref{eq.SDR-prob}`). -/
+(Eq. (46)). -/
 noncomputable def sdpRelaxObj [Fintype ι] (a : ι → ℂ) (ξ : ℝ)
     (X : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) : ℝ :=
   (dinkelbachMatrix a ξ * X).trace
@@ -841,7 +1029,7 @@ private lemma posSemidef_vecMulVec_self [Finite ι] (x : ι ⊕ ι → ℝ) :
     exact sq_nonneg _
 
 /-- Rank-1 lifting equivalence: `\mathbf{x} \in \mathcal{B}` if and only if
-`\mathbf{x}\mathbf{x}^T` is feasible for the SDP relaxation `\eqref{eq.SDR-prob}`. -/
+`\mathbf{x}\mathbf{x}^T` is feasible for the SDP relaxation Eq. (46). -/
 theorem rankOneLift_mem_sdpRelaxFeasible [Fintype ι] [DecidableEq ι] (B : ι → ℝ)
     (x : ι ⊕ ι → ℝ) :
     x ∈ powerBallExt B ↔ Matrix.vecMulVec x x ∈ sdpRelaxFeasible B := by
@@ -865,7 +1053,7 @@ theorem sdpRelaxObj_rankOneLift [Fintype ι] (a : ι → ℂ) (ξ : ℝ) (x : ι
   ring
 
 /-- Exact rank-1 recovery (`Algorithm 1`, L681): if `\mathbf{X}^\star = \mathbf{x}^\star
-(\mathbf{x}^\star)^T` is a rank-1 global minimizer of the SDP relaxation `\eqref{eq.SDR-prob}`,
+(\mathbf{x}^\star)^T` is a rank-1 global minimizer of the SDP relaxation Eq. (46),
 then `\mathbf{x}^\star \in \mathcal{B}` globally minimizes `F(\mathbf{x}, \xi)` over
 `\mathcal{B}`. -/
 theorem rankOneRecovery_isMinOn [Fintype ι] [DecidableEq ι] (a : ι → ℂ) (σ_sq : ℝ) {B : ι → ℝ}
@@ -949,7 +1137,95 @@ theorem gaussianRandomizationScale_mem_powerBallExt [Fintype ι] {B : ι → ℝ
       exact hB i
   · simp [hB i]
 
-/-- Complex solution reconstruction (`\eqref{eq.bar-eta}`, Section VI-C, L687–695): mapping any
+/-- Radial 1D optimality of `gaussianRandomizationScale B xm` (`Algorithm 1`, L682): when
+`0 \le B_i` for all `i` and `\mathbf{x}_m^T \mathbf{B}(\xi) \mathbf{x}_m \le 0`, the boundary
+scale `d = gaussianRandomizationScale B xm` minimizes both `d \mapsto (d \mathbf{x}_m)^T
+\mathbf{B}(\xi)(d \mathbf{x}_m)` and `d \mapsto F(d \mathbf{x}_m, \xi)` over all feasible
+scales `{d : ℝ | d • xm ∈ powerBallExt B}`. -/
+theorem gaussianRandomizationScale_isMinOn_of_quadForm_nonpos [Fintype ι] (a : ι → ℂ)
+    (σ_sq : ℝ) {B : ι → ℝ} (hB : ∀ i : ι, 0 ≤ B i) (ξ : ℝ) (xm : ι ⊕ ι → ℝ)
+    (hqf : star xm ⬝ᵥ (dinkelbachMatrix a ξ *ᵥ xm) ≤ 0) :
+    IsMinOn (fun t : ℝ ↦ dinkelbachF a σ_sq (t • xm) ξ)
+      {t : ℝ | t • xm ∈ powerBallExt B} (gaussianRandomizationScale B xm) := by
+  intro t ht
+  change t • xm ∈ powerBallExt B at ht
+  change dinkelbachF a σ_sq (gaussianRandomizationScale B xm • xm) ξ ≤
+    dinkelbachF a σ_sq (t • xm) ξ
+  have hscale_sq : ∀ r : ℝ,
+      dinkelbachF a σ_sq (r • xm) ξ =
+        r ^ 2 * (star xm ⬝ᵥ (dinkelbachMatrix a ξ *ᵥ xm)) + (1 - ξ) * σ_sq := by
+    intro r
+    rw [← quadForm_dinkelbachMatrix_eq]
+    have hquad : star (r • xm) ⬝ᵥ (dinkelbachMatrix a ξ *ᵥ (r • xm)) =
+        r ^ 2 * (star xm ⬝ᵥ (dinkelbachMatrix a ξ *ᵥ xm)) := by
+      simp only [star_trivial, smul_eq_mul, Matrix.mulVec_smul, dotProduct_smul, smul_dotProduct]
+      ring
+    rw [hquad]
+  rw [hscale_sq (gaussianRandomizationScale B xm), hscale_sq t]
+  set S := Finset.univ.filter (fun i : ι ↦ 0 < xm (Sum.inl i) ^ 2 + xm (Sum.inr i) ^ 2)
+  by_cases hS : S.Nonempty
+  · have ht_le_d : t ^ 2 ≤ (gaussianRandomizationScale B xm) ^ 2 := by
+      rw [gaussianRandomizationScale_def]
+      dsimp only
+      split_ifs with hS'
+      · have hinf_nonneg :
+            0 ≤ S.inf' hS' (fun i ↦ B i / (xm (Sum.inl i) ^ 2 + xm (Sum.inr i) ^ 2)) := by
+          rw [Finset.le_inf'_iff]
+          intro i hi
+          exact div_nonneg (hB i) (Finset.mem_filter.mp hi).2.le
+        rw [Real.sq_sqrt hinf_nonneg, Finset.le_inf'_iff]
+        intro i hi
+        have hi_pos : 0 < xm (Sum.inl i) ^ 2 + xm (Sum.inr i) ^ 2 :=
+          (Finset.mem_filter.mp hi).2
+        have hti : t ^ 2 * (xm (Sum.inl i) ^ 2 + xm (Sum.inr i) ^ 2) ≤ B i := by
+          have hmem := ht i
+          simp only [Pi.smul_apply, smul_eq_mul] at hmem
+          linarith [show (t * xm (Sum.inl i)) ^ 2 + (t * xm (Sum.inr i)) ^ 2 =
+              t ^ 2 * (xm (Sum.inl i) ^ 2 + xm (Sum.inr i) ^ 2) by ring]
+        exact (le_div_iff₀ hi_pos).mpr hti
+      · exact absurd hS hS'
+    have hmul : (gaussianRandomizationScale B xm) ^ 2 * (star xm ⬝ᵥ (dinkelbachMatrix a ξ *ᵥ xm)) ≤
+        t ^ 2 * (star xm ⬝ᵥ (dinkelbachMatrix a ξ *ᵥ xm)) := by
+      have hdiff : t ^ 2 * (star xm ⬝ᵥ (dinkelbachMatrix a ξ *ᵥ xm)) -
+          (gaussianRandomizationScale B xm) ^ 2 * (star xm ⬝ᵥ (dinkelbachMatrix a ξ *ᵥ xm)) =
+          ((gaussianRandomizationScale B xm) ^ 2 - t ^ 2) *
+            (-(star xm ⬝ᵥ (dinkelbachMatrix a ξ *ᵥ xm))) := by ring
+      linarith [mul_nonneg (sub_nonneg.mpr ht_le_d) (neg_nonneg.mpr hqf)]
+    linarith
+  · have hzero : ∀ i : ι, xm (Sum.inl i) = 0 ∧ xm (Sum.inr i) = 0 := by
+      intro i
+      have hnot : ¬ (0 < xm (Sum.inl i) ^ 2 + xm (Sum.inr i) ^ 2) := fun hpos ↦
+        hS ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, hpos⟩⟩
+      have hsq : xm (Sum.inl i) ^ 2 + xm (Sum.inr i) ^ 2 = 0 :=
+        le_antisymm (not_lt.mp hnot) (add_nonneg (sq_nonneg _) (sq_nonneg _))
+      exact ⟨sq_eq_zero_iff.mp (le_antisymm (by linarith [sq_nonneg (xm (Sum.inr i))])
+          (sq_nonneg _)),
+        sq_eq_zero_iff.mp (le_antisymm (by linarith [sq_nonneg (xm (Sum.inl i))])
+          (sq_nonneg _))⟩
+    have hxm0 : xm = 0 := by
+      ext p
+      rcases p with i | i
+      · exact (hzero i).1
+      · exact (hzero i).2
+    simp [hxm0]
+
+/-- Finite-round selection for Algorithm 1 (L682): given `M > 0` sample vectors
+`xm : Fin M → (ι ⊕ ι → ℝ)` and feasible scales `d : Fin M → ℝ`, choosing the round `m^\star`
+minimizing `F(d_m \mathbf{x}_m, \xi)` yields a feasible iterate in `\mathcal{B}` achieving the
+best objective among all `M` rounds. -/
+theorem gaussianRandomization_best_mem_powerBallExt [Fintype ι] {M : ℕ} (hM : 0 < M)
+    (a : ι → ℂ) (σ_sq : ℝ) {B : ι → ℝ} (ξ : ℝ) (xm : Fin M → (ι ⊕ ι → ℝ)) (d : Fin M → ℝ)
+    (hfeas : ∀ m : Fin M, d m • xm m ∈ powerBallExt B) :
+    ∃ mstar : Fin M, d mstar • xm mstar ∈ powerBallExt B ∧
+      ∀ m : Fin M, dinkelbachF a σ_sq (d mstar • xm mstar) ξ ≤
+        dinkelbachF a σ_sq (d m • xm m) ξ := by
+  have : Nonempty (Fin M) := ⟨⟨0, hM⟩⟩
+  obtain ⟨mstar, _, hmstar⟩ :=
+    Finset.exists_min_image Finset.univ (fun m : Fin M ↦ dinkelbachF a σ_sq (d m • xm m) ξ)
+      Finset.univ_nonempty
+  exact ⟨mstar, hfeas mstar, fun m ↦ hmstar m (Finset.mem_univ m)⟩
+
+/-- Complex solution reconstruction (Eq. (47), Section VI-C, L687–695): mapping any
 `\mathbf{x}^\star \in \mathcal{B}` to `\bar{\boldsymbol{\eta}} =
 \mathrm{complexOfRealExtVec}(\mathbf{x}^\star)` satisfies all individual power constraints
 `\|\bar{\eta}_i\|^2 \le B_i` and achieves concentrated MSE
@@ -969,6 +1245,41 @@ theorem reconstructSolution_feasible_and_mse [Fintype ι] {a : ι → ℂ} {σ_s
     simpa [ηbar] using hxstar
   · have hmse := mseObj_optGammaVec_eq_quadRatio (η := ηbar) hσ ha hre
     simpa [ηbar] using hmse
+
+/-- Sign-aligned complex solution reconstruction: for any `\mathbf{x}^\star \in \mathcal{B}`
+with nonzero `{\rm Re}((\bar{\boldsymbol{\eta}}^T \mathbf{a})(\mathbf{1}^T \mathbf{a})^*)`,
+either `\mathbf{x}^\star` or `-\mathbf{x}^\star` belongs to `\mathcal{B}`, satisfies the
+half-space positivity guard for `\gamma^{\mathrm{opt}} > 0`, preserves `quadRatioExt`, and
+achieves concentrated MSE `|\mathbf{1}^T \mathbf{a}|^2 \cdot \mathrm{quadRatioExt}`. -/
+theorem reconstructSolution_exists_sign_aligned [Fintype ι] {a : ι → ℂ} {σ_sq : ℝ}
+    {B : ι → ℝ} {xstar : ι ⊕ ι → ℝ} (hσ : 0 ≤ σ_sq) (ha : ∑ i : ι, a i ≠ 0)
+    (hxstar : xstar ∈ powerBallExt B)
+    (hne : Complex.re
+      ((∑ i : ι, complexOfRealExtVec xstar i * a i) * star (∑ i : ι, a i)) ≠ 0) :
+    ∃ x' ∈ ({xstar, -xstar} : Set (ι ⊕ ι → ℝ)),
+      x' ∈ powerBallExt B ∧
+      0 < Complex.re ((∑ i : ι, complexOfRealExtVec x' i * a i) * star (∑ i : ι, a i)) ∧
+      quadRatioExt a σ_sq x' = quadRatioExt a σ_sq xstar ∧
+      (∀ i : ι, ‖complexOfRealExtVec x' i‖ ^ 2 ≤ B i) ∧
+      mseObj a σ_sq (complexOfRealExtVec x') (optGammaVec a σ_sq (complexOfRealExtVec x')) =
+        ‖∑ i : ι, a i‖ ^ 2 * quadRatioExt a σ_sq xstar := by
+  rcases lt_or_gt_of_ne hne with hlt | hgt
+  · have hxneg_mem : -xstar ∈ powerBallExt B := by
+      intro i
+      simpa using hxstar i
+    have hneg_re : 0 < Complex.re
+        ((∑ i : ι, complexOfRealExtVec (-xstar) i * a i) * star (∑ i : ι, a i)) := by
+      have hvec : ∀ i : ι, complexOfRealExtVec (-xstar) i = -complexOfRealExtVec xstar i := by
+        intro i
+        apply Complex.ext <;> simp [complexOfRealExtVec_def]
+      simp_rw [hvec, neg_mul, Finset.sum_neg_distrib, neg_mul, Complex.neg_re]
+      linarith
+    have hratio : quadRatioExt a σ_sq (-xstar) = quadRatioExt a σ_sq xstar := by
+      simp only [quadRatioExt_def, dotProduct_neg, neg_sq]
+    obtain ⟨hfeas, hmse⟩ := reconstructSolution_feasible_and_mse hσ ha hxneg_mem hneg_re
+    exact ⟨-xstar, by simp, hxneg_mem, hneg_re, hratio, hfeas, by rw [hmse, hratio]⟩
+  · obtain ⟨hfeas, hmse⟩ := reconstructSolution_feasible_and_mse hσ ha hxstar hgt
+    exact ⟨xstar, by simp, hxstar, hgt, rfl, hfeas, hmse⟩
 
 end SDPRelaxation
 

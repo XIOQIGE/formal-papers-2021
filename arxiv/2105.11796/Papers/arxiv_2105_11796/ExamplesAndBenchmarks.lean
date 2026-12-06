@@ -17,7 +17,7 @@ public import Papers.arxiv_2105_11796.DynamicReachability
 # Worked Examples, Diagonal Template Combinatorics, and Benchmark Models
 
 This module formalizes the concrete worked examples, diagonal template counting arguments, and
-nonlinear benchmark models from Sections 2 and 4 (`prelims.tex:60-98`, `evaluation.tex:14-87`) of
+nonlinear benchmark models from Sections 3 and 5 (`prelims.tex:60-98`, `evaluation.tex:14-87`) of
 Kim, Bak, and Duggirala, *Automatic Dynamic Parallelotope Bundles for Reachability Analysis of
 Nonlinear Systems* (`arXiv:2105.11796v1`):
 
@@ -30,10 +30,10 @@ Nonlinear Systems* (`arXiv:2105.11796v1`):
   `n ^ 2`, total diagonal parallelotope templates `Nat.choose (n ^ 2) n`, and the two-dimensional
   counts `6` and `5`.
 - **Table 1 benchmark initial boxes and the 7D COVID supermodel (`evaluation.tex:35-76`,
-  Eqs. (65)–(73))**: axis-aligned initial boxes for all six benchmark systems (`vanderpolInitBox`,
+  Eq. (9))**: axis-aligned initial boxes for all six benchmark systems (`vanderpolInitBox`,
   `jetEngineInitBox`, `fitzHughNagumoInitBox`, `sirInitBox`, `coupledVanderpolInitBox`,
   `covidInitBox`), continuity of the 7D discrete-time COVID supermodel dynamics
-  `covidSupermodelStep`, and soundness of static parallelotope bundle reachability from
+  `covidSupermodelStep`, and soundness of static and dynamic parallelotope bundle reachability from
   `covidInitBox.toSet`.
 -/
 
@@ -46,7 +46,7 @@ public section
 /-! ### Example 1: Two-Dimensional Parallelotope Conversion (`ex:ptope`, Eq. (4)) -/
 
 /-- Template matrix `Λ = [[1, -1], [0, 1]]` for the two-dimensional parallelotope `P` given by
-`0 ≤ x - y ≤ 1`, `0 ≤ y ≤ 1` (Section 2, Example 1, Eq. (4)). -/
+`0 ≤ x - y ≤ 1`, `0 ≤ y ≤ 1` (Section 3, Example 1, Eq. (4)). -/
 @[expose] def example1Template : Matrix (Fin 2) (Fin 2) ℝ :=
   !![1, -1; 0, 1]
 
@@ -54,7 +54,7 @@ public section
 theorem example1Template_def : example1Template = !![1, -1; 0, 1] := rfl
 
 /-- Half-space parallelotope `P` in `ℝ²` defined by `0 ≤ x - y ≤ 1` and `0 ≤ y ≤ 1`
-(Section 2, Example 1, Eq. (4)). -/
+(Section 3, Example 1, Eq. (4)). -/
 @[expose] def example1Parallelotope : HalfSpaceParallelotope 2 where
   template := example1Template
   lower := ![0, 0]
@@ -136,7 +136,7 @@ theorem example1_toGenParallelotope_toSet_eq :
     example1Parallelotope.toGenParallelotope.toSet = example1Parallelotope.toSet :=
   example1Parallelotope.toGenParallelotope_toSet_eq example1Template_isUnit
 
-/-! ### Diagonal Directions and Template Combinatorics (Example 2, Section 4) -/
+/-! ### Diagonal Directions and Template Combinatorics (Example 2, Section 5) -/
 
 /-- The `i`-th unit axis-aligned direction `eᵢ` in `ℝⁿ` (`evaluation.tex:14`). -/
 @[expose] def unitAxisDir (n : ℕ) (i : Fin n) : Fin n → ℝ :=
@@ -409,7 +409,7 @@ theorem mem_axisBoxParallelotope_toSet_iff {n : ℕ} (lo hi : Fin n → ℝ) (hl
   axisBoxParallelotope ![0, 199 / 100] ![1 / 10, 2] (by intro i; fin_cases i <;> norm_num)
 
 /-- Initial box `x ∈ [0.8, 1.2], y ∈ [0.8, 1.2]` for the 2D Jet Engine benchmark
-(Table 1, `evaluation.tex:44`). -/
+(Table 1, `evaluation.tex:44`, resolving the printed comma typo `y ∈ [0,8, 1.2]`). -/
 @[expose] noncomputable def jetEngineInitBox : HalfSpaceParallelotope 2 :=
   axisBoxParallelotope ![4 / 5, 4 / 5] ![6 / 5, 6 / 5] (by intro i; fin_cases i <;> norm_num)
 
@@ -454,7 +454,8 @@ theorem covidInitBox_nonempty : covidInitBox.toSet.Nonempty :=
 
 /-- Discrete-time transition map `x ↦ x'` of the seven-dimensional COVID supermodel
 `(S_A, S_I, A, I, R_A, R_I, D)` with infection rate `β`, removal rate `γ`, mortality rate `η`,
-and step size `Δ` (Section 4.1, Eqs. (65)–(73), `evaluation.tex:65-73`). -/
+and step size `Δ` (Section 5, Eq. (9), `evaluation.tex:65-73`, transcribing the printed `A'`
+equation verbatim). -/
 @[expose] def covidSupermodelStep (β γ η Δ : ℝ) (x : Fin 7 → ℝ) : Fin 7 → ℝ :=
   ![x 0 - (β * x 0 * (x 2 + x 3)) * Δ,
     x 1 - (β * x 1 * (x 2 + x 3)) * Δ,
@@ -518,9 +519,33 @@ theorem continuous_covidSupermodelStep (β γ η Δ : ℝ) :
   refine continuous_pi fun i ↦ ?_
   fin_cases i <;> dsimp [covidSupermodelStep] <;> fun_prop
 
+/-- Parametric soundness of multi-step static parallelotope bundle reachability for the 7D COVID
+supermodel for arbitrary parameters `β, γ, η, Δ : ℝ` starting from `covidInitBox.toSet`
+(`evaluation.tex:52, 65-76`). -/
+theorem covidSupermodel_staticReachability_sound_param {m : ℕ} (β γ η Δ : ℝ)
+    (solver : BoxUpperBoundSolver 7) (Λ : Matrix (Fin m) (Fin 7) ℝ)
+    {indexSets : List (Fin 7 → Fin m)} (hI_ne : indexSets ≠ [])
+    (hΛ : ∀ I ∈ indexSets, IsUnit (Λ.submatrix I id)) (k : ℕ) :
+    reachableSet (covidSupermodelStep β γ η Δ) covidInitBox.toSet k ⊆
+      (staticReachability (covidSupermodelStep β γ η Δ)
+        solver covidInitBox Λ indexSets k).toSet :=
+  staticReachability_sound (continuous_covidSupermodelStep β γ η Δ)
+    solver Set.Subset.rfl isUnit_one Λ hI_ne hΛ k
+
+/-- Parametric soundness of automatic dynamic reachability (`Algorithm 2`) for the 7D COVID
+supermodel for arbitrary parameters `β, γ, η, Δ : ℝ` starting from `covidInitBox.toSet`
+(`evaluation.tex:52, 65-76`). -/
+theorem covidSupermodel_dynamicReachability_sound_param (β γ η Δ : ℝ)
+    (solver : BoxUpperBoundSolver 7) (oracle : BundleSupportOracle 7) (L k : ℕ) :
+    reachableSet (covidSupermodelStep β γ η Δ) covidInitBox.toSet k ⊆
+      (dynamicReachability (covidSupermodelStep β γ η Δ)
+        solver oracle covidInitBox L k).toSet :=
+  dynamicReachability_sound (continuous_covidSupermodelStep β γ η Δ)
+    solver oracle Set.Subset.rfl isUnit_one L k
+
 /-- Soundness of multi-step static parallelotope bundle reachability for the 7D COVID supermodel
-with parameters `β = 0.25`, `γ = 0.02`, `η = 0.02`, and `Δ = 0.1` starting from `covidInitBox.toSet`
-(`evaluation.tex:65-76`). -/
+with the prose parameters `β = 0.25`, `γ = 0.02`, `η = 0.02`, and `Δ = 0.1` starting from
+`covidInitBox.toSet` (`evaluation.tex:65-76`). -/
 theorem covidSupermodel_staticReachability_sound {m : ℕ}
     (solver : BoxUpperBoundSolver 7) (Λ : Matrix (Fin m) (Fin 7) ℝ)
     {indexSets : List (Fin 7 → Fin m)} (hI_ne : indexSets ≠ [])
@@ -529,12 +554,12 @@ theorem covidSupermodel_staticReachability_sound {m : ℕ}
         covidInitBox.toSet k ⊆
       (staticReachability (covidSupermodelStep (1 / 4) (1 / 50) (1 / 50) (1 / 10))
         solver covidInitBox Λ indexSets k).toSet :=
-  staticReachability_sound (continuous_covidSupermodelStep (1 / 4) (1 / 50) (1 / 50) (1 / 10))
-    solver Set.Subset.rfl isUnit_one Λ hI_ne hΛ k
+  covidSupermodel_staticReachability_sound_param (1 / 4) (1 / 50) (1 / 50) (1 / 10)
+    solver Λ hI_ne hΛ k
 
 /-- Concrete axis-aligned instantiation of `staticReachability_sound` on the 7D COVID supermodel
-(`β = 0.25`, `γ = 0.02`, `η = 0.02`, `Δ = 0.1`) using the exact supremum box solver
-`exactBoxSolver 7` and the 7-dimensional identity template. -/
+(prose parameters `β = 0.25`, `γ = 0.02`, `η = 0.02`, `Δ = 0.1`) using the exact supremum box
+solver `exactBoxSolver 7` and the 7-dimensional identity template. -/
 theorem covidSupermodel_axis_staticReachability_sound (k : ℕ) :
     reachableSet (covidSupermodelStep (1 / 4) (1 / 50) (1 / 50) (1 / 10))
         covidInitBox.toSet k ⊆
@@ -547,16 +572,96 @@ theorem covidSupermodel_axis_staticReachability_sound (k : ℕ) :
   simp
 
 /-- Concrete instantiation of `dynamicReachability_sound` (Algorithm 2) on the 7D COVID supermodel
-(`β = 0.25`, `γ = 0.02`, `η = 0.02`, `Δ = 0.1`) starting from `covidInitBox.toSet` with exact box
-upper bounds `exactBoxSolver 7`, canonical compact-bundle support oracle
+(prose parameters `β = 0.25`, `γ = 0.02`, `η = 0.02`, `Δ = 0.1`) starting from `covidInitBox.toSet`
+with exact box upper bounds `exactBoxSolver 7`, canonical compact-bundle support oracle
 `compactBundleSupportOracle 7`, and arbitrary template lifespan `L : ℕ`. -/
 theorem covidSupermodel_dynamicReachability_sound (L k : ℕ) :
     reachableSet (covidSupermodelStep (1 / 4) (1 / 50) (1 / 50) (1 / 10))
         covidInitBox.toSet k ⊆
       (dynamicReachability (covidSupermodelStep (1 / 4) (1 / 50) (1 / 50) (1 / 10))
         (exactBoxSolver 7) (compactBundleSupportOracle 7) covidInitBox L k).toSet :=
-  dynamicReachability_sound (continuous_covidSupermodelStep (1 / 4) (1 / 50) (1 / 50) (1 / 10))
-    (exactBoxSolver 7) (compactBundleSupportOracle 7) Set.Subset.rfl isUnit_one L k
+  covidSupermodel_dynamicReachability_sound_param (1 / 4) (1 / 50) (1 / 50) (1 / 10)
+    (exactBoxSolver 7) (compactBundleSupportOracle 7) L k
+
+/-- Table 1 parameter instantiation (`evaluation.tex:52`, `β = 0.05`, `γ = 0.0`, `η = 0.02`,
+`Δ = 0.08`) of static reachability soundness for the 7D COVID supermodel. -/
+theorem covidSupermodel_table1_staticReachability_sound {m : ℕ}
+    (solver : BoxUpperBoundSolver 7) (Λ : Matrix (Fin m) (Fin 7) ℝ)
+    {indexSets : List (Fin 7 → Fin m)} (hI_ne : indexSets ≠ [])
+    (hΛ : ∀ I ∈ indexSets, IsUnit (Λ.submatrix I id)) (k : ℕ) :
+    reachableSet (covidSupermodelStep (1 / 20) 0 (1 / 50) (2 / 25))
+        covidInitBox.toSet k ⊆
+      (staticReachability (covidSupermodelStep (1 / 20) 0 (1 / 50) (2 / 25))
+        solver covidInitBox Λ indexSets k).toSet :=
+  covidSupermodel_staticReachability_sound_param (1 / 20) 0 (1 / 50) (2 / 25)
+    solver Λ hI_ne hΛ k
+
+/-- Table 1 parameter instantiation (`evaluation.tex:52`, `β = 0.05`, `γ = 0.0`, `η = 0.02`,
+`Δ = 0.08`) of dynamic reachability soundness (`Algorithm 2`) for the 7D COVID supermodel. -/
+theorem covidSupermodel_table1_dynamicReachability_sound (L k : ℕ) :
+    reachableSet (covidSupermodelStep (1 / 20) 0 (1 / 50) (2 / 25))
+        covidInitBox.toSet k ⊆
+      (dynamicReachability (covidSupermodelStep (1 / 20) 0 (1 / 50) (2 / 25))
+        (exactBoxSolver 7) (compactBundleSupportOracle 7) covidInitBox L k).toSet :=
+  covidSupermodel_dynamicReachability_sound_param (1 / 20) 0 (1 / 50) (2 / 25)
+    (exactBoxSolver 7) (compactBundleSupportOracle 7) L k
+
+/-- At step 1 of Algorithm 2 on `covidInitBox`, because `R_A = R_I = D = 0` initially, the linear
+transition fit `matA = approxLinearTrans matX matX'` is guaranteed singular for *any* support oracle
+`oracle` and *any* dynamics `f`, confirming that the `IsUnit` guard in `updateLinearTemplate` is
+necessary even on the paper's own COVID-19 benchmark (`evaluation.tex:75`,
+`algorithm_new.tex:35-36`). -/
+theorem covidInitBox_step1_approxLinearTrans_not_isUnit (oracle : BundleSupportOracle 7)
+    (f : (Fin 7 → ℝ) → (Fin 7 → ℝ)) :
+    let pSupp := getSupportPoints oracle ⟨[covidInitBox]⟩
+    let matX := pointsToMatrix fun j : Fin pSupp.length ↦ pSupp[j]
+    let matX' := pointsToMatrix fun j : Fin pSupp.length ↦ f pSupp[j]
+    ¬ IsUnit (approxLinearTrans matX matX') := by
+  intro pSupp matX matX' hunit
+  let e4 : Fin 7 → ℝ := Pi.single (4 : Fin 7) 1
+  have hrow4 : ∀ j : Fin pSupp.length, matX 4 j = 0 := by
+    intro j
+    have hmem_box : pSupp[j] ∈ covidInitBox.toSet := by
+      have hmem_bun : pSupp[j] ∈ (⟨[covidInitBox]⟩ : ParallelotopeBundle 7).toSet :=
+        getSupportPoints_mem_toSet oracle (by simpa using covidInitBox_nonempty)
+          (List.getElem_mem _)
+      simpa using hmem_bun
+    have h4 := (mem_axisBoxParallelotope_toSet_iff _ _ _ _).mp hmem_box 4
+    change 0 ≤ pSupp[j] 4 ∧ pSupp[j] 4 ≤ 0 at h4
+    exact le_antisymm h4.2 h4.1
+  have hvecMul : e4 ᵥ* matX = 0 := by
+    ext j
+    simp only [e4, Matrix.vecMul, dotProduct, Pi.single_apply, ite_mul, one_mul, zero_mul,
+      Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Pi.zero_apply]
+    exact hrow4 j
+  have hproj_vecMul : e4 ᵥ* (matX * matX.pinv) = 0 := by
+    rw [← Matrix.vecMul_vecMul, hvecMul, Matrix.zero_vecMul]
+  have hproj_mulVec : (matX * matX.pinv) *ᵥ e4 = 0 := by
+    have hherm : (matX * matX.pinv).IsHermitian := Matrix.isHermitian_mul_pinv matX
+    have htr : (matX * matX.pinv)ᵀ = matX * matX.pinv := by
+      simpa [Matrix.IsHermitian] using hherm
+    calc
+      (matX * matX.pinv) *ᵥ e4 = (matX * matX.pinv)ᵀ *ᵥ e4 := by rw [htr]
+      _ = e4 ᵥ* (matX * matX.pinv) := Matrix.mulVec_transpose (matX * matX.pinv) e4
+      _ = 0 := hproj_vecMul
+  have hpinv_e4 : matX.pinv *ᵥ e4 = 0 := by
+    calc
+      matX.pinv *ᵥ e4 = (matX.pinv * matX * matX.pinv) *ᵥ e4 := by
+        rw [Matrix.pinv_mul_self_mul_pinv]
+      _ = matX.pinv *ᵥ ((matX * matX.pinv) *ᵥ e4) := by
+        rw [Matrix.mul_assoc, Matrix.mulVec_mulVec]
+      _ = matX.pinv *ᵥ 0 := by rw [hproj_mulVec]
+      _ = 0 := Matrix.mulVec_zero _
+  have hA_e4 : approxLinearTrans matX matX' *ᵥ e4 = 0 := by
+    rw [approxLinearTrans_def, ← Matrix.mulVec_mulVec, hpinv_e4, Matrix.mulVec_zero]
+  obtain ⟨u, hu⟩ := hunit
+  have he4_zero : e4 = 0 := by
+    have hmul : (u⁻¹ : Matrix (Fin 7) (Fin 7) ℝ) *ᵥ (approxLinearTrans matX matX' *ᵥ e4) = 0 := by
+      rw [hA_e4, Matrix.mulVec_zero]
+    rw [Matrix.mulVec_mulVec, ← hu] at hmul
+    simpa using hmul
+  have := congr_fun he4_zero 4
+  simp [e4] at this
 
 end
 

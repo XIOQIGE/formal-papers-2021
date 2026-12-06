@@ -379,7 +379,7 @@ theorem lem_qr_stationary [FiniteDimensional ℝ E] {f : E → ℝ} {h : E → E
 
 end QRStationary
 
-/-! ### Case-1 counterexample to literal eqs. (6.6)–(6.7), Theorem 6.2, and eq. (6.10) -/
+/-! ### Counterexample to literal eqs. (6.6)–(6.7), Theorem 6.2, and eq. (6.10) -/
 
 section CounterexampleHelpers
 
@@ -398,7 +398,7 @@ private noncomputable def ceParams : QRParams where
   γ₁ := 2
   γ₂ := 3
   γ₃ := 1 / 2
-  κ_m := 1
+  κm := 1
   hη₁_pos := by norm_num
   hη₁_le := by norm_num
   hη₂_lt := by norm_num
@@ -720,7 +720,7 @@ private lemma ce_run2_step0 :
 
 end CounterexampleHelpers
 
-/-- Case-1 counterexample to the literal inequalities `eq:qr-pg1-decrease-m`,
+/-- Counterexample to the literal inequalities `eq:qr-pg1-decrease-m`,
 `eq:qr-pg1-decrease`, and Theorem 6.2 (`thm:sigmasucc`) with
 $\sigma_{\mathrm{succ}}^{\mathrm{lit}} = \kappa_{\mathrm{m}} / (1 - \eta_2)$. -/
 theorem thm_sigmasucc_literal_counterexample :
@@ -778,7 +778,7 @@ theorem thm_sigmasucc_of_s_ne_zero {f : E → ℝ} {h : E → EReal} {ψ : E →
     (f (R.x k + R.s k) + (h (R.x k + R.s k)).toReal)
   have hsn_pos : 0 < ‖R.s k‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hs)
   have hΔm_pos : 0 < Δm := lt_of_lt_of_le (by positivity [R.σ_pos k]) hdec
-  have hadeq : Δm - Δf ≤ P.κ_m * ‖R.s k‖ ^ 2 := by
+  have hadeq : Δm - Δf ≤ P.κm * ‖R.s k‖ ^ 2 := by
     have hdiff : Δm - Δf =
         (f (R.x k + R.s k) + (h (R.x k + R.s k)).toReal) -
           (linearModel f (R.s k) (R.x k) + (ψ (R.s k) (R.x k)).toReal) := by
@@ -790,8 +790,8 @@ theorem thm_sigmasucc_of_s_ne_zero {f : E → ℝ} {h : E → EReal} {ψ : E →
   have h1m : 0 < 1 - P.η₂ := sub_pos.mpr P.hη₂_lt
   rw [sigmaSucc_def, div_le_iff₀ h1m] at hσ
   have hbound : Δm - Δf ≤ (1 - P.η₂) * Δm := by
-    calc Δm - Δf ≤ P.κ_m * ‖R.s k‖ ^ 2 := hadeq
-      _ = (1 / 2) * (2 * P.κ_m) * ‖R.s k‖ ^ 2 := by ring
+    calc Δm - Δf ≤ P.κm * ‖R.s k‖ ^ 2 := hadeq
+      _ = (1 / 2) * (2 * P.κm) * ‖R.s k‖ ^ 2 := by ring
       _ ≤ (1 / 2) * (R.σ k * (1 - P.η₂)) * ‖R.s k‖ ^ 2 := by
           have : 0 ≤ (1 / 2 : ℝ) * ‖R.s k‖ ^ 2 := by positivity
           nlinarith
@@ -821,7 +821,7 @@ theorem thm_sigmasucc_repaired {f : E → ℝ} {h : E → EReal} {ψ : E → E �
 
 end SigmaSuccRepaired
 
-/-! ### Case-1 counterexample and sharp repair for `eq:sigmamax` -/
+/-! ### Counterexample and sharp repair for `eq:sigmamax` -/
 
 /-- Counterexample to the literal formula
 $\sigma_k \le \min(\sigma_0, \gamma_2 \sigma_{\mathrm{succ}})$ in `eq:sigmamax`
@@ -976,6 +976,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteS
 
 /-- Stationarity measure $\xi(\sigma_{\max}; x_k)^{1/2}$ for Algorithm 6.1
 (`quadratic-reg.tex:184`). -/
+@[nolint defsWithUnderscore]
 noncomputable def qrCritMeasure {f : E → ℝ} {h : E → EReal} {ψ : E → E → EReal}
     {P : QRParams} (R : QRRun f h (linearModel f) ψ P) (k : ℕ) : ℝ :=
   Real.sqrt (qrOptimMeasure f h (linearModel f) ψ (sigmaMax P (R.σ 0)) (R.x k))
@@ -983,8 +984,7 @@ noncomputable def qrCritMeasure {f : E → ℝ} {h : E → EReal} {ψ : E → E 
 theorem qrCritMeasure_def {f : E → ℝ} {h : E → EReal} {ψ : E → E → EReal}
     {P : QRParams} (R : QRRun f h (linearModel f) ψ P) (k : ℕ) :
     qrCritMeasure R k =
-      Real.sqrt (qrOptimMeasure f h (linearModel f) ψ (sigmaMax P (R.σ 0)) (R.x k)) := by
-  rfl
+      Real.sqrt (qrOptimMeasure f h (linearModel f) ψ (sigmaMax P (R.σ 0)) (R.x k)) := by rfl
 
 private lemma qr_sum_range_sub (u : ℕ → ℝ) (N : ℕ) :
     ∑ k ∈ Finset.range N, (u k - u (k + 1)) = u 0 - u N := by

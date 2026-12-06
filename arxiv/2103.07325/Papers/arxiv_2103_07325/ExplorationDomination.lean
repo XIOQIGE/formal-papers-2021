@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lyuben Lichev, "The giant component after
-   percolation of product graphs", arXiv:2103.07325v1, https://arxiv.org/abs/2103.07325, DOI:
+   percolation of product graphs", arXiv:2103.07325v2, https://arxiv.org/abs/2103.07325, DOI:
    https://doi.org/10.1002/jgt.22758. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Probability.Distributions.Binomial.Basic
 
 Formalization of the graph-exploration couplings to Bienaymé–Galton–Watson (BGW) trees and
 sequential adaptive fresh-coordinate Bernoulli trial bounds used in
-Lyuben Lichev, *The giant component after percolation of product graphs* (`arXiv:2103.07325v1`,
+Lyuben Lichev, *The giant component after percolation of product graphs* (`arXiv:2103.07325v2`,
 `main.tex`), proved under standard Lean axioms.
 
 ## Main declarations
@@ -499,6 +499,7 @@ end PercolationBGWDomination
 section AdaptiveExplorationDomination
 
 /-- State trajectory `adaptiveRun step s₀ i ω` of an adaptive sequential exploration. -/
+@[nolint defsWithUnderscore]
 def adaptiveRun {ι State : Type*} (step : ℕ → State → (ι → Bool) → State) (s₀ : State) :
     ℕ → (ι → Bool) → State
   | 0, _ => s₀
@@ -513,6 +514,7 @@ def adaptiveRun {ι State : Type*} (step : ℕ → State → (ι → Bool) → S
     adaptiveRun step s₀ (i + 1) ω = step i (adaptiveRun step s₀ i ω) ω := by rw [adaptiveRun]
 
 /-- Cumulative number `adaptiveHits step targetSet s₀ m ω` of hit steps `i < m`. -/
+@[nolint defsWithUnderscore]
 def adaptiveHits {ι State : Type*} (step : ℕ → State → (ι → Bool) → State)
     (targetSet : ℕ → State → Finset ι) (s₀ : State) : ℕ → (ι → Bool) → ℕ
   | 0, _ => 0

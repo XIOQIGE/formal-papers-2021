@@ -50,23 +50,20 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Theorem 6 (`\label{thm:common_degree}`, eq. (12) `\label{eq:consensus_in_thm_common_degree}`,
-  lines 864–876 of `privacy.tex`), Remark 4 (lines 879–882), and
+* Theorem 6 (eq. (12), lines 864–876 of `privacy.tex`), Remark 4 (lines 879–882), and
   Proof of Theorem 6 (lines 1112–1132): `avgEncodingCoeff`, `channelAvgEncoded_encodeState`,
   `tendsto_syncState_of_tendsto_syncEncoded_avg`, `thm_common_degree_general`,
   `thm_common_degree`, `thm_common_degree_ae_tendsto`.
-* Section V.A, eq. (17) (`\label{eq:total_dynamics_commonp}`, lines 990–1009):
+* Section V.A, eq. (17) (lines 990–1009):
   `commonStepMatrix`, `stackedEncoded_syncEncoded_common_succ`,
   `transpose_projEncodedMatrix_kronecker_one`, `projEncodedMatrix_kronecker_one_mul_self`.
-* Proposition 9 (`\label{prop:r_converge_to_average}`, lines 1020–1106), channel-average
-  conservation (lines 1030–1042), eqs. (20)–(22) (`\label{eq:def_delta_k}`,
-  `\label{eq:dynamics_delta_common}`, `\label{eq:subspace_S}`, lines 1044–1062), and eqs.
-  (23)–(24) (`\label{eq:pf_E_V_1}`, `\label{eq:pf_E_V_2}`, lines 1063–1105):
-  `channelAvgEncoded`, `channelAvgEncoded_syncEncoded_common_succ`,
-  `channelAvgEncoded_syncEncoded_common_eq_zero`, `zeroSumChannelSubspace`, `commonDisagreement`,
-  `commonDisagreement_succ`, `expectation_sum_sq_commonStepMatrix_le`,
-  `prop_r_converge_to_average_general`, `prop_r_converge_to_average`.
-* Remark 7 (`\label{rem:high_dim}`, lines 1356–1358): `thm_common_degree_multiDim`.
+* Proposition 9 (lines 1020–1106), channel-average conservation (lines 1030–1042), eqs. (20)–(22)
+  (lines 1044–1062), and eqs. (23)–(24) (lines 1063–1105): `channelAvgEncoded`,
+  `channelAvgEncoded_syncEncoded_common_succ`, `channelAvgEncoded_syncEncoded_common_eq_zero`,
+  `zeroSumChannelSubspace`, `commonDisagreement`, `commonDisagreement_succ`,
+  `expectation_sum_sq_commonStepMatrix_le`, `prop_r_converge_to_average_general`,
+  `prop_r_converge_to_average`.
+* Remark 7 (lines 1356–1358): `thm_common_degree_multiDim`.
 
 ## Formalization notes
 
@@ -467,6 +464,42 @@ end DisagreementDynamics
 section ContractionAnalysis
 variable {N M : ℕ}
 
+private lemma integrable_edge_indicator_common {V : Type*} {G : SimpleGraph V} {M : ℕ}
+    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {c : Ω → G.EdgeLabeling (Fin M)}
+    (h_unif : ∀ (e : G.edgeSet) (k : Fin M),
+      (∫ ω, (if c ω e = k then (1 : ℝ) else 0) ∂μ) = 1 / (M : ℝ))
+    (e : G.edgeSet) (k : Fin M) :
+    Integrable (fun ω ↦ if c ω e = k then (1 : ℝ) else 0) μ := by
+  by_contra hni
+  have h0 : (∫ ω, (if c ω e = k then (1 : ℝ) else 0) ∂μ) = 0 := integral_undef hni
+  rw [h_unif e k] at h0
+  exact one_div_ne_zero (Nat.cast_ne_zero.2 (Nat.pos_iff_ne_zero.1 k.pos)) h0
+
+private lemma integrable_channelEdgeWeight_common {V : Type*} {G : SimpleGraph V}
+    [DecidableRel G.Adj] {M : ℕ} {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    {c : Ω → G.EdgeLabeling (Fin M)}
+    (h_unif : ∀ (e : G.edgeSet) (k : Fin M),
+      (∫ ω, (if c ω e = k then (1 : ℝ) else 0) ∂μ) = 1 / (M : ℝ))
+    (k : Fin M) (i j : V) :
+    Integrable (fun ω ↦ channelEdgeWeight G (c ω) k i j) μ := by
+  by_cases h : G.Adj i j
+  · simp only [channelEdgeWeight_of_adj G _ k h]
+    exact integrable_edge_indicator_common h_unif ⟨s(i, j), h⟩ k
+  · simp only [channelEdgeWeight_of_not_adj G _ k h]; exact integrable_zero _ _ _
+
+private lemma integrable_channelLapMatrix_apply_common {V : Type*} [Fintype V] [DecidableEq V]
+    {G : SimpleGraph V} [DecidableRel G.Adj] {M : ℕ} {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} {c : Ω → G.EdgeLabeling (Fin M)}
+    (h_unif : ∀ (e : G.edgeSet) (k : Fin M),
+      (∫ ω, (if c ω e = k then (1 : ℝ) else 0) ∂μ) = 1 / (M : ℝ))
+    (k : Fin M) (i j : V) :
+    Integrable (fun ω ↦ channelLapMatrix G (c ω) k i j) μ := by
+  by_cases hij : i = j
+  · subst hij; simp only [channelLapMatrix_diag]
+    exact integrable_finsetSum _ fun ℓ _ ↦ integrable_channelEdgeWeight_common h_unif k i ℓ
+  · simp only [channelLapMatrix_offDiag G _ k hij]
+    exact (integrable_channelEdgeWeight_common h_unif k i j).neg
+
 /-- One-step mean-square Lyapunov contraction on `zeroSumChannelSubspace N M`. -/
 theorem expectation_sum_sq_commonStepMatrix_le (G : SimpleGraph (Fin N)) [DecidableRel G.Adj]
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -476,30 +509,47 @@ theorem expectation_sum_sq_commonStepMatrix_le (G : SimpleGraph (Fin N)) [Decida
     {z : Fin M × Fin N → ℝ} (hz : z ∈ zeroSumChannelSubspace N M) :
     (∫ ω, (∑ ki : Fin M × Fin N, ((commonStepMatrix G s p₀ γ (ct ω) *ᵥ z) ki) ^ 2) ∂μ) ≤
       consensusContractionFactor G M γ * ∑ ki : Fin M × Fin N, (z ki) ^ 2 := by
+  have h_proper := (isUniformProperChannelDist_iff.mp hdist).1
+  have h_unif := (isUniformProperChannelDist_iff.mp hdist).2
+  have hg : Integrable (fun ω ↦ ∑ ki : Fin M × Fin N,
+        (((1 - γ • blockChannelLapMatrix G (ct ω)) *ᵥ z) ki) ^ 2) μ := by
+    have hpt : (fun ω ↦ ∑ ki : Fin M × Fin N,
+          (((1 - γ • blockChannelLapMatrix G (ct ω)) *ᵥ z) ki) ^ 2) =
+        fun ω ↦ ∑ k : Fin M, dotProduct
+          ((1 - γ • channelLapMatrix G (ct ω) k).mulVec (fun i ↦ z (k, i)))
+          ((1 - γ • channelLapMatrix G (ct ω) k).mulVec (fun i ↦ z (k, i))) := by
+      ext ω; simp [Fintype.sum_prod_type, dotProduct, sq]
+    rw [hpt]
+    exact integrable_finsetSum Finset.univ fun k _ ↦
+      integrable_dotProduct_one_sub_smul_channelLapMatrix_mulVec h_proper h_unif k γ _
+  have hmeas_entry : ∀ ki : Fin M × Fin N,
+      AEStronglyMeasurable (fun ω ↦ (commonStepMatrix G s p₀ γ (ct ω) *ᵥ z) ki) μ := by
+    rintro ⟨k, i⟩
+    have hint_entry : Integrable (fun ω ↦ (commonStepMatrix G s p₀ γ (ct ω) *ᵥ z) (k, i)) μ := by
+      simp_rw [commonStepMatrix_mulVec_apply, mulVec, dotProduct, Matrix.sub_apply,
+        Matrix.smul_apply, smul_eq_mul]
+      refine integrable_finsetSum Finset.univ fun k' _ ↦ Integrable.const_mul ?_ _
+      refine integrable_finsetSum Finset.univ fun j _ ↦ Integrable.mul_const ?_ _
+      exact (integrable_const _).sub
+        ((integrable_channelLapMatrix_apply_common h_unif k' i j).const_mul γ)
+    exact hint_entry.aestronglyMeasurable
+  have hmeas_f : AEStronglyMeasurable
+      (fun ω ↦ ∑ ki : Fin M × Fin N, ((commonStepMatrix G s p₀ γ (ct ω) *ᵥ z) ki) ^ 2) μ :=
+    Finset.aestronglyMeasurable_fun_sum Finset.univ fun ki _ ↦ (hmeas_entry ki).pow 2
+  have hpt_le : ∀ ω, ∑ ki : Fin M × Fin N, ((commonStepMatrix G s p₀ γ (ct ω) *ᵥ z) ki) ^ 2 ≤
+      ∑ ki : Fin M × Fin N, (((1 - γ • blockChannelLapMatrix G (ct ω)) *ᵥ z) ki) ^ 2 := by
+    intro ω
+    rw [commonStepMatrix_def, ← mulVec_mulVec]
+    exact sum_sq_projEncodedMatrix_kronecker_one_mulVec_le hs hp₀ _
+  have hf : Integrable
+      (fun ω ↦ ∑ ki : Fin M × Fin N, ((commonStepMatrix G s p₀ γ (ct ω) *ᵥ z) ki) ^ 2) μ :=
+    hg.mono' hmeas_f (Filter.Eventually.of_forall fun ω ↦
+      (Real.norm_of_nonneg (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)).trans_le (hpt_le ω))
   have hupper : (∫ ω, (∑ ki : Fin M × Fin N,
         ((commonStepMatrix G s p₀ γ (ct ω) *ᵥ z) ki) ^ 2) ∂μ) ≤
       ∫ ω, (∑ ki : Fin M × Fin N,
-        (((1 - γ • blockChannelLapMatrix G (ct ω)) *ᵥ z) ki) ^ 2) ∂μ := by
-    by_cases hf : Integrable (fun ω ↦ ∑ ki : Fin M × Fin N,
-        ((commonStepMatrix G s p₀ γ (ct ω) *ᵥ z) ki) ^ 2) μ
-    · have hg : Integrable (fun ω ↦ ∑ ki : Fin M × Fin N,
-          (((1 - γ • blockChannelLapMatrix G (ct ω)) *ᵥ z) ki) ^ 2) μ := by
-        have hpt : (fun ω ↦ ∑ ki : Fin M × Fin N,
-              (((1 - γ • blockChannelLapMatrix G (ct ω)) *ᵥ z) ki) ^ 2) =
-            fun ω ↦ ∑ k : Fin M, dotProduct
-              ((1 - γ • channelLapMatrix G (ct ω) k).mulVec (fun i ↦ z (k, i)))
-              ((1 - γ • channelLapMatrix G (ct ω) k).mulVec (fun i ↦ z (k, i))) := by
-          ext ω; simp [Fintype.sum_prod_type, dotProduct, sq]
-        rw [hpt]
-        exact integrable_finsetSum Finset.univ fun k _ ↦
-          integrable_dotProduct_one_sub_smul_channelLapMatrix_mulVec
-            (isUniformProperChannelDist_iff.mp hdist).1
-            (isUniformProperChannelDist_iff.mp hdist).2 k γ _
-      refine integral_mono hf hg fun ω ↦ ?_
-      rw [commonStepMatrix_def, ← mulVec_mulVec]
-      exact sum_sq_projEncodedMatrix_kronecker_one_mulVec_le hs hp₀ _
-    · rw [integral_undef hf]
-      exact integral_nonneg fun ω ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+        (((1 - γ • blockChannelLapMatrix G (ct ω)) *ᵥ z) ki) ^ 2) ∂μ :=
+    integral_mono hf hg hpt_le
   exact hupper.trans (expectation_sum_sq_one_sub_smul_blockChannelLapMatrix_le_of_uniform G hdist
     hγ₀ hγ₁ (mem_zeroSumChannelSubspace_iff.mp hz))
 
@@ -730,8 +780,9 @@ theorem prop_r_converge_to_average_general (G : SimpleGraph (Fin N)) [DecidableR
   simpa only [Pi.zero_apply, commonDisagreement_apply, channelAvgEncoded_apply, sub_add_cancel,
     zero_add] using hadd
 
-/-- Unconditional almost-sure convergence of every encoded share $r_i^k(t)$ to
-$\frac{1}{N} \sum_{j=1}^N r_j^k(0)$ on `handshakeSampleMeasure`. -/
+/-- Proposition 9 (Section V.A, `privacy.tex:1020–1027`): unconditional almost-sure convergence of
+every encoded share $r_i^k(t)$ to $\frac{1}{N} \sum_{j=1}^N r_j^k(0)$ on `handshakeSampleMeasure`.
+-/
 theorem prop_r_converge_to_average (G : SimpleGraph (Fin N)) [DecidableRel G.Adj]
     (hG : G.Connected) {s : Fin M → ℝ} (hs : Function.Injective s)
     {p₀ : ℕ} (hp₀ : p₀ + 1 ≤ M) (hM : 2 * G.maxDegree ≤ M + 1)
@@ -801,8 +852,8 @@ theorem thm_common_degree_general (G : SimpleGraph (Fin N)) [DecidableRel G.Adj]
           (fun τ ↦ (c τ ω).coloring) i (hω x₀ a₀ i)⟩
   exact ⟨havg, havg.solvesPrivacyPreservingConsensus hNpos⟩
 
-/-- Main common-privacy-degree average consensus theorem on `HandshakeSampleSpace` with exact
-privacy degree $p = p_0 \mathbf{1}_N$. -/
+/-- Theorem 6 (Section IV.C, eq. (12), `privacy.tex:864–876`): main common-privacy-degree average
+consensus theorem on `HandshakeSampleSpace` with exact privacy degree $p = p_0 \mathbf{1}_N$. -/
 theorem thm_common_degree (G : SimpleGraph (Fin N)) [DecidableRel G.Adj]
     (hG : G.Connected) {s : Fin M → ℝ} (hs : Function.Injective s) (hs0 : ∀ k : Fin M, s k ≠ 0)
     {p₀ : ℕ} (hp₀ : p₀ + 1 ≤ M) (hM : 2 * G.maxDegree ≤ M + 1)

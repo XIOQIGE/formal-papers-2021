@@ -34,34 +34,34 @@ number.
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.13632».fourthRootsSubgroup`, `Papers.«arxiv-2103.13632».fourthRootCircle`,
-  `Papers.«arxiv-2103.13632».fourthRootEquiv`,
-  `Papers.«arxiv-2103.13632».card_fourthRootsSubgroup`:
+- `Papers.arxiv_2103_13632.fourthRootsSubgroup`, `Papers.arxiv_2103_13632.fourthRootCircle`,
+  `Papers.arxiv_2103_13632.fourthRootEquiv`,
+  `Papers.arxiv_2103_13632.card_fourthRootsSubgroup`:
   the fourth-roots subgroup $\Gamma_4 = \{1, -1, \mathbf{i}, -\mathbf{i}\}$ of the unit circle.
-- `Papers.«arxiv-2103.13632».MixedGraph`, `Papers.«arxiv-2103.13632».MixedGraph.undirected`,
-  `Papers.«arxiv-2103.13632».MixedGraph.hermitianMatrix`,
-  `Papers.«arxiv-2103.13632».MixedGraph.ofHermitianMatrix`,
-  `Papers.«arxiv-2103.13632».MixedGraph.edgeGainEquiv`,
-  `Papers.«arxiv-2103.13632».MixedGraph.card_eq_three_pow`: mixed graphs on a base simple graph
+- `Papers.arxiv_2103_13632.MixedGraph`, `Papers.arxiv_2103_13632.MixedGraph.undirected`,
+  `Papers.arxiv_2103_13632.MixedGraph.hermitianMatrix`,
+  `Papers.arxiv_2103_13632.MixedGraph.ofHermitianMatrix`,
+  `Papers.arxiv_2103_13632.MixedGraph.edgeGainEquiv`,
+  `Papers.arxiv_2103_13632.MixedGraph.card_eq_three_pow`: mixed graphs on a base simple graph
   `G`, their Hermitian adjacency matrices, canonical bijection with `{1, i, -i}^{E(G)}`, and
   cardinality `3 ^ |E(G)|`.
-- `Papers.«arxiv-2103.13632».MixedGraph.IsSwitchingEquiv`,
-  `Papers.«arxiv-2103.13632».MixedGraph.switchingSetoid`,
-  `Papers.«arxiv-2103.13632».SwitchingClasses`,
-  `Papers.«arxiv-2103.13632».MixedGraph.switchingClass`,
-  `Papers.«arxiv-2103.13632».MixedGraph.IsBalanced`,
-  `Papers.«arxiv-2103.13632».MixedGraph.IsNegative`,
-  `Papers.«arxiv-2103.13632».MixedGraph.IsImaginary`: switching equivalence on mixed graphs and
+- `Papers.arxiv_2103_13632.MixedGraph.IsSwitchingEquiv`,
+  `Papers.arxiv_2103_13632.MixedGraph.switchingSetoid`,
+  `Papers.arxiv_2103_13632.SwitchingClasses`,
+  `Papers.arxiv_2103_13632.MixedGraph.switchingClass`,
+  `Papers.arxiv_2103_13632.MixedGraph.IsBalanced`,
+  `Papers.arxiv_2103_13632.MixedGraph.IsNegative`,
+  `Papers.arxiv_2103_13632.MixedGraph.IsImaginary`: switching equivalence on mixed graphs and
   balanced, negative, and imaginary mixed graphs.
-- `Papers.«arxiv-2103.13632».MixedGraph.isSwitchingEquiv_iff_forall_fundamentalCycle`:
+- `Papers.arxiv_2103_13632.MixedGraph.isSwitchingEquiv_iff_forall_fundamentalCycle`:
   fundamental-cycle characterization of switching equivalence on mixed graphs.
-- `Papers.«arxiv-2103.13632».MixedGraph.isBalanced_iff_isCospectral_undirected`,
-  `Papers.«arxiv-2103.13632».MixedGraph.isBalanced_iff_isCospectral_adjMatrix`: characterization
+- `Papers.arxiv_2103_13632.MixedGraph.isBalanced_iff_isCospectral_undirected`,
+  `Papers.arxiv_2103_13632.MixedGraph.isBalanced_iff_isCospectral_adjMatrix`: characterization
   of
   balanced mixed graphs via cospectrality with the underlying undirected graph.
-- `Papers.«arxiv-2103.13632».three_pow_cyclomaticNumber_le_card_switchingClasses`,
-  `Papers.«arxiv-2103.13632».card_switchingClasses_le_four_pow_cyclomaticNumber`,
-  `Papers.«arxiv-2103.13632».card_switchingClasses_eq_four_pow_of_two_private_edges`: lower and
+- `Papers.arxiv_2103_13632.three_pow_cyclomaticNumber_le_card_switchingClasses`,
+  `Papers.arxiv_2103_13632.card_switchingClasses_le_four_pow_cyclomaticNumber`,
+  `Papers.arxiv_2103_13632.card_switchingClasses_eq_four_pow_of_two_private_edges`: lower and
   upper bounds on $|\Omega_{\mathcal{M}}(G)|$ and equality under the two-private-edge condition.
 
 ## Source correspondence
@@ -71,18 +71,18 @@ number.
 - Section 3 (`main.tex:404-407`): `MixedGraph.IsSwitchingEquiv`, `SwitchingClasses`,
   `MixedGraph.switchingClass`, `MixedGraph.IsBalanced`, `MixedGraph.IsNegative`,
   `MixedGraph.IsImaginary`.
-- Theorem `\label{sw01}` (`main.tex:411-413`):
+- Theorem 3.1 (`main.tex:411-413`):
   `MixedGraph.isSwitchingEquiv_iff_forall_fundamentalCycle`.
-- Theorem `\label{3.2}` (`main.tex:416-420`):
+- Theorem 3.2 (`main.tex:416-420`):
   `MixedGraph.isBalanced_iff_isCospectral_undirected`,
   `MixedGraph.isBalanced_iff_isCospectral_adjMatrix`.
-- Theorem `\label{sw06}` (`main.tex:423-430`):
+- Theorem 3.3 (`main.tex:423-430`):
   `three_pow_cyclomaticNumber_le_card_switchingClasses`,
   `card_switchingClasses_le_four_pow_cyclomaticNumber`,
   `card_switchingClasses_eq_four_pow_of_two_private_edges`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_13632
 
@@ -96,7 +96,7 @@ private lemma complex_ne_of_im_ne {a b : ℂ} (h : a.im ≠ b.im) : a ≠ b :=
   fun hab ↦ h (congrArg Complex.im hab)
 
 /-- The imaginary unit `i` as an element of the unit circle `Circle`. -/
-def circleI : Circle :=
+@[expose] def circleI : Circle :=
   ⟨Complex.I, by simp [Submonoid.unitSphere]⟩
 
 @[simp]
@@ -105,7 +105,7 @@ theorem coe_circleI : (circleI : ℂ) = Complex.I :=
 
 /-- The fourth-roots-of-unity subgroup $\Gamma_4 = \{1, -1, \mathbf{i}, -\mathbf{i}\}$ of the
 unit circle `Circle`. -/
-def fourthRootsSubgroup : Subgroup Circle where
+@[expose] def fourthRootsSubgroup : Subgroup Circle where
   carrier := {z : Circle | (z : ℂ) = 1 ∨ (z : ℂ) = -1 ∨ (z : ℂ) = Complex.I ∨
     (z : ℂ) = -Complex.I}
   one_mem' := Or.inl Circle.coe_one
@@ -151,7 +151,7 @@ theorem neg_circleI_mem_fourthRootsSubgroup : -circleI ∈ fourthRootsSubgroup :
 
 /-- Map from `Fin 4` to `fourthRootsSubgroup` matching `fourthRoot` (`0 ↦ 1`, `1 ↦ -1`, `2 ↦ i`,
 `3 ↦ -i`). -/
-noncomputable def fourthRootCircle : Fin 4 → fourthRootsSubgroup
+@[expose] noncomputable def fourthRootCircle : Fin 4 → fourthRootsSubgroup
   | 0 => 1
   | 1 => ⟨-1, neg_one_mem_fourthRootsSubgroup⟩
   | 2 => ⟨circleI, circleI_mem_fourthRootsSubgroup⟩
@@ -184,7 +184,7 @@ theorem mem_fourthRootsSubgroup_iff_exists_fourthRoot {z : Circle} :
     fin_cases k <;> simp at hk ⊢ <;> simp [hk]
 
 /-- Explicit equivalence `Fin 4 ≃ fourthRootsSubgroup` realizing `fourthRootCircle`. -/
-noncomputable def fourthRootEquiv : Fin 4 ≃ fourthRootsSubgroup :=
+@[expose] noncomputable def fourthRootEquiv : Fin 4 ≃ fourthRootsSubgroup :=
   Equiv.ofBijective fourthRootCircle ⟨by
     intro i j hij
     apply fourthRoot_injective
@@ -243,18 +243,36 @@ section MixedGraphDef
 
 variable {V : Type*} {G : SimpleGraph V}
 
-/-- A mixed graph `M` with underlying simple graph `G`, represented by a directed edge relation
-`rel` whose symmetrization equals `G.Adj`. Adjacent pairs `(u, v)` carry an undirected edge when
-both `rel u v` and `rel v u`, and a directed edge `u → v` when `rel u v ∧ ¬ rel v u`. -/
-@[ext]
+/-- A mixed graph `M` with underlying simple graph `G`, represented by a directed edge set
+`edgeSet` whose symmetrization equals `G.Adj`. Adjacent pairs `(u, v)` carry an undirected edge
+when both `M.rel u v` and `M.rel v u`, and a directed edge `u → v` when
+`M.rel u v ∧ ¬ M.rel v u`. -/
 structure MixedGraph {V : Type*} (G : SimpleGraph V) where
-  /-- Directed edge relation `(u, v) ∈ E(G^φ)`. -/
-  rel : V → V → Prop
+  /-- Directed edge set `E(G^φ) ⊆ V × V`. -/
+  edgeSet : Set (V × V)
   /-- Every pair of adjacent vertices in `G` has at least one directed edge, and non-adjacent
   vertices have none. -/
-  underlying_iff : ∀ u v, (rel u v ∨ rel v u) ↔ G.Adj u v
+  underlying_iff' : ∀ u v, ((u, v) ∈ edgeSet ∨ (v, u) ∈ edgeSet) ↔ G.Adj u v
 
 namespace MixedGraph
+
+/-- Directed edge relation `(u, v) ∈ E(G^φ)`. -/
+@[expose] def rel (M : MixedGraph G) (u v : V) : Prop :=
+  (u, v) ∈ M.edgeSet
+
+/-- Every pair of adjacent vertices in `G` has at least one directed edge, and non-adjacent
+vertices have none. -/
+theorem underlying_iff (M : MixedGraph G) (u v : V) :
+    (M.rel u v ∨ M.rel v u) ↔ G.Adj u v :=
+  M.underlying_iff' u v
+
+@[ext]
+theorem ext {M₁ M₂ : MixedGraph G} (h : ∀ u v, M₁.rel u v ↔ M₂.rel u v) : M₁ = M₂ := by
+  cases M₁
+  cases M₂
+  congr 1
+  ext ⟨u, v⟩
+  exact h u v
 
 /-- A mixed graph has no self-loops. -/
 theorem loopless (M : MixedGraph G) (u : V) : ¬ M.rel u u := fun h ↦
@@ -270,9 +288,9 @@ theorem ne_of_rel (M : MixedGraph G) {u v : V} (h : M.rel u v) : u ≠ v :=
 
 /-- The trivial partial orientation `MixedGraph.undirected G` in which every edge of `G` is
 undirected. -/
-def undirected (G : SimpleGraph V) : MixedGraph G where
-  rel := G.Adj
-  underlying_iff u v := by simp [G.adj_comm]
+@[expose] def undirected (G : SimpleGraph V) : MixedGraph G where
+  edgeSet := {p | G.Adj p.1 p.2}
+  underlying_iff' u v := by simp [G.adj_comm]
 
 theorem undirected_def (G : SimpleGraph V) :
     (undirected G).rel = G.Adj :=
@@ -284,35 +302,31 @@ theorem undirected_rel (G : SimpleGraph V) (u v : V) :
   Iff.rfl
 
 /-- Predicate asserting that `{u, v}` is an undirected edge of the mixed graph `M`. -/
-def IsUndirectedEdge (M : MixedGraph G) (u v : V) : Prop :=
+@[expose] def IsUndirectedEdge (M : MixedGraph G) (u v : V) : Prop :=
   M.rel u v ∧ M.rel v u
 
 theorem isUndirectedEdge_def (M : MixedGraph G) (u v : V) :
-    M.IsUndirectedEdge u v ↔ M.rel u v ∧ M.rel v u :=
-  Iff.rfl
+    M.IsUndirectedEdge u v ↔ M.rel u v ∧ M.rel v u := by rfl
 
 @[simp, grind =]
 theorem isUndirectedEdge_iff (M : MixedGraph G) (u v : V) :
-    M.IsUndirectedEdge u v ↔ M.rel u v ∧ M.rel v u :=
-  Iff.rfl
+    M.IsUndirectedEdge u v ↔ M.rel u v ∧ M.rel v u := by rfl
 
 /-- Predicate asserting that `(u, v)` is a directed edge `u → v` of the mixed graph `M`. -/
-def IsDirectedEdge (M : MixedGraph G) (u v : V) : Prop :=
+@[expose] def IsDirectedEdge (M : MixedGraph G) (u v : V) : Prop :=
   M.rel u v ∧ ¬ M.rel v u
 
 theorem isDirectedEdge_def (M : MixedGraph G) (u v : V) :
-    M.IsDirectedEdge u v ↔ M.rel u v ∧ ¬ M.rel v u :=
-  Iff.rfl
+    M.IsDirectedEdge u v ↔ M.rel u v ∧ ¬ M.rel v u := by rfl
 
 @[simp, grind =]
 theorem isDirectedEdge_iff (M : MixedGraph G) (u v : V) :
-    M.IsDirectedEdge u v ↔ M.rel u v ∧ ¬ M.rel v u :=
-  Iff.rfl
+    M.IsDirectedEdge u v ↔ M.rel u v ∧ ¬ M.rel v u := by rfl
 
 /-- The Hermitian adjacency matrix $H(G^\phi)$ of a mixed graph `M : MixedGraph G`:
 entry `(u, v)` is `1` if both `(u, v)` and `(v, u)` are edges, `i` if `(u, v)` is a directed
 edge, `-i` if `(v, u)` is a directed edge, and `0` otherwise. -/
-noncomputable def hermitianMatrix (M : MixedGraph G) : Matrix V V ℂ := by
+@[expose] noncomputable def hermitianMatrix (M : MixedGraph G) : Matrix V V ℂ := by
   classical
   exact Matrix.of fun u v ↦
     if M.rel u v then (if M.rel v u then 1 else Complex.I)
@@ -324,7 +338,7 @@ theorem hermitianMatrix_def (M : MixedGraph G) :
       exact Matrix.of fun u v ↦
         if M.rel u v then (if M.rel v u then 1 else Complex.I)
         else (if M.rel v u then -Complex.I else 0) := by
-  classical rfl
+  classical exact Eq.refl M.hermitianMatrix
 
 /-- On an undirected edge `{u, v}`, `M.hermitianMatrix u v = 1`. -/
 theorem hermitianMatrix_apply_of_both {M : MixedGraph G} {u v : V}
@@ -430,7 +444,7 @@ theorem hermitianMatrix_apply_eq_zero_iff (M : MixedGraph G) (u v : V) :
 @[simp]
 theorem hermitianMatrix_diag (M : MixedGraph G) (u : V) :
     M.hermitianMatrix u u = 0 :=
-  hermitianMatrix_apply_of_not_adj (G.loopless.irrefl u)
+  hermitianMatrix_apply_of_not_adj (M := M) (G.loopless.irrefl u)
 
 /-- The Hermitian adjacency matrix `M.hermitianMatrix` is Hermitian. -/
 theorem hermitianMatrix_isHermitian (M : MixedGraph G) : M.hermitianMatrix.IsHermitian := by
@@ -459,7 +473,8 @@ theorem hermitianMatrix_apply_mem_mixedGainFinset (M : MixedGraph G) {u v : V} (
 /-- The Hermitian adjacency matrix `M.hermitianMatrix` belongs to $\mathcal{H}_V(\Gamma_4)$. -/
 theorem hermitianMatrix_inHermitianGainSet (M : MixedGraph G) :
     InHermitianGainSet fourthRootsSubgroup M.hermitianMatrix := by
-  refine ⟨M.hermitianMatrix_isHermitian, M.hermitianMatrix_diag, fun u v ↦ ?_⟩
+  refine inHermitianGainSet_iff.mpr
+    ⟨M.hermitianMatrix_isHermitian, M.hermitianMatrix_diag, fun u v ↦ ?_⟩
   by_cases h : G.Adj u v
   · exact Or.inr (mixedGainFinset_subset_fourthRootsSubgroup
       (M.hermitianMatrix_apply_mem_mixedGainFinset h))
@@ -494,8 +509,8 @@ def ofHermitianMatrix {A : Matrix V V ℂ}
     (hA : InHermitianGainSet fourthRootsSubgroup A)
     (hG : matrixGraph A = G)
     (hmix : ∀ u v, G.Adj u v → A u v ∈ mixedGainFinset) : MixedGraph G where
-  rel u v := A u v = 1 ∨ A u v = Complex.I
-  underlying_iff u v := by
+  edgeSet := {p | A p.1 p.2 = 1 ∨ A p.1 p.2 = Complex.I}
+  underlying_iff' u v := by
     constructor
     · rintro ((h | h) | (h | h))
       · rw [← hG, hA.matrixGraph_adj_iff, h]; norm_num
@@ -570,7 +585,7 @@ theorem inHermitianGainSet_of_mixed {A : Matrix V V ℂ}
     (hH : A.IsHermitian) (h0 : ∀ u v, ¬ G.Adj u v → A u v = 0)
     (hmix : ∀ u v, G.Adj u v → A u v ∈ mixedGainFinset) :
     InHermitianGainSet fourthRootsSubgroup A := by
-  refine ⟨hH, fun v ↦ h0 v v (G.loopless.irrefl v), fun u v ↦ ?_⟩
+  refine inHermitianGainSet_iff.mpr ⟨hH, fun v ↦ h0 v v (G.loopless.irrefl v), fun u v ↦ ?_⟩
   by_cases h : G.Adj u v
   · exact Or.inr (mixedGainFinset_subset_fourthRootsSubgroup (hmix u v h))
   · exact Or.inl (h0 u v h)
@@ -688,7 +703,7 @@ namespace MixedGraph
 
 /-- Two mixed graphs `M₁, M₂ : MixedGraph G` are switching equivalent if their Hermitian
 adjacency matrices are switching equivalent over `fourthRootsSubgroup`. -/
-def IsSwitchingEquiv [Fintype V] [DecidableEq V] (M₁ M₂ : MixedGraph G) : Prop :=
+@[expose] def IsSwitchingEquiv [Fintype V] [DecidableEq V] (M₁ M₂ : MixedGraph G) : Prop :=
   Papers.arxiv_2103_13632.IsSwitchingEquiv fourthRootsSubgroup
     M₁.hermitianMatrix M₂.hermitianMatrix
 
@@ -711,7 +726,7 @@ variable [Fintype V] [DecidableEq V]
 
 /-- Switching equivalence on `MixedGraph G` is reflexive. -/
 theorem refl (M : MixedGraph G) : M.IsSwitchingEquiv M :=
-  Papers.arxiv_2103_13632.IsSwitchingEquiv.refl _
+  Papers.arxiv_2103_13632.IsSwitchingEquiv.refl M.hermitianMatrix
 
 /-- Switching equivalence on `MixedGraph G` is symmetric. -/
 theorem symm {M₁ M₂ : MixedGraph G} (h : M₁.IsSwitchingEquiv M₂) :
@@ -737,7 +752,8 @@ theorem isSwitchingEquiv_equivalence [Fintype V] [DecidableEq V] (G : SimpleGrap
   ⟨IsSwitchingEquiv.refl, IsSwitchingEquiv.symm, IsSwitchingEquiv.trans⟩
 
 /-- The setoid on `MixedGraph G` induced by switching equivalence. -/
-def switchingSetoid [Fintype V] [DecidableEq V] (G : SimpleGraph V) : Setoid (MixedGraph G) where
+@[expose] def switchingSetoid [Fintype V] [DecidableEq V] (G : SimpleGraph V) :
+    Setoid (MixedGraph G) where
   r := IsSwitchingEquiv
   iseqv := isSwitchingEquiv_equivalence G
 
@@ -747,7 +763,8 @@ theorem switchingSetoid_r [Fintype V] [DecidableEq V] {M₁ M₂ : MixedGraph G}
   Iff.rfl
 
 /-- The switching equivalence class `[M]` of a mixed graph `M : MixedGraph G`. -/
-def switchingClass [Fintype V] [DecidableEq V] (M : MixedGraph G) : Set (MixedGraph G) :=
+@[expose] def switchingClass [Fintype V] [DecidableEq V] (M : MixedGraph G) :
+    Set (MixedGraph G) :=
   {N | M.IsSwitchingEquiv N}
 
 theorem switchingClass_def [Fintype V] [DecidableEq V] (M : MixedGraph G) :
@@ -760,17 +777,15 @@ theorem mem_switchingClass_iff [Fintype V] [DecidableEq V] {M N : MixedGraph G} 
   Iff.rfl
 
 /-- A mixed graph `M : MixedGraph G` is *balanced* if every cycle of `G` has gain `1`. -/
-def IsBalanced (M : MixedGraph G) : Prop :=
+@[expose] def IsBalanced (M : MixedGraph G) : Prop :=
   Papers.arxiv_2103_13632.IsBalanced M.hermitianMatrix
 
 theorem isBalanced_def (M : MixedGraph G) :
-    M.IsBalanced ↔ Papers.arxiv_2103_13632.IsBalanced M.hermitianMatrix :=
-  Iff.rfl
+    M.IsBalanced ↔ Papers.arxiv_2103_13632.IsBalanced M.hermitianMatrix := by rfl
 
 @[simp, grind =]
 theorem isBalanced_iff (M : MixedGraph G) :
-    M.IsBalanced ↔ Papers.arxiv_2103_13632.IsBalanced M.hermitianMatrix :=
-  Iff.rfl
+    M.IsBalanced ↔ Papers.arxiv_2103_13632.IsBalanced M.hermitianMatrix := by rfl
 
 /-- Direct characterization of balanced mixed graphs in terms of cycles of `G`. -/
 theorem isBalanced_iff_forall_cycle (M : MixedGraph G) :
@@ -794,7 +809,10 @@ theorem walkGain_undirected (G : SimpleGraph V) {u v : V} (w : G.Walk u v) :
   induction w with
   | nil => rfl
   | cons hab q ih =>
-    rw [walkGain_cons, hermitianMatrix_apply_of_both hab hab.symm, ih, one_mul]
+    rw [walkGain_cons,
+      hermitianMatrix_apply_of_both ((undirected_rel G _ _).mpr hab)
+        ((undirected_rel G _ _).mpr hab.symm),
+      ih, one_mul]
 
 /-- The undirected mixed graph `MixedGraph.undirected G` is balanced. -/
 theorem undirected_isBalanced (G : SimpleGraph V) : (undirected G).IsBalanced :=
@@ -816,36 +834,36 @@ cospectral. -/
 theorem isBalanced_iff_isCospectral_adjMatrix [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
     (M : MixedGraph G) :
     M.IsBalanced ↔ IsCospectral (G.adjMatrix ℂ) M.hermitianMatrix := by
-  rw [isBalanced_iff_isCospectral_undirected, hermitianMatrix_undirected]
+  rw [isBalanced_iff_isCospectral_undirected M, hermitianMatrix_undirected]
 
 /-- A mixed graph `M : MixedGraph G` is *negative* if every cycle of `G` has gain `-1`. -/
-def IsNegative (M : MixedGraph G) : Prop :=
+@[expose] def IsNegative (M : MixedGraph G) : Prop :=
   ∀ (u : V) (c : G.Walk u u), c.IsCycle → walkGain M.hermitianMatrix c = -1
 
 theorem isNegative_def (M : MixedGraph G) :
-    M.IsNegative ↔ ∀ (u : V) (c : G.Walk u u), c.IsCycle → walkGain M.hermitianMatrix c = -1 :=
-  Iff.rfl
+    M.IsNegative ↔
+      ∀ (u : V) (c : G.Walk u u), c.IsCycle → walkGain M.hermitianMatrix c = -1 := by rfl
 
 @[simp, grind =]
 theorem isNegative_iff (M : MixedGraph G) :
-    M.IsNegative ↔ ∀ (u : V) (c : G.Walk u u), c.IsCycle → walkGain M.hermitianMatrix c = -1 :=
-  Iff.rfl
+    M.IsNegative ↔
+      ∀ (u : V) (c : G.Walk u u), c.IsCycle → walkGain M.hermitianMatrix c = -1 := by rfl
 
 /-- A mixed graph `M : MixedGraph G` is *imaginary* if every cycle of `G` has gain `i` or `-i`. -/
-def IsImaginary (M : MixedGraph G) : Prop :=
+@[expose] def IsImaginary (M : MixedGraph G) : Prop :=
   ∀ (u : V) (c : G.Walk u u), c.IsCycle →
     walkGain M.hermitianMatrix c = Complex.I ∨ walkGain M.hermitianMatrix c = -Complex.I
 
 theorem isImaginary_def (M : MixedGraph G) :
     M.IsImaginary ↔ ∀ (u : V) (c : G.Walk u u), c.IsCycle →
-      walkGain M.hermitianMatrix c = Complex.I ∨ walkGain M.hermitianMatrix c = -Complex.I :=
-  Iff.rfl
+      walkGain M.hermitianMatrix c = Complex.I ∨
+        walkGain M.hermitianMatrix c = -Complex.I := by rfl
 
 @[simp, grind =]
 theorem isImaginary_iff (M : MixedGraph G) :
     M.IsImaginary ↔ ∀ (u : V) (c : G.Walk u u), c.IsCycle →
-      walkGain M.hermitianMatrix c = Complex.I ∨ walkGain M.hermitianMatrix c = -Complex.I :=
-  Iff.rfl
+      walkGain M.hermitianMatrix c = Complex.I ∨
+        walkGain M.hermitianMatrix c = -Complex.I := by rfl
 
 /-- **Fundamental-cycle characterization of switching equivalence on mixed graphs**:
 two mixed graphs `M₁, M₂ : MixedGraph G` are switching equivalent if and only if they assign the
@@ -1388,5 +1406,13 @@ theorem card_switchingClasses_eq_four_pow_of_two_private_edges [Fintype V] [Deci
     card_fourthRootsSubgroup, fintypeCard_chord hF]
 
 end SwitchingClassBounds
+
+attribute [nolint defsWithUnderscore] MixedGraph.IsBalanced MixedGraph.IsDirectedEdge
+  MixedGraph.IsImaginary MixedGraph.IsNegative MixedGraph.IsSwitchingEquiv
+  MixedGraph.IsUndirectedEdge MixedGraph.edgeGainEquiv MixedGraph.edgeSet
+  MixedGraph.hermitianMatrix MixedGraph.instFintypeMixedGraph MixedGraph.ofHermitianMatrix
+  MixedGraph.rel MixedGraph.switchingClass MixedGraph.switchingSetoid MixedGraph.undirected
+  SwitchingClasses circleI fourthRootCircle fourthRootEquiv fourthRootsSubgroup
+  instFintypeFourthRootsSubgroup
 
 end Papers.arxiv_2103_13632

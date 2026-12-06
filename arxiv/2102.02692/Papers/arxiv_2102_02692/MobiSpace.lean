@@ -17,7 +17,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 /-!
 # Mobi Spaces and Affine Mobi Spaces
 
-This module formalizes Section 3 (`\label{sec_mobi_space}`) of Fatelo and Martins-Ferreira,
+This module formalizes Section 3 of Fatelo and Martins-Ferreira,
 *Mobility spaces and geodesics for the n-sphere* (`arXiv:2102.02692v1`), defining `A`-mobi spaces,
 affine `A`-mobi spaces, Proposition 3.1 (`(Y1)`–`(Y10)`), the self-action of a mobi algebra as
 an affine mobi space, the midpoint algebra induced on an affine mobi space, and the motivating
@@ -26,34 +26,33 @@ counterexamples showing why trigonometric/quadratic interpolations fail `(X2)`, 
 ## Main declarations
 
 - `Papers.arxiv_2102_02692.MobiSpace`: typeclass for an `A`-mobi space `(X, q)` satisfying
-  `(X1)`–`(X5)` (`\label{mobi_space}`).
+  `(X1)`–`(X5)`.
 - `Papers.arxiv_2102_02692.AffineMobiSpace`: typeclass extending `MobiSpace A X` with the
-  mediality/affineness law (`\label{affine}`).
+  mediality/affineness law.
 - `Papers.arxiv_2102_02692.instAffineMobiSpaceSelf`: every mobi algebra `A` is an affine
   `A`-mobi space over itself.
 - `Papers.arxiv_2102_02692.MobiSpace.q_comm_compl`, `q_half_comm`, `q_right_mobiMul`,
   `q_left_mobiCirc`, `q_midpointOp`, `q_half_comm_left`, `q_symm_midpointOp`, `q_triple_midpoint`,
-  `eq_q_half_of_q_comm`, `q_p_of_q_eq`: properties `(Y1)`–`(Y10)` of Proposition 3.1
-  (`\label{properties_space}`).
+  `eq_q_half_of_q_comm`, `q_p_of_q_eq`: properties `(Y1)`–`(Y10)` of Proposition 3.1.
 - `Papers.arxiv_2102_02692.not_mobiSpace_cos_sin`, `not_mobiSpace_cos_sin_half_pi`,
   `not_mobiSpace_cos_sq_sin_sq`, `not_mobiSpace_quadratic`: counterexamples from Section 3.
 
 ## Source correspondence
 
-- Definition 3.1 (`\label{mobi_space}`, `\label{space_0}`..`\label{space_homo}`)
-- Equation (18) (`\label{affine}`)
-- Proposition 3.1 (`\label{properties_space}`, `\label{Y1}`..`\label{Y10}`)
-- Section 3 counterexamples (Equation (19), `\label{trying}`, and accompanying formulas)
+- Definition 3.1
+- Equation (18)
+- Proposition 3.1
+- Section 3 counterexamples (Equation (19) and accompanying formulas)
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2102_02692
 
 open MobiAlgebra
 
 /-- An `A`-mobi space `(X, q)` over a mobi algebra `A` consists of a carrier `X` and a ternary
-operation `q : X → A → X → X` satisfying axioms `(X1)`–`(X5)` (`\label{mobi_space}`). -/
+operation `q : X → A → X → X` satisfying axioms `(X1)`–`(X5)`. -/
 class MobiSpace (A : Type*) [MobiAlgebra A] (X : Type*) where
   /-- The ternary geodesic/interpolation operation `q(x, a, y)`. -/
   q : X → A → X → X
@@ -73,14 +72,17 @@ class MobiSpace (A : Type*) [MobiAlgebra A] (X : Type*) where
 
 attribute [local simp] MobiSpace.space_0 MobiSpace.space_1 MobiSpace.space_idem
 
-/-- An affine `A`-mobi space (`\label{affine}`) is an `A`-mobi space `(X, q)` satisfying
+attribute [nolint defsWithUnderscore] MobiSpace.q
+
+/-- An affine `A`-mobi space is an `A`-mobi space `(X, q)` satisfying
 `q(q(x₁, a, y₁), 1/2, q(x₂, a, y₂)) = q(q(x₁, 1/2, x₂), a, q(y₁, 1/2, y₂))`. -/
 class AffineMobiSpace (A : Type*) [MobiAlgebra A] (X : Type*) extends MobiSpace A X where
-  /-- Affineness / mediality law (`\label{affine}`). -/
+  /-- Affineness / mediality law. -/
   space_affine (x₁ x₂ y₁ y₂ : X) (a : A) :
     q (q x₁ a y₁) half (q x₂ a y₂) = q (q x₁ half x₂) a (q y₁ half y₂)
 
-/-- Every mobi algebra `(A, p)` is an affine `A`-mobi space over itself (`\label{sec_mobi_alg}`). -/
+/-- Every mobi algebra `(A, p)` is an affine `A`-mobi space over itself. -/
+@[nolint defsWithUnderscore]
 instance instAffineMobiSpaceSelf (A : Type*) [MobiAlgebra A] : AffineMobiSpace A A where
   q := p
   space_0 := alg_0
@@ -98,7 +100,7 @@ variable {A : Type*} [MobiAlgebra A] {X : Type*} [MobiSpace A X]
 
 local notation "q(" x ", " a ", " y ")" => MobiSpace.q (A := A) x a y
 
-/-- Proposition 3.1 `(Y1)` (`\label{Y1}`): `q(y, a, x) = q(x, \overline{a}, y)`. -/
+/-- Proposition 3.1 `(Y1)`: `q(y, a, x) = q(x, \overline{a}, y)`. -/
 theorem q_comm_compl (x y : X) (a : A) :
     q(y, a, x) = q(x, compl a, y) := by
   calc
@@ -106,7 +108,7 @@ theorem q_comm_compl (x y : X) (a : A) :
     _ = q(x, p one a zero, y) := space_homo x y one a zero
     _ = q(x, compl a, y) := by rw [compl_def]
 
-/-- Proposition 3.1 `(Y2)` (`\label{Y2}`): `q(y, 1/2, x) = q(x, 1/2, y)`. -/
+/-- Proposition 3.1 `(Y2)`: `q(y, 1/2, x) = q(x, 1/2, y)`. -/
 theorem q_half_comm (x y : X) :
     q(y, half, x) = q(x, half, y) := by
   rw [q_comm_compl, compl_half]
@@ -118,7 +120,7 @@ theorem space_cancel_left {x₁ x₂ y : X} (h : q(x₁, half, y) = q(x₂, half
   rw [← q_half_comm x₁ y, ← q_half_comm x₂ y] at h
   exact space_cancel h
 
-/-- Proposition 3.1 `(Y3)` (`\label{Y3}`): `q(x, a, q(x, b, y)) = q(x, a · b, y)`. -/
+/-- Proposition 3.1 `(Y3)`: `q(x, a, q(x, b, y)) = q(x, a · b, y)`. -/
 theorem q_right_mobiMul (x y : X) (a b : A) :
     q(x, a, q(x, b, y)) = q(x, mobiMul a b, y) := by
   calc
@@ -126,7 +128,7 @@ theorem q_right_mobiMul (x y : X) (a b : A) :
     _ = q(x, p zero a b, y) := space_homo x y zero a b
     _ = q(x, mobiMul a b, y) := by rw [mobiMul_def]
 
-/-- Proposition 3.1 `(Y4)` (`\label{Y4}`): `q(q(x, a, y), b, y) = q(x, a ∘ b, y)`. -/
+/-- Proposition 3.1 `(Y4)`: `q(q(x, a, y), b, y) = q(x, a ∘ b, y)`. -/
 theorem q_left_mobiCirc (x y : X) (a b : A) :
     q(q(x, a, y), b, y) = q(x, mobiCirc a b, y) := by
   calc
@@ -136,13 +138,13 @@ theorem q_left_mobiCirc (x y : X) (a b : A) :
     _ = q(y, compl (mobiCirc a b), x) := by rw [compl_mobiCirc]
     _ = q(x, mobiCirc a b, y) := (q_comm_compl y x (mobiCirc a b)).symm
 
-/-- Proposition 3.1 `(Y5)` (`\label{Y7}`):
+/-- Proposition 3.1 `(Y5)`:
 `q(q(x, a, y), 1/2, q(x, b, y)) = q(x, a ⊕ b, y)`. -/
 theorem q_midpointOp (x y : X) (a b : A) :
     q(q(x, a, y), half, q(x, b, y)) = q(x, midpointOp a b, y) := by
   rw [midpointOp_def, space_homo]
 
-/-- Proposition 3.1 `(Y6)` (`\label{Y6}`):
+/-- Proposition 3.1 `(Y6)`:
 `q(x, 1/2, q(x, a, y)) = q(x, a, q(x, 1/2, y))`. -/
 theorem q_half_comm_left (x y : X) (a : A) :
     q(x, half, q(x, a, y)) = q(x, a, q(x, half, y)) := by
@@ -154,7 +156,7 @@ theorem q_half_comm_left (x y : X) (a : A) :
     _ = q(q(x, zero, y), a, q(x, half, y)) := (space_homo x y zero a half).symm
     _ = q(x, a, q(x, half, y)) := by simp only [space_0]
 
-/-- Proposition 3.1 `(Y7)` (`\label{Y5}`):
+/-- Proposition 3.1 `(Y7)`:
 `q(q(x, a, y), 1/2, q(y, a, x)) = q(x, 1/2, y)`. -/
 theorem q_symm_midpointOp (x y : X) (a : A) :
     q(q(x, a, y), half, q(y, a, x)) = q(x, half, y) := by
@@ -166,7 +168,7 @@ theorem q_symm_midpointOp (x y : X) (a : A) :
       rw [p_comm_compl (compl a) half a, compl_half]
     _ = q(x, half, y) := by rw [p_compl_half_self]
 
-/-- Proposition 3.1 `(Y8)` (`\label{Y8}`):
+/-- Proposition 3.1 `(Y8)`:
 `q(q(q(x, a, y), b, x), 1/2, q(x, b, q(x, c, y))) = q(x, 1/2, q(x, p(a, b, c), y))`. -/
 theorem q_triple_midpoint (x y : X) (a b c : A) :
     q(q(q(x, a, y), b, x), half, q(x, b, q(x, c, y))) = q(x, half, q(x, p a b c, y)) := by
@@ -177,7 +179,7 @@ theorem q_triple_midpoint (x y : X) (a b c : A) :
     ← q_comm_compl x (q(x, a, y)) b] at h1
   exact h1.symm
 
-/-- Proposition 3.1 `(Y9)` (`\label{Y9}`):
+/-- Proposition 3.1 `(Y9)`:
 `q(x, a, y) = q(y, a, x) → q(x, a, y) = q(x, 1/2, y)`. -/
 theorem eq_q_half_of_q_comm {x y : X} {a : A} (h : q(x, a, y) = q(y, a, x)) :
     q(x, a, y) = q(x, half, y) := by
@@ -185,7 +187,7 @@ theorem eq_q_half_of_q_comm {x y : X} {a : A} (h : q(x, a, y) = q(y, a, x)) :
   rw [← h, space_idem] at h1
   exact h1
 
-/-- Proposition 3.1 `(Y10)` (`\label{Y10}`):
+/-- Proposition 3.1 `(Y10)`:
 `q(x, a, y) = q(x, b, y) → q(x, p(a, t, b), y) = q(x, a, y)` for all `t`. -/
 theorem q_p_of_q_eq {x y : X} {a b : A} (h : q(x, a, y) = q(x, b, y)) (t : A) :
     q(x, p a t b, y) = q(x, a, y) := by
@@ -200,7 +202,7 @@ variable {A : Type*} [MobiAlgebra A] {X : Type*} [AffineMobiSpace A X]
 local notation "q(" x ", " a ", " y ")" => MobiSpace.q (A := A) x a y
 
 /-- In an affine `A`-mobi space, the midpoint operation `(x, y) ↦ q(x, 1/2, y)` satisfies the
-medial law `(x ⊕ y) ⊕ (z ⊕ w) = (x ⊕ z) ⊕ (y ⊕ w)` (`\label{medial}`). -/
+medial law `(x ⊕ y) ⊕ (z ⊕ w) = (x ⊕ z) ⊕ (y ⊕ w)`. -/
 theorem affine_midpoint_medial (x y z w : X) :
     q(q(x, half, y), half, q(z, half, w)) = q(q(x, half, z), half, q(y, half, w)) :=
   AffineMobiSpace.space_affine x z y w half
@@ -255,7 +257,7 @@ theorem not_mobiSpace_cos_sin_half_pi :
       _ = 1 := one_pow 2
   norm_num at h2
 
-/-- Section 3 counterexample 3 (`\label{trying}`):
+/-- Section 3 counterexample 3:
 `q(x, t, y) = x cos²(t π / 2) + y sin²(t π / 2)` on `ℝ` over `[0, 1]` fails axiom `(X5)`
 at `x = 1, y = 0, r = 1/3, t = 1/3, s = 1`. -/
 theorem not_mobiSpace_cos_sq_sin_sq :

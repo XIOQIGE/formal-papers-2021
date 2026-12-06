@@ -88,7 +88,7 @@ noncomputable section
 public section
 
 open Filter Metric Set Topology
-open scoped ContDiff NNReal RealInnerProductSpace
+open scoped ContDiff Manifold NNReal RealInnerProductSpace
 
 namespace Papers.arxiv_2103_16343
 
@@ -231,7 +231,8 @@ theorem isGSOperatorAt_of_isHyperbolicSink
     {U : Set (EuclideanSpace ℝ (Fin n))} {X : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
     (hU : IsOpen U) (h0 : (0 : EuclideanSpace ℝ (Fin n)) ∈ U)
     (hX : ContDiffOn ℝ 1 X U) (hsink : IsHyperbolicSink X 0) :
-    IsGSOperatorAt (derivationalOp X) 0 := by
+    IsGSOperatorAt 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) (derivationalOp X) 0 := by
+  rw [isGSOperatorAt_modelSpace_iff]
   intro f c hflat hineq
   obtain ⟨W_f, hWf_nhds, hWf_cd⟩ :=
     hflat.1.contDiffOn (m := (1 : ℕ)) (WithTop.coe_le_coe.mpr le_top) (by simp)
@@ -300,11 +301,13 @@ theorem isGSOperatorAt_of_isHyperbolicSource
     {U : Set (EuclideanSpace ℝ (Fin n))} {X : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
     (hU : IsOpen U) (h0 : (0 : EuclideanSpace ℝ (Fin n)) ∈ U)
     (hX : ContDiffOn ℝ 1 X U) (hsource : IsHyperbolicSource X 0) :
-    IsGSOperatorAt (derivationalOp X) 0 := by
+    IsGSOperatorAt 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) (derivationalOp X) 0 := by
+  rw [isGSOperatorAt_modelSpace_iff]
   intro f c hflat hineq
   have hsink : IsHyperbolicSink (-X) 0 :=
     (isHyperbolicSource_iff_neg_isHyperbolicSink X 0).mp hsource
-  refine isGSOperatorAt_of_isHyperbolicSink hU h0 hX.neg hsink f c hflat ?_
+  refine (isGSOperatorAt_modelSpace_iff (derivationalOp (-X)) 0).mp
+    (isGSOperatorAt_of_isHyperbolicSink hU h0 hX.neg hsink) f c hflat ?_
   filter_upwards [hineq] with x hx
   have hop_neg : derivationalOp (-X) f x = -derivationalOp X f x := by
     rw [derivationalOp_def, derivationalOp_def]
@@ -645,8 +648,8 @@ theorem witness_multidim_rotational_source :
       IsHyperbolicSource h 0 ∧
       IsHyperbolicSink (-h) 0 ∧
       IsLyapunovFunction (-h) (fun x ↦ ‖x‖ ^ 2) (ball 0 1) 0 ∧
-      IsGSOperatorAt (derivationalOp h) 0 ∧
-      IsGSOperatorAt (derivationalOp (-h)) 0 := by
+      IsGSOperatorAt 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) (derivationalOp h) 0 ∧
+      IsGSOperatorAt 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) (derivationalOp (-h)) 0 := by
   let H_lin : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2) :=
     { toFun := fun x ↦ WithLp.toLp 2 ![x 0 - x 1, x 0 + x 1]
       map_add' := fun x y ↦ by

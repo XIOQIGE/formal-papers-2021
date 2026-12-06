@@ -22,7 +22,7 @@ This formalization covers all definitions, preliminaries, lemmas, and main exist
 - **Ambrosetti–Rabinowitz growth bounds & Palais–Smale compactness** (Lemma 2.3, Lemma 2.5): sub- and super-quadratic bounds under `(H1)` and `(H2)`, and Palais–Smale compactness of $I$ via Rellich weak-to-uniform compactness on $D_0^{1,2}(0, T) \hookrightarrow C([0, T])$.
 - **Mountain pass existence theorem & joint non-vacuity** (Theorem 1.2): existence of a nontrivial critical point $g \in D_0^{1,2}(0, T)$ with $I(g) \ge \alpha > 0$ and a nontrivial weak solution $u \in W_0^{1,2}(0, T)$ under `(H1)`–`(H3)`, accompanied by an explicit non-degenerate witness on $[0, 1]$ where all hypotheses hold jointly and $u = 0$ is not a solution.
 
-Two minor statement discrepancies in `arXiv:2103.16114v1` (the $L^1$ integrability hypothesis in Lemma 2.3 and the impulse-sum sign in display `(2.7)`) are documented with counterexamples and sharp statements in [Formalization Notes](#formalization-notes).
+Three minor statement discrepancies in `arXiv:2103.16114v1` (the $L^1$ integrability hypothesis in Lemma 2.3, the impulse-sum sign in display `(2.7)`, and the path-domain typo in Theorem 2.2) are documented in [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
@@ -35,7 +35,7 @@ Two minor statement discrepancies in `arXiv:2103.16114v1` (the $L^1$ integrabili
 
 ## Formalization Notes
 
-This note records two statement discrepancies in the compiled LaTeX source `main.tex` (`arXiv:2103.16114v1`) together with compiling Lean 4 counterexamples and sharp statements.
+This note records three statement discrepancies in the compiled LaTeX source `main.tex` (`arXiv:2103.16114v1`) together with compiling Lean 4 counterexamples and sharp statements.
 
 ### 1. Missing $L^1$ Domination Hypothesis `(H1)` in Lemma 2.3 (lines 358–365)
 
@@ -51,3 +51,9 @@ This note records two statement discrepancies in the compiled LaTeX source `main
 - **Discrepancy**: In `(2.5)` (line 315), the linear impulse contribution to $I(u)$ carries a minus sign, $-\sum_{i=1}^N (\alpha_{i-1} - \alpha_i) u(t_i)$. Differentiating $I$ with respect to $u$ in direction $v$ therefore yields $-\sum_{i=1}^N (\alpha_{i-1} - \alpha_i) v(t_i)$ rather than $+\sum_{i=1}^N [\alpha_{i-1} - \alpha_i] v(t_i)$. With this minus sign, the critical-point condition $I'(u)v = 0$ matches the weak formulation `(2.4)` (lines 303–308).
 - **Counterexample (`erratum_eq12_sign_counterexample` in `Papers.arxiv_2103_16114.VariationalFunctional`)**: Take $N = 1$, $T = 1$, $s_0 = 0 < t_1 = 1/4 < s_1 = 1/2 < t_2 = 1$, $\alpha_0 = 1$, $\alpha_1 = 0$, $F = 0$, $p = 0$, $u = 0$, and $v \in D_0^{1,2}(0, 1)$ with continuous representative $v(t) = \sin(\pi t)$. All standing hypotheses and `(H1)` hold, the true Fréchet derivative is $I'(0)v = -v(1/4) = -\sqrt{2}/2$, and the printed formula in `(2.7)` evaluates to $+v(1/4) = +\sqrt{2}/2 \ne I'(0)v$.
 - **Repaired statements**: `fderiv_energyFunctional_apply` proves the exact derivative formula with $-\sum_{i=1}^N (\alpha_{i-1} - \alpha_i) v(t_i)$, and `isWeakSolution_iff_fderiv_energyFunctional_eq_zero` proves the equivalence between critical points of $I$ and weak solutions of `(1.1)`.
+
+### 3. Path-Domain Typo in Theorem 2.2 (line 257)
+
+- **Source statement**: Theorem 2.2 (`main.tex`, lines 250–258 of `arXiv:2103.16114v1`) characterizes the minimax critical value of a $C^1$ functional $I : E \to \mathbb{R}$ on an arbitrary real Banach space $E$ as $c = \inf_{g \in \Gamma} \max_{s \in [0, 1]} I(g(s))$, where line 257 prints $\Gamma = \{g \in C([0, T], E) \mid g(0) = 0,\, g(1) = e\}$.
+- **Discrepancy**: The symbol $T$ is unbound in the abstract Banach-space statement of Theorem 2.2, whereas line 256 takes $\max_{s \in [0, 1]} I(g(s))$, the endpoint condition evaluates $g(1) = e$, and the cited source (Rabinowitz, 1986, Theorem 2.2) uses $C([0, 1], E)$. Thus $C([0, T], E)$ is a typographical slip for $C([0, 1], E)$.
+- **Repaired statement**: `mountain_pass_theorem` (in `Papers.arxiv_2103_16114.Preliminaries`) takes the minimax value `TauCeti.originMountainPassLevel I e` over the unit-interval path family `TauCeti.originMountainPassPaths e` ($g \in C([0, 1], E)$ with $g(0) = 0$ and $g(1) = e$).

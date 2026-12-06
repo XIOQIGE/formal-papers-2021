@@ -6,9 +6,10 @@ lemma, proposition, theorem, corollary, remark, and concrete example in the pape
 `namespace Papers.arxiv_2104_06748` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) on canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib`.
 
-Local statement discrepancies in two concrete examples (and a generalization of Corollary 2.12)
-are documented with formal counterexamples and repairs in `## Formalization Notes` (none affects
-any main theorem, proposition, lemma, or corollary):
+Local statement discrepancies in two concrete examples (together with generalizations of Corollaries
+2.8 and 2.12 and standard Lean nonemptiness/totalization preconditions) are documented with formal
+counterexamples and repairs in `## Formalization Notes` (none weakens any main theorem, proposition,
+lemma, or corollary):
 - In Example 2.5 (`main.tex`, lines 359 and 373), two intermediate sub-claims omit
   small boundary conditions ($k(x, y) \ge 2$ for the $Tx = Ty$ zero-entry case and $n > 1$ for
   $d(\overline{n}, T\overline{n}) = 1/3$), formalized with counterexamples
@@ -21,15 +22,19 @@ any main theorem, proposition, lemma, or corollary):
   restricting to positive integers ($\mathbb{N}_+$) makes $B(b^*, d(b^*, Tb^*))$ a minimal
   $T$-invariant ball (`Papers.arxiv_2104_06748.example2_4_pnat_shift_summary` and
   `Papers.arxiv_2104_06748.example2_4_pnat_summary`).
+- In Corollary 2.12 (`main.tex`, lines 453–455), the source hypothesis $b^* \in M \setminus A$ is
+  contradictory with $Tb^* = b^*$, $T(A) \subseteq A$, and strict contractivity on $A \cup \{b^*\}$
+  (`Papers.arxiv_2104_06748.mem_of_isFixedPt_of_isStrictlyContractiveOn`), and is omitted (as in
+  Corollary 2.8) to give a strictly stronger, non-vacuous statement.
 
 ## Formalization Notes
 
-The notes below record local boundary and statement discrepancies in Examples 2.5 and 2.7, as well
-as a generalization of Corollary 2.12, in Karim Chaira and Samih Lazaiz, *Best proximity points in
-ultrametric spaces* (`arXiv:2104.06748v1`, `main.tex`), together with their formal counterexamples
-and amended statements in `Papers/arxiv_2104_06748/SequenceExamples.lean` and
-`Papers/arxiv_2104_06748/MainResults.lean` (all proved under standard Lean axioms). None of these
-local notes weaken any of the main theorems, propositions, lemmas, or corollaries in the paper.
+The notes below record local boundary and statement discrepancies in Examples 2.5 and 2.7,
+generalizations of Corollaries 2.8 and 2.12, and standard Lean nonemptiness/totalization
+preconditions in Karim Chaira and Samih Lazaiz, *Best proximity points in ultrametric spaces*
+(`arXiv:2104.06748v1`, `main.tex`), together with their formal witnesses and amended statements in
+`Papers/arxiv_2104_06748/` (all proved under standard Lean axioms). None of these notes weakens any
+of the main theorems, propositions, lemmas, or corollaries in the paper.
 
 ---
 
@@ -123,8 +128,11 @@ if $z_3 \ne 0$.
 
 ---
 
-### 3. Theorem 2.11 and Corollary 2.12 (`main.tex`, lines 444–455, `arXiv:2104.06748v1`): Strict Contractivity on $A \cup B$ and $A \cup \{b^*\}$
+### 3. Corollary 2.8, Theorem 2.11, and Corollary 2.12 (`main.tex`, lines 417–419 and 444–455, `arXiv:2104.06748v1`)
 
+- In **Corollary 2.8** (`Papers.arxiv_2104_06748.exists_bestApproximation_fixedPt_or_minimalInvariantBall`),
+  the Lean statement omits the source restriction $b^* \in M \setminus A$ and proves the result
+  for any $b^* \in M$, yielding a strictly more general theorem.
 - In **Theorem 2.11** (`Papers.arxiv_2104_06748.exists_bestProximityPair_fixedPt_of_isStrictlyContractive`),
   the hypotheses that $T$ is noncyclic ($T(A) \subseteq A$, $T(B) \subseteq B$) and strictly
   contractive on $A \cup B$ imply that any fixed points $a^* \in A$ and $b^* \in B$ satisfy
@@ -135,10 +143,36 @@ if $z_3 \ne 0$.
 - In **Corollary 2.12**, the source statement additionally assumes $b^* \in M \setminus A$ alongside
   $Tb^* = b^*$, $T(A) \subseteq A$, and strict contractivity of $T$ on $A \cup \{b^*\}$. Under these
   assumptions, any fixed point $a^* \in A$ satisfies $a^* = b^* \in A$, so the source condition
-  $b^* \in M \setminus A$ is vacuously unsatisfiable. The Lean declaration
+  $b^* \in M \setminus A$ is vacuously unsatisfiable
+  (`Papers.arxiv_2104_06748.mem_of_isFixedPt_of_isStrictlyContractiveOn`). The Lean declaration
   `Papers.arxiv_2104_06748.existsUnique_bestApproximation_fixedPt_of_isStrictlyContractive`
   generalizes Corollary 2.12 by omitting the assumption $b^* \notin A$, yielding a strictly stronger,
   non-vacuous statement (satisfied when $b^* \in A$).
+
+---
+
+### 4. Standard Lean Nonemptiness and Totalization Preconditions
+
+- **Nonemptiness of subspaces and ambient spaces**: In Lean, `TauCeti.SphericallyCompleteSpace (∅ : Set M)`
+  holds vacuously because there are no sequences `ℕ → ∅`, whereas an empty subset has no best
+  approximations, fixed points, or minimal invariant balls. Accordingly, `IsProximinalPair` and
+  `IsSphericallyCompletePair` include `A.Nonempty` and `B.Nonempty` (matching `main.tex`, line 95),
+  and `isProximinal_of_sphericallyCompleteSpace` (Theorem 1.6), Corollary 2.8, and Corollary 2.12
+  include explicit `hA : A.Nonempty`, while `existsUnique_fixedPt_of_isStrictlyContractive` takes
+  `[Nonempty M]`.
+- **Nonnegative ball radii (`0 ≤ r`)**: In Mathlib, `closedBall x r = ∅` when `r < 0`. Thus
+  `IsMinimalInvariantBall`, `IsMinimalInvariantBallOn`, Theorem 1.12
+  (`exists_fixedPt_in_invariant_closedBall_of_hasWeakRegularProperty`),
+  `sphericallyCompleteSpace_closedBall`, and `isLeast_radius_closedBall_diam` (Proposition 3.1)
+  include `0 ≤ r` (`0 ≤ r₀`, `0 ≤ R`).
+- **Upper boundedness in `Filter.limsup`**: Mathlib's `ℝ`-valued `Filter.limsup` defaults to `0`
+  on sequences that are not bounded above. `HasWeakRegularProperty` and `HasWeakRegularPropertyOn`
+  (Definition 1.11) include `IsBoundedUnder (· ≤ ·) atTop` so that unbounded sequences do not
+  falsely satisfy `limsup < dist x (T x)`; for nonexpansive maps this condition holds automatically
+  (`Papers.arxiv_2104_06748.IsNonexpansive.hasWeakRegularProperty_of_limsup_lt`).
+- **Positive parameter `0 < p` in Example 2.6**: The source specifies "a fixed larger natural
+  number" (`main.tex`, line 393); `0 < p` excludes `p = 0`, where `3⁻⁰ = 1` and
+  `B(0, 1) = B(1, 1) = ℤ_[3]`.
 
 ## Source & Attribution
 
@@ -167,8 +201,6 @@ if $z_3 \ne 0$.
 - `Papers/arxiv_2104_06748/SequenceExamples.lean`: Example 2.5 (prefix-product mapping on 0-indexed
   natural-number sequences) and Example 2.7 (prefix-product mapping on nonnegative and positive
   integer sequence spaces).
-- `Papers/arxiv_2104_06748.lean` (`Papers.arxiv_2104_06748`): Top-level umbrella module re-exporting
-  all submodules.
 
 ## Source-to-Lean Correspondence
 
@@ -184,21 +216,21 @@ if $z_3 \ne 0$.
 | Definition 1.8 (lines 140–145) | `IsNonexpansive`, `IsNonexpansiveOn` | `Defs.lean` |
 | Theorem 1.9 (lines 149–151) | `exists_minimalInvariantBall_subset_closedBall_dist_self`, `exists_fixedPt_or_minimalInvariantBall`, `exists_fixedPt_or_minimalInvariantBallOn` | `Preliminaries.lean` |
 | Definition 1.10 & Remark (lines 158–166) | `IsStrictlyContractive`, `IsStrictlyContractiveOn`, `IsStrictlyContractiveOnOrbit`, `IsStrictlyContractiveOnOrbitOn`, `IsStrictlyContractive.isStrictlyContractiveOnOrbit` | `Defs.lean` |
-| Definition 1.11 (lines 168–172) | `HasWeakRegularProperty`, `HasWeakRegularPropertyOn` | `Defs.lean` |
+| Definition 1.11 (lines 168–172) | `HasWeakRegularProperty`, `HasWeakRegularPropertyOn`, `IsNonexpansive.hasWeakRegularProperty_of_limsup_lt` | `Defs.lean` |
 | Theorem 1.12 (lines 176–178) | `exists_fixedPt_in_invariant_closedBall_of_hasWeakRegularProperty`, `exists_fixedPt_of_hasWeakRegularProperty`, `exists_fixedPt_in_inter_closedBall_of_hasWeakRegularPropertyOn` | `Preliminaries.lean` |
 | Lemma 2.1 (lines 188–221) | `proximalSubset_nonempty_and_eq_of_isProximinal`, `proximalSubset_nonempty_and_eq_of_diam_le_setInfDist`, `dist_eq_setInfDist_of_mem_proximalSubset`, `proximalSubset_eq_inter_closedBall` | `MainResults.lean` |
 | Example 2.1 (lines 225–239) | `ReciprocalPosNat`, `evenPosNatSet`, `oddPosNatSet`, `isProximinalPair_even_odd`, `setInfDist_even_odd`, `diam_oddPosNatSet`, `diam_evenPosNatSet`, `example2_1_summary` | `Examples.lean` |
 | Proposition 2.2 (lines 243–283) | `sphericallyCompleteSpace_proximalSubset_left`, `sphericallyCompleteSpace_proximalSubset_right`, `isSphericallyCompletePair_proximalSubset`, `question1Statement_of_isSphericallyCompletePair` | `MainResults.lean` |
 | Theorem 2.3 (lines 287–343) | `mapsTo_proximalSubset_of_isNoncyclicMap`, `exists_bestProximityPair_minimalInvariantBallOn`, `exists_bestProximityPair_fixedPt_or_minimalInvariantBall`, `exists_bestProximityPair_fourWay_dichotomy` | `MainResults.lean` |
 | Remark 2.4 (lines 299–301) | `dist_eq_of_mem_closedBall_of_notMem`, `dist_eq_of_disjoint_closedBall`, `dist_eq_of_mem_ball_of_notMem`, `dist_eq_of_disjoint_ball` | `Preliminaries.lean` |
-| Example 2.5 (lines 345–388) | `ReciprocalSeq`, `example2_2Map`, `example2_2Map_ne_of_firstDiff_eq_one_and_zero_at_zero`, `dist_constNatSeq_example2_2Map_zero_one`, `isNonexpansive_example2_2Map`, `example2_2Ball`, `setInfDist_example2_2Ball`, `diam_example2_2Ball`, `isFixedPt_example2_2`, `exists_fixedPt_mem_closedBall_example2_2Map`, `example2_2_summary` | `SequenceExamples.lean` |
+| Example 2.5 (lines 345–388) | `ReciprocalSeq`, `example22Map`, `example2_2Map_ne_of_firstDiff_eq_one_and_zero_at_zero`, `dist_constNatSeq_example2_2Map_zero_one`, `isNonexpansive_example2_2Map`, `example22Ball`, `setInfDist_example2_2Ball`, `diam_example2_2Ball`, `isFixedPt_example2_2`, `exists_fixedPt_mem_closedBall_example2_2Map`, `example2_2_summary` | `SequenceExamples.lean` |
 | Example 2.6 (lines 392–402) | `padicThreeBallZero`, `padicThreeBallOne`, `padicThreeShift`, `setInfDist_padicThreeBalls`, `diam_padicThreeBallOne`, `example2_3_summary` | `Examples.lean` |
-| Example 2.7 (lines 406–415) | `OneBasedReciprocalSeq`, `example2_4Map`, `not_isMinimalInvariantBall_example2_4_nat`, `example2_4_nat_setup_and_not_isMinimalInvariantBall`, `example2_4_pnat_shift_summary`, `example2_4_pnat_summary` | `SequenceExamples.lean` |
+| Example 2.7 (lines 406–415) | `OneBasedReciprocalSeq`, `example24Map`, `not_isMinimalInvariantBall_example2_4_nat`, `example2_4_nat_setup_and_not_isMinimalInvariantBall`, `example2_4_pnat_shift_summary`, `example2_4_pnat_summary` | `SequenceExamples.lean` |
 | Corollary 2.8 (lines 417–419) | `exists_bestApproximation_fixedPt_or_minimalInvariantBall` | `MainResults.lean` |
 | Theorem 2.9 (lines 424–435) | `exists_bestProximityPair_fixedPt_of_hasWeakRegularProperty` | `MainResults.lean` |
 | Corollary 2.10 (lines 439–442) | `IsNonexpansive.hasWeakRegularProperty_of_isStrictlyContractiveOnOrbit`, `exists_bestProximityPair_fixedPt_of_isStrictlyContractiveOnOrbit` | `Defs.lean`, `MainResults.lean` |
 | Theorem 2.11 (lines 444–449) | `existsUnique_fixedPt_of_isStrictlyContractive`, `exists_bestProximityPair_fixedPt_of_isStrictlyContractive` | `MainResults.lean` |
-| Corollary 2.12 (lines 453–455) | `existsUnique_bestApproximation_fixedPt_of_isStrictlyContractive` | `MainResults.lean` |
+| Corollary 2.12 (lines 453–455) | `existsUnique_bestApproximation_fixedPt_of_isStrictlyContractive`, `mem_of_isFixedPt_of_isStrictlyContractiveOn` | `MainResults.lean` |
 | Section 3 Concluding remarks (lines 459–464) | `exists_bestProximityPair_dist_apply_eq_setInfDist`, `dist_apply_eq_setInfDist_of_isCyclicMap`, `isBestProximityPoint_restrict_of_isCyclicMap` | `MainResults.lean` |
 | Proposition 3.1 & observation (lines 469–476) | `closedBall_diam_eq_closedBall`, `isLeast_radius_closedBall_diam`, `inter_nonempty_and_setInfDist_eq_zero_of_closedBall` | `MainResults.lean` |
 | Example 3.2 (lines 481–483) | `FourPointSpace`, `fourPointSetA`, `fourPointSetB`, `diam_fourPointSetB`, `setInfDist_fourPointSets`, `example3_1_summary` | `Examples.lean` |

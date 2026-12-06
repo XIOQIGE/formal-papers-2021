@@ -19,8 +19,8 @@ public import Papers.arxiv_2103_12868.DriftBound
 This module formalizes the stochastic Lyapunov preliminaries and the stability and exponential
 convergence theorems for the regularized high-order tuner (HOT) under noisy gradients:
 
-1. **Euclidean-space stochastic Lyapunov theorems (``,
-   ``)**: `stochasticStable_convergence_prob_ge`,
+1. **Euclidean-space stochastic Lyapunov theorems (`Theorem 2.1`,
+   `Theorem 2.2`)**: `stochasticStable_convergence_prob_ge`,
    `stochasticStable_asympStableInProb`, `stochasticRate_exp_decay`, and
    `stochasticRate_globallyASExpStable`, specializing
    `ProbabilityTheory.stochasticLyapunov_convergence_measure_ge`,
@@ -28,20 +28,20 @@ convergence theorems for the regularized high-order tuner (HOT) under noisy grad
    `ProbabilityTheory.stochasticLyapunov_exp_decay_rate`, and
    `ProbabilityTheory.stochasticLyapunov_globallyASExpStable` to `EuclideanSpace ℝ (Fin n)`.
 2. **Unconditional mean-square stability and exponential convergence in expectation
-   (``, ``)**: `integral_lyapProcess_le_max`,
+   (`Theorem 4.1`, `Theorem 4.2`)**: `integral_lyapProcess_le_max`,
    `integral_norm_vartheta_sub_thetaStar_sq_le`, `integral_norm_theta_sub_vartheta_sq_le`,
    and `integral_lyapProcess_excess_le`, proving uniform $L^2$ boundedness and geometric decay
    of the expected Lyapunov excess above `expSetBoundK` under the standing conditional first- and
    second-moment noise bounds alone.
 3. **Almost-sure $\ell_\infty$ boundedness and exponential convergence under bounded noise
-   (``, ``)**: `ae_lyapProcess_le_max_of_bdd_noise`,
+   (`Theorem 4.1`, `Theorem 4.2`)**: `ae_lyapProcess_le_max_of_bdd_noise`,
    `ae_bddAbove_vartheta_sub_thetaStar_of_bdd_noise`,
    `ae_bddAbove_theta_sub_vartheta_of_bdd_noise`, `ae_lyapProcess_excess_le_of_bdd_noise`, and
    `ae_infDist_lyapProcess_Icc_le_of_bdd_noise`, proving almost-sure sample-path boundedness and
    geometric convergence to `[0, K]` when the additive noise is uniformly bounded almost surely.
 4. **Noise-free exponential decay and truncated-Lyapunov LaSalle bridge
-   (``–``)**: `noisefree_lyapProcess_exp_decay` and
-   `ae_bddAbove_of_truncatedLyap_drift`.
+   (`Eq. (20)`–`Eq. (22)`)**: `noisefree_lyapProcess_exp_decay`,
+   `condExp_truncatedLyap_sub_le_of_bdd_noise`, and `ae_bddAbove_of_truncatedLyap_drift`.
 
 ## Main declarations
 
@@ -67,31 +67,32 @@ convergence theorems for the regularized high-order tuner (HOT) under noisy grad
   convergence of `V_k` to the compact interval `[0, K]` at rate `1 - α` under bounded noise.
 * `Papers.arxiv_2103_12868.noisefree_lyapProcess_exp_decay`,
   `Papers.arxiv_2103_12868.truncatedLyap`, `Papers.arxiv_2103_12868.truncatedDissipation`,
-  `Papers.arxiv_2103_12868.ae_bddAbove_of_truncatedLyap_drift`: noise-free exponential decay and
-  LaSalle invariance deduction from truncated supermartingale drift.
+  `Papers.arxiv_2103_12868.ae_bddAbove_of_truncatedLyap_drift`,
+  `Papers.arxiv_2103_12868.condExp_truncatedLyap_sub_le_of_bdd_noise`: noise-free exponential
+  decay and LaSalle invariance deduction from truncated supermartingale drift.
 
 ## Source correspondence
 
 * `arXiv:2103.12868v1` (`main.tex`).
-* `` (`main.tex:133–140`): `stochasticStable_convergence_prob_ge`,
+* `Theorem 2.1` (`main.tex:133–140`): `stochasticStable_convergence_prob_ge`,
   `stochasticStable_asympStableInProb`.
-* `` (`main.tex:142–149`): `stochasticRate_exp_decay`,
+* `Theorem 2.2` (`main.tex:142–149`): `stochasticRate_exp_decay`,
   `stochasticRate_globallyASExpStable`.
-* `` (`main.tex:206–275`): `integral_lyapProcess_le_max`,
+* `Theorem 4.1` (`main.tex:206–275`): `integral_lyapProcess_le_max`,
   `integral_norm_vartheta_sub_thetaStar_sq_le`, `integral_norm_theta_sub_vartheta_sq_le`,
   `ae_bddAbove_vartheta_sub_thetaStar_of_bdd_noise`,
   `ae_bddAbove_theta_sub_vartheta_of_bdd_noise`, `ae_bddAbove_of_truncatedLyap_drift`.
-* `` (`main.tex:281–332`): `integral_lyapProcess_excess_le`,
+* `Theorem 4.2` (`main.tex:281–332`): `integral_lyapProcess_excess_le`,
   `ae_lyapProcess_excess_le_of_bdd_noise`, `ae_infDist_lyapProcess_Icc_le_of_bdd_noise`,
   `noisefree_lyapProcess_exp_decay`.
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` and `Papers/arxiv_2103_12868/Counterexamples.lean`:
-under conditional first- and second-moment bounds alone (``–``),
+under conditional first- and second-moment bounds alone (`Eq. (1)`–`Eq. (4)`),
 almost-sure sample-path boundedness and sublevel convergence fail for heavy-tailed shocks, and the
 truncated excess `max(V_k - K, 0)` does not preserve the supermartingale drift inequality under
-conditional expectation. Here `` and `` are established unconditionally
+conditional expectation. Here `Theorem 4.1` and `Theorem 4.2` are established unconditionally
 in expectation / $L^2$ under the paper's exact assumptions, and almost surely under either a
 uniform noise bound or a truncated-Lyapunov supermartingale drift hypothesis.
 -/
@@ -344,7 +345,7 @@ private lemma model_drift_consts_props (M : HotStochasticModel N Ω) :
     driftCHat_nonneg M.params_admissible M.dMax_nonneg M.σMaxSq_nonneg M.θStar M.θ₀⟩
 
 /-- Unconditional mean-square Lyapunov boundedness for the noisy high-order tuner: under the
-standing conditional first- and second-moment bounds (``–``),
+standing conditional first- and second-moment bounds (`Eq. (1)`–`Eq. (4)`),
 `E[V_k] ≤ max(E[V_0], K)` for every `k ≥ 0`. -/
 theorem integral_lyapProcess_le_max (M : HotStochasticModel N Ω) (k : ℕ) :
     ∫ ω, M.lyapProcess k ω ∂M.P ≤
@@ -448,7 +449,7 @@ theorem integral_norm_theta_sub_vartheta_sq_le (M : HotStochasticModel N Ω) (k 
     hγ.le
   rwa [← mul_assoc, mul_inv_cancel₀ hγ.ne', one_mul] at hmul
 
-/-- Unconditional exponential convergence in expectation (``): for every
+/-- Unconditional exponential convergence in expectation (`Theorem 4.2`): for every
 `0 < α < driftC1 M.params`, the expected Lyapunov excess `max (E[V_k] - K) 0` above
 `K = expSetBoundK c₁ c₂ cHat α` decays geometrically at rate `1 - α`. -/
 theorem integral_lyapProcess_excess_le (M : HotStochasticModel N Ω) {α : ℝ}
@@ -484,6 +485,7 @@ variable {N : ℕ} {Ω : Type*}
 
 /-- Constant drift offset `driftC3 + driftC4 ηMax + noiseQuadCoeff * ηMax ^ 2` under a uniform
 noise bound `|η_{k+1}| ≤ ηMax`. -/
+@[nolint defsWithUnderscore]
 def bddNoiseCHat (p : HotParams) (ηMax : ℝ) (θStar θ₀ : EuclideanSpace ℝ (Fin N)) : ℝ :=
   driftC3 p θStar θ₀ + driftC4 ηMax θStar θ₀ + noiseQuadCoeff p * ηMax ^ 2
 
@@ -503,6 +505,28 @@ theorem bddNoiseCHat_nonneg {p : HotParams} (hp : p.IsAdmissible) {ηMax : ℝ} 
   have hq := noiseQuadCoeff_nonneg hp
   positivity
 
+private lemma bddNoise_consts_props (M : HotStochasticModel N Ω) {ηMax : ℝ}
+    (hη_nonneg : 0 ≤ ηMax) :
+    0 < driftC1 M.params ∧
+      driftC1 M.params < 1 ∧
+      0 ≤ driftC2 ηMax ∧
+      0 ≤ bddNoiseCHat M.params ηMax M.θStar M.θ₀ :=
+  ⟨driftC1_pos M.params_admissible,
+    driftC1_lt_one M.params_admissible,
+    driftC2_nonneg hη_nonneg,
+    bddNoiseCHat_nonneg M.params_admissible hη_nonneg M.θStar M.θ₀⟩
+
+private lemma ae_all_lyapProcess_sub_le_of_bdd_noise (M : HotStochasticModel N Ω) {ηMax : ℝ}
+    (hη_nonneg : 0 ≤ ηMax) (hη : ∀ k, ∀ᵐ ω ∂M.P, |M.η (k + 1) ω| ≤ ηMax) :
+    ∀ᵐ ω ∂M.P, ∀ k : ℕ,
+      M.lyapProcess (k + 1) ω - M.lyapProcess k ω ≤
+        -driftC1 M.params * M.lyapProcess k ω + driftC2 ηMax * Real.sqrt (M.lyapProcess k ω) +
+          bddNoiseCHat M.params ηMax M.θStar M.θ₀ := by
+  let _ : MeasurableSpace Ω := M.mΩ
+  have : IsProbabilityMeasure M.P := M.prob
+  exact ae_all_iff.mpr fun k ↦ by
+    simpa only [bddNoiseCHat_def] using M.ae_lyapProcess_sub_le_of_bdd_noise hη_nonneg hη k
+
 /-- Almost-sure sample-path Lyapunov boundedness under uniformly bounded noise
 `|η_{k+1}| ≤ ηMax` a.s.: `V_k(ω) ≤ max (V_0(ω)) K_bdd` for all `k` almost surely. -/
 theorem ae_lyapProcess_le_max_of_bdd_noise (M : HotStochasticModel N Ω) {ηMax : ℝ}
@@ -512,35 +536,21 @@ theorem ae_lyapProcess_le_max_of_bdd_noise (M : HotStochasticModel N Ω) {ηMax 
         max (M.lyapProcess 0 ω)
           (driftThresholdK (driftC1 M.params) (driftC2 ηMax)
             (bddNoiseCHat M.params ηMax M.θStar M.θ₀)) := by
-  let _ : MeasurableSpace Ω := M.mΩ
-  have : IsProbabilityMeasure M.P := M.prob
-  set c₁ := driftC1 M.params
-  set c₂ := driftC2 ηMax
-  set cHat := bddNoiseCHat M.params ηMax M.θStar M.θ₀
-  set K := driftThresholdK c₁ c₂ cHat
-  have hc1 : 0 < c₁ := driftC1_pos M.params_admissible
-  have hc1_lt : c₁ < 1 := driftC1_lt_one M.params_admissible
-  have hc2 : 0 ≤ c₂ := driftC2_nonneg hη_nonneg
-  have hcH : 0 ≤ cHat := bddNoiseCHat_nonneg M.params_admissible hη_nonneg M.θStar M.θ₀
-  have hall :
-      ∀ᵐ ω ∂M.P, ∀ k : ℕ,
-        M.lyapProcess (k + 1) ω - M.lyapProcess k ω ≤
-          -c₁ * M.lyapProcess k ω + c₂ * Real.sqrt (M.lyapProcess k ω) + cHat :=
-    ae_all_iff.mpr fun k ↦ by
-      simpa only [c₁, c₂, cHat, bddNoiseCHat_def] using
-        M.ae_lyapProcess_sub_le_of_bdd_noise hη_nonneg hη k
-  refine hall.mono fun ω hω k ↦ ?_
+  obtain ⟨hc1, hc1_lt, hc2, hcH⟩ := bddNoise_consts_props M hη_nonneg
+  refine (ae_all_lyapProcess_sub_le_of_bdd_noise M hη_nonneg hη).mono fun ω hω k ↦ ?_
   induction k with
   | zero => exact le_max_left _ _
   | succ k ih =>
     have hstep :
         M.lyapProcess (k + 1) ω ≤
-          (1 - c₁) * M.lyapProcess k ω + c₂ * Real.sqrt (M.lyapProcess k ω) + cHat := by
+          (1 - driftC1 M.params) * M.lyapProcess k ω +
+            driftC2 ηMax * Real.sqrt (M.lyapProcess k ω) +
+            bddNoiseCHat M.params ηMax M.θStar M.θ₀ := by
       linarith only [hω k]
     have hle := quadSqrt_step_le_max hc1 hc1_lt hc2 hcH (M.lyapProcess_nonneg k ω) hstep
     exact hle.trans (max_le ih (le_max_right _ _))
 
-/-- Almost-sure `ℓ_∞` boundedness `ϑ - θ^* ∈ ℓ_∞` (``) under uniformly bounded
+/-- Almost-sure `ℓ_∞` boundedness `ϑ - θ^* ∈ ℓ_∞` (`Theorem 4.1`) under uniformly bounded
 additive noise `|η_{k+1}| ≤ ηMax` a.s. -/
 theorem ae_bddAbove_vartheta_sub_thetaStar_of_bdd_noise (M : HotStochasticModel N Ω) {ηMax : ℝ}
     (hη_nonneg : 0 ≤ ηMax) (hη : ∀ k, ∀ᵐ ω ∂M.P, |M.η (k + 1) ω| ≤ ηMax) :
@@ -557,7 +567,7 @@ theorem ae_bddAbove_vartheta_sub_thetaStar_of_bdd_noise (M : HotStochasticModel 
   exact h1.trans (Real.sqrt_le_sqrt
     (mul_le_mul_of_nonneg_left (hω k) M.params_admissible.γ_pos.le))
 
-/-- Almost-sure `ℓ_∞` boundedness `θ - ϑ ∈ ℓ_∞` (``) under uniformly bounded
+/-- Almost-sure `ℓ_∞` boundedness `θ - ϑ ∈ ℓ_∞` (`Theorem 4.1`) under uniformly bounded
 additive noise `|η_{k+1}| ≤ ηMax` a.s. -/
 theorem ae_bddAbove_theta_sub_vartheta_of_bdd_noise (M : HotStochasticModel N Ω) {ηMax : ℝ}
     (hη_nonneg : 0 ≤ ηMax) (hη : ∀ k, ∀ᵐ ω ∂M.P, |M.η (k + 1) ω| ≤ ηMax) :
@@ -574,7 +584,7 @@ theorem ae_bddAbove_theta_sub_vartheta_of_bdd_noise (M : HotStochasticModel N Ω
   exact h1.trans (Real.sqrt_le_sqrt
     (mul_le_mul_of_nonneg_left (hω k) M.params_admissible.γ_pos.le))
 
-/-- Almost-sure exponential convergence of the Lyapunov excess above `[0, K]` (``)
+/-- Almost-sure exponential convergence of the Lyapunov excess above `[0, K]` (`Theorem 4.2`)
 under uniformly bounded additive noise `|η_{k+1}| ≤ ηMax` a.s. -/
 theorem ae_lyapProcess_excess_le_of_bdd_noise (M : HotStochasticModel N Ω) {ηMax α : ℝ}
     (hη_nonneg : 0 ≤ ηMax) (hη : ∀ k, ∀ᵐ ω ∂M.P, |M.η (k + 1) ω| ≤ ηMax)
@@ -583,29 +593,19 @@ theorem ae_lyapProcess_excess_le_of_bdd_noise (M : HotStochasticModel N Ω) {ηM
       (bddNoiseCHat M.params ηMax M.θStar M.θ₀) α
     ∀ᵐ ω ∂M.P, ∀ k : ℕ,
       max (M.lyapProcess k ω - K) 0 ≤ (1 - α) ^ k * max (M.lyapProcess 0 ω - K) 0 := by
-  let _ : MeasurableSpace Ω := M.mΩ
-  have : IsProbabilityMeasure M.P := M.prob
-  set c₁ := driftC1 M.params
-  set c₂ := driftC2 ηMax
-  set cHat := bddNoiseCHat M.params ηMax M.θStar M.θ₀
-  set K := expSetBoundK c₁ c₂ cHat α
-  have hc1_lt : c₁ < 1 := driftC1_lt_one M.params_admissible
-  have hc2 : 0 ≤ c₂ := driftC2_nonneg hη_nonneg
+  obtain ⟨_, hc1_lt, hc2, _⟩ := bddNoise_consts_props M hη_nonneg
+  set K := expSetBoundK (driftC1 M.params) (driftC2 ηMax)
+    (bddNoiseCHat M.params ηMax M.θStar M.θ₀) α
   have h1α_nn : 0 ≤ 1 - α := by linarith only [hc1_lt, hα_lt]
-  have hall :
-      ∀ᵐ ω ∂M.P, ∀ k : ℕ,
-        M.lyapProcess (k + 1) ω - M.lyapProcess k ω ≤
-          -c₁ * M.lyapProcess k ω + c₂ * Real.sqrt (M.lyapProcess k ω) + cHat :=
-    ae_all_iff.mpr fun k ↦ by
-      simpa only [c₁, c₂, cHat, bddNoiseCHat_def] using
-        M.ae_lyapProcess_sub_le_of_bdd_noise hη_nonneg hη k
-  refine hall.mono fun ω hω k ↦ ?_
+  refine (ae_all_lyapProcess_sub_le_of_bdd_noise M hη_nonneg hη).mono fun ω hω k ↦ ?_
   induction k with
   | zero => simp [K]
   | succ k ih =>
     have hstep :
         M.lyapProcess (k + 1) ω ≤
-          (1 - c₁) * M.lyapProcess k ω + c₂ * Real.sqrt (M.lyapProcess k ω) + cHat := by
+          (1 - driftC1 M.params) * M.lyapProcess k ω +
+            driftC2 ηMax * Real.sqrt (M.lyapProcess k ω) +
+            bddNoiseCHat M.params ηMax M.θStar M.θ₀ := by
       linarith only [hω k]
     have h1 := quadSqrt_excess_step_le hc1_lt hc2 hα hα_lt hstep
     calc max (M.lyapProcess (k + 1) ω - K) 0
@@ -615,7 +615,7 @@ theorem ae_lyapProcess_excess_le_of_bdd_noise (M : HotStochasticModel N Ω) {ηM
       _ = (1 - α) ^ (k + 1) * max (M.lyapProcess 0 ω - K) 0 := by rw [pow_succ']; ring
 
 /-- Almost-sure geometric convergence of `M.lyapProcess k ω` to the compact sublevel interval
-`Set.Icc 0 K` (``) at rate `1 - α` under uniformly bounded noise. -/
+`Set.Icc 0 K` (`Theorem 4.2`) at rate `1 - α` under uniformly bounded noise. -/
 theorem ae_infDist_lyapProcess_Icc_le_of_bdd_noise (M : HotStochasticModel N Ω) {ηMax α : ℝ}
     (hη_nonneg : 0 ≤ ηMax) (hη : ∀ k, ∀ᵐ ω ∂M.P, |M.η (k + 1) ω| ≤ ηMax)
     (hα : 0 < α) (hα_lt : α < driftC1 M.params) :
@@ -700,14 +700,16 @@ theorem noisefree_lyapProcess_exp_decay (M : HotStochasticModel N Ω)
     M.stronglyAdapted_lyapProcess hV_int hdrift
   simpa only [hV_eq] using hres
 
-/-- Truncated Lyapunov excess `max (v - K) 0` (``). -/
+/-- Truncated Lyapunov excess `max (v - K) 0` (`Eq. (20)`, `main.tex:236–244`). -/
+@[nolint defsWithUnderscore]
 def truncatedLyap (K v : ℝ) : ℝ := max (v - K) 0
 
 theorem truncatedLyap_def (K v : ℝ) : truncatedLyap K v = max (v - K) 0 := by
   unfold truncatedLyap; rfl
 
 /-- Truncated Lyapunov dissipation `if T < v then c₁ * v - c₂ * Real.sqrt v - cHat - K else 0`
-(``). -/
+(`Eq. (22)`, `main.tex:253–261`). -/
+@[nolint defsWithUnderscore]
 def truncatedDissipation (c₁ c₂ cHat K v : ℝ) : ℝ :=
   if driftThresholdK c₁ c₂ (cHat + K) < v then c₁ * v - c₂ * Real.sqrt v - cHat - K else 0
 
@@ -752,10 +754,10 @@ theorem truncatedDissipation_nonneg {c₁ c₂ cHat K : ℝ}
     linarith only [hle]
   · exact le_rfl
 
-/-- Truncated-Lyapunov LaSalle bridge (``–``, `main.tex:238–274`): if the
+/-- Truncated-Lyapunov LaSalle bridge (`Eq. (20)`–`Eq. (22)`, `main.tex:236–274`): if the
 truncated Lyapunov process `k ↦ truncatedLyap K (M.lyapProcess k ω)` satisfies the conditional
 supermartingale drift bound with dissipation `truncatedDissipation c₁ c₂ cHat K`, then
-`ProbabilityTheory.stochasticLyapunov_ae_tendsto_infDist_zero` (``)
+`ProbabilityTheory.stochasticLyapunov_ae_tendsto_infDist_zero` (`Theorem 2.1`)
 implies almost-sure convergence of `M.lyapProcess k` to `{v | truncatedDissipation ... v = 0}`
 and almost-sure boundedness of `‖M.ϑ k - M.θStar‖` and `‖M.θ k - M.ϑ k‖`. -/
 theorem ae_bddAbove_of_truncatedLyap_drift (M : HotStochasticModel N Ω) {K : ℝ} (hK : 0 ≤ K)
@@ -935,6 +937,210 @@ theorem ae_bddAbove_of_truncatedLyap_drift (M : HotStochasticModel N Ω) {K : �
     exact h1.trans (Real.sqrt_le_sqrt
       (mul_le_mul_of_nonneg_left ((hBV ⟨k, rfl⟩).trans (le_max_left BV 0))
         M.params_admissible.γ_pos.le))
+
+private lemma driftThresholdK_mono_cHat {c₁ c₂ a b : ℝ} (hc1 : 0 < c₁) (hab : a ≤ b) :
+    driftThresholdK c₁ c₂ a ≤ driftThresholdK c₁ c₂ b := by
+  rw [driftThresholdK_def, driftThresholdK_def]
+  have h1 : 2 * c₁ * a ≤ 2 * c₁ * b := by nlinarith
+  have h2 :
+      Real.sqrt (c₂ ^ 4 + 4 * c₁ * c₂ ^ 2 * a) ≤
+        Real.sqrt (c₂ ^ 4 + 4 * c₁ * c₂ ^ 2 * b) := by
+    apply Real.sqrt_le_sqrt
+    nlinarith [sq_nonneg c₂]
+  exact div_le_div_of_nonneg_right (by linarith) (by positivity)
+
+/-- Under uniformly bounded additive noise `|η_{k+1}| ≤ ηMax` a.s., the truncated Lyapunov excess
+`truncatedLyap K (M.lyapProcess k)` with `K = driftThresholdK (driftC1 M.params) (driftC2 ηMax)
+(bddNoiseCHat M.params ηMax M.θStar M.θ₀)` satisfies the truncated supermartingale drift
+inequality unconditionally. -/
+theorem condExp_truncatedLyap_sub_le_of_bdd_noise (M : HotStochasticModel N Ω) {ηMax : ℝ}
+    (hη_nonneg : 0 ≤ ηMax) (hη : ∀ k, ∀ᵐ ω ∂M.P, |M.η (k + 1) ω| ≤ ηMax) (k : ℕ) :
+    let c₁ := driftC1 M.params
+    let c₂ := driftC2 ηMax
+    let cHat := bddNoiseCHat M.params ηMax M.θStar M.θ₀
+    let K := driftThresholdK c₁ c₂ cHat
+    M.P[fun ω ↦ truncatedLyap K (M.lyapProcess (k + 1) ω) | M.ℱ k] -
+        (fun ω ↦ truncatedLyap K (M.lyapProcess k ω)) ≤ᵐ[M.P]
+      fun ω ↦ -truncatedDissipation c₁ c₂ cHat K (M.lyapProcess k ω) := by
+  let _ : MeasurableSpace Ω := M.mΩ
+  have : IsProbabilityMeasure M.P := M.prob
+  set c₁ := driftC1 M.params
+  set c₂ := driftC2 ηMax
+  set cHat := bddNoiseCHat M.params ηMax M.θStar M.θ₀
+  set K := driftThresholdK c₁ c₂ cHat
+  set T := driftThresholdK c₁ c₂ (cHat + K)
+  obtain ⟨hc1, hc1_lt, hc2, hcH⟩ := bddNoise_consts_props M hη_nonneg
+  have hK_nn : 0 ≤ K := driftThresholdK_nonneg hc1 hcH
+  have hK_le_T : K ≤ T := driftThresholdK_mono_cHat hc1 (le_add_of_nonneg_right hK_nn)
+  have hpt :
+      (fun ω ↦ truncatedLyap K (M.lyapProcess (k + 1) ω)) ≤ᵐ[M.P]
+        fun ω ↦ truncatedLyap K (M.lyapProcess k ω) -
+          truncatedDissipation c₁ c₂ cHat K (M.lyapProcess k ω) := by
+    filter_upwards [M.ae_lyapProcess_sub_le_of_bdd_noise hη_nonneg hη k] with ω hω
+    have hcHat_eq :
+        driftC3 M.params M.θStar M.θ₀ + driftC4 ηMax M.θStar M.θ₀ +
+          noiseQuadCoeff M.params * ηMax ^ 2 = cHat := by
+      simp [cHat, bddNoiseCHat_def]
+    rw [hcHat_eq] at hω
+    set v := M.lyapProcess k ω
+    set v' := M.lyapProcess (k + 1) ω
+    have hv_nn : 0 ≤ v := M.lyapProcess_nonneg k ω
+    have hstep : v' ≤ (1 - c₁) * v + c₂ * Real.sqrt v + cHat := by linarith only [hω]
+    by_cases hvK : v ≤ K
+    · have hv'_le : v' ≤ K :=
+        (quadSqrt_step_le_max hc1 hc1_lt hc2 hcH hv_nn hstep).trans_eq (max_eq_right hvK)
+      have hvT : ¬ T < v := not_lt.mpr (hvK.trans hK_le_T)
+      rw [truncatedLyap_def, truncatedLyap_def, truncatedDissipation_def,
+        ite_eq_right_iff.mpr (fun h ↦ absurd h hvT),
+        max_eq_right (sub_nonpos.mpr hv'_le), max_eq_right (sub_nonpos.mpr hvK), sub_zero]
+    · have hKv : K < v := not_le.mp hvK
+      by_cases hvT : T < v
+      · have hdis : truncatedDissipation c₁ c₂ cHat K v = c₁ * v - c₂ * Real.sqrt v - cHat - K := by
+          rw [truncatedDissipation_def, ite_eq_left_iff.mpr (fun h ↦ absurd hvT h)]
+        have hL_v : truncatedLyap K v = v - K := by
+          rw [truncatedLyap_def, max_eq_left (sub_nonneg.mpr hKv.le)]
+        rw [hdis, hL_v, truncatedLyap_def]
+        by_cases hv'K : v' ≤ K
+        · rw [max_eq_right (sub_nonpos.mpr hv'K)]
+          have hrem : 0 ≤ (1 - c₁) * v + c₂ * Real.sqrt v + cHat := by
+            have h1c : 0 < 1 - c₁ := sub_pos.mpr hc1_lt
+            positivity
+          linarith only [hrem]
+        · have hKv' : K < v' := not_le.mp hv'K
+          rw [max_eq_left (sub_nonneg.mpr hKv'.le)]
+          linarith only [hω, hK_nn]
+      · have hdis : truncatedDissipation c₁ c₂ cHat K v = 0 := by
+          rw [truncatedDissipation_def, ite_eq_right_iff.mpr (fun h ↦ absurd h hvT)]
+        have hdrift_le : -c₁ * v + c₂ * Real.sqrt v + cHat ≤ 0 :=
+          quadSqrt_drift_le_zero_of_ge_threshold hc1 hc2 hcH hKv.le
+        have hv'_le : v' ≤ v := by linarith only [hω, hdrift_le]
+        rw [hdis, sub_zero, truncatedLyap_def, truncatedLyap_def]
+        exact max_le_max_right 0 (sub_le_sub_right hv'_le K)
+  have hcont_L : Continuous fun x : ℝ ↦ truncatedLyap K x :=
+    (continuous_id.sub continuous_const).max continuous_const
+  have hcont_D : Continuous fun x : ℝ ↦ truncatedDissipation c₁ c₂ cHat K x :=
+    continuous_truncatedDissipation hc1 hc2 (add_nonneg hcH hK_nn)
+  have hsm_L : StronglyMeasurable[M.ℱ k] (fun ω ↦ truncatedLyap K (M.lyapProcess k ω)) :=
+    hcont_L.comp_stronglyMeasurable (M.stronglyAdapted_lyapProcess k)
+  have hsm_D :
+      StronglyMeasurable[M.ℱ k] (fun ω ↦ truncatedDissipation c₁ c₂ cHat K (M.lyapProcess k ω)) :=
+    hcont_D.comp_stronglyMeasurable (M.stronglyAdapted_lyapProcess k)
+  have hint_L : ∀ j, Integrable (fun ω ↦ truncatedLyap K (M.lyapProcess j ω)) M.P := fun j ↦ by
+    have hsm : StronglyMeasurable (fun ω ↦ truncatedLyap K (M.lyapProcess j ω)) :=
+      (hcont_L.comp_stronglyMeasurable (M.stronglyAdapted_lyapProcess j)).mono (M.ℱ.le j)
+    refine ((M.integrable_lyapProcess j).add (integrable_const K)).mono' hsm.aestronglyMeasurable
+      (ae_of_all M.P fun ω ↦ ?_)
+    have hV := M.lyapProcess_nonneg j ω
+    rw [Real.norm_eq_abs, abs_of_nonneg (by rw [truncatedLyap_def]; exact le_max_right _ _),
+      truncatedLyap_def]
+    change max (M.lyapProcess j ω - K) 0 ≤ M.lyapProcess j ω + K
+    exact max_le (by linarith only [hV, hK_nn]) (by linarith only [hV, hK_nn])
+  have hint_D :
+      Integrable (fun ω ↦ truncatedDissipation c₁ c₂ cHat K (M.lyapProcess k ω)) M.P := by
+    have hsm : StronglyMeasurable (fun ω ↦ truncatedDissipation c₁ c₂ cHat K (M.lyapProcess k ω)) :=
+      hsm_D.mono (M.ℱ.le k)
+    refine ((M.integrable_lyapProcess k).const_mul c₁).mono' hsm.aestronglyMeasurable
+      (ae_of_all M.P fun ω ↦ ?_)
+    have hD_nn := truncatedDissipation_nonneg hc1 hc2 (add_nonneg hcH hK_nn) (M.lyapProcess k ω)
+    rw [Real.norm_eq_abs, abs_of_nonneg hD_nn, truncatedDissipation_def]
+    change (if T < M.lyapProcess k ω then
+        c₁ * M.lyapProcess k ω - c₂ * Real.sqrt (M.lyapProcess k ω) - cHat - K else 0) ≤
+      c₁ * M.lyapProcess k ω
+    split_ifs
+    · have hsqrt : 0 ≤ c₂ * Real.sqrt (M.lyapProcess k ω) := mul_nonneg hc2 (Real.sqrt_nonneg _)
+      linarith only [hsqrt, hcH, hK_nn]
+    · exact mul_nonneg hc1.le (M.lyapProcess_nonneg k ω)
+  have hmono := condExp_mono (m := M.ℱ k) (hint_L (k + 1)) ((hint_L k).sub hint_D) hpt
+  have hce := ae_of_all M.P (congrFun (condExp_of_stronglyMeasurable (M.ℱ.le k)
+    (hsm_L.sub hsm_D) ((hint_L k).sub hint_D)))
+  filter_upwards [hmono, hce] with ω h1 h2
+  simp only [Pi.sub_apply] at h1 h2 ⊢
+  linarith only [h1, h2]
+
+/-- Unconditional non-degenerate witness on `EuclideanSpace ℝ (Fin 2)` and `Bool` satisfying all
+hypotheses of `noisefree_lyapProcess_exp_decay` with time-varying regressors `φ 0 ≠ φ 1` and
+nonzero initial Lyapunov energy `0 < M.lyapProcess 0 ω`. -/
+theorem exists_nondegenerate_noisefree_hotModel :
+    ∃ M : HotStochasticModel 2 Bool,
+      M.dMax = 0 ∧ M.σMaxSq = 0 ∧ M.θStar = M.θ₀ ∧
+      M.φ 0 ≠ M.φ 1 ∧ (∀ ω, 0 < M.lyapProcess 0 ω) ∧
+      (∀ k, ∫ ω, M.lyapProcess k ω ∂M.P ≤
+        (1 - driftC1 M.params) ^ k * ∫ ω, M.lyapProcess 0 ω ∂M.P) := by
+  let p : HotParams := ⟨1 / 2, 1 / 2, 1 / 32⟩
+  have hp : p.IsAdmissible := by rw [HotParams.isAdmissible_iff]; norm_num [p]
+  let φ : ℕ → Bool → EuclideanSpace ℝ (Fin 2) := fun k _ ↦
+    if Even k then EuclideanSpace.single 0 (1 : ℝ) else EuclideanSpace.single 1 (1 : ℝ)
+  let st : ℕ → Bool → EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2) := fun k ↦
+    Nat.rec (fun _ ↦ (EuclideanSpace.single 0 (1 : ℝ), 0))
+      (fun j rec ω ↦ (thetaNext p (φ j ω) 0 0 (rec ω).1 (rec ω).2 0,
+        varthetaNext p (φ j ω) 0 0 (rec ω).1 (rec ω).2 0)) k
+  let μ : Measure Bool := (1 / 2 : ℝ≥0∞) • (Measure.dirac false + Measure.dirac true)
+  have hμ : IsProbabilityMeasure μ := by
+    constructor
+    simp only [μ, one_div, FunLike.coe_smul, FunLike.coe_add, Pi.smul_apply, Pi.add_apply,
+      Measure.dirac_apply' _ MeasurableSet.univ, Set.indicator_univ, Pi.one_apply, smul_eq_mul,
+      one_add_one_eq_two]
+    exact ENNReal.inv_mul_cancel (by norm_num) (by simp)
+  let ℱ : Filtration ℕ (⊤ : MeasurableSpace Bool) :=
+    { seq := fun _ ↦ ⊤, mono' := fun _ _ _ ↦ le_rfl, le' := fun _ ↦ le_rfl }
+  let M : HotStochasticModel 2 Bool :=
+    { mΩ := ⊤
+      P := μ
+      prob := hμ
+      ℱ := ℱ
+      params := p
+      params_admissible := hp
+      θStar := 0
+      θ₀ := 0
+      φ := φ
+      φ_adapted := fun _ ↦ stronglyMeasurable_const
+      η := fun _ _ ↦ 0
+      d := fun _ _ ↦ 0
+      σSq := fun _ _ ↦ 0
+      dMax := 0
+      σMaxSq := 0
+      η_memLp := fun _ ↦ MemLp.zero
+      condExp_η := fun _ ↦ by simp
+      condExp_η_sq := fun _ ↦ by
+        have hzero : (fun _ : Bool ↦ ((0 : ℝ) ^ 2)) = 0 := by ext; norm_num
+        rw [hzero]
+        simp
+        rfl
+      abs_d_le := fun _ ↦ ae_of_all _ fun _ ↦ by norm_num
+      σSq_le := fun _ ↦ ae_of_all _ fun _ ↦ le_rfl
+      θ := fun k ω ↦ (st k ω).1
+      ϑ := fun k ω ↦ (st k ω).2
+      θ_init_L2 := MemLp.of_discrete
+      ϑ_init_L2 := MemLp.of_discrete
+      θ_adapted := fun k ↦ by
+        let _ : MeasurableSpace (EuclideanSpace ℝ (Fin 2)) := borel _
+        have : BorelSpace (EuclideanSpace ℝ (Fin 2)) := ⟨rfl⟩
+        exact (@Measurable.of_discrete Bool _ ⊤ _ _ _).stronglyMeasurable
+      ϑ_adapted := fun k ↦ by
+        let _ : MeasurableSpace (EuclideanSpace ℝ (Fin 2)) := borel _
+        have : BorelSpace (EuclideanSpace ℝ (Fin 2)) := ⟨rfl⟩
+        exact (@Measurable.of_discrete Bool _ ⊤ _ _ _).stronglyMeasurable
+      θ_succ := fun _ _ ↦ rfl
+      ϑ_succ := fun _ _ ↦ rfl }
+  refine ⟨M, rfl, rfl, rfl, ?_, ?_, (noisefree_lyapProcess_exp_decay M rfl rfl rfl).1⟩
+  · intro h
+    have h0 := congrArg (fun f ↦ (f true) 0) h
+    simp [M, φ] at h0
+  · intro ω
+    rw [HotStochasticModel.lyapProcess_def, lyapV_def]
+    have hθ0 : M.θ 0 ω = EuclideanSpace.single (0 : Fin 2) (1 : ℝ) := rfl
+    have hϑ0 : M.ϑ 0 ω = 0 := rfl
+    have hθStar : M.θStar = 0 := rfl
+    have hpγ : M.params.γ = 1 / 32 := rfl
+    have hne : EuclideanSpace.single (0 : Fin 2) (1 : ℝ) ≠ 0 := by
+      intro h
+      have h0 := congrArg (fun v ↦ v 0) h
+      simp at h0
+    have hnorm : 0 < ‖EuclideanSpace.single (0 : Fin 2) (1 : ℝ)‖ := norm_pos_iff.mpr hne
+    rw [hθ0, hϑ0, hθStar, hpγ]
+    simp only [sub_zero, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+      mul_zero]
+    positivity
 
 end NoiseFreeAndTruncated
 

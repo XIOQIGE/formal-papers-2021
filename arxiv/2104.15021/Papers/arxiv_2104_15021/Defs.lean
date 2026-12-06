@@ -47,7 +47,12 @@ Allamigeon, Katz, and Strub, *Formalizing the Face Lattice of Polyhedra* (`arXiv
 
 ## Formalization Notes
 
-None in this module.
+In the Coq/MathComp source (`journalR.tex` lines 172–186), `HPoly` membership, `poly_subset`, and
+`poly_equiv` are formulated as computable `bool` predicates paired with `reflect` lemmas. In Lean 4,
+we define `polySubset` and `polyEquiv` as `Prop` predicates with `↔` characterizations
+(`poly_subsetP`, `poly_subsetPn`, `poly_equivP`), equip `HPoly.toSet` with a computable
+`Decidable` instance `HPoly.instDecidableMemToSet`, and provide computable Fourier–Motzkin
+`Bool` decision procedures `polySubsetBool` and `polyEquivBool` in `Operations.lean`.
 -/
 
 public section
@@ -86,6 +91,11 @@ theorem HPoly.mem_toSet_iff [Semiring R] [LE R] {P : HPoly R n} {x : Fin n → R
 
 theorem HPoly.mem_toSet_iff_le [Semiring R] [LE R] {P : HPoly R n} {x : Fin n → R} :
     x ∈ P.toSet ↔ P.b ≤ P.A *ᵥ x := by rfl
+
+/-- Computable decidability of point membership `x ∈ P.toSet` for an H-polyhedron `P`. -/
+instance HPoly.instDecidableMemToSet [Semiring R] [LE R] [DecidableLE R]
+    (P : HPoly R n) (x : Fin n → R) : Decidable (x ∈ P.toSet) :=
+  decidable_of_iff (∀ i : Fin P.m, P.b i ≤ (P.A *ᵥ x) i) HPoly.mem_toSet_iff.symm
 
 /-- Bridge identifying `HPoly.toSet` with `TauCeti.polyhedron`. -/
 theorem HPoly.toSet_eq_tauCeti_polyhedron [Field R] [LinearOrder R] (P : HPoly R n) :

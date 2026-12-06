@@ -49,19 +49,19 @@ assisting a blocked millimeter-wave link (`arXiv:2105.00163v1`, Sections II–IV
 
 Anchored to `Paper.tex` (`arXiv:2105.00163v1`):
 - Section II.A (`parabolicMaxGain`, `txMaxGain`, `rxMaxGain`, `ruGainPattern`
-  ``, `noisePowerDbm`, `noisePowerWatts`).
+  Eq. (2), `noisePowerDbm`, `noisePowerWatts`).
 - Section III.A–C (`totalElements`, `chipPower`, `risPower`).
-- Section IV.A (`txCenterDist`, `rxCenterDist` ``,
-  `txElementDist`, `rxElementDist` ``,
-  `incidenceAngle` ``, `departureAngle` ``,
-  `snr` ``).
-- Section IV.B–C (`incidentRuPower`, `absorbedRuPower` ``,
+- Section IV.A (`txCenterDist`, `rxCenterDist` Eq. (7),
+  `txElementDist`, `rxElementDist` Eq. (6),
+  `incidenceAngle` Eq. (8), `departureAngle` Eq. (9),
+  `snr` Eq. (5)).
+- Section IV.B–C (`incidentRuPower`, `absorbedRuPower` Eq. (10),
   `perRuHarvestedCoeff`, `maxHarvestedPower`, `harvestedPower`
-  ``, `arrayFactor`).
+  Eq. (12), `arrayFactor`).
 
 ## Formalization notes
 
-In Equation `` (`Paper.tex`, lines 687–690), the printed
+In Eq. (6) (`Paper.tex`, lines 686–690), the printed
 formula for $r_{2_{p,l}}$ duplicates the TX distance $r_{1_{p,l}}$. Here `rxElementDist` models
 the Euclidean distance $\|(r_{1,h} - d_p, y_s, h_s - d_l) - (r_h, 0, h_r)\|_2$ from the $(p,l)$
 reflective unit to the receiver center, and the discrepancy with the printed expression is
@@ -317,7 +317,7 @@ lemma AutonomousRISLink.rxElementDist_def (p : Fin L.mx) (l : Fin L.my) :
           (L.risHeight - L.rxHeight - L.ruOffsetZ l) ^ 2) := by
   rfl
 
-/-- Angle of incidence $\theta_i(r_{1,h})$ at the RIS center (``). -/
+/-- Angle of incidence $\theta_i(r_{1,h})$ at the RIS center (Eq. (8)). -/
 noncomputable def AutonomousRISLink.incidenceAngle : ℝ :=
   Real.arctan (√(r1h ^ 2 + (L.risHeight - L.txHeight) ^ 2) / L.risPerpDist)
 
@@ -326,7 +326,7 @@ lemma AutonomousRISLink.incidenceAngle_def :
       Real.arctan (√(r1h ^ 2 + (L.risHeight - L.txHeight) ^ 2) / L.risPerpDist) := by
   rfl
 
-/-- Angle of departure $\theta_r(r_{1,h})$ at the RIS center (``). -/
+/-- Angle of departure $\theta_r(r_{1,h})$ at the RIS center (Eq. (9)). -/
 noncomputable def AutonomousRISLink.departureAngle : ℝ :=
   Real.arctan (√((r1h - L.txRxHorizDist) ^ 2 + (L.risHeight - L.rxHeight) ^ 2) / L.risPerpDist)
 
@@ -355,18 +355,16 @@ noncomputable def AutonomousRISLink.txMaxGain (L : AutonomousRISLink) : ℝ :=
   parabolicMaxGain L.txEff L.txDiam L.wavelength
 
 lemma AutonomousRISLink.txMaxGain_def (L : AutonomousRISLink) :
-    L.txMaxGain = parabolicMaxGain L.txEff L.txDiam L.wavelength := by
-  rfl
+    L.txMaxGain = parabolicMaxGain L.txEff L.txDiam L.wavelength := by rfl
 
 /-- Receiver parabolic antenna maximum gain $G_r^{\max}$. -/
 noncomputable def AutonomousRISLink.rxMaxGain (L : AutonomousRISLink) : ℝ :=
   parabolicMaxGain L.rxEff L.rxDiam L.wavelength
 
 lemma AutonomousRISLink.rxMaxGain_def (L : AutonomousRISLink) :
-    L.rxMaxGain = parabolicMaxGain L.rxEff L.rxDiam L.wavelength := by
-  rfl
+    L.rxMaxGain = parabolicMaxGain L.rxEff L.rxDiam L.wavelength := by rfl
 
-/-- Reflective unit gain pattern $G_s(\theta) = 4 \cos(\theta)$ (``). -/
+/-- Reflective unit gain pattern $G_s(\theta) = 4 \cos(\theta)$ (Eq. (2)). -/
 noncomputable def ruGainPattern (theta : ℝ) : ℝ :=
   4 * Real.cos theta
 
@@ -396,16 +394,14 @@ noncomputable def AutonomousRISLink.noisePowerWatts (L : AutonomousRISLink) : �
 
 lemma AutonomousRISLink.noisePowerWatts_def (L : AutonomousRISLink) :
     L.noisePowerWatts =
-      Papers.arxiv_2105_00163.noisePowerWatts L.bandwidth L.noiseFigureDb := by
-  rfl
+      Papers.arxiv_2105_00163.noisePowerWatts L.bandwidth L.noiseFigureDb := by rfl
 
 /-- Total number of reflective units $M_s = M_x \times M_y$. -/
 def AutonomousRISLink.totalElements (L : AutonomousRISLink) : ℕ :=
   L.mx * L.my
 
 lemma AutonomousRISLink.totalElements_def (L : AutonomousRISLink) :
-    L.totalElements = L.mx * L.my := by
-  rfl
+    L.totalElements = L.mx * L.my := by rfl
 
 /-- Equivalent continuous power consumption per RU control/semiconductor circuit:
 $P_c = P_{\mathrm{static}} + p_r P_{\mathrm{dynamic}}$. -/
@@ -413,8 +409,7 @@ def AutonomousRISLink.chipPower (L : AutonomousRISLink) : ℝ :=
   L.staticChipPower + L.reconfigDuty * L.dynamicChipPower
 
 lemma AutonomousRISLink.chipPower_def (L : AutonomousRISLink) :
-    L.chipPower = L.staticChipPower + L.reconfigDuty * L.dynamicChipPower := by
-  rfl
+    L.chipPower = L.staticChipPower + L.reconfigDuty * L.dynamicChipPower := by rfl
 
 /-- Total RIS power consumption
 $P_{\mathrm{RIS}} = M_s P_c + M_{\mathrm{rect}} P_{\mathrm{rect}}$. -/
@@ -423,8 +418,7 @@ def AutonomousRISLink.risPower (L : AutonomousRISLink) : ℝ :=
 
 lemma AutonomousRISLink.risPower_def (L : AutonomousRISLink) :
     L.risPower = (L.totalElements : ℝ) * L.chipPower +
-      (L.numRectifiers : ℝ) * L.rectifierPower := by
-  rfl
+      (L.numRectifiers : ℝ) * L.rectifierPower := by rfl
 
 end PowerAndNoise
 
@@ -449,7 +443,7 @@ lemma AutonomousRISLink.incidentRuPower_def :
   rfl
 
 /-- Absorbed RF power at an RU element with amplitude response $A_{p,l}$:
-$P_{\mathrm{abs}_{p,l}} = (1 - A_{p,l}^2) P_{i_{p,l}}$ (``). -/
+$P_{\mathrm{abs}_{p,l}} = (1 - A_{p,l}^2) P_{i_{p,l}}$ (Eq. (10)). -/
 noncomputable def AutonomousRISLink.absorbedRuPower (amp : ℝ) : ℝ :=
   (1 - amp ^ 2) * L.incidentRuPower r1h
 
@@ -512,7 +506,7 @@ lemma AutonomousRISLink.arrayFactor_def (amp phase : Fin L.mx → Fin L.my → �
   rfl
 
 /-- End-to-end received SNR $\rho_s(r_{1,h}, \mathbf{A}, \boldsymbol{\varphi})$
-(``). -/
+(Eq. (5)). -/
 noncomputable def AutonomousRISLink.snr (amp phase : Fin L.mx → Fin L.my → ℝ) : ℝ :=
   (L.wavelength / (4 * Real.pi)) ^ 4 *
     (L.txPower * L.txMaxGain * L.rxMaxGain *

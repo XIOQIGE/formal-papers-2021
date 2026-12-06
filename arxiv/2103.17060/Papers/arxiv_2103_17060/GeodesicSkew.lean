@@ -40,16 +40,16 @@ identities from Section 2 of Kimura and Hino, *$\alpha$-Geodesical Skew Divergen
 
 ## Source correspondence
 
-- `preprint.tex` lines 182–226 (``, ``):
+- `preprint.tex` lines 182–226 (`Definition 2.1`, eq. 10):
   $f$-interpolation and special $\alpha$-values.
-- `preprint.tex` lines 391–399, 433–471 (``): $\alpha$-divergence,
+- `preprint.tex` lines 391–399, 433–471 (`Definitions 2.7–2.9`): $\alpha$-divergence,
   $\alpha$-representation, dual coordinate $\eta_i$, and $\alpha$-geodesic.
-- `preprint.tex` lines 478–523: $\alpha$-geodesical skew divergence, symmetrized
-  $\alpha$-geodesical skew divergence, and special-case reductions.
+- `preprint.tex` lines 478–523 (`Definitions 2.10–2.11`): $\alpha$-geodesical skew divergence,
+  symmetrized $\alpha$-geodesical skew divergence, and special-case reductions.
 
 ## Formalization Notes
 
-In `preprint.tex` line 453 (``), the normalizing factor of the discrete
+In `preprint.tex` line 453 (`Definition 2.9`), the normalizing factor of the discrete
 $\alpha$-geodesic is written self-referentially as $c(t) = 1 / \sum_{i=1}^n r_i(t)$ after writing
 $r_i(t) = c(t) f_\alpha^{-1}((1-t)f_\alpha(p_i) + t f_\alpha(q_i))$; `alphaGeodesicVec` normalizes
 by the unnormalized $f$-interpolation sum $\sum_j m_f^{(t,\alpha)}(p_j, q_j)$ so that
@@ -71,6 +71,7 @@ section FInterpolationAndGeodesicSkew
 
 /-- Generator $f_\alpha(x)$ of the $f$-mean (`preprint.tex` lines 194–197):
 $f_\alpha(x) = \log x$ if $\alpha = 1$ and $x^{(1-\alpha)/2}$ if $\alpha \neq 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fMeanGen (α x : ℝ) : ℝ :=
   if α = 1 then Real.log x else x ^ ((1 - α) / 2)
 
@@ -88,6 +89,7 @@ theorem fMeanGen_of_ne_one {α : ℝ} (hα : α ≠ 1) (x : ℝ) :
 
 /-- Inverse generator $f_\alpha^{-1}(y)$ on $(0, \infty)$ (or $\mathbb{R}$ when $\alpha = 1$):
 $\exp y$ if $\alpha = 1$ and $y^{2/(1-\alpha)}$ if $\alpha \neq 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fMeanGenInv (α y : ℝ) : ℝ :=
   if α = 1 then Real.exp y else y ^ (2 / (1 - α))
 
@@ -129,7 +131,9 @@ theorem fMeanGen_fMeanGenInv (α : ℝ) {y : ℝ} (hy : 0 < y) :
       Real.rpow_one]
 
 /-- The $f$-interpolation $m_f^{(\lambda,\alpha)}(a,b) =
-f_\alpha^{-1}((1-\lambda)f_\alpha(a) + \lambda f_\alpha(b))$ (`preprint.tex` eq. 188). -/
+f_\alpha^{-1}((1-\lambda)f_\alpha(a) + \lambda f_\alpha(b))$ (`preprint.tex` Eq. (10), line 188).
+-/
+@[nolint defsWithUnderscore]
 noncomputable def fInterp (lam α a b : ℝ) : ℝ :=
   fMeanGenInv α ((1 - lam) * fMeanGen α a + lam * fMeanGen α b)
 
@@ -207,7 +211,8 @@ theorem fInterp_three (lam a b : ℝ) :
 
 /-- Amari's discrete $\alpha$-divergence
 $D_\alpha[\bm{p} \Vert \bm{q}] = \frac{4}{1-\alpha^2}\big(1 - \sum_i p_i^{(1-\alpha)/2}
-q_i^{(1+\alpha)/2}\big)$ for $\alpha \neq \pm 1$ (`preprint.tex` eq. 396). -/
+q_i^{(1+\alpha)/2}\big)$ for $\alpha \neq \pm 1$ (`preprint.tex` line 396). -/
+@[nolint defsWithUnderscore]
 noncomputable def alphaDivergenceVec {ι : Type*} [Fintype ι] (α : ℝ) (p q : ι → ℝ) : ℝ :=
   (4 / (1 - α ^ 2)) * (1 - ∑ i : ι, p i ^ ((1 - α) / 2) * q i ^ ((1 + α) / 2))
 
@@ -217,7 +222,8 @@ theorem alphaDivergenceVec_def {ι : Type*} [Fintype ι] (α : ℝ) (p q : ι �
   rfl
 
 /-- The $\alpha$-representation coordinate $\theta^i = f_\alpha(m_i)$ of a positive vector $m$
-(`preprint.tex` eq. 437). -/
+(`preprint.tex` line 437). -/
+@[nolint defsWithUnderscore]
 noncomputable def alphaRepr {ι : Type*} (α : ℝ) (m : ι → ℝ) (i : ι) : ℝ :=
   fMeanGen α (m i)
 
@@ -227,7 +233,8 @@ theorem alphaRepr_apply {ι : Type*} (α : ℝ) (m : ι → ℝ) (i : ι) :
   rfl
 
 /-- Dual $(-\alpha)$-coordinate $\eta_i = (\theta^i)^{(1+\alpha)/(1-\alpha)}$ (`preprint.tex`
-eq. 468), which coincides with $f_{-\alpha}(m_i)$ for $\alpha \neq \pm 1$ and $m_i > 0$. -/
+line 468), which coincides with $f_{-\alpha}(m_i)$ for $\alpha \neq \pm 1$ and $m_i > 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def dualEtaFromTheta {ι : Type*} (α : ℝ) (θ : ι → ℝ) (i : ι) : ℝ :=
   (θ i) ^ ((1 + α) / (1 - α))
 
@@ -251,6 +258,7 @@ theorem dualEtaFromTheta_alphaRepr {ι : Type*} {α : ℝ} (hα1 : α ≠ 1) (h�
 
 /-- Normalized discrete $\alpha$-geodesic $r_i(t) = c(t) m_f^{(t,\alpha)}(p_i, q_i)$ with
 $c(t) = \big(\sum_j m_f^{(t,\alpha)}(p_j, q_j)\big)^{-1}$ (`preprint.tex` lines 442–456). -/
+@[nolint defsWithUnderscore]
 noncomputable def alphaGeodesicVec {ι : Type*} [Fintype ι] (t α : ℝ) (p q : ι → ℝ) (i : ι) : ℝ :=
   fInterp t α (p i) (q i) / ∑ j : ι, fInterp t α (p j) (q j)
 
@@ -260,6 +268,7 @@ theorem alphaGeodesicVec_def {ι : Type*} [Fintype ι] (t α : ℝ) (p q : ι �
 
 /-- Pointwise integrand $p(x) \log(p(x) / m_f^{(\lambda,\alpha)}(p(x), q(x)))$ of the
 $\alpha$-geodesical skew divergence. -/
+@[nolint defsWithUnderscore]
 noncomputable def alphaGeodesicSkewIntegrand {X : Type*} (α lam : ℝ) (p q : X → ℝ) (x : X) : ℝ :=
   p x * Real.log (p x / fInterp lam α (p x) (q x))
 
@@ -278,6 +287,7 @@ $D_{\mathrm{GS}}^{(\alpha,\lambda)}[p \Vert q] =
 \int_{\mathcal{X}} p \log(p / m_f^{(\lambda,\alpha)}(p,q)) \, d\mu$
 between strictly positive probability densities $p, q \in \mathcal{P}(\mu)$
 (`preprint.tex` lines 478–487). -/
+@[nolint defsWithUnderscore]
 noncomputable def alphaGeodesicSkewDiv {μ : Measure X} (α lam : ℝ) (p q : PosProbDensity μ) : ℝ :=
   ∫ x, alphaGeodesicSkewIntegrand α lam p q x ∂μ
 
@@ -296,6 +306,7 @@ theorem alphaGeodesicSkewDiv_eq_integral_integrand {μ : Measure X} (α lam : �
 $\bar{D}_{\mathrm{GS}}^{(\alpha,\lambda)}[p \Vert q] =
 \frac{1}{2}\big(D_{\mathrm{GS}}^{(\alpha,\lambda)}[p \Vert q] +
 D_{\mathrm{GS}}^{(\alpha,\lambda)}[q \Vert p]\big)$ (`preprint.tex` lines 506–514). -/
+@[nolint defsWithUnderscore]
 noncomputable def symmAlphaGeodesicSkewDiv {μ : Measure X} (α lam : ℝ)
     (p q : PosProbDensity μ) : ℝ :=
   2⁻¹ * (alphaGeodesicSkewDiv α lam p q + alphaGeodesicSkewDiv α lam q p)

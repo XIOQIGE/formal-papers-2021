@@ -38,7 +38,7 @@ section ApproximateIsometries
 variable {X Y Z : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y]
 
 /-- Norm characterization of `Metric.IsRoughIsometricEmbedding` between seminormed additive
-commutative groups (`\label{eq:2020-7-26-1}`). -/
+commutative groups (eq. (1.2), `main.tex:147`). -/
 theorem isRoughIsometricEmbedding_iff_norm {E F : Type*} [SeminormedAddCommGroup E]
     [SeminormedAddCommGroup F] {ε : ℝ} {f : E → F} :
     Metric.IsRoughIsometricEmbedding ε f ↔
@@ -78,7 +78,7 @@ theorem isRoughIsometricEmbedding_comp_isometry_right [PseudoMetricSpace Z] {ε 
 end ApproximateIsometries
 
 /-- The isometry functional equation from `E` to `F` satisfies *Hyers–Ulam stability*
-(`\label{eq:2020-11-1-1}`) if there exists `K > 0` such that for every `ε ≥ 0` and every
+(eq. (1.1), `main.tex:138`) if there exists `K > 0` such that for every `ε ≥ 0` and every
 `ε`-isometry `f : E → F` (`Metric.IsRoughIsometricEmbedding ε f`), there is an isometry `U : E → F`
 with `‖f x - U x‖ ≤ K * ε` for all `x : E`. -/
 def HasIsometryHyersUlamStability (E F : Type*) [SeminormedAddCommGroup E]
@@ -152,7 +152,7 @@ theorem single_mem_standardFrame {n : ℕ} (i : Fin n) :
   mem_standardFrame_iff.mpr (Or.inr ⟨i, rfl⟩)
 
 /-- Sum of squares `∑_{k < n - 1} c_{k+1, k}^2` of the first subdiagonal entries
-(`\label{thm:ndlemma}`). -/
+(Theorem 3.1, main.tex:783). -/
 def jungSigma {n : ℕ} (c : Fin n → Fin n → ℕ) : ℕ :=
   ∑ k : Fin (n - 1), (c ⟨(k : ℕ) + 1, by omega⟩ ⟨(k : ℕ), by omega⟩) ^ 2
 
@@ -176,8 +176,7 @@ theorem jungEpsUpperBound_def {n : ℕ} (hn : 2 ≤ n) (c : Fin n → Fin n → 
   rw [jungEpsUpperBound]
 
 /-- Predicate asserting that an `n × n` natural-number matrix `c` forms an admissible preliminary
-coefficient system at tolerance `ε` (`\label{eq:2021-1-23}`, `\label{eq:diffeq1p}`,
-`\label{eq:diffeq2p}`). -/
+coefficient system at tolerance `ε` (eqs. (3.16), (3.24), and (3.26), main.tex:1300-1432). -/
 def IsJungCoeffSystem {n : ℕ} (ε : ℝ) (c : Fin n → Fin n → ℕ) : Prop :=
   (∀ i j : Fin n, j ≤ i → 0 < c i j) ∧
   (∀ i₁ i₂ j : Fin n, j < i₁ → j < i₂ → c i₁ j = c i₂ j) ∧

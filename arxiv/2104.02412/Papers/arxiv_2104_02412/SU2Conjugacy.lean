@@ -620,10 +620,12 @@ private lemma unitary_eigenvalue_norm_eq_one {M P : Matrix (Fin 2) (Fin 2) ℂ} 
       Complex.one_re] at h1
   nlinarith [norm_nonneg μ]
 
-/-- Proposition `propo.1` (`Schro-RC-R1tex.tex:414-422`): for any symmetric-conjugate consistent
-splitting scheme `S` and any `a, b : Fin 3 → ℝ`, there exists `h₀ > 0` such that for all
-`|h| < h₀`, (a) all eigenvalues of `S.eval (su2GenA a) (su2GenB b) h` lie on the unit circle, and
-(b) `S.eval (su2GenA a) (su2GenB b) h` is conjugate to a unitary matrix. -/
+/-- Proposition 2.1 (`propo.1`, `Schro-RC-R1tex.tex:414-422`): for any symmetric-conjugate
+consistent splitting scheme `S` (where consistency `S.IsConsistent` is implicitly assumed in
+Eq. (1.3) at `Schro-RC-R1tex.tex:152-164, 431, 445`) and any `a, b : Fin 3 → ℝ`, there exists
+`h₀ > 0` such that for all `|h| < h₀`, (a) all eigenvalues of `S.eval (su2GenA a) (su2GenB b) h`
+lie on the unit circle, and (b) `S.eval (su2GenA a) (su2GenB b) h` is conjugate to a unitary
+matrix. -/
 theorem propo_1 {s : ℕ} {S : NumericalAnalysis.ComplexSplittingScheme s}
     (hSym : S.IsSymmetricConjugate) (hCons : S.IsConsistent) (a b : Fin 3 → ℝ) :
     ∃ h₀ > 0, ∀ h : ℝ, |h| < h₀ →
@@ -636,7 +638,7 @@ theorem propo_1 {s : ℕ} {S : NumericalAnalysis.ComplexSplittingScheme s}
   have hPU := Matrix.specialUnitaryGroup_le_unitaryGroup hPSU
   exact ⟨fun μ hμ ↦ unitary_eigenvalue_norm_eq_one hP hPU hμ, ⟨P, hP, hPU⟩⟩
 
-/-- Proposition `propo.1` (a) (`Schro-RC-R1tex.tex:418-419`): all eigenvalues of
+/-- Proposition 2.1 (a) (`Schro-RC-R1tex.tex:418-419`): all eigenvalues of
 `S.eval (su2GenA a) (su2GenB b) h` lie on the unit circle for sufficiently small `|h| < h₀`. -/
 theorem propo_1_eigenvalues_unit_circle {s : ℕ} {S : NumericalAnalysis.ComplexSplittingScheme s}
     (hSym : S.IsSymmetricConjugate) (hCons : S.IsConsistent) (a b : Fin 3 → ℝ) :
@@ -644,7 +646,7 @@ theorem propo_1_eigenvalues_unit_circle {s : ℕ} {S : NumericalAnalysis.Complex
       ∀ μ : ℂ, (S.eval (su2GenA a) (su2GenB b) (h : ℂ)).charpoly.IsRoot μ → ‖μ‖ = 1 :=
   let ⟨h₀, hh₀, hprop⟩ := propo_1 hSym hCons a b; ⟨h₀, hh₀, fun h hh ↦ (hprop h hh).1⟩
 
-/-- Proposition `propo.1` (b) (`Schro-RC-R1tex.tex:420-421`): `S.eval (su2GenA a) (su2GenB b) h`
+/-- Proposition 2.1 (b) (`Schro-RC-R1tex.tex:420-421`): `S.eval (su2GenA a) (su2GenB b) h`
 is conjugate to a unitary matrix for sufficiently small `|h| < h₀`. -/
 theorem propo_1_conjugate_to_unitary {s : ℕ} {S : NumericalAnalysis.ComplexSplittingScheme s}
     (hSym : S.IsSymmetricConjugate) (hCons : S.IsConsistent) (a b : Fin 3 → ℝ) :
@@ -657,7 +659,8 @@ theorem propo_1_conjugate_to_unitary {s : ℕ} {S : NumericalAnalysis.ComplexSpl
 
 /-- Third-order complex symmetric-conjugate splitting scheme `Ψ_{SC,c}^{[3]}`
 (`Schro-RC-R1tex.tex:280-291`). -/
-@[expose] def psiSC3 : NumericalAnalysis.ComplexSplittingScheme 2 :=
+@[expose, nolint defsWithUnderscore]
+def psiSC3 : NumericalAnalysis.ComplexSplittingScheme 2 :=
   let α : ℂ := ⟨1 / 2, Real.sqrt 3 / 6⟩
   ⟨![α, star α], ![α / 2, (1 / 2 : ℂ), star α / 2]⟩
 
@@ -708,5 +711,184 @@ theorem su2Example_propo_1_witness :
     exact hcross (TauCeti.pauli_injective (hp.trans TauCeti.pauli.map_zero.symm))
   exact ⟨hncomm, psiSC3_not_isRealCoeffs,
     propo_1 psiSC3_isSymmetricConjugate psiSC3_isConsistent a b⟩
+
+/-! ### 5. Counterexample Showing Necessity of Consistency in Proposition 2.1 -/
+
+private def nonConsistentSC2 : NumericalAnalysis.ComplexSplittingScheme 2 :=
+  ⟨![Complex.I, -Complex.I], ![1, -2, 1]⟩
+
+private lemma nonConsistentSC2_isSymmetricConjugate : nonConsistentSC2.IsSymmetricConjugate := by
+  refine ⟨fun j ↦ ?_, fun j ↦ ?_⟩ <;> fin_cases j <;> simp [nonConsistentSC2]
+
+private lemma trace_nonConsistentSC2_eval (h : ℝ) :
+    let a₀ : Fin 3 → ℝ := ![1, 0, 0]
+    let b₀ : Fin 3 → ℝ := ![0, 1, 0]
+    (nonConsistentSC2.eval (su2GenA a₀) (su2GenB b₀) (h : ℂ)).trace =
+      ((2 + 2 * Real.sin (2 * h) ^ 2 * (Real.cosh (2 * h) - 1) : ℝ) : ℂ) := by
+  intro a₀ b₀
+  set A := su2GenA a₀; set B := su2GenB b₀
+  have ha0 : a₀ ⬝ᵥ a₀ = 1 := by simp [a₀, dotProduct, Fin.sum_univ_three]
+  have hb0 : b₀ ⬝ᵥ b₀ = 1 := by simp [b₀, dotProduct, Fin.sum_univ_three]
+  have hpa : TauCeti.pauli a₀ = !![0, 1; 1, 0] := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [TauCeti.pauli_apply, a₀]
+  have hpb : TauCeti.pauli b₀ = !![0, -Complex.I; Complex.I, 0] := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [TauCeti.pauli_apply, b₀]
+  have heval : nonConsistentSC2.eval A B (h : ℂ) =
+      NormedSpace.exp ((h : ℂ) • B) *
+        NormedSpace.exp ((-Complex.I * (h : ℂ)) • A) *
+        NormedSpace.exp ((-2 * (h : ℂ)) • B) *
+        NormedSpace.exp ((Complex.I * (h : ℂ)) • A) *
+        NormedSpace.exp ((h : ℂ) • B) := by
+    rw [NumericalAnalysis.ComplexSplittingScheme.eval_def,
+      show List.finRange 2 = [0, 1] by rfl]
+    have hb2 : (![1, -2, 1] : Fin 3 → ℂ) (Fin.succ 1) = 1 := rfl
+    simp only [nonConsistentSC2, List.foldl_cons, List.foldl_nil, Fin.isValue,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Fin.succ_zero_eq_one, hb2,
+      one_mul, mul_assoc]
+    have hmul5 : ∀ a₁ a₂ b₁ b₂ c₁ c₂ d₁ d₂ e₁ e₂ : Matrix (Fin 2) (Fin 2) ℂ,
+        a₁ = a₂ → b₁ = b₂ → c₁ = c₂ → d₁ = d₂ → e₁ = e₂ →
+        a₁ * (b₁ * (c₁ * (d₁ * e₁))) = a₂ * (b₂ * (c₂ * (d₂ * e₂))) := by
+      rintro _ _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl; rfl
+    apply hmul5 <;>
+      erw [NormedSpace.exp_eq_tsum ℚ (𝔸 := Matrix (Fin 2) (Fin 2) ℂ)]
+  set E₁ := NormedSpace.exp ((h : ℂ) • B)
+  set E_negA := NormedSpace.exp ((-Complex.I * (h : ℂ)) • A)
+  set E_neg2B := NormedSpace.exp ((-2 * (h : ℂ)) • B)
+  set E_posA := NormedSpace.exp ((Complex.I * (h : ℂ)) • A)
+  have htr_cyc : (E₁ * E_negA * E_neg2B * E_posA * E₁).trace =
+      (E_negA * E_neg2B * E_posA * (E₁ * E₁)).trace := by
+    rw [show E₁ * E_negA * E_neg2B * E_posA * E₁ =
+        E₁ * (E_negA * E_neg2B * E_posA * E₁) by noncomm_ring, Matrix.trace_mul_comm]
+    noncomm_ring
+  have hE1sq : E₁ * E₁ =
+      NormedSpace.exp ((-Complex.I * ((2 * h : ℝ) : ℂ)) • TauCeti.pauli b₀) := by
+    dsimp [E₁, B]
+    rw [← Matrix.exp_add_of_commute _ _ rfl]
+    congr 1; ext i j
+    simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Complex.real_smul,
+      Complex.ofReal_mul, Complex.ofReal_ofNat]
+    ring
+  have hEneg2B : E_neg2B =
+      NormedSpace.exp ((-Complex.I * ((-2 * h : ℝ) : ℂ)) • TauCeti.pauli b₀) := by
+    dsimp [E_neg2B, B]
+    congr 1; ext i j
+    simp only [Matrix.smul_apply, smul_eq_mul, Complex.ofReal_mul, Complex.ofReal_neg,
+      Complex.ofReal_ofNat]
+    ring
+  have hEposA : E_posA = NormedSpace.exp ((h : ℂ) • TauCeti.pauli a₀) := by
+    dsimp [E_posA, A]
+    congr 1; ext i j
+    simp only [Matrix.smul_apply, smul_eq_mul, Complex.real_smul]
+    linear_combination -((h : ℂ) * (TauCeti.pauli a₀ i j)) * Complex.I_sq
+  have hEnegA : E_negA = NormedSpace.exp (((-h : ℝ) : ℂ) • TauCeti.pauli a₀) := by
+    dsimp [E_negA, A]
+    congr 1; ext i j
+    simp only [Matrix.smul_apply, smul_eq_mul, Complex.real_smul, Complex.ofReal_neg]
+    linear_combination ((h : ℂ) * (TauCeti.pauli a₀ i j)) * Complex.I_sq
+  have mE1sq : E₁ * E₁ =
+      !![(Real.cos (2 * h) : ℂ), -(Real.sin (2 * h) : ℂ);
+        (Real.sin (2 * h) : ℂ), (Real.cos (2 * h) : ℂ)] := by
+    rw [hE1sq, exp_negI_smul_pauli b₀ hb0 (2 * h), hpb]
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [-Complex.ofReal_sin, -Complex.ofReal_cos] <;>
+      simp [mul_right_comm, Complex.I_mul_I]
+  have mEneg2B : E_neg2B =
+      !![(Real.cos (2 * h) : ℂ), (Real.sin (2 * h) : ℂ);
+        -(Real.sin (2 * h) : ℂ), (Real.cos (2 * h) : ℂ)] := by
+    rw [hEneg2B, exp_negI_smul_pauli b₀ hb0 (-2 * h), hpb, neg_mul, Real.cos_neg, Real.sin_neg]
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [-Complex.ofReal_sin, -Complex.ofReal_cos] <;>
+      simp [mul_right_comm, Complex.I_mul_I]
+  have mEposA : E_posA =
+      !![(Real.cosh h : ℂ), (Real.sinh h : ℂ); (Real.sinh h : ℂ), (Real.cosh h : ℂ)] := by
+    rw [hEposA, exp_real_smul_pauli a₀ ha0 h, hpa]
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [-Complex.ofReal_cosh, -Complex.ofReal_sinh]
+  have mEnegA : E_negA =
+      !![(Real.cosh h : ℂ), -(Real.sinh h : ℂ); -(Real.sinh h : ℂ), (Real.cosh h : ℂ)] := by
+    rw [hEnegA, exp_real_smul_pauli a₀ ha0 (-h), hpa, Real.cosh_neg, Real.sinh_neg]
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [-Complex.ofReal_cosh, -Complex.ofReal_sinh]
+  rw [heval, htr_cyc, mEnegA, mEneg2B, mEposA, mE1sq, Matrix.trace_fin_two]
+  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val',
+    Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue]
+  norm_cast
+  have htrig : Real.cos (h * 2) ^ 2 = 1 - Real.sin (h * 2) ^ 2 := by
+    linarith [Real.sin_sq_add_cos_sq (h * 2)]
+  have hhyp : Real.sinh h ^ 2 = Real.cosh h ^ 2 - 1 := by
+    linarith [Real.cosh_sq_sub_sinh_sq h]
+  have hcosh2 : Real.cosh (h * 2) = 2 * Real.cosh h ^ 2 - 1 := by
+    rw [mul_comm h 2]
+    linarith [Real.cosh_two_mul h, Real.cosh_sq_sub_sinh_sq h]
+  ring_nf
+  rw [htrig, hhyp, hcosh2]
+  ring
+
+/-- Necessity of consistency in Proposition 2.1 (`Schro-RC-R1tex.tex:414-422`): without
+`S.IsConsistent` (from Eq. (1.3) at `Schro-RC-R1tex.tex:152-164`), there exists a
+symmetric-conjugate splitting scheme `S` such that on `a = ![1, 0, 0]`, `b = ![0, 1, 0]`,
+both conclusions of Proposition 2.1 fail arbitrarily close to `h = 0`. -/
+theorem propo_1_counterexample_without_isConsistent :
+    ∃ (s : ℕ) (S : NumericalAnalysis.ComplexSplittingScheme s) (a b : Fin 3 → ℝ),
+      S.IsSymmetricConjugate ∧ ¬ S.IsConsistent ∧
+      ∀ h₀ > 0, ∃ h : ℝ, |h| < h₀ ∧
+        (∃ μ : ℂ, (S.eval (su2GenA a) (su2GenB b) (h : ℂ)).charpoly.IsRoot μ ∧ ‖μ‖ ≠ 1) ∧
+        ¬ (∃ P : Matrix (Fin 2) (Fin 2) ℂ, IsUnit P ∧
+            P * S.eval (su2GenA a) (su2GenB b) (h : ℂ) * P⁻¹ ∈
+              Matrix.unitaryGroup (Fin 2) ℂ) := by
+  refine ⟨2, nonConsistentSC2, ![1, 0, 0], ![0, 1, 0],
+    nonConsistentSC2_isSymmetricConjugate, ?_, ?_⟩
+  · rintro ⟨ha, _⟩
+    simp [nonConsistentSC2, Fin.sum_univ_two] at ha
+  · intro h₀ hh₀
+    set h : ℝ := min (h₀ / 2) (1 / 4)
+    have hh_pos : 0 < h := lt_min (half_pos hh₀) (by norm_num)
+    have hh_abs : |h| < h₀ := by
+      rw [abs_of_pos hh_pos]
+      exact (min_le_left _ _).trans_lt (half_lt_self hh₀)
+    have hh_le : h ≤ 1 / 4 := min_le_right _ _
+    set M := nonConsistentSC2.eval (su2GenA ![1, 0, 0]) (su2GenB ![0, 1, 0]) (h : ℂ)
+    have hdet : M.det = 1 := det_eval_su2Gen nonConsistentSC2 ![1, 0, 0] ![0, 1, 0] (h : ℂ)
+    set T : ℝ := 2 + 2 * Real.sin (2 * h) ^ 2 * (Real.cosh (2 * h) - 1)
+    have htr : M.trace = (T : ℂ) := trace_nonConsistentSC2_eval h
+    have hsin_pos : 0 < Real.sin (2 * h) :=
+      Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith [Real.two_le_pi])
+    have hsinh_pos : 0 < Real.sinh (2 * h) := by
+      rw [Real.sinh_eq]
+      have hexp : Real.exp (-(2 * h)) < Real.exp (2 * h) := Real.exp_lt_exp.mpr (by linarith)
+      linarith
+    have hcosh_gt : 1 < Real.cosh (2 * h) := by
+      have hsq : Real.cosh (2 * h) ^ 2 = 1 + Real.sinh (2 * h) ^ 2 := by
+        linarith [Real.cosh_sq_sub_sinh_sq (2 * h)]
+      have h1 : 1 < Real.cosh (2 * h) ^ 2 := by nlinarith [sq_pos_of_pos hsinh_pos]
+      nlinarith [Real.cosh_pos (2 * h)]
+    have hT_gt : 2 < T := by
+      dsimp [T]
+      nlinarith [sq_pos_of_pos hsin_pos]
+    set d : ℝ := Real.sqrt (T ^ 2 - 4)
+    have hd_sq : d ^ 2 = T ^ 2 - 4 := Real.sq_sqrt (by nlinarith)
+    have hd_pos : 0 < d := Real.sqrt_pos.mpr (by nlinarith)
+    set r : ℝ := (T + d) / 2
+    have hr_gt : 1 < r := by dsimp [r]; linarith
+    have hr_eq : r ^ 2 - T * r + 1 = 0 := by
+      dsimp [r]; linear_combination hd_sq / 4
+    have hroot : M.charpoly.IsRoot (r : ℂ) := by
+      rw [Polynomial.IsRoot, Matrix.eval_charpoly, Matrix.det_fin_two]
+      have hM00 : (Matrix.scalar (Fin 2) (r : ℂ) - M) 0 0 = (r : ℂ) - M 0 0 := by simp
+      have hM11 : (Matrix.scalar (Fin 2) (r : ℂ) - M) 1 1 = (r : ℂ) - M 1 1 := by simp
+      have hM01 : (Matrix.scalar (Fin 2) (r : ℂ) - M) 0 1 = -M 0 1 := by simp
+      have hM10 : (Matrix.scalar (Fin 2) (r : ℂ) - M) 1 0 = -M 1 0 := by simp
+      rw [hM00, hM11, hM01, hM10]
+      have hchar_id : ((r : ℂ) - M 0 0) * ((r : ℂ) - M 1 1) - (-M 0 1) * (-M 1 0) =
+          (r : ℂ) ^ 2 - M.trace * (r : ℂ) + M.det := by
+        rw [Matrix.trace_fin_two, Matrix.det_fin_two]; ring
+      rw [hchar_id, htr, hdet]
+      exact_mod_cast hr_eq
+    have hr_norm : ‖(r : ℂ)‖ ≠ 1 := by
+      rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by linarith)]
+      linarith
+    refine ⟨h, hh_abs, ⟨(r : ℂ), hroot, hr_norm⟩, ?_⟩
+    rintro ⟨P, hP, hU⟩
+    exact hr_norm (unitary_eigenvalue_norm_eq_one hP hU hroot)
 
 end Papers.arxiv_2104_02412

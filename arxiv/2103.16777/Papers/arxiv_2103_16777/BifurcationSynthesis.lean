@@ -75,7 +75,7 @@ ultradiscrete Hopf bifurcation"* (`arXiv:2103.16777v1`).
 
 ## Formalization notes
 
-See `Papers/arxiv_2103_16777/README.md` (`## Formalization Notes`) and
+See `README.md` (`## Formalization Notes`) and
 `Papers/arxiv_2103_16777/UltradiscreteLimit.lean` for the two Section 3 Lengyel reduction
 discrepancies (`lengyel_paper_bound_counterexample`, `lengyel_exp_param_inconsistent_of_nonneg`,
 `lengyel_reduction_forces_nonneg_T`, and `lengyelIntermediateUltradiscrete_eq_repaired`);
@@ -83,7 +83,7 @@ discrepancies (`lengyel_paper_bound_counterexample`, `lengyel_exp_param_inconsis
 `lengyelIntermediateUltradiscrete_eq_repaired`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_16777
 
@@ -93,13 +93,14 @@ section UnifiedBifurcation
 
 /-- Unique equilibrium of `ultradiscreteHopfStep B` for arbitrary `B : ℝ`: `fixedPtII B = (B, B)`
 when `B ≤ 0` and `fixedPtI B = (B, -B)` when `0 < B`. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniqueFixedPt (B : ℝ) : ℝ × ℝ :=
   if B ≤ 0 then fixedPtII B else fixedPtI B
 
 /-- Explicit defining equation for `uniqueFixedPt`. -/
 theorem uniqueFixedPt_def (B : ℝ) :
     uniqueFixedPt B = if B ≤ 0 then fixedPtII B else fixedPtI B :=
-  rfl
+  by rfl
 
 /-- Evaluation of `uniqueFixedPt B` in the subcritical and critical regime `B ≤ 0`. -/
 theorem uniqueFixedPt_of_nonpos {B : ℝ} (hB : B ≤ 0) :
@@ -288,13 +289,14 @@ section LengyelConjugateDynamics
 
 /-- Vertices `0..6` of the outer seven-point limit cycle of `lengyelUltradiscreteStep 0 B`
 obtained by reflecting `cycleCPt B` via `yNegEquiv`. -/
+@[nolint defsWithUnderscore]
 def lengyelCycleCPt (B : ℝ) (i : Fin 7) : ℝ × ℝ :=
   yNegEquiv (cycleCPt B i)
 
 /-- Explicit defining equation for `lengyelCycleCPt`. -/
 theorem lengyelCycleCPt_def (B : ℝ) (i : Fin 7) :
     lengyelCycleCPt B i = yNegEquiv (cycleCPt B i) :=
-  rfl
+  by rfl
 
 /-- Evaluation of `lengyelCycleCPt B` at index `0`. -/
 @[simp, grind =]
@@ -339,13 +341,14 @@ theorem lengyelCycleCPt_six (B : ℝ) : lengyelCycleCPt B 6 = (-B, -B) := by
 
 /-- Vertices `0..6` of the inner seven-point limit cycle of `lengyelUltradiscreteStep 0 B`
 obtained by reflecting `cycleCsPt B` via `yNegEquiv`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lengyelCycleCsPt (B : ℝ) (i : Fin 7) : ℝ × ℝ :=
   yNegEquiv (cycleCsPt B i)
 
 /-- Explicit defining equation for `lengyelCycleCsPt`. -/
 theorem lengyelCycleCsPt_def (B : ℝ) (i : Fin 7) :
     lengyelCycleCsPt B i = yNegEquiv (cycleCsPt B i) :=
-  rfl
+  by rfl
 
 /-- Evaluation of `lengyelCycleCsPt B` at index `0`. -/
 @[simp, grind =]
@@ -398,35 +401,37 @@ theorem lengyelCycleCsPt_six (B : ℝ) :
 
 /-- Underlying planar point set of the outer seven-point limit cycle of
 `lengyelUltradiscreteStep 0 B`. -/
+@[nolint defsWithUnderscore]
 def lengyelCycleCSet (B : ℝ) : Set (ℝ × ℝ) :=
   Set.range (lengyelCycleCPt B)
 
 /-- Explicit defining equation for `lengyelCycleCSet`. -/
 theorem lengyelCycleCSet_def (B : ℝ) :
     lengyelCycleCSet B = Set.range (lengyelCycleCPt B) :=
-  rfl
+  by rfl
 
 /-- Membership characterization for `lengyelCycleCSet`. -/
 @[simp, grind =]
 theorem mem_lengyelCycleCSet_iff {B : ℝ} {p : ℝ × ℝ} :
     p ∈ lengyelCycleCSet B ↔ ∃ i : Fin 7, lengyelCycleCPt B i = p :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- Underlying planar point set of the inner seven-point limit cycle of
 `lengyelUltradiscreteStep 0 B`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lengyelCycleCsSet (B : ℝ) : Set (ℝ × ℝ) :=
   Set.range (lengyelCycleCsPt B)
 
 /-- Explicit defining equation for `lengyelCycleCsSet`. -/
 theorem lengyelCycleCsSet_def (B : ℝ) :
     lengyelCycleCsSet B = Set.range (lengyelCycleCsPt B) :=
-  rfl
+  by rfl
 
 /-- Membership characterization for `lengyelCycleCsSet`. -/
 @[simp, grind =]
 theorem mem_lengyelCycleCsSet_iff {B : ℝ} {p : ℝ × ℝ} :
     p ∈ lengyelCycleCsSet B ↔ ∃ i : Fin 7, lengyelCycleCsPt B i = p :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- Semiconjugacy between `ultradiscreteHopfStep B` and `lengyelUltradiscreteStep 0 B` along
 `yNegEquiv`. -/

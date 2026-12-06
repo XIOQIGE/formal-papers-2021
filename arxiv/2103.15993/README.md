@@ -1,8 +1,8 @@
-# Formalization of `arXiv:2103.15993`
+# Formalization of `arXiv:2103.15993v3`
 
 Lean 4 formalization of Aleksandr Y. Aravkin, Robert Baraldi, and Dominique Orban,
 *A Proximal Quasi-Newton Trust-Region Method for Nonsmooth Regularized Optimization*
-(`arXiv:2103.15993`, DOI `10.1137/21m1409536`).
+(`arXiv:2103.15993v3`, DOI `10.1137/21m1409536`).
 
 All definitions, lemmas, propositions, theorems, corollaries, counterexamples, and adjusted formulations
 from the compiled mathematical sections (Sections 2–6) are formalized inside
@@ -12,13 +12,14 @@ FitzHugh–Nagumo ODE inverse problems) and Section 8 (discussion) contain no ma
 
 Five discrepancies with formalized counterexamples and adjusted formulations (Theorem 3.4,
 Proposition 3.10, Theorem 3.11, eqs. (6.6)–(6.7)/Theorem 6.2, and eq. (6.10)), together with one
-minor inequality adjustment in eq. (4.6), are documented in [Formalization Notes](#formalization-notes).
+minor inequality adjustment in eq. (4.6) and explicit domain/non-stationarity guards, are documented
+in [Formalization Notes](#formalization-notes).
 
 ## Formalization Notes
 
 The notes below record mathematical discrepancies and minor adjustments relative to the compiled
 LaTeX source of Aleksandr Y. Aravkin, Robert Baraldi, and Dominique Orban, *A Proximal Quasi-Newton
-Trust-Region Method for Nonsmooth Regularized Optimization* (`arXiv:2103.15993`, `tr-nonsmooth.tex`).
+Trust-Region Method for Nonsmooth Regularized Optimization* (`arXiv:2103.15993v3`, `tr-nonsmooth.tex`).
 All counterexamples and adjusted formulations below are formalized under standard Lean axioms only.
 
 ---
@@ -111,7 +112,10 @@ All counterexamples and adjusted formulations below are formalized under standar
   supported by the proof: either $f(x_k) + h(x_k) \to -\infty$ or the criticality measure
   converges to $0$ along the sequence of successful iterations $\mathcal{S}$. In addition,
   `Papers.arxiv_2103_15993.thm_conv_lim_of_nu_const_on_unsucc` proves full-sequence convergence
-  when $\nu_{k+1} = \nu_k$ on unsuccessful iterations.
+  when $\nu_{k+1} = \nu_k$ on unsuccessful iterations. Both theorems and `cor_conv_liminf`
+  (`Corollary 3.9`, `trustregion.tex:578-587`) also make explicit the standing non-stationarity
+  hypothesis $\forall k,\, x_k \text{ is not first-order stationary}$, which `trustregion.tex:406-412`
+  (`eq:deltamin`) uses via Theorem 3.4 to guarantee $\Delta_k \ge \Delta_{\min}$.
 
 ---
 
@@ -180,19 +184,32 @@ All counterexamples and adjusted formulations below are formalized under standar
   $\sigma_k \le \max(\sigma_0, \gamma_2 \sigma_{\mathrm{succ}})$ for all $k$, supporting
   Theorems 6.3 and 6.4 (`thm_qr_finite`, `thm_qr_complexity_bound`).
 
+---
+
+### 7. Explicit domain and regularity guards
+
+- **Implicit domain conditions made explicit**: Where the paper implicitly assumes finiteness at the
+  center point or prox-boundedness below the threshold—specifically $\psi(0; x) < \infty$ in
+  Proposition 3.1 (`trustregion.tex:44`, `prop_tr_parametric_*`) and Proposition 3.10
+  (`trustregion.tex:599-600`, `prop_p1_repaired`), $h(x) < \infty$ for the real-valued optimality
+  measure $\xi$ in Proposition 3.3 (`trustregion.tex:156,170-175`, `prop_xi_critical`) and
+  Lemma 6.1 (`quadratic-reg.tex:36,68-72`, `lem_qr_stationary`), and
+  $\sigma^{-1} < \nu_{\psi(\cdot; x)}$ from Proposition 2.3 (`quadratic-reg.tex:62-63`, `qr_prop_prox`,
+  `lem_qr_stationary`)—these domain guards are stated as explicit hypotheses to avoid extended-real
+  subtraction artifacts.
+
 ## Source & Attribution
 
 - **Title**: *A Proximal Quasi-Newton Trust-Region Method for Nonsmooth Regularized Optimization*
 - **Author(s)**: Aleksandr Y. Aravkin, Robert Baraldi, Dominique Orban
 - **Copyright**: Copyright © 2022 Aleksandr Y. Aravkin, Robert Baraldi, Dominique Orban (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2103.15993 (`arXiv:2103.15993`); DOI: https://doi.org/10.1137/21m1409536; SIAM Journal on Optimization
+- **Source**: https://arxiv.org/abs/2103.15993v3 (`arXiv:2103.15993v3`); DOI: https://doi.org/10.1137/21m1409536; SIAM Journal on Optimization
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the [Formalization Notes](#formalization-notes) above are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Module Structure
 
-- `Papers/arxiv_2103_15993.lean`: umbrella export of all paper modules.
 - `Papers/arxiv_2103_15993/Defs.lean`: shared definitions built on canonical `Mathlib` and
   `PaperLib.Optimization.VariationalAnalysis` carriers (`IsProperPotential`, `charIndicator`,
   `frechetSubdiff`, `limitingSubdiff`, `highOrderMoreauEnv`, `highOrderProxOp`,

@@ -35,22 +35,22 @@ Bikash Bhattacharjya, *Switching equivalence of Hermitian adjacency matrices of 
 - **Admissible face-gain matrices (`main.tex:569-598`)**: `IsPlaneGainMatrix` ($\Gamma_G(y)$),
   `PlaneGainMatrices`, `faceGainVec`, `planeGainMap` ($T : [G^\phi] \to \Gamma_G(y)$), and
   surjectivity `planeGainMap_surjective`.
-- **Main counting theorems (`main.tex:692-709`)**: Theorem `\label{sw31}`
-  (`card_switchingClass_planeGraph`) giving the exact formula for `|[G^\phi]|`, and
-  `card_switchingClasses_planeGraph` equating `|\Omega_{\mathcal{M}}(G)|` with the number of
-  fourth-root vectors `y` having nonempty $\Gamma_G(y)$.
+- **Main counting theorems (`main.tex:692-709`)**: Theorem 4.8 (`card_switchingClass_planeGraph`)
+  giving the exact formula for `|[G^\phi]|`, and `card_switchingClasses_planeGraph` equating
+  `|\Omega_{\mathcal{M}}(G)|` with the number of fourth-root vectors `y` having nonempty
+  $\Gamma_G(y)$.
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.13632».innerEdgeCard`, `Papers.«arxiv-2103.13632».dartGain`,
-  `Papers.«arxiv-2103.13632».sharedInnerGain`, `Papers.«arxiv-2103.13632».faceGainVec`.
-- `Papers.«arxiv-2103.13632».MixedGraph.isSwitchingEquiv_iff_forall_innerFaceWalk`.
-- `Papers.«arxiv-2103.13632».IsPlaneGainMatrix`, `Papers.«arxiv-2103.13632».PlaneGainMatrices`,
-  `Papers.«arxiv-2103.13632».planeGainMap`,
-  `Papers.«arxiv-2103.13632».planeGainMap_surjective`.
-- `Papers.«arxiv-2103.13632».card_fiber_planeGainMap`,
-  `Papers.«arxiv-2103.13632».card_switchingClass_planeGraph`,
-  `Papers.«arxiv-2103.13632».card_switchingClasses_planeGraph`.
+- `Papers.arxiv_2103_13632.innerEdgeCard`, `Papers.arxiv_2103_13632.dartGain`,
+  `Papers.arxiv_2103_13632.sharedInnerGain`, `Papers.arxiv_2103_13632.faceGainVec`.
+- `Papers.arxiv_2103_13632.MixedGraph.isSwitchingEquiv_iff_forall_innerFaceWalk`.
+- `Papers.arxiv_2103_13632.IsPlaneGainMatrix`, `Papers.arxiv_2103_13632.PlaneGainMatrices`,
+  `Papers.arxiv_2103_13632.planeGainMap`,
+  `Papers.arxiv_2103_13632.planeGainMap_surjective`.
+- `Papers.arxiv_2103_13632.card_fiber_planeGainMap`,
+  `Papers.arxiv_2103_13632.card_switchingClass_planeGraph`,
+  `Papers.arxiv_2103_13632.card_switchingClasses_planeGraph`.
 
 ## Source correspondence
 
@@ -60,7 +60,7 @@ Bikash Bhattacharjya, *Switching equivalence of Hermitian adjacency matrices of 
   `MixedGraph.isSwitchingEquiv_iff_forall_innerFaceWalk`.
 - Admissible face-gain matrices & surjectivity (`main.tex:569-598`): `IsPlaneGainMatrix`,
   `PlaneGainMatrices`, `faceGainVec`, `planeGainMap`, `planeGainMap_surjective`.
-- Theorem `\label{sw31}` (`main.tex:692-700`): `card_switchingClass_planeGraph`.
+- Theorem 4.8 (`main.tex:692-700`): `card_switchingClass_planeGraph`.
 - Counting switching classes (`main.tex:702-709`): `card_switchingClasses_planeGraph`.
 -/
 
@@ -1380,7 +1380,7 @@ theorem card_fiber_planeGainMap (P : G.PlaneGraph) (h2 : G.IsVertexConnected 2)
             by rwa [innerEdgeCard_comm]⟩), (Sym2.eq_swap.trans hsym)⟩)
     (fun _ _ ↦ rfl)).symm
 
-/-- **Main plane-graph switching class size formula** (Theorem `\label{sw31}`,
+/-- **Main plane-graph switching class size formula** (Theorem 4.8,
 `main.tex:692-700`): for a mixed graph `M₀` on a 2-connected plane graph `P : G.PlaneGraph` with
 inner face gain vector `y = faceGainVec P M₀`,
 `|[G^\phi]| = ∑_{X ∈ \Gamma_G(y)} ∏_{p ≤ q, n_{pq} ≠ 0} \alpha_{x_{pq}}(n_{pq})`. -/
@@ -1462,5 +1462,8 @@ theorem card_switchingClasses_planeGraph (P : G.PlaneGraph) (h2 : G.IsVertexConn
   exact Nat.card_congr (Equiv.ofBijective toFun ⟨hinj, hsurj⟩)
 
 end PlaneGainMatricesAndCounting
+
+attribute [nolint defsWithUnderscore] IsPlaneGainMatrix PlaneGainMatrices dartGain faceGainVec
+  innerEdgeCard planeGainMap sharedInnerDartFinset sharedInnerEdgeFinset sharedInnerGain
 
 end Papers.arxiv_2103_13632

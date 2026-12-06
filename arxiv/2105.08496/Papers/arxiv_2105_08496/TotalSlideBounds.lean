@@ -25,11 +25,11 @@ import Mathlib.Tactic.Ring
 This module completes Section 3.3 (and Section 1.2) of Akagi et al., *Combinatorics of minimal
 absent words for a sliding window* (`arXiv:2105.08496`), under standard Lean axioms:
 
-1. **Tightness of `O(σ n)` (`\label{lem:sigma_slide_MAW}`)**: binary alternating-word lower bound
+1. **Tightness of `O(σ n)` (Lemma 8)**: binary alternating-word lower bound
    `2 * (n - d) ≤ 𝒮(T', d)`, phase-aligned block-word lower bound `σ * (n - d) ≤ 4 * 𝒮(T', d)` for
    `3 ≤ σ ≤ d < n`, unified non-unary bound `exists_totalSlideChanges_ge_of_card_le`, and `Θ(σ n)`
    characterizations when `n - d ∈ Ω(n)` (both fixed `α` and variable `Fin (σ k)`).
-2. **Main total slide bound (`\label{thm:total_slide_MAW}`, `\label{eqn:total_new}`)**: universal
+2. **Main total slide bound (Theorem 3, Equation (5))**: universal
    upper bound `𝒮(T, d) ≤ 8 * min d σ * n`, `O(min{d, σ} n)` asymptotic upper bounds, matching
    lower bound `min d σ * (n - d) ≤ 4 * 𝒮(T', d)`, and `Θ(min{d, σ} n)` tightness when
    `n - d ∈ Ω(n)` (both fixed `α` and variable `Fin (σ k)`).
@@ -56,9 +56,8 @@ absent words for a sliding window* (`arXiv:2105.08496`), under standard Lean axi
 
 ## Source correspondence
 
-Corresponds to `maw.tex` (§3.3, `\label{lem:sigma_slide_MAW}` lines
-327–410 and `\label{thm:total_slide_MAW}` lines 443–452) and
-`introduction.tex` (§1.2, `\label{eqn:total_new}`). Non-unary
+Corresponds to `maw.tex` (§3.3, Lemma 8 lines 327–410 and Theorem 3 lines 443–452) and
+`introduction.tex` (§1.2, Equation (5)). Non-unary
 alphabets (`2 ≤ σ`) are stated explicitly in the lower-bound theorems since
 `totalSlideChanges T d = 0` when `σ ≤ 1`.
 -/
@@ -128,7 +127,7 @@ private theorem card_symmDiff_altWord_ge_two {a b : α} (hab : a ≠ b) {d : ℕ
     rw [Finset.card_insert_of_notMem (by simp [A, B, altWord_ne hab hd]), Finset.card_singleton]
   exact hc ▸ Finset.card_le_card hsub
 
-/-- Binary alternating-word lower bound (`σ = 2` case of `\label{lem:sigma_slide_MAW}`): over any
+/-- Binary alternating-word lower bound (`σ = 2` case of Lemma 8): over any
 alphabet with `2 ≤ Fintype.card α`, for all `1 ≤ d < n` there exists `T' : List α` of length `n`
 such that `2 * (n - d) ≤ totalSlideChanges T' d`. -/
 theorem exists_totalSlideChanges_ge_two_mul_sub (hα : 2 ≤ Fintype.card α)
@@ -596,7 +595,7 @@ private theorem exists_totalSlideChanges_fin_ge_of_three_le {σ d n : ℕ}
     _ = 4 * (M * (q * k)) := by ring
     _ ≤ 4 * totalSlideChanges T₀ d := Nat.mul_le_mul_left 4 hsum_ge
 
-/-- Phase-aligned block-word lower bound (`σ ≥ 3` case of `\label{lem:sigma_slide_MAW}`): when
+/-- Phase-aligned block-word lower bound (`σ ≥ 3` case of Lemma 8): when
 `3 ≤ Fintype.card α ≤ d < n`, there exists `T' : List α` of length `n` such that
 `Fintype.card α * (n - d) ≤ 4 * totalSlideChanges T' d`. -/
 theorem exists_totalSlideChanges_ge_of_three_le_card {α : Type*} [Fintype α] [DecidableEq α]
@@ -614,7 +613,7 @@ section MainTotalSlideBounds
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
-/-- Unified matching lower bound for `\label{lem:sigma_slide_MAW}`: for any non-unary finite
+/-- Unified matching lower bound for Lemma 8: for any non-unary finite
 alphabet (`2 ≤ Fintype.card α`) and `Fintype.card α ≤ d < n`, there exists `T' : List α` of length
 `n` satisfying `Fintype.card α * (n - d) ≤ 4 * totalSlideChanges T' d`. -/
 theorem exists_totalSlideChanges_ge_of_card_le (hα : 2 ≤ Fintype.card α)
@@ -663,7 +662,7 @@ private theorem exists_isTheta_mul_length_of_witness {β : ℕ → Type*} [∀ k
       exact_mod_cast (hspec k hk).2
     nlinarith
 
-/-- Tight `Θ(σ n)` characterization (`\label{lem:sigma_slide_MAW}`) over a fixed alphabet `α`
+/-- Tight `Θ(σ n)` characterization (Lemma 8) over a fixed alphabet `α`
 (`2 ≤ Fintype.card α`) when `Fintype.card α ≤ d k < n k` eventually and `n k - d k ∈ Ω(n k)`. -/
 theorem exists_isTheta_totalSlideChanges_card_mul_length (hα : 2 ≤ Fintype.card α)
     {d n : ℕ → ℕ} (hd : ∀ᶠ k in Filter.atTop, Fintype.card α ≤ d k ∧ d k < n k)
@@ -679,7 +678,7 @@ theorem exists_isTheta_totalSlideChanges_card_mul_length (hα : 2 ≤ Fintype.ca
     (fun k hk ↦ exists_totalSlideChanges_ge_of_card_le hα hk.1 hk.2)
   exact ⟨T', fun k h1 h2 ↦ hlen k ⟨h1, h2⟩, hΘ⟩
 
-/-- Uniform variable-alphabet `Θ(σ n)` characterization (`\label{lem:sigma_slide_MAW}`) when
+/-- Uniform variable-alphabet `Θ(σ n)` characterization (Lemma 8) when
 `2 ≤ σ k ≤ d k < n k` eventually and `n k - d k ∈ Ω(n k)`. -/
 theorem exists_isTheta_totalSlideChanges_sigma_mul_length {σ d n : ℕ → ℕ}
     (h : ∀ᶠ k in Filter.atTop, 2 ≤ σ k ∧ σ k ≤ d k ∧ d k < n k)
@@ -698,7 +697,7 @@ theorem exists_isTheta_totalSlideChanges_sigma_mul_length {σ d n : ℕ → ℕ}
         (α := Fin (σ k)) (by simpa using hk.1) (by simpa using hk.2.1) hk.2.2)
   exact ⟨T', fun k h1 h2 h3 ↦ hlen k ⟨h1, h2, h3⟩, hΘ⟩
 
-/-- Main concrete upper bound (`\label{thm:total_slide_MAW}`, `\label{eqn:total_new}`): for every
+/-- Main concrete upper bound (Theorem 3, Equation (5)): for every
 string `T : List α` and window length `d : ℕ`,
 `totalSlideChanges T d ≤ 8 * min d (Fintype.card α) * T.length`. -/
 theorem totalSlideChanges_le_eight_mul_min_mul_length (T : List α) (d : ℕ) :
@@ -709,7 +708,7 @@ theorem totalSlideChanges_le_eight_mul_min_mul_length (T : List α) (d : ℕ) :
       (Nat.mul_le_mul (by omega) (Nat.sub_le _ _))
   · rw [min_eq_right h]; exact totalSlideChanges_le_eight_mul_card_mul_length T d
 
-/-- Asymptotic `O(min{d, σ} n)` upper bound (`\label{thm:total_slide_MAW}`) over a fixed finite
+/-- Asymptotic `O(min{d, σ} n)` upper bound (Theorem 3) over a fixed finite
 alphabet `α`. -/
 theorem isBigO_totalSlideChanges_min_mul_length (T : ℕ → List α) (d : ℕ → ℕ) :
     (fun k : ℕ ↦ (totalSlideChanges (T k) (d k) : ℝ)) =O[Filter.atTop]
@@ -720,7 +719,7 @@ theorem isBigO_totalSlideChanges_min_mul_length (T : ℕ → List α) (d : ℕ �
     simpa [mul_assoc] using totalSlideChanges_le_eight_mul_min_mul_length (T k) (d k)
   exact_mod_cast hle
 
-/-- Uniform variable-alphabet `O(min{d, σ} n)` upper bound (`\label{thm:total_slide_MAW}`) for any
+/-- Uniform variable-alphabet `O(min{d, σ} n)` upper bound (Theorem 3) for any
 family `T k : List (Fin (σ k))`. -/
 theorem isBigO_totalSlideChanges_min_sigma_mul_length (σ : ℕ → ℕ)
     (T : ∀ k : ℕ, List (Fin (σ k))) (d : ℕ → ℕ) :
@@ -733,7 +732,7 @@ theorem isBigO_totalSlideChanges_min_sigma_mul_length (σ : ℕ → ℕ)
       totalSlideChanges_le_eight_mul_min_mul_length (T k) (d k)
   exact_mod_cast hle
 
-/-- Matching concrete lower bound (`\label{thm:total_slide_MAW}`): for any non-unary alphabet
+/-- Matching concrete lower bound (Theorem 3): for any non-unary alphabet
 (`2 ≤ Fintype.card α`) and `1 ≤ d < n`, there exists `T' : List α` of length `n` with
 `min d (Fintype.card α) * (n - d) ≤ 4 * totalSlideChanges T' d`. -/
 theorem exists_totalSlideChanges_ge_min (hα : 2 ≤ Fintype.card α)
@@ -747,7 +746,7 @@ theorem exists_totalSlideChanges_ge_min (hα : 2 ≤ Fintype.card α)
     have hd_le : d * (n - d) ≤ (4 * d - 2) * (n - d) := Nat.mul_le_mul_right _ (by omega)
     exact ⟨T', hlen, by omega⟩
 
-/-- Tight `Θ(min{d, σ} n)` characterization (`\label{thm:total_slide_MAW}`) over a fixed non-unary
+/-- Tight `Θ(min{d, σ} n)` characterization (Theorem 3) over a fixed non-unary
 alphabet `α` when `1 ≤ d k < n k` eventually and `n k - d k ∈ Ω(n k)`. -/
 theorem exists_isTheta_totalSlideChanges_min_mul_length (hα : 2 ≤ Fintype.card α)
     {d n : ℕ → ℕ} (hd : ∀ᶠ k in Filter.atTop, 1 ≤ d k ∧ d k < n k)
@@ -763,7 +762,7 @@ theorem exists_isTheta_totalSlideChanges_min_mul_length (hα : 2 ≤ Fintype.car
     (fun k hk ↦ exists_totalSlideChanges_ge_min hα hk.1 hk.2)
   exact ⟨T', fun k h1 h2 ↦ hlen k ⟨h1, h2⟩, hΘ⟩
 
-/-- Uniform variable-alphabet `Θ(min{d, σ} n)` tightness (`\label{thm:total_slide_MAW}`) when
+/-- Uniform variable-alphabet `Θ(min{d, σ} n)` tightness (Theorem 3) when
 `2 ≤ σ k` and `1 ≤ d k < n k` eventually and `n k - d k ∈ Ω(n k)`. -/
 theorem exists_isTheta_totalSlideChanges_min_sigma_mul_length {σ d n : ℕ → ℕ}
     (h : ∀ᶠ k in Filter.atTop, 2 ≤ σ k ∧ 1 ≤ d k ∧ d k < n k)
@@ -821,7 +820,7 @@ theorem totalSlideChanges_le_eight_mul_toFinset_card_mul_length (T : List α) (d
   rw [hslide, ← hcard, ← hlen]
   exact totalSlideChanges_le_eight_mul_card_mul_length _ d
 
-/-- Effective-alphabet main upper bound (`\label{thm:total_slide_MAW}`, `conclusions.tex` line 22):
+/-- Effective-alphabet main upper bound (Theorem 3, `conclusions.tex` line 22):
 for every string `T : List α` and window length `d : ℕ`,
 `totalSlideChanges T d ≤ 8 * min d T.toFinset.card * T.length`. -/
 theorem totalSlideChanges_le_eight_mul_min_toFinset_card_mul_length (T : List α) (d : ℕ) :

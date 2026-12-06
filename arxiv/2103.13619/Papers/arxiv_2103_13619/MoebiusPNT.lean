@@ -13,11 +13,11 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
-public import Papers.arxiv_2103_13619.TotientFareyCounting
 
 import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaBounds
 import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaMellinKernel
 import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaZeroFree
+import Papers.arxiv_2103_13619.TotientFareyCounting
 import Mathlib.Algebra.Order.Floor.Semifield
 import Mathlib.Analysis.Complex.BorelCaratheodory
 import Mathlib.Analysis.Complex.CauchyIntegral
@@ -69,16 +69,16 @@ for the Möbius function $\mu$ via the Cesàro-smoothed summatory function
 
 ## Source correspondence
 
-- `BalancedWords4.tex`, Section 3 (lines 463–475, analytic
+- `BalancedWords4.tex`, Section 3 (`BalancedWords4.tex:463-475`, analytic
   preliminaries supporting the Prime Number Theorem for $\sum_{k \le x} \mu(k)$ and
-  Niederreiter's uniform estimate ``/`` in the companion module).
+  Niederreiter's uniform estimate Eq. (11) / Eq. (12) in the companion module).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ArithmeticFunction.Moebius Topology
 
@@ -88,9 +88,10 @@ section AnalyticMoebius
 
 open Complex Real Filter Finset MeasureTheory Metric Set
 
-/-- The Cesàro-smoothed Möbius sum $M_1(x) = \sum_{1 \le k \le \lfloor x \rfloor} (x - k) \mu(k)$.
--/
-noncomputable def moebiusCesaro (x : ℝ) : ℝ :=
+/-- The Cesàro-smoothed Möbius sum $M_1(x) = \sum_{1 \le k \le \lfloor x \rfloor} (x - k) \mu(k)$
+(PNT helper for Section 3, `BalancedWords4.tex:463-475`; distinct from the totient Cesàro sum
+of Lemma 6 at `BalancedWords4.tex:309-315`). -/
+@[expose, nolint defsWithUnderscore] noncomputable def moebiusCesaro (x : ℝ) : ℝ :=
   ∑ k ∈ Finset.Icc 1 ⌊x⌋₊, (x - (k : ℝ)) * (μ k : ℝ)
 
 /-- Definitional unfolding of `Papers.arxiv_2103_13619.moebiusCesaro`. -/
@@ -99,7 +100,7 @@ lemma moebiusCesaro_def (x : ℝ) :
 
 /-- Holomorphic extension of `s ↦ (riemannZeta s)⁻¹` across `s = 1`, defined as
 `(s - 1) / riemannZeta₁ s`. -/
-noncomputable def invZeta (s : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore] noncomputable def invZeta (s : ℂ) : ℂ :=
   (s - 1) / riemannZeta₁ s
 
 /-- Definitional unfolding of `Papers.arxiv_2103_13619.invZeta`. -/

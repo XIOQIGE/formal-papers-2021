@@ -4,7 +4,7 @@ Lean 4 formalization of Monu Kadyan and Bikash Bhattacharjya, *Switching equival
 
 ## Formalization Notes
 
-The notes below record two hypotheses omitted in theorem statements of Monu Kadyan and Bikash Bhattacharjya, *Switching equivalence of Hermitian adjacency matrices of mixed graphs* (`arXiv:2103.13632`), together with compiling counterexamples and amended formulations in this formalization.
+The notes below record two hypotheses omitted in theorem statements of Monu Kadyan and Bikash Bhattacharjya, *Switching equivalence of Hermitian adjacency matrices of mixed graphs* (`arXiv:2103.13632`), together with compiling counterexamples and amended formulations in this formalization, as well as a nonemptiness guard in Theorem 2.11.
 
 ### 1. Bipartite switching equivalence between $A$ and $-A$ (Theorem 2.7, `main.tex:205`)
 
@@ -20,6 +20,11 @@ The notes below record two hypotheses omitted in theorem statements of Monu Kady
 - **Counterexample (`Papers.arxiv_2103_13632.exists_isSwitchingIso_matrixGraph_ne` in [Automorphisms.lean](Papers/arxiv_2103_13632/Automorphisms.lean))**: On `Fin 3` over any subgroup $\Gamma \le \mathbb{T}$, the single-edge adjacency matrices `edge01Matrix` (edge $\{0, 1\}$) and `edge12Matrix` (edge $\{1, 2\}$) both belong to `InHermitianGainSet Γ` and satisfy `IsSwitchingIso Γ edge01Matrix edge12Matrix` via swapping $0$ and $2$, yet `matrixGraph edge12Matrix ≠ matrixGraph edge01Matrix` and there is no `f ∈ graphAut (matrixGraph edge01Matrix)` such that `IsSwitchingEquiv Γ (reindexMatrix f edge01Matrix) edge12Matrix`.
 - **Amended theorem (`Papers.arxiv_2103_13632.isSwitchingIso_iff_mem_orbit` in [Automorphisms.lean](Papers/arxiv_2103_13632/Automorphisms.lean))**: Explicitly adds the hypothesis `matrixGraph B = matrixGraph A` ($B \in \mathcal{M}(A)$), under which the equivalence holds cleanly.
 
+### 3. Spectral-symmetry bipartiteness criterion (Theorem 2.11, `main.tex:262-264`)
+
+- **Compiled statement (`arXiv:2103.13632`, Section 2, Theorem 2.11, `main.tex:262-264`)**: "Let $A \in \mathcal{H}_n(\Gamma)$ and $\sum_{C \in \mathcal{C}_k(G_A)} \Re_A(C) \neq 0$ for all $k$, where $\mathcal{C}_k(G_A)$ is the set of all cycles of length $k$ in $G_A$. If eigenvalues of $A$ are symmetric about zero, then $G_A$ is bipartite."
+- **Note**: For any finite graph $G_A$, $\mathcal{C}_k(G_A)$ is empty for $k < 3$ and for $k > n$, so an unguarded $\forall k$ quantifier over an empty sum $\sum_{C \in \emptyset} \Re_A(C) = 0$ would render the hypothesis false and the theorem vacuous. Both `Papers.arxiv_2103_13632.isBipartite_of_spectrumMultiset_symm_of_odd` (restricted to odd $k$) and `Papers.arxiv_2103_13632.isBipartite_of_spectrumMultiset_symm` in [Cospectrality.lean](Papers/arxiv_2103_13632/Cospectrality.lean) guard the quantification by `(cyclesOfLength (matrixGraph A) k).Nonempty`, capturing all cycle lengths present in $G_A$ (witnessed non-vacuously on `cycleGraph 4` by `isBipartite_witness_cycleGraph_four`).
+
 ## Source & Attribution
 
 - **Title**: *Switching equivalence of Hermitian adjacency matrices of mixed graphs*
@@ -28,7 +33,7 @@ The notes below record two hypotheses omitted in theorem statements of Monu Kady
 - **Source**: https://arxiv.org/abs/2103.13632 (`arXiv:2103.13632`); arXiv math.CO (submitted 2021-03-25, revised 2023-02-16)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Context
 
@@ -40,7 +45,7 @@ The notes below record two hypotheses omitted in theorem statements of Monu Kady
 
 ## Module Map
 
-All paper declarations live in `namespace Papers.arxiv_2103_13632` and are re-exported by [`Papers/arxiv_2103_13632.lean`](Papers/arxiv_2103_13632/).
+All paper declarations live in `namespace Papers.arxiv_2103_13632` across the 12 concrete module leaves under [`Papers/arxiv_2103_13632/`](Papers/arxiv_2103_13632/).
 
 - [`Foundations.lean`](Papers/arxiv_2103_13632/Foundations.lean) — Hermitian $\Gamma$-gain matrices (`InHermitianGainSet`), walk gains, diagonal switching equivalence, maximal forests and fundamental cycles, non-bridge/forest/chordless-cycle characterizations (Section 2, `main.tex:132-203`), bipartite switching with `-A` and spectral symmetry (`main.tex:205-213`), and the Figure 1 mixed triangle `c3MixedMatrix` (`main.tex:215-246`).
 - [`Spectral.lean`](Papers/arxiv_2103_13632/Spectral.lean) — Elementary subgraphs $\mathcal{E}_k(G)$, directed cycle gains, and the Sachs-type characteristic polynomial coefficient and determinant formulas (`main.tex:248-258`).
@@ -53,7 +58,6 @@ All paper declarations live in `namespace Papers.arxiv_2103_13632` and are re-ex
 - [`PlaneGraphs.lean`](Papers/arxiv_2103_13632/PlaneGraphs.lean) — Shared inner-face gains $\zeta_{G^\phi}(E_{pq})$, inner-face switching characterization, admissible face-gain matrices $\Gamma_G(y)$, surjectivity of $T : [G^\phi] \to \Gamma_G(y)$, Theorem 4.8 (`card_switchingClass_planeGraph`), and `card_switchingClasses_planeGraph` (`main.tex:553-598`, `692-709`).
 - [`ThetaGraph.lean`](Papers/arxiv_2103_13632/ThetaGraph.lean) and [`ThetaExample.lean`](Papers/arxiv_2103_13632/ThetaExample.lean) — Parameterized theta graph $\Theta(n_{11}, n_{12}, n_{22})$, `2`-vertex-connectivity, explicit genus-`0` surface embedding (Figure 3), exact $\Gamma_G(1, 1)$ and $\Gamma_G(1, -1)$ class-size formulas (`main.tex:601-688`), and concrete `Θ(2, 2, 2)` numerical witnesses (`51` and `46`).
 - [`Automorphisms.lean`](Papers/arxiv_2103_13632/Automorphisms.lean) — Gain-graph isomorphisms and automorphisms, monomial characterization of switching isomorphism, directed/undirected automorphism intersections, and the $\mathrm{Aut}(G_A)$-orbit theorem (`main.tex:714-747`).
-- `## Formalization Notes` — Statement discrepancies in `arXiv:2103.13632`, compiling counterexamples, and amended theorem statements.
 
 ### Supporting Reusable Carrier Module
 
@@ -62,9 +66,8 @@ All paper declarations live in `namespace Papers.arxiv_2103_13632` and are re-ex
 ## Verification
 
 ```bash
-lake build PaperLib.Combinatorics.SurfaceEmbedding.PlaneGraph
-lake exe runLinter --no-build PaperLib.Combinatorics.SurfaceEmbedding.PlaneGraph
-lake exe module-system Papers.arxiv_2103_13632 PaperLib.Combinatorics.SurfaceEmbedding.PlaneGraph
-lake exe axioms --module Papers.arxiv_2103_13632
-lake exe axioms --module PaperLib.Combinatorics.SurfaceEmbedding.PlaneGraph
+lake build --no-ansi -q
+lake exe runLinter --no-build Papers.arxiv_2103_13632.Foundations Papers.arxiv_2103_13632.Spectral Papers.arxiv_2103_13632.Cospectrality Papers.arxiv_2103_13632.CycleCounting Papers.arxiv_2103_13632.MixedGraphs Papers.arxiv_2103_13632.MixedStructure Papers.arxiv_2103_13632.ClassSizes Papers.arxiv_2103_13632.BlockSizes Papers.arxiv_2103_13632.PlaneGraphs Papers.arxiv_2103_13632.ThetaGraph Papers.arxiv_2103_13632.ThetaExample Papers.arxiv_2103_13632.Automorphisms
+lake exe module-system Papers.arxiv_2103_13632.Foundations Papers.arxiv_2103_13632.Spectral Papers.arxiv_2103_13632.Cospectrality Papers.arxiv_2103_13632.CycleCounting Papers.arxiv_2103_13632.MixedGraphs Papers.arxiv_2103_13632.MixedStructure Papers.arxiv_2103_13632.ClassSizes Papers.arxiv_2103_13632.BlockSizes Papers.arxiv_2103_13632.PlaneGraphs Papers.arxiv_2103_13632.ThetaGraph Papers.arxiv_2103_13632.ThetaExample Papers.arxiv_2103_13632.Automorphisms
+lake exe axioms --module Papers.arxiv_2103_13632.Foundations --module Papers.arxiv_2103_13632.Spectral --module Papers.arxiv_2103_13632.Cospectrality --module Papers.arxiv_2103_13632.CycleCounting --module Papers.arxiv_2103_13632.MixedGraphs --module Papers.arxiv_2103_13632.MixedStructure --module Papers.arxiv_2103_13632.ClassSizes --module Papers.arxiv_2103_13632.BlockSizes --module Papers.arxiv_2103_13632.PlaneGraphs --module Papers.arxiv_2103_13632.ThetaGraph --module Papers.arxiv_2103_13632.ThetaExample --module Papers.arxiv_2103_13632.Automorphisms
 ```

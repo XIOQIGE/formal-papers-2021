@@ -31,12 +31,12 @@ import Mathlib.Tactic.Ring
 /-!
 # The Riccati Chain: Equations and Additional Generalized Symmetries
 
-Formalizes Section 5.1–5.2 (`\label{seccionR}`, Equations (42)–(48), Table 1 `\label{tablagsR}`,
-and Theorem 4 `\label{teoremasimadicional}`) of C. Muriel and M. C. Nucci, *Generalized
+Formalizes Section 5.1–5.2 (Equations (42)–(48), Table 1,
+and Theorem 4) of C. Muriel and M. C. Nucci, *Generalized
 symmetries, first integrals, and exact solutions of chains of differential equations*
 (`arXiv:2104.04800v1`):
 
-1. **Riccati chain polynomials `R_n` (`m = 1`, Eq. (42) `\label{Ri}`) and Table 1**: explicit
+1. **Riccati chain polynomials `R_n` (`m = 1`, Eq. (42)) and Table 1**: explicit
 jet-polynomial expansions `R_1, R_2, R_3, R_4` and
    equivalence of `R_1 = 0` on an open interval with `ODE.IsRiccatiSolOn`
    (`PaperLib.Analysis.ODE.Riccati`).
@@ -50,7 +50,7 @@ Complete first integrals (Corollary 1), `n = 4` explicit formulas (Remark 2), an
 solutions are formalized in `Papers.arxiv_2104_04800.RiccatiIntegrals`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_04800
 
@@ -114,8 +114,8 @@ lemma hasDerivAt_poly_term (c : ℝ) (d : ℕ) (t : ℝ) :
 
 /-! ### 1. Riccati Chain Polynomials `R_n` and Table 1 -/
 
-/-- `n`-th polynomial `R_n = (D_t + k u)^n(u)` of the Riccati chain (`m = 1`, Eq. (42)
-`\label{Ri}`). -/
+/-- `n`-th polynomial `R_n = (D_t + k u)^n(u)` of the Riccati chain (`m = 1`, Eq. (42)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def riccatiPoly (k : ℝ) (n : ℕ) (p : JetPoint) : ℝ :=
   chainPoly k 1 n p
 
@@ -318,6 +318,7 @@ theorem table1_riccati_equations (k : ℝ) (p : JetPoint) :
 /-! ### 2. Additional Generalized Symmetry and Complete First Integrals for `R_n = 0` -/
 
 /-- Seed term `R_{-1} = 1 / k` from Eq. (43) of `arXiv:2104.04800v1`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def riccatiMinusOne (k : ℝ) (_ : JetPoint) : ℝ := 1 / k
 
 theorem riccatiMinusOne_def (k : ℝ) (p : JetPoint) :
@@ -332,6 +333,7 @@ theorem diffOp_riccatiMinusOne {k : ℝ} (hk : k ≠ 0) (r : ℕ) (p : JetPoint)
 
 /-- Extended Riccati polynomial factor `H^R_{n,i}` for `1 ≤ i ≤ n + 1`, incorporating
 `R_{-1} = 1 / k` at `j = n + 1` (Eq. (45)–(46)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def riccatiSymPolyH (k : ℝ) (n i : ℕ) (p : JetPoint) : ℝ :=
   ∑ j ∈ Icc 1 i,
     ((-1 : ℝ) ^ (j + 1) / ((i - j).factorial : ℝ)) * (jetT p) ^ (i - j) *
@@ -345,6 +347,7 @@ theorem riccatiSymPolyH_def (k : ℝ) (n i : ℕ) (p : JetPoint) :
 
 /-- Extended symmetry characteristic `ρ_{n,i}` for `1 ≤ i ≤ n + 1` in the Riccati chain
 (Eq. (46)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def riccatiSymCharacteristic (k : ℝ) (n i : ℕ) (p : JetPoint) : ℝ :=
   jetU 0 p * riccatiSymPolyH k n i p
 
@@ -659,7 +662,7 @@ private lemma riccatiSymPolyH_top_differentiableAt_coords (k : ℝ) (n : ℕ) (q
   · refine (DifferentiableAt.fun_sum fun j _ ↦ ?_).add_const _
     exact ((chainPoly_nat_differentiableAt_coords k 1 (n - j) q).2 r).const_mul _
 
-/-- **Theorem 4 (`\label{teoremasimadicional}`, Eq. (48) `\label{salelambdaR}`)**:
+/-- **Theorem 4 (Eq. (48))**:
 For any `n ≥ 1`, `k ≠ 0`, and `u_0 ≠ 0`, the additional characteristic `ρ_{n,n+1}` of the
 Riccati chain satisfies `A_n(ρ_{n,n+1}) = (u_1 / u_0 - k u_0) * ρ_{n,n+1}` on `{R_n = 0}`. -/
 theorem theorem4_riccati_extra_symmetry {k : ℝ} (hk : k ≠ 0) {n : ℕ} (hn : 1 ≤ n)

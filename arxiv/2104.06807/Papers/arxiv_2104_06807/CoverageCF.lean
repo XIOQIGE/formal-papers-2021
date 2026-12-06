@@ -28,8 +28,8 @@ import TauCeti.Probability.PointProcess.Poisson.Basic
 # Coverage Probability, Gil–Pelaez Inversion, and Conditional Characteristic Functions
 
 Formalization of Section III (Propositions 3 and 4, equations (11)–(17), and spectral efficiency),
-Appendix C (`\label{proof_GP_corr}`, equations (29)–(30)), and the conditional characteristic
-function identities of Appendix D (`\label{proof_corr2}`) of Charles Wiame, Claude Oestges,
+Appendix C (`main.tex` line 514, equations (29)–(30)), and the conditional characteristic
+function identities of Appendix D (`main.tex` line 534) of Charles Wiame, Claude Oestges,
 and Luc Vandendorpe, *"Stochastic geometry analysis of a distance-based JT scheme in C-RAN"*
 (`arXiv:2104.06807v1`).
 
@@ -52,6 +52,7 @@ and Luc Vandendorpe, *"Stochastic geometry analysis of a distance-based JT schem
   `Papers.arxiv_2104_06807.gilPelaezTailProb_eq_measureReal_Ioi_add_half`,
   `Papers.arxiv_2104_06807.gilPelaezTailProb_eq_measureReal_Ioi_of_singleton_zero`,
   `Papers.arxiv_2104_06807.gilPelaezTailProb_eq_measureReal_Ioi`,
+  `Papers.arxiv_2104_06807.charFun_conv_map_neg_mul`,
   `Papers.arxiv_2104_06807.coverageProbSeries`, `Papers.arxiv_2104_06807.coverageProbGP`,
   `Papers.arxiv_2104_06807.coverageProbSeries_eq_coverageProbGP`:
   Gil–Pelaez tail inversion theorem (including jump points) on $\mathbb{R}$ and coverage
@@ -71,14 +72,15 @@ and Luc Vandendorpe, *"Stochastic geometry analysis of a distance-based JT schem
 
 ## Source correspondence
 
-* Section III (`\label{GP_corr}`, equations (11)–(13)) & Appendix C (`\label{proof_GP_corr}`,
-  equations (29)–(30)): `poissonPMF`, `rrhCountPMF`, `userCountPMF`,
+* Section III (Proposition 3, `main.tex` line 310, equations (11)–(13)) & Appendix C
+  (`main.tex` line 514, equations (29)–(30)): `poissonPMF`, `rrhCountPMF`, `userCountPMF`,
   `rrhCountPMF_eq_rrhPointProcessLaw_annulus`, `userCountPMF_eq_poissonMeasure_annulus`,
   `sinr_gt_iff_sub_pos`, `spectralEfficiency`, `gilPelaezTailProb_eq_measureReal_Ioi_add_half`,
   `gilPelaezTailProb_eq_measureReal_Ioi_of_singleton_zero`,
-  `gilPelaezTailProb_eq_measureReal_Ioi`, `coverageProbSeries`,
+  `gilPelaezTailProb_eq_measureReal_Ioi`, `charFun_conv_map_neg_mul`, `coverageProbSeries`,
   `coverageProbGP`, `coverageProbSeries_eq_coverageProbGP`.
-* Section III (`\label{corr2}`, equations (14)–(17)) & Appendix D (`\label{proof_corr2}`):
+* Section III (Proposition 4, `main.tex` line 362, equations (14)–(17)) & Appendix D
+  (`main.tex` line 534):
   `annulusRadialMeasure`, `map_dist_uniform_annulus_eq_annulusRadialMeasure`, `usefulLinkLaw`,
   `map_usefulPower_rayleighFadingLaw`, `usefulLinkCF`, `singleInterfUserCF`,
   `condInterfPerUserMeasure`, `condInterfRRHMeasure`, `phiTCorr`, `phiTPaper`,
@@ -95,11 +97,11 @@ and Luc Vandendorpe, *"Stochastic geometry analysis of a distance-based JT schem
   (so the CDF is $1 - \mathcal{P}(2^\theta - 1)$).
 * Equation (16) (`main.tex` line 373) writes infinite products over $n'_U$ and $n'_R$ instead of
   expectations (mixtures) weighted by $p(n'_U \mid n_U)$ and $p(n'_R \mid n_R)$, and line 377
-  says "$n'_R$ users" instead of "$n'_R$ RRHs". See `Papers/arxiv-2104.06807/Errata.lean` and
-  `Papers/arxiv-2104.06807/README.md` (`## Formalization Notes`).
+  says "$n'_R$ users" instead of "$n'_R$ RRHs". See `Papers/arxiv_2104_06807/Errata.lean` and
+  `README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -118,7 +120,7 @@ def poissonPMF (rate : ℝ) (n : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `poissonPMF`. -/
 theorem poissonPMF_def (rate : ℝ) (n : ℕ) :
-    poissonPMF rate n = rate ^ n / (n.factorial : ℝ) * Real.exp (-rate) := rfl
+    poissonPMF rate n = rate ^ n / (n.factorial : ℝ) * Real.exp (-rate) := by rfl
 
 /-- Nonnegativity of `poissonPMF` for `0 ≤ rate`. -/
 theorem poissonPMF_nonneg {rate : ℝ} (hr : 0 ≤ rate) (n : ℕ) :
@@ -153,15 +155,15 @@ def rrhCountPMF (p : CRANParameters) (nR : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `rrhCountPMF`. -/
 theorem rrhCountPMF_def (p : CRANParameters) (nR : ℕ) :
-    rrhCountPMF p nR = poissonPMF p.rrhMeanCount nR := rfl
+    rrhCountPMF p nR = poissonPMF p.rrhMeanCount nR := by rfl
 
-/-- Cooperative-set user count PMF $p(n_U)$ (`main.tex` line 323, `\label{pnu}`). -/
+/-- Cooperative-set user count PMF $p(n_U)$ (`main.tex` line 323, eq. (13)). -/
 def userCountPMF (p : CRANParameters) (nU : ℕ) : ℝ :=
   poissonPMF p.userMeanCount nU
 
 /-- Definitional unfolding of `userCountPMF`. -/
 theorem userCountPMF_def (p : CRANParameters) (nU : ℕ) :
-    userCountPMF p nU = poissonPMF p.userMeanCount nU := rfl
+    userCountPMF p nU = poissonPMF p.userMeanCount nU := by rfl
 
 /-- Nonnegativity of `rrhCountPMF`. -/
 theorem rrhCountPMF_nonneg (p : CRANParameters) (nR : ℕ) : 0 ≤ rrhCountPMF p nR :=
@@ -341,7 +343,7 @@ def spectralEfficiency (sinr : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `spectralEfficiency`. -/
 theorem spectralEfficiency_def (sinr : ℝ) :
-    spectralEfficiency sinr = Real.logb 2 (1 + sinr) := rfl
+    spectralEfficiency sinr = Real.logb 2 (1 + sinr) := by rfl
 
 /-- Nonnegativity of `spectralEfficiency` for `0 ≤ sinr`. -/
 theorem spectralEfficiency_nonneg {sinr : ℝ} (h : 0 ≤ sinr) :
@@ -401,7 +403,7 @@ theorem measureReal_spectralEfficiency_le {Ω : Type*} [MeasurableSpace Ω] (P :
 
 end SpectralEfficiency
 
-/-! ### Gil–Pelaez Tail Inversion Theorem and Proposition 3 (`\label{GP_corr}`) -/
+/-! ### Gil–Pelaez Tail Inversion Theorem and Proposition 3 (`main.tex` line 310) -/
 
 section GilPelaez
 
@@ -412,7 +414,7 @@ def gilPelaezIntegrand (φ : ℝ → ℂ) (x t : ℝ) : ℝ :=
 /-- Definitional unfolding of `gilPelaezIntegrand`. -/
 theorem gilPelaezIntegrand_def (φ : ℝ → ℂ) (x t : ℝ) :
     gilPelaezIntegrand φ x t =
-      (φ t * Complex.exp (-((t : ℂ) * (x : ℂ) * Complex.I))).im * t⁻¹ := rfl
+      (φ t * Complex.exp (-((t : ℂ) * (x : ℂ) * Complex.I))).im * t⁻¹ := by rfl
 
 /-- Gil–Pelaez upper-tail functional
 $\frac{1}{2} + \frac{1}{\pi}\int_0^\infty \mathrm{Im}\{\phi(t) e^{-j t x}\} t^{-1}\,dt$. -/
@@ -422,7 +424,7 @@ def gilPelaezTailProb (φ : ℝ → ℂ) (x : ℝ) : ℝ :=
 /-- Definitional unfolding of `gilPelaezTailProb`. -/
 theorem gilPelaezTailProb_def (φ : ℝ → ℂ) (x : ℝ) :
     gilPelaezTailProb φ x =
-      1 / 2 + Real.pi⁻¹ * ∫ t in Set.Ioi (0 : ℝ), gilPelaezIntegrand φ x t := rfl
+      1 / 2 + Real.pi⁻¹ * ∫ t in Set.Ioi (0 : ℝ), gilPelaezIntegrand φ x t := by rfl
 
 private lemma gilPelaezIntegrand_charFun_eq_neg (μ : Measure ℝ) (x ω : ℝ) :
     gilPelaezIntegrand (charFun μ) x ω = -(MeasureTheory.gilPelaezIntegrand μ x ω) := by
@@ -524,10 +526,10 @@ theorem coverageProbSeries_def (p : CRANParameters) (φ_PU' : ℕ → ℕ → �
     coverageProbSeries p φ_PU' φ_PI2 θ =
       ∑' nU : ℕ, ∑' nR : ℕ,
         rrhCountPMF p nR * userCountPMF p nU *
-          gilPelaezTailProb (fun t ↦ φ_PU' nR nU t * φ_PI2 (-θ * t)) (θ * p.noisePower) := rfl
+          gilPelaezTailProb (fun t ↦ φ_PU' nR nU t * φ_PI2 (-θ * t)) (θ * p.noisePower) := by rfl
 
 /-- Expanded Gil–Pelaez coverage probability formula in Proposition 3 (`main.tex` eq. (11),
-`\label{coverage_eq}`):
+line 315):
 $\mathcal{P}(\theta) = \frac{1}{2} + \frac{1}{\pi}\sum_{n_U=0}^\infty \sum_{n_R=0}^\infty
 p(n_R) p(n_U) \int_0^\infty \mathrm{Im}\{\phi_{P_{U'}}(t \mid n_R, n_U)
 \phi_{P_{I_2}}(-\theta t) e^{-j t \theta N_0}\} t^{-1}\,dt$. -/
@@ -546,9 +548,9 @@ theorem coverageProbGP_def (p : CRANParameters) (φ_PU' : ℕ → ℕ → ℝ �
         rrhCountPMF p nR * userCountPMF p nU *
           ∫ t in Set.Ioi (0 : ℝ),
             gilPelaezIntegrand (fun t ↦ φ_PU' nR nU t * φ_PI2 (-θ * t))
-              (θ * p.noisePower) t := rfl
+              (θ * p.noisePower) t := by rfl
 
-/-- **Proposition 3 (`\label{GP_corr}`)**: equivalence of the conditional deconditioning series
+/-- **Proposition 3 (`main.tex` line 310)**: equivalence of the conditional deconditioning series
 (equation (30)) and the expanded Gil–Pelaez formula (equation (11)) whenever the inner and double
 Poisson-weighted frequency-integral series converge. -/
 theorem coverageProbSeries_eq_coverageProbGP (p : CRANParameters) (φ_PU' : ℕ → ℕ → ℝ → ℂ)
@@ -601,7 +603,7 @@ theorem coverageProbSeries_eq_coverageProbGP (p : CRANParameters) (φ_PU' : ℕ 
 
 end GilPelaez
 
-/-! ### Conditional Characteristic Functions in Proposition 4 (`\label{corr2}`) -/
+/-! ### Conditional Characteristic Functions in Proposition 4 (`main.tex` line 362) -/
 
 section ConditionalCF
 
@@ -612,7 +614,7 @@ def annulusRadialPDF (r₀ r₁ r : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `annulusRadialPDF`. -/
 theorem annulusRadialPDF_def (r₀ r₁ r : ℝ) :
-    annulusRadialPDF r₀ r₁ r = if r ∈ Set.Icc r₀ r₁ then 2 * r / (r₁ ^ 2 - r₀ ^ 2) else 0 := rfl
+    annulusRadialPDF r₀ r₁ r = if r ∈ Set.Icc r₀ r₁ then 2 * r / (r₁ ^ 2 - r₀ ^ 2) else 0 := by rfl
 
 /-- Nonnegativity of `annulusRadialPDF` for `0 ≤ r₀ < r₁`. -/
 theorem annulusRadialPDF_nonneg {r₀ r₁ : ℝ} (hr₀ : 0 ≤ r₀) (hr : r₀ < r₁) (r : ℝ) :
@@ -669,7 +671,7 @@ def annulusRadialMeasure (r₀ r₁ : ℝ) : Measure ℝ :=
 theorem annulusRadialMeasure_def (r₀ r₁ : ℝ) :
     annulusRadialMeasure r₀ r₁ =
       (volume.restrict (Set.Icc r₀ r₁)).withDensity
-        (fun r ↦ ENNReal.ofReal (annulusRadialPDF r₀ r₁ r)) := rfl
+        (fun r ↦ ENNReal.ofReal (annulusRadialPDF r₀ r₁ r)) := by rfl
 
 /-- `annulusRadialMeasure r₀ r₁` is a probability measure whenever `0 ≤ r₀ < r₁`. -/
 theorem isProbabilityMeasure_annulusRadialMeasure {r₀ r₁ : ℝ} (hr₀ : 0 ≤ r₀) (hr : r₀ < r₁) :
@@ -821,7 +823,7 @@ def usefulLinkLaw (M : ℕ) (α r : ℝ) : Measure ℝ :=
 
 /-- Definitional unfolding of `usefulLinkLaw`. -/
 theorem usefulLinkLaw_def (M : ℕ) (α r : ℝ) :
-    usefulLinkLaw M α r = gammaScaleMeasure M (pathLossPower α r) := rfl
+    usefulLinkLaw M α r = gammaScaleMeasure M (pathLossPower α r) := by rfl
 
 /-- `usefulLinkLaw M α r` is a probability measure for `1 ≤ M` and `0 < r`. -/
 theorem isProbabilityMeasure_usefulLinkLaw {M : ℕ} (hM : 1 ≤ M) {α r : ℝ} (hr : 0 < r) :
@@ -845,20 +847,23 @@ theorem map_usefulPower_rayleighFadingLaw {M : ℕ} (hM : 1 ≤ M) (α : ℝ) {r
     simp only [Function.comp_apply]
     ring
   have hvec_meas : Measurable (vecNormSq (M := M)) := by
-    change Measurable fun v : Fin M → ℂ ↦ ∑ k : Fin M, ‖v k‖ ^ 2
+    have hfun : (vecNormSq (M := M)) = fun v : Fin M → ℂ ↦ ∑ k : Fin M, ‖v k‖ ^ 2 := by
+      ext v
+      exact vecNormSq_def v
+    rw [hfun]
     fun_prop
   rw [hcomp, ← Measure.map_map (by fun_prop) hvec_meas, map_norm_sq_vec_rayleighFadingLaw hM,
     gammaScaleMeasure_map_const_mul (pathLossPower_pos α hr), mul_one, ← usefulLinkLaw_def]
 
 /-- Per-RRH useful signal characteristic function $\phi_S(t \mid n_R, n_U, r) =
-(1 - j t r^{-\alpha})^{-M}$ (`main.tex` eq. (15), `\label{phi_S}`). -/
+(1 - j t r^{-\alpha})^{-M}$ (`main.tex` eq. (15)). -/
 def usefulLinkCF (M : ℕ) (α r t : ℝ) : ℂ :=
   (1 - Complex.I * (t : ℂ) * ((pathLossPower α r : ℝ) : ℂ)) ^ (-(M : ℂ))
 
 /-- Definitional unfolding of `usefulLinkCF`. -/
 theorem usefulLinkCF_def (M : ℕ) (α r t : ℝ) :
     usefulLinkCF M α r t =
-      (1 - Complex.I * (t : ℂ) * ((pathLossPower α r : ℝ) : ℂ)) ^ (-(M : ℂ)) := rfl
+      (1 - Complex.I * (t : ℂ) * ((pathLossPower α r : ℝ) : ℂ)) ^ (-(M : ℂ)) := by rfl
 
 /-- Exact match between `charFun (usefulLinkLaw M α r) t` and `usefulLinkCF M α r t` (eq. (15)). -/
 theorem charFun_usefulLinkLaw {M : ℕ} (hM : 1 ≤ M) {α r : ℝ} (hr : 0 < r) (t : ℝ) :
@@ -869,14 +874,14 @@ theorem charFun_usefulLinkLaw {M : ℕ} (hM : 1 ≤ M) {α r : ℝ} (hr : 0 < r)
   rfl
 
 /-- Single-user interference characteristic function $\phi_V(t \mid n'_R, r) =
-(1 - j t r^{-\alpha} s_{n'_R})^{-k_{n'_R}}$ (`main.tex` eq. (17), `\label{phiV}`). -/
+(1 - j t r^{-\alpha} s_{n'_R})^{-k_{n'_R}}$ (`main.tex` eq. (17)). -/
 def singleInterfUserCF (k s α r t : ℝ) : ℂ :=
   (1 - Complex.I * (t : ℂ) * ((s * pathLossPower α r : ℝ) : ℂ)) ^ (-(k : ℂ))
 
 /-- Definitional unfolding of `singleInterfUserCF`. -/
 theorem singleInterfUserCF_def (k s α r t : ℝ) :
     singleInterfUserCF k s α r t =
-      (1 - Complex.I * (t : ℂ) * ((s * pathLossPower α r : ℝ) : ℂ)) ^ (-(k : ℂ)) := rfl
+      (1 - Complex.I * (t : ℂ) * ((s * pathLossPower α r : ℝ) : ℂ)) ^ (-(k : ℂ)) := by rfl
 
 /-- At $t = 0$, `singleInterfUserCF` equals `1`. -/
 @[simp]
@@ -913,7 +918,7 @@ theorem condInterfPerUserMeasure_def (p_nR : ℕ → ℝ) (k s : ℕ → ℝ) (�
     condInterfPerUserMeasure p_nR k s α r =
       Measure.sum fun nR' : ℕ ↦
         if nR' = 0 then 0
-        else ENNReal.ofReal (p_nR nR') • gammaScaleMeasure (k nR') (s nR' * pathLossPower α r) :=
+        else ENNReal.ofReal (p_nR nR') • gammaScaleMeasure (k nR') (s nR' * pathLossPower α r) := by
   rfl
 
 /-- `condInterfPerUserMeasure` is a probability measure whenever `p_nR` is a probability
@@ -983,7 +988,7 @@ def condInterfRRHMeasure (p_nU : ℕ → ℝ) (μ_user : Measure ℝ) : Measure 
 /-- Definitional unfolding of `condInterfRRHMeasure`. -/
 theorem condInterfRRHMeasure_def (p_nU : ℕ → ℝ) (μ_user : Measure ℝ) :
     condInterfRRHMeasure p_nU μ_user =
-      Measure.sum fun nU' : ℕ ↦ ENNReal.ofReal (p_nU nU') • μ_user.convolutionPower nU' := rfl
+      Measure.sum fun nU' : ℕ ↦ ENNReal.ofReal (p_nU nU') • μ_user.convolutionPower nU' := by rfl
 
 /-- `condInterfRRHMeasure` is a probability measure whenever `IsProbabilityMeasure μ_user` and
 `p_nU` is a nonnegative PMF summing to `1`. -/
@@ -1035,10 +1040,10 @@ theorem phiTCorr_def (p_nU p_nR k s : ℕ → ℝ) (α r t : ℝ) :
     phiTCorr p_nU p_nR k s α r t =
       ∑' nU' : ℕ, ((p_nU nU' : ℝ) : ℂ) *
         (∑' nR' : ℕ, if nR' = 0 then 0 else ((p_nR nR' : ℝ) : ℂ) *
-          singleInterfUserCF (k nR') (s nR') α r t) ^ nU' := rfl
+          singleInterfUserCF (k nR') (s nR') α r t) ^ nU' := by rfl
 
 /-- Published product formula for $\phi_T(t \mid n_R, n_U, r)$ in equation (16) (`main.tex`
-line 373, `\label{phi_T}`):
+line 373):
 $\prod_{n'_U = 0}^\infty p(n'_U \mid n_U) \big[\prod_{n'_R = 1}^\infty p(n'_R \mid n_R)
 \phi_V(t \mid n'_R, r)\big]^{n'_U}$. -/
 def phiTPaper (p_nU p_nR k s : ℕ → ℝ) (α r t : ℝ) : ℂ :=
@@ -1051,7 +1056,7 @@ theorem phiTPaper_def (p_nU p_nR k s : ℕ → ℝ) (α r t : ℝ) :
     phiTPaper p_nU p_nR k s α r t =
       ∏' nU' : ℕ, ((p_nU nU' : ℝ) : ℂ) *
         (∏' nR' : ℕ, if nR' = 0 then 1 else ((p_nR nR' : ℝ) : ℂ) *
-          singleInterfUserCF (k nR') (s nR') α r t) ^ nU' := rfl
+          singleInterfUserCF (k nR') (s nR') α r t) ^ nU' := by rfl
 
 /-- Exact agreement between
 `charFun (condInterfRRHMeasure p_nU (condInterfPerUserMeasure p_nR k s α r)) t`
@@ -1080,7 +1085,7 @@ def servingRRHNetDiffKernel (M : ℕ) (α θ : ℝ) (μ_I : ℝ → Measure ℝ)
 theorem servingRRHNetDiffKernel_def (M : ℕ) (α θ : ℝ) (μ_I : ℝ → Measure ℝ) (r : ℝ) :
     servingRRHNetDiffKernel M α θ μ_I r =
       if 0 < r then usefulLinkLaw M α r ∗ ((μ_I r).map ((-θ) * ·))
-      else Measure.dirac 0 := rfl
+      else Measure.dirac 0 := by rfl
 
 /-- Radial mixture law for a single serving RRH's net contribution
 $P_{U, i} - \theta P_{I_1, i}$. -/
@@ -1091,7 +1096,7 @@ def servingRRHNetDiffMeasure (r₀ r₁ : ℝ) (M : ℕ) (α θ : ℝ) (μ_I : �
 /-- Definitional unfolding of `servingRRHNetDiffMeasure`. -/
 theorem servingRRHNetDiffMeasure_def (r₀ r₁ : ℝ) (M : ℕ) (α θ : ℝ) (μ_I : ℝ → Measure ℝ) :
     servingRRHNetDiffMeasure r₀ r₁ M α θ μ_I =
-      (annulusRadialMeasure r₀ r₁).bind (servingRRHNetDiffKernel M α θ μ_I) := rfl
+      (annulusRadialMeasure r₀ r₁).bind (servingRRHNetDiffKernel M α θ μ_I) := by rfl
 
 /-- $n_R$-fold independent convolution law for
 $P_{U'} = \sum_{i = 1}^{n_R} (P_{U, i} - \theta P_{I_1, i})$ conditioned on
@@ -1104,7 +1109,7 @@ def condTotalUsefulDiffMeasure (r₀ r₁ : ℝ) (M : ℕ) (α θ : ℝ) (μ_I :
 theorem condTotalUsefulDiffMeasure_def (r₀ r₁ : ℝ) (M : ℕ) (α θ : ℝ) (μ_I : ℝ → Measure ℝ)
     (nR : ℕ) :
     condTotalUsefulDiffMeasure r₀ r₁ M α θ μ_I nR =
-      (servingRRHNetDiffMeasure r₀ r₁ M α θ μ_I).convolutionPower nR := rfl
+      (servingRRHNetDiffMeasure r₀ r₁ M α θ μ_I).convolutionPower nR := by rfl
 
 /-- Characteristic function of `servingRRHNetDiffKernel` for $r > 0$:
 $\phi_S(t \mid n_R, n_U, r) \phi_{\mu_I(r)}(-\theta t)$. -/
@@ -1161,7 +1166,7 @@ private lemma measurable_servingRRHNetDiffKernel {M : ℕ} (hM : 1 ≤ M) (α θ
   rw [hkeq]
   exact Measurable.ite measurableSet_Ioi hconv_meas measurable_const
 
-/-- **Proposition 4 (`\label{corr2}`, eq. (14) `\label{SandT}`)**: when `μ_I : ℝ → Measure ℝ`
+/-- **Proposition 4 (`main.tex` line 362, eq. (14))**: when `μ_I : ℝ → Measure ℝ`
 is a measurable family of probability measures on `ℝ` and `0 < r₀ < r₁`, `1 ≤ M`:
 1. `condTotalUsefulDiffMeasure` is a probability measure on `ℝ` for every `nR : ℕ` (and is
    atomless whenever `1 ≤ nR`);

@@ -28,31 +28,31 @@ $\mathrm{Aut}(G_A)$ on switching equivalence classes $\Omega_{\mathcal{M}}(A)$.
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.13632».IsGainIso`, `Papers.«arxiv-2103.13632».gainAut`,
-  `Papers.«arxiv-2103.13632».permMatrix`,
-  `Papers.«arxiv-2103.13632».mem_gainAut_iff_permMatrix_comm`: gain-graph isomorphism, gain-graph
+- `Papers.arxiv_2103_13632.IsGainIso`, `Papers.arxiv_2103_13632.gainAut`,
+  `Papers.arxiv_2103_13632.permMatrix`,
+  `Papers.arxiv_2103_13632.mem_gainAut_iff_permMatrix_comm`: gain-graph isomorphism, gain-graph
   automorphism group $\mathrm{Aut}(G_A^\zeta)$, standard permutation matrices, and the
   commutation identity $\mathrm{Aut}(G_A^\zeta) = \{P \mid P A = A P\}$.
-- `Papers.«arxiv-2103.13632».IsSwitchingIso`,
-  `Papers.«arxiv-2103.13632».isSwitchingIso_iff_exists_monomial`: switching isomorphism of gain
+- `Papers.arxiv_2103_13632.IsSwitchingIso`,
+  `Papers.arxiv_2103_13632.isSwitchingIso_iff_exists_monomial`: switching isomorphism of gain
   graphs and its monomial-matrix characterization $A = (D(\theta) P)^{-1} B (D(\theta) P)$.
-- `Papers.«arxiv-2103.13632».graphAut`, `Papers.«arxiv-2103.13632».MixedGraph.aut`,
-  `Papers.«arxiv-2103.13632».MixedGraph.directedGraph`,
-  `Papers.«arxiv-2103.13632».MixedGraph.directedPart`,
-  `Papers.«arxiv-2103.13632».MixedGraph.undirectedSubgraph`,
-  `Papers.«arxiv-2103.13632».MixedGraph.hermitianMatrix_eq_add_parts`,
-  `Papers.«arxiv-2103.13632».MixedGraph.aut_eq_graphAut_inf_directedPart`,
-  `Papers.«arxiv-2103.13632».MixedGraph.aut_eq_directedPart_inf_undirectedSubgraph`: mixed-graph
+- `Papers.arxiv_2103_13632.graphAut`, `Papers.arxiv_2103_13632.MixedGraph.aut`,
+  `Papers.arxiv_2103_13632.MixedGraph.directedGraph`,
+  `Papers.arxiv_2103_13632.MixedGraph.directedPart`,
+  `Papers.arxiv_2103_13632.MixedGraph.undirectedSubgraph`,
+  `Papers.arxiv_2103_13632.MixedGraph.hermitianMatrix_eq_add_parts`,
+  `Papers.arxiv_2103_13632.MixedGraph.aut_eq_graphAut_inf_directedPart`,
+  `Papers.arxiv_2103_13632.MixedGraph.aut_eq_directedPart_inf_undirectedSubgraph`: mixed-graph
   automorphisms and their intersections with the underlying, directed-part, and undirected-part
   automorphism groups.
-- `Papers.«arxiv-2103.13632».SameGraphGainSet`,
-  `Papers.«arxiv-2103.13632».GainSwitchingClasses`,
-  `Papers.«arxiv-2103.13632».reindexMatrix`,
-  `Papers.«arxiv-2103.13632».instMulActionGraphAutGainSwitchingClasses`,
-  `Papers.«arxiv-2103.13632».isSwitchingIso_iff_mem_orbit`: well-defined action of
+- `Papers.arxiv_2103_13632.SameGraphGainSet`,
+  `Papers.arxiv_2103_13632.GainSwitchingClasses`,
+  `Papers.arxiv_2103_13632.reindexMatrix`,
+  `Papers.arxiv_2103_13632.instMulActionGraphAutGainSwitchingClasses`,
+  `Papers.arxiv_2103_13632.isSwitchingIso_iff_mem_orbit`: well-defined action of
   $\mathrm{Aut}(G_A)$ on $\Omega_{\mathcal{M}}(A)$ and the orbit characterization of switching
   isomorphism for matrices sharing the same underlying graph.
-- `Papers.«arxiv-2103.13632».exists_isSwitchingIso_matrixGraph_ne`: concrete counterexample on
+- `Papers.arxiv_2103_13632.exists_isSwitchingIso_matrixGraph_ne`: concrete counterexample on
   `Fin 3` showing that the hypothesis $G_A = G_B$ cannot be omitted from the orbit theorem.
 
 ## Source correspondence
@@ -85,7 +85,7 @@ $B$ (`exists_isSwitchingIso_matrixGraph_ne`). Adding `matrixGraph B = matrixGrap
 equivalence hold cleanly (`isSwitchingIso_iff_mem_orbit`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_13632
 
@@ -100,7 +100,7 @@ variable {V : Type*}
 /-- Two matrices `A, B : Matrix V V ℂ` represent *isomorphic gain graphs* (`IsGainIso A B`) if
 there is a vertex permutation `f : Equiv.Perm V` such that `B (f u) (f v) = A u v` for all
 `u, v : V`. -/
-def IsGainIso (A B : Matrix V V ℂ) : Prop :=
+@[expose] def IsGainIso (A B : Matrix V V ℂ) : Prop :=
   ∃ f : Equiv.Perm V, ∀ u v, B (f u) (f v) = A u v
 
 theorem isGainIso_def (A B : Matrix V V ℂ) :
@@ -136,7 +136,7 @@ theorem isGainIso_equivalence : Equivalence (IsGainIso (V := V)) :=
 
 /-- The automorphism group $\mathrm{Aut}(G_A^\zeta)$ of the gain graph of `A`, consisting of all
 permutations `f : Equiv.Perm V` satisfying `A (f u) (f v) = A u v` for all `u, v : V`. -/
-def gainAut (A : Matrix V V ℂ) : Subgroup (Equiv.Perm V) where
+@[expose] def gainAut (A : Matrix V V ℂ) : Subgroup (Equiv.Perm V) where
   carrier := {f : Equiv.Perm V | ∀ u v, A (f u) (f v) = A u v}
   one_mem' _ _ := rfl
   mul_mem' {f g} hf hg u v := (hf (g u) (g v)).trans (hg u v)
@@ -151,7 +151,7 @@ theorem mem_gainAut_iff {A : Matrix V V ℂ} {f : Equiv.Perm V} :
 
 /-- The standard permutation matrix $P(f)$ associated to `f : Equiv.Perm V`, with `(i, j)` entry
 `1` if `i = f j` and `0` otherwise (so $P(f) e_j = e_{f(j)}$). -/
-def permMatrix [DecidableEq V] (f : Equiv.Perm V) : Matrix V V ℂ :=
+@[expose] def permMatrix [DecidableEq V] (f : Equiv.Perm V) : Matrix V V ℂ :=
   Matrix.of fun i j ↦ if i = f j then 1 else 0
 
 theorem permMatrix_def [DecidableEq V] (f : Equiv.Perm V) :
@@ -236,7 +236,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Two matrices `A, B` are *switching isomorphic* over `Γ : Subgroup Circle` if `A` is gain-graph
 isomorphic to some matrix `C ∈ ℋ_V(Γ)` that is switching equivalent to `B`. -/
-def IsSwitchingIso (Γ : Subgroup Circle) (A B : Matrix V V ℂ) : Prop :=
+@[expose] def IsSwitchingIso (Γ : Subgroup Circle) (A B : Matrix V V ℂ) : Prop :=
   ∃ C, InHermitianGainSet Γ C ∧ IsGainIso A C ∧ IsSwitchingEquiv Γ C B
 
 theorem isSwitchingIso_def (Γ : Subgroup Circle) (A B : Matrix V V ℂ) :
@@ -268,7 +268,7 @@ theorem isSwitchingIso_iff_exists_monomial {Γ : Subgroup Circle} {A B : Matrix 
         A = (switchMatrix θ * permMatrix f)⁻¹ * B * (switchMatrix θ * permMatrix f) := by
   constructor
   · rintro ⟨C, -, ⟨f, hf⟩, hCB⟩
-    obtain ⟨θ, rfl⟩ := hCB.symm
+    obtain ⟨θ, rfl⟩ := isSwitchingEquiv_def.mp hCB.symm
     refine ⟨f, θ, ?_⟩
     rw [switchMatrix_mul_permMatrix_inv]
     ext u v
@@ -280,7 +280,7 @@ theorem isSwitchingIso_iff_exists_monomial {Γ : Subgroup Circle} {A B : Matrix 
     exact (hf u v).symm
   · rintro ⟨f, θ, hEq⟩
     refine ⟨switchApply θ B, switchApply_inHermitianGainSet θ hB, ⟨f, fun u v ↦ ?_⟩,
-      (IsSwitchingEquiv.symm ⟨θ, rfl⟩)⟩
+      (IsSwitchingEquiv.symm (isSwitchingEquiv_def.mpr ⟨θ, rfl⟩))⟩
     rw [hEq, switchMatrix_mul_permMatrix_inv]
     have hassoc :
         permMatrix f⁻¹ * (switchMatrix θ)⁻¹ * B * (switchMatrix θ * permMatrix f) =
@@ -295,7 +295,7 @@ section MixedGraphAutomorphisms
 variable {V : Type*}
 
 /-- The automorphism subgroup $\mathrm{Aut}(G) \le \mathrm{Perm}(V)$ of a simple graph `G`. -/
-def graphAut (G : SimpleGraph V) : Subgroup (Equiv.Perm V) where
+@[expose] def graphAut (G : SimpleGraph V) : Subgroup (Equiv.Perm V) where
   carrier := {f : Equiv.Perm V | ∀ u v, G.Adj (f u) (f v) ↔ G.Adj u v}
   one_mem' _ _ := Iff.rfl
   mul_mem' {f g} hf hg u v := (hf (g u) (g v)).trans (hg u v)
@@ -310,7 +310,7 @@ theorem mem_graphAut_iff {G : SimpleGraph V} {f : Equiv.Perm V} :
     f ∈ graphAut G ↔ ∀ u v, G.Adj (f u) (f v) ↔ G.Adj u v := Iff.rfl
 
 /-- Canonical bijection `(G ≃g G) ≃ graphAut G`. -/
-def graphAutEquiv (G : SimpleGraph V) : (G ≃g G) ≃ graphAut G where
+@[expose] def graphAutEquiv (G : SimpleGraph V) : (G ≃g G) ≃ graphAut G where
   toFun φ := ⟨φ.toEquiv, fun _ _ ↦ φ.map_rel_iff⟩
   invFun f := ⟨f.1, (f.2 _ _)⟩
   left_inv _ := rfl
@@ -322,7 +322,7 @@ variable {G : SimpleGraph V}
 
 /-- The automorphism group $\mathrm{Aut}(G^\phi) \le \mathrm{Perm}(V)$ of a mixed graph `M`,
 defined as the automorphism group of its Hermitian adjacency matrix. -/
-noncomputable def aut (M : MixedGraph G) : Subgroup (Equiv.Perm V) :=
+@[expose] noncomputable def aut (M : MixedGraph G) : Subgroup (Equiv.Perm V) :=
   gainAut M.hermitianMatrix
 
 theorem aut_def (M : MixedGraph G) : M.aut = gainAut M.hermitianMatrix := rfl
@@ -355,34 +355,35 @@ theorem mem_aut_iff (M : MixedGraph G) {f : Equiv.Perm V} :
       rw [hermitianMatrix_apply_of_not_adj hn2, hermitianMatrix_apply_of_not_adj hn1]
 
 /-- The simple graph $G(S)$ on `V` formed by the directed edges of `M : MixedGraph G`. -/
-def directedGraph (M : MixedGraph G) : SimpleGraph V where
+@[expose] def directedGraph (M : MixedGraph G) : SimpleGraph V where
   Adj u v := M.IsDirectedEdge u v ∨ M.IsDirectedEdge v u
   symm := ⟨fun _ _ h ↦ h.symm⟩
   loopless := ⟨fun u h ↦ h.elim (fun h1 ↦ M.loopless u h1.1) (fun h1 ↦ M.loopless u h1.1)⟩
 
 @[simp, grind =]
 theorem directedGraph_adj (M : MixedGraph G) (u v : V) :
-    M.directedGraph.Adj u v ↔ M.IsDirectedEdge u v ∨ M.IsDirectedEdge v u := Iff.rfl
+    M.directedGraph.Adj u v ↔
+      M.IsDirectedEdge u v ∨ M.IsDirectedEdge v u := by rfl
 
 /-- The purely directed mixed graph $G(S)^\phi$ on `M.directedGraph` retaining all directed edges
 of `M`. -/
-def directedPart (M : MixedGraph G) : MixedGraph M.directedGraph where
-  rel u v := M.IsDirectedEdge u v
-  underlying_iff _ _ := Iff.rfl
+@[expose] def directedPart (M : MixedGraph G) : MixedGraph M.directedGraph where
+  edgeSet := {p | M.IsDirectedEdge p.1 p.2}
+  underlying_iff' _ _ := Iff.rfl
 
 @[simp, grind =]
 theorem directedPart_rel (M : MixedGraph G) (u v : V) :
-    M.directedPart.rel u v ↔ M.IsDirectedEdge u v := Iff.rfl
+    M.directedPart.rel u v ↔ M.IsDirectedEdge u v := by rfl
 
 /-- The simple graph $G(E \setminus S)$ on `V` formed by the undirected edges of `M`. -/
-def undirectedSubgraph (M : MixedGraph G) : SimpleGraph V where
+@[expose] def undirectedSubgraph (M : MixedGraph G) : SimpleGraph V where
   Adj u v := M.IsUndirectedEdge u v
   symm := ⟨fun _ _ h ↦ ⟨h.2, h.1⟩⟩
   loopless := ⟨fun u h ↦ M.loopless u h.1⟩
 
 @[simp, grind =]
 theorem undirectedSubgraph_adj (M : MixedGraph G) (u v : V) :
-    M.undirectedSubgraph.Adj u v ↔ M.IsUndirectedEdge u v := Iff.rfl
+    M.undirectedSubgraph.Adj u v ↔ M.IsUndirectedEdge u v := by rfl
 
 /-- Decomposition of the Hermitian adjacency matrix into directed and undirected parts:
 $H(G^\phi) = H(G(S)^\phi) + H(G(E \setminus S))$. -/
@@ -396,7 +397,7 @@ theorem hermitianMatrix_eq_add_parts (M : MixedGraph G) :
       simp [directedGraph_adj, isDirectedEdge_iff, h1, h2]
     have hud : M.undirectedSubgraph.Adj u v := ⟨h1, h2⟩
     rw [hermitianMatrix_apply_of_both h1 h2, hermitianMatrix_apply_of_not_adj hnd,
-      hermitianMatrix_apply_of_both hud hud.symm, zero_add]
+      hermitianMatrix_apply_of_both (M := undirected M.undirectedSubgraph) hud hud.symm, zero_add]
   · have hd1 : M.directedPart.rel u v := ⟨h1, h2⟩
     have hd2 : ¬ M.directedPart.rel v u := fun h ↦ h2 h.1
     have hnu : ¬ M.undirectedSubgraph.Adj u v := fun h ↦ h2 h.2
@@ -455,7 +456,7 @@ section ReindexMatrix
 variable {V : Type*}
 
 /-- Reindexing a matrix `B` along a vertex permutation `f` (`(f(B))_{uv} = B_{f(u), f(v)}`). -/
-def reindexMatrix (f : Equiv.Perm V) (B : Matrix V V ℂ) : Matrix V V ℂ :=
+@[expose] def reindexMatrix (f : Equiv.Perm V) (B : Matrix V V ℂ) : Matrix V V ℂ :=
   Matrix.of fun u v ↦ B (f u) (f v)
 
 theorem reindexMatrix_def (f : Equiv.Perm V) (B : Matrix V V ℂ) :
@@ -477,8 +478,9 @@ theorem reindexMatrix_reindexMatrix (f g : Equiv.Perm V) (B : Matrix V V ℂ) :
 theorem reindexMatrix_inHermitianGainSet {Γ : Subgroup Circle} {B : Matrix V V ℂ}
     (f : Equiv.Perm V) (hB : InHermitianGainSet Γ B) :
     InHermitianGainSet Γ (reindexMatrix f B) :=
-  ⟨Matrix.ext fun u v ↦ by simp [Matrix.conjTranspose_apply, hB.isHermitian.apply],
-    fun v ↦ hB.diag_eq_zero (f v), fun u v ↦ hB.entry_eq_zero_or_mem (f u) (f v)⟩
+  inHermitianGainSet_iff.mpr
+    ⟨Matrix.ext fun u v ↦ by simp [Matrix.conjTranspose_apply, hB.isHermitian.apply],
+      fun v ↦ hB.diag_eq_zero (f v), fun u v ↦ hB.entry_eq_zero_or_mem (f u) (f v)⟩
 
 /-- If `f ∈ graphAut (matrixGraph A)` and `matrixGraph B = matrixGraph A`, then
 `matrixGraph (reindexMatrix f B) = matrixGraph A`. -/
@@ -513,7 +515,7 @@ theorem IsSwitchingEquiv.reindexMatrix {Γ : Subgroup Circle} {B C : Matrix V V 
   exact ⟨fun u ↦ θ (f u), fun u v ↦ hθ (f u) (f v)⟩
 
 /-- Setoid of switching equivalence on `SameGraphGainSet Γ A`. -/
-def sameGraphSwitchingSetoid (Γ : Subgroup Circle) (A : Matrix V V ℂ) :
+@[expose] def sameGraphSwitchingSetoid (Γ : Subgroup Circle) (A : Matrix V V ℂ) :
     Setoid (SameGraphGainSet Γ A) where
   r B₁ B₂ := IsSwitchingEquiv Γ B₁.1 B₂.1
   iseqv := ⟨fun B ↦ IsSwitchingEquiv.refl B.1, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
@@ -523,7 +525,7 @@ abbrev GainSwitchingClasses (Γ : Subgroup Circle) (A : Matrix V V ℂ) : Type _
   Quotient (sameGraphSwitchingSetoid Γ A)
 
 /-- Quotient constructor `[B] ∈ Ω_ℳ(A)` for `B : SameGraphGainSet Γ A`. -/
-def gainSwitchingClassMk {Γ : Subgroup Circle} {A : Matrix V V ℂ}
+@[expose] def gainSwitchingClassMk {Γ : Subgroup Circle} {A : Matrix V V ℂ}
     (B : SameGraphGainSet Γ A) : GainSwitchingClasses Γ A :=
   Quotient.mk (sameGraphSwitchingSetoid Γ A) B
 
@@ -625,14 +627,16 @@ theorem exists_isSwitchingIso_matrixGraph_ne (Γ : Subgroup Circle) :
       ¬ ∃ f ∈ graphAut (matrixGraph edge01Matrix),
         IsSwitchingEquiv Γ (reindexMatrix f edge01Matrix) edge12Matrix := by
   have h01 : InHermitianGainSet Γ edge01Matrix := by
-    refine ⟨?_, fun v ↦ by fin_cases v <;> simp [edge01Matrix], fun u v ↦ ?_⟩
+    refine inHermitianGainSet_iff.mpr
+      ⟨?_, fun v ↦ by fin_cases v <;> simp [edge01Matrix], fun u v ↦ ?_⟩
     · ext i j; fin_cases i <;> fin_cases j <;> simp [edge01Matrix]
     · fin_cases u <;> fin_cases v <;>
         [exact Or.inl rfl; exact Or.inr ⟨1, rfl⟩; exact Or.inl rfl;
          exact Or.inr ⟨1, rfl⟩; exact Or.inl rfl; exact Or.inl rfl;
          exact Or.inl rfl; exact Or.inl rfl; exact Or.inl rfl]
   have h12 : InHermitianGainSet Γ edge12Matrix := by
-    refine ⟨?_, fun v ↦ by fin_cases v <;> simp [edge12Matrix], fun u v ↦ ?_⟩
+    refine inHermitianGainSet_iff.mpr
+      ⟨?_, fun v ↦ by fin_cases v <;> simp [edge12Matrix], fun u v ↦ ?_⟩
     · ext i j; fin_cases i <;> fin_cases j <;> simp [edge12Matrix]
     · fin_cases u <;> fin_cases v <;>
         [exact Or.inl rfl; exact Or.inl rfl; exact Or.inl rfl;
@@ -656,6 +660,11 @@ theorem exists_isSwitchingIso_matrixGraph_ne (Γ : Subgroup Circle) :
   exact hneG (hsw.matrixGraph_eq.symm.trans hG1)
 
 end OrbitActionAndSwitchingIso
+
+attribute [nolint defsWithUnderscore] GainSwitchingClasses IsGainIso IsSwitchingIso MixedGraph.aut
+  MixedGraph.directedGraph MixedGraph.directedPart MixedGraph.undirectedSubgraph SameGraphGainSet
+  edge01Matrix edge12Matrix gainAut gainSwitchingClassMk graphAut graphAutEquiv
+  instMulActionGraphAutGainSwitchingClasses permMatrix reindexMatrix sameGraphSwitchingSetoid
 
 end Papers.arxiv_2103_13632
 

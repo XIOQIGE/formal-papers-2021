@@ -55,17 +55,17 @@ This module formalizes Section V and Appendix A of Feng Wang and Vincent K. N. L
 ## Source correspondence
 
 Compiled source `main-single-column.tex` (`arXiv:2105.00471v1`):
-* `\eqref{eq.MSE}` & `\eqref{eq.prob1}` (L350-391): `mseObj`.
-* Sec. V-A `\eqref{eq.prob11}`–`\eqref{eq.prob2-2}` (L398-417): `mseCommon`,
+* Eq. (18) & Eq. (21) (L350-391): `mseObj`.
+* Sec. V-A Eq. (22)–Eq. (23) (L398-417): `mseCommon`,
   `mseObj_const_eq_mseCommon`, `mseCommon_complex_ge_abs`.
-* Lemma 3 `\label{lemma:opt-gamma}` & Appendix A (L428-437, L761-773): `optGammaCommon`,
+* Lemma 3 & Appendix A (L428-437, L761-773): `optGammaCommon`,
   `optGammaCommon_eq_div`, `mseCommon_eq_quadratic_inv`, `optGammaCommon_isMinOn`,
   `optGammaCommon_strictMinOn`.
 * Remark 2 (L439-449): `eta_div_optGammaCommon_lt_one`, `tendsto_eta_div_optGammaCommon`.
-* `\eqref{eq.mse-eta}`, Proposition 1 `\label{prop:eta-opt}`, Proposition 2 `\label{prop:gamma-opt}`
+* Eq. (28), Proposition 1, Proposition 2
   (L454-483): `mseCommon_optGammaCommon_eq`, `mseCommon_optGammaCommon_strictAntiOn`,
   `optEtaCommon`, `optEtaCommon_isMinOn`, `optGammaJointCommon`, `optJointCommon_isMinOn`.
-* Sec. V-C `\eqref{eq.mse-biased-opt}`–`\eqref{eq.comp}` (L510-534): `pMin`,
+* Sec. V-C Eq. (32)–Eq. (34) (L510-534): `pMin`,
   `mseCommon_opt_eq_pMin`, `mseUnbiased_isMinOn`, `optGammaJointCommon_gt_unbiased`,
   `mseCommon_opt_lt_unbiased`.
 
@@ -86,7 +86,7 @@ section Objective
 variable {ι : Type*} [Fintype ι]
 
 /-- Computation mean squared error `{\rm MSE}(\eta, \gamma) = |(\eta^T a)/\gamma - 1^T a|^2 +
-\sigma^2 / \gamma^2` (`\eqref{eq.MSE}`). -/
+\sigma^2 / \gamma^2` (Eq. (18)). -/
 noncomputable def mseObj (a : ι → ℂ) (σ_sq : ℝ) (η : ι → ℂ) (γ : ℝ) : ℝ :=
   ‖((γ : ℂ))⁻¹ * (∑ i : ι, η i * a i) - ∑ i : ι, a i‖ ^ 2 + σ_sq / γ ^ 2
 
@@ -96,7 +96,7 @@ theorem mseObj_def (a : ι → ℂ) (σ_sq : ℝ) (η : ι → ℂ) (γ : ℝ) :
   unfold mseObj; rfl
 
 /-- Scalar-coefficient MSE `{\rm MSE}(\eta, \gamma) = (\eta / \gamma - 1)^2 |1^T a|^2 +
-\sigma^2 / \gamma^2` for real common transmit coefficient `\eta` (`\eqref{eq.prob11}`). -/
+\sigma^2 / \gamma^2` for real common transmit coefficient `\eta` (Eq. (22)). -/
 noncomputable def mseCommon (a : ι → ℂ) (σ_sq η γ : ℝ) : ℝ :=
   (η / γ - 1) ^ 2 * ‖∑ i : ι, a i‖ ^ 2 + σ_sq / γ ^ 2
 
@@ -152,7 +152,7 @@ section InnerOpt
 variable {ι : Type*} [Fintype ι]
 
 /-- Optimal receive filtering factor `\gamma^{\mathrm{opt}}(\eta) = \eta + \sigma^2 /
-(\eta |1^T a|^2)` under given common transmit coefficient `\eta > 0` (`\eqref{eq.opt-gamma}`). -/
+(\eta |1^T a|^2)` under given common transmit coefficient `\eta > 0` (Eq. (25)). -/
 noncomputable def optGammaCommon (S_sq σ_sq η : ℝ) : ℝ :=
   η + σ_sq / (η * S_sq)
 
@@ -172,7 +172,7 @@ theorem optGammaCommon_pos {S_sq σ_sq η : ℝ} (hS : 0 < S_sq) (hσ : 0 ≤ σ
   have hnonneg : 0 ≤ σ_sq / (η * S_sq) := div_nonneg hσ (mul_pos hη hS).le
   linarith
 
-/-- Quadratic expansion `\eqref{eq.mse-eta-1}` of `{\rm MSE}(\eta, \gamma)` in `t = 1/\gamma`. -/
+/-- Quadratic expansion Eq. (24) of `{\rm MSE}(\eta, \gamma)` in `t = 1/\gamma`. -/
 theorem mseCommon_eq_quadratic_inv (a : ι → ℂ) (σ_sq η γ : ℝ) :
     mseCommon a σ_sq η γ =
       (η ^ 2 * ‖∑ i : ι, a i‖ ^ 2 + σ_sq) * (1 / γ) ^ 2 -
@@ -180,7 +180,7 @@ theorem mseCommon_eq_quadratic_inv (a : ι → ℂ) (σ_sq η γ : ℝ) :
   rw [mseCommon_def]
   ring
 
-/-- Completing-the-square identity `\eqref{eq.mse-t}` in Appendix A for `t = 1/\gamma`. -/
+/-- Completing-the-square identity Eq. (49) in Appendix A for `t = 1/\gamma`. -/
 theorem mseCommon_complete_square {a : ι → ℂ} {σ_sq η : ℝ} (hσ : 0 ≤ σ_sq) (hη : 0 < η)
     (ha : ∑ i : ι, a i ≠ 0) (γ : ℝ) :
     mseCommon a σ_sq η γ =
@@ -279,7 +279,7 @@ section OuterOpt
 
 variable {ι : Type*} [Fintype ι]
 
-/-- Equation `\eqref{eq.mse-eta}`: substituting `\gamma^{\mathrm{opt}}(\eta)` yields
+/-- Eq. (28): substituting `\gamma^{\mathrm{opt}}(\eta)` yields
 `{\rm MSE}(\eta, \gamma^{\mathrm{opt}}(\eta)) = \sigma^2 / (\eta^2 + \sigma^2 / |1^T a|^2)`. -/
 theorem mseCommon_optGammaCommon_eq {a : ι → ℂ} {σ_sq η : ℝ} (hσ : 0 ≤ σ_sq) (hη : 0 < η)
     (ha : ∑ i : ι, a i ≠ 0) :
@@ -313,7 +313,7 @@ theorem mseCommon_optGammaCommon_strictAntiOn {a : ι → ℂ} {σ_sq : ℝ} (h�
   refine div_lt_div_of_pos_left hσ hden1 ?_
   gcongr
 
-/-- Minimal power-gain-to-signal ratio `P_{\min} = \min_{i} B_i` (`\eqref{eq.mse-biased-opt}`). -/
+/-- Minimal power-gain-to-signal ratio `P_{\min} = \min_{i} B_i` (Eq. (32)). -/
 noncomputable def pMin [Nonempty ι] (B : ι → ℝ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty B
 
@@ -406,7 +406,7 @@ theorem optJointCommon_isMinOn [Nonempty ι] {a : ι → ℂ} {σ_sq : ℝ} (hσ
 
 /-! ### Section V-C: MSE Performance Comparison vs Unbiased Aggregation -/
 
-/-- Equation `\eqref{eq.mse-biased-opt}`: optimal MSE achieved by `(\eta^{\mathrm{opt}},
+/-- Eq. (32): optimal MSE achieved by `(\eta^{\mathrm{opt}},
 \gamma^{\mathrm{opt}})` expressed in terms of `P_{\min}`. -/
 theorem mseCommon_opt_eq_pMin [Nonempty ι] {a : ι → ℂ} {σ_sq : ℝ} (hσ : 0 ≤ σ_sq)
     (ha : ∑ i : ι, a i ≠ 0) {B : ι → ℝ} (hB : ∀ i, 0 < B i) :
@@ -415,7 +415,7 @@ theorem mseCommon_opt_eq_pMin [Nonempty ι] {a : ι → ℂ} {σ_sq : ℝ} (hσ 
   unfold optGammaJointCommon
   rw [mseCommon_optGammaCommon_eq hσ (optEtaCommon_pos hB) ha, optEtaCommon_sq_eq_pMin hB]
 
-/-- Equation `\eqref{eq.mse-unbiased}`: for the unbiased design `\gamma = \eta`,
+/-- Eq. (33): for the unbiased design `\gamma = \eta`,
 `{\rm MSE}(\eta, \eta) = \sigma^2 / \eta^2` is minimized at `\eta_{\mathrm{unbiased}} =
 \gamma_{\mathrm{unbiased}} = \sqrt{P_{\min}}` with minimum value `\sigma^2 / P_{\min}`. -/
 theorem mseUnbiased_isMinOn [Nonempty ι] (a : ι → ℂ) {σ_sq : ℝ} (hσ : 0 ≤ σ_sq)
@@ -439,7 +439,7 @@ theorem mseUnbiased_isMinOn [Nonempty ι] (a : ι → ℂ) {σ_sq : ℝ} (hσ : 
   · rw [mseCommon_def, div_self hopt_pos.ne', optEtaCommon_sq_eq_pMin hB]
     simp
 
-/-- Equation `\eqref{eq.comp}` (second line): `\gamma^{\mathrm{opt}} > \gamma_{\mathrm{unbiased}}`
+/-- Eq. (34) (second line): `\gamma^{\mathrm{opt}} > \gamma_{\mathrm{unbiased}}`
 whenever `\sigma^2 > 0` and `\sum_i a_i \neq 0`. -/
 theorem optGammaJointCommon_gt_unbiased [Nonempty ι] {a : ι → ℂ} {σ_sq : ℝ} (hσ : 0 < σ_sq)
     (ha : ∑ i : ι, a i ≠ 0) {B : ι → ℝ} (hB : ∀ i, 0 < B i) :

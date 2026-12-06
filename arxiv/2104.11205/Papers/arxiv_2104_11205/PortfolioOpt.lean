@@ -31,7 +31,7 @@ import TauCeti.Analysis.Convex.Caratheodory
 # Section 3.5: Portfolio Optimization, Rademacher Differentiability, and Clarke Calculus
 
 Formalizes Section 3.5 ("Advantages of Lipschitz Bernoulli utilities", lines 675--739) of
-Ok & Weaver, *Lipschitz Bernoulli utility functions* (`arXiv:2104.11205`):
+Ok & Weaver, *Lipschitz Bernoulli utility functions* (`arXiv:2104.11205v1`):
 
 1. Almost everywhere differentiability of Lipschitz utilities on positive-measure subsets of
    $\mathbb{R}^n$ via Rademacher's theorem.
@@ -380,6 +380,24 @@ theorem portfolio_boundary_max_zero_notMem_clarkeSubdiff :
       simpa using hdir.trans hlim
     rw [EReal.coe_le_coe_iff] at hcontra
     linarith
+
+/-- Explicit negation of the literal unconstrained Section 3.5 first-order claim on `Fin 1`:
+without an interior-maximizer hypothesis, `αStar ∈ budgetSet π W` and `IsMaxOn` do not imply
+`0 ∈ clarkeSubdiff (portfolioUtility μ u) αStar`. -/
+theorem not_portfolio_literal :
+    ¬ ∀ (π αStar : EuclideanSpace ℝ (Fin 1)) (W : ℝ)
+      (μ : ProbabilityMeasure (EuclideanSpace ℝ (Fin 1))) (u : ℝ → ℝ),
+      0 < W →
+      Bornology.IsBounded (μ : Measure (EuclideanSpace ℝ (Fin 1))).support →
+      (∃ L : ℝ≥0, LipschitzWith L u) →
+      αStar ∈ budgetSet π W →
+      IsMaxOn (portfolioUtility μ u) (budgetSet π W) αStar →
+      (0 : StrongDual ℝ (EuclideanSpace ℝ (Fin 1))) ∈
+        VariationalAnalysis.clarkeSubdiff (portfolioUtility μ u) αStar := by
+  intro H
+  obtain ⟨π, αStar, W, μ, u, hW, hsupp, hu, hmem, -, hmax, hnot⟩ :=
+    portfolio_boundary_max_zero_notMem_clarkeSubdiff
+  exact hnot (H π αStar W μ u hW hsupp ⟨1, hu⟩ hmem hmax)
 
 end Optimality
 
@@ -916,5 +934,7 @@ theorem portfolio_caratheodory_optimality {n : ℕ}
     (zero_mem_clarkeSubdiff_portfolio_of_interior_max μ u π αStar W hmax hint) hε
 
 end ClarkeFormula
+
+attribute [nolint defsWithUnderscore] budgetSet limitingGrads portfolioUtility
 
 end Papers.arxiv_2104_11205

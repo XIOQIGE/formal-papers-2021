@@ -12,6 +12,7 @@ module
 
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Dimension.Finrank
+import Mathlib.Tactic.Linter.Style
 public import Papers.arxiv_2108_02033.ReversibleGkCodes
 
 /-!
@@ -19,7 +20,7 @@ public import Papers.arxiv_2108_02033.ReversibleGkCodes
 
 This module formalizes Example 4.1 in Section 4 of Korban,
 Sahinkaya, and Ustun (`arXiv:2108.02033v1`), together with intended-domain non-vacuity checks
-for Theorems `\label{MainTheorem}` and `\label{DNATheorem}` and formal counterexamples
+for Theorems 3.2 and 3.3 and formal counterexamples
 documenting the statement clarifications recorded in `README.md#formalization-notes`.
 
 ## Main declarations
@@ -29,7 +30,7 @@ documenting the statement clarifications recorded in `README.md#formalization-no
   $v_1, v_2, v_3, v_4 \in \mathbb{F}_4[D_2]$ and resulting $8 \times 8$ generator matrix
   $\mathcal{G} = \tau_2^*(v)$ over $G = D_4$.
 * `Papers.arxiv_2108_02033.exampleD4GeneratorMatrix_eq`: verification that $\mathcal{G}$
-  matches the explicit matrix displayed in Equation `\label{examplegc}`.
+  matches the explicit matrix displayed in Eq. (4.1).
 * `Papers.arxiv_2108_02033.exampleD4LinearCode`,
   `Papers.arxiv_2108_02033.exampleD4LinearCode_finrank`,
   `Papers.arxiv_2108_02033.exampleD4LinearCode_natCard`: proof that
@@ -46,13 +47,13 @@ documenting the statement clarifications recorded in `README.md#formalization-no
   $w = 4$ and $d = 4$.
 * `Papers.arxiv_2108_02033.errata_exampleD4_revComp_self_pair`,
   `Papers.arxiv_2108_02033.errata_quasiGroup_not_full_product_invariant`,
-  `Papers.arxiv_2108_02033.errata_principal_orthogonal_counterexample`: formal counterexamples
-  for `README.md#formalization-notes`.
+  `Papers.arxiv_2108_02033.errata_principal_orthogonal_counterexample`: formal
+  counterexamples for `README.md#formalization-notes`.
 
 ## Source correspondence
 
 * `main.tex`:
-  * Example (lines 525--656):
+  * Example 4.1 (lines 525--656):
     `exampleD4Elements`, `exampleD4GeneratorMatrix_eq`, `exampleD4LinearCode_finrank`,
     `exampleD4DnaCode_hamming`, `exampleD4_gcWeightEnumerator`, `exampleD4GcDnaCode_properties`.
 
@@ -60,16 +61,16 @@ documenting the statement clarifications recorded in `README.md#formalization-no
 
 * Line 527: the displayed formula writes $\sigma(v_1)ba + \sigma(v_1)b$ instead of
   $\sigma(v_3)ba + \sigma(v_4)b$, whereas line 529 defines $\sigma(v_1), \sigma(v_2),
-  \sigma(v_3), \sigma(v_4)$ and Equation `\label{examplegc}` uses $v_1, v_2, v_3, v_4$.
+  \sigma(v_3), \sigma(v_4)$ and Eq. (4.1) uses $v_1, v_2, v_3, v_4$.
 * Line 548: because $\mathbf{1} = (1, \dots, 1) \in B_2^*(v)$ and $B_2^*(v)$ is reversible,
   $D = \eta(B_2^*(v))$ is closed under reverse-complement ($\mathbf{x} \in D \implies
   \mathbf{x}^{rc} \in D$). Hence $d(\mathbf{x}^{rc}, \mathbf{y}) \ge 4$ holds for all
   $\mathbf{x}, \mathbf{y} \in D$ with $\mathbf{y} \neq \mathbf{x}^{rc}$, while failing at
   $\mathbf{y} = \mathbf{x}^{rc}$ (for example, `AAAAAAAA` and `TTTTTTTT`, as well as the
-  self-reverse-complement codeword `ACGTACGT`, in Table `\label{exrc}`).
+  self-reverse-complement codeword `ACGTACGT`, in Tables 10 and 11).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2108_02033
 
@@ -81,6 +82,7 @@ open Finset Matrix MonoidAlgebra MvPolynomial TauCeti
 (line 529), with $\sigma(v_1) = \mathrm{circ}(0, \omega^2)$,
 $\sigma(v_2) = \mathrm{circ}(\omega, \omega^2)$, $\sigma(v_3) = \mathrm{circ}(\omega, 1)$, and
 $\sigma(v_4) = \mathrm{circ}(0, 1)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleD4Elements : Fin 4 → MonoidAlgebra F4 (DihedralGroup 1)
   | 0 => MonoidAlgebra.single (DihedralGroup.sr 0) (f4Omega ^ 2)
   | 1 => MonoidAlgebra.single (DihedralGroup.r 0) f4Omega +
@@ -91,13 +93,22 @@ noncomputable def exampleD4Elements : Fin 4 → MonoidAlgebra F4 (DihedralGroup 
 
 /-- The $8 \times 8$ generator matrix $\mathcal{G} = \tau_2^*(v)$ of Example 4.1 over $G = D_4$
 and $T_i = D_2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleD4GeneratorMatrix : Matrix (Fin 8) (Fin 8) F4 :=
   (dihedralGeneratorMatrix 2 1 exampleD4Elements).submatrix
     (finCongr (by decide : 8 = (2 * 2) * (2 * 1)))
     (finCongr (by decide : 8 = (2 * 2) * (2 * 1)))
 
-/-- The explicit $8 \times 8$ matrix displayed in Equation `\label{examplegc}` (lines 535--544).
--/
+theorem exampleD4GeneratorMatrix_def :
+    exampleD4GeneratorMatrix =
+      (dihedralGeneratorMatrix 2 1 exampleD4Elements).submatrix
+        (finCongr (by decide : 8 = (2 * 2) * (2 * 1)))
+        (finCongr (by decide : 8 = (2 * 2) * (2 * 1))) := by
+  unfold exampleD4GeneratorMatrix
+  rfl
+
+/-- The explicit $8 \times 8$ matrix displayed in Eq. (4.1) (lines 535--544). -/
+@[nolint defsWithUnderscore]
 noncomputable def explicitExampleMatrix : Matrix (Fin 8) (Fin 8) F4 :=
   Matrix.of ![
     ![0, f4Omega ^ 2, f4Omega, f4Omega ^ 2, f4Omega, 1, 0, 1],
@@ -186,6 +197,7 @@ private theorem dihedral1_toEquiv_eq (i : Fin 2) :
 /-! ### Computable $\mathbb{F}_4$-Arithmetic Model via `DnaBase` -/
 
 /-- Addition on `DnaBase` corresponding to addition in $\mathbb{F}_4$ via $\eta$. -/
+@[nolint defsWithUnderscore]
 def baseAdd : DnaBase → DnaBase → DnaBase
   | .A, y => y
   | x, .A => x
@@ -200,6 +212,7 @@ def baseAdd : DnaBase → DnaBase → DnaBase
   | .G, .G => .A
 
 /-- Multiplication on `DnaBase` corresponding to multiplication in $\mathbb{F}_4$ via $\eta$. -/
+@[nolint defsWithUnderscore]
 def baseMul : DnaBase → DnaBase → DnaBase
   | .A, _ => .A
   | _, .A => .A
@@ -290,6 +303,7 @@ private theorem coeff_exampleD4Elements_eta (k : Fin 4) (g : DihedralGroup 1) :
 
 /-- Explicit $8 \times 8$ generator matrix over `DnaBase` corresponding entrywise via $\eta$ to
 `explicitExampleMatrix`. -/
+@[nolint defsWithUnderscore]
 def baseGenMatrix : Matrix (Fin 8) (Fin 8) DnaBase :=
   Matrix.of ![
     ![.A, .G, .C, .G, .C, .T, .A, .T],
@@ -306,11 +320,13 @@ theorem eta_explicitExampleMatrix (i j : Fin 8) :
     eta (explicitExampleMatrix i j) = baseGenMatrix i j := by
   fin_cases i <;> fin_cases j <;> simp [explicitExampleMatrix, baseGenMatrix]
 
-/-- Equation `\label{examplegc}`: $\mathcal{G} = \tau_2^*(v)$ equals the explicit $8 \times 8$
+/-- Eq. (4.1): $\mathcal{G} = \tau_2^*(v)$ equals the explicit $8 \times 8$
 matrix displayed in Example 4.1. -/
 theorem exampleD4GeneratorMatrix_eq : exampleD4GeneratorMatrix = explicitExampleMatrix := by
   ext r c
   apply eta.injective
+  unfold exampleD4GeneratorMatrix
+  rw [Matrix.submatrix_apply, dihedralGeneratorMatrix_def]
   change eta (tauKStar (dihedralFixedOrdering 2).toEquiv
     (fun _ => (dihedralFixedOrdering 1).toEquiv) exampleD4Elements
     (finCongr (by decide : 8 = (2 * 2) * (2 * 1)) r)
@@ -336,6 +352,7 @@ theorem exampleD4GeneratorMatrix_eq : exampleD4GeneratorMatrix = explicitExample
 
 /-- Encoding map `(Fin 4 → DnaBase) → (Fin 8 → DnaBase)` taking linear combinations of the four
 independent basis rows `(0, 1, 2, 4)` of `baseGenMatrix`. -/
+@[nolint defsWithUnderscore]
 def baseEncode4 (u : Fin 4 → DnaBase) : Fin 8 → DnaBase :=
   fun j =>
     baseAdd (baseAdd (baseMul (u 0) (baseGenMatrix 0 j)) (baseMul (u 1) (baseGenMatrix 1 j)))
@@ -437,14 +454,27 @@ private theorem baseEncode4_injective : Function.Injective baseEncode4 := by
 
 /-- The linear code $B_2^*(v) = \langle \mathcal{G} \rangle \subseteq \mathbb{F}_4^8$ of
 Example 4.1. -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleD4LinearCode : LinearCode F4 (Fin 8) :=
   Submodule.span F4 (Set.range exampleD4GeneratorMatrix.row)
 
+theorem exampleD4LinearCode_def :
+    exampleD4LinearCode = Submodule.span F4 (Set.range exampleD4GeneratorMatrix.row) := by
+  unfold exampleD4LinearCode
+  rfl
+
 /-- The DNA code $D = \eta(B_2^*(v)) \subseteq S_{D_4}^8$ of Example 4.1. -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleD4DnaCode : Set (Fin 8 → DnaBase) :=
   (etaWord 8) '' (exampleD4LinearCode : Set (Fin 8 → F4))
 
+theorem exampleD4DnaCode_def :
+    exampleD4DnaCode = (etaWord 8) '' (exampleD4LinearCode : Set (Fin 8 → F4)) := by
+  unfold exampleD4DnaCode
+  rfl
+
 /-- Linear map `(Fin 4 → F4) →ₗ[F4] (Fin 8 → F4)` spanning `exampleD4LinearCode`. -/
+@[nolint defsWithUnderscore]
 noncomputable def f4Encode4 : (Fin 4 → F4) →ₗ[F4] (Fin 8 → F4) where
   toFun u :=
     u 0 • exampleD4GeneratorMatrix.row 0 + u 1 • exampleD4GeneratorMatrix.row 1 +
@@ -454,6 +484,12 @@ noncomputable def f4Encode4 : (Fin 4 → F4) →ₗ[F4] (Fin 8 → F4) where
     abel
   map_smul' r u := by
     simp only [Pi.smul_apply, smul_eq_mul, mul_smul, RingHom.id_apply, smul_add]
+
+theorem f4Encode4_apply (u : Fin 4 → F4) :
+    f4Encode4 u =
+      u 0 • exampleD4GeneratorMatrix.row 0 + u 1 • exampleD4GeneratorMatrix.row 1 +
+        u 2 • exampleD4GeneratorMatrix.row 2 + u 3 • exampleD4GeneratorMatrix.row 4 := by
+  rfl
 
 private theorem etaWord_f4Encode4 (u : Fin 4 → F4) :
     etaWord 8 (f4Encode4 u) = baseEncode4 (fun i => eta (u i)) := by
@@ -898,7 +934,7 @@ theorem exampleD4_gcWeightEnumerator :
     rw [← Equiv.sum_comp e']
     refine Finset.sum_congr rfl fun t _ => ?_
     have hgc : f4GcWeight (e' t).1 = gcWeight (tupleEncode4 t) := by
-      change gcWeight (etaWord 8 (e' t).1) = gcWeight (tupleEncode4 t)
+      rw [f4GcWeight_def]
       have he1 : (e' t).1 = f4Encode4 (fun i => eta.symm (tuple4Equiv t i)) := rfl
       rw [he1, etaWord_f4Encode4]
       congr 1
@@ -909,8 +945,14 @@ theorem exampleD4_gcWeightEnumerator :
   exact gcWeightEnumerator_tupleEncode4
 
 /-- The $224$-word constant-GC subcode of `exampleD4DnaCode` with $w = 4$. -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleD4GcDnaCode : Set (Fin 8 → DnaBase) :=
   {x ∈ exampleD4DnaCode | gcWeight x = 4}
+
+theorem exampleD4GcDnaCode_def :
+    exampleD4GcDnaCode = {x ∈ exampleD4DnaCode | gcWeight x = 4} := by
+  unfold exampleD4GcDnaCode
+  rfl
 
 /-- Example 4.1: `exampleD4GcDnaCode` has $224$ codewords, satisfies the
 Hamming distance constraint with $d = 4$, satisfies the fixed GC-content constraint with
@@ -983,6 +1025,12 @@ private theorem tupleEncode4_ACGT :
     tupleEncode4 (.T, .C, .T, .C) = ![.A, .C, .G, .T, .A, .C, .G, .T] := by
   ext j
   fin_cases j <;> decide
+
+/-- Membership of `ACGTACGT` in `exampleD4DnaCode`. -/
+theorem acgt_mem_exampleD4DnaCode :
+    (![.A, .C, .G, .T, .A, .C, .G, .T] : Fin 8 → DnaBase) ∈ exampleD4DnaCode := by
+  rw [exampleD4DnaCode_eq_range_tupleEncode4, ← tupleEncode4_ACGT]
+  exact ⟨_, rfl⟩
 
 /-- Counterexample to strict self-reverse-complement inequality in Example 4.1 (line 548):
 both `AAAAAAAA` and `TTTTTTTT` belong to `exampleD4DnaCode` (giving `x ≠ y` with
@@ -1077,8 +1125,7 @@ private theorem hurleyMatrix_dihedral2_eq_hurleyMat4
       hurleyMat4 (fun i => w.coeff ((dihedralFixedOrdering 2).toEquiv i)) := by
   ext r c
   fin_cases r <;> fin_cases c <;>
-    · simp only [hurleyMatrix_apply, hurleyMat4, dihedral2_toEquiv_0, dihedral2_toEquiv_1,
-        dihedral2_toEquiv_2, dihedral2_toEquiv_3]
+    · simp only [hurleyMatrix_apply, hurleyMat4, dihedral2_toEquiv_eq, dihedral2Elem]
       exact congrArg w.coeff (by decide)
 
 private def linComb4 (a c : Fin 4 → ZMod 2) : Fin 4 → ZMod 2 :=

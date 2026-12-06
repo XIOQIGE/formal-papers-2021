@@ -52,7 +52,7 @@ Sections 2.2.1–2.4, 3.1–3.2, 4.1.1–4.1.3, and 5.3.1 of `arXiv:2106.09691v1
 2021-06-17).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped BigOperators
@@ -184,13 +184,13 @@ theorem winDiscrepancy_costNormal_pos_of_ne_segVar (y : ℕ → ℝ) {w t : ℕ}
 
 /-- Three-segment piecewise-constant witness on `[0, 6]` jumping from `0` to `10` at `t = 2`
 and back to `0` at `t = 4`. -/
-def piecewiseConstSignal (t : ℕ) : ℝ :=
+@[expose] def piecewiseConstSignal (t : ℕ) : ℝ :=
   if t ≤ 2 then 0 else if t ≤ 4 then 10 else 0
 lemma piecewiseConstSignal_def (t : ℕ) :
     piecewiseConstSignal t = if t ≤ 2 then 0 else if t ≤ 4 then 10 else 0 := rfl
 
 /-- True change-point segmentation on `[0, 6]` with interior change points `{2, 4}`. -/
-def piecewiseConstSeg : Segmentation 6 where
+@[expose] def piecewiseConstSeg : Segmentation 6 where
   pts := {2, 4}
   subset_Ioo := by decide
 lemma piecewiseConstSeg_pts : piecewiseConstSeg.pts = {2, 4} := rfl
@@ -401,7 +401,7 @@ theorem piecewiseConstSeg_perfect_metrics {ε : ℝ} (hε : 0 < ε) :
 /-! ### Section 3: Piecewise-Linear 2-Segment Witness (`n = 6`, `τ = 3`) -/
 
 /-- Piecewise-linear witness on `[0, 6]` with slope `+1` on `(0, 3]` and `-1` on `(3, 6]`. -/
-def piecewiseLinearSignal (t : ℕ) : ℝ := if t ≤ 3 then (t : ℝ) else 6 - (t : ℝ)
+@[expose] def piecewiseLinearSignal (t : ℕ) : ℝ := if t ≤ 3 then (t : ℝ) else 6 - (t : ℝ)
 lemma piecewiseLinearSignal_def (t : ℕ) :
     piecewiseLinearSignal t = if t ≤ 3 then (t : ℝ) else 6 - (t : ℝ) := rfl
 
@@ -466,7 +466,7 @@ theorem costL2_piecewiseLinearSignal_right_pos : 0 < costL2 piecewiseLinearSigna
 
 /-- Two-segment signal on `[0, 8]` with zero mean on `(0, 4]` (variance `1`) and `(4, 8]`
 (variance `16`). -/
-def changingVarSignal (t : ℕ) : ℝ :=
+@[expose] def changingVarSignal (t : ℕ) : ℝ :=
   if t ≤ 4 then (if t % 2 = 0 then 1 else -1) else (if t % 2 = 0 then 4 else -4)
 lemma changingVarSignal_def (t : ℕ) :
     changingVarSignal t =
@@ -511,7 +511,7 @@ theorem winDiscrepancy_costNormal_changingVarSignal_pos :
 
 /-- Marginal segment likelihood `P(t, s)` for the Gaussian kernel `exp(-(x - θ)^2 / 2)`
 integrated against Lebesgue measure `volume` on `ℝ`. -/
-noncomputable def gaussianSegLikelihood (y : ℕ → ℝ) (t s : ℕ) : ℝ :=
+@[expose] noncomputable def gaussianSegLikelihood (y : ℕ → ℝ) (t s : ℕ) : ℝ :=
   segLikelihood (fun x θ ↦ Real.exp (-(x - θ) ^ 2 / 2)) volume y t s
 lemma gaussianSegLikelihood_def (y : ℕ → ℝ) (t s : ℕ) :
     gaussianSegLikelihood y t s =
@@ -576,7 +576,7 @@ theorem bayesian_gaussian_jointPost_factorized :
 /-! ### Section 6: Multi-Variable Signal Aggregation (PRONTO §3.2) -/
 
 /-- Aggregated change-point set obtained by taking the union across univariate process variables. -/
-def aggregateChangePoints (S : Finset (Finset ℕ)) : Finset ℕ := S.biUnion id
+@[expose] def aggregateChangePoints (S : Finset (Finset ℕ)) : Finset ℕ := S.biUnion id
 lemma aggregateChangePoints_def (S : Finset (Finset ℕ)) :
     aggregateChangePoints S = S.biUnion id := rfl
 

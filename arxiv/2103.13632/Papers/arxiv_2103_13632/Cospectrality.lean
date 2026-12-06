@@ -29,39 +29,39 @@ real gains.
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.13632».cyclesOfLength`: the finite set $\mathcal{C}_k(G)$ of undirected
+- `Papers.arxiv_2103_13632.cyclesOfLength`: the finite set $\mathcal{C}_k(G)$ of undirected
   `k`-cycles of `G`.
-- `Papers.«arxiv-2103.13632».charpolyCoeff_eq_zero_of_odd_of_spectrumMultiset_symm`: odd
+- `Papers.arxiv_2103_13632.charpolyCoeff_eq_zero_of_odd_of_spectrumMultiset_symm`: odd
   characteristic polynomial coefficients vanish when eigenvalues are symmetric about zero.
-- `Papers.«arxiv-2103.13632».isBipartite_of_spectrumMultiset_symm_of_odd`,
-  `Papers.«arxiv-2103.13632».isBipartite_of_spectrumMultiset_symm`: sufficient cycle-gain sum
+- `Papers.arxiv_2103_13632.isBipartite_of_spectrumMultiset_symm_of_odd`,
+  `Papers.arxiv_2103_13632.isBipartite_of_spectrumMultiset_symm`: sufficient cycle-gain sum
   condition ensuring bipartiteness when eigenvalues are symmetric about zero, together with
   intended-domain non-vacuity (`isBipartite_witness_cycleGraph_four`) and sharpness
   (`sum_cyclesOfLength_c3MixedMatrix_three`) witnesses.
-- `Papers.«arxiv-2103.13632».isCospectral_of_forall_realGain_eq`,
-  `Papers.«arxiv-2103.13632».bowtiePhiMatrix`, `Papers.«arxiv-2103.13632».bowtieGammaMatrix`,
-  `Papers.«arxiv-2103.13632».isCospectral_bowtiePhi_bowtieGamma`,
-  `Papers.«arxiv-2103.13632».realGain_bowtiePhi_ne_bowtieGamma`: cospectrality from equal cycle
+- `Papers.arxiv_2103_13632.isCospectral_of_forall_realGain_eq`,
+  `Papers.arxiv_2103_13632.bowtiePhiMatrix`, `Papers.arxiv_2103_13632.bowtieGammaMatrix`,
+  `Papers.arxiv_2103_13632.isCospectral_bowtiePhi_bowtieGamma`,
+  `Papers.arxiv_2103_13632.realGain_bowtiePhi_ne_bowtieGamma`: cospectrality from equal cycle
   real gains, and the Figure 2 cospectral mixed bowtie counterexample to the converse.
-- `Papers.«arxiv-2103.13632».isCospectral_iff_forall_realGain_eq_of_le`,
-  `Papers.«arxiv-2103.13632».isCospectral_iff_forall_realGain_eq_of_isBalanced`,
-  `Papers.«arxiv-2103.13632».isCospectral_iff_isBalanced_of_isBalanced`,
-  `Papers.«arxiv-2103.13632».isCospectral_iff_forall_realGain_eq_of_const_on_length`:
+- `Papers.arxiv_2103_13632.isCospectral_iff_forall_realGain_eq_of_le`,
+  `Papers.arxiv_2103_13632.isCospectral_iff_forall_realGain_eq_of_isBalanced`,
+  `Papers.arxiv_2103_13632.isCospectral_iff_isBalanced_of_isBalanced`,
+  `Papers.arxiv_2103_13632.isCospectral_iff_forall_realGain_eq_of_const_on_length`:
   sufficient conditions characterizing when cospectral matrices in $\mathcal{H}_V(\Gamma)$ have
   equal real gains on every cycle.
 
 ## Source correspondence
 
-- Spectral-symmetry bipartiteness theorem (`main.tex:262-264`):
+- Theorem 2.11 (`main.tex:262-264`):
   `isBipartite_of_spectrumMultiset_symm_of_odd`, `isBipartite_of_spectrumMultiset_symm`.
-- Observation and Figure `\label{figure2}` (`main.tex:266-363`):
+- Observation and Figure 2 (`main.tex:266-363`):
   `isCospectral_of_forall_realGain_eq`, `bowtiePhiMatrix`, `bowtieGammaMatrix`,
   `isCospectral_bowtiePhi_bowtieGamma`, `realGain_bowtiePhi_ne_bowtieGamma`.
-- Theorem `\label{SameSpec}` (`main.tex:368-387`): `isCospectral_iff_forall_realGain_eq_of_le`.
-- Corollary `\label{SameSpecCoro}` (`main.tex:389-393`):
+- Theorem 2.12 (`main.tex:368-387`): `isCospectral_iff_forall_realGain_eq_of_le`.
+- Corollary 2.13 (`main.tex:389-393`):
   `isCospectral_iff_forall_realGain_eq_of_isBalanced`,
   `isCospectral_iff_isBalanced_of_isBalanced`.
-- Theorem `\label{SameSpec2}` (`main.tex:397-399`):
+- Theorem 2.14 (`main.tex:397-399`):
   `isCospectral_iff_forall_realGain_eq_of_const_on_length`.
 
 ## Formalization notes
@@ -74,7 +74,7 @@ hypothesis and avoids empty-sum vacuity for lengths with no `k`-cycles in $G_A$ 
 `cycleGraph 4` via `isBipartite_witness_cycleGraph_four`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_13632
 
@@ -116,7 +116,8 @@ section SpectralSymmetryAndBipartiteness
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The finite set $\mathcal{C}_k(G)$ of all undirected cycles `s(c, c⁻¹)` of length `k` in `G`. -/
-noncomputable def cyclesOfLength (G : SimpleGraph V) (k : ℕ) : Finset (Sym2 (Equiv.Perm V)) :=
+@[expose] noncomputable def cyclesOfLength (G : SimpleGraph V) (k : ℕ) :
+    Finset (Sym2 (Equiv.Perm V)) :=
   (@Finset.filter _ (fun c : Equiv.Perm V ↦ IsGraphDicycle G c ∧ #c.support = k)
     (Classical.decPred _) Finset.univ).image (fun c ↦ s(c, c⁻¹))
 
@@ -400,7 +401,7 @@ theorem isBipartite_witness_cycleGraph_four :
       (matrixGraph A).IsBipartite := by
   intro A
   have hA : InHermitianGainSet (⊥ : Subgroup Circle) A := by
-    refine ⟨?_, fun v ↦ by simp [A], fun u v ↦ ?_⟩
+    refine inHermitianGainSet_iff.mpr ⟨?_, fun v ↦ by simp [A], fun u v ↦ ?_⟩
     · ext u v
       simp [A, Matrix.conjTranspose_apply, SimpleGraph.adjMatrix_apply, SimpleGraph.adj_comm]
     · simp only [A, SimpleGraph.adjMatrix_apply]; split_ifs
@@ -518,7 +519,7 @@ theorem isCospectral_of_forall_realGain_eq {Γ : Subgroup Circle} {G : SimpleGra
 /-- Hermitian adjacency matrix of the Figure 2 mixed bowtie graph $G^\phi$ on `Fin 5`
 (vertices `1..5` indexed by `0..4`), with directed edges `0 → 1`, `1 → 2`, `1 → 3`, `4 → 3`
 and undirected edges `0 — 2`, `1 — 4`. -/
-def bowtiePhiMatrix : Matrix (Fin 5) (Fin 5) ℂ :=
+@[expose] def bowtiePhiMatrix : Matrix (Fin 5) (Fin 5) ℂ :=
   Matrix.of fun i j ↦ match i.1, j.1 with
     | 0, 1 | 1, 2 | 1, 3 | 4, 3 => I
     | 1, 0 | 2, 1 | 3, 1 | 3, 4 => -I
@@ -535,7 +536,7 @@ theorem bowtiePhiMatrix_def :
 /-- Hermitian adjacency matrix of the Figure 2 mixed bowtie graph $G^\gamma$ on `Fin 5`
 (vertices `1..5` indexed by `0..4`), with directed edges `0 → 1`, `1 → 3` and undirected edges
 `0 — 2`, `1 — 2`, `1 — 4`, `3 — 4`. -/
-def bowtieGammaMatrix : Matrix (Fin 5) (Fin 5) ℂ :=
+@[expose] def bowtieGammaMatrix : Matrix (Fin 5) (Fin 5) ℂ :=
   Matrix.of fun i j ↦ match i.1, j.1 with
     | 0, 1 | 1, 3 => I
     | 1, 0 | 3, 1 => -I
@@ -553,7 +554,7 @@ private lemma bowtie_inHermitianGainSet_aux (M : Matrix (Fin 5) (Fin 5) ℂ)
     (hherm : M.IsHermitian) (hdiag : ∀ v, M v v = 0)
     (hent : ∀ u v, M u v = 0 ∨ M u v = 1 ∨ M u v = Complex.I ∨ M u v = -Complex.I) :
     InHermitianGainSet (⊤ : Subgroup Circle) M := by
-  refine ⟨hherm, hdiag, fun u v ↦ ?_⟩
+  refine inHermitianGainSet_iff.mpr ⟨hherm, hdiag, fun u v ↦ ?_⟩
   rcases hent u v with h | h | h | h
   · exact Or.inl h
   · exact Or.inr ⟨⟨1, Subgroup.mem_top _⟩, h.symm⟩
@@ -865,6 +866,9 @@ theorem isCospectral_iff_forall_realGain_eq_of_const_on_length {Γ : Subgroup Ci
       ⟨s(c₀, c₀⁻¹), mem_cyclesOfLength_iff.mpr ⟨c₀, hc₀, hlen₀, rfl⟩⟩)) hsum
 
 end CospectralityCharacterizations
+
+attribute [nolint defsWithUnderscore] bowtieGammaMatrix bowtiePhiMatrix bowtieTriangle
+  cyclesOfLength
 
 end Papers.arxiv_2103_13632
 

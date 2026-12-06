@@ -24,7 +24,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Parameterized Theta Graph and Genus-0 Surface Embedding
 
-Constructs `Θ(n₁₁, n₁₂, n₂₂)` (`n₁₁, n₁₂, n₂₂ ≥ 2`) from Section 4 and Figure `\label{cycle}`
+Constructs `Θ(n₁₁, n₁₂, n₂₂)` (`n₁₁, n₁₂, n₂₂ ≥ 2`) from Section 4 and Figure 3
 (`main.tex:601-656`) of Monu Kadyan and Bikash Bhattacharjya, *Switching equivalence of Hermitian
 adjacency matrices of mixed graphs* (`arXiv:2103.13632`), proves `2`-vertex-connectivity
 (`isVertexConnected_two_thetaGraph`), and constructs its explicit genus-`0` closed 2-cell surface
@@ -32,7 +32,7 @@ embedding (`thetaSurfaceEmbedding`) on `Fin 3` (`0`: outer face, `1`: `C₁`, `2
 
 ## Source correspondence
 
-- Section 4 Example and Figure `\label{cycle}` (`main.tex:601-656`): `ThetaVert`, `thetaGraph`,
+- Section 4 Example and Figure 3 (`main.tex:601-656`): `ThetaVert`, `thetaGraph`,
   `thetaLeftEdges`, `thetaMidEdges`, `thetaRightEdges`, `isVertexConnected_two_thetaGraph`,
   `thetaSurfaceEmbedding`, and face-walk dart identifications.
 -/
@@ -980,5 +980,10 @@ theorem darts_faceWalk_thetaSurfaceEmbedding_two {n₁₁ n₁₂ n₂₂ : ℕ}
           (thetaGraph_adj_mid i).symm⟩ : (thetaGraph n₁₁ n₁₂ n₂₂).Dart))).reverse :=
   (SurfaceEmbedding.darts_faceWalk (thetaSurfaceEmbedding hn₁₁ hn₁₂ hn₂₂) (2 : Fin 3)).trans
     (list_ofFn_cycleDart (dFwdR n₁₁ n₁₂ n₂₂) (fun i ↦ (dFwdM n₁₁ n₁₂ n₂₂ i).symm))
+
+attribute [nolint defsWithUnderscore] ThetaFwd branchPt cycleDart instDecidableEqThetaVert
+  instDecidableEqThetaVert.decEq instDecidableRelThetaGraphAdj instFintypeThetaVert mkFwd
+  thetaGraph thetaLeftEdges thetaLeftPt thetaMidEdges thetaMidPt thetaRightEdges thetaRightPt
+  thetaSideFn thetaSides thetaSurfaceEmbedding thetaVertEquivSum
 
 end Papers.arxiv_2103_13632

@@ -4,7 +4,7 @@ Lean 4 (`v4.36.0`, `module` system) formalization of Shiyu Liang, Ruoyu Sun, and
 
 ## Formalization Notes
 
-The notes below record the statement discrepancies observed between the compiled LaTeX source (`text.tex`, `arXiv:2104.11895v1`: Shiyu Liang, Ruoyu Sun, and R. Srikant, *Achieving Small Test Error in Mildly Overparameterized Neural Networks*) and the verified statements formalized in Lean 4. Every discrepancy below is witnessed by one or more concrete counterexamples proved under standard Lean axioms in [`ErrataCounterexamples.lean`](Papers/arxiv_2104_11895/ErrataCounterexamples.lean) on canonical Euclidean and measure carriers, together with a amended theorem proved in full.
+The notes below record the statement discrepancies observed between the compiled LaTeX source (`text.tex`, `arXiv:2104.11895v1`: Shiyu Liang, Ruoyu Sun, and R. Srikant, *Achieving Small Test Error in Mildly Overparameterized Neural Networks*) and the verified statements formalized in Lean 4. Every discrepancy below is witnessed by one or more concrete counterexamples proved under standard Lean axioms in [`ErrataCounterexamples.lean`](Papers/arxiv_2104_11895/ErrataCounterexamples.lean) on canonical Euclidean and measure carriers, together with an amended theorem proved in full.
 
 ---
 
@@ -34,7 +34,7 @@ The notes below record the statement discrepancies observed between the compiled
 
 **Resolution (`GradientDescent.lean`, `Algorithm.lean`, `AlgorithmConvergence.lean`)**:
 - `gradient_descent_repaired` proves parts (1)–(3) with $\eta = \frac{1}{72 \max(\sqrt{n}\, L_n(\bm{a}_0; \bm{u}, \bm{\lambda}), 2n, \lambda_0)}$.
-- `algo_gd_steps_bound`, `thm_algo_repaired`, and `cor_1_repaired` propagate this exact `max(√n K, λ₀)` dependence (`O(n^{3/2} K^5 / λ₀²)` total gradient-descent steps when `λ₀ ≤ K`, or `O(K^4 n / λ₀)` when `λ₀ = √n ln n` and `K ≥ √n · n`).
+- `algo_gd_steps_bound`, `thm_algo_repaired`, and `cor_1_repaired` propagate this exact `max(√n K, λ₀)` dependence (`O(n^{3/2} K^5 / λ₀²)` total gradient-descent steps whenever `λ₀ ≤ √n K`, including all `λ₀ ≤ K` and `λ₀ = √n ln n` since `K ≥ 2n`, or `O(K^4 n / λ₀)` when `λ₀ ≥ √n K`).
 
 ---
 
@@ -75,7 +75,7 @@ The notes below record the statement discrepancies observed between the compiled
 - `algo_opt_performance_repaired` proves the uniform-weight (`β = 1_n`) `lemma::algo-performance` lower bound under `‖X‖₂ = 1` a.s.
 - For general `β ∈ [0, 1]^n` needed inside `cor::2` (`β_i = ℓ'(-y_i f(x_i; θ*))`), `algo_opt_performance_zero_eps` (`ε = 0`) and `algo_opt_performance_slack` (`ε ≥ 0`) prove the uniform additive-slack bound
   $$\frac{r \gamma}{17} \sum_{i=1}^n \beta_i \le \frac{24}{17} r E_{\mathrm{tel}} + \max_{j \in [2M]} \left|\sum_{i=1}^n y_i \beta_i ((\bm{v}^*_j)^\top x_i)_+\right|, \qquad E_{\mathrm{tel}} = \min\!\left(n,\, n\varepsilon + \sqrt{\frac{n \ln(12/\delta)}{2}}\right),$$
-  from which `cor_2_zero_eps`, `cor_2_repaired`, and `cor_2_log_repaired` derive the repaired `O(ε / γ + log n / (r γ √n) + √(log(1/δ) / n))` generalization error bound and polynomial runtime under `TelgarskyAssumptions`, `‖X‖₂ = 1` a.s., `r < γ / (16 d)`, and `λ₀ = √n ln n` (requiring only `n ≥ 3`).
+  from which `cor_2_zero_eps` (`ε = 0`, `O(log n / (r γ √n) + √(log(1/δ) / n))`), `cor_2_repaired`, and `cor_2_log_repaired` (`O(ε / γ + log n / (r γ √n) + √(log(1/δ) / n) / γ)`) derive the repaired generalization error bounds and polynomial runtime under `TelgarskyAssumptions`, `‖X‖₂ = 1` a.s., `r < γ / (16 d)`, and `λ₀ = √n ln n` (requiring only `n ≥ 3`).
 
 ---
 
@@ -100,17 +100,16 @@ The notes below record the statement discrepancies observed between the compiled
 
 ## Mathematical Scope
 
-- **Verification status**: All 14 leaf modules and the root export [`Papers/arxiv_2104_11895.lean`](Papers/arxiv_2104_11895/) compile with zero `sorry`s **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero megatheorems and zero open-conjecture axioms.
+- **Verification status**: All 14 modules in [`Papers/arxiv_2104_11895/`](Papers/arxiv_2104_11895/) compile with zero `sorry`s **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero megatheorems and zero open-conjecture axioms.
 - **Canonical carriers**: Inputs and weights live on `EuclideanSpace ℝ (Fin d)` and `Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1` equipped with `TauCeti.Probability.uniformSphereMeasure`, variational coercivity uses `VariationalAnalysis.IsCoercive`, and Rademacher symmetrization/generalization uses `PaperLib.Probability.EmpiricalProcess.{Basic,Symmetrization,Generalization}`.
 - **Amended statements and counterexamples**: Six statement discrepancies in `arXiv:2104.11895v1` (missing i.i.d. sampling and reversed/threshold entropy inequalities in `thm::other-gen`; missing `√n · L_n` and `λ₀` in `lemma::gradient-descent`; nonnegative exhaustive-search grid `𝒜_s`; `‖x_i‖₂ = 1` requirement in `claim::concen-3`; outlier/cancellation counterexamples and Hoeffding exponents in `claim::concen-2`, `lemma::algo-performance`, and `cor::2`; and `S = 0` sign and `K + 1` outer loop index bounds in `lemma::perturbation` and `algo::main`) are proved not holding as written by concrete counterexamples in [`ErrataCounterexamples.lean`](Papers/arxiv_2104_11895/ErrataCounterexamples.lean) and proved in amended form across the main modules. See `## Formalization Notes` for exact citations and resolutions.
-- **Tacit conventions made explicit**: In [`Defs.lean`](Papers/arxiv_2104_11895/Defs.lean), `LossAssumptions` explicitly records the standing properties `0 ≤ ℓ z` and `0 < deriv ℓ 0` used throughout the paper's proofs (`text.tex:528, 570, 1009, 1078, 1254, 1990`), `DatasetAssumptions` / `DataDistributionAssumptions` / `TelgarskyAssumptions` record `γ ∈ (0, 1]`, and theorems explicitly carry `0 < n`, `NeZero d`, or `0 < δ ≤ 1` where divisions or logarithms appear.
+- **Tacit conventions made explicit**: In [`Defs.lean`](Papers/arxiv_2104_11895/Defs.lean), `LossAssumptions` faithfully encodes twice differentiability (`Differentiable ℝ ℓ` and `Differentiable ℝ (deriv ℓ)`) and explicitly records the standing properties `0 ≤ ℓ z` and `0 < deriv ℓ 0` used throughout the paper's proofs (`text.tex:528, 570, 1009, 1078, 1254, 1619, 1990`), `DatasetAssumptions` / `DataDistributionAssumptions` / `TelgarskyAssumptions` record `γ ∈ (0, 1]`, and theorems explicitly carry `0 < n`, `NeZero d`, or `0 < δ ≤ 1` where divisions or logarithms appear.
 - **Compiled TeX scope**: Correspondence follows `text.tex` up to `\end{document}` (`text.tex:2384`), ignoring commented figure stubs (`text.tex:151-166`) and `\iffalse ... \fi` draft blocks (`text.tex:801-938, 1665-1927, 1935-1976, 2041-2055, 2137-2152`). The paper contains zero compiled figures.
 
 ## Module Map
 
 | Module | Summary |
 |:--- |:--- |
-| [`Papers/arxiv_2104_11895.lean`](Papers/arxiv_2104_11895/) | Public umbrella re-exporting all 14 modules in `Papers.arxiv_2104_11895` |
 | [`Defs.lean`](Papers/arxiv_2104_11895/Defs.lean) | ReLU, Hadamard masks (`fnnMasks`, `cnnMasks`), `NetParams`, `reluNet`, regularized empirical loss, `teacherClass`, assumptions, and non-vacuity witnesses (`scaledLogisticLoss`, `datasetAssumptions_nontrivial_witness`) |
 | [`Memorization.lean`](Papers/arxiv_2104_11895/Memorization.lean) | Dual-correlation loss-derivative bound and Theorem `thm::other-memo` |
 | [`Landscape.lean`](Papers/arxiv_2104_11895/Landscape.lean) | Lemma `lemma::single-1` parts (1)–(4), Haar-null exception set `𝒞`, coercivity and Theorem `thm::single` |

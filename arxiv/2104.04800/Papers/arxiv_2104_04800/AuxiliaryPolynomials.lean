@@ -34,14 +34,14 @@ import Mathlib.Tactic.Ring
 
 This module isolates the alternating sign factor `σ_n`, the `(n - 1) × (n - 1)` coefficient matrix
 `\mathcal{N}_{n-1}(t, c)` (Equation (31)), its determinant polynomial
-`S_{n-1}(t)` (Equations (32)–(33), `\label{polinomios}`–`\label{c}`), its derivative identity
+`S_{n-1}(t)` (Equations (32)–(33)), its derivative identity
 `S'_{n-1}(t) = (-1)^n S_{n-2}(t)` (Equation (34)), and the unsigned
 polynomial `σ_n S_{n-1}(t)` used in the Section 4 general solution of C. Muriel and M. C. Nucci,
 *Generalized symmetries, first integrals, and exact solutions of chains of differential equations*
 (`arXiv:2104.04800v1`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_04800
 
@@ -51,6 +51,7 @@ open Finset Matrix Real
 
 /-- The alternating sign `σ_n` from Equation (33):
 `(-1)^{k+1}` for `n = 2k` and `(-1)^k` for `n = 2k + 1`. -/
+@[nolint defsWithUnderscore]
 def sigmaSign (n : ℕ) : ℝ :=
   if n % 2 = 0 then (-1 : ℝ) ^ (n / 2 + 1) else (-1 : ℝ) ^ (n / 2)
 
@@ -129,7 +130,9 @@ theorem sigmaSign_ne_zero (n : ℕ) : sigmaSign n ≠ 0 := by
 
 /-- The `(n - 1) × (n - 1)` matrix `\mathcal{N}_{n-1}(t, c)` from Equation (31),
 indexed by `r, s : Fin (n - 1)` (representing rows `1 .. n-1` and columns `1 .. n-1`). -/
-noncomputable def coeffMatrixN (n : ℕ) (t : ℝ) (c : ℕ → ℝ) : Matrix (Fin (n - 1)) (Fin (n - 1)) ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def coeffMatrixN (n : ℕ) (t : ℝ) (c : ℕ → ℝ) :
+    Matrix (Fin (n - 1)) (Fin (n - 1)) ℝ :=
   fun r s ↦
     if s.1 = 0 then
       t ^ (r.1 + 1) / (((r.1 + 1).factorial : ℕ) : ℝ) - c (r.1 + 2)
@@ -139,6 +142,7 @@ noncomputable def coeffMatrixN (n : ℕ) (t : ℝ) (c : ℕ → ℝ) : Matrix (F
       (-1 : ℝ) ^ s.1 * (t ^ (r.1 + 1 - s.1) / (((r.1 + 1 - s.1).factorial : ℕ) : ℝ))
 
 /-- The polynomial `S_{n-1}(t)` from Equation (32). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def polyS (n : ℕ) (c : ℕ → ℝ) (t : ℝ) : ℝ :=
   sigmaSign n *
     (t ^ (n - 1) / (((n - 1).factorial : ℕ) : ℝ) +
@@ -669,6 +673,7 @@ theorem hasDerivAt_polyS {n : ℕ} (hn : 2 ≤ n) (c : ℕ → ℝ) (t : ℝ) :
 
 /-- The unsigned characteristic polynomial `σ_n S_{n-1}(t)`, whose derivative for `n ≥ 2`
 satisfies `(σ_n S_{n-1})'(t) = σ_{n-1} S_{n-2}(t)` without alternating sign factors. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def unsignedPolyS (n : ℕ) (c : ℕ → ℝ) (t : ℝ) : ℝ :=
   sigmaSign n * polyS n c t
 

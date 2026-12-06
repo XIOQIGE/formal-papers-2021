@@ -20,11 +20,11 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Example 4 C2 Regularization Rollout and Convergence (`arXiv:2105.05446`)
 
 This module formalizes the global $O(h)$ error bounds and $N \to \infty$ convergence theorems for
-the adaptive IMQ-RBF and IQ-RBF Euler methods on Example 4 (``, $u' = u + 2$ on
-$[0, 1]$, $u(0) = -1$) under C2 regularization (``, ``) with $p = 1$ and
+the adaptive IMQ-RBF and IQ-RBF Euler methods on Example 4 (Eq. (5.4), $u' = u + 2$ on
+$[0, 1]$, $u(0) = -1$) under C2 regularization (Eqs. (3.22), (3.41)) with $p = 1$ and
 $\lvert L(h) \rvert h \le C_L$, including the three concrete regularization regimes C1
-($L = 0$, ``), C2 ($L = 1 / h$, ``), and C3 ($L = 1 / \sqrt{h}$,
-``) from Section 5 (``) of Samala Rathan and Deepit Shah,
+($L = 0$, Table 5), C2 ($L = 1 / h$, Table 6), and C3 ($L = 1 / \sqrt{h}$,
+Table 7) from Section 5 of Samala Rathan and Deepit Shah,
 *Construction and comparative study of Euler method with adaptive IQ and IMQ-RBFs*
 (`arXiv:2105.05446`, `Adaptive-Euler.tex`).
 
@@ -39,14 +39,23 @@ $\lvert L(h) \rvert h \le C_L$, including the three concrete regularization regi
 ## Source correspondence
 
 `Adaptive-Euler.tex`:
-* Section 5 (``), Example 4 (``, ``–``,
+* Section 5, Example 4 (Eq. (5.4), Tables 5–7,
   cases C1, C2, C3): `ex4_imq_global_error_le_of_C2`, `ex4_iq_global_error_le_of_C2`,
   `ex4_imq_global_error_tendsto_zero_of_C2`, `ex4_iq_global_error_tendsto_zero_of_C2`,
   `ex4_C2_cases_global_error_tendsto_zero`.
 
 ## Formalization Notes
 
-None (the Section 4 global error errata are documented in `RbfConvergence.lean`).
+* `Adaptive-Euler.tex` Section 5 (line 878, discussing Figure 4) informally remarks that
+  all three C2 regularization cases C1 ($L = 0$), C2 ($L = 1/h$), and C3 ($L = 1/\sqrt{h}$) with
+  $p = 1$ yield "overall second order convergence", whereas Section 1 (line 88)
+  states that the C2-regularized method is guaranteed to be "at least first-order" convergent, and
+  Tables 5–7 report empirical orders down to $0.85$–$1.5$ (notably $\approx 1.5$ in Table 7).
+  Because $\lvert L(h) \rvert h \le C_L$ permits $\lvert \varepsilon^2 h^2 \rvert = O(h)$ near the
+  sign change $u(\ln 2) = 0$, the rigorous global convergence rate proved here is $O(h)$
+  (`ex4_imq_global_error_le_of_C2`, `ex4_iq_global_error_le_of_C2`), establishing convergence to $0$
+  as $N \to \infty$ for all three regimes (`ex4_C2_cases_global_error_tendsto_zero`).
+* Section 4 global error notes are documented in `RbfConvergence.lean` and `README.md`.
 -/
 
 public section

@@ -21,17 +21,18 @@ method"* (`arXiv:2106.04786v1`), Section 2.1, proved under standard Lean axioms:
 
 - `counterexample_le_epsi`: for $\mu = 10000$, $D = 10000\,I_2 \in \mathcal{D}_\mu$, and bounded
   nonempty closed convex $C = \{0\} \times [-1/100, 1/100]$, the printed radius bound
-  `\eqref{eq:epsi}` in Lemma `` (line 272, omitting the $\sqrt{\mu}$ scaling factor
-  on $\mathrm{diam}\,C$) fails to imply
+  Eq. (10) in Lemma 7 (`SGPMNonMon4Junho2021.tex:269–275`, omitting the $\sqrt{\mu}$ scaling
+  factor on $\mathrm{diam}\,C$) fails to imply
   $\{w \in C : \|w - \mathcal{P}_C^D(v)\|_D \le \varepsilon\} \subseteq
   \mathcal{R}_{C,\gamma}^D(u, v)$.
-- `counterexample_def_clsc_v_not_mem`: in Section 2.1.1 (line 364), the hypothesis $v \notin C$
-  alone does not imply $\|\mathcal{P}_C^D(v) - v\|_D^2 - \|u - v\|_D^2 < 0$ when
-  $u = \mathcal{P}_C^D(v)$, so the strict stopping inequality `\eqref{def:clsc}` (line 370) need
-  never hold along sequences satisfying `\eqref{def:cl}`.
-- `counterexample_alg_condG_unweighted`: in Algorithm `` (lines 377–398),
-  minimizing the unweighted Euclidean linear oracle `\eqref{eq:CondG_{C}}` rather than the
-  $D$-weighted inner product allows termination at $\ell = 0$ with output
+- `counterexample_def_clsc_v_not_mem`: in Section 2.1.1 (`SGPMNonMon4Junho2021.tex:364`), the
+  hypothesis $v \notin C$ alone does not imply
+  $\|\mathcal{P}_C^D(v) - v\|_D^2 - \|u - v\|_D^2 < 0$ when $u = \mathcal{P}_C^D(v)$, so the
+  strict stopping inequality Eq. (14) (`SGPMNonMon4Junho2021.tex:370`) need never hold along
+  sequences satisfying Eq. (13) (`SGPMNonMon4Junho2021.tex:362`).
+- `counterexample_alg_condG_unweighted`: in Algorithm 1 (`SGPMNonMon4Junho2021.tex:377–398`),
+  minimizing the unweighted Euclidean linear oracle Eq. (15) (`SGPMNonMon4Junho2021.tex:382`)
+  rather than the $D$-weighted inner product allows termination at $\ell = 0$ with output
   $w^0 \notin \mathcal{R}_{C,\gamma}^D(u, v)$ when $D \in \mathcal{D}_\mu \setminus \{I\}$.
 
 ## Main declarations
@@ -43,21 +44,21 @@ method"* (`arXiv:2106.04786v1`), Section 2.1, proved under standard Lean axioms:
 ## Source correspondence
 
 - `SGPMNonMon4Junho2021.tex` (`arXiv:2106.04786v1`), Section 2.1:
-  - ``, `\eqref{eq:epsi}` (lines 269–317): `counterexample_le_epsi`.
-  - `\eqref{def:cl}`, `\eqref{def:clsc}` (lines 360–373): `counterexample_def_clsc_v_not_mem`.
-  - ``, `\eqref{eq:CondG_{C}}` (lines 375–398):
+  - Lemma 7, Eq. (10) (`SGPMNonMon4Junho2021.tex:269–317`): `counterexample_le_epsi`.
+  - Eqs. (13)–(14) (`SGPMNonMon4Junho2021.tex:360–373`): `counterexample_def_clsc_v_not_mem`.
+  - Algorithm 1, Eq. (15) (`SGPMNonMon4Junho2021.tex:375–398`):
     `counterexample_alg_condG_unweighted`.
 
 ## Formalization Notes
 
-- Lemma `` (`\eqref{eq:epsi}`, line 272): the sole discrepancy in the printed
+- Lemma 7, Eq. (10) (`SGPMNonMon4Junho2021.tex:269–275`): the sole discrepancy in the printed
   statement is the missing $\sqrt{\mu}$ factor multiplying $\mathrm{diam}\,C$ when bounding
   $D$-weighted distances by Euclidean diameter for $\mu > 1$ (line 290); repaired without
   requiring $\varepsilon < 1$ in `ProjectionContainment.lean`
   (`ball_subset_inexactProjR_of_bounded`).
-- Stopping criterion `\eqref{def:clsc}` (lines 364–370): requires $u \neq \mathcal{P}_C^D(v)$
-  rather than $v \notin C$.
-- Algorithm `` (`\eqref{eq:CondG_{C}}`, lines 377–398): requires the $D$-weighted
+- Stopping criterion Eq. (14) (`SGPMNonMon4Junho2021.tex:364–370`): requires
+  $u \neq \mathcal{P}_C^D(v)$ rather than $v \notin C$.
+- Algorithm 1, Eq. (15) (`SGPMNonMon4Junho2021.tex:377–398`): requires the $D$-weighted
   linear oracle $\langle D(w^\ell - v), z - w^\ell \rangle$ when $D$ is not a scalar multiple of
   the identity.
 -/

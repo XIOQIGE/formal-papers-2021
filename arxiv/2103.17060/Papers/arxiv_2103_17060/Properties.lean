@@ -23,13 +23,14 @@ Formalization of Section 3 (`preprint.tex` lines 525–723) and the $\alpha = 3$
 
 ## Source correspondence & errata
 
-- Prop. 3.1 (`preprint.tex` L528–550): non-negativity for $\alpha \ge -1, \lambda \in [0, 1]$,
-  indiscernibles for $\lambda \in (0, 1]$, and negative witness at $\alpha = -3 < -1$.
+- Prop. 3.1 (`preprint.tex` L528–550): non-negativity (`skewIntegral_nonneg` at $\alpha = -1$,
+  `alphaGeodesicSkewDiv_nonneg`) for $\alpha \ge -1, \lambda \in [0, 1]$, indiscernibles for
+  $\lambda \in (0, 1]$, and negative witness at $\alpha = -3 < -1$.
 - Props. 3.2–3.4 (`preprint.tex` L552–606): asymmetry, non-centrosymmetry, and
   $\alpha$-monotonicity.
-- Prop. 3.5 & eq. (496) errata: subadditivity in $\alpha$ (`preprint.tex` L610–620) fails at
-  $\alpha = \beta = 1, \lambda = 1/10$, and eq. (496) fails at $\lambda = 1/2$; conditional
-  subadditivity holds for $-1 \le \beta \le 0$.
+- Prop. 3.5 & line 496 errata: subadditivity in $\alpha$ (`preprint.tex` L610–620) fails at
+  $\alpha = \beta = 1, \lambda = 1/10$, and `preprint.tex` line 496 fails at $\lambda = 1/2$;
+  conditional subadditivity holds for $-1 \le \beta \le 0$.
 - Prop. 3.6, Lemmas 3.1–3.2, Props. 3.7–3.8 (`preprint.tex` L622–722): continuity, repaired
   $\alpha \to \pm\infty$ limits on $\lambda \in (0, 1)$ with endpoint counterexamples at
   $\lambda \in \{0, 1\}$ (fixing L673's typo), and global sandwich bounds.
@@ -195,8 +196,8 @@ theorem PosProbDensity.toMeasure_eq_iff_eq_of_count
   exact ⟨fun h ↦ PosProbDensity.ext (funext h), fun h x ↦ by subst h; rfl⟩
 
 /-- Nonnegativity of `skewIntegral` for $\lambda \in [0, 1)$. -/
-theorem skewIntegral_nonneg {lam : ℝ} (hlam : lam ∈ Ico (0 : ℝ) 1) (p q : PosProbDensity μ) :
-    0 ≤ skewIntegral μ lam p q := by
+theorem skewIntegral_nonneg {lam : ℝ} (hlam : lam ∈ Ico (0 : ℝ) 1)
+    (p q : PosProbDensity μ) : 0 ≤ skewIntegral μ lam p q := by
   rw [← toReal_skewDivergence hlam p q]; exact ENNReal.toReal_nonneg
 
 private theorem alphaGeodesicSkewDiv_neg_one_nonneg {lam : ℝ} (hlam : lam ∈ Icc (0 : ℝ) 1)

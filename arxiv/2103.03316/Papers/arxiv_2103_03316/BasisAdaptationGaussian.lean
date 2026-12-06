@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 
 Gaussian subspace invariance, reduced-dimension Hermite polynomial chaos orthonormality,
 Karhunen–Loève truncation energy bounds, and time-dependent vs. fixed basis separation from
-Section 3 (``) of Tipireddy, Stinis, and Tartakovsky, *Time-dependent
+Section 3 (`main.tex` lines 129–191) of Tipireddy, Stinis, and Tartakovsky, *Time-dependent
 stochastic basis adaptation for uncertainty quantification* (`arXiv:2103.03316`, 2021-03-04),
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 - `isGaussianProcess_subdomainRestrict_linearPC`, `HilbertKLBasis.adaptedVar_mean_zero_gaussian`,

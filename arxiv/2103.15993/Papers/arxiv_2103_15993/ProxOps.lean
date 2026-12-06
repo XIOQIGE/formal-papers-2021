@@ -110,6 +110,7 @@ variable {n : ℕ}
 
 /-- The $\ell_\infty$-ball
 $\Delta \mathbb{B}_\infty = \{s \in \mathbb{R}^n \mid |s_i| \le \Delta\}$. -/
+@[nolint defsWithUnderscore]
 def linfBall (Δ : ℝ) : Set (EuclideanSpace ℝ (Fin n)) := {s | ∀ i, |s i| ≤ Δ}
 
 theorem linfBall_def (Δ : ℝ) :
@@ -120,6 +121,7 @@ theorem mem_linfBall_iff {Δ : ℝ} {s : EuclideanSpace ℝ (Fin n)} :
     s ∈ linfBall Δ ↔ ∀ i, |s i| ≤ Δ := by rfl
 
 /-- The Euclidean ball $\Delta \mathbb{B}_2 = \{s \in \mathbb{R}^n \mid \|s\|_2 \le \Delta\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def l2Ball (Δ : ℝ) : Set (EuclideanSpace ℝ (Fin n)) := Metric.closedBall 0 Δ
 
 theorem l2Ball_def (Δ : ℝ) :
@@ -130,6 +132,7 @@ theorem mem_l2Ball_iff {Δ : ℝ} {s : EuclideanSpace ℝ (Fin n)} : s ∈ l2Bal
   rw [l2Ball_def, Metric.mem_closedBall, dist_zero_right]
 
 /-- Scalar projection onto $[a, b]$: $\mathrm{proj}_{[a, b]}(t) = \max(a, \min(b, t))$. -/
+@[nolint defsWithUnderscore]
 def projIcc (a b t : ℝ) : ℝ := max a (min b t)
 
 theorem projIcc_def (a b t : ℝ) : projIcc a b t = max a (min b t) := by rfl
@@ -153,6 +156,7 @@ theorem projIcc_variational_ineq {a b t u : ℝ} (hab : a ≤ b) (hu : u ∈ Set
       exact mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr hbt) (sub_nonpos.mpr hu.2)
 
 /-- Coordinatewise projection onto the box $[l, u] \subset \mathbb{R}^n$. -/
+@[nolint defsWithUnderscore]
 def projBox (lo hi v : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i ↦ projIcc (lo i) (hi i) (v i))
 
@@ -164,6 +168,7 @@ theorem projBox_apply (lo hi v : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
     projBox lo hi v i = projIcc (lo i) (hi i) (v i) := by rfl
 
 /-- Projection onto the Euclidean ball $\Delta \mathbb{B}_2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def projL2Ball (Δ : ℝ) (y : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   if ‖y‖ ≤ Δ then y else (Δ / ‖y‖) • y
 
@@ -171,11 +176,13 @@ theorem projL2Ball_def (Δ : ℝ) (y : EuclideanSpace ℝ (Fin n)) :
     projL2Ball Δ y = if ‖y‖ ≤ Δ then y else (Δ / ‖y‖) • y := by rfl
 
 /-- The $\ell_1$-norm $\|x\|_1 = \sum_{i=1}^n |x_i|$ on $\mathbb{R}^n$. -/
+@[nolint defsWithUnderscore]
 def l1Norm (x : EuclideanSpace ℝ (Fin n)) : ℝ := ∑ i : Fin n, |x i|
 
 theorem l1Norm_def (x : EuclideanSpace ℝ (Fin n)) : l1Norm x = ∑ i : Fin n, |x i| := by rfl
 
 /-- The $\ell_0$-cardinality $\|x\|_0 = |\{i \mid x_i \ne 0\}|$ as a real number. -/
+@[nolint defsWithUnderscore]
 noncomputable def l0Card (x : EuclideanSpace ℝ (Fin n)) : ℝ := by
   classical
   exact ((Finset.univ.filter fun i : Fin n ↦ x i ≠ 0).card : ℝ)
@@ -957,6 +964,7 @@ private theorem continuous_projL2Ball {Δ : ℝ} (hΔ : 0 ≤ Δ) :
         ne_of_gt (lt_of_lt_of_le hΔ_pos (le_max_left Δ ‖y‖))) continuous_id
 
 /-- Lower endpoint $q - \nu \lambda \mathbf{1}$ of the dual box (`eq:hardprox_dual`). -/
+@[nolint defsWithUnderscore]
 def dualBoxLo (q : EuclideanSpace ℝ (Fin n)) (ν lam : ℝ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i ↦ q i - ν * lam)
 
@@ -968,6 +976,7 @@ theorem dualBoxLo_apply (q : EuclideanSpace ℝ (Fin n)) (ν lam : ℝ) (i : Fin
     dualBoxLo q ν lam i = q i - ν * lam := by rfl
 
 /-- Upper endpoint $q + \nu \lambda \mathbf{1}$ of the dual box (`eq:hardprox_dual`). -/
+@[nolint defsWithUnderscore]
 def dualBoxHi (q : EuclideanSpace ℝ (Fin n)) (ν lam : ℝ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i ↦ q i + ν * lam)
 
@@ -979,6 +988,7 @@ theorem dualBoxHi_apply (q : EuclideanSpace ℝ (Fin n)) (ν lam : ℝ) (i : Fin
     dualBoxHi q ν lam i = q i + ν * lam := by rfl
 
 /-- The dual box $[q - \nu \lambda \mathbf{1}, q + \nu \lambda \mathbf{1}]$ (`eq:hardprox_dual`). -/
+@[nolint defsWithUnderscore]
 def dualBox (q : EuclideanSpace ℝ (Fin n)) (ν lam : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {y | ∀ i, q i - ν * lam ≤ y i ∧ y i ≤ q i + ν * lam}
 
@@ -991,6 +1001,7 @@ theorem mem_dualBox_iff {q y : EuclideanSpace ℝ (Fin n)} {ν lam : ℝ} :
 
 /-- The dual objective $\frac{1}{2}\nu^{-1}(\|y + x\|^2 - \mathrm{dist}(y; \Delta \mathbb{B}_2)^2)$
 (`eq:hardprox_dual`). -/
+@[nolint defsWithUnderscore]
 noncomputable def dualObj (x : EuclideanSpace ℝ (Fin n)) (ν Δ : ℝ)
     (y : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (2 * ν)⁻¹ * (‖y + x‖ ^ 2 - (max (‖y‖ - Δ) 0) ^ 2)

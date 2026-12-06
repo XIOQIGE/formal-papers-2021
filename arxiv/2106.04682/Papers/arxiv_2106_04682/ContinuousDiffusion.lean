@@ -41,7 +41,7 @@ Formalization of Sections 4.1 and 4.4 of *Bayesian Optimization over Hybrid Spac
    `Papers.arxiv_2106_04682.rbfKernel_posSemidef` on any real inner-product space and
    `Papers.arxiv_2106_04682.rbfKernel_isStrictlyPosDef` (via Wendland's $L^1$ theorem) on
    `EuclideanSpace ℝ (Fin D)`.
-4. **Continuous universality (Proposition 1, ``)**:
+4. **Continuous universality (Proposition 1, `files/technical_section.tex:120-122`)**:
    `Papers.arxiv_2106_04682.isUniversalKernel_rbfKernel_of_isCompact`,
    `Papers.arxiv_2106_04682.isUniversalKernel_rbfKernel`, and the uniform approximation corollary
    `Papers.arxiv_2106_04682.exists_linearCombination_rbfKernel_dist_lt`.
@@ -52,6 +52,7 @@ Formalization of Sections 4.1 and 4.4 of *Bayesian Optimization over Hybrid Spac
   `Papers.arxiv_2106_04682.continuousHeatKernel`,
   `Papers.arxiv_2106_04682.continuousHeatKernel_eq_rbfKernel_two`
 * `Papers.arxiv_2106_04682.hasDerivAt_heatKernel_sub`,
+  `Papers.arxiv_2106_04682.hasDerivAt_continuousHeatKernel`,
   `Papers.arxiv_2106_04682.hasDerivAt_rbfKernel_two`,
   `Papers.arxiv_2106_04682.rbfKernel_heat_equation_erratum`
 * `Papers.arxiv_2106_04682.rbfKernel_posSemidef`,
@@ -63,21 +64,21 @@ Formalization of Sections 4.1 and 4.4 of *Bayesian Optimization over Hybrid Spac
 ## Source correspondence
 
 * `files/technical_section.tex` (`arXiv:2106.04682v1`):
-  - Eq. (4.1) (line 18, ``):
+  - Eq. (4.1) (line 18):
     `Papers.arxiv_2106_04682.rbfKernel`, `Papers.arxiv_2106_04682.rbfKernel_def`.
-  - Eq. (4.2) (line 22, ``):
+  - Eq. (4.2) (line 22):
     `Papers.arxiv_2106_04682.hasDerivAt_heatKernel_sub`,
+    `Papers.arxiv_2106_04682.hasDerivAt_continuousHeatKernel`,
     `Papers.arxiv_2106_04682.hasDerivAt_rbfKernel_two`,
     `Papers.arxiv_2106_04682.continuousHeatKernel`.
-  - Proposition 1 (line 120, ``):
+  - Proposition 1 (lines 120–122):
     `Papers.arxiv_2106_04682.isUniversalKernel_rbfKernel_of_isCompact`,
     `Papers.arxiv_2106_04682.isUniversalKernel_rbfKernel`,
     `Papers.arxiv_2106_04682.exists_linearCombination_rbfKernel_dist_lt`.
 
 ## Formalization Notes
 
-* Eq. (4.1)–(4.2) (`files/technical_section.tex`, lines 18 and 22,
-  ``, ``) write
+* Eq. (4.1)–(4.2) (`files/technical_section.tex:18-24`) write
   `k(x, x') = (2πσ²)⁻¹ exp(-‖x - x'‖² / (2σ²))` and state that `k_{x₀}(x, t)` with `t = σ² / 2`
   solves `∂ₜ k_{x₀} = Δ k_{x₀}` for `Δ = ∑_{i=1}^D ∂²/∂x_i²`. This holds verbatim for `D = 2`,
   but in dimension `D ≠ 2` the heat kernel requires `(2πσ²)^(-D/2) = (4πt)^(-D/2)`; witnessed at
@@ -184,6 +185,25 @@ theorem hasDerivAt_heatKernel_sub [FiniteDimensional ℝ E] {t : ℝ} (ht : 0 < 
       congrFun (TauCeti.laplacian_comp_add_right (TauCeti.heatKernel t : E → ℝ) (-x₀)) x
     simpa [sub_eq_add_neg] using htrans.symm
   exact hlap ▸ hderiv
+
+/-- Heat equation directly for `Papers.arxiv_2106_04682.continuousHeatKernel (√(2t)) x x₀` on any
+finite-dimensional real inner-product space `E` and `t > 0`. -/
+theorem hasDerivAt_continuousHeatKernel [FiniteDimensional ℝ E] {t : ℝ} (ht : 0 < t)
+    (x x₀ : E) :
+    HasDerivAt (fun s : ℝ ↦ continuousHeatKernel (Real.sqrt (2 * s)) x x₀)
+      (Δ (fun y : E ↦ continuousHeatKernel (Real.sqrt (2 * t)) y x₀) x) t := by
+  have hbase := hasDerivAt_heatKernel_sub ht x x₀
+  have hev : (fun s : ℝ ↦ TauCeti.heatKernel s (x - x₀)) =ᶠ[𝓝 t]
+      fun s : ℝ ↦ continuousHeatKernel (Real.sqrt (2 * s)) x x₀ := by
+    filter_upwards [Ioi_mem_nhds ht] with s hs
+    have hs_pos : 0 < s := Set.mem_Ioi.mp hs
+    rw [continuousHeatKernel_def, Real.sq_sqrt (by positivity), mul_div_cancel_left₀ _ two_ne_zero]
+  have hlap_eq : Δ (fun y : E ↦ TauCeti.heatKernel t (y - x₀)) x =
+      Δ (fun y : E ↦ continuousHeatKernel (Real.sqrt (2 * t)) y x₀) x := by
+    refine congrFun (congrArg Δ (funext fun y ↦ ?_)) x
+    rw [continuousHeatKernel_def, Real.sq_sqrt (by positivity), mul_div_cancel_left₀ _ two_ne_zero]
+  rw [hlap_eq] at hbase
+  exact hbase.congr_of_eventuallyEq hev.symm
 
 /-- In dimension `D = 2`, the RBF kernel `k_{x₀}(x, t) = rbfKernel (√(2t)) x x₀` solves the
 continuous heat equation for every `t > 0`. -/

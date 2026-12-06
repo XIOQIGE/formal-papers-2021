@@ -30,45 +30,45 @@ Definitions and core structural properties of classical shock front initial data
 (`IsShockFrontInitialData`), the simple initial data class, non-vacuity witnesses for `ζ = 0` and
 `ζ > 0`, classical shock solutions (`IsShockSolutionOn`, `IsShockSolutionOnIco`,
 `IsMaximalShockSolution`), shock front uniqueness, time-interval restriction, the `T ≤ T(ζ)`
-final-time bound, and verification of the `L^∞` regularity erratum when `ζ > 0`.
+final-time bound, and verification of the `L^∞` regularity discrepancy when `ζ > 0`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2102.07600».initialShockSpeed`,
-  `Papers.«arxiv-2102.07600».IsShockFrontInitialData`,
-  `Papers.«arxiv-2102.07600».IsShockFrontInitialData.σ₀_unique`,
-  `Papers.«arxiv-2102.07600».simpleInitialData_isShockFrontInitialData`: classical shock front
+- `Papers.arxiv_2102_07600.initialShockSpeed`,
+  `Papers.arxiv_2102_07600.IsShockFrontInitialData`,
+  `Papers.arxiv_2102_07600.IsShockFrontInitialData.σ₀_unique`,
+  `Papers.arxiv_2102_07600.simpleInitialData_isShockFrontInitialData`: classical shock front
   initial data, uniqueness of the initial shock front, simple initial data class, and non-vacuity
   witnesses `exists_isShockFrontInitialData_zeroZeta` and
   `exists_isShockFrontInitialData_posZeta`.
-- `Papers.«arxiv-2102.07600».not_memLp_top_of_tendsto_deriv_pos`: proof that `χ₁ ∉ L^∞([0, ∞))`
+- `Papers.arxiv_2102_07600.not_memLp_top_of_tendsto_deriv_pos`: proof that `χ₁ ∉ L^∞([0, ∞))`
   whenever `ζ > 0`.
-- `Papers.«arxiv-2102.07600».IsShockSolutionOn`,
-  `Papers.«arxiv-2102.07600».IsShockSolutionOnIco`,
-  `Papers.«arxiv-2102.07600».IsMaximalShockSolution`,
-  `Papers.«arxiv-2102.07600».IsShockSolutionOn.σ_unique`,
-  `Papers.«arxiv-2102.07600».IsShockSolutionOn.mono`,
-  `Papers.«arxiv-2102.07600».IsShockSolutionOn.le_finalTime`,
-  `Papers.«arxiv-2102.07600».IsShockSolutionOnIco.le_finalTime`,
-  `Papers.«arxiv-2102.07600».IsShockSolutionOn.contDiffOn_χ₀`,
-  `Papers.«arxiv-2102.07600».IsShockSolutionOn.contDiffOn_χ₁`: classical shock solutions,
+- `Papers.arxiv_2102_07600.IsShockSolutionOn`,
+  `Papers.arxiv_2102_07600.IsShockSolutionOnIco`,
+  `Papers.arxiv_2102_07600.IsMaximalShockSolution`,
+  `Papers.arxiv_2102_07600.IsShockSolutionOn.σ_unique`,
+  `Papers.arxiv_2102_07600.IsShockSolutionOn.mono`,
+  `Papers.arxiv_2102_07600.IsShockSolutionOn.le_finalTime`,
+  `Papers.arxiv_2102_07600.IsShockSolutionOnIco.le_finalTime`,
+  `Papers.arxiv_2102_07600.IsShockSolutionOn.contDiffOn_χ₀`,
+  `Papers.arxiv_2102_07600.IsShockSolutionOn.contDiffOn_χ₁`: classical shock solutions,
   maximal solutions, uniqueness of the shock front, time-interval monotonicity, the final-time
   bound, and initial-data regularity recovery.
 
 ## Source correspondence
 
 - Classical shock front initial data and simple data class:
-  `LongMotionSLStrings2.tex`, Section 3.1, Definition
-  `\label{d:diss_data}` and `\label{eq:z0_g0_data}`–`\label{eq:inextdata_definition}`.
-- Classical shock solutions and maximal interval of existence: Definition `\label{d:diss_solution}`
+  `LongMotionSLStrings2.tex`, Section 3.1, Definition 3.1
+  (`d:diss_data`) and `eq:z0_g0_data`–`eq:inextdata_definition`.
+- Classical shock solutions and maximal interval of existence: Definition 3.2 (`d:diss_solution`)
   and Section 3.2 (`T_+`).
 
 ## Formalization notes
 
-- In Definition `\label{d:diss_data}`, `χ₁` is listed in `L^∞([0, ∞))` alongside
+- In Definition 3.1 (`d:diss_data`), `χ₁` is listed in `L^∞([0, ∞))` alongside
   `lim_{s → ∞} χ₁'(s) = ζ`. When `ζ > 0`, any `C¹` function on `[σ₀, ∞)` whose derivative tends
   to `ζ` grows linearly and cannot belong to `L^∞([0, ∞))` (`not_memLp_top_of_tendsto_deriv_pos`).
-  Similarly, in Definition `\label{d:diss_solution}`, `∂_t χ` cannot lie in
+  Similarly, in Definition 3.2 (`d:diss_solution`), `∂_t χ` cannot lie in
   `L^∞([0, ∞) × [0, T])` when `ζ > 0`. Both conditions are interpreted as local boundedness
   (`L^∞_loc`), which follows from the `C¹` and `C²` regularity requirements. Also, the
   inextensible-segment conditions `χ₁ = 0` and `N₀ > N₁` (respectively `N > N₁`) hold on the
@@ -92,8 +92,9 @@ noncomputable def initialShockSpeed (p : StringParams) (χ₀ χ₁ : ℝ → �
 theorem initialShockSpeed_def (p : StringParams) (χ₀ χ₁ : ℝ → ℝ) (σ₀ : ℝ) :
     initialShockSpeed p χ₀ χ₁ σ₀ = χ₁ σ₀ / (p.N₁ - derivWithin χ₀ (Set.Ici σ₀) σ₀) := (rfl)
 
-/-- Classical shock front initial data `(χ₀, χ₁, N₀)` with initial shock front `σ₀ ∈ (0, ∞)`
-for standing parameters `p` (normalized units `γ = E = 1`). -/
+/-- Definition 3.1 (`d:diss_data`, `LongMotionSLStrings2.tex:947-971`): classical shock front
+initial data `(χ₀, χ₁, N₀)` with initial shock front `σ₀ ∈ (0, ∞)` for standing parameters `p`
+(normalized units `γ = E = 1`). -/
 structure IsShockFrontInitialData (p : StringParams) (χ₀ χ₁ N₀ : ℝ → ℝ) (σ₀ : ℝ) : Prop where
   /-- The initial shock front lies in `(0, ∞)`. -/
   hσ₀_pos : 0 < σ₀
@@ -397,8 +398,9 @@ theorem not_memLp_top_of_tendsto_deriv_pos {σ₀ ζ : ℝ} (hσ₀ : 0 < σ₀)
 
 /-! ### 2. Classical Shock Solutions and Maximal Solutions (Definition 3.2) -/
 
-/-- A classical shock solution `(χ, N)` with shock front `σ` on the closed time interval `[0, T]`
-for standing parameters `p` and initial data `(χ₀, χ₁, N₀)` with initial shock front `σ₀`. -/
+/-- Definition 3.2 (`d:diss_solution`, `LongMotionSLStrings2.tex:983-1019`): a classical shock
+solution `(χ, N)` with shock front `σ` on the closed time interval `[0, T]` for standing
+parameters `p` and initial data `(χ₀, χ₁, N₀)` with initial shock front `σ₀`. -/
 structure IsShockSolutionOn (p : StringParams) (χ₀ χ₁ N₀ : ℝ → ℝ) (σ₀ T : ℝ)
     (χ N : ℝ × ℝ → ℝ) (σ : ℝ → ℝ) : Prop where
   /-- The time horizon `T` is strictly positive. -/

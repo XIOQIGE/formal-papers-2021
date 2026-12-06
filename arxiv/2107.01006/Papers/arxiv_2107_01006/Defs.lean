@@ -75,10 +75,12 @@ open Polynomial
 section GenericPolynomial
 
 /-- The field of rational functions $k(a_1, \dots, a_n)$ in $n$ indeterminates over $k$. -/
+@[nolint defsWithUnderscore]
 abbrev GenCoeffField (k : Type*) [Field k] (n : ℕ) : Type _ :=
   FractionRing (MvPolynomial (Fin n) k)
 
 /-- The $j$-th indeterminate coefficient $a_{j+1}$ inside `GenCoeffField k n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def genericCoeff (k : Type*) [Field k] (n : ℕ) (j : Fin n) :
     GenCoeffField k n :=
   algebraMap (MvPolynomial (Fin n) k) (GenCoeffField k n) (MvPolynomial.X j)
@@ -90,6 +92,7 @@ lemma genericCoeff_def (k : Type*) [Field k] (n : ℕ) (j : Fin n) :
 
 /-- The general degree-$n$ monic equation $x^n + a_1 x^{n-1} + \dots + a_n$ over
 $k(a_1, \dots, a_n)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def genericPoly (k : Type*) [Field k] (n : ℕ) : (GenCoeffField k n)[X] :=
   X ^ n + ∑ j : Fin n, C (genericCoeff k n j) * X ^ (n - 1 - (j : ℕ))
 
@@ -147,6 +150,7 @@ variable {K : Type*} [Field K]
 
 /-- The Tschirnhaus transformation polynomial $\sum_{i=0}^{n-1} t_i x^i$ associated to a
 homogeneous coordinate vector `t : Fin n → K`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tschirnhausPoly {n : ℕ} (t : Fin n → K) : K[X] :=
   ∑ i : Fin n, C (t i) * X ^ (i : ℕ)
 
@@ -198,6 +202,7 @@ theorem tschirnhausPoly_eq_zero_iff {n : ℕ} (t : Fin n → K) :
 
 /-- Affine-chart Tschirnhaus polynomial $t_0 + t_1 x + \dots + t_{n-2} x^{n-2} + x^{n-1}$
 (`main.tex:238`). -/
+@[nolint defsWithUnderscore]
 noncomputable def affineTschirnhausPoly {n : ℕ} (t : Fin (n - 1) → K) : K[X] :=
   tschirnhausPoly fun i : Fin n ↦ if h : (i : ℕ) < n - 1 then t ⟨i, h⟩ else 1
 
@@ -208,6 +213,7 @@ lemma affineTschirnhausPoly_def {n : ℕ} (t : Fin (n - 1) → K) :
 
 /-- The $(k+1)$-st coefficient $C_{k+1}$ of the Tschirnhaus transform
 $y^n + C_1 y^{n-1} + \dots + C_n$ of a degree-$n$ monic polynomial `f`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tschirnhausCoeff {n : ℕ} (f : K[X]) (t : Fin n → K) (k : Fin n) : K :=
   (f.tschirnhausPolynomial (tschirnhausPoly t)).coeff (n - 1 - (k : ℕ))
 
@@ -218,6 +224,7 @@ lemma tschirnhausCoeff_def {n : ℕ} (f : K[X]) (t : Fin n → K) (k : Fin n) :
 
 /-- Universal multivariate polynomial in `t₀, ..., t_{n-1}` representing the $(k+1)$-st
 Tschirnhaus coefficient $C_{k+1}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def tschirnhausCoeffForm {n : ℕ} (f : K[X]) (k : Fin n) : MvPolynomial (Fin n) K :=
   ((f.map MvPolynomial.C).tschirnhausPolynomial
     (∑ i : Fin n, C (MvPolynomial.X i) * X ^ (i : ℕ))).coeff (n - 1 - (k : ℕ))
@@ -391,6 +398,7 @@ private lemma homog_two_exists_single_add_single {n : ℕ} {m : Fin n →₀ ℕ
   exact ⟨i, j, hm'.trans (congrArg _ hj)⟩
 
 /-- The linear map `(Fin n → K) →ₗ[K] K` induced by a homogeneous degree-`1` polynomial. -/
+@[nolint defsWithUnderscore]
 noncomputable def linearMapOfHomog {n : ℕ} (P : MvPolynomial (Fin n) K) :
     (Fin n → K) →ₗ[K] K :=
   ∑ i : Fin n, P.coeff (Finsupp.single i 1) • LinearMap.proj i
@@ -425,6 +433,7 @@ theorem linearMapOfHomog_apply {n : ℕ} {P : MvPolynomial (Fin n) K}
 
 /-- Auxiliary bilinear form `(Fin n → K) →ₗ[K] (Fin n → K) →ₗ[K] K` representing a homogeneous
 degree-`2` polynomial `P`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bilinOfHomog {n : ℕ} (P : MvPolynomial (Fin n) K)
     (hP : P.IsHomogeneous 2) : LinearMap.BilinForm K (Fin n → K) :=
   ∑ m ∈ P.support.attach,
@@ -435,6 +444,7 @@ noncomputable def bilinOfHomog {n : ℕ} (P : MvPolynomial (Fin n) K)
 
 /-- The quadratic form `QuadraticForm K (Fin n → K)` induced by a homogeneous degree-`2`
 polynomial `P`. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadraticFormOfHomog {n : ℕ} (P : MvPolynomial (Fin n) K)
     (hP : P.IsHomogeneous 2) : QuadraticForm K (Fin n → K) :=
   (bilinOfHomog P hP).toQuadraticMap
@@ -597,12 +607,14 @@ private lemma coeff_shiftLinePoly_isHomogeneous {n d : ℕ} {P : MvPolynomial (F
 
 /-- Polar linear polynomial $\phi_1(w)$ of a homogeneous cubic $P$ at base point $p$
 (`main.tex:295, 324`). -/
+@[nolint defsWithUnderscore]
 noncomputable def cubicPolarLinearPoly {n : ℕ} (P : MvPolynomial (Fin n) K) (p : Fin n → K) :
     MvPolynomial (Fin n) K :=
   (shiftLinePoly P p).coeff 2
 
 /-- Polar quadratic polynomial $\phi_2(w)$ of a homogeneous cubic $P$ at base point $p$
 (`main.tex:295, 336`). -/
+@[nolint defsWithUnderscore]
 noncomputable def cubicPolarQuadPoly {n : ℕ} (P : MvPolynomial (Fin n) K) (p : Fin n → K) :
     MvPolynomial (Fin n) K :=
   (shiftLinePoly P p).coeff 1
@@ -618,6 +630,7 @@ theorem isHomogeneous_cubicPolarQuadPoly {n : ℕ} {P : MvPolynomial (Fin n) K}
   (coeff_shiftLinePoly_isHomogeneous hP p 1).1
 
 /-- Linear map $\phi_1 : K^n \to K$ tangent to the cubic $P = 0$ at base point $p$. -/
+@[nolint defsWithUnderscore]
 noncomputable def cubicPolarLinear {n : ℕ} (P : MvPolynomial (Fin n) K) (p : Fin n → K) :
     (Fin n → K) →ₗ[K] K :=
   linearMapOfHomog (cubicPolarLinearPoly P p)
@@ -627,6 +640,7 @@ lemma cubicPolarLinear_def {n : ℕ} (P : MvPolynomial (Fin n) K) (p : Fin n →
   rfl
 
 /-- Quadratic form $\phi_2$ in the Taylor expansion of a homogeneous cubic $P$ at $p$. -/
+@[nolint defsWithUnderscore]
 noncomputable def cubicPolarQuad {n : ℕ} {P : MvPolynomial (Fin n) K} (hP : P.IsHomogeneous 3)
     (p : Fin n → K) : QuadraticForm K (Fin n → K) :=
   quadraticFormOfHomog (cubicPolarQuadPoly P p) (isHomogeneous_cubicPolarQuadPoly hP p)
@@ -829,6 +843,7 @@ section ResolventDefs
 for a monic polynomial `f : M[X]` if either `f.natDegree ≤ 1` or there exist an admissible
 Tschirnhaus transformation `T : M[X]` (`TschirnhausAdmissible f T`) and parameters `v : Fin s → M`
 such that every coefficient of `f.tschirnhausPolynomial T` lies in `k⟮Set.range v⟯`. -/
+@[nolint defsWithUnderscore]
 def HasDirectParamResolvent (k : Type*) {Ω : Type*} [Field k] [Field Ω] [Algebra k Ω]
     (s : ℕ) (M : IntermediateField k Ω) (f : M[X]) : Prop :=
   f.natDegree ≤ 1 ∨
@@ -850,6 +865,7 @@ lemma hasDirectParamResolvent_def (k : Type*) {Ω : Type*} [Field k] [Field Ω] 
 /-- Chebotarev's canonical normalized `s`-parameter resolvent form (`main.tex:254`):
 $y^n + C_{n-s} y^s + \cdots + C_{n-1} y + 1 = 0$, i.e., `C_1 = ... = C_{n-s-1} = 0` and
 `C_n = 1` (with coefficients depending rationally on `s` parameters). -/
+@[nolint defsWithUnderscore]
 def HasNormalizedParamResolvent (k : Type*) {Ω : Type*} [Field k] [Field Ω] [Algebra k Ω]
     (s : ℕ) (M : IntermediateField k Ω) (f : M[X]) : Prop :=
   ∃ (T : M[X]) (v : Fin s → M),

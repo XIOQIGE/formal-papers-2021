@@ -17,22 +17,22 @@ repaired positive theorem proved under standard Lean axioms.
 
 ---
 
-### 1. Missing $\sqrt{\mu}$ Factor in Lemma `le:epsi` (Section 2.1, lines 269–317)
+### 1. Missing $\sqrt{\mu}$ Factor in Lemma 7 (Section 2.1, `SGPMNonMon4Junho2021.tex:269–317`)
 
-- **Source location**: Lemma ``, equation `\eqref{eq:epsi}` (line 272) and proof
-  step at line 290 (`arXiv:2106.04786v1`).
-- **Note**: Equation `\eqref{eq:epsi}` bounds $\varepsilon$ from above by
+- **Source location**: Lemma 7, Eq. (10) (`SGPMNonMon4Junho2021.tex:271–273`) and proof
+  step at `SGPMNonMon4Junho2021.tex:290` (`arXiv:2106.04786v1`).
+- **Note**: Eq. (10) bounds $\varepsilon$ from above by
   $$\frac{\gamma \|u - \mathcal{P}_C^D(v)\|_D^2}{1 - \gamma + \|v - \mathcal{P}_C^D(v)\|_D + 2\gamma\|u - \mathcal{P}_C^D(v)\|_D + \mathrm{diam}\,C},$$
   using the unweighted Euclidean diameter $\mathrm{diam}\,C$. However, line 290 of the proof
   requires $\|z - \mathcal{P}_C^D(v)\|_D \le \mathrm{diam}\,C$ for $z \in C$, which does not hold
-  when $D \in \mathcal{D}_\mu$ has $\mu > 1$: by `\eqref{eq:pnv}`,
+  when $D \in \mathcal{D}_\mu$ has $\mu > 1$: by Eq. (4) (`SGPMNonMon4Junho2021.tex:126`),
   $\|z - \mathcal{P}_C^D(v)\|_D \le \sqrt{\mu}\,\|z - \mathcal{P}_C^D(v)\| \le
   \sqrt{\mu}\,\mathrm{diam}\,C$.
 - **Counterexample**: `Papers.arxiv_2106_04786.counterexample_le_epsi` in
   [`ProjectionCounterexamples.lean`](Papers/arxiv_2106_04786/ProjectionCounterexamples.lean) constructs $n = 2$,
   $\mu = 10000$, $D = 10000\,I_2 \in \mathcal{D}_\mu$, $C = \{0\} \times [-1/100, 1/100]$,
   $u = (0, 1/100)$, $v = (-1/10000, 0)$, $\gamma = 1/4$, $\varepsilon = 19/100$, and
-  $w = (0, 19/10000) \in C$, satisfying the printed `\eqref{eq:epsi}` and
+  $w = (0, 19/10000) \in C$, satisfying the printed Eq. (10) and
   $\|w - \mathcal{P}_C^D(v)\|_D \le \varepsilon$ while $w \notin \mathcal{R}_{C,\gamma}^D(u, v)$.
 - **Formalized statement**: `Papers.arxiv_2106_04786.ball_subset_inexactProjR_of_bounded` in
   [`ProjectionContainment.lean`](Papers/arxiv_2106_04786/ProjectionContainment.lean) replaces $\mathrm{diam}\,C$ with
@@ -40,24 +40,25 @@ repaired positive theorem proved under standard Lean axioms.
 
 ---
 
-### 2. Lower-Bound Stopping Criterion `\eqref{def:clsc}` and Metric Weighting in Algorithm `Alg:CondG` (Section 2.1.1, lines 360–398)
+### 2. Lower-Bound Stopping Criterion Eq. (14) and Metric Weighting in Algorithm 1 (Section 2.1.1, `SGPMNonMon4Junho2021.tex:360–398`)
 
-- **Source location**: Termination argument for `\eqref{def:clsc}` (line 364) and Frank–Wolfe
-  Algorithm `` (lines 375–398, `\eqref{eq:CondG_{C}}`, `\eqref{eq:step size}`)
+- **Source location**: Termination argument for Eq. (14) (`SGPMNonMon4Junho2021.tex:364–371`) and
+  Frank–Wolfe Algorithm 1 (`SGPMNonMon4Junho2021.tex:375–398`, Eqs. (15)–(16))
   (`arXiv:2106.04786v1`).
 - **Note**:
-  1. Line 364 asserts that $v \notin C$ implies $\|\mathcal{P}_C^D(v) - v\|_D^2 - \|u - v\|_D^2 < 0$.
+  1. `SGPMNonMon4Junho2021.tex:364` asserts that $v \notin C$ implies $\|\mathcal{P}_C^D(v) - v\|_D^2 - \|u - v\|_D^2 < 0$.
      When $u = \mathcal{P}_C^D(v) \in C$ and $v \notin C$, this difference is $0$, so the strict
-     inequality `\eqref{def:clsc}` never holds (for example, $c_\ell \equiv \|u - v\|_D^2$ and
+     inequality Eq. (14) never holds (for example, $c_\ell \equiv \|u - v\|_D^2$ and
      $w^\ell \equiv u$). The sharp condition is $u \neq \mathcal{P}_C^D(v)$.
-  2. Algorithm `\ref{Alg:CondG}` accepts an arbitrary matrix $D \in \mathcal{D}_\mu$ (line 379)
+  2. Algorithm 1 (`SGPMNonMon4Junho2021.tex:377–395`) accepts an arbitrary matrix $D \in \mathcal{D}_\mu$ (line 379)
      and stops when $-s_\ell^* \le \gamma \|w^\ell - u\|_D^2$ (line 385), yet defines the
      objective $\psi(z) := \|z - v\|^2 / 2$ (line 375), the linear-optimization oracle
-     `\eqref{eq:CondG_{C}}` ($s_\ell^* = \langle w^\ell - v, z^\ell - w^\ell \rangle$, line 383),
-     and the step size `\eqref{eq:step size}` in the unweighted Euclidean norm rather than the
+     Eq. (15) ($s_\ell^* = \langle w^\ell - v, z^\ell - w^\ell \rangle$, line 383),
+     and the step size Eq. (16) in the unweighted Euclidean norm rather than the
      $D$-weighted inner product and norm $\langle D(w^\ell - v), z^\ell - w^\ell \rangle$ and
      $\|z^\ell - w^\ell\|_D^2$. When $D$ is not a scalar multiple of $I$, the unweighted oracle can
      satisfy the stopping test at $\ell = 0$ even when $w^0 \notin \mathcal{R}_{C,\gamma}^D(u, v)$.
+  3. Moreover, finite termination of the $D$-weighted stopping test $-s_\ell^* \le \gamma \|w^\ell - u\|_D^2$ requires $u \neq \mathcal{P}_C^D(v)$ or $w^0 = u$ (assumed explicitly as `hu_init : u ≠ exactProj C D v ∨ run.w 0 = u` in `exists_frankWolfeWeighted_stop`), since if $u = \mathcal{P}_C^D(v)$ and $w^\ell \neq \mathcal{P}_C^D(v)$ for all $\ell$ (for instance on a polytope when $\mathcal{P}_C^D(v)$ lies in the relative interior of a face and $\gamma < 1/2$), strong convexity gives $-s_\ell^* \ge \frac{1}{2}\|w^\ell - u\|_D^2 > \gamma \|w^\ell - u\|_D^2$ at every step.
 - **Counterexamples**:
   - `Papers.arxiv_2106_04786.counterexample_def_clsc_v_not_mem`
     ([`ProjectionCounterexamples.lean`](Papers/arxiv_2106_04786/ProjectionCounterexamples.lean)):
@@ -71,6 +72,7 @@ repaired positive theorem proved under standard Lean axioms.
     \mathcal{R}_{C,\gamma}^D(u, v)$.
 - **Amended statements**: `Papers.arxiv_2106_04786.exists_lowerBound_criterion`,
   `Papers.arxiv_2106_04786.mem_inexactProjR_of_frankWolfe_stop`,
+  `Papers.arxiv_2106_04786.mem_inexactProjR_one_of_frankWolfe_stop`,
   `Papers.arxiv_2106_04786.FrankWolfeWeightedRun`,
   `Papers.arxiv_2106_04786.frankWolfeWeighted_tendsto`, and
   `Papers.arxiv_2106_04786.exists_frankWolfeWeighted_stop` in
@@ -78,21 +80,28 @@ repaired positive theorem proved under standard Lean axioms.
 
 ---
 
-### 3. Unconstrained Metric Variation Across Iterations in Section 5.1 (lines 682–716)
+### 3. Forcing Parameter Interval in Algorithm 2 (Section 3, `SGPMNonMon4Junho2021.tex:412,441`)
 
-- **Source location**: Corollary `` (line 682), Theorem at line 697,
-  Corollary at line 704, and Theorem at line 711 (`arXiv:2106.04786v1`).
-- **Note**: Lemma `` (`\eqref{eq:xkArm}`, line 641) bounds
+- **Source location**: Algorithm 2, Step 1, Eq. (17) (`SGPMNonMon4Junho2021.tex:412`) and prose description (`SGPMNonMon4Junho2021.tex:441`) (`arXiv:2106.04786v1`).
+- **Note**: Eq. (17) writes $\zeta_{\min} < \zeta_k \le 1$, whereas `SGPMNonMon4Junho2021.tex:441` writes $\zeta_{\min} \le \zeta_k < 1$. `InexProjSGPTrajectory.IsStep1` in [`Algorithm.lean`](Papers/arxiv_2106_04786/Algorithm.lean) adopts the inclusive interval $\zeta_{\min} \le \zeta_k \le 1$, which subsumes both readings while preserving $0 < \zeta_{\min} \le \zeta_k$.
+
+---
+
+### 4. Unconstrained Metric Variation Across Iterations in Section 5.1 (`SGPMNonMon4Junho2021.tex:682–716`)
+
+- **Source location**: Corollary 15 (`SGPMNonMon4Junho2021.tex:682–684`), Theorem 16 (`SGPMNonMon4Junho2021.tex:697–699`),
+  Corollary 17 (`SGPMNonMon4Junho2021.tex:704–706`), and Theorem 18 (`SGPMNonMon4Junho2021.tex:711–713`) (`arXiv:2106.04786v1`).
+- **Note**: Lemma 14 (Eq. (35), `SGPMNonMon4Junho2021.tex:638–643`) bounds
   $\|x^{k+1} - x\|_{D_k}^2$ in terms of $\|x^k - x\|_{D_k}^2$ (both in the $D_k$-metric), whereas
-  quasi-Fejér convergence (``, line 131) requires bounding
+  variable-metric quasi-Fejér convergence (Definition 1, `SGPMNonMon4Junho2021.tex:130–132`) requires bounding
   $\|x^{k+1} - x\|_{D_{k+1}}^2$ in terms of $\|x^k - x\|_{D_k}^2$. The proof of
-  `cor:xkquasifeArm` (line 690) substitutes $\|x^{k+1} - x\|_{D_k}^2$ directly into `def:QuasiFejer`
+  Corollary 15 (`SGPMNonMon4Junho2021.tex:690`) substitutes $\|x^{k+1} - x\|_{D_k}^2$ directly into Definition 1
   without controlling the change from $D_k$ to $D_{k+1}$. Under the standing assumptions
   $D_k \in \mathcal{D}_\mu$, **A1**, and **A2** alone (even with strict $\zeta_{\min} < \zeta_k < 1$
   and $\mathcal{R}_{C,(1-\zeta_k)/2}^{D_k}$ projections), an infinite trajectory can diverge to
-  $+\infty$ when $\Omega^* = U \neq \varnothing$ (counterexample to `cor:xkquasifeArm`, Theorem 697, and
-  Theorem 711), or remain bounded and have multiple cluster points while failing to converge
-  (counterexample to Corollary 704).
+  $+\infty$ when $\Omega^* = U \neq \varnothing$ (counterexample to Corollary 15, Theorem 16, and
+  Theorem 18), or remain bounded and have multiple cluster points while failing to converge
+  (counterexample to Corollary 17).
 - **Counterexamples**:
   - `Papers.arxiv_2106_04786.counterexample_section5_unbounded_divergent`
     ([`ConvergenceCounterexamples.lean`](Papers/arxiv_2106_04786/ConvergenceCounterexamples.lean)):
@@ -116,22 +125,21 @@ repaired positive theorem proved under standard Lean axioms.
 
 ---
 
-### 4. Unconstrained Metric Variation in Convex Complexity Bounds `th:ccconv` and Theorem 841 (Section 5.2, lines 793–848)
+### 5. Unconstrained Metric Variation in Convex Complexity Bounds Theorem 21 and Theorem 24 (Section 5.2, `SGPMNonMon4Junho2021.tex:793–848`)
 
-- **Source location**: Theorem `` (line 793, proof line 803) and Theorem at line
-  841 (`arXiv:2106.04786v1`).
-- **Note**: The proof of `th:ccconv` (line 803) replaces $\|x^{k+1} - x^*\|_{D_k}^2$ from
-  Lemma `Le:xkArm` with $\|x^{k+1} - x^*\|_{D_{k+1}}^2$ in order to telescope the sum over
+- **Source location**: Theorem 21 (`SGPMNonMon4Junho2021.tex:793–798`, proof line 803) and Theorem 24 (`SGPMNonMon4Junho2021.tex:841–845`) (`arXiv:2106.04786v1`).
+- **Note**: The proof of Theorem 21 (`SGPMNonMon4Junho2021.tex:803`) replaces $\|x^{k+1} - x^*\|_{D_k}^2$ from
+  Lemma 14 with $\|x^{k+1} - x^*\|_{D_{k+1}}^2$ in order to telescope the sum over
   $k = 0, \ldots, N - 1$. Without controlling metric growth between $D_k$ and $D_{k+1}$, both the
-  $\mathcal{O}(1/N)$ bound of `th:ccconv` and the $\mathcal{O}(1/\varepsilon)$ evaluation bound of
-  Theorem 841 fail for trajectories with $D_k \in \mathcal{D}_\mu$.
+  $\mathcal{O}(1/N)$ bound of Theorem 21 and the $\mathcal{O}(1/\varepsilon)$ evaluation bound of
+  Theorem 24 fail for trajectories with $D_k \in \mathcal{D}_\mu$.
 - **Counterexample**: `Papers.arxiv_2106_04786.counterexample_th_ccconv`
   ([`ComplexityCounterexamples.lean`](Papers/arxiv_2106_04786/ComplexityCounterexamples.lean)):
   on $C = \mathbb{R}$, $f(x) = \frac{1}{2} L x^2$ ($L = 10^{-5}$, $\Omega^* = \{0\}$),
   $\mu = 10^4$, $D_0 = 10^{-4} I_1$, $D_k = 10^4 I_1$ ($k \ge 1$), $\zeta_k \equiv 3/4 \in
   (\zeta_{\min}, 1)$, and $\nu_k \equiv 0$, every iterate $k < 30$ has
-  $f(x^k) - f^* > 4 \times 10^{-6}$ while the unscaled `th:ccconv` bound at $N = 30$ is
-  $< 4 \times 10^{-6}$, and Theorem 841 yields $< 18$ evaluations for
+  $f(x^k) - f^* > 4 \times 10^{-6}$ while the unscaled Theorem 21 bound at $N = 30$ is
+  $< 4 \times 10^{-6}$, and Theorem 24 yields $< 18$ evaluations for
   $\varepsilon = 4 \times 10^{-6}$ whereas at least $32$ evaluations are required.
 - **Amended statements**: `Papers.arxiv_2106_04786.min_obj_sub_optimalValue_le_metricGrowth` and
   `Papers.arxiv_2106_04786.min_obj_sub_optimalValue_le` in
@@ -150,33 +158,32 @@ repaired positive theorem proved under standard Lean axioms.
 - **Source**: https://arxiv.org/abs/2106.04786 (`arXiv:2106.04786v1`); arXiv math.OC (2021)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint, including repaired formulations and compiling counterexamples for the four statement discrepancies documented in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint, including repaired formulations and compiling counterexamples for the statement discrepancies documented in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
 - **Formalized scope**:
   - Sections 1–5 are formalized across `Preliminaries.lean`, `ExactProjection.lean`, `InexactProjections.lean`, `ProjectionContainment.lean`, `PracticalProjections.lean`, `Algorithm.lean`, `LineSearchInstances.lean`, `PartialConvergence.lean`, `MaxTypeConvergence.lean`, `FullConvergence.lean`, `IterationComplexity.lean`, and `EvaluationComplexity.lean`.
   - Four statements in Sections 2.1, 2.1.1, 5.1, and 5.2 exhibit mathematical discrepancies in the printed preprint; `ProjectionContainment.lean`, `PracticalProjections.lean`, `FullConvergence.lean`, `IterationComplexity.lean`, and `EvaluationComplexity.lean` prove the sharp amended theorems, while `ProjectionCounterexamples.lean`, `ConvergenceCounterexamples.lean`, and `ComplexityCounterexamples.lean` provide compiling counterexamples on genuine carriers satisfying all standing assumptions of the paper (see `## Formalization Notes`).
-  - Section 6 (`NumericalExperiments.lean`, `VectorizedExperiments.lean`) formalizes the least-squares + Rosenbrock matrix objective (`\eqref{objfun}`), Problem I ($SDD^+ \cap [L, U]$), Problem II (unit-trace spectrahedron), spectral Barzilai–Borwein steplengths and entrywise maximum-norm stopping criterion, the isometric symmetric vectorization pullback to $\mathbb{R}^{n(n+1)/2}$, and a joint non-degenerate `IsAlgRun` trajectory witness. Empirical MATLAB experiments, CPU-time tables, performance profiles, and Dykstra / top-$p$ eigenpair inner heuristics are out of mathematical scope.
+  - Section 6 (`NumericalExperiments.lean`, `VectorizedExperiments.lean`) formalizes the least-squares + Rosenbrock matrix objective (Eq. (42)), Problem I ($SDD^+ \cap [L, U]$), Problem II (unit-trace spectrahedron), spectral Barzilai–Borwein steplengths and entrywise maximum-norm stopping criterion, the isometric symmetric vectorization pullback to $\mathbb{R}^{n(n+1)/2}$, and a joint non-degenerate `IsAlgRun` trajectory witness. Empirical MATLAB experiments, CPU-time tables, performance profiles, and Dykstra / top-$p$ eigenpair inner heuristics are out of mathematical scope.
 
 ## Module Map
 
 | Module | Source Section | Contents |
 |:--- |:--- |:--- |
-| [`Papers/arxiv_2106_04786.lean`](Papers/arxiv_2106_04786/) | Umbrella | Re-exports all 17 leaf modules under `namespace Papers.arxiv_2106_04786` |
-| [`Preliminaries.lean`](Papers/arxiv_2106_04786/Preliminaries.lean) | Sections 1–2 | Problem data (`optimalValue`, `solutionSet`), smoothness descent (`Le:derivlipsch`), stationarity, $\mathcal{D}_\mu$ (`scaledMatrixSet`), variable-metric quasi-Fejér convergence (`def:QuasiFejer`, `teo.qf`) |
-| [`ExactProjection.lean`](Papers/arxiv_2106_04786/ExactProjection.lean) | Section 2.1 | Exact weighted metric projection (`exactProj`, `\eqref{eq:exactM}`, `pr:cham`, `re:cproj`) |
-| [`InexactProjections.lean`](Papers/arxiv_2106_04786/InexactProjections.lean) | Section 2.1 | Relative feasible inexact projections $\mathcal{P}_{C,\zeta}^D$ (`inexactProjP`, `pr:condm`) and $\mathcal{R}_{C,\gamma}^D$ (`inexactProjR`, `pr:cond`, `pr:condrip`, `re:ni`) |
-| [`ProjectionContainment.lean`](Papers/arxiv_2106_04786/ProjectionContainment.lean) | Section 2.1 | Repaired neighborhood inclusion (`ball_subset_inexactProjR_of_bounded`, `le:epsi`), containment (`le:pcr`), descent & stationarity (`Le:ProjProperty`) |
-| [`PracticalProjections.lean`](Papers/arxiv_2106_04786/PracticalProjections.lean) | Section 2.1.1 | Lower-bound stopping criterion (`\eqref{def:clsc}`) and $D$-weighted Frank–Wolfe convergence & finite termination (`Alg:CondG`) |
-| [`Algorithm.lean`](Papers/arxiv_2106_04786/Algorithm.lean) | Section 3 | `InexProjSGPParameters`, Step 2 backtracking termination, `InexProjSGPTrajectory.IsAlgRun` & `IsFiniteStop` (`Alg:GeneralSeach`) |
-| [`LineSearchInstances.lean`](Papers/arxiv_2106_04786/LineSearchInstances.lean) | Section 3 | Armijo, Grippo–Lampariello–Lucidi Max-type (`\eqref{eq:grippo}`–`\eqref{eq:casg}`), and Zhang–Hager Average-type (`\eqref{eq:zhs}`–`\eqref{eq:zhsn}`) line-search instances |
-| [`PartialConvergence.lean`](Papers/arxiv_2106_04786/PartialConvergence.lean) | Section 4 | Non-monotone descent (`le:fkvk`), summability (`cr:fkvk`), partial asymptotic convergence to stationary points (`pr:statArm`) |
-| [`MaxTypeConvergence.lean`](Papers/arxiv_2106_04786/MaxTypeConvergence.lean) | Section 4 | Vanishing non-monotonicity and partial convergence for Max-type line search on bounded sublevel sets (`pr;gripponuo`, Remark 607) |
-| [`FullConvergence.lean`](Papers/arxiv_2106_04786/FullConvergence.lean) | Section 5.1 | Quadratic inequality (`Le:xkArm`), repaired full convergence under Combettes–Vũ summable metric growth and Loewner antitonicity (`cor:xkquasifeArm`, Thms 697 & 711, Cor 704) |
-| [`IterationComplexity.lean`](Papers/arxiv_2106_04786/IterationComplexity.lean) | Section 5.2 | Stepsize lower bound (`Le:tauminArm`), $\mathcal{O}(1/\sqrt{N})$ stationarity complexity (`eq:theocomp`), repaired $\mathcal{O}(1/N)$ convex optimality complexity (`th:ccconv`) |
-| [`EvaluationComplexity.lean`](Papers/arxiv_2106_04786/EvaluationComplexity.lean) | Section 5.2 | Function evaluation bound (`eq:nfeas`), $\mathcal{O}(1/\varepsilon^2)$ stationarity evaluation complexity (Thm 831), repaired $\mathcal{O}(1/\varepsilon)$ convex evaluation complexity (Thm 841) |
-| [`NumericalExperiments.lean`](Papers/arxiv_2106_04786/NumericalExperiments.lean) | Section 6 | Matrix objective (`expObjFun`), Problem I (`problemISet` on $SDD^+ \cap [L, U]$), Problem II (`unitTraceSpectrahedron`), spectral BB steplengths, `entryMaxStop` |
+| [`Preliminaries.lean`](Papers/arxiv_2106_04786/Preliminaries.lean) | Sections 1–2 | Problem data (`optimalValue`, `solutionSet`), smoothness descent (Lemma 1), stationarity (Eq. (2)), $\mathcal{D}_\mu$ (`scaledMatrixSet`), variable-metric quasi-Fejér convergence (Definition 1, Theorem 2) |
+| [`ExactProjection.lean`](Papers/arxiv_2106_04786/ExactProjection.lean) | Section 2.1 | Exact weighted metric projection (`exactProj`, Eq. (5), Lemma 3, Remark 1) |
+| [`InexactProjections.lean`](Papers/arxiv_2106_04786/InexactProjections.lean) | Section 2.1 | Relative feasible inexact projections $\mathcal{P}_{C,\zeta}^D$ (`inexactProjP`, Definition 2, Lemma 4) and $\mathcal{R}_{C,\gamma}^D$ (`inexactProjR`, Definition 3, Lemmas 5–6, Remark 5) |
+| [`ProjectionContainment.lean`](Papers/arxiv_2106_04786/ProjectionContainment.lean) | Section 2.1 | Repaired neighborhood inclusion (`ball_subset_inexactProjR_of_bounded`, Lemma 7), containment (Proposition 8), descent & stationarity (Lemma 9) |
+| [`PracticalProjections.lean`](Papers/arxiv_2106_04786/PracticalProjections.lean) | Section 2.1.1 | Lower-bound stopping criterion (Eqs. (13)–(14)) and $D$-weighted Frank–Wolfe convergence & finite termination (Algorithm 1) |
+| [`Algorithm.lean`](Papers/arxiv_2106_04786/Algorithm.lean) | Section 3 | `InexProjSGPParameters`, Step 2 backtracking termination, `InexProjSGPTrajectory.IsAlgRun` & `IsFiniteStop` (Algorithm 2) |
+| [`LineSearchInstances.lean`](Papers/arxiv_2106_04786/LineSearchInstances.lean) | Section 3 | Armijo, Grippo–Lampariello–Lucidi Max-type (Eqs. (22)–(23)), and Zhang–Hager Average-type (Eqs. (24)–(25)) line-search instances |
+| [`PartialConvergence.lean`](Papers/arxiv_2106_04786/PartialConvergence.lean) | Section 4 | Non-monotone descent (Lemma 10), summability (Corollary 12), partial asymptotic convergence to stationary points (Proposition 11) |
+| [`MaxTypeConvergence.lean`](Papers/arxiv_2106_04786/MaxTypeConvergence.lean) | Section 4 | Vanishing non-monotonicity and partial convergence for Max-type line search on bounded sublevel sets (Proposition 13, Remark 7) |
+| [`FullConvergence.lean`](Papers/arxiv_2106_04786/FullConvergence.lean) | Section 5.1 | Quadratic inequality (Lemma 14), repaired full convergence under Combettes–Vũ summable metric growth and Loewner antitonicity (Corollaries 15 & 17, Theorems 16 & 18) |
+| [`IterationComplexity.lean`](Papers/arxiv_2106_04786/IterationComplexity.lean) | Section 5.2 | Stepsize lower bound (Lemma 19), $\mathcal{O}(1/\sqrt{N})$ stationarity complexity (Theorem 20), repaired $\mathcal{O}(1/N)$ convex optimality complexity (Theorem 21) |
+| [`EvaluationComplexity.lean`](Papers/arxiv_2106_04786/EvaluationComplexity.lean) | Section 5.2 | Function evaluation bound (Lemma 22), $\mathcal{O}(1/\varepsilon^2)$ stationarity evaluation complexity (Theorem 23), repaired $\mathcal{O}(1/\varepsilon)$ convex evaluation complexity (Theorem 24) |
+| [`NumericalExperiments.lean`](Papers/arxiv_2106_04786/NumericalExperiments.lean) | Section 6 | Matrix objective (`expObjFun`, Eq. (42)), Problem I (`problemISet` on $SDD^+ \cap [L, U]$), Problem II (`unitTraceSpectrahedron`), spectral BB steplengths, `entryMaxStop` |
 | [`VectorizedExperiments.lean`](Papers/arxiv_2106_04786/VectorizedExperiments.lean) | Section 6 | Isometric symmetric vectorization (`svecEuclideanEquiv`) pullback to $\mathbb{R}^{n(n+1)/2}$, `Fin 2` Problem II witness, joint non-degenerate `IsAlgRun` witness |
 | [`ProjectionCounterexamples.lean`](Papers/arxiv_2106_04786/ProjectionCounterexamples.lean) | Sections 2.1, 2.1.1 | Compiling counterexamples `counterexample_le_epsi`, `counterexample_def_clsc_v_not_mem`, `counterexample_alg_condG_unweighted` |
 | [`ConvergenceCounterexamples.lean`](Papers/arxiv_2106_04786/ConvergenceCounterexamples.lean) | Section 5.1 | Compiling counterexamples `counterexample_section5_unbounded_divergent` and `counterexample_section5_bounded_nonconvergent` |

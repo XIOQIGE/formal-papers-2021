@@ -10,15 +10,19 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2103_13633.CharacterSums
+public import PaperLib.InformationTheory.Coding.ResidualGriesmer
+public import Papers.arxiv_2103_13633.Defs
+
+import Papers.arxiv_2103_13633.CharacterSums
 
 /-!
 # Codeword Hamming Weights, Dimension, and Full-Length Property of `\mathcal{C}_D`
 
-Formalizes Equations `(1)`–`(3)` and the structural properties of the trace code
-`traceCode K E s c` from Heng, Li, Du, and Chen (`arXiv:2103.13633v1`, Section 3):
+Formalizes the codeword weight formulas (`main.tex:473-520`, Eqs. (3)–(4)) and the structural
+properties of the trace code `traceCode K E s c` from Heng, Li, Du, and Chen
+(`arXiv:2103.13633v1`, Section 3):
 
-1. **Exact Hamming weights of nonzero codewords (Equations `(1)`–`(3)`)**:
+1. **Exact Hamming weights of nonzero codewords (`main.tex:473-520`)**:
    evaluates `hammingNorm (traceCodeMap K E s c b)` for `b ≠ 0` by expressing the zero-trace
    fiber cardinality in `definingSet K E s c` in terms of `charTripleSum K E s c b`.
 2. **Injectivity, dimension, and full-length property**:
@@ -40,11 +44,11 @@ Formalizes Equations `(1)`–`(3)` and the structural properties of the trace co
 ## Source correspondence
 
 * `main.tex` (`arXiv:2103.13633v1`):
-  * Equations `(\ref{eqn-1})`, `(\ref{eqn-2})`, `(\ref{eqn-3})`:
+  * Codeword weight formulas (`main.tex:473-520`):
     `hammingNorm_traceCodeMap_of_zero_of_ne_zero`,
     `hammingNorm_traceCodeMap_of_ne_zero_of_charTwo`,
     `hammingNorm_traceCodeMap_of_ne_zero_of_odd`.
-  * Dimension `2s` and full-length property (Theorem 1):
+  * Dimension `2s` and full-length property (Theorem 7, `main.tex:465-470`):
     `finrank_traceCode_of_zero`, `finrank_traceCode_of_ne_zero`, `isFullLength_traceCode`.
 -/
 
@@ -55,7 +59,7 @@ namespace Papers.arxiv_2103_13633
 open Finset MvPolynomial TauCeti
 open scoped BigOperators
 
-/-! ### 1. Exact Hamming Weights of Nonzero Codewords (Equations `(1)`–`(3)`) -/
+/-! ### 1. Exact Hamming Weights of Nonzero Codewords (`main.tex:473-520`) -/
 
 section CodewordWeights
 
@@ -248,9 +252,9 @@ private lemma complex_card_sq_mul_zero_weight (q : ℂ) (s : ℕ) :
     q ^ 2 * (q ^ (2 * s - 2) * (q - 1)) = (q ^ (2 * s - 2) * q ^ 2) * (q - 1) := by
   ring
 
-/-- **Equation `(1)` (`c = 0`, `s > 1`, `b ≠ 0`)**: exact Hamming weight of `traceCodeMap K E s 0 b`
-is `(q^{2s-2} - q^{s-1})(q - 1)` if `Tr_{F_s/K}(N_{E/F_s}(b)) ≠ 0`, and `q^{2s-2}(q - 1)` if
-`Tr_{F_s/K}(N_{E/F_s}(b)) = 0`. -/
+/-- **Weight formula (`main.tex:496-500`, `c = 0`, `s > 1`, `b ≠ 0`)**: exact Hamming weight of
+`traceCodeMap K E s 0 b` is `(q^{2s-2} - q^{s-1})(q - 1)` if `Tr_{F_s/K}(N_{E/F_s}(b)) ≠ 0`, and
+`q^{2s-2}(q - 1)` if `Tr_{F_s/K}(N_{E/F_s}(b)) = 0`. -/
 theorem hammingNorm_traceCodeMap_of_zero_of_ne_zero {K E : Type*} [Field K] [Fintype K]
     [DecidableEq K] [Field E] [Finite E] [Algebra K E] {s : ℕ}
     (hm : Module.finrank K E = 2 * s) (hs : 1 < s) {b : E} (hb : b ≠ 0)
@@ -308,7 +312,7 @@ theorem hammingNorm_traceCodeMap_of_zero_of_ne_zero {K E : Type*} [Field K] [Fin
       exact Nat.cast_injective hint
     exact Nat.mul_left_cancel (sq_pos_of_pos Fintype.card_pos) hnat
 
-/-- **Equation `(2)` (`c ≠ 0`, even `q`, `0 < s`, `b ≠ 0`)**: exact Hamming weight of
+/-- **Weight formula (`main.tex:508-513`, `c ≠ 0`, even `q`, `0 < s`, `b ≠ 0`)**: exact Hamming
 `traceCodeMap K E s c b` is `q^{2s-2}(q - 1)` if `Tr_{F_s/K}(N_{E/F_s}(b)) = 0`, and
 `q^{2s-2}(q - 1) + q^{s-1}` otherwise. -/
 theorem hammingNorm_traceCodeMap_of_ne_zero_of_charTwo {K E : Type*} [Field K] [Fintype K]
@@ -370,7 +374,7 @@ theorem hammingNorm_traceCodeMap_of_ne_zero_of_charTwo {K E : Type*} [Field K] [
       exact Nat.cast_injective hint
     exact Nat.mul_left_cancel (sq_pos_of_pos Fintype.card_pos) hnat
 
-/-- **Equation `(3)` (`c ≠ 0`, odd `q`, `0 < s`, `b ≠ 0`)**: exact Hamming weight of
+/-- **Weight formula (`main.tex:515-520`, `c ≠ 0`, odd `q`, `0 < s`, `b ≠ 0`)**: exact Hamming
 `traceCodeMap K E s c b` is `q^{2s-2}(q - 1)` when `Tr_{F_s/K}(N_{E/F_s}(b)) = 0`, and lies in
 `{q^{2s-2}(q - 1), q^{2s-2}(q - 1) + 2 q^{s-1}}` otherwise. -/
 theorem hammingNorm_traceCodeMap_of_ne_zero_of_odd {K E : Type*} [Field K] [Fintype K]

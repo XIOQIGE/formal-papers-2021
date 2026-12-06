@@ -11,6 +11,7 @@ proofs translated and formalized in Lean 4; no endorsement by the original autho
 README.md. -/
 
 public import Papers.arxiv_2107_00853.QualityMeasures
+public import TauCeti.Analysis.Matrix.Frobenius
 public import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Basic
 
 import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Moments
@@ -20,7 +21,7 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Moments
 
 Formalization of total and per-antenna transmit power constraints, scaling normalizations, sum
 spectral efficiency optimization predicates, and stochastic mean-squared error (MSE) equivalence
-from Section 2.1.6 (`\label{sec_PC}`, lines 432–473) of Bobrov, Chinyaev, Kuznetsov, Lu,
+from Section 2.1.6 (lines 432–473) of Bobrov, Chinyaev, Kuznetsov, Lu,
 Minenkov, Troshin, Yudakov, and Zaev (`arXiv:2107.00853v6`).
 
 ## Main declarations
@@ -55,14 +56,14 @@ Minenkov, Troshin, Yudakov, and Zaev (`arXiv:2107.00853v6`).
 ## Source correspondence
 
 Corresponds to `interacttfssample_cond.tex`
-(`arXiv:2107.00853v6`), Section 2.1.6 (`\label{sec_PC}`, lines 432–473):
-- Total and per-antenna power constraints (`\eqref{power_antenna}`, lines 441–444):
+(`arXiv:2107.00853v6`), Section 2.1.6 (lines 432–473):
+- Total and per-antenna power constraints (Eq. (23), lines 441–444):
   `antennaPowerSq`, `HasTotalPower`, `HasPerAntennaPower`, and `HasPerAntennaPower.hasTotalPower`.
-- Normalization scalars and precoder normalizations (`\eqref{mu}`, lines 458–461):
+- Normalization scalars and precoder normalizations (Eq. (25), lines 458–461):
   `totalPowerScale`, `perAntennaScale`, `totalPowerNormalize`, and `perAntennaNormalize`.
-- Sum spectral efficiency problem (`\eqref{prob_phys}`, lines 451–454): `IsSumSEMaximizer` and
+- Sum spectral efficiency problem (Eq. (24), lines 451–454): `IsSumSEMaximizer` and
   `IsPerAntennaSumSEMaximizer`.
-- Mean-squared error objective (`\eqref{prob_constr}`, lines 465–470): `mseObjective`,
+- Mean-squared error objective (Eq. (26), lines 465–470): `mseObjective`,
   `mseObjective_eq_frobenius`, and `integral_mimoOutput_sub_sq_eq_mseObjective`.
 
 ## Formalization notes
@@ -70,7 +71,7 @@ Corresponds to `interacttfssample_cond.tex`
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2107_00853
 
@@ -81,6 +82,7 @@ open scoped ComplexConjugate ComplexOrder Matrix Matrix.Norms.Frobenius
 section PowerAndMSE
 
 /-- Squared Euclidean norm of row `t` of precoder `W` (transmit power on antenna `t`). -/
+@[expose]
 def antennaPowerSq {ιL : Type*} [Fintype ιL] {T : ℕ}
     (W : Matrix (Fin T) ιL ℂ) (t : Fin T) : ℝ :=
   ∑ l : ιL, Complex.normSq (W t l)
@@ -114,6 +116,7 @@ theorem sum_antennaPowerSq_eq_frobenius_sq {ιL : Type*} [Fintype ιL] {T : ℕ}
   rfl
 
 /-- Maximum per-antenna squared power `max_t ∑_l |W_{t,l}|^2`. -/
+@[expose]
 def maxAntennaPowerSq {ιL : Type*} [Fintype ιL] {T : ℕ} [NeZero T]
     (W : Matrix (Fin T) ιL ℂ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (antennaPowerSq W)
@@ -159,7 +162,8 @@ theorem maxAntennaPowerSq_pos_iff {ιL : Type*} [Fintype ιL] {T : ℕ} [NeZero 
       Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ Complex.normSq_nonneg _] at hzero
     exact Complex.normSq_eq_zero.mp (hzero l (Finset.mem_univ l))
 
-/-- Total transmit power constraint `‖W‖^2 ≤ P` (`\eqref{power_antenna}`). -/
+/-- Total transmit power constraint `‖W‖^2 ≤ P` (Eq. (23)). -/
+@[expose]
 def HasTotalPower {ιL : Type*} [Fintype ιL] {T : ℕ}
     (W : Matrix (Fin T) ιL ℂ) (P : ℝ) : Prop :=
   (∑ t : Fin T, antennaPowerSq W t) ≤ P
@@ -181,8 +185,8 @@ theorem hasTotalPower_iff_frobenius_sq_le {ιL : Type*} [Fintype ιL] {T : ℕ}
     HasTotalPower W P ↔ ‖W‖ ^ 2 ≤ P := by
   rw [hasTotalPower_def, sum_antennaPowerSq_eq_frobenius_sq]
 
-/-- Per-antenna transmit power constraint `∀ t, ∑_l |W_{t,l}|^2 ≤ P / T`
-(`\eqref{power_antenna}`). -/
+/-- Per-antenna transmit power constraint `∀ t, ∑_l |W_{t,l}|^2 ≤ P / T` (Eq. (23)). -/
+@[expose]
 def HasPerAntennaPower {ιL : Type*} [Fintype ιL] {T : ℕ}
     (W : Matrix (Fin T) ιL ℂ) (P : ℝ) : Prop :=
   ∀ t : Fin T, antennaPowerSq W t ≤ P / (T : ℝ)
@@ -193,7 +197,6 @@ theorem hasPerAntennaPower_def {ιL : Type*} [Fintype ιL] {T : ℕ}
     HasPerAntennaPower W P = (∀ t : Fin T, antennaPowerSq W t ≤ P / (T : ℝ)) := rfl
 
 /-- Characterization of `HasPerAntennaPower`. -/
-@[simp]
 theorem hasPerAntennaPower_iff {ιL : Type*} [Fintype ιL] {T : ℕ}
     (W : Matrix (Fin T) ιL ℂ) (P : ℝ) :
     HasPerAntennaPower W P ↔ ∀ t : Fin T, antennaPowerSq W t ≤ P / (T : ℝ) := Iff.rfl
@@ -208,7 +211,8 @@ theorem HasPerAntennaPower.hasTotalPower {ιL : Type*} [Fintype ιL] {T : ℕ}
     _ = (T : ℝ) * (P / (T : ℝ)) := by simp
     _ = P := mul_div_cancel₀ P (Nat.cast_ne_zero.mpr hT.ne')
 
-/-- Total-power normalization scalar `μ = √P / √(∑_t ∑_l |W₀_{t,l}|^2)` (`\eqref{mu}`). -/
+/-- Total-power normalization scalar `μ = √P / √(∑_t ∑_l |W₀_{t,l}|^2)` (Eq. (25)). -/
+@[expose]
 noncomputable def totalPowerScale {ιL : Type*} [Fintype ιL] {T : ℕ}
     (W₀ : Matrix (Fin T) ιL ℂ) (P : ℝ) : ℝ :=
   Real.sqrt P / Real.sqrt (∑ t : Fin T, antennaPowerSq W₀ t)
@@ -261,8 +265,8 @@ theorem totalPowerScale_smul_normSq_eq {ιL : Type*} [Fintype ιL] {T : ℕ}
         rw [sum_antennaPowerSq_eq_frobenius_sq, div_pow, Real.sq_sqrt hP]
     _ = P := div_mul_cancel₀ P (pow_ne_zero 2 hnorm_pos.ne')
 
-/-- Per-antenna normalization scalar `μ = √(P / T) / √(max_t ∑_l |W₀_{t,l}|^2)`
-(`\eqref{mu}`). -/
+/-- Per-antenna normalization scalar `μ = √(P / T) / √(max_t ∑_l |W₀_{t,l}|^2)` (Eq. (25)). -/
+@[expose]
 noncomputable def perAntennaScale {ιL : Type*} [Fintype ιL] {T : ℕ} [NeZero T]
     (W₀ : Matrix (Fin T) ιL ℂ) (P : ℝ) : ℝ :=
   Real.sqrt (P / (T : ℝ)) / Real.sqrt (maxAntennaPowerSq W₀)
@@ -313,6 +317,7 @@ theorem exists_antennaPowerSq_perAntennaScale_smul_eq {ιL : Type*} [Fintype ιL
     Real.sq_sqrt hM_pos.le, ← hmax, div_mul_cancel₀ _ hM_pos.ne']
 
 /-- Total-power normalized precoder `totalPowerScale W₀ P • W₀`. -/
+@[expose]
 noncomputable def totalPowerNormalize {ιL : Type*} [Fintype ιL] {T : ℕ}
     (W₀ : Matrix (Fin T) ιL ℂ) (P : ℝ) : Matrix (Fin T) ιL ℂ :=
   (totalPowerScale W₀ P : ℂ) • W₀
@@ -335,6 +340,7 @@ theorem hasTotalPower_totalPowerNormalize {ιL : Type*} [Fintype ιL] {T : ℕ}
   hasTotalPower_totalPowerScale_smul W₀ hP
 
 /-- Per-antenna normalized precoder `perAntennaScale W₀ P • W₀`. -/
+@[expose]
 noncomputable def perAntennaNormalize {ιL : Type*} [Fintype ιL] {T : ℕ} [NeZero T]
     (W₀ : Matrix (Fin T) ιL ℂ) (P : ℝ) : Matrix (Fin T) ιL ℂ :=
   (perAntennaScale W₀ P : ℂ) • W₀
@@ -357,7 +363,8 @@ theorem hasPerAntennaPower_perAntennaNormalize {ιL : Type*} [Fintype ιL] {T : 
   hasPerAntennaPower_perAntennaScale_smul W₀ hP
 
 /-- Optimality predicate for sum spectral efficiency maximization under total transmit power
-constraint `HasTotalPower W P` (`\eqref{prob_phys}`). -/
+constraint `HasTotalPower W P` (Eq. (24)). -/
+@[expose]
 def IsSumSEMaximizer {K T : ℕ} {L : Fin K → ℕ}
     (W : Matrix (Fin T) (Σ k, Fin (L k)) ℂ)
     (V : Matrix (Σ k, Fin (L k)) (Fin T) ℂ)
@@ -377,7 +384,6 @@ theorem isSumSEMaximizer_def {K T : ℕ} {L : Fin K → ℕ}
           HasTotalPower W' P → conjSumSE W' V s σ ≤ conjSumSE W V s σ) := rfl
 
 /-- Characterization of `IsSumSEMaximizer`. -/
-@[simp, grind =]
 theorem isSumSEMaximizer_iff {K T : ℕ} {L : Fin K → ℕ}
     (W : Matrix (Fin T) (Σ k, Fin (L k)) ℂ)
     (V : Matrix (Σ k, Fin (L k)) (Fin T) ℂ)
@@ -388,7 +394,8 @@ theorem isSumSEMaximizer_iff {K T : ℕ} {L : Fin K → ℕ}
           HasTotalPower W' P → conjSumSE W' V s σ ≤ conjSumSE W V s σ := Iff.rfl
 
 /-- Optimality predicate for sum spectral efficiency maximization under per-antenna power
-constraints `HasPerAntennaPower W P` (`\eqref{prob_phys}`). -/
+constraints `HasPerAntennaPower W P` (Eq. (24)). -/
+@[expose]
 def IsPerAntennaSumSEMaximizer {K T : ℕ} {L : Fin K → ℕ}
     (W : Matrix (Fin T) (Σ k, Fin (L k)) ℂ)
     (V : Matrix (Σ k, Fin (L k)) (Fin T) ℂ)
@@ -408,7 +415,6 @@ theorem isPerAntennaSumSEMaximizer_def {K T : ℕ} {L : Fin K → ℕ}
           HasPerAntennaPower W' P → conjSumSE W' V s σ ≤ conjSumSE W V s σ) := rfl
 
 /-- Characterization of `IsPerAntennaSumSEMaximizer`. -/
-@[simp, grind =]
 theorem isPerAntennaSumSEMaximizer_iff {K T : ℕ} {L : Fin K → ℕ}
     (W : Matrix (Fin T) (Σ k, Fin (L k)) ℂ)
     (V : Matrix (Σ k, Fin (L k)) (Fin T) ℂ)
@@ -418,7 +424,8 @@ theorem isPerAntennaSumSEMaximizer_iff {K T : ℕ} {L : Fin K → ℕ}
         ∀ W' : Matrix (Fin T) (Σ k, Fin (L k)) ℂ,
           HasPerAntennaPower W' P → conjSumSE W' V s σ ≤ conjSumSE W V s σ := Iff.rfl
 
-/-- Deterministic MSE objective `‖G H W - I‖^2 + σ^2 ‖G‖^2` (`\eqref{prob_constr}`). -/
+/-- Deterministic MSE objective `‖G H W - I‖^2 + σ^2 ‖G‖^2` (Eq. (26)). -/
+@[expose]
 def mseObjective {ιR ιL : Type*} [Fintype ιR] [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     (G : Matrix ιL ιR ℂ) (H : Matrix ιR (Fin T) ℂ)
     (W : Matrix (Fin T) ιL ℂ) (σ : ℝ) : ℝ :=
@@ -577,7 +584,7 @@ private theorem integrable_and_integral_normSq_affine {ι : Type*} [Fintype ι] 
 
 /-- Expected squared output error `𝔼[‖G(HWx + n) - x‖^2]` for independent standard proper
 complex Gaussian symbols `x ~ 𝒞𝒩(0, I)` and receiver noise `n ~ 𝒞𝒩(0, σ^2 I)` equals
-`mseObjective G H W σ` (`\eqref{prob_constr}`). -/
+`mseObjective G H W σ` (Eq. (26)). -/
 theorem integral_mimoOutput_sub_sq_eq_mseObjective
     {ιR ιL : Type*} [Fintype ιR] [DecidableEq ιR] [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     (G : Matrix ιL ιR ℂ) (H : Matrix ιR (Fin T) ℂ)

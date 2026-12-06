@@ -24,8 +24,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Almost-Exact Recovery, Posterior Ball-Mode Estimator, and Kesten–Stigum Equivalence
 
-Formalizes almost-exact recovery (`\label{def:detect}`, Section 4.2, and Appendix B.4–B.5) for
-the planted bi-section
+Formalizes almost-exact recovery (Definition 2.2, `withmorepriors.tex:536-550`, Section 4.2, and
+Appendix B.4–B.5) for the planted bi-section
 stochastic block model (`arXiv:2105.08478v1`), including the posterior ball-mode estimator
 `posteriorBallMode`, finite-sample and asymptotic almost-exact posterior concentration bounds across
 all prior families, direct `(p, q)` Mossel–Neeman–Sly detectability recovery, and sharpness
@@ -65,9 +65,9 @@ and `α + β - 2 ≤ n`, proved under standard Lean axioms.
 
 ## Formalization Notes
 
-- Beta prior domain in `\label{lem:weakconvergenceuniformprior}` (`arXiv:2105.08478v1`): the paper
+- Beta prior domain in Theorem 4.2 (`withmorepriors.tex:835-845`, `arXiv:2105.08478v1`): the paper
   states the Beta-Bernoulli bound for `α, β > 0` (inherited from
-  `\label{lem:boundonthefractionofthebetas}`), whereas it fails for `0 < α, β < 1`
+  Lemma D.6, `withmorepriors.tex:2777-2792`), whereas it fails for `0 < α, β < 1`
   (`posterior_compl_hammingBall_beta_counterexample_of_lt_one`, `n = 2`, `α = β = 10^{-16}`) and
   for `n < α + β - 2` (`posterior_compl_hammingBall_beta_counterexample_of_gt_n`, `n = 2`,
   `α = 10^{16}`, `β = 1`), holding under `1 ≤ α`, `1 ≤ β`, and `α + β - 2 ≤ n`
@@ -775,21 +775,19 @@ theorem recoversAlmostExactly_bernoulli_of_MNS {p q : ℕ → ℝ}
     (Eventually.of_forall fun _ ↦ hasPriorSqrtRatioBound_bernoulliPrior hr le_rfl) hMNS
 
 /-- Direct `(p, q)` Mossel–Neeman–Sly almost-exact recovery for the Beta-Bernoulli prior under
-`1 ≤ α` and `1 ≤ β`. -/
+`0 < α` and `0 < β`. -/
 theorem recoversAlmostExactly_beta_of_MNS {p q : ℕ → ℝ}
     (hp : ∀ n, p n ∈ Set.Ioo 0 1) (hq : ∀ n, q n ∈ Set.Ioo 0 1)
-    {α β : ℝ} (hα : 1 ≤ α) (hβ : 1 ≤ β) (θ : ∀ n, ParamSpace n)
+    {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) (θ : ∀ n, ParamSpace n)
     (hMNS : Tendsto (fun n : ℕ ↦ (n : ℝ) * (p n - q n) ^ 2 / (p n + q n)) atTop atTop) :
     ∃ k₀ : ℕ → ℕ,
       ((fun n ↦ (k₀ n : ℝ)) =o[atTop] fun n : ℕ ↦ (n : ℝ)) ∧
       RecoversAlmostExactly p q θ
         (fun n ↦ posteriorBallMode n (k₀ n) (p n) (q n) (betaPrior n α β)) :=
   recoversAlmostExactly_of_MNS hp hq
-    ((eventually_ge_atTop 1).mono fun _ hn ↦
-      isPosPrior_betaPrior hn (by linarith) (by linarith))
+    ((eventually_ge_atTop 1).mono fun _ hn ↦ isPosPrior_betaPrior hn hα hβ)
     θ (by positivity [Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 2)])
-    ((tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop (α + β - 2))).mono
-      fun _ hn ↦ hasPriorSqrtRatioBound_betaPrior hα hβ hn)
+    (eventually_hasPriorSqrtRatioBound_betaPrior hα hβ)
     hMNS
 
 /-- Direct `(p, q)` Mossel–Neeman–Sly almost-exact recovery for the uniform-on-class-size

@@ -47,15 +47,17 @@ Anchored to `main.tex` (`arXiv:2104.00216v1`):
 
 ## Formalization notes
 
-In `main.tex` (`arXiv:2104.00216v1`, lines 306–313, proof lines
-340–386), Lemma 7 writes `x φ(q) q^{r+s} / ((r + 1)(s + 1))` as the main term because the
-boundary sum `m = q, 1 ≤ n ≤ q - 1` in line 341 was estimated by the triangle inequality using
-the unguarded Lemma 6 bound rather than evaluated directly; that boundary sum contributes
-`(x^{s+1} - x) φ(q) q^{r+s} / ((r + 1)(s + 1))`, yielding `x^{s+1}` in place of `x`. A compiling
-counterexample is proved in `Papers/arxiv_2104_00216/Errata.lean`.
+In `main.tex` (`arXiv:2104.00216v1`, lines 306–313, proof lines 340–386), Lemma 7 writes
+`x φ(q) q^{r+s} / ((r + 1)(s + 1))` as the main term because the boundary sum `m = q,
+1 ≤ n ≤ q - 1` in line 341 was estimated using the unguarded Lemma 6 bound rather than
+evaluated directly; that boundary sum contributes `(x^{s+1} - x) φ(q) q^{r+s} / ((r + 1)(s + 1))`,
+yielding `x^{s+1}` in place of `x`. Moreover, Lemma 8 (line 396) omits the `Odd q` and
+`0 ≤ x ≤ 1` hypotheses used in its proof (line 430), and both Lemmas 7 and 8 omit `+ ε` and
+divisor factors from their `O(q^{r+s+1/2} ln^2 q)` remainders. Compiling counterexamples are
+proved in `Papers/arxiv_2104_00216/Errata.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_00216
 

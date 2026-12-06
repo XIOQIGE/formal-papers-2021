@@ -11,16 +11,17 @@ module
 -/
 
 public import Papers.arxiv_2103_07234.SystemModel
-public import Papers.arxiv_2103_07234.ExponentialIntegrals
 public import Papers.arxiv_2103_07234.DecodingMethods
+import Papers.arxiv_2103_07234.ExponentialIntegrals
 
 /-!
 # Adaptive Rate/Power Optimization and Performance Comparisons
 
-This module formalizes the adaptive rate-and-power optimization problem (`\label{eq:eqoptprob}`)
-and the analytical performance comparisons across Methods 1–4 and resource-allocation strategies
-(Section III.B and Section IV, Figs. 3–5) of Behrooz Makki and Mohamed-Slim Alouini,
-*"Coded-Caching using Adaptive Transmission"* (`arXiv:2103.07234v1`), under standard Lean axioms.
+This module formalizes the adaptive rate-and-power optimization problem (Eq. (12),
+`main.tex:590–593`) and the analytical performance comparisons across Methods 1–4 and
+resource-allocation strategies (Section III.B and Section IV, Figs. 3–5) of Behrooz Makki and
+Mohamed-Slim Alouini, *"Coded-Caching using Adaptive Transmission"* (`arXiv:2103.07234v1`), under
+standard Lean axioms.
 
 ## Main declarations
 
@@ -45,18 +46,19 @@ and the analytical performance comparisons across Methods 1–4 and resource-all
 
 ## Source correspondence
 
-* Section III.A–D (`\label{eq:eqSTPdef1}`–`\label{eq:eqSTPdef4}`): pointwise dominance relations.
-* Section III.B & III (`\label{eq:eqoptprob}`): optimal STP formulations, rate-split invariance
-  of Method 2, and global method hierarchy.
-* Section IV (Figs. 3–5): comparison against equal rate splitting and uniform power allocation
-  `α = √2 / 2` on `paperBenchmark`.
+* Section III.A–D (Eqs. (7), (13), (15), (16), `main.tex:555–561, 598–602, 618–625, 638–649`):
+  pointwise dominance relations.
+* Section III.B & III (Eq. (12), `main.tex:590–593, 611–613`): optimal STP formulations,
+  rate-split invariance of Method 2, and global method hierarchy.
+* Section IV (`main.tex:653–701`, Figs. 3–5): comparison against equal rate splitting and
+  uniform power allocation `α = √2 / 2` on `paperBenchmark`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -511,7 +513,8 @@ def optMethod1JointStp (net : RayleighFadingNetwork params Ω) : ℝ :=
 /-- Nonemptiness of the feasible Method 1 joint STP value set. -/
 theorem optMethod1JointStp_nonempty (net : RayleighFadingNetwork params Ω) :
     {v | ∃ alloc, IsFeasibleAllocation params alloc ∧
-      v = method1JointStp params alloc net}.Nonempty := feasible_set_nonempty _
+      v = method1JointStp params alloc net}.Nonempty :=
+  feasible_set_nonempty (fun alloc ↦ method1JointStp params alloc net)
 
 /-- Upper boundedness of the feasible Method 1 joint STP value set. -/
 theorem optMethod1JointStp_bddAbove (net : RayleighFadingNetwork params Ω) :
@@ -536,7 +539,8 @@ def optMethod1ProductStp (net : RayleighFadingNetwork params Ω) : ℝ :=
 /-- Nonemptiness of the feasible Method 1 product STP value set. -/
 theorem optMethod1ProductStp_nonempty (net : RayleighFadingNetwork params Ω) :
     {v | ∃ alloc, IsFeasibleAllocation params alloc ∧
-      v = method1ProductStp params alloc net}.Nonempty := feasible_set_nonempty _
+      v = method1ProductStp params alloc net}.Nonempty :=
+  feasible_set_nonempty (fun alloc ↦ method1ProductStp params alloc net)
 
 /-- Upper boundedness of the feasible Method 1 product STP value set. -/
 theorem optMethod1ProductStp_bddAbove (net : RayleighFadingNetwork params Ω) :
@@ -563,7 +567,8 @@ def optMethod1AvgProductStp (net : RayleighFadingNetwork params Ω) : ℝ :=
 /-- Nonemptiness of the feasible Method 1 average product STP value set. -/
 theorem optMethod1AvgProductStp_nonempty (net : RayleighFadingNetwork params Ω) :
     {v | ∃ alloc, IsFeasibleAllocation params alloc ∧
-      v = method1AvgProductStp params alloc net}.Nonempty := feasible_set_nonempty _
+      v = method1AvgProductStp params alloc net}.Nonempty :=
+  feasible_set_nonempty (fun alloc ↦ method1AvgProductStp params alloc net)
 
 /-- Upper boundedness of the feasible Method 1 average product STP value set. -/
 theorem optMethod1AvgProductStp_bddAbove (net : RayleighFadingNetwork params Ω) :
@@ -588,7 +593,8 @@ def optMethod2JointStp (net : RayleighFadingNetwork params Ω) : ℝ :=
 /-- Nonemptiness of the feasible Method 2 joint STP value set. -/
 theorem optMethod2JointStp_nonempty (net : RayleighFadingNetwork params Ω) :
     {v | ∃ alloc, IsFeasibleAllocation params alloc ∧
-      v = method2JointStp params alloc net}.Nonempty := feasible_set_nonempty _
+      v = method2JointStp params alloc net}.Nonempty :=
+  feasible_set_nonempty (fun alloc ↦ method2JointStp params alloc net)
 
 /-- Upper boundedness of the feasible Method 2 joint STP value set. -/
 theorem optMethod2JointStp_bddAbove (net : RayleighFadingNetwork params Ω) :
@@ -614,7 +620,8 @@ def optMethod2AvgStp (net : RayleighFadingNetwork params Ω) : ℝ :=
 /-- Nonemptiness of the feasible Method 2 average STP value set. -/
 theorem optMethod2AvgStp_nonempty (net : RayleighFadingNetwork params Ω) :
     {v | ∃ alloc, IsFeasibleAllocation params alloc ∧
-      v = method2AvgStp params alloc net}.Nonempty := feasible_set_nonempty _
+      v = method2AvgStp params alloc net}.Nonempty :=
+  feasible_set_nonempty (fun alloc ↦ method2AvgStp params alloc net)
 
 /-- Upper boundedness of the feasible Method 2 average STP value set. -/
 theorem optMethod2AvgStp_bddAbove (net : RayleighFadingNetwork params Ω) :
@@ -639,7 +646,8 @@ def optMethod3JointStp (net : RayleighFadingNetwork params Ω) : ℝ :=
 /-- Nonemptiness of the feasible Method 3 joint STP value set. -/
 theorem optMethod3JointStp_nonempty (net : RayleighFadingNetwork params Ω) :
     {v | ∃ alloc, IsFeasibleAllocation params alloc ∧
-      v = method3JointStp params alloc net}.Nonempty := feasible_set_nonempty _
+      v = method3JointStp params alloc net}.Nonempty :=
+  feasible_set_nonempty (fun alloc ↦ method3JointStp params alloc net)
 
 /-- Upper boundedness of the feasible Method 3 joint STP value set. -/
 theorem optMethod3JointStp_bddAbove (net : RayleighFadingNetwork params Ω) :
@@ -664,7 +672,8 @@ def optMethod3ProductStp (net : RayleighFadingNetwork params Ω) : ℝ :=
 /-- Nonemptiness of the feasible Method 3 product STP value set. -/
 theorem optMethod3ProductStp_nonempty (net : RayleighFadingNetwork params Ω) :
     {v | ∃ alloc, IsFeasibleAllocation params alloc ∧
-      v = method3ProductStp params alloc net}.Nonempty := feasible_set_nonempty _
+      v = method3ProductStp params alloc net}.Nonempty :=
+  feasible_set_nonempty (fun alloc ↦ method3ProductStp params alloc net)
 
 /-- Upper boundedness of the feasible Method 3 product STP value set. -/
 theorem optMethod3ProductStp_bddAbove (net : RayleighFadingNetwork params Ω) :
@@ -690,7 +699,8 @@ def optMethod3AvgProductStp (net : RayleighFadingNetwork params Ω) : ℝ :=
 /-- Nonemptiness of the feasible Method 3 average product STP value set. -/
 theorem optMethod3AvgProductStp_nonempty (net : RayleighFadingNetwork params Ω) :
     {v | ∃ alloc, IsFeasibleAllocation params alloc ∧
-      v = method3AvgProductStp params alloc net}.Nonempty := feasible_set_nonempty _
+      v = method3AvgProductStp params alloc net}.Nonempty :=
+  feasible_set_nonempty (fun alloc ↦ method3AvgProductStp params alloc net)
 
 /-- Upper boundedness of the feasible Method 3 average product STP value set. -/
 theorem optMethod3AvgProductStp_bddAbove (net : RayleighFadingNetwork params Ω) :
@@ -715,7 +725,8 @@ def optMethod4JointStp (net : RayleighFadingNetwork params Ω) : ℝ :=
 /-- Nonemptiness of the feasible Method 4 joint STP value set. -/
 theorem optMethod4JointStp_nonempty (net : RayleighFadingNetwork params Ω) :
     {v | ∃ alloc, IsFeasibleAllocation params alloc ∧
-      v = method4JointStp params alloc net}.Nonempty := feasible_set_nonempty _
+      v = method4JointStp params alloc net}.Nonempty :=
+  feasible_set_nonempty (fun alloc ↦ method4JointStp params alloc net)
 
 /-- Upper boundedness of the feasible Method 4 joint STP value set. -/
 theorem optMethod4JointStp_bddAbove (net : RayleighFadingNetwork params Ω) :
@@ -741,7 +752,8 @@ def optMethod4AvgStp (net : RayleighFadingNetwork params Ω) : ℝ :=
 /-- Nonemptiness of the feasible Method 4 average STP value set. -/
 theorem optMethod4AvgStp_nonempty (net : RayleighFadingNetwork params Ω) :
     {v | ∃ alloc, IsFeasibleAllocation params alloc ∧
-      v = method4AvgStp params alloc net}.Nonempty := feasible_set_nonempty _
+      v = method4AvgStp params alloc net}.Nonempty :=
+  feasible_set_nonempty (fun alloc ↦ method4AvgStp params alloc net)
 
 /-- Upper boundedness of the feasible Method 4 average STP value set. -/
 theorem optMethod4AvgStp_bddAbove (net : RayleighFadingNetwork params Ω) :
@@ -852,7 +864,8 @@ def optPowerEqualRateMethod1JointStp (net : RayleighFadingNetwork params Ω) : �
 theorem optPowerEqualRateMethod1JointStp_nonempty (net : RayleighFadingNetwork params Ω) :
     {v | ∃ (alpha : ℝ) (h0 : 0 ≤ alpha) (h1 : alpha ≤ 1),
       v = method1JointStp params (equalRateSplit params alpha h0 h1) net}.Nonempty :=
-  equalRate_set_nonempty _
+  equalRate_set_nonempty fun alpha h0 h1 ↦
+    method1JointStp params (equalRateSplit params alpha h0 h1) net
 
 /-- Upper boundedness of the equal-rate power-optimized Method 1 joint STP value set. -/
 theorem optPowerEqualRateMethod1JointStp_bddAbove (net : RayleighFadingNetwork params Ω) :
@@ -880,7 +893,8 @@ def optPowerEqualRateMethod1ProductStp (net : RayleighFadingNetwork params Ω) :
 theorem optPowerEqualRateMethod1ProductStp_nonempty (net : RayleighFadingNetwork params Ω) :
     {v | ∃ (alpha : ℝ) (h0 : 0 ≤ alpha) (h1 : alpha ≤ 1),
       v = method1ProductStp params (equalRateSplit params alpha h0 h1) net}.Nonempty :=
-  equalRate_set_nonempty _
+  equalRate_set_nonempty fun alpha h0 h1 ↦
+    method1ProductStp params (equalRateSplit params alpha h0 h1) net
 
 /-- Upper boundedness of the equal-rate power-optimized Method 1 product STP value set. -/
 theorem optPowerEqualRateMethod1ProductStp_bddAbove (net : RayleighFadingNetwork params Ω) :
@@ -909,7 +923,8 @@ def optPowerEqualRateMethod1AvgProductStp (net : RayleighFadingNetwork params Ω
 theorem optPowerEqualRateMethod1AvgProductStp_nonempty (net : RayleighFadingNetwork params Ω) :
     {v | ∃ (alpha : ℝ) (h0 : 0 ≤ alpha) (h1 : alpha ≤ 1),
       v = method1AvgProductStp params (equalRateSplit params alpha h0 h1) net}.Nonempty :=
-  equalRate_set_nonempty _
+  equalRate_set_nonempty fun alpha h0 h1 ↦
+    method1AvgProductStp params (equalRateSplit params alpha h0 h1) net
 
 /-- Upper boundedness of the equal-rate power-optimized Method 1 average product STP value set. -/
 theorem optPowerEqualRateMethod1AvgProductStp_bddAbove (net : RayleighFadingNetwork params Ω) :
@@ -937,7 +952,8 @@ def optPowerEqualRateMethod2JointStp (net : RayleighFadingNetwork params Ω) : �
 theorem optPowerEqualRateMethod2JointStp_nonempty (net : RayleighFadingNetwork params Ω) :
     {v | ∃ (alpha : ℝ) (h0 : 0 ≤ alpha) (h1 : alpha ≤ 1),
       v = method2JointStp params (equalRateSplit params alpha h0 h1) net}.Nonempty :=
-  equalRate_set_nonempty _
+  equalRate_set_nonempty fun alpha h0 h1 ↦
+    method2JointStp params (equalRateSplit params alpha h0 h1) net
 
 /-- Upper boundedness of the equal-rate power-optimized Method 2 joint STP value set. -/
 theorem optPowerEqualRateMethod2JointStp_bddAbove (net : RayleighFadingNetwork params Ω) :
@@ -965,7 +981,8 @@ def optPowerEqualRateMethod2AvgStp (net : RayleighFadingNetwork params Ω) : ℝ
 theorem optPowerEqualRateMethod2AvgStp_nonempty (net : RayleighFadingNetwork params Ω) :
     {v | ∃ (alpha : ℝ) (h0 : 0 ≤ alpha) (h1 : alpha ≤ 1),
       v = method2AvgStp params (equalRateSplit params alpha h0 h1) net}.Nonempty :=
-  equalRate_set_nonempty _
+  equalRate_set_nonempty fun alpha h0 h1 ↦
+    method2AvgStp params (equalRateSplit params alpha h0 h1) net
 
 /-- Upper boundedness of the equal-rate power-optimized Method 2 average STP value set. -/
 theorem optPowerEqualRateMethod2AvgStp_bddAbove (net : RayleighFadingNetwork params Ω) :
@@ -993,7 +1010,8 @@ def optPowerEqualRateMethod3JointStp (net : RayleighFadingNetwork params Ω) : �
 theorem optPowerEqualRateMethod3JointStp_nonempty (net : RayleighFadingNetwork params Ω) :
     {v | ∃ (alpha : ℝ) (h0 : 0 ≤ alpha) (h1 : alpha ≤ 1),
       v = method3JointStp params (equalRateSplit params alpha h0 h1) net}.Nonempty :=
-  equalRate_set_nonempty _
+  equalRate_set_nonempty fun alpha h0 h1 ↦
+    method3JointStp params (equalRateSplit params alpha h0 h1) net
 
 /-- Upper boundedness of the equal-rate power-optimized Method 3 joint STP value set. -/
 theorem optPowerEqualRateMethod3JointStp_bddAbove (net : RayleighFadingNetwork params Ω) :
@@ -1021,7 +1039,8 @@ def optPowerEqualRateMethod3ProductStp (net : RayleighFadingNetwork params Ω) :
 theorem optPowerEqualRateMethod3ProductStp_nonempty (net : RayleighFadingNetwork params Ω) :
     {v | ∃ (alpha : ℝ) (h0 : 0 ≤ alpha) (h1 : alpha ≤ 1),
       v = method3ProductStp params (equalRateSplit params alpha h0 h1) net}.Nonempty :=
-  equalRate_set_nonempty _
+  equalRate_set_nonempty fun alpha h0 h1 ↦
+    method3ProductStp params (equalRateSplit params alpha h0 h1) net
 
 /-- Upper boundedness of the equal-rate power-optimized Method 3 product STP value set. -/
 theorem optPowerEqualRateMethod3ProductStp_bddAbove (net : RayleighFadingNetwork params Ω) :
@@ -1050,7 +1069,8 @@ def optPowerEqualRateMethod3AvgProductStp (net : RayleighFadingNetwork params Ω
 theorem optPowerEqualRateMethod3AvgProductStp_nonempty (net : RayleighFadingNetwork params Ω) :
     {v | ∃ (alpha : ℝ) (h0 : 0 ≤ alpha) (h1 : alpha ≤ 1),
       v = method3AvgProductStp params (equalRateSplit params alpha h0 h1) net}.Nonempty :=
-  equalRate_set_nonempty _
+  equalRate_set_nonempty fun alpha h0 h1 ↦
+    method3AvgProductStp params (equalRateSplit params alpha h0 h1) net
 
 /-- Upper boundedness of the equal-rate power-optimized Method 3 average product STP value set. -/
 theorem optPowerEqualRateMethod3AvgProductStp_bddAbove (net : RayleighFadingNetwork params Ω) :
@@ -1078,7 +1098,8 @@ def optPowerEqualRateMethod4JointStp (net : RayleighFadingNetwork params Ω) : �
 theorem optPowerEqualRateMethod4JointStp_nonempty (net : RayleighFadingNetwork params Ω) :
     {v | ∃ (alpha : ℝ) (h0 : 0 ≤ alpha) (h1 : alpha ≤ 1),
       v = method4JointStp params (equalRateSplit params alpha h0 h1) net}.Nonempty :=
-  equalRate_set_nonempty _
+  equalRate_set_nonempty fun alpha h0 h1 ↦
+    method4JointStp params (equalRateSplit params alpha h0 h1) net
 
 /-- Upper boundedness of the equal-rate power-optimized Method 4 joint STP value set. -/
 theorem optPowerEqualRateMethod4JointStp_bddAbove (net : RayleighFadingNetwork params Ω) :
@@ -1106,7 +1127,8 @@ def optPowerEqualRateMethod4AvgStp (net : RayleighFadingNetwork params Ω) : ℝ
 theorem optPowerEqualRateMethod4AvgStp_nonempty (net : RayleighFadingNetwork params Ω) :
     {v | ∃ (alpha : ℝ) (h0 : 0 ≤ alpha) (h1 : alpha ≤ 1),
       v = method4AvgStp params (equalRateSplit params alpha h0 h1) net}.Nonempty :=
-  equalRate_set_nonempty _
+  equalRate_set_nonempty fun alpha h0 h1 ↦
+    method4AvgStp params (equalRateSplit params alpha h0 h1) net
 
 /-- Upper boundedness of the equal-rate power-optimized Method 4 average STP value set. -/
 theorem optPowerEqualRateMethod4AvgStp_bddAbove (net : RayleighFadingNetwork params Ω) :

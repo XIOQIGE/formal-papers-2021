@@ -19,19 +19,19 @@ import Mathlib.Analysis.Asymptotics.Lemmas
 # Low-Noise and High-Noise Asymptotics of ARZF Precoding
 
 Formalization of the low-noise (`λ → 0⁺`) and high-noise (`λ → +∞`) asymptotic regimes of
-Adaptive Regularized Zero-Forcing (ARZF) precoding (Theorem 2.12 `\label{theorem_as}`), together
+Adaptive Regularized Zero-Forcing (ARZF) precoding (Theorem 2.12), together
 with concrete 2-user witness verification, following Section 2.3.2 (lines 764–778) of Bobrov,
 Chinyaev, Kuznetsov, Lu, Minenkov, Troshin, Yudakov, and Zaev (`arXiv:2107.00853v6`).
 
 ## Main declarations
 
-- **Low-noise (`λ → 0⁺`) ARZF asymptotics (`\label{theorem_as}`, part 1)**:
+- **Low-noise (`λ → 0⁺`) ARZF asymptotics (Theorem 2.12, part 1)**:
   `Papers.arxiv_2107_00853.arzfMatrix_sub_zfMatrix_norm_le`,
   `Papers.arxiv_2107_00853.arzfMatrix_tendsto_zfMatrix`,
   `Papers.arxiv_2107_00853.arzfMatrix_sub_zfMatrix_isBigO`,
   `Papers.arxiv_2107_00853.arzfPrecoder_sub_zfPrecoder_isBigO`,
   `Papers.arxiv_2107_00853.arzfPerAntennaPrecoder_sub_zfPerAntennaPrecoder_isBigO`.
-- **High-noise (`λ → +∞`) ARZF asymptotics (`\label{theorem_as}`, part 2)**:
+- **High-noise (`λ → +∞`) ARZF asymptotics (Theorem 2.12, part 2)**:
   `Papers.arxiv_2107_00853.arzfMatrix_eq_inv_smul_inv`,
   `Papers.arxiv_2107_00853.smul_arzfMatrix_eq`,
   `Papers.arxiv_2107_00853.smul_arzfMatrix_sub_mrt_mul_sq_isBigO`,
@@ -55,7 +55,7 @@ Chinyaev, Kuznetsov, Lu, Minenkov, Troshin, Yudakov, and Zaev (`arXiv:2107.00853
 ## Source correspondence
 
 Corresponds to `interacttfssample_cond.tex`
-(`arXiv:2107.00853v6`), Section 2.3.2, Theorem 2.12 (`\label{theorem_as}`, lines 765–776):
+(`arXiv:2107.00853v6`), Section 2.3.2, Theorem 2.12 (lines 765–776):
 - Low-noise regime (`λ → 0⁺`): `arzfMatrix_sub_zfMatrix_norm_le`, `arzfMatrix_tendsto_zfMatrix`,
   `arzfMatrix_sub_zfMatrix_isBigO`, `arzfPrecoder_sub_zfPrecoder_isBigO`, and
   `arzfPerAntennaPrecoder_sub_zfPerAntennaPrecoder_isBigO`.
@@ -66,7 +66,7 @@ Corresponds to `interacttfssample_cond.tex`
 
 ## Formalization notes
 
-In Theorem 2.12 (`\label{theorem_as}`, line 771), the source writes
+In Theorem 2.12 (line 771), the source writes
 `W_ARZF(V) = W_MRT(V) S² + O(λ⁻¹)` as `λ → +∞`. For the unnormalized matrix
 `W_ARZF^0(V, s, λ) = Vᴴ (V Vᴴ + λ S⁻²)⁻¹`, factoring out `λ` yields
 `W_ARZF^0(V, s, λ) = λ⁻¹ W_MRT^0(V) S² + O(λ⁻²)` (equivalently
@@ -78,7 +78,7 @@ correspondingly for per-antenna normalization) at rate `O(λ⁻¹)`, rather than
 (`## Formalization Notes`) and `AsymptoticErrata.lean` for formal counterexamples.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2107_00853
 
@@ -156,7 +156,7 @@ theorem arzfMatrix_sub_zfMatrix_norm_le {ιL : Type*} [Fintype ιL] [DecidableEq
   exact (frobenius_norm_mul_le (zfMatrix V) _).trans
     (mul_le_mul_of_nonneg_left hSum (norm_nonneg _))
 
-/-- Low-noise convergence (`\label{theorem_as}`, part 1): as `λ → 0⁺`, `arzfMatrix V s lam`
+/-- Low-noise convergence (Theorem 2.12, part 1): as `λ → 0⁺`, `arzfMatrix V s lam`
 converges to `zfMatrix V` when `V * Vᴴ` is invertible and `∀ l, s l ≠ 0`. -/
 theorem arzfMatrix_tendsto_zfMatrix {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     (V : Matrix ιL (Fin T) ℂ) {s : ιL → ℝ} (hs : ∀ l, s l ≠ 0)
@@ -192,7 +192,7 @@ theorem arzfMatrix_tendsto_zfMatrix {ιL : Type*} [Fintype ιL] [DecidableEq ιL
   simpa only [C, D, mul_assoc] using
     arzfMatrix_sub_zfMatrix_norm_le V hs hV (by simpa only [D, mul_assoc] using hlt)
 
-/-- Low-noise convergence rate (`\label{theorem_as}`, part 1):
+/-- Low-noise convergence rate (Theorem 2.12, part 1):
 `arzfMatrix V s lam - zfMatrix V = O(lam)` as `lam → 0⁺` when `V * Vᴴ` is invertible and
 `∀ l, s l ≠ 0`. -/
 theorem arzfMatrix_sub_zfMatrix_isBigO {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
@@ -239,7 +239,7 @@ private lemma zfMatrix_ne_zero_of_isUnit {ιL : Type*} [Fintype ιL] [DecidableE
   have h00 := congr_fun (congr_fun h1 l₀) l₀
   simp at h00
 
-/-- Low-noise convergence rate for total-power normalized ARZF (`\label{theorem_as}`, part 1):
+/-- Low-noise convergence rate for total-power normalized ARZF (Theorem 2.12, part 1):
 `arzfPrecoder V s lam P - zfPrecoder V P = O(lam)` as `lam → 0⁺`. -/
 theorem arzfPrecoder_sub_zfPrecoder_isBigO {ιL : Type*} [Fintype ιL] [DecidableEq ιL]
     {T : ℕ} (V : Matrix ιL (Fin T) ℂ) {s : ιL → ℝ} (hs : ∀ l, s l ≠ 0)
@@ -258,7 +258,7 @@ theorem arzfPrecoder_sub_zfPrecoder_isBigO {ιL : Type*} [Fintype ιL] [Decidabl
     rw [hZero]
     exact isBigO_zero _ _
 
-/-- Low-noise convergence rate for per-antenna normalized ARZF (`\label{theorem_as}`, part 1):
+/-- Low-noise convergence rate for per-antenna normalized ARZF (Theorem 2.12, part 1):
 `arzfPerAntennaPrecoder V s lam P - zfPerAntennaPrecoder V P = O(lam)` as `lam → 0⁺`. -/
 theorem arzfPerAntennaPrecoder_sub_zfPerAntennaPrecoder_isBigO
     {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ} [NeZero T]
@@ -339,7 +339,7 @@ private lemma arzfRegMatrix_one_inv {ιL : Type*} [Fintype ιL] [DecidableEq ιL
     have hsl : s l ≠ 0 := hs l
     exact Complex.ofReal_ne_zero.mpr (by positivity)
 
-/-- Rescaled high-noise asymptotic rate (`\label{theorem_as}`, part 2):
+/-- Rescaled high-noise asymptotic rate (Theorem 2.12, part 2):
 `(lam : ℂ) • arzfMatrix V s lam - mrtMatrix V * diag(s_l²) = O(lam⁻¹)` as `lam → +∞`. -/
 theorem smul_arzfMatrix_sub_mrt_mul_sq_isBigO
     {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
@@ -412,7 +412,7 @@ theorem smul_arzfMatrix_sub_mrt_mul_sq_isBigO
   simp only [Matrix.mul_add, Matrix.mul_sub, Matrix.mul_one, Matrix.mul_neg]
   abel
 
-/-- High-noise asymptotic rate (`\label{theorem_as}`, part 2, repaired with `λ⁻¹` factor):
+/-- High-noise asymptotic rate (Theorem 2.12, part 2, repaired with `λ⁻¹` factor):
 `arzfMatrix V s lam - (lam⁻¹ : ℂ) • (mrtMatrix V * diag(s_l²)) = O(lam⁻²)` as `lam → +∞`. -/
 theorem arzfMatrix_atTop_isBigO {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     (V : Matrix ιL (Fin T) ℂ) {s : ιL → ℝ} (hs : ∀ l, s l ≠ 0) :
@@ -512,7 +512,7 @@ private lemma mrtMatrix_mul_diag_ne_zero {ιL : Type*} [Fintype ιL] [DecidableE
       _ = 0 := Matrix.zero_mul _
   rw [← Matrix.conjTranspose_conjTranspose V, ← mrtMatrix_def, hMRT, Matrix.conjTranspose_zero]
 
-/-- High-noise convergence rate for total-power normalized ARZF (`\label{theorem_as}`, part 2,
+/-- High-noise convergence rate for total-power normalized ARZF (Theorem 2.12, part 2,
 repaired): `arzfPrecoder V s lam P - totalPowerNormalize (mrtMatrix V * S²) P = O(lam⁻¹)` as
 `lam → +∞`, and `totalPowerNormalize (mrtMatrix V * S²) P = mrtPrecoder (S² * V) P`. -/
 theorem arzfPrecoder_atTop_isBigO {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
@@ -533,7 +533,7 @@ theorem arzfPrecoder_atTop_isBigO {ιL : Type*} [Fintype ιL] [DecidableEq ιL] 
       ← totalPowerNormalize_pos_smul (arzfMatrix V s lam) P hlam]
   · rw [mrtPrecoder_def, mrtMatrix_mul_diag_eq]
 
-/-- High-noise convergence rate for per-antenna normalized ARZF (`\label{theorem_as}`, part 2,
+/-- High-noise convergence rate for per-antenna normalized ARZF (Theorem 2.12, part 2,
 repaired): `arzfPerAntennaPrecoder V s lam P - perAntennaNormalize (mrtMatrix V * S²) P = O(lam⁻¹)`
 as `lam → +∞`, and
 `perAntennaNormalize (mrtMatrix V * S²) P = mrtPerAntennaPrecoder (S² * V) P`. -/

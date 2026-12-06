@@ -62,6 +62,10 @@ open scoped RealInnerProductSpace
 
 section ModelFitting
 
+open TauCeti
+  (finiteMean_eq_inv_smul_sum sum_sub_finiteMean sampleSecondMoment sampleSecondMoment_apply
+    posSemidef_sampleSecondMoment)
+
 /-- Sample mean of feature coordinate `s` over `N` training samples (Eq. (22)). -/
 noncomputable def sampleFeatureMean {N q : ℕ} (g : Fin N → Fin q → ℝ) (s : Fin q) : ℝ :=
   (∑ L : Fin N, g L s) / (N : ℝ)
@@ -71,11 +75,11 @@ theorem sampleFeatureMean_def {N q : ℕ} (g : Fin N → Fin q → ℝ) :
     sampleFeatureMean g s = (∑ L : Fin N, g L s) / (N : ℝ) := by rfl
 theorem sampleFeatureMean_eq_finiteMean {N q : ℕ} (g : Fin N → Fin q → ℝ) (s : Fin q) :
     sampleFeatureMean g s = TauCeti.finiteMean ℝ (fun L ↦ g L s) := by
-  rw [sampleFeatureMean_apply, TauCeti.finiteMean_eq_inv_smul_sum, Fintype.card_fin,
+  rw [sampleFeatureMean_apply, finiteMean_eq_inv_smul_sum, Fintype.card_fin,
     smul_eq_mul, div_eq_inv_mul]
 theorem sum_sub_sampleFeatureMean {N q : ℕ} (g : Fin N → Fin q → ℝ) (s : Fin q) :
     ∑ L : Fin N, (g L s - sampleFeatureMean g s) = 0 := by
-  simpa [← sampleFeatureMean_eq_finiteMean] using TauCeti.sum_sub_finiteMean (R := ℝ) (g · s)
+  simpa [← sampleFeatureMean_eq_finiteMean] using sum_sub_finiteMean (R := ℝ) (g · s)
 
 /-- Vector-valued empirical feature mean in `EuclideanSpace ℝ (Fin q)`. -/
 noncomputable def sampleFeatureMeanVec {N q : ℕ} (g : Fin N → EuclideanSpace ℝ (Fin q)) :
@@ -89,8 +93,8 @@ theorem sampleFeatureMeanVec_eq_finiteMean {N q : ℕ} (g : Fin N → EuclideanS
     sampleFeatureMeanVec g = TauCeti.finiteMean ℝ g := by
   ext s
   rw [sampleFeatureMeanVec_apply, ← sampleFeatureMean_apply (fun L s' ↦ g L s') s,
-    sampleFeatureMean_eq_finiteMean, TauCeti.finiteMean_eq_inv_smul_sum,
-    TauCeti.finiteMean_eq_inv_smul_sum, Fintype.card_fin, PiLp.smul_apply, smul_eq_mul,
+    sampleFeatureMean_eq_finiteMean, finiteMean_eq_inv_smul_sum,
+    finiteMean_eq_inv_smul_sum, Fintype.card_fin, PiLp.smul_apply, smul_eq_mul,
     smul_eq_mul]
   congr 1; simp [Finset.sum_apply]
 
@@ -108,14 +112,14 @@ theorem sampleFeatureScatter_eq_card_smul_sampleSecondMoment {N q : ℕ} (hN : 0
     (g : Fin N → Fin q → ℝ) : sampleFeatureScatter g =
       (N : ℝ) • TauCeti.sampleSecondMoment (fun L a ↦ g L a - sampleFeatureMean g a) := by
   have hN0 : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
-  ext a b; rw [sampleFeatureScatter_apply, Matrix.smul_apply, TauCeti.sampleSecondMoment_apply,
-    TauCeti.finiteMean_eq_inv_smul_sum, Fintype.card_fin, smul_eq_mul, smul_eq_mul,
+  ext a b; rw [sampleFeatureScatter_apply, Matrix.smul_apply, sampleSecondMoment_apply,
+    finiteMean_eq_inv_smul_sum, Fintype.card_fin, smul_eq_mul, smul_eq_mul,
     ← mul_assoc, mul_inv_cancel₀ hN0, one_mul]; simp only [star_trivial]
 theorem inv_card_smul_sampleFeatureScatter_eq_sampleSecondMoment {N q : ℕ}
     (g : Fin N → Fin q → ℝ) : (N : ℝ)⁻¹ • sampleFeatureScatter g =
       TauCeti.sampleSecondMoment (fun L a ↦ g L a - sampleFeatureMean g a) := by
-  ext a b; rw [Matrix.smul_apply, sampleFeatureScatter_apply, TauCeti.sampleSecondMoment_apply,
-    TauCeti.finiteMean_eq_inv_smul_sum, Fintype.card_fin, smul_eq_mul, smul_eq_mul]
+  ext a b; rw [Matrix.smul_apply, sampleFeatureScatter_apply, sampleSecondMoment_apply,
+    finiteMean_eq_inv_smul_sum, Fintype.card_fin, smul_eq_mul, smul_eq_mul]
   simp only [star_trivial]
 theorem sampleFeatureScatter_eq_card_smul_sampleCovariance {N q : ℕ} (hN : 0 < N)
     (g : Fin N → Fin q → ℝ) : sampleFeatureScatter g = (N : ℝ) • Matrix.sampleCovariance
@@ -131,7 +135,7 @@ theorem sampleFeatureScatter_posSemidef {N q : ℕ} (g : Fin N → Fin q → ℝ
   · have hz : sampleFeatureScatter g = 0 := by ext a b; simp
     rw [hz]; exact Matrix.PosSemidef.zero
   · rw [sampleFeatureScatter_eq_card_smul_sampleSecondMoment hN g]
-    exact (TauCeti.posSemidef_sampleSecondMoment _).smul (Nat.cast_nonneg N)
+    exact (posSemidef_sampleSecondMoment _).smul (Nat.cast_nonneg N)
 
 /-- Sample scatter matrix of `N` vector-valued observations in `EuclideanSpace ℝ (Fin q)`. -/
 noncomputable def sampleFeatureScatterVec {N q : ℕ} (g : Fin N → EuclideanSpace ℝ (Fin q)) :
@@ -179,7 +183,7 @@ theorem mahalanobisDissimilarity_sampleSecondMoment_eq {N q : ℕ} (hN : 0 < N)
       (N : ℝ) * mahalanobisDissimilarity (sampleFeatureMeanVec train)
         (sampleFeatureScatterVec train) g := by
   have hsc : (N : ℝ)⁻¹ • sampleFeatureScatterVec train =
-      TauCeti.sampleSecondMoment fun L a ↦ train L a - sampleFeatureMeanVec train a := by
+      sampleSecondMoment fun L a ↦ train L a - sampleFeatureMeanVec train a := by
     rw [sampleFeatureScatterVec_def, inv_card_smul_sampleFeatureScatter_eq_sampleSecondMoment]
     simp only [sampleFeatureMeanVec_apply, sampleFeatureMean_apply]
   rw [← hsc]; exact mahalanobisDissimilarity_smul_inv_card hN _ _ g
@@ -291,17 +295,17 @@ def SeamCellPosture.toNuclei {P : ℕ} (p : SeamCellPosture P) :
     Fin (2 * P) → EuclideanSpace ℝ (Fin 3) := fun v ↦
   if v.val % 2 = 0 then p.left ⟨v.val / 2, by omega⟩ else p.right ⟨v.val / 2, by omega⟩
 theorem SeamCellPosture.toNuclei_def {P : ℕ} (p : SeamCellPosture P) : p.toNuclei = fun v ↦
-    if v.val % 2 = 0 then p.left ⟨v.val / 2, by omega⟩ else p.right ⟨v.val / 2, by omega⟩ := by
-  rfl
+    if v.val % 2 = 0 then p.left ⟨v.val / 2, by omega⟩
+    else p.right ⟨v.val / 2, by omega⟩ := by rfl
 @[simp] theorem SeamCellPosture.toNuclei_even {P : ℕ} (p : SeamCellPosture P) (i : Fin P) :
     p.toNuclei ⟨2 * i.val, by omega⟩ = p.left i := by
   have hev : (2 * i.val) % 2 = 0 := by omega
   have hdiv : (2 * i.val) / 2 = i.val := by omega
-  simp [SeamCellPosture.toNuclei, hev, hdiv]
+  rw [SeamCellPosture.toNuclei_def p]; simp [hev, hdiv]
 @[simp] theorem SeamCellPosture.toNuclei_odd {P : ℕ} (p : SeamCellPosture P) (i : Fin P) :
     p.toNuclei ⟨2 * i.val + 1, by omega⟩ = p.right i := by
   have hdiv : (2 * i.val + 1) / 2 = i.val := by omega
-  simp [SeamCellPosture.toNuclei, hdiv]
+  rw [SeamCellPosture.toNuclei_def p]; simp [hdiv]
 
 /-- Posture induced by a tuple map `φ : Fin (2 * P) → Fin n₂` into observed centroids `obs`. -/
 def postureOfTuple {P n₂ : ℕ} (obs : Fin n₂ → EuclideanSpace ℝ (Fin 3))
@@ -350,7 +354,7 @@ theorem pairDistance_def {P : ℕ} (p : SeamCellPosture P) :
 @[simp, grind =] theorem pairDistance_apply {P : ℕ} (p : SeamCellPosture P) (i : Fin P) :
     pairDistance p i = ‖p.left i - p.right i‖ := by rfl
 theorem pairDistance_nonneg {P : ℕ} (p : SeamCellPosture P) (i : Fin P) :
-    0 ≤ pairDistance p i := norm_nonneg _
+    0 ≤ pairDistance p i := norm_nonneg (p.left i - p.right i)
 theorem pairDistance_pos_of_ne {P : ℕ} {p : SeamCellPosture P} {i : Fin P}
     (hne : p.left i ≠ p.right i) : 0 < pairDistance p i := norm_sub_pos_iff.mpr hne
 theorem pairDistance_map_isometry {P : ℕ}
@@ -370,7 +374,8 @@ theorem leftChordLength_def {P : ℕ} (p : SeamCellPosture P) : leftChordLength 
 @[simp, grind =] theorem leftChordLength_apply {P : ℕ} (p : SeamCellPosture P) (i : Fin (P - 1)) :
     leftChordLength p i = ‖p.left ⟨i.val + 1, by omega⟩ - p.left ⟨i.val, by omega⟩‖ := by rfl
 theorem leftChordLength_nonneg {P : ℕ} (p : SeamCellPosture P) (i : Fin (P - 1)) :
-    0 ≤ leftChordLength p i := norm_nonneg _
+    0 ≤ leftChordLength p i :=
+  norm_nonneg (p.left ⟨i.val + 1, by omega⟩ - p.left ⟨i.val, by omega⟩)
 theorem leftChordLength_pos_of_ne {P : ℕ} {p : SeamCellPosture P} {i : Fin (P - 1)}
     (hne : p.left ⟨i.val + 1, by omega⟩ ≠ p.left ⟨i.val, by omega⟩) :
     0 < leftChordLength p i := norm_sub_pos_iff.mpr hne
@@ -393,7 +398,8 @@ theorem rightChordLength_def {P : ℕ} (p : SeamCellPosture P) : rightChordLengt
     (i : Fin (P - 1)) : rightChordLength p i =
       ‖p.right ⟨i.val + 1, by omega⟩ - p.right ⟨i.val, by omega⟩‖ := by rfl
 theorem rightChordLength_nonneg {P : ℕ} (p : SeamCellPosture P) (i : Fin (P - 1)) :
-    0 ≤ rightChordLength p i := norm_nonneg _
+    0 ≤ rightChordLength p i :=
+  norm_nonneg (p.right ⟨i.val + 1, by omega⟩ - p.right ⟨i.val, by omega⟩)
 theorem rightChordLength_pos_of_ne {P : ℕ} {p : SeamCellPosture P} {i : Fin (P - 1)}
     (hne : p.right ⟨i.val + 1, by omega⟩ ≠ p.right ⟨i.val, by omega⟩) :
     0 < rightChordLength p i := norm_sub_pos_iff.mpr hne
@@ -640,8 +646,8 @@ theorem pairDistanceRatio_map_isometry {P : ℕ}
     {f : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)} (hf : Isometry f)
     (p : SeamCellPosture P) (i : Fin (P - 1)) :
     pairDistanceRatio (p.map f) i = pairDistanceRatio p i := by
-  rw [pairDistanceRatio_apply, pairDistanceRatio_apply, pairDistance_map_isometry hf,
-    pairDistance_map_isometry hf]
+  rw [pairDistanceRatio_apply (p.map f) i, pairDistanceRatio_apply p i,
+    pairDistance_map_isometry hf p, pairDistance_map_isometry hf p]
 theorem pairDistanceRatio_translate {P : ℕ} (a : EuclideanSpace ℝ (Fin 3)) (p : SeamCellPosture P)
     (i : Fin (P - 1)) : pairDistanceRatio (p.translate a) i = pairDistanceRatio p i :=
   pairDistanceRatio_map_isometry (isometry_add_right a) p i
@@ -655,7 +661,8 @@ theorem midpointDistance_def {P : ℕ} (p : SeamCellPosture P) : midpointDistanc
     (i : Fin (P - 1)) : midpointDistance p i =
       ‖pairMidpoint p ⟨i.val + 1, by omega⟩ - pairMidpoint p ⟨i.val, by omega⟩‖ := by rfl
 theorem midpointDistance_nonneg {P : ℕ} (p : SeamCellPosture P) (i : Fin (P - 1)) :
-    0 ≤ midpointDistance p i := norm_nonneg _
+    0 ≤ midpointDistance p i :=
+  norm_nonneg (pairMidpoint p ⟨i.val + 1, by omega⟩ - pairMidpoint p ⟨i.val, by omega⟩)
 theorem midpointDistance_pos {P : ℕ} {p : SeamCellPosture P} {i : Fin (P - 1)}
     (hne : pairMidpoint p ⟨i.val + 1, by omega⟩ ≠ pairMidpoint p ⟨i.val, by omega⟩) :
     0 < midpointDistance p i := norm_sub_pos_iff.mpr hne
@@ -693,7 +700,7 @@ theorem sideCosineSimilarity_mem_Icc {P : ℕ} {p : SeamCellPosture P} {i : Fin 
   exact abs_real_inner_le_norm _ _
 theorem sideCosineSimilarity_mem_Icc_uncond {P : ℕ} (p : SeamCellPosture P) (i : Fin (P - 1)) :
     sideCosineSimilarity p i ∈ Set.Icc (-1 : ℝ) 1 := by
-  rw [sideCosineSimilarity_apply, Set.mem_Icc, ← abs_le]; exact inner_div_norms_abs_le_one _ _
+  rw [sideCosineSimilarity_apply p i, Set.mem_Icc, ← abs_le]; exact inner_div_norms_abs_le_one _ _
 theorem sideCosineSimilarity_translate {P : ℕ} (a : EuclideanSpace ℝ (Fin 3))
     (p : SeamCellPosture P) (i : Fin (P - 1)) :
     sideCosineSimilarity (p.translate a) i = sideCosineSimilarity p i := by
@@ -715,7 +722,8 @@ theorem lateralTwistAngle_def {P : ℕ} (p : SeamCellPosture P) : lateralTwistAn
       (p.left ⟨i.val, by omega⟩ - p.right ⟨i.val, by omega⟩)
       (p.right ⟨i.val, by omega⟩ - p.right ⟨i.val + 1, by omega⟩) := by rfl
 theorem lateralTwistAngle_mem_Ioc {P : ℕ} (p : SeamCellPosture P) (i : Fin (P - 1)) :
-    lateralTwistAngle p i ∈ Set.Ioc (-1 : ℝ) 1 := div_pi_arctan2_mem_Ioc _ _
+    lateralTwistAngle p i ∈ Set.Ioc (-1 : ℝ) 1 := by
+  rw [lateralTwistAngle_apply p i]; exact div_pi_arctan2_mem_Ioc _ _
 theorem neg_one_lt_lateralTwistAngle {P : ℕ} (p : SeamCellPosture P) (i : Fin (P - 1)) :
     -1 < lateralTwistAngle p i := (lateralTwistAngle_mem_Ioc p i).1
 theorem lateralTwistAngle_le_one {P : ℕ} (p : SeamCellPosture P) (i : Fin (P - 1)) :
@@ -740,7 +748,8 @@ theorem axialTwistAngle_def {P : ℕ} (p : SeamCellPosture P) : axialTwistAngle 
       (p.right ⟨i.val + 1, by omega⟩ - p.right ⟨i.val, by omega⟩)
       (p.left ⟨i.val + 1, by omega⟩ - p.right ⟨i.val + 1, by omega⟩) := by rfl
 theorem axialTwistAngle_mem_Ioc {P : ℕ} (p : SeamCellPosture P) (i : Fin (P - 1)) :
-    axialTwistAngle p i ∈ Set.Ioc (-1 : ℝ) 1 := div_pi_arctan2_mem_Ioc _ _
+    axialTwistAngle p i ∈ Set.Ioc (-1 : ℝ) 1 := by
+  rw [axialTwistAngle_apply p i]; exact div_pi_arctan2_mem_Ioc _ _
 theorem neg_one_lt_axialTwistAngle {P : ℕ} (p : SeamCellPosture P) (i : Fin (P - 1)) :
     -1 < axialTwistAngle p i := (axialTwistAngle_mem_Ioc p i).1
 theorem axialTwistAngle_le_one {P : ℕ} (p : SeamCellPosture P) (i : Fin (P - 1)) :
@@ -763,7 +772,8 @@ theorem midpointBendAngleRaw_def {P : ℕ} (p : SeamCellPosture P) : midpointBen
       (pairMidpoint p ⟨i.val + 1, by omega⟩ - pairMidpoint p ⟨i.val, by omega⟩)
       (pairMidpoint p ⟨i.val + 2, by omega⟩ - pairMidpoint p ⟨i.val + 1, by omega⟩) := by rfl
 theorem midpointBendAngleRaw_mem_Icc {P : ℕ} (p : SeamCellPosture P) (i : Fin (P - 2)) :
-    midpointBendAngleRaw p i ∈ Set.Icc (0 : ℝ) 180 := angleDeg3_mem_Icc _ _
+    midpointBendAngleRaw p i ∈ Set.Icc (0 : ℝ) 180 := by
+  rw [midpointBendAngleRaw_apply p i]; exact angleDeg3_mem_Icc _ _
 theorem midpointBendAngleRaw_translate {P : ℕ} (a : EuclideanSpace ℝ (Fin 3))
     (p : SeamCellPosture P) (i : Fin (P - 2)) :
     midpointBendAngleRaw (p.translate a) i = midpointBendAngleRaw p i := by
@@ -782,7 +792,8 @@ theorem midpointBendAngle_def {P : ℕ} (p : SeamCellPosture P) : midpointBendAn
       (pairMidpoint p ⟨i.val, by omega⟩ - pairMidpoint p ⟨i.val + 1, by omega⟩)
       (pairMidpoint p ⟨i.val + 2, by omega⟩ - pairMidpoint p ⟨i.val + 1, by omega⟩) := by rfl
 theorem midpointBendAngle_mem_Icc {P : ℕ} (p : SeamCellPosture P) (i : Fin (P - 2)) :
-    midpointBendAngle p i ∈ Set.Icc (0 : ℝ) 180 := angleDeg3_mem_Icc _ _
+    midpointBendAngle p i ∈ Set.Icc (0 : ℝ) 180 := by
+  rw [midpointBendAngle_apply p i]; exact angleDeg3_mem_Icc _ _
 theorem midpointBendAngle_translate {P : ℕ} (a : EuclideanSpace ℝ (Fin 3)) (p : SeamCellPosture P)
     (i : Fin (P - 2)) : midpointBendAngle (p.translate a) i = midpointBendAngle p i := by
   simp only [midpointBendAngle_apply, pairMidpoint_translate, add_sub_add_right_eq_sub]
@@ -820,11 +831,23 @@ noncomputable def flatCollinearPosture : SeamCellPosture 3 where
   left j := WithLp.toLp 2 ![-1, (j.val : ℝ), 0]
   right j := WithLp.toLp 2 ![1, (j.val : ℝ), 0]
 
+theorem flatCollinearPosture_def :
+    flatCollinearPosture =
+      { left := fun j ↦ WithLp.toLp 2 ![-1, (j.val : ℝ), 0],
+        right := fun j ↦ WithLp.toLp 2 ![1, (j.val : ℝ), 0] } := by
+  rfl
+
 /-- Non-degenerate folded-back `SeamCellPosture 3` (`M_0 = (0,0,0)`, `M_1 = (0,1,0)`,
 `M_2 = (0,-1,0)`). -/
 noncomputable def foldedBackPosture : SeamCellPosture 3 where
   left j := WithLp.toLp 2 ![-1, if j.val = 2 then -1 else (j.val : ℝ), 0]
   right j := WithLp.toLp 2 ![1, if j.val = 2 then -1 else (j.val : ℝ), 0]
+
+theorem foldedBackPosture_def :
+    foldedBackPosture =
+      { left := fun j ↦ WithLp.toLp 2 ![-1, if j.val = 2 then -1 else (j.val : ℝ), 0],
+        right := fun j ↦ WithLp.toLp 2 ![1, if j.val = 2 then -1 else (j.val : ℝ), 0] } := by
+  rfl
 
 theorem flatCollinearPosture_nondegenerate :
     (∀ j : Fin 3, flatCollinearPosture.left j ≠ flatCollinearPosture.right j) ∧
@@ -925,7 +948,7 @@ theorem planarAngleRaw_def {P : ℕ} (p : SeamCellPosture P) : planarAngleRaw p 
     (180 / Real.pi) * (⟪u, v⟫ / (‖u‖ * ‖v‖)) := by rfl
 /-- The literal Eq. (53) formula vanishes identically on all postures. -/
 theorem planarAngleRaw_eq_zero {P : ℕ} (p : SeamCellPosture P) (i : Fin (P - 2)) :
-    planarAngleRaw p i = 0 := by simp [planarAngleRaw_apply]
+    planarAngleRaw p i = 0 := by rw [planarAngleRaw_apply p i]; simp
 
 /-- Repaired planar intersection dihedral angle (Eq. (53)): replaces `M_{i+1} - M_{i+1}`
 with `M_{i+2} - M_{i+1}`, restores `arccos`, and uses the interior-angle orientation
@@ -946,7 +969,8 @@ theorem planarAngle_def {P : ℕ} (p : SeamCellPosture P) : planarAngle p = fun 
       (cross3 w (pairMidpoint p ⟨i.val + 2, by omega⟩ - pairMidpoint p ⟨i.val + 1, by omega⟩)) := by
   rfl
 theorem planarAngle_mem_Icc {P : ℕ} (p : SeamCellPosture P) (i : Fin (P - 2)) :
-    planarAngle p i ∈ Set.Icc (0 : ℝ) 180 := angleDeg3_mem_Icc _ _
+    planarAngle p i ∈ Set.Icc (0 : ℝ) 180 := by
+  rw [planarAngle_apply p i]; exact angleDeg3_mem_Icc _ _
 theorem planarAngle_translate {P : ℕ} (a : EuclideanSpace ℝ (Fin 3)) (p : SeamCellPosture P)
     (i : Fin (P - 2)) : planarAngle (p.translate a) i = planarAngle p i := by
   simp only [planarAngle_apply, SeamCellPosture.translate_left, SeamCellPosture.translate_right,
@@ -1007,6 +1031,16 @@ noncomputable def bentRightAnglePosture : SeamCellPosture 3 where
   right j :=
     if j.val = 0 then WithLp.toLp 2 ![1, 0, 0]
     else if j.val = 1 then WithLp.toLp 2 ![1, 1, 0] else WithLp.toLp 2 ![1, 1, 1]
+
+theorem bentRightAnglePosture_def :
+    bentRightAnglePosture =
+      { left := fun j ↦
+          if j.val = 0 then WithLp.toLp 2 ![-1, 0, 0]
+          else if j.val = 1 then WithLp.toLp 2 ![-1, 1, 0] else WithLp.toLp 2 ![-1, 1, 1],
+        right := fun j ↦
+          if j.val = 0 then WithLp.toLp 2 ![1, 0, 0]
+          else if j.val = 1 then WithLp.toLp 2 ![1, 1, 0] else WithLp.toLp 2 ![1, 1, 1] } := by
+  rfl
 
 theorem bentRightAnglePosture_nondegenerate :
     (∀ j : Fin 3, bentRightAnglePosture.left j ≠ bentRightAnglePosture.right j) ∧
@@ -1100,7 +1134,8 @@ theorem sumPairDistanceRatio_nonneg {P : ℕ} (p : SeamCellPosture P) :
     0 ≤ sumPairDistanceRatio p := Finset.sum_nonneg fun i _ ↦ pairDistanceRatio_nonneg p i
 theorem sumPairDistanceRatio_translate {P : ℕ} (a : EuclideanSpace ℝ (Fin 3))
     (p : SeamCellPosture P) : sumPairDistanceRatio (p.translate a) = sumPairDistanceRatio p := by
-  simp only [sumPairDistanceRatio_apply, pairDistanceRatio_translate]
+  simp only [sumPairDistanceRatio_apply (p.translate a), sumPairDistanceRatio_apply p,
+    pairDistanceRatio_translate]
 
 /-- Posture-wide sum of consecutive midpoint distances (*Posture*, Supp Fig. 3B). -/
 noncomputable def sumMidpointDistance {P : ℕ} (p : SeamCellPosture P) : ℝ :=
@@ -1113,7 +1148,8 @@ theorem sumMidpointDistance_nonneg {P : ℕ} (p : SeamCellPosture P) :
     0 ≤ sumMidpointDistance p := Finset.sum_nonneg fun i _ ↦ midpointDistance_nonneg p i
 theorem sumMidpointDistance_translate {P : ℕ} (a : EuclideanSpace ℝ (Fin 3))
     (p : SeamCellPosture P) : sumMidpointDistance (p.translate a) = sumMidpointDistance p := by
-  simp only [sumMidpointDistance_apply, midpointDistance_translate]
+  simp only [sumMidpointDistance_apply (p.translate a), sumMidpointDistance_apply p,
+    midpointDistance_translate]
 
 /-- Posture-wide sum of side cosine similarities (*Posture*, Supp Fig. 3C). -/
 noncomputable def sumSideCosineSimilarity {P : ℕ} (p : SeamCellPosture P) : ℝ :=
@@ -1129,7 +1165,8 @@ theorem sumSideCosineSimilarity_mem_Icc {P : ℕ} (p : SeamCellPosture P) :
 theorem sumSideCosineSimilarity_translate {P : ℕ} (a : EuclideanSpace ℝ (Fin 3))
     (p : SeamCellPosture P) :
     sumSideCosineSimilarity (p.translate a) = sumSideCosineSimilarity p := by
-  simp only [sumSideCosineSimilarity_apply, sideCosineSimilarity_translate]
+  simp only [sumSideCosineSimilarity_apply (p.translate a), sumSideCosineSimilarity_apply p,
+    sideCosineSimilarity_translate]
 
 /-- Posture-wide sum of lateral twist angles (*Posture*, Supp Fig. 3D). -/
 noncomputable def sumLateralTwistAngle {P : ℕ} (p : SeamCellPosture P) : ℝ :=
@@ -1144,7 +1181,8 @@ theorem sumLateralTwistAngle_mem_Ioc {P : ℕ} (hP : 1 < P) (p : SeamCellPosture
   rw [mul_neg, mul_one] at h; exact h
 theorem sumLateralTwistAngle_translate {P : ℕ} (a : EuclideanSpace ℝ (Fin 3))
     (p : SeamCellPosture P) : sumLateralTwistAngle (p.translate a) = sumLateralTwistAngle p := by
-  simp only [sumLateralTwistAngle_apply, lateralTwistAngle_translate]
+  simp only [sumLateralTwistAngle_apply (p.translate a), sumLateralTwistAngle_apply p,
+    lateralTwistAngle_translate]
 
 /-- Posture-wide sum of axial twist angles (*Posture*, Supp Fig. 3E). -/
 noncomputable def sumAxialTwistAngle {P : ℕ} (p : SeamCellPosture P) : ℝ :=
@@ -1159,7 +1197,8 @@ theorem sumAxialTwistAngle_mem_Ioc {P : ℕ} (hP : 1 < P) (p : SeamCellPosture P
   rw [mul_neg, mul_one] at h; exact h
 theorem sumAxialTwistAngle_translate {P : ℕ} (a : EuclideanSpace ℝ (Fin 3))
     (p : SeamCellPosture P) : sumAxialTwistAngle (p.translate a) = sumAxialTwistAngle p := by
-  simp only [sumAxialTwistAngle_apply, axialTwistAngle_translate]
+  simp only [sumAxialTwistAngle_apply (p.translate a), sumAxialTwistAngle_apply p,
+    axialTwistAngle_translate]
 
 /-- Posture-wide sum of repaired midpoint bend angles (*Posture*, Supp Fig. 3F). -/
 noncomputable def sumMidpointBendAngle {P : ℕ} (p : SeamCellPosture P) : ℝ :=
@@ -1174,7 +1213,8 @@ theorem sumMidpointBendAngle_mem_Icc {P : ℕ} (p : SeamCellPosture P) :
   rw [mul_zero, mul_comm ((P - 2 : ℕ) : ℝ) 180] at h; exact h
 theorem sumMidpointBendAngle_translate {P : ℕ} (a : EuclideanSpace ℝ (Fin 3))
     (p : SeamCellPosture P) : sumMidpointBendAngle (p.translate a) = sumMidpointBendAngle p := by
-  simp only [sumMidpointBendAngle_apply, midpointBendAngle_translate]
+  simp only [sumMidpointBendAngle_apply (p.translate a), sumMidpointBendAngle_apply p,
+    midpointBendAngle_translate]
 
 /-- Posture-wide sum of repaired planar intersection angles (*Posture*, Supp Fig. 3G). -/
 noncomputable def sumPlanarAngle {P : ℕ} (p : SeamCellPosture P) : ℝ :=
@@ -1189,13 +1229,21 @@ theorem sumPlanarAngle_mem_Icc {P : ℕ} (p : SeamCellPosture P) :
   rw [mul_zero, mul_comm ((P - 2 : ℕ) : ℝ) 180] at h; exact h
 theorem sumPlanarAngle_translate {P : ℕ} (a : EuclideanSpace ℝ (Fin 3))
     (p : SeamCellPosture P) : sumPlanarAngle (p.translate a) = sumPlanarAngle p := by
-  simp only [sumPlanarAngle_apply, planarAngle_translate]
+  simp only [sumPlanarAngle_apply (p.translate a), sumPlanarAngle_apply p,
+    planarAngle_translate]
 
 /-- Concrete non-degenerate 3D curved and twisted `P = 10` (`n₁ = 20`) seam-cell posture witness.
 -/
 noncomputable def wormPosture20 : SeamCellPosture 10 where
   left i := WithLp.toLp 2 ![-(i.val + 1 : ℝ), 2 * (i.val : ℝ), (i.val : ℝ) ^ 2]
   right i := WithLp.toLp 2 ![(i.val + 1 : ℝ), 2 * (i.val : ℝ), (i.val : ℝ) ^ 2 + (i.val : ℝ)]
+
+theorem wormPosture20_def :
+    wormPosture20 =
+      { left := fun i ↦ WithLp.toLp 2 ![-(i.val + 1 : ℝ), 2 * (i.val : ℝ), (i.val : ℝ) ^ 2],
+        right := fun i ↦
+          WithLp.toLp 2 ![(i.val + 1 : ℝ), 2 * (i.val : ℝ), (i.val : ℝ) ^ 2 + (i.val : ℝ)] } := by
+  rfl
 
 /-- Concrete 7-dimensional *Posture* feature vector summarizing all seven full-posture sums. -/
 noncomputable def postureSummaryFeatures {P : ℕ} (p : SeamCellPosture P) :

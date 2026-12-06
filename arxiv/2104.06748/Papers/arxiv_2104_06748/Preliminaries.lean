@@ -41,19 +41,19 @@ Section 1 ("Introduction and preliminaries") and the constant-distance ball prop
 
 ## Source correspondence
 
-- Theorem 1.1 (`\label{KS1}`, `main.tex`, lines 127–129; Martínez-Maurica & Pellón 1987):
+- Theorem 1.6 (`main.tex`, lines 127–129; Martínez-Maurica & Pellón 1987):
   `Papers.arxiv_2104_06748.isProximinal_of_sphericallyCompleteSpace`,
   `Papers.arxiv_2104_06748.IsSphericallyCompletePair.isProximinalPair`.
-- Theorem 1.2 (`\label{KS}`, `main.tex`, lines 149–151; Petalas & Vidalis 1993, Kirk & Shahzad
-  2012): `Papers.arxiv_2104_06748.exists_minimalInvariantBall_subset_closedBall_dist_self`,
+- Theorem 1.9 (`main.tex`, lines 149–151; Petalas & Vidalis 1993, Kirk & Shahzad 2012):
+  `Papers.arxiv_2104_06748.exists_minimalInvariantBall_subset_closedBall_dist_self`,
   `Papers.arxiv_2104_06748.exists_minimalInvariantBallOn_subset_closedBall_dist_self`,
   `Papers.arxiv_2104_06748.exists_fixedPt_or_minimalInvariantBall`,
   `Papers.arxiv_2104_06748.exists_fixedPt_or_minimalInvariantBallOn`.
-- Theorem 1.3 (`\label{w-regular}`, `main.tex`, lines 176–178; Bachar, Bounkhel & Lazaiz):
+- Theorem 1.12 (`main.tex`, lines 176–178; Bachar, Bounkhel & Lazaiz):
   `Papers.arxiv_2104_06748.exists_fixedPt_in_invariant_closedBall_of_hasWeakRegularProperty`,
   `Papers.arxiv_2104_06748.exists_fixedPt_of_hasWeakRegularProperty`,
   `Papers.arxiv_2104_06748.exists_fixedPt_in_inter_closedBall_of_hasWeakRegularPropertyOn`.
-- Remark 2.1 (`main.tex`, lines 299–301):
+- Remark 2.4 (`main.tex`, lines 299–301):
   `Papers.arxiv_2104_06748.dist_eq_of_mem_closedBall_of_notMem`,
   `Papers.arxiv_2104_06748.dist_eq_of_mem_ball_of_notMem`,
   `Papers.arxiv_2104_06748.dist_eq_of_disjoint_closedBall`,
@@ -61,7 +61,11 @@ Section 1 ("Introduction and preliminaries") and the constant-distance ball prop
 
 ## Formalization Notes
 
-None.
+- `isProximinal_of_sphericallyCompleteSpace` requires `hA : A.Nonempty` because
+  `TauCeti.SphericallyCompleteSpace (∅ : Set M)` holds vacuously while `IsProximinal ∅` fails
+  whenever `M` is nonempty.
+- `exists_fixedPt_in_invariant_closedBall_of_hasWeakRegularProperty` requires `hr₀ : 0 ≤ r₀`
+  because `closedBall x₀ r₀` is empty when `r₀ < 0`.
 -/
 
 public section
@@ -70,7 +74,7 @@ namespace Papers.arxiv_2104_06748
 
 open Filter Function Metric NormedSpace Set TauCeti
 
-/-! ### Spherically complete subspaces are proximinal (`\label{KS1}`, `main.tex`, lines 127–129) -/
+/-! ### Spherically complete subspaces are proximinal (`main.tex`, lines 127–129) -/
 
 section Proximinality
 
@@ -138,7 +142,7 @@ theorem IsSphericallyCompletePair.isProximinalPair {A B : Set M}
 
 end Proximinality
 
-/-! ### Petalas–Vidalis / Kirk–Shahzad fixed-point alternative (`\label{KS}`, `main.tex`, L149) -/
+/-! ### Petalas–Vidalis / Kirk–Shahzad fixed-point alternative (`main.tex`, L149) -/
 
 section KirkShahzad
 
@@ -372,7 +376,7 @@ theorem exists_fixedPt_or_minimalInvariantBallOn {A : Set M} [SphericallyComplet
 
 end KirkShahzadMetric
 
-/-! ### Fixed points under the weak-regular property (`\label{w-regular}`, `main.tex`, L176) -/
+/-! ### Fixed points under the weak-regular property (`main.tex`, L176) -/
 
 section WeakRegularFixedPoint
 

@@ -24,12 +24,12 @@ import Mathlib.Topology.Algebra.Order.Field
 This module formalizes Section 4.3 (`gecco.tex:472-520`) of Youhei Akimoto,
 *Saddle Point Optimization with Approximate Minimization Oracle* (`arXiv:2103.15985v1`):
 
-1. **Optimal learning rate and repaired optimal rate** (`gecco.tex:479-488`, Eq. `eq:optimal`):
+1. **Optimal learning rate and repaired optimal rate** (`gecco.tex:479-488`, Equation (17)):
    defines `optimalEta` (`\eta^*`) and the repaired optimal contraction rate
    `repairedOptimalGamma` (`\bar{\gamma}^*`), proves `0 < optimalEta σ ε < etaThreshold σ ε`,
    shows `optimalEta σ ε` globally minimizes `rateBound · σ ε` with minimum value
    `repairedOptimalGamma σ ε < 1`, verifies the exact-oracle specialization `ε = 0` and
-   limiting behavior as `ε ↑ 1`, and establishes the halving-iteration bound.
+   strictly monotone limiting behavior as `ε ↑ 1`, and establishes the halving-iteration bound.
 2. **Necessity on the 1D quadratic model** (`gecco.tex:492-502`): analyzes
    `f(x, y) = x² / 2 + σ x y - y² / 2` under any exact minimization oracles on positive-definite
    `1 × 1` matrices, proving the exact 1-step recurrence, squared-norm decay/growth formula,
@@ -53,12 +53,12 @@ public section
 /-! ### Section 1: Optimal Learning Rate and Repaired Optimal Convergence Rate -/
 
 /-- Optimal learning rate `\eta^*(\sigma, \varepsilon)` minimizing the convergence rate bound
-`\gamma(\eta, \sigma, \varepsilon)` (Equation (19), `gecco.tex:483`). -/
+`\gamma(\eta, \sigma, \varepsilon)` (Equation (17), `gecco.tex:483`). -/
 noncomputable def optimalEta (σ ε : ℝ) : ℝ :=
   (1 - Real.sqrt (σ ^ 2 * ε ^ 2 / (1 - ε ^ 2 + σ ^ 2))) / (1 + σ ^ 2)
 
 /-- Repaired optimal convergence rate `\bar{\gamma}^*(\sigma, \varepsilon)` attained at
-`\eta = \eta^*(\sigma, \varepsilon)` (repairing Equation (19), `gecco.tex:484`). -/
+`\eta = \eta^*(\sigma, \varepsilon)` (repairing Equation (17), `gecco.tex:484`). -/
 noncomputable def repairedOptimalGamma (σ ε : ℝ) : ℝ :=
   (σ * Real.sqrt (1 - ε ^ 2 + σ ^ 2) + ε) / (1 + σ ^ 2)
 
@@ -222,8 +222,83 @@ theorem repairedOptimalGamma_zero (σ : ℝ) :
   field_simp
   rw [Real.sq_sqrt (by positivity)]
 
+/-- Strict monotonicity of `optimalEta σ` on `[0, 1)` for `0 < σ` (`gecco.tex:487`):
+`\eta^*(\sigma, \varepsilon)` strictly decreases as `\varepsilon` increases in `[0, 1)`. -/
+theorem optimalEta_strictAntiOn {σ : ℝ} (hσ : 0 < σ) :
+    StrictAntiOn (optimalEta σ) (Set.Ico 0 1) := by
+  intro ε₁ hε₁ ε₂ hε₂ hlt
+  rw [optimalEta_def, optimalEta_def, div_lt_div_iff_of_pos_right (by positivity),
+    sub_lt_sub_iff_left, sqrt_sq_mul_sq_div hσ.le hε₂.1, sqrt_sq_mul_sq_div hσ.le hε₁.1]
+  have hD₁ : 0 < 1 - ε₁ ^ 2 + σ ^ 2 := one_sub_sq_add_sq_pos hε₁.1 hε₁.2
+  have hD₂ : 0 < 1 - ε₂ ^ 2 + σ ^ 2 := one_sub_sq_add_sq_pos hε₂.1 hε₂.2
+  have hD_lt : 1 - ε₂ ^ 2 + σ ^ 2 < 1 - ε₁ ^ 2 + σ ^ 2 := by nlinarith [hε₁.1, hε₂.2]
+  have hs_lt : Real.sqrt (1 - ε₂ ^ 2 + σ ^ 2) < Real.sqrt (1 - ε₁ ^ 2 + σ ^ 2) :=
+    Real.sqrt_lt_sqrt hD₂.le hD_lt
+  have hs₁_pos : 0 < Real.sqrt (1 - ε₁ ^ 2 + σ ^ 2) := Real.sqrt_pos.mpr hD₁
+  have hs₂_pos : 0 < Real.sqrt (1 - ε₂ ^ 2 + σ ^ 2) := Real.sqrt_pos.mpr hD₂
+  rw [div_lt_div_iff₀ hs₁_pos hs₂_pos]
+  calc
+    σ * ε₁ * Real.sqrt (1 - ε₂ ^ 2 + σ ^ 2)
+        ≤ σ * ε₁ * Real.sqrt (1 - ε₁ ^ 2 + σ ^ 2) :=
+          mul_le_mul_of_nonneg_left hs_lt.le (mul_nonneg hσ.le hε₁.1)
+    _ < σ * ε₂ * Real.sqrt (1 - ε₁ ^ 2 + σ ^ 2) :=
+          mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_left hlt hσ) hs₁_pos
+
+/-- Monotone non-increase of `optimalEta σ` on `[0, 1)` for `0 ≤ σ` (`gecco.tex:487`). -/
+theorem optimalEta_antitoneOn {σ : ℝ} (hσ : 0 ≤ σ) :
+    AntitoneOn (optimalEta σ) (Set.Ico 0 1) := by
+  rcases eq_or_lt_of_le hσ with rfl | hσ_pos
+  · intro ε₁ _ ε₂ _ _
+    simp [optimalEta_def]
+  · exact (optimalEta_strictAntiOn hσ_pos).antitoneOn
+
+/-- Strict monotonicity of `repairedOptimalGamma σ` on `[0, 1)` for `0 ≤ σ` (`gecco.tex:487`):
+`\bar{\gamma}^*(\sigma, \varepsilon)` strictly increases as `\varepsilon` increases in `[0, 1)`. -/
+theorem repairedOptimalGamma_strictMonoOn {σ : ℝ} (hσ : 0 ≤ σ) :
+    StrictMonoOn (repairedOptimalGamma σ) (Set.Ico 0 1) := by
+  intro ε₁ hε₁ ε₂ hε₂ hlt
+  rw [repairedOptimalGamma_def, repairedOptimalGamma_def,
+    div_lt_div_iff_of_pos_right (by positivity)]
+  set D₁ : ℝ := 1 - ε₁ ^ 2 + σ ^ 2
+  set D₂ : ℝ := 1 - ε₂ ^ 2 + σ ^ 2
+  have hD₁ : 0 < D₁ := one_sub_sq_add_sq_pos hε₁.1 hε₁.2
+  have hD₂ : 0 < D₂ := one_sub_sq_add_sq_pos hε₂.1 hε₂.2
+  have hs₁_pos : 0 < Real.sqrt D₁ := Real.sqrt_pos.mpr hD₁
+  have hs₂_pos : 0 < Real.sqrt D₂ := Real.sqrt_pos.mpr hD₂
+  have hdiff_sqrt : (Real.sqrt D₁ - Real.sqrt D₂) * (Real.sqrt D₁ + Real.sqrt D₂) =
+      (ε₂ - ε₁) * (ε₂ + ε₁) := by
+    nlinarith [Real.sq_sqrt hD₁.le, Real.sq_sqrt hD₂.le]
+  have hσε₁ : σ * ε₁ < Real.sqrt D₁ := by
+    rw [← Real.sqrt_sq (mul_nonneg hσ hε₁.1)]
+    refine Real.sqrt_lt_sqrt (sq_nonneg _) ?_
+    have hε₁_sq : ε₁ ^ 2 < 1 := by nlinarith [hε₁.1, hε₁.2]
+    have hσ_sq : σ ^ 2 * ε₁ ^ 2 ≤ σ ^ 2 :=
+      mul_le_of_le_one_right (sq_nonneg σ) hε₁_sq.le
+    dsimp [D₁]; linarith
+  have hσε₂ : σ * ε₂ < Real.sqrt D₂ := by
+    rw [← Real.sqrt_sq (mul_nonneg hσ hε₂.1)]
+    refine Real.sqrt_lt_sqrt (sq_nonneg _) ?_
+    have hε₂_sq : ε₂ ^ 2 < 1 := by nlinarith [hε₂.1, hε₂.2]
+    have hσ_sq : σ ^ 2 * ε₂ ^ 2 ≤ σ ^ 2 :=
+      mul_le_of_le_one_right (sq_nonneg σ) hε₂_sq.le
+    dsimp [D₂]; linarith
+  have hsum_pos : 0 < Real.sqrt D₁ + Real.sqrt D₂ := add_pos hs₁_pos hs₂_pos
+  have hnum_lt : σ * (Real.sqrt D₁ - Real.sqrt D₂) < ε₂ - ε₁ := by
+    have hmul : σ * (ε₂ + ε₁) < Real.sqrt D₁ + Real.sqrt D₂ := by linarith
+    have hmul2 : σ * (Real.sqrt D₁ - Real.sqrt D₂) * (Real.sqrt D₁ + Real.sqrt D₂) <
+        (ε₂ - ε₁) * (Real.sqrt D₁ + Real.sqrt D₂) := by
+      calc
+        σ * (Real.sqrt D₁ - Real.sqrt D₂) * (Real.sqrt D₁ + Real.sqrt D₂)
+            = σ * (ε₂ + ε₁) * (ε₂ - ε₁) := by linear_combination σ * hdiff_sqrt
+        _ < (Real.sqrt D₁ + Real.sqrt D₂) * (ε₂ - ε₁) :=
+            mul_lt_mul_of_pos_right hmul (sub_pos.mpr hlt)
+        _ = (ε₂ - ε₁) * (Real.sqrt D₁ + Real.sqrt D₂) := mul_comm _ _
+    exact lt_of_mul_lt_mul_right hmul2 hsum_pos.le
+  linarith
+
 /-- Limiting behavior of `optimalEta σ ε` as `ε ↑ 1` for `σ > 0` (`gecco.tex:487`):
-`\eta^*(\sigma, \varepsilon) \to 0`. -/
+`\eta^*(\sigma, \varepsilon) \to 0`. The condition `0 < σ` is necessary since
+`optimalEta 0 ε = 1` identically. -/
 theorem tendsto_optimalEta_one {σ : ℝ} (hσ : 0 < σ) :
     Tendsto (fun ε => optimalEta σ ε) (𝓝[<] 1) (𝓝 0) := by
   have hval : optimalEta σ 1 = 0 := by
@@ -239,15 +314,24 @@ theorem tendsto_optimalEta_one {σ : ℝ} (hσ : 0 < σ) :
   rw [← hval]
   exact hcont.tendsto.mono_left nhdsWithin_le_nhds
 
-/-- Limiting behavior of `repairedOptimalGamma σ ε` as `ε ↑ 1` for `σ > 0` (`gecco.tex:487`):
+/-- Monotone right-sided approach `\eta^*(\sigma, \varepsilon) \downarrow 0` as
+`\varepsilon \uparrow 1` for `0 < σ` (`gecco.tex:487`). -/
+theorem tendsto_optimalEta_one_gt {σ : ℝ} (hσ : 0 < σ) :
+    Tendsto (fun ε => optimalEta σ ε) (𝓝[<] 1) (𝓝[>] 0) := by
+  rw [tendsto_nhdsWithin_iff]
+  refine ⟨tendsto_optimalEta_one hσ, ?_⟩
+  filter_upwards [Ico_mem_nhdsLT (zero_lt_one' ℝ)] with ε hε
+  exact optimalEta_pos hσ.le hε.1 hε.2
+
+/-- Limiting behavior of `repairedOptimalGamma σ ε` as `ε ↑ 1` for `σ ≥ 0` (`gecco.tex:487`):
 `\bar{\gamma}^*(\sigma, \varepsilon) \to 1`. -/
-theorem tendsto_repairedOptimalGamma_one {σ : ℝ} (hσ : 0 < σ) :
+theorem tendsto_repairedOptimalGamma_one {σ : ℝ} (hσ : 0 ≤ σ) :
     Tendsto (fun ε => repairedOptimalGamma σ ε) (𝓝[<] 1) (𝓝 1) := by
   have hval : repairedOptimalGamma σ 1 = 1 := by
     rw [repairedOptimalGamma_def]
     have h1 : (1 : ℝ) - (1 : ℝ) ^ 2 + σ ^ 2 = σ ^ 2 := by ring
     have hden : (1 + σ ^ 2 : ℝ) ≠ 0 := by positivity
-    rw [h1, Real.sqrt_sq hσ.le]
+    rw [h1, Real.sqrt_sq hσ]
     field_simp
     ring
   have hcont : ContinuousAt (fun ε => repairedOptimalGamma σ ε) 1 := by
@@ -257,6 +341,15 @@ theorem tendsto_repairedOptimalGamma_one {σ : ℝ} (hσ : 0 < σ) :
       continuousAt_id
   convert hcont.tendsto.mono_left nhdsWithin_le_nhds
   exact hval.symm
+
+/-- Monotone left-sided approach `\bar{\gamma}^*(\sigma, \varepsilon) \uparrow 1` as
+`\varepsilon \uparrow 1` for `0 ≤ σ` (`gecco.tex:487`). -/
+theorem tendsto_repairedOptimalGamma_one_lt {σ : ℝ} (hσ : 0 ≤ σ) :
+    Tendsto (fun ε => repairedOptimalGamma σ ε) (𝓝[<] 1) (𝓝[<] 1) := by
+  rw [tendsto_nhdsWithin_iff]
+  refine ⟨tendsto_repairedOptimalGamma_one hσ, ?_⟩
+  filter_upwards [Ico_mem_nhdsLT (zero_lt_one' ℝ)] with ε hε
+  exact repairedOptimalGamma_lt_one hσ hε.1 hε.2
 
 /-- Halving-iteration bound (`gecco.tex:488`): for `0 < γ < 1` and `t : ℕ`,
 `\gamma^{2t} \le 1/2` if and only if `\log 2 / \log(1 / \gamma^2) \le t`. -/

@@ -11,6 +11,7 @@ module
 -/
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Papers.arxiv_2104_04801.Defs
 public import Papers.arxiv_2104_04801.Heisenberg5Model
 public import TauCeti.Geometry.Manifold.VectorField.LieBracket
 
@@ -40,7 +41,7 @@ Formal audit and corrected model for the `5`-dimensional example of `arXiv:2104.
   Section 3 five-dimensional example (lines 399–446, Equations 3.33 / unnumbered displays).
 
 ## Formalization notes
-- See `Papers/arxiv-2104.04801/README.md` (`## Formalization Notes`).
+- See `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -59,28 +60,33 @@ private abbrev E5 := EuclideanSpace ℝ (Fin 5)
 /-! #### Part 1: Literal Coordinate Frame Bracket Disproof -/
 
 /-- Candidate first coordinate frame vector field `2 (x₁ ∂₂ - ∂₀)` on `ℝ⁵`. -/
+@[nolint defsWithUnderscore]
 def paperVec1 (x : EuclideanSpace ℝ (Fin 5)) :
     TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 5)) x :=
   (tangentSpaceCastModel 𝓘(ℝ, E5) x).symm
     ((2 : ℝ) • (x 1 • EuclideanSpace.single 2 (1 : ℝ) - EuclideanSpace.single 0 (1 : ℝ)))
 
 /-- Candidate second coordinate frame vector field `∂₁` on `ℝ⁵`. -/
+@[nolint defsWithUnderscore]
 def paperVec2 (x : EuclideanSpace ℝ (Fin 5)) :
     TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 5)) x :=
   (tangentSpaceCastModel 𝓘(ℝ, E5) x).symm (EuclideanSpace.single 1 (1 : ℝ))
 
 /-- Candidate third coordinate frame vector field `-2 ∂₂` on `ℝ⁵`. -/
+@[nolint defsWithUnderscore]
 def paperVec3 (x : EuclideanSpace ℝ (Fin 5)) :
     TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 5)) x :=
   (tangentSpaceCastModel 𝓘(ℝ, E5) x).symm ((-2 : ℝ) • EuclideanSpace.single 2 (1 : ℝ))
 
 /-- Candidate fourth coordinate frame vector field `2 (x₄ ∂₂ - ∂₃)` on `ℝ⁵`. -/
+@[nolint defsWithUnderscore]
 def paperVec4 (x : EuclideanSpace ℝ (Fin 5)) :
     TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 5)) x :=
   (tangentSpaceCastModel 𝓘(ℝ, E5) x).symm
     ((2 : ℝ) • (x 4 • EuclideanSpace.single 2 (1 : ℝ) - EuclideanSpace.single 3 (1 : ℝ)))
 
 /-- Candidate fifth coordinate frame vector field `-2 ∂₄` on `ℝ⁵`. -/
+@[nolint defsWithUnderscore]
 def paperVec5 (x : EuclideanSpace ℝ (Fin 5)) :
     TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 5)) x :=
   (tangentSpaceCastModel 𝓘(ℝ, E5) x).symm ((-2 : ℝ) • EuclideanSpace.single 4 (1 : ℝ))

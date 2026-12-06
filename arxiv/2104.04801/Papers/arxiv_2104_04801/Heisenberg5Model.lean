@@ -11,7 +11,7 @@ module
 -/
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Papers.arxiv_2104_04801.Defs
+public import PaperLib.Geometry.Contact.Sasakian
 public import TauCeti.Geometry.Manifold.Riemannian.Coercive
 public import TauCeti.Geometry.Manifold.VectorField.LieBracket
 
@@ -55,17 +55,21 @@ private abbrev E5 := EuclideanSpace ℝ (Fin 5)
 /-- Corrected `5`-dimensional Heisenberg Sasakian manifold as a type synonym for
 `EuclideanSpace ℝ (Fin 5)` equipped with the left-invariant Sasakian metric
 `dx₀² + dx₁² + (dx₂ / 2 - 2 x₀ dx₁ - 2 x₃ dx₄)² + dx₃² + dx₄²`. -/
+@[nolint defsWithUnderscore]
 def Heisenberg5 : Type := EuclideanSpace ℝ (Fin 5)
 
 /-- Canonical coordinate equivalence identifying `Heisenberg5` with `EuclideanSpace ℝ (Fin 5)`. -/
+@[nolint defsWithUnderscore]
 def heisenberg5ToE5 : Heisenberg5 ≃ EuclideanSpace ℝ (Fin 5) := Equiv.refl _
 
+@[nolint defsWithUnderscore]
 instance : TopologicalSpace Heisenberg5 :=
   inferInstanceAs (TopologicalSpace (EuclideanSpace ℝ (Fin 5)))
 
 instance : T2Space Heisenberg5 :=
   inferInstanceAs (T2Space (EuclideanSpace ℝ (Fin 5)))
 
+@[nolint defsWithUnderscore]
 instance : ChartedSpace (EuclideanSpace ℝ (Fin 5)) Heisenberg5 :=
   inferInstanceAs (ChartedSpace (EuclideanSpace ℝ (Fin 5)) (EuclideanSpace ℝ (Fin 5)))
 
@@ -154,12 +158,14 @@ private theorem isCoercive_heisForm (x : E5) : IsCoercive (heisForm x) := by
 
 /-- The analytic left-invariant Sasakian Riemannian metric on `Heisenberg5`:
 `dx₀² + dx₁² + (dx₂ / 2 - 2 x₀ dx₁ - 2 x₃ dx₄)² + dx₃² + dx₄²`. -/
+@[nolint defsWithUnderscore]
 def heisenberg5Metric :
     ContMDiffRiemannianMetric 𝓘(ℝ, EuclideanSpace ℝ (Fin 5)) ω (EuclideanSpace ℝ (Fin 5))
       (fun p : Heisenberg5 ↦ TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 5)) p) :=
   coerciveRiemannianMetric heisForm contDiff_heisForm
     (fun x u v ↦ by rw [heisForm_apply, heisForm_apply]; ring) isCoercive_heisForm
 
+@[nolint defsWithUnderscore]
 instance : RiemannianBundle
     (fun p : Heisenberg5 ↦ TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 5)) p) :=
   ⟨heisenberg5Metric.toRiemannianMetric⟩
@@ -176,6 +182,7 @@ private theorem inner_heisenberg5 (p : Heisenberg5)
     (heisenberg5ToE5 p) v w
 
 /-- The left-invariant orthonormal frame `{e₀, e₁, e₂ = ξ, e₃, e₄}` on `Heisenberg5`. -/
+@[nolint defsWithUnderscore]
 def heisFrame (i : Fin 5) (p : Heisenberg5) :
     TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 5)) p :=
   (tangentSpaceCastModel 𝓘(ℝ, E5) p).symm (heisVec i (heisenberg5ToE5 p))
@@ -218,6 +225,7 @@ theorem inner_heisFrame (p : Heisenberg5) (i j : Fin 5) :
 
 /-- The orthonormal basis of `TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 5)) p` formed by
 `heisFrame · p`. -/
+@[nolint defsWithUnderscore]
 def heisBasis (p : Heisenberg5) :
     OrthonormalBasis (Fin 5) ℝ (TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 5)) p) :=
   let horth : Orthonormal ℝ (fun i ↦ heisFrame i p) := by
@@ -274,6 +282,7 @@ private theorem heisEta_frame (p : Heisenberg5) (i : Fin 5) :
 /-- The left-invariant Sasakian almost contact metric structure `(φ, ξ, η, g)` on `Heisenberg5`,
 with `ξ = e₂ = 2 ∂₂`, `η = dx₂ / 2 - 2 x₀ dx₁ - 2 x₃ dx₄`, `φ e₀ = e₁`, `φ e₁ = -e₀`, `φ e₂ = 0`,
 `φ e₃ = e₄`, `φ e₄ = -e₃`. -/
+@[nolint defsWithUnderscore]
 def heisenberg5Sasakian :
     AlmostContactMetricStructure 𝓘(ℝ, EuclideanSpace ℝ (Fin 5)) Heisenberg5 where
   toAlmostContact p :=
@@ -425,7 +434,7 @@ private def heisDeltaInt (a b : Fin 5) : ℤ :=
   if a = b then 1 else 0
 
 /-- Integer Levi-Civita connection coefficients `Γ_{ij}^k` of `Heisenberg5` in `heisFrame`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def heisCovInt (i j k : Fin 5) : ℤ :=
   match i, j, k with
   | 0, 1, 2 => 1
@@ -443,6 +452,7 @@ def heisCovInt (i j k : Fin 5) : ℤ :=
   | _, _, _ => 0
 
 /-- Real Levi-Civita connection coefficients `Γ_{ij}^k` of `Heisenberg5` in `heisFrame`. -/
+@[nolint defsWithUnderscore]
 def heisCovCoeff (i j k : Fin 5) : ℝ :=
   (heisCovInt i j k : ℝ)
 
@@ -452,7 +462,7 @@ theorem heisCovCoeff_def (i j k : Fin 5) :
   rw [heisCovCoeff]
 
 /-- Integer Lie bracket structure constants `c_{ij}^k` of `heisFrame` on `Heisenberg5`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def heisBracketInt (i j k : Fin 5) : ℤ :=
   match i, j, k with
   | 0, 1, 2 => 2
@@ -462,6 +472,7 @@ def heisBracketInt (i j k : Fin 5) : ℤ :=
   | _, _, _ => 0
 
 /-- Real Lie bracket structure constants `c_{ij}^k` of `heisFrame` on `Heisenberg5`. -/
+@[nolint defsWithUnderscore]
 def heisBracketCoeff (i j k : Fin 5) : ℝ :=
   (heisBracketInt i j k : ℝ)
 

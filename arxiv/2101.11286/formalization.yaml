@@ -46,14 +46,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "In Lemma 2.2, the conclusion f ≡ 0 holds pointwise everywhere when the finite sum of periodic functions is continuous, and almost everywhere (f =ᵐ[volume] 0) in general (since discontinuous periodic functions supported on Lebesgue-null sets, such as 1_ℤ on ℝ, are integrable without being identically zero); the extended-real lintegral formulation additionally assumes AEMeasurable for the sum. In Corollary 3.1, the extended-real lintegral formulation assumes Measurable σ (or AEMeasurable g), whereas the integrability dichotomy holds without measurability hypotheses."
+  divergences: "In Lemma 2.2, the conclusion f ≡ 0 holds pointwise everywhere when the finite sum of periodic functions is continuous, and almost everywhere (f =ᵐ[volume] 0) in general (since discontinuous periodic functions supported on Lebesgue-null sets, such as 1_ℤ on ℝ, are integrable without being identically zero, as verified by not_forall_integrable_sum_periodic_eq_zero); the extended-real lintegral formulation additionally assumes AEMeasurable for the sum (strictly necessary for m ≥ 2 by exists_sum_periodic_lintegral_ne_top_ne_zero_R2). In Corollary 3.1, the extended-real lintegral formulation assumes Measurable σ (or AEMeasurable g) (strictly necessary by exists_nonmeasurable_shallowNetwork_lintegral_sub_ne_top_ne), whereas the Bochner-integrability dichotomy holds without measurability hypotheses."
 
 review:
   status: "agent-reviewed"

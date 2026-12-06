@@ -12,7 +12,9 @@ no endorsement by the original author or copyright holder is implied.
 See README.md.
 -/
 
-public import Papers.arxiv_2105_00179.Defs
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import PaperLib.Topology.MetricSpace.QuasiIsometry
+import Papers.arxiv_2105_00179.Defs
 import PaperLib.NumericalAnalysis.LinearAlgebra.Householder
 
 /-!
@@ -22,8 +24,8 @@ This module proves the bounded-domain radial-dilation non-isometric benchmark
 `x ↦ (1 + ε / (2 * d)) • x` on `Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) d`, basic
 isometry (`isometry_toEuclideanLin_of_mem_orthogonalGroup`) and transposition lemmas for
 `Matrix.orthogonalGroup (Fin n) ℝ`, the real QR decomposition with nonnegative diagonal entries
-(Theorem 2.1, `\label{thm:QR}`), and simultaneous orthogonal upper-triangularization of
-standard-basis images (Lemma 2.2, `\label{lem:trans}`).
+(Theorem 2.1, `main.tex:433`), and simultaneous orthogonal upper-triangularization of
+standard-basis images (Lemma 2.2, `main.tex:634`).
 -/
 
 public section
@@ -150,7 +152,7 @@ theorem isometry_toEuclideanLin_of_mem_orthogonalGroup {n : ℕ} {P : Matrix (Fi
 
 /-! ### 3. Real QR decomposition and basis-image triangularization -/
 
-/-- **Real QR decomposition** (Theorem 2.1, `\label{thm:QR}`): every real `n × n` matrix `A`
+/-- **Real QR decomposition** (Theorem 2.1, `main.tex:433`): every real `n × n` matrix `A`
 factors as `A = Q * R` with `Q ∈ Matrix.orthogonalGroup (Fin n) ℝ`, `R.IsUpperTriangular`, and
 nonnegative diagonal entries `0 ≤ R i i`. -/
 theorem exists_orthogonal_mul_upperTriangular {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
@@ -161,7 +163,7 @@ theorem exists_orthogonal_mul_upperTriangular {n : ℕ} (A : Matrix (Fin n) (Fin
     fun i ↦ hR_diag i i rfl, hA⟩
 
 /-- **Orthogonal upper-triangularization of standard-basis images**
-(Lemma 2.2, `\label{lem:trans}`): for any subset `D` of `EuclideanSpace ℝ (Fin n)` containing the
+(Lemma 2.2, `main.tex:634`): for any subset `D` of `EuclideanSpace ℝ (Fin n)` containing the
 standard basis vectors `EuclideanSpace.single i 1` and any map `f : D → EuclideanSpace ℝ (Fin n)`,
 there exist an orthogonal matrix `P ∈ Matrix.orthogonalGroup (Fin n) ℝ` and real numbers `e' i j`
 with `0 ≤ e' i i` such that

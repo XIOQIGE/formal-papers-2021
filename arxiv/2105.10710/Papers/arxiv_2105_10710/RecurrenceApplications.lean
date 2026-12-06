@@ -32,7 +32,7 @@ Section 1 (`Project.tex`, lines 116–118), together with Theorems 3.5, 3.6, and
   the shifted Fibonacci sequence `F₀ = 1`, `F₁ = 1`, `F_{n+2} = F_{n+1} + F_n` (`Project.tex`,
   line 118).
 * `Papers.arxiv_2105_10710.hasUniquenessProperty_fibEven`,
-  `Papers.arxiv_2105_10710.fibonacci_even_prod_eq_iff`: Theorem 3.5 (``).
+  `Papers.arxiv_2105_10710.fibonacci_even_prod_eq_iff`: Theorem 3.5.
 * `Papers.arxiv_2105_10710.hasUniquenessProperty_fibOdd`,
   `Papers.arxiv_2105_10710.fibonacci_odd_prod_eq_iff`,
   `Papers.arxiv_2105_10710.fibonacci_uniqueness_nonvacuous`: Theorem 3.6 and joint non-vacuity.
@@ -43,7 +43,7 @@ Section 1 (`Project.tex`, lines 116–118), together with Theorems 3.5, 3.6, and
   `Papers.arxiv_2105_10710.linearRecurrence_prod_nonvacuous`: Theorem 3.7 and joint non-vacuity.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_10710
 
@@ -53,6 +53,7 @@ namespace Papers.arxiv_2105_10710
 `m₁ > ⋯ > m_ℓ` are strictly decreasing sequences of positive integers with
 `(n₁, …, n_k) ≻ (m₁, …, m_ℓ)` and `A(n₁) ⋯ A(n_k) = A(m₁) ⋯ A(m_ℓ)`, we have `k = ℓ` and
 `n_i = m_i` for all `i`. -/
+@[expose, nolint defsWithUnderscore]
 def HasUniquenessProperty (A : ℕ → ℕ) : Prop :=
   ∀ n m : PosSeq, n.IsStrictlyDecreasing → m.IsStrictlyDecreasing → Majorizes n m →
     (n.toList.map fun i : ℕ+ ↦ A (i : ℕ)).prod =
@@ -68,10 +69,11 @@ theorem hasUniquenessProperty_def (A : ℕ → ℕ) :
 
 /-- The shifted Fibonacci sequence defined by `F₀ = 1`, `F₁ = 1`, and `F_{n+2} = F_{n+1} + F_n`
 for all `n ≥ 0` (`fibSeq n = Nat.fib (n + 1)`). -/
+@[nolint defsWithUnderscore]
 def fibSeq (n : ℕ) : ℕ := Nat.fib (n + 1)
 
-@[simp] theorem fibSeq_zero : fibSeq 0 = 1 := rfl
-@[simp] theorem fibSeq_one : fibSeq 1 = 1 := rfl
+@[simp] theorem fibSeq_zero : fibSeq 0 = 1 := by dsimp [fibSeq]
+@[simp] theorem fibSeq_one : fibSeq 1 = 1 := by dsimp [fibSeq]
 
 theorem fibSeq_add_two (n : ℕ) : fibSeq (n + 2) = fibSeq (n + 1) + fibSeq n := by
   dsimp [fibSeq]; rw [Nat.fib_add_two, add_comm]
@@ -164,7 +166,7 @@ private theorem nat_prod_eq_evalProd_real (g : ℕ → ℕ) (a : PosSeq) :
   | cons x xs ih =>
     simp only [List.map_cons, List.prod_cons, Nat.cast_mul, PosSeq.evalProd_cons, ih]
 
-/-! ### Theorem 3.5 (``, `Project.tex`, line 314) -/
+/-! ### Theorem 3.5 (`Project.tex`, line 314) -/
 
 /-- The even-indexed Fibonacci sequence `(F_{2n})_{n ≥ 0}` satisfies the uniqueness property. -/
 theorem hasUniquenessProperty_fibEven : HasUniquenessProperty (fun n ↦ fibSeq (2 * n)) := by
@@ -434,7 +436,7 @@ theorem linearRecurrence_ratio_strictAnti {a b : ℤ} (hb : b < 0) {A : ℕ → 
     dsimp [recDisc]; push_cast; rw [hrec_r]; ring
   linarith
 
-/-- Let `a > 0` and `b < 0` be integers and `A : ℕ → ℕ` satisfy `A 0 = 1`,
+/-- Let `a` and `b < 0` be integers (in particular `a > 0`) and `A : ℕ → ℕ` satisfy `A 0 = 1`,
 `A 1^2 - a A 1 - b > 0`, and `A_{n+2} = a A_{n+1} + b A_n`. For strictly decreasing
 `(n₁, …, n_k) ≻ (m₁, …, m_ℓ)` with equal sum `n.sum = m.sum`, `A(n₁) ⋯ A(n_k) = A(m₁) ⋯ A(m_ℓ)`
 if and only if `n = m`. -/

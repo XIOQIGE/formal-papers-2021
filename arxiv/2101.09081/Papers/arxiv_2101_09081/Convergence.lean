@@ -19,65 +19,65 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 # Convergence Analysis of the Inertial Projection-Type Method
 
 This module formalizes the weak and finite-dimensional strong convergence theorems from Section 4
-(`\label{Sec:Convergence}`) and Section 8 (`\section{Appendix}`) of Yekini Shehu, Olaniyi S.
-Iyiola, Xiao-Huan Li, and Qiao-Li Dong, *Convergence Analysis of Projection Method for Variational
-Inequalities* (`arXiv:2101.09081v1`). The Step 1 ambient-start Armijo counterexample and Lemmas
-4.1–4.2 (`\label{nece1}`, `\label{nece3}`) live in `Papers.«arxiv-2101.09081».Boundedness`; this
-file establishes membership of weak cluster points in $\mathrm{SOL}$, weak convergence of the full
-sequence in arbitrary real Hilbert spaces (for monotone and pseudo-monotone operators), and strong
-norm convergence in finite-dimensional spaces.
+(`YN_Weak-PseudoVI_012018__1_.tex:415-742`) and Section 8 (Appendix,
+`YN_Weak-PseudoVI_012018__1_.tex:1366-1435`) of Yekini Shehu, Olaniyi S. Iyiola, Xiao-Huan Li, and
+Qiao-Li Dong, *Convergence Analysis of Projection Method for Variational Inequalities*
+(`arXiv:2101.09081v1`). The Step 1 ambient-start Armijo counterexample and Lemmas 4.1–4.2 live in
+`Papers.arxiv_2101_09081.Boundedness`; this file establishes membership of weak cluster points in
+$\mathrm{SOL}$, weak convergence of the full sequence in arbitrary real Hilbert spaces (for monotone
+and pseudo-monotone operators), and strong norm convergence in finite-dimensional spaces.
 
 ## Main declarations
 
 - **Weak cluster points and global convergence**:
-  `Papers.«arxiv-2101.09081».mem_viSolSet_of_tendsto_subseq_toWeakSpace`,
-  `Papers.«arxiv-2101.09081».mem_viSolSet_of_tendsto_subseq_toWeakSpace_rawAlgSeq`,
-  `Papers.«arxiv-2101.09081».existsUnique_tendsto_toWeakSpace_algSeq`,
-  `Papers.«arxiv-2101.09081».tendsto_toWeakSpace_algSeq`,
-  `Papers.«arxiv-2101.09081».tendsto_toWeakSpace_rawAlgSeq`,
-  `Papers.«arxiv-2101.09081».isUniformContinuousOnBounded_of_continuousOn_of_properSpace`,
-  `Papers.«arxiv-2101.09081».tendsto_algSeq_of_finiteDimensional`,
-  `Papers.«arxiv-2101.09081».mem_viSolSet_of_tendsto_subseq_toWeakSpace_of_pseudoMonotone_on`,
-  `Papers.«arxiv-2101.09081».mem_viSolSet_of_tendsto_subseq_toWeakSpace_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».tendsto_toWeakSpace_algSeq_of_pseudoMonotone_on`,
-  `Papers.«arxiv-2101.09081».tendsto_toWeakSpace_algSeq_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».tendsto_toWeakSpace_rawAlgSeq_of_pseudoMonotone`.
+  `Papers.arxiv_2101_09081.mem_viSolSet_of_tendsto_subseq_toWeakSpace`,
+  `Papers.arxiv_2101_09081.mem_viSolSet_of_tendsto_subseq_toWeakSpace_rawAlgSeq`,
+  `Papers.arxiv_2101_09081.existsUnique_tendsto_toWeakSpace_algSeq`,
+  `Papers.arxiv_2101_09081.tendsto_toWeakSpace_algSeq`,
+  `Papers.arxiv_2101_09081.tendsto_toWeakSpace_rawAlgSeq`,
+  `Papers.arxiv_2101_09081.isUniformContinuousOnBounded_of_continuousOn_of_properSpace`,
+  `Papers.arxiv_2101_09081.tendsto_algSeq_of_finiteDimensional`,
+  `Papers.arxiv_2101_09081.mem_viSolSet_of_tendsto_subseq_toWeakSpace_of_pseudoMonotone_on`,
+  `Papers.arxiv_2101_09081.mem_viSolSet_of_tendsto_subseq_toWeakSpace_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.tendsto_toWeakSpace_algSeq_of_pseudoMonotone_on`,
+  `Papers.arxiv_2101_09081.tendsto_toWeakSpace_algSeq_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.tendsto_toWeakSpace_rawAlgSeq_of_pseudoMonotone`.
 
 ## Source correspondence
 
 Anchored to `YN_Weak-PseudoVI_012018__1_.tex` (`arXiv:2101.09081v1`, Sections 4 and 8):
 
-- Section 4 (`\label{Sec:Convergence}`):
-  - Lemma 4.3 (`\label{Lem:help}`, lines 669–705):
-    `Papers.«arxiv-2101.09081».mem_viSolSet_of_tendsto_subseq_toWeakSpace`,
-    `Papers.«arxiv-2101.09081».mem_viSolSet_of_tendsto_subseq_toWeakSpace_rawAlgSeq`.
-  - Theorem 4.4 (`\label{t32}`, lines 710–722):
-    `Papers.«arxiv-2101.09081».existsUnique_tendsto_toWeakSpace_algSeq`,
-    `Papers.«arxiv-2101.09081».tendsto_toWeakSpace_algSeq`,
-    `Papers.«arxiv-2101.09081».tendsto_toWeakSpace_rawAlgSeq`.
-  - Remark 4.5(b) (lines 733–736):
-    `Papers.«arxiv-2101.09081».isUniformContinuousOnBounded_of_continuousOn_of_properSpace`,
-    `Papers.«arxiv-2101.09081».tendsto_algSeq_of_finiteDimensional`.
-  - Remark 4.5(c) (lines 738–740):
-    `Papers.«arxiv-2101.09081».tendsto_toWeakSpace_algSeq_of_pseudoMonotone_on`,
-    `Papers.«arxiv-2101.09081».tendsto_toWeakSpace_algSeq_of_pseudoMonotone`,
-    `Papers.«arxiv-2101.09081».tendsto_toWeakSpace_rawAlgSeq_of_pseudoMonotone`.
-- Section 8 (`\section{Appendix}`):
-  - Lemma 8.1 (`\label{Lem:help}`, lines 1370–1435):
-    `Papers.«arxiv-2101.09081».mem_viSolSet_of_tendsto_subseq_toWeakSpace_of_pseudoMonotone_on`,
-    `Papers.«arxiv-2101.09081».mem_viSolSet_of_tendsto_subseq_toWeakSpace_of_pseudoMonotone`.
+- Section 4 (`YN_Weak-PseudoVI_012018__1_.tex:415-742`):
+  - Lemma 4.3 (`YN_Weak-PseudoVI_012018__1_.tex:669-705`):
+    `Papers.arxiv_2101_09081.mem_viSolSet_of_tendsto_subseq_toWeakSpace`,
+    `Papers.arxiv_2101_09081.mem_viSolSet_of_tendsto_subseq_toWeakSpace_rawAlgSeq`.
+  - Theorem 4.4 (`YN_Weak-PseudoVI_012018__1_.tex:710-722`):
+    `Papers.arxiv_2101_09081.existsUnique_tendsto_toWeakSpace_algSeq`,
+    `Papers.arxiv_2101_09081.tendsto_toWeakSpace_algSeq`,
+    `Papers.arxiv_2101_09081.tendsto_toWeakSpace_rawAlgSeq`.
+  - Remark 4.5(b) (`YN_Weak-PseudoVI_012018__1_.tex:733-736`):
+    `Papers.arxiv_2101_09081.isUniformContinuousOnBounded_of_continuousOn_of_properSpace`,
+    `Papers.arxiv_2101_09081.tendsto_algSeq_of_finiteDimensional`.
+  - Remark 4.5(c) (`YN_Weak-PseudoVI_012018__1_.tex:738-740`):
+    `Papers.arxiv_2101_09081.tendsto_toWeakSpace_algSeq_of_pseudoMonotone_on`,
+    `Papers.arxiv_2101_09081.tendsto_toWeakSpace_algSeq_of_pseudoMonotone`,
+    `Papers.arxiv_2101_09081.tendsto_toWeakSpace_rawAlgSeq_of_pseudoMonotone`.
+- Section 8 (Appendix, `YN_Weak-PseudoVI_012018__1_.tex:1366-1435`):
+  - Lemma 8.1 (`YN_Weak-PseudoVI_012018__1_.tex:1370-1435`):
+    `Papers.arxiv_2101_09081.mem_viSolSet_of_tendsto_subseq_toWeakSpace_of_pseudoMonotone_on`,
+    `Papers.arxiv_2101_09081.mem_viSolSet_of_tendsto_subseq_toWeakSpace_of_pseudoMonotone`.
 
 ## Formalization notes
 
-- **Statement discrepancy in Algorithm 1 Step 1 and Step 4 (`\label{Alg:AlgL}`,
-  `arXiv:2101.09081v1`, lines 333, 344–351)**:
+- **Statement discrepancy in Algorithm 1 Step 1 and Step 4 (`arXiv:2101.09081v1`,
+  `YN_Weak-PseudoVI_012018__1_.tex:333, 344-351`)**:
   Initializing $x_0 = x_1 \in C$ and projecting onto $C \cap C_n$
-  (`Papers.«arxiv-2101.09081».algSeq`) keeps every iterate in $C$, coincides identically with
-  `Papers.«arxiv-2101.09081».rawAlgSeq` when $C = H$, and establishes every convergence result in
+  (`Papers.arxiv_2101_09081.algSeq`) keeps every iterate in $C$, coincides identically with
+  `Papers.arxiv_2101_09081.rawAlgSeq` when $C = H$, and establishes every convergence result in
   Sections 4 and 8 (including a subset-only generalization of Lemma 8.1 via orthogonal projection
   onto $C.\mathrm{direction}$ in
-  `Papers.«arxiv-2101.09081».mem_viSolSet_of_tendsto_subseq_toWeakSpace_of_pseudoMonotone_on`;
-  see `Papers.«arxiv-2101.09081».Boundedness` for the Step 1 counterexample and Lemmas 4.1–4.2).
+  `Papers.arxiv_2101_09081.mem_viSolSet_of_tendsto_subseq_toWeakSpace_of_pseudoMonotone_on`;
+  see `Papers.arxiv_2101_09081.Boundedness` for the Step 1 counterexample and Lemmas 4.1–4.2).
 -/
 
 public section

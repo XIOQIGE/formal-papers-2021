@@ -49,36 +49,41 @@ from Akagi et al., *Combinatorics of minimal absent words for a sliding window*
 * `Papers.arxiv_2105_08496.windowAlphaCard_succ_right_eq_iff_mem`,
   `Papers.arxiv_2105_08496.card_addedType1_add_addedType2_le_of_mem`,
   `Papers.arxiv_2105_08496.card_symmDiff_append_le_succ_alpha`,
-  `Papers.arxiv_2105_08496.card_symmDiff_subword_succ_right_le_next`: Type 1/Type 2 collision
-  when `a ∈ S` (`σ_{i,j} = σ_{i,j+1}`), yielding the refined bound `σ_{i,j+1} + d`.
+  `Papers.arxiv_2105_08496.card_symmDiff_subword_succ_right_le_next`,
+  `Papers.arxiv_2105_08496.card_addedType3_le_sub_two_of_mem`,
+  `Papers.arxiv_2105_08496.card_symmDiff_append_lt_succ_alpha_of_mem`: Type 1/Type 2 collision
+  and `|ℳ₃| ≤ d - 2` refinement when `a ∈ S` (`σ_{i,j} = σ_{i,j+1}`), yielding `σ_{i,j+1} + d`
+  and the strict inequality `< σ_{i,j+1} + d` whenever `d ≥ 2`.
 
 ## Source correspondence
 
 Corresponds to `maw.tex` (§3.1):
-* `\label{lem:extention_dec}` (`maw.tex`):
+* Lemma 1 (`maw.tex:21–24`):
   `card_deletedMaws_eq_one`, `card_sdiff_subword_succ_right`.
-* `\label{type1max}` (`maw.tex`):
+* Lemma 2 (`maw.tex:68–74`):
   `replicate_of_mem_addedType1`, `card_addedType1_le_one`,
   `replicate_of_mem_addedType1_subword`, `card_addedType1_subword_le_one`.
-* `\label{type2max}` (`maw.tex`):
+* Lemma 3 (`maw.tex:76–80`):
   `getLast_mem_of_mem_addedType2`, `dropLast_suffix_append_of_mem_addedType2`,
   `injOn_getLast_addedType2`, `card_addedType2_le`, `card_addedType2_subword_le`.
-* `\label{type3max}` (`maw.tex`):
+* Lemma 4 (`maw.tex:90–95`):
   `addedType3_nil`, `card_addedType3_eq_zero_of_nil`, `drop_one_suffix_append_of_mem_addedType3`,
   `getLast?_eq_some_of_mem_addedType3`, `addedType3EndPos`, `addedType3EndPos_def`,
   `addedType3EndPos_lt`, `dropLast_suffix_take_addedType3EndPos`,
   `not_dropLast_suffix_take_of_lt_addedType3EndPos`, `injOn_addedType3EndPos`,
   `card_addedType3_le`, `card_addedType3_subword_le`.
-* `\label{lem:extention_inc}` (`maw.tex`):
+* Lemma 5 (`maw.tex:137–141`):
   `card_addedMaws_le`, `card_sdiff_subword_succ_right_inc`.
-* `\label{lem:extention_total}` (`maw.tex`, upper bound):
+* Theorem 1 (`maw.tex:152–158`, upper bound):
   `card_symmDiff_append_le`, `card_symmDiff_subword_succ_right_le` (tightness proved in
   `Papers.arxiv_2105_08496.ExtensionTightness`).
-* `\label{MAW1and2_collide}` (`maw.tex`):
+* Lemma 6 (`maw.tex:216–219`):
   `windowAlphaCard_succ_right_eq_iff_mem`, `card_addedType1_add_addedType2_le_of_mem`,
   `card_addedType1_add_addedType2_subword_le` (generalized from `d ≥ 3` to all `d ≥ 1`).
-* `\label{col:extention_total}` (`maw.tex`):
-  `card_symmDiff_append_le_succ_alpha`, `card_symmDiff_subword_succ_right_le_next`.
+* Corollary 1 (`maw.tex:265–269`):
+  `card_symmDiff_append_le_succ_alpha`, `card_symmDiff_subword_succ_right_le_next`, together
+  with the strict `a ∈ S`, `d ≥ 2` refinement `card_symmDiff_append_lt_succ_alpha_of_mem` and
+  `card_symmDiff_subword_succ_right_lt_next_of_mem`.
 -/
 
 public section
@@ -686,6 +691,88 @@ theorem card_symmDiff_subword_succ_right_le_next (T : List α) {i j : ℕ}
   have hlen : (subword T i j).length = j - i + 1 := length_subword hi hij hj.le
   rw [← hlen]
   exact card_symmDiff_append_le_succ_alpha (subword T i j) T[j] (by omega)
+
+/-- When the appended character `a` already occurs in `S`, no length-`2` word can belong to
+`addedType3 S a`: every Type 3 added MAW has length at least `3`. -/
+theorem three_le_length_of_mem_addedType3_of_mem {S : List α} {a : α} (ha : a ∈ S)
+    {w : List α} (hw : w ∈ addedType3 S a) : 3 ≤ w.length := by
+  have h2 : 2 ≤ w.length := two_le_length_of_mem_addedMaws (mem_addedType3.mp hw).1
+  by_contra hlt
+  have hlen : w.length = 2 := by omega
+  have hne : w ≠ [] := fun h ↦ by simp [h] at hlen
+  have hdrop_len : (w.drop 1).length = 1 := by simp [hlen]
+  have hlast_some : w.getLast? = some a := getLast?_eq_some_of_mem_addedType3 hw
+  have hdrop_ne : w.drop 1 ≠ [] := fun h ↦ by simp [h] at hdrop_len
+  have hlast_drop : (w.drop 1).getLast hdrop_ne = a := by
+    rw [List.getLast_drop hdrop_ne]
+    exact Option.some.inj ((List.getLast?_eq_some_getLast hne).symm.trans hlast_some)
+  obtain ⟨c, hc⟩ := List.length_eq_one_iff.mp hdrop_len
+  have hca : c = a := by simpa [hc] using hlast_drop
+  have hdrop_eq : w.drop 1 = [a] := hc.trans (by rw [hca])
+  have hnin : ¬ w.drop 1 <:+: S := (mem_addedType3.mp hw).2.1
+  rw [hdrop_eq] at hnin
+  exact hnin ((List.singleton_infix_iff a S).mpr ha)
+
+/-- When `a ∈ S`, the leftmost occurrence of `w.dropLast` in `S` for any `w ∈ addedType3 S a`
+cannot end at index `0`: `1 ≤ addedType3EndPos S w`. -/
+theorem one_le_addedType3EndPos_of_mem {S : List α} {a : α} (ha : a ∈ S)
+    {w : List α} (hw : w ∈ addedType3 S a) : 1 ≤ addedType3EndPos S w := by
+  have h3 := three_le_length_of_mem_addedType3_of_mem ha hw
+  have hsuf := dropLast_suffix_take_addedType3EndPos hw
+  have hlen : w.dropLast.length ≤ (S.take (addedType3EndPos S w + 1)).length := hsuf.length_le
+  have htake : (S.take (addedType3EndPos S w + 1)).length ≤ addedType3EndPos S w + 1 :=
+    List.length_take_le (addedType3EndPos S w + 1) S
+  simp only [List.length_dropLast] at hlen
+  omega
+
+/-- When `a ∈ S`, the number of Type 3 added MAWs upon appending `a` to `S` is at most
+`S.length - 2`. -/
+theorem card_addedType3_le_sub_two_of_mem {S : List α} {a : α} (ha : a ∈ S) :
+    (addedType3 S a).card ≤ S.length - 2 := by
+  have hmaps : Set.MapsTo (addedType3EndPos S) (addedType3 S a)
+      (Finset.Ico 1 (S.length - 1)) := by
+    intro w hw
+    exact Finset.mem_coe.mpr (Finset.mem_Ico.mpr
+      ⟨one_le_addedType3EndPos_of_mem ha hw, addedType3EndPos_lt hw⟩)
+  have hcard := Finset.card_le_card_of_injOn (addedType3EndPos S) hmaps
+    (injOn_addedType3EndPos S a)
+  rw [Nat.card_Ico] at hcard
+  omega
+
+/-- When `a ∈ S` and `2 ≤ S.length`, the Corollary 1 bound `(S ++ [a]).toFinset.card + S.length`
+is never tight: `#(MAW(S) ∆ MAW(S ++ [a])) ≤ (S ++ [a]).toFinset.card + S.length - 1` and thus
+strictly less than `(S ++ [a]).toFinset.card + S.length`. -/
+theorem card_symmDiff_append_lt_succ_alpha_of_mem {S : List α} {a : α}
+    (ha : a ∈ S) (hS : 2 ≤ S.length) :
+    (S.minimalAbsentWords ∆ (S ++ [a]).minimalAbsentWords).card ≤
+        (S ++ [a]).toFinset.card + S.length - 1 ∧
+      (S.minimalAbsentWords ∆ (S ++ [a]).minimalAbsentWords).card <
+        (S ++ [a]).toFinset.card + S.length := by
+  have hfin : (S ++ [a]).toFinset = S.toFinset := by
+    ext x
+    simp [List.mem_toFinset, ha]
+  rw [hfin, card_symmDiff_append_eq, card_deletedMaws_eq_one, card_addedMaws_eq_sum]
+  have h12 := card_addedType1_add_addedType2_le_of_mem ha
+  have h3 := card_addedType3_le_sub_two_of_mem ha
+  have hpos : 1 ≤ S.toFinset.card := Finset.card_pos.mpr ⟨a, List.mem_toFinset.mpr ha⟩
+  omega
+
+/-- Slice version: when `1 ≤ i`, `i < j`, `j < T.length`, and `T[j] ∈ subword T i j`
+(equivalently `windowAlphaCard T i j = windowAlphaCard T i (j + 1)`), the Corollary 1 bound
+`windowAlphaCard T i (j + 1) + (j - i + 1)` is strictly greater than the symmetric-difference
+cardinality. -/
+theorem card_symmDiff_subword_succ_right_lt_next_of_mem (T : List α) {i j : ℕ}
+    (hi : 1 ≤ i) (hij : i < j) (hj : j < T.length)
+    (hαeq : windowAlphaCard T i j = windowAlphaCard T i (j + 1)) :
+    ((subword T i j).minimalAbsentWords ∆ (subword T i (j + 1)).minimalAbsentWords).card ≤
+        windowAlphaCard T i (j + 1) + (j - i + 1) - 1 ∧
+      ((subword T i j).minimalAbsentWords ∆ (subword T i (j + 1)).minimalAbsentWords).card <
+        windowAlphaCard T i (j + 1) + (j - i + 1) := by
+  have ha := (windowAlphaCard_succ_right_eq_iff_mem T hi hij.le hj).mp hαeq
+  rw [windowAlphaCard_def, subword_succ_right hi hij.le hj]
+  have hlen : (subword T i j).length = j - i + 1 := length_subword hi hij.le hj.le
+  rw [← hlen]
+  exact card_symmDiff_append_lt_succ_alpha_of_mem ha (by omega)
 
 end ExtensionUpperBounds
 

@@ -57,8 +57,8 @@ $R + vR$ ($v^2 = v$), and $R + vR$ ($v^2 = 1$).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2103.05592v1`), §§3.1–3.2 (`\eqref{orthoprod}`,
-  `\eqref{lorthoprod}`, ``, ``, ``).
+* `main.tex` (`arXiv:2103.05592v1`), §§3.1–3.2 (Eq. (5), Eq. (7),
+  Examples 3.23, 3.25, 3.26).
 
 ## Formalization Notes
 

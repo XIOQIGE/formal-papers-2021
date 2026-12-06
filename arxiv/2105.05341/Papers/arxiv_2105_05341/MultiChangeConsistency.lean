@@ -44,16 +44,17 @@ From `main.tex` (`arXiv:2105.05341v1`), Section 3.4:
 
 ## Formalization notes
 
-- **Theorem 2 (`main.tex`, lines 334–340; proof lines 342–367, Case 1 — repairable)**: The printed
-  statement defines `C_i = {j : \hat{\tau}_i^{(j)} / N \to \gamma_i^*}` with `|C_i| \ge 1` without
-  identifying `C_i` with the channels satisfying `p_{i-1}^{(j)} \neq p_i^{(j)}` (unlike Theorem 1 at
-  `main.tex:257–258`). Without `p_{i-1}^{(j)} \neq p_i^{(j)} → j ∈ C_i`, the literal statement
-  does not hold (`multi_change_point_consistency_literal_false` in
-  `MultiChangeCounterexample.lean`). `multi_change_point_consistency` formalizes the sharp repair
-  including `hC_iff`.
+- **Theorem 2 (`main.tex`, lines 334–340; proof lines 342–367)**: The printed statement defines
+  `C_i = {j : \hat{\tau}_i^{(j)} / N \to \gamma_i^*}` with `|C_i| \ge 1` without explicitly
+  requiring that consecutive segment distributions differ in some channel
+  (`∃ j, p_{i-1}^{(j)} ≠ p_i^{(j)}`, cf. `main.tex:210`) and that jumping channels are included in
+  `C_i` (`p_{i-1}^{(j)} ≠ p_i^{(j)} → j ∈ C_i`, unlike Theorem 1 at `main.tex:257–258`). Without
+  `p_{i-1}^{(j)} ≠ p_i^{(j)} → j ∈ C_i`, the literal statement does not hold
+  (`multi_change_point_consistency_literal_false` in `MultiChangeCounterexample.lean`).
+  `multi_change_point_consistency` formalizes the sharp repair with `hp_jump` and `hC_jump`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function MeasureTheory PaperLib.ProbabilityTheory ProbabilityTheory Set
 open scoped BigOperators Topology
@@ -171,8 +172,9 @@ theorem multi_change_point_consistency {Ω : Type*} [MeasurableSpace Ω]
     (hτStar_lim : ∀ i : Fin (k + 2),
       Tendsto (fun N ↦ (τStar N i : ℝ) / (N : ℝ)) atTop (𝓝 (γStar i)))
     (p : Fin V → Fin (k + 1) → ℝ)
+    (hp_jump : ∀ i : Fin k, ∃ j : Fin V, p j i.castSucc ≠ p j i.succ)
     (C : Fin k → Finset (Fin V)) (hC_ne : ∀ i : Fin k, (C i).Nonempty)
-    (hC_iff : ∀ (i : Fin k) (j : Fin V), j ∈ C i ↔ p j i.castSucc ≠ p j i.succ)
+    (hC_jump : ∀ (i : Fin k) (j : Fin V), p j i.castSucc ≠ p j i.succ → j ∈ C i)
     (E : ℕ → Fin V → ℕ → Ω → ℕ) (hE_meas : ∀ N j t, Measurable (E N j t))
     (hE_bin : ∀ N j t ω, E N j t ω = 0 ∨ E N j t ω = 1)
     (hE_indep : ∀ N j, ProbabilityTheory.iIndepFun
@@ -215,7 +217,9 @@ theorem multi_change_point_consistency {Ω : Type*} [MeasurableSpace Ω]
   have hε'_pos : 0 < ε' := lt_min hε (by positivity)
   have hε'_le : ε' ≤ gMin / 3 := min_le_right _ _
   set jMin : ℝ := minJumpSq p C hk hC_ne
-  have hjMin_pos : 0 < jMin := minJumpSq_pos hk hC_ne hC_iff
+  have hjMin_pos : 0 < jMin := minJumpSq_pos hk hC_ne fun i ↦ by
+    obtain ⟨j, hj_ne⟩ := hp_jump i
+    exact ⟨j, hC_jump i j hj_ne, hj_ne⟩
   set c_thresh : ℝ := (ε' / 32) * jMin
   have hc_thresh : 0 < c_thresh := by positivity
   set K : ℝ := ((k + 1 : ℕ) : ℝ) * (V : ℝ)
@@ -613,7 +617,7 @@ theorem multi_change_point_consistency {Ω : Type*} [MeasurableSpace Ω]
       let r : ℕ → EuclideanSpace ℝ (Fin V) := reconstructedParamVec
         (fun j t ↦ E N j t ω) (seqDetectedCuts C (fun j i ↦ τHatSeq N j i ω)) N
       have hr_approx := abs_reconstructedParamVec_sub_le hk (τStar N) (hτStar_zero N)
-        (hτStar_last N) (hτStar_mono N hNk) p hp_Icc C hC_iff
+        (hτStar_last N) (hτStar_mono N hNk) p hp_Icc C hC_jump
         (fun j t ↦ E N j t ω) (fun j i ↦ τHatSeq N j i ω)
         hNonOverlap (M_seq N) (L_min N) hL_pos hM_bound hSegLen (pTrue N) (hpTrue_eq N hNk)
         δ_emp hEmpConc

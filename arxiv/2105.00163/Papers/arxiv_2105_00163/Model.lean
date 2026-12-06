@@ -51,8 +51,8 @@ Anchored to `Paper.tex` (`arXiv:2105.00163v1`):
 - Section IV.A (`dist_txPos_risCenter`, `dist_risCenter_rxPos`, `dist_txPos_ruPos`,
   `dist_ruPos_rxPos`, `cos_incidenceAngle_eq_inner`, `cos_departureAngle_eq_inner`).
 - Section IV.B–C (`maxHarvestedPower_eq`, `harvestedPower_eq_expanded`
-  ``, `norm_arrayFactor_le`,
-  `norm_arrayFactor_cophased`, `snr_eq_expanded` ``).
+  Eq. (12), `norm_arrayFactor_le`,
+  `norm_arrayFactor_cophased`, `snr_eq_expanded` Eq. (14)).
 
 ## Formalization Notes
 
@@ -292,7 +292,7 @@ lemma ruGainPattern_pos_of_mem_Ico {theta : ℝ} (h0 : 0 ≤ theta) (h1 : theta 
 /-- Positivity of linear noise power $\sigma^2$. -/
 @[simp]
 lemma AutonomousRISLink.noisePowerWatts_pos (L : AutonomousRISLink) : 0 < L.noisePowerWatts := by
-  rw [AutonomousRISLink.noisePowerWatts_def, Papers.arxiv_2105_00163.noisePowerWatts_def]
+  rw [L.noisePowerWatts_def, Papers.arxiv_2105_00163.noisePowerWatts_def]
   exact Real.rpow_pos_of_pos (by norm_num) _
 
 /-- Linear factorization $\sigma^2 = 10^{-20.4} W \cdot 10^{\mathcal{F}_{\mathrm{dB}}/10}$ for
@@ -396,8 +396,7 @@ lemma AutonomousRISLink.maxHarvestedPower_eq :
   rw [hrpow]
   field_simp
 
-/-- Expanded harvested power formula matching Equation
-``. -/
+/-- Expanded harvested power formula matching Eq. (12). -/
 lemma AutonomousRISLink.harvestedPower_eq_expanded (amp : Fin L.mx → Fin L.my → ℝ) :
     L.harvestedPower r1h amp =
       L.perRuHarvestedCoeff r1h * ∑ p : Fin L.mx, ∑ l : Fin L.my, (1 - amp p l ^ 2) := by
@@ -500,7 +499,7 @@ lemma AutonomousRISLink.norm_arrayFactor_cophased
   exact Complex.norm_of_nonneg
     (Finset.sum_nonneg fun p _ ↦ Finset.sum_nonneg fun l _ ↦ hamp p l)
 
-/-- Expanded end-to-end SNR matching Equation ``. -/
+/-- Expanded end-to-end SNR matching Eq. (14). -/
 lemma AutonomousRISLink.snr_eq_expanded (amp phase : Fin L.mx → Fin L.my → ℝ) :
     L.snr r1h amp phase =
       16 * L.txPower * L.txMaxGain * L.rxMaxGain * (L.wavelength / (4 * Real.pi)) ^ 4 *

@@ -49,14 +49,14 @@ standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_05341
 
 /-! ### Segment Counts, Empirical MLEs, and Log-Likelihood -/
 
 /-- Number of `1` entries in `E` on the half-open time segment `(a, b]`. -/
-def bernoulliSegmentCount (E : ℕ → ℕ) (a b : ℕ) : ℕ :=
+@[nolint defsWithUnderscore, expose] def bernoulliSegmentCount (E : ℕ → ℕ) (a b : ℕ) : ℕ :=
   ((Finset.Ioc a b).filter (fun t => E t = 1)).card
 
 /-- Unfolding lemma for `bernoulliSegmentCount`. -/
@@ -77,6 +77,7 @@ theorem bernoulliSegmentCount_of_le (E : ℕ → ℕ) {a b : ℕ} (h : b ≤ a) 
 
 /-- Empirical Bernoulli MLE `\hat{p} = c_1 / (b - a)` on the segment `(a, b]`,
 returning `0` when `b ≤ a`. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def bernoulliSegmentMean (E : ℕ → ℕ) (a b : ℕ) : ℝ :=
   (bernoulliSegmentCount E a b : ℝ) / ((b - a : ℕ) : ℝ)
 
@@ -119,6 +120,7 @@ theorem one_sub_bernoulliSegmentMean (E : ℕ → ℕ) {a b : ℕ} (h : a < b) :
   field_simp
 
 /-- Segment binomial log-likelihood on `(a, b]` evaluated at the empirical MLE `\hat{p}`. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def bernoulliSegmentLogLik (E : ℕ → ℕ) (a b : ℕ) : ℝ :=
   ∑ t ∈ Finset.Ioc a b,
     if E t = 1 then Real.log (bernoulliSegmentMean E a b)
@@ -202,7 +204,7 @@ theorem bernoulliSegmentLogLik_nonpos (E : ℕ → ℕ) (a b : ℕ) :
 /-! ### Segment Partition and Penalized Log-Likelihood Loss (Eq. 1) -/
 
 /-- Auxiliary helper building segment endpoints starting from `start`. -/
-def segmentBoundsFrom (start N : ℕ) : List ℕ → List (ℕ × ℕ)
+@[nolint defsWithUnderscore, expose] def segmentBoundsFrom (start N : ℕ) : List ℕ → List (ℕ × ℕ)
   | [] => [(start, N)]
   | t :: ts => (start, t) :: segmentBoundsFrom t N ts
 
@@ -218,6 +220,7 @@ theorem segmentBoundsFrom_cons (start N t : ℕ) (ts : List ℕ) :
 
 /-- Consecutive segment endpoints `(0, \tau_1), (\tau_1, \tau_2), \dots, (\tau_k, N)`
 partitioning `(0, N]` for a change-point list `\tau = [\tau_1, \dots, \tau_k]`. -/
+@[nolint defsWithUnderscore, expose]
 def segmentBounds (N : ℕ) (τ : List ℕ) : List (ℕ × ℕ) := segmentBoundsFrom 0 N τ
 
 /-- Unfolding lemma for `segmentBounds`. -/
@@ -259,14 +262,14 @@ theorem segmentBounds_sum_length (N : ℕ) (τ : List ℕ)
     (fun t ht => ⟨(hmem t ht).1.le, (hmem t ht).2.le⟩)
 
 /-- AIC penalty coefficient `\phi(N) = 2`. -/
-def aicPenalty (_N : ℕ) : ℝ := 2
+@[nolint defsWithUnderscore, expose] def aicPenalty (_N : ℕ) : ℝ := 2
 
 /-- Unfolding lemma for `aicPenalty`. -/
 @[simp]
 theorem aicPenalty_def (N : ℕ) : aicPenalty N = 2 := rfl
 
 /-- BIC penalty coefficient `\phi(N) = \log(N)`. -/
-noncomputable def bicPenalty (N : ℕ) : ℝ := Real.log (N : ℝ)
+@[nolint defsWithUnderscore, expose] noncomputable def bicPenalty (N : ℕ) : ℝ := Real.log (N : ℝ)
 
 /-- Unfolding lemma for `bicPenalty`. -/
 theorem bicPenalty_def (N : ℕ) : bicPenalty N = Real.log (N : ℝ) := rfl
@@ -278,6 +281,7 @@ theorem bicPenalty_nonneg (N : ℕ) : 0 ≤ bicPenalty N := by
 
 /-- Penalized binomial log-likelihood loss function (Eq. (1)):
 `L(\tau_1, \dots, \tau_k) = -2 \sum_{i=1}^{k+1} \ell_i + \phi(N) Q(k)`. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def penalizedLoss (E : ℕ → ℕ) (N : ℕ) (φ : ℕ → ℝ) (Q : ℕ → ℝ)
     (τ : List ℕ) : ℝ :=
   -2 * ((segmentBounds N τ).map (fun seg => bernoulliSegmentLogLik E seg.1 seg.2)).sum +
@@ -310,13 +314,14 @@ theorem penalizedLoss_ge_penalty (E : ℕ → ℕ) (N : ℕ) (φ : ℕ → ℝ) 
 /-! ### Recurrence Times -/
 
 /-- Auxiliary accumulator for `recurrenceTimes`. -/
-def recurrenceTimesAux (acc : ℕ) : List Bool → List ℕ
+@[nolint defsWithUnderscore, expose] def recurrenceTimesAux (acc : ℕ) : List Bool → List ℕ
   | [] => [acc]
   | true :: rest => acc :: recurrenceTimesAux 0 rest
   | false :: rest => recurrenceTimesAux (acc + 1) rest
 
 /-- Sequence of `M + 1` recurrence times `{R_t}_{t=1}^{M+1}` counting consecutive `false`
 entries before each `true` and after the final `true`. -/
+@[nolint defsWithUnderscore, expose]
 def recurrenceTimes (E : List Bool) : List ℕ := recurrenceTimesAux 0 E
 
 /-- Unfolding lemma for `recurrenceTimes`. -/

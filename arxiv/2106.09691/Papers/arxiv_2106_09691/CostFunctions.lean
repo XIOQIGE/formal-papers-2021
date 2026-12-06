@@ -66,6 +66,7 @@ and `ProbabilityTheory.ridgePrecision` / `ProbabilityTheory.ridge_completion_of_
   `ChangePoint.costLasso_superadditive_add_gamma`,
   `ChangePoint.costLasso_lengthScaled_superadditive`,
   `ChangePoint.exists_costRidge_split_gt`, `ChangePoint.exists_costLasso_split_gt`,
+  `ChangePoint.exists_costLasso_split_gt_of_pos`,
   `ChangePoint.existsUnique_isMinOn_ridgeObj`, `ChangePoint.exists_isMinOn_lassoObj`:
   linear, autoregressive, Ridge, and Lasso regression costs, monotonicity, superadditivity,
   sharpness witnesses for fixed-$\gamma$ splitting, and existence/uniqueness of minimizers.
@@ -94,10 +95,11 @@ From Section 2 of `arXiv:2106.09691v1` (submitted 2021-06-17):
   `costLinReg_superadditive`, `costAR_superadditive`, `costRidge_superadditive_add_gamma`,
   `costRidge_lengthScaled_superadditive`, `costLasso_superadditive_add_gamma`,
   `costLasso_lengthScaled_superadditive`, `exists_costRidge_split_gt`,
-  `exists_costLasso_split_gt`, `existsUnique_isMinOn_ridgeObj`, `exists_isMinOn_lassoObj`.
+  `exists_costLasso_split_gt`, `exists_costLasso_split_gt_of_pos`,
+  `existsUnique_isMinOn_ridgeObj`, `exists_isMinOn_lassoObj`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix ProbabilityTheory Set
 open scoped BigOperators Topology
@@ -112,7 +114,7 @@ section GridAndSegments
 
 /-- Equidistant time grid on $[0, T]$ with $n$ points and step $dt = T / (n - 1)$, mapping index
 $i$ to $t_i = i \cdot T / (n - 1)$. -/
-noncomputable def equidistantGrid (T : ℝ) (n : ℕ) (i : ℕ) : ℝ :=
+@[expose] noncomputable def equidistantGrid (T : ℝ) (n : ℕ) (i : ℕ) : ℝ :=
   (i : ℝ) * (T / ((n - 1 : ℕ) : ℝ))
 /-- Unfolding lemma for `ChangePoint.equidistantGrid`. -/
 lemma equidistantGrid_def (T : ℝ) (n : ℕ) :
@@ -163,7 +165,7 @@ theorem hasJumpAt_stepFunction (t₀ c₁ c₂ : ℝ) :
   simp [h1, h2]
 
 /-- Discrete segment index set $\{a + 1, \dots, b\} = \mathrm{Finset.Ioc}\ a\ b$. -/
-def segIndices (a b : ℕ) : Finset ℕ := Finset.Ioc a b
+@[expose] def segIndices (a b : ℕ) : Finset ℕ := Finset.Ioc a b
 /-- Unfolding lemma for `ChangePoint.segIndices`. -/
 lemma segIndices_def (a b : ℕ) : segIndices a b = Finset.Ioc a b := rfl
 /-- Membership characterization for `ChangePoint.segIndices`. -/
@@ -223,7 +225,7 @@ section CostL2
 
 /-- Empirical mean of a real signal $y$ over $(a, b]$, reusing
 `ProbabilityTheory.finsetSampleMean`. -/
-noncomputable def segMean (y : ℕ → ℝ) (a b : ℕ) : ℝ := finsetSampleMean (segIndices a b) y
+@[expose] noncomputable def segMean (y : ℕ → ℝ) (a b : ℕ) : ℝ := finsetSampleMean (segIndices a b) y
 /-- Unfolding lemma for `ChangePoint.segMean`. -/
 lemma segMean_def (y : ℕ → ℝ) (a b : ℕ) :
     segMean y a b = finsetSampleMean (segIndices a b) y := rfl
@@ -234,7 +236,7 @@ lemma segMean_def (y : ℕ → ℝ) (a b : ℕ) :
 
 /-- Multivariate segment mean $\bar{y}_{a:b} = (b - a)^{-1} \sum_{t = a + 1}^b y_t$ in
 `EuclideanSpace ℝ (Fin d)`. -/
-noncomputable def segMeanVec {d : ℕ} (y : ℕ → EuclideanSpace ℝ (Fin d)) (a b : ℕ) :
+@[expose] noncomputable def segMeanVec {d : ℕ} (y : ℕ → EuclideanSpace ℝ (Fin d)) (a b : ℕ) :
     EuclideanSpace ℝ (Fin d) := ((b - a : ℕ) : ℝ)⁻¹ • ∑ t ∈ segIndices a b, y t
 /-- Unfolding lemma for `ChangePoint.segMeanVec`. -/
 lemma segMeanVec_def {d : ℕ} (y : ℕ → EuclideanSpace ℝ (Fin d)) (a b : ℕ) :
@@ -246,14 +248,14 @@ lemma segMeanVec_apply_coord {d : ℕ} (y : ℕ → EuclideanSpace ℝ (Fin d)) 
   congr 1; change (EuclideanSpace.proj i) (∑ t ∈ segIndices a b, y t) = _; rw [map_sum]; rfl
 
 /-- Multivariate $L_2$ cost $c_{L2}(y_{a:b}) = \sum_{t = a + 1}^b \|y_t - \bar{y}_{a:b}\|_2^2$. -/
-noncomputable def costL2Vec {d : ℕ} (y : ℕ → EuclideanSpace ℝ (Fin d)) (a b : ℕ) : ℝ :=
+@[expose] noncomputable def costL2Vec {d : ℕ} (y : ℕ → EuclideanSpace ℝ (Fin d)) (a b : ℕ) : ℝ :=
   ∑ t ∈ segIndices a b, ‖y t - segMeanVec y a b‖ ^ 2
 /-- Unfolding lemma for `ChangePoint.costL2Vec`. -/
 lemma costL2Vec_def {d : ℕ} (y : ℕ → EuclideanSpace ℝ (Fin d)) (a b : ℕ) :
     costL2Vec y a b = ∑ t ∈ segIndices a b, ‖y t - segMeanVec y a b‖ ^ 2 := rfl
 
 /-- Univariate $L_2$ cost $c_{L2}(y_{a:b}) = \sum_{t = a + 1}^b (y_t - \bar{y}_{a:b})^2$. -/
-noncomputable def costL2 (y : ℕ → ℝ) (a b : ℕ) : ℝ :=
+@[expose] noncomputable def costL2 (y : ℕ → ℝ) (a b : ℕ) : ℝ :=
   ∑ t ∈ segIndices a b, (y t - segMean y a b) ^ 2
 /-- Unfolding lemma for `ChangePoint.costL2`. -/
 lemma costL2_def (y : ℕ → ℝ) (a b : ℕ) :
@@ -384,7 +386,7 @@ end CostL2
 section CostL1
 
 /-- Segment tuple extracting $(y_{a + 1}, \dots, y_b)$ as a `Fin (b - a) → ℝ`. -/
-def segTuple (y : ℕ → ℝ) (a b : ℕ) : Fin (b - a) → ℝ := fun i ↦ y (a + 1 + i.1)
+@[expose] def segTuple (y : ℕ → ℝ) (a b : ℕ) : Fin (b - a) → ℝ := fun i ↦ y (a + 1 + i.1)
 /-- Unfolding lemma for `ChangePoint.segTuple`. -/
 lemma segTuple_def (y : ℕ → ℝ) (a b : ℕ) : segTuple y a b = fun i ↦ y (a + 1 + i.1) := rfl
 @[simp, grind =] lemma segTuple_apply (y : ℕ → ℝ) (a b : ℕ) (i : Fin (b - a)) :
@@ -405,7 +407,7 @@ private lemma sum_segIndices_eq_sum_fin {M : Type*} [AddCommMonoid M] (f : ℕ �
 /-- Central sample median $\tilde{y}_{a:b}$ of a segment $(a, b]$, computed via
 `ProbabilityTheory.centralSampleMedian` on `ChangePoint.segTuple y a b` (returning $0$ if
 $b \le a$). -/
-noncomputable def segMedian (y : ℕ → ℝ) (a b : ℕ) : ℝ :=
+@[expose] noncomputable def segMedian (y : ℕ → ℝ) (a b : ℕ) : ℝ :=
   if h : a < b then
     have : NeZero (b - a) := ⟨Nat.sub_ne_zero_of_lt h⟩
     centralSampleMedian (segTuple y a b)
@@ -419,7 +421,7 @@ lemma segMedian_of_le (y : ℕ → ℝ) {a b : ℕ} (h : b ≤ a) : segMedian y 
   simp [segMedian, not_lt.mpr h]
 
 /-- $L_1$ cost function $c_{L1}(y_{a:b}) = \sum_{t = a + 1}^b |y_t - \tilde{y}_{a:b}|$. -/
-noncomputable def costL1 (y : ℕ → ℝ) (a b : ℕ) : ℝ :=
+@[expose] noncomputable def costL1 (y : ℕ → ℝ) (a b : ℕ) : ℝ :=
   ∑ t ∈ segIndices a b, |y t - segMedian y a b|
 /-- Unfolding lemma for `ChangePoint.costL1`. -/
 lemma costL1_def (y : ℕ → ℝ) (a b : ℕ) :
@@ -559,7 +561,7 @@ end CostL1
 section CostNormal
 
 /-- Univariate empirical MLE segment variance $\hat{\sigma}^2_{a:b} = c_{L2}(y_{a:b}) / (b - a)$. -/
-noncomputable def segVar (y : ℕ → ℝ) (a b : ℕ) : ℝ := costL2 y a b / ((b - a : ℕ) : ℝ)
+@[expose] noncomputable def segVar (y : ℕ → ℝ) (a b : ℕ) : ℝ := costL2 y a b / ((b - a : ℕ) : ℝ)
 /-- Unfolding lemma for `ChangePoint.segVar`. -/
 lemma segVar_def (y : ℕ → ℝ) (a b : ℕ) : segVar y a b = costL2 y a b / ((b - a : ℕ) : ℝ) := rfl
 /-- Nonnegativity of `ChangePoint.segVar`. -/
@@ -569,7 +571,7 @@ lemma segVar_nonneg (y : ℕ → ℝ) (a b : ℕ) : 0 ≤ segVar y a b :=
 /-- Univariate Gaussian mean-and-variance MLE cost
 $c_{\mathrm{Normal}}(y_{a:b}) = (b - a) \log \hat{\sigma}^2_{a:b} +
 (\hat{\sigma}^2_{a:b})^{-1} c_{L2}(y_{a:b})$. -/
-noncomputable def costNormal (y : ℕ → ℝ) (a b : ℕ) : ℝ :=
+@[expose] noncomputable def costNormal (y : ℕ → ℝ) (a b : ℕ) : ℝ :=
   ((b - a : ℕ) : ℝ) * Real.log (segVar y a b) + (segVar y a b)⁻¹ * costL2 y a b
 /-- Unfolding lemma for `ChangePoint.costNormal`. -/
 lemma costNormal_def (y : ℕ → ℝ) (a b : ℕ) :
@@ -632,6 +634,7 @@ theorem costNormal_superadditive (y : ℕ → ℝ) {a c b : ℕ} (hac : a < c) (
 /-- Multivariate empirical segment covariance matrix
 $\hat{\Sigma}_{a:b} = (b - a)^{-1} \sum_{t = a + 1}^b (y_t - \bar{y}_{a:b})
 (y_t - \bar{y}_{a:b})^\top$. -/
+@[expose]
 noncomputable def segCov {d : ℕ} (y : ℕ → Fin d → ℝ) (a b : ℕ) : Matrix (Fin d) (Fin d) ℝ :=
   ((b - a : ℕ) : ℝ)⁻¹ •
     ∑ t ∈ segIndices a b,
@@ -648,7 +651,7 @@ lemma segCov_def {d : ℕ} (y : ℕ → Fin d → ℝ) (a b : ℕ) :
 /-- Multivariate Gaussian mean-and-covariance MLE cost
 $c_{\mathrm{Normal}}(y_{a:b}) = (b - a) \log \det \hat{\Sigma}_{a:b} +
 \sum_{t = a + 1}^b (y_t - \bar{y}_{a:b})^\top \hat{\Sigma}_{a:b}^{-1} (y_t - \bar{y}_{a:b})$. -/
-noncomputable def costNormalVec {d : ℕ} (y : ℕ → Fin d → ℝ) (a b : ℕ) : ℝ :=
+@[expose] noncomputable def costNormalVec {d : ℕ} (y : ℕ → Fin d → ℝ) (a b : ℕ) : ℝ :=
   ((b - a : ℕ) : ℝ) * Real.log (segCov y a b).det +
     ∑ t ∈ segIndices a b,
       dotProduct (fun i ↦ y t i - segMean (fun s ↦ y s i) a b)
@@ -732,7 +735,7 @@ section RegressionCosts
 
 /-- Squared residual objective for linear regression with intercept $\beta_0$ and slope vector
 $\beta \in \mathbb{R}^p$ over segment $(a, b]$. -/
-def linearRegObj {p : ℕ} (y : ℕ → ℝ) (x : ℕ → Fin p → ℝ) (a b : ℕ)
+@[expose] def linearRegObj {p : ℕ} (y : ℕ → ℝ) (x : ℕ → Fin p → ℝ) (a b : ℕ)
     (β₀ : ℝ) (β : Fin p → ℝ) : ℝ :=
   ∑ t ∈ segIndices a b, (y t - (β₀ + ∑ j, β j * x t j)) ^ 2
 /-- Unfolding lemma for `ChangePoint.linearRegObj`. -/
@@ -745,7 +748,7 @@ lemma linearRegObj_nonneg {p : ℕ} (y : ℕ → ℝ) (x : ℕ → Fin p → ℝ
   Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
 
 /-- Ridge-penalized linear regression objective with regularization parameter $\gamma$. -/
-def ridgeObj {p : ℕ} (y : ℕ → ℝ) (x : ℕ → Fin p → ℝ) (a b : ℕ)
+@[expose] def ridgeObj {p : ℕ} (y : ℕ → ℝ) (x : ℕ → Fin p → ℝ) (a b : ℕ)
     (γ : ℝ) (β₀ : ℝ) (β : Fin p → ℝ) : ℝ :=
   linearRegObj y x a b β₀ β + γ * ∑ j, (β j) ^ 2
 /-- Unfolding lemma for `ChangePoint.ridgeObj`. -/
@@ -759,7 +762,7 @@ lemma ridgeObj_nonneg {p : ℕ} (y : ℕ → ℝ) (x : ℕ → Fin p → ℝ) (a
     (mul_nonneg hγ (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
 
 /-- Lasso-penalized linear regression objective with regularization parameter $\gamma$. -/
-def lassoObj {p : ℕ} (y : ℕ → ℝ) (x : ℕ → Fin p → ℝ) (a b : ℕ)
+@[expose] def lassoObj {p : ℕ} (y : ℕ → ℝ) (x : ℕ → Fin p → ℝ) (a b : ℕ)
     (γ : ℝ) (β₀ : ℝ) (β : Fin p → ℝ) : ℝ :=
   linearRegObj y x a b β₀ β + γ * ∑ j, |β j|
 /-- Unfolding lemma for `ChangePoint.lassoObj`. -/
@@ -775,7 +778,7 @@ lemma lassoObj_nonneg {p : ℕ} (y : ℕ → ℝ) (x : ℕ → Fin p → ℝ) (a
 /-- Optimal linear regression segment cost
 $c_{\mathrm{LinReg}}(y_{a:b}) = \inf_{\beta_0, \beta} \sum_{t = a + 1}^b
 (y_t - (\beta_0 + \beta^\top x_t))^2$. -/
-noncomputable def costLinReg {p : ℕ} (y : ℕ → ℝ) (x : ℕ → Fin p → ℝ) (a b : ℕ) : ℝ :=
+@[expose] noncomputable def costLinReg {p : ℕ} (y : ℕ → ℝ) (x : ℕ → Fin p → ℝ) (a b : ℕ) : ℝ :=
   sInf (Set.range fun θ : ℝ × (Fin p → ℝ) ↦ linearRegObj y x a b θ.1 θ.2)
 /-- Unfolding lemma for `ChangePoint.costLinReg`. -/
 lemma costLinReg_def {p : ℕ} (y : ℕ → ℝ) (x : ℕ → Fin p → ℝ) (a b : ℕ) :
@@ -783,6 +786,7 @@ lemma costLinReg_def {p : ℕ} (y : ℕ → ℝ) (x : ℕ → Fin p → ℝ) (a 
       sInf (Set.range fun θ : ℝ × (Fin p → ℝ) ↦ linearRegObj y x a b θ.1 θ.2) := rfl
 
 /-- Optimal Ridge regression segment cost with parameter $\gamma$. -/
+@[expose]
 noncomputable def costRidge {p : ℕ} (y : ℕ → ℝ) (x : ℕ → Fin p → ℝ) (a b : ℕ) (γ : ℝ) : ℝ :=
   sInf (Set.range fun θ : ℝ × (Fin p → ℝ) ↦ ridgeObj y x a b γ θ.1 θ.2)
 /-- Unfolding lemma for `ChangePoint.costRidge`. -/
@@ -791,6 +795,7 @@ lemma costRidge_def {p : ℕ} (y : ℕ → ℝ) (x : ℕ → Fin p → ℝ) (a b
       sInf (Set.range fun θ : ℝ × (Fin p → ℝ) ↦ ridgeObj y x a b γ θ.1 θ.2) := rfl
 
 /-- Optimal Lasso regression segment cost with parameter $\gamma$. -/
+@[expose]
 noncomputable def costLasso {p : ℕ} (y : ℕ → ℝ) (x : ℕ → Fin p → ℝ) (a b : ℕ) (γ : ℝ) : ℝ :=
   sInf (Set.range fun θ : ℝ × (Fin p → ℝ) ↦ lassoObj y x a b γ θ.1 θ.2)
 /-- Unfolding lemma for `ChangePoint.costLasso`. -/
@@ -799,7 +804,7 @@ lemma costLasso_def {p : ℕ} (y : ℕ → ℝ) (x : ℕ → Fin p → ℝ) (a b
       sInf (Set.range fun θ : ℝ × (Fin p → ℝ) ↦ lassoObj y x a b γ θ.1 θ.2) := rfl
 
 /-- Autoregressive lag-$p$ covariate vector $\tilde{x}_t = (y_{t - 1}, \dots, y_{t - p})$. -/
-def arCovariate (p : ℕ) (y : ℕ → ℝ) (t : ℕ) : Fin p → ℝ := fun j ↦ y (t - (j.1 + 1))
+@[expose] def arCovariate (p : ℕ) (y : ℕ → ℝ) (t : ℕ) : Fin p → ℝ := fun j ↦ y (t - (j.1 + 1))
 /-- Unfolding lemma for `ChangePoint.arCovariate`. -/
 lemma arCovariate_def (p : ℕ) (y : ℕ → ℝ) (t : ℕ) :
     arCovariate p y t = fun j ↦ y (t - (j.1 + 1)) := rfl
@@ -807,14 +812,14 @@ lemma arCovariate_def (p : ℕ) (y : ℕ → ℝ) (t : ℕ) :
     arCovariate p y t j = y (t - (j.1 + 1)) := rfl
 
 /-- Autoregressive $\mathrm{AR}(p)$ segment cost $c_{\mathrm{AR}}(y_{a:b})$. -/
-noncomputable def costAR (p : ℕ) (y : ℕ → ℝ) (a b : ℕ) : ℝ :=
+@[expose] noncomputable def costAR (p : ℕ) (y : ℕ → ℝ) (a b : ℕ) : ℝ :=
   costLinReg y (arCovariate p y) a b
 /-- Unfolding lemma for `ChangePoint.costAR`. -/
 lemma costAR_def (p : ℕ) (y : ℕ → ℝ) (a b : ℕ) :
     costAR p y a b = costLinReg y (arCovariate p y) a b := rfl
 
 /-- Four-lag autoregressive $\mathrm{AR}(4)$ segment cost studied in the paper. -/
-noncomputable def costAR4 (y : ℕ → ℝ) (a b : ℕ) : ℝ := costAR 4 y a b
+@[expose] noncomputable def costAR4 (y : ℕ → ℝ) (a b : ℕ) : ℝ := costAR 4 y a b
 /-- Unfolding lemma for `ChangePoint.costAR4`. -/
 lemma costAR4_def (y : ℕ → ℝ) (a b : ℕ) : costAR4 y a b = costAR 4 y a b := rfl
 
@@ -1081,6 +1086,52 @@ theorem exists_costLasso_split_gt :
     lasso_two_point_lower (by decide : segIndices 2 4 = {3, 4}) (by decide)
       (by simp [y]) (by simp [y]) (by simp [x, y]) (by simp [x, y])
   linarith
+
+private lemma costLasso_const_mul {p : ℕ} (y : ℕ → ℝ) (x : ℕ → Fin p → ℝ) (a b : ℕ)
+    {c γ : ℝ} (hc : 0 < c) (hγ : 0 ≤ γ) :
+    costLasso (fun t ↦ c * y t) x a b (c * γ) = c ^ 2 * costLasso y x a b γ := by
+  have hobj : ∀ β₀ β, lassoObj (fun t ↦ c * y t) x a b (c * γ) (c * β₀) (fun j ↦ c * β j) =
+      c ^ 2 * lassoObj y x a b γ β₀ β := by
+    intro β₀ β
+    simp only [lassoObj_def, linearRegObj_def, mul_add, Finset.mul_sum]
+    congr 1
+    · refine Finset.sum_congr rfl fun t _ ↦ ?_
+      simp_rw [mul_assoc c]; rw [← Finset.mul_sum]; ring
+    · refine Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [abs_mul, abs_of_pos hc]; ring
+  apply le_antisymm
+  · rw [← div_le_iff₀' (sq_pos_of_pos hc), costLasso_def]
+    refine le_sInf_range_of_le _ fun θ ↦ ?_
+    rw [div_le_iff₀' (sq_pos_of_pos hc), ← hobj θ.1 θ.2]
+    exact sInf_range_le_of_nonneg
+      (fun η : ℝ × (Fin p → ℝ) ↦ lassoObj (fun t ↦ c * y t) x a b (c * γ) η.1 η.2)
+      (fun η ↦ lassoObj_nonneg _ x a b (mul_nonneg hc.le hγ) η.1 η.2)
+      (c * θ.1, fun j ↦ c * θ.2 j)
+  · rw [costLasso_def]
+    refine le_sInf_range_of_le _ fun θ ↦ ?_
+    have hθ : lassoObj (fun t ↦ c * y t) x a b (c * γ) θ.1 θ.2 =
+        c ^ 2 * lassoObj y x a b γ (c⁻¹ * θ.1) (fun j ↦ c⁻¹ * θ.2 j) := by
+      have h' := hobj (c⁻¹ * θ.1) (fun j ↦ c⁻¹ * θ.2 j)
+      simpa [mul_inv_cancel_left₀ hc.ne'] using h'
+    rw [hθ]
+    refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg c)
+    exact sInf_range_le_of_nonneg (fun η : ℝ × (Fin p → ℝ) ↦ lassoObj y x a b γ η.1 η.2)
+      (fun η ↦ lassoObj_nonneg y x a b hγ η.1 η.2) (c⁻¹ * θ.1, fun j ↦ c⁻¹ * θ.2 j)
+
+/-- Sharpness witness for arbitrary $\gamma > 0$: with fixed unscaled penalty $\gamma > 0$,
+`ChangePoint.costLasso` fails superadditivity. -/
+theorem exists_costLasso_split_gt_of_pos {γ : ℝ} (hγ : 0 < γ) :
+    ∃ (y : ℕ → ℝ) (x : ℕ → Fin 1 → ℝ),
+      costLasso y x 0 4 γ < costLasso y x 0 2 γ + costLasso y x 2 4 γ := by
+  obtain ⟨y₀, x₀, hlt⟩ := exists_costLasso_split_gt
+  let c : ℝ := γ / 2
+  have hc : 0 < c := by positivity
+  have hc2 : c * 2 = γ := by dsimp [c]; ring
+  refine ⟨fun t ↦ c * y₀ t, x₀, ?_⟩
+  rw [← hc2, costLasso_const_mul y₀ x₀ 0 4 hc (by norm_num),
+    costLasso_const_mul y₀ x₀ 0 2 hc (by norm_num),
+    costLasso_const_mul y₀ x₀ 2 4 hc (by norm_num), ← mul_add]
+  exact mul_lt_mul_of_pos_left hlt (sq_pos_of_pos hc)
 
 private lemma linearRegObj_eq_centered {p : ℕ} (y : ℕ → ℝ) (x : ℕ → Fin p → ℝ) (a b : ℕ)
     (β₀ : ℝ) (β : Fin p → ℝ) :

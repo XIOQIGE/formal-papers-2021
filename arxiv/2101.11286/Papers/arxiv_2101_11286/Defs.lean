@@ -28,32 +28,32 @@ $\mathbb{R}^n$ (`EuclideanSpace ℝ (Fin n)`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2101.11286».IsCPWL`, `Papers.«arxiv-2101.11286».isCPWL_def`,
-  `Papers.«arxiv-2101.11286».isCPWL_iff_isPiecewiseAffineOn`,
-  `Papers.«arxiv-2101.11286».IsCPWL.continuous`,
-  `Papers.«arxiv-2101.11286».isCPWL_iff_exists_polyhedral_cover_and_continuous`:
+* `Papers.arxiv_2101_11286.IsCPWL`, `Papers.arxiv_2101_11286.isCPWL_def`,
+  `Papers.arxiv_2101_11286.isCPWL_iff_isPiecewiseAffineOn`,
+  `Papers.arxiv_2101_11286.IsCPWL.continuous`,
+  `Papers.arxiv_2101_11286.isCPWL_iff_exists_polyhedral_cover_and_continuous`:
   continuous piecewise linear (CPWL) functions on `EuclideanSpace ℝ (Fin n)` via
   `TauCeti.IsPiecewiseAffineOn` and equivalence with finite convex-polyhedral affine subdivisions.
-* `Papers.«arxiv-2101.11286».affineFunc`, `Papers.«arxiv-2101.11286».hingeMax`,
-  `Papers.«arxiv-2101.11286».IsOrderHinge`, `Papers.«arxiv-2101.11286».IsOrderHH`,
-  `Papers.«arxiv-2101.11286».isOrderHH_iff_exists_sum_orderHinge`,
-  `Papers.«arxiv-2101.11286».isOrderHH_iff_exists_linear_comb_hingeMax`,
-  `Papers.«arxiv-2101.11286».IsOrderHinge.isCPWL`, `Papers.«arxiv-2101.11286».IsOrderHH.isCPWL`:
+* `Papers.arxiv_2101_11286.affineFunc`, `Papers.arxiv_2101_11286.hingeMax`,
+  `Papers.arxiv_2101_11286.IsOrderHinge`, `Papers.arxiv_2101_11286.IsOrderHH`,
+  `Papers.arxiv_2101_11286.isOrderHH_iff_exists_sum_orderHinge`,
+  `Papers.arxiv_2101_11286.isOrderHH_iff_exists_linear_comb_hingeMax`,
+  `Papers.arxiv_2101_11286.IsOrderHinge.isCPWL`, `Papers.arxiv_2101_11286.IsOrderHH.isCPWL`:
   $k$-order hinges $\pm \max_{1 \le i \le k+1} (w_i^\top x + b_i)$ and $k$-order hinging hyperplane
   ($k$-HH) models.
-* `Papers.«arxiv-2101.11286».IsLineInvariantVector`,
-  `Papers.«arxiv-2101.11286».IsLowDimensional`,
-  `Papers.«arxiv-2101.11286».IsPeriodicWithNonzeroPeriod`,
-  `Papers.«arxiv-2101.11286».IsLowDimensional.isPeriodicWithNonzeroPeriod`:
+* `Papers.arxiv_2101_11286.IsLineInvariantVector`,
+  `Papers.arxiv_2101_11286.IsLowDimensional`,
+  `Papers.arxiv_2101_11286.IsPeriodicWithNonzeroPeriod`,
+  `Papers.arxiv_2101_11286.IsLowDimensional.isPeriodicWithNonzeroPeriod`:
   low-dimensional functions (`∃ v ≠ 0, ∀ x c, f x = f (x + c • v)`) and periodic functions with
   nonzero invariant vectors (`∃ v ≠ 0, Function.Periodic f v`).
-* `Papers.«arxiv-2101.11286».exists_ne_zero_forall_inner_eq_zero`,
-  `Papers.«arxiv-2101.11286».isLowDimensional_hingeMax_of_lt`,
-  `Papers.«arxiv-2101.11286».IsOrderHinge.isLowDimensional_of_lt`,
-  `Papers.«arxiv-2101.11286».IsOrderHinge.isLowDimensional_sub_two`,
-  `Papers.«arxiv-2101.11286».IsOrderHH.exists_sum_isLowDimensional_sub_two`,
-  `Papers.«arxiv-2101.11286».isLowDimensional_ridgeAtom`,
-  `Papers.«arxiv-2101.11286».exists_sum_isLowDimensional_shallowNetwork`:
+* `Papers.arxiv_2101_11286.exists_ne_zero_forall_inner_eq_zero`,
+  `Papers.arxiv_2101_11286.isLowDimensional_hingeMax_of_lt`,
+  `Papers.arxiv_2101_11286.IsOrderHinge.isLowDimensional_of_lt`,
+  `Papers.arxiv_2101_11286.IsOrderHinge.isLowDimensional_sub_two`,
+  `Papers.arxiv_2101_11286.IsOrderHH.exists_sum_isLowDimensional_sub_two`,
+  `Papers.arxiv_2101_11286.isLowDimensional_ridgeAtom`,
+  `Papers.arxiv_2101_11286.exists_sum_isLowDimensional_shallowNetwork`:
   every $(n-2)$-order hinge and every single-hidden-layer ridge atom $\sigma(w^\top x + b)$ on
   $\mathbb{R}^n$ ($n \ge 2$) is a low-dimensional function, and every $(n-2)$-HH model or
   one-hidden-layer neural network is a finite sum of low-dimensional (hence periodic) functions.
@@ -136,7 +136,6 @@ theorem isCPWL_def (f : EuclideanSpace ℝ (Fin n) → ℝ) :
     IsCPWL f = TauCeti.IsPiecewiseAffineOn f Set.univ := by
   rfl
 
-@[simp, grind =]
 theorem isCPWL_iff_isPiecewiseAffineOn (f : EuclideanSpace ℝ (Fin n) → ℝ) :
     IsCPWL f ↔ TauCeti.IsPiecewiseAffineOn f Set.univ := by
   rfl
@@ -560,7 +559,6 @@ theorem isLowDimensional_def (f : EuclideanSpace ℝ (Fin n) → ℝ) :
     IsLowDimensional f = ∃ v : EuclideanSpace ℝ (Fin n), IsLineInvariantVector f v := by
   rfl
 
-@[simp, grind =]
 theorem isLowDimensional_iff (f : EuclideanSpace ℝ (Fin n) → ℝ) :
     IsLowDimensional f ↔
       ∃ v : EuclideanSpace ℝ (Fin n),
@@ -577,7 +575,6 @@ theorem isPeriodicWithNonzeroPeriod_def (f : EuclideanSpace ℝ (Fin n) → ℝ)
       ∃ v : EuclideanSpace ℝ (Fin n), v ≠ 0 ∧ Function.Periodic f v := by
   rfl
 
-@[simp, grind =]
 theorem isPeriodicWithNonzeroPeriod_iff (f : EuclideanSpace ℝ (Fin n) → ℝ) :
     IsPeriodicWithNonzeroPeriod f ↔
       ∃ v : EuclideanSpace ℝ (Fin n), v ≠ 0 ∧ ∀ x : EuclideanSpace ℝ (Fin n), f (x + v) = f x := by

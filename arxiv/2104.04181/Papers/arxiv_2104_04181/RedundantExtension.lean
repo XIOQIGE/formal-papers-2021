@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wanchun Liu, Daniel E. Quevedo, Karl H.
    Johansson, Branka Vucetic, Yonghui Li, "Stability Conditions for Remote State Estimation of
-   Multiple Systems over Multiple Markov Fading Channels", arXiv:2104.04181 (v1),
+   Multiple Systems over Multiple Markov Fading Channels", arXiv:2104.04181 (v3),
    https://arxiv.org/abs/2104.04181. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,11 +14,13 @@ module
 public import Papers.arxiv_2104_04181.Necessity
 public import Papers.arxiv_2104_04181.Sufficiency
 
+import Papers.arxiv_2104_04181.MatrixPrelims
+
 /-!
 # Redundant Multi-Channel Transmissions Extension (Section IV-C)
 
-Formalizes Section IV-C of `arXiv:2104.04181v1` (`\ref{ass:with-redundent}`, `\ref{theo:main3}`,
-`Remark 6`, `draft_v1.tex` L1081–1084):
+Formalizes Section IV-C of the earlier `v1` preprint (`v1 Section IV-C`,
+`v1 Theorem 4`, `Remark 6`, `v1` L1081–1084):
 
 1. **Redundant channel assignments & closed-loop dynamics**: `RedundantAction`,
    `RedundantPolicy`, `redundantDropProb`, `redundantSensorOutcomePMF`,
@@ -29,7 +31,7 @@ Formalizes Section IV-C of `arXiv:2104.04181v1` (`\ref{ass:with-redundent}`, `\r
    \tilde{\mathbf{M}}'$ (`redundantErrMat`, `redundantErrMat_ofBinary_apply`) and
    $\lambda'_\infty = \rho(\mathbf{M}')$ (`redundantLambdaInf`,
    `lambdaInf_effectiveRedundantChannel`).
-3. **Theorem 4 (`\ref{theo:main3}`) & Remark 6 (`draft_v1.tex` L1081–1084)**: necessary and
+3. **`v1` Theorem 4 & Remark 6 (`v1` L1081–1084)**: necessary and
    sufficient mean-square stabilizability criterion $\rho_{\max}^2 \lambda'_\infty < 1$
    (`theorem_4_necessity`, `theorem_4_sufficiency`, `theorem_4_iff`, `theorem_4_at_iff`), and the
    memoryless i.i.d. `M`-channel binary fading specialization $\rho_{\max}^2 p^M < 1$
@@ -37,10 +39,10 @@ Formalizes Section IV-C of `arXiv:2104.04181v1` (`\ref{ass:with-redundent}`, `\r
 
 ## Source notes
 
-Formalizes Section IV-C of `arXiv:2104.04181v1` (omitted in `v3`); see `README.md` for details.
+Formalizes Section IV-C of the earlier `v1` preprint (omitted in `v3`); see `README.md` for details.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_04181
 
@@ -382,7 +384,7 @@ end RedundantChainHelpers
 
 section RedundantTransmissionsModel
 
-/-- Admissible redundant-transmission channel assignment (`\ref{ass:with-redundent}`): each
+/-- Admissible redundant-transmission channel assignment (`v1 Section IV-C`): each
 sensor packet may simultaneously use a subset of frequency channels, while distinct sensors are
 assigned pairwise disjoint channel subsets. -/
 @[ext]
@@ -421,11 +423,12 @@ def redundantDropProb {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
 
 lemma redundantDropProb_def {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (s_cur : S) (C : Finset (Fin M)) :
-    redundantDropProb ch s_cur C = ∏ m ∈ C, ch.dropProb s_cur m := rfl
+    redundantDropProb ch s_cur C = ∏ m ∈ C, ch.dropProb s_cur m := by rfl
 
 @[simp]
 lemma redundantDropProb_empty {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (s_cur : S) : redundantDropProb ch s_cur ∅ = 1 := by
+  let _ := ch.dropProb
   simp [redundantDropProb]
 
 lemma redundantDropProb_nonneg {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
@@ -477,21 +480,26 @@ noncomputable def redundantSensorOutcomePMF {S : Type*} [Fintype S] [DecidableEq
 lemma redundantSensorOutcomePMF_false {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (s_cur : S) (C : Finset (Fin M)) :
     redundantSensorOutcomePMF ch s_cur C false = ENNReal.ofReal (redundantDropProb ch s_cur C) := by
+  let _ := ch.dropProb
   simp [redundantSensorOutcomePMF]
 
 @[simp]
 lemma redundantSensorOutcomePMF_true {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (s_cur : S) (C : Finset (Fin M)) :
     redundantSensorOutcomePMF ch s_cur C true =
-      ENNReal.ofReal (1 - redundantDropProb ch s_cur C) := by simp [redundantSensorOutcomePMF]
+      ENNReal.ofReal (1 - redundantDropProb ch s_cur C) := by
+  let _ := ch.dropProb
+  simp [redundantSensorOutcomePMF]
 
 lemma redundantSensorOutcomePMF_empty_false {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (s_cur : S) :
-    redundantSensorOutcomePMF ch s_cur ∅ false = 1 := by simp
+    redundantSensorOutcomePMF ch s_cur ∅ false = 1 := by
+  simp [redundantSensorOutcomePMF_false ch, redundantDropProb_empty ch]
 
 lemma redundantSensorOutcomePMF_empty_true {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (s_cur : S) :
-    redundantSensorOutcomePMF ch s_cur ∅ true = 0 := by simp
+    redundantSensorOutcomePMF ch s_cur ∅ true = 0 := by
+  simp [redundantSensorOutcomePMF_true ch, redundantDropProb_empty ch]
 
 /-- Product PMF of conditionally independent packet outcomes under redundant action `a`. -/
 noncomputable def redundantJointOutcomePMF {S : Type*} [Fintype S] [DecidableEq S] {N M : ℕ}
@@ -506,6 +514,7 @@ lemma redundantJointOutcomePMF_apply {S : Type*} [Fintype S] [DecidableEq S] {N 
     (ch : MarkovFadingChannel S M) (s_cur : S) (a : RedundantAction N M) (γ : Fin N → Bool) :
     redundantJointOutcomePMF ch s_cur a γ =
       ∏ n : Fin N, redundantSensorOutcomePMF ch s_cur (a.assign n) (γ n) := by
+  let _ := (ch.dropProb, a.assign)
   simp [redundantJointOutcomePMF]
 
 theorem redundantJointOutcomePMF_marginal_bool {S : Type*} [Fintype S] [DecidableEq S] {N M : ℕ}
@@ -549,7 +558,7 @@ lemma redundantStepPMF_def {S : Type*} [Fintype S] [DecidableEq S] {N M : ℕ}
     (ch : MarkovFadingChannel S M) (π : RedundantPolicy N M S) (st : (Fin N → ℕ) × S) :
     redundantStepPMF ch π st = (ch.channelPMF st.2).bind fun s_cur ↦
       (redundantJointOutcomePMF ch s_cur (π st.1 st.2)).map fun γ ↦
-        (fun n ↦ if γ n then 1 else st.1 n + 1, s_cur) := rfl
+        (fun n ↦ if γ n then 1 else st.1 n + 1, s_cur) := by rfl
 
 /-- Closed-loop Markov kernel on `(Fin N → ℕ) × S` under redundant policy `π`. -/
 noncomputable def redundantKernel {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S]
@@ -560,7 +569,7 @@ noncomputable def redundantKernel {S : Type*} [Fintype S] [DecidableEq S] [Measu
 lemma redundantKernel_def {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S]
     [MeasurableSingletonClass S] {N M : ℕ} (ch : MarkovFadingChannel S M)
     (π : RedundantPolicy N M S) :
-    redundantKernel ch π = Kernel.ofPMF (redundantStepPMF ch π) := rfl
+    redundantKernel ch π = Kernel.ofPMF (redundantStepPMF ch π) := by rfl
 
 instance instIsMarkovKernelRedundantKernel {S : Type*} [Fintype S] [DecidableEq S]
     [MeasurableSpace S] [MeasurableSingletonClass S] {N M : ℕ}
@@ -578,7 +587,7 @@ lemma redundantLaw_def {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace 
     [MeasurableSingletonClass S] {N M : ℕ} (ch : MarkovFadingChannel S M)
     (π : RedundantPolicy N M S) (μ₀ : PMF ((Fin N → ℕ) × S)) :
     redundantLaw ch π μ₀ =
-      TauCeti.Probability.markovChainLaw μ₀.toMeasure (redundantKernel ch π) := rfl
+      TauCeti.Probability.markovChainLaw μ₀.toMeasure (redundantKernel ch π) := by rfl
 
 instance instIsProbabilityMeasureRedundantLaw {S : Type*} [Fintype S] [DecidableEq S]
     [MeasurableSpace S] [MeasurableSingletonClass S] {N M : ℕ}
@@ -593,18 +602,20 @@ noncomputable def redundantDist {S : Type*} [Fintype S] [DecidableEq S] {N M : �
 
 lemma redundantDist_def {S : Type*} [Fintype S] [DecidableEq S] {N M : ℕ}
     (ch : MarkovFadingChannel S M) (π : RedundantPolicy N M S) (μ₀ : PMF ((Fin N → ℕ) × S)) :
-    redundantDist ch π μ₀ = iteratedPMF (redundantStepPMF ch π) μ₀ := rfl
+    redundantDist ch π μ₀ = iteratedPMF (redundantStepPMF ch π) μ₀ := by rfl
 
 @[simp]
 lemma redundantDist_zero {S : Type*} [Fintype S] [DecidableEq S] {N M : ℕ}
     (ch : MarkovFadingChannel S M) (π : RedundantPolicy N M S) (μ₀ : PMF ((Fin N → ℕ) × S)) :
-    redundantDist ch π μ₀ 0 = μ₀ := rfl
+    redundantDist ch π μ₀ 0 = μ₀ := by rw [redundantDist_def ch, iteratedPMF_zero]
 
 @[simp]
 lemma redundantDist_succ {S : Type*} [Fintype S] [DecidableEq S] {N M : ℕ}
     (ch : MarkovFadingChannel S M) (π : RedundantPolicy N M S) (μ₀ : PMF ((Fin N → ℕ) × S))
     (t : ℕ) :
-    redundantDist ch π μ₀ (t + 1) = (redundantDist ch π μ₀ t).bind (redundantStepPMF ch π) := rfl
+    redundantDist ch π μ₀ (t + 1) =
+      (redundantDist ch π μ₀ t).bind (redundantStepPMF ch π) := by
+  rw [redundantDist_def ch, iteratedPMF_succ]
 
 /-- Expected trace estimation error at time `t` under redundant policy `π`. -/
 noncomputable def redundantStepTraceMSE {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S]
@@ -618,7 +629,7 @@ lemma redundantStepTraceMSE_def {S : Type*} [Fintype S] [DecidableEq S] [Measura
     (ch : MarkovFadingChannel S M) (π : RedundantPolicy N M S) (μ₀ : PMF ((Fin N → ℕ) × S))
     (p : DiscreteLTI l r) (n : Fin N) (t : ℕ) :
     redundantStepTraceMSE ch π μ₀ p n t =
-      ∫⁻ ω, ENNReal.ofReal (traceErr p ((ω t).1 n)) ∂(redundantLaw ch π μ₀) := rfl
+      ∫⁻ ω, ENNReal.ofReal (traceErr p ((ω t).1 n)) ∂(redundantLaw ch π μ₀) := by rfl
 
 theorem redundantStepTraceMSE_eq_lintegral_dist {S : Type*} [Fintype S] [DecidableEq S]
     [MeasurableSpace S] [MeasurableSingletonClass S] {N M : ℕ} {l r : Type*} [Fintype l]
@@ -645,7 +656,7 @@ lemma redundantAvgMSE_def {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpa
     (p : DiscreteLTI l r) (n : Fin N) :
     redundantAvgMSE ch π μ₀ p n = Filter.limsup
       (fun T : ℕ ↦ (∑ t ∈ Finset.range T, redundantStepTraceMSE ch π μ₀ p n t) / (T : ℝ≥0∞))
-      Filter.atTop := rfl
+      Filter.atTop := by rfl
 
 /-- Mean-square stability under redundant policy `π` from initial distribution `μ₀`. -/
 def IsRedundantStableUnder {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S]
@@ -659,7 +670,7 @@ lemma isRedundantStableUnder_def {S : Type*} [Fintype S] [DecidableEq S] [Measur
     (ch : MarkovFadingChannel S M) (proc : (n : Fin N) → DiscreteLTI (l n) (r n))
     (π : RedundantPolicy N M S) (μ₀ : PMF ((Fin N → ℕ) × S)) :
     IsRedundantStableUnder ch proc π μ₀ =
-      ((∑ n : Fin N, redundantAvgMSE ch π μ₀ (proc n) n) < ⊤) := rfl
+      ((∑ n : Fin N, redundantAvgMSE ch π μ₀ (proc n) n) < ⊤) := by rfl
 
 @[simp]
 lemma isRedundantStableUnder_iff {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S]
@@ -667,10 +678,10 @@ lemma isRedundantStableUnder_iff {S : Type*} [Fintype S] [DecidableEq S] [Measur
     (ch : MarkovFadingChannel S M) (proc : (n : Fin N) → DiscreteLTI (l n) (r n))
     (π : RedundantPolicy N M S) (μ₀ : PMF ((Fin N → ℕ) × S)) :
     IsRedundantStableUnder ch proc π μ₀ ↔
-      (∑ n : Fin N, redundantAvgMSE ch π μ₀ (proc n) n) < ⊤ := Iff.rfl
+      (∑ n : Fin N, redundantAvgMSE ch π μ₀ (proc n) n) < ⊤ := by rfl
 
 /-- Uniform mean-square stabilizability under redundant multi-channel transmissions
-(`\ref{theo:main3}`). -/
+(`v1 Theorem 4`). -/
 def IsRedundantStabilizable {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S]
     [MeasurableSingletonClass S] {N M : ℕ} {l r : Fin N → Type*} [∀ n, Fintype (l n)]
     (ch : MarkovFadingChannel S M) (proc : (n : Fin N) → DiscreteLTI (l n) (r n)) : Prop :=
@@ -682,14 +693,14 @@ lemma isRedundantStabilizable_def {S : Type*} [Fintype S] [DecidableEq S] [Measu
     (ch : MarkovFadingChannel S M) (proc : (n : Fin N) → DiscreteLTI (l n) (r n)) :
     IsRedundantStabilizable ch proc =
       ∃ π : RedundantPolicy N M S, ∀ (φ₀ : Fin N → ℕ), (∀ n, 1 ≤ φ₀ n) → ∀ s₀ : S,
-        IsRedundantStableUnder ch proc π (PMF.pure (φ₀, s₀)) := rfl
+        IsRedundantStableUnder ch proc π (PMF.pure (φ₀, s₀)) := by rfl
 
 lemma isRedundantStabilizable_iff {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S]
     [MeasurableSingletonClass S] {N M : ℕ} {l r : Fin N → Type*} [∀ n, Fintype (l n)]
     (ch : MarkovFadingChannel S M) (proc : (n : Fin N) → DiscreteLTI (l n) (r n)) :
     IsRedundantStabilizable ch proc ↔
       ∃ π : RedundantPolicy N M S, ∀ (φ₀ : Fin N → ℕ), (∀ n, 1 ≤ φ₀ n) → ∀ s₀ : S,
-        IsRedundantStableUnder ch proc π (PMF.pure (φ₀, s₀)) := Iff.rfl
+        IsRedundantStableUnder ch proc π (PMF.pure (φ₀, s₀)) := by rfl
 
 /-- Pointwise initial-state mean-square stabilizability under redundant transmissions. -/
 def IsRedundantStabilizableAt {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S]
@@ -703,28 +714,28 @@ lemma isRedundantStabilizableAt_def {S : Type*} [Fintype S] [DecidableEq S] [Mea
     (ch : MarkovFadingChannel S M) (proc : (n : Fin N) → DiscreteLTI (l n) (r n))
     (φ₀ : Fin N → ℕ) (s₀ : S) :
     IsRedundantStabilizableAt ch proc φ₀ s₀ =
-      ∃ π : RedundantPolicy N M S, IsRedundantStableUnder ch proc π (PMF.pure (φ₀, s₀)) := rfl
+      ∃ π : RedundantPolicy N M S, IsRedundantStableUnder ch proc π (PMF.pure (φ₀, s₀)) := by rfl
 
 lemma isRedundantStabilizableAt_iff {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S]
     [MeasurableSingletonClass S] {N M : ℕ} {l r : Fin N → Type*} [∀ n, Fintype (l n)]
     (ch : MarkovFadingChannel S M) (proc : (n : Fin N) → DiscreteLTI (l n) (r n))
     (φ₀ : Fin N → ℕ) (s₀ : S) :
     IsRedundantStabilizableAt ch proc φ₀ s₀ ↔
-      ∃ π : RedundantPolicy N M S, IsRedundantStableUnder ch proc π (PMF.pure (φ₀, s₀)) := Iff.rfl
+      ∃ π : RedundantPolicy N M S, IsRedundantStableUnder ch proc π (PMF.pure (φ₀, s₀)) := by rfl
 
 end RedundantTransmissionsModel
 
 section RedundantTransmissionsTheorem4
 
 /-- Effective packet-error transition matrix $\mathbf{M}' = \mathbf{M} - \tilde{\mathbf{M}}'$
-(`\ref{theo:main3}`): entry $(i, j)$ is $\mathbf{M}_{i,j} \prod_{m=1}^M \tilde{p}_j(m)$. -/
+(`v1 Theorem 4`): entry $(i, j)$ is $\mathbf{M}_{i,j} \prod_{m=1}^M \tilde{p}_j(m)$. -/
 def redundantErrMat {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) : Matrix S S ℝ :=
   fun i j ↦ ch.transMat i j * redundantDropProb ch j Finset.univ
 
 lemma redundantErrMat_apply {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (i j : S) :
-    redundantErrMat ch i j = ch.transMat i j * ∏ m : Fin M, ch.dropProb j m := rfl
+    redundantErrMat ch i j = ch.transMat i j * ∏ m : Fin M, ch.dropProb j m := by rfl
 
 theorem redundantErrMat_ofBinary_apply {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (transMat : Matrix S S ℝ) (isOn : S → Fin M → Bool)
@@ -745,17 +756,19 @@ lemma redundantErrMat_isRowSubstochastic {S : Type*} [Fintype S] [DecidableEq S]
     (Finset.sum_le_sum fun j _ ↦ mul_le_of_le_one_right (ch.trans_stoch.nonneg i j)
       (redundantDropProb_le_one ch j Finset.univ)).trans_eq (ch.trans_stoch.row_sum i)⟩
 
-/-- Spectral stability indicator $\lambda'_\infty = \rho(\mathbf{M}')$ (`\ref{eq:lambda_inf3}`)
+/-- Spectral stability indicator $\lambda'_\infty = \rho(\mathbf{M}')$ (`v1 Section IV-C`)
 for redundant transmissions across `M` frequency channels. -/
 noncomputable def redundantLambdaInf {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) : ℝ := Matrix.perronRoot (redundantErrMat ch)
 
 lemma redundantLambdaInf_def {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) :
-    redundantLambdaInf ch = Matrix.perronRoot (redundantErrMat ch) := rfl
+    redundantLambdaInf ch = Matrix.perronRoot (redundantErrMat ch) := by rfl
 
 lemma redundantLambdaInf_nonneg {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
-    (ch : MarkovFadingChannel S M) : 0 ≤ redundantLambdaInf ch := perronRoot_nonneg _
+    (ch : MarkovFadingChannel S M) : 0 ≤ redundantLambdaInf ch := by
+  rw [redundantLambdaInf_def ch]
+  exact perronRoot_nonneg _
 
 /-- Effective single-channel Markov fading model collapsing all `M` channels into one channel
 with joint dropout probability `∏ m, ch.dropProb s m`. -/
@@ -770,19 +783,23 @@ def effectiveRedundantChannel {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
 
 @[simp]
 lemma effectiveRedundantChannel_transMat {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
-    (ch : MarkovFadingChannel S M) : (effectiveRedundantChannel ch).transMat = ch.transMat := rfl
+    (ch : MarkovFadingChannel S M) : (effectiveRedundantChannel ch).transMat = ch.transMat := by rfl
 
 @[simp]
 lemma effectiveRedundantChannel_dropProb {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (s : S) (m : Fin 1) :
-    (effectiveRedundantChannel ch).dropProb s m = redundantDropProb ch s Finset.univ := rfl
+    (effectiveRedundantChannel ch).dropProb s m = redundantDropProb ch s Finset.univ := by rfl
 
 private lemma wordProduct_effectiveRedundantChannel {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) {L : ℕ} (vSeq : Fin L → (S → Fin 1)) :
     wordProduct (effectiveRedundantChannel ch) vSeq = (redundantErrMat ch) ^ L := by
   induction L with
   | zero => simp [wordProduct_zero]
-  | succ L ih => rw [wordProduct_snoc, ih, pow_succ]; congr 1
+  | succ L ih =>
+    rw [wordProduct_snoc, ih, pow_succ]
+    congr 1
+    ext i j
+    simp [errMatrix_apply, redundantErrMat_apply, redundantDropProb_def]
 
 /-- `lambdaInf` of `effectiveRedundantChannel ch` equals `redundantLambdaInf ch`. -/
 theorem lambdaInf_effectiveRedundantChannel {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
@@ -839,7 +856,12 @@ private lemma redundantStepPMF_liftPolicy {S : Type*} [Fintype S] [DecidableEq S
     redundantStepPMF ch (liftPolicyToRedundant M π₁) st =
       closedLoopStepPMF (effectiveRedundantChannel ch) π₁ st := by
   rw [redundantStepPMF_def, closedLoopStepPMF_def]
-  refine congrArg (PMF.bind (ch.channelPMF st.2)) (funext fun s_cur ↦ congrArg (PMF.map _) ?_)
+  have hch : ch.channelPMF st.2 = (effectiveRedundantChannel ch).channelPMF st.2 := by
+    ext s_cur
+    simp [MarkovFadingChannel.channelPMF_apply]
+  rw [hch]
+  refine congrArg (PMF.bind ((effectiveRedundantChannel ch).channelPMF st.2))
+    (funext fun s_cur ↦ congrArg (PMF.map _) ?_)
   ext γ
   rw [redundantJointOutcomePMF_apply, jointOutcomePMF_apply]
   refine Finset.prod_congr rfl fun n _ ↦ ?_
@@ -868,7 +890,7 @@ theorem isRedundantStableUnder_liftPolicyToRedundant_iff {S : Type*} [Fintype S]
   have hdist : ∀ t, redundantDist ch (liftPolicyToRedundant M π₁) μ₀ t =
       closedLoopDist (effectiveRedundantChannel ch) π₁ μ₀ t := by
     intro t; induction t with
-    | zero => rfl
+    | zero => rw [redundantDist_zero, closedLoopDist_zero]
     | succ t ih =>
       rw [redundantDist_succ, closedLoopDist_succ, ih]; ext st; simp only [PMF.bind_apply]
       exact tsum_congr fun st₀ ↦ by rw [redundantStepPMF_liftPolicy]
@@ -918,7 +940,7 @@ private lemma redundantDist_map_snd {S : Type*} [Fintype S] [DecidableEq S] {N M
     (μ₀ : PMF ((Fin N → ℕ) × S)) (u : ℕ) :
     (redundantDist ch π μ₀ u).map Prod.snd = iteratedPMF ch.channelPMF (μ₀.map Prod.snd) u := by
   induction u with
-  | zero => rfl
+  | zero => simp [redundantDist_zero, iteratedPMF_zero]
   | succ u ih =>
     rw [redundantDist_succ, PMF.map_bind, iteratedPMF_succ, ← ih, PMF.bind_map]
     congr 1; ext st; rw [redundantStepPMF_def, PMF.map_bind]
@@ -927,7 +949,7 @@ private lemma redundantDist_map_snd {S : Type*} [Fintype S] [DecidableEq S] {N M
       fun s_cur ↦ by rw [PMF.map_comp]; exact pmf_map_const _ s_cur
     simp_rw [hinner, PMF.bind_pure]; rfl
 
-/-- **Necessity of Theorem 4 (`\ref{theo:main3}`)**: under redundant transmissions, if
+/-- **Necessity of `v1` Theorem 4**: under redundant transmissions, if
 $\rho_{\max}^2 \lambda'_\infty \ge 1$, then no stationary redundant policy stabilizes the
 remote estimation system from any valid initial state $(\phi_0, s_0)$. -/
 theorem theorem_4_necessity {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
@@ -974,7 +996,9 @@ theorem theorem_4_necessity {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
       (fun u φ s ↦ by
         have hmap_id : (fun st' : (Fin N → ℕ) × S ↦ id st'.2) = Prod.snd := rfl
         have hpure_id : PMF.pure (id s) = (PMF.pure (φ, s)).map Prod.snd := by simp [PMF.pure_map]
-        rw [hmap_id, hpure_id]; exact redundantDist_map_snd ch π (PMF.pure (φ, s)) u)
+        have hch_pmf : ch.channelPMF = (effectiveRedundantChannel ch).channelPMF := by
+          funext x; ext y; simp [MarkovFadingChannel.channelPMF_apply]
+        rw [hmap_id, hpure_id, ← redundantDist_def, redundantDist_map_snd, hch_pmf])
       (fun k m hm φ s hφ ↦ by dsimp only [id_eq]; exact hbell k m hm φ s hφ) φ₀ hφ₀ s₀
   rw [IsRedundantStableUnder]
   have hsum_top : (∑ n : Fin N, redundantAvgMSE ch π (PMF.pure (φ₀, s₀)) (proc n) n) = ⊤ :=
@@ -983,7 +1007,7 @@ theorem theorem_4_necessity {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
       (fun _ _ ↦ by positivity) (Finset.mem_univ n₀))
   simp [hsum_top]
 
-/-- **Sufficiency of Theorem 4 (`\ref{theo:main3}`)**: under redundant transmissions, if
+/-- **Sufficiency of `v1` Theorem 4**: under redundant transmissions, if
 $\rho_{\max}^2 \lambda'_\infty < 1$, the lifted persistent serial policy stabilizes the remote
 estimation system from every valid initial state $(\phi_0, s_0)$. -/
 theorem theorem_4_sufficiency {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
@@ -994,12 +1018,13 @@ theorem theorem_4_sufficiency {S : Type*} [Fintype S] [DecidableEq S] [Nonempty 
     IsRedundantStabilizable ch proc := by
   have hsuf1 : rhoMax proc ^ 2 * lambdaInf (effectiveRedundantChannel ch) < 1 := by
     rwa [lambdaInf_effectiveRedundantChannel]
-  obtain ⟨π₁, hπ₁⟩ := theorem_1_sufficiency (effectiveRedundantChannel ch) proc hsuf1
+  obtain ⟨π₁, hπ₁⟩ := (isStabilizable_iff _ _).mp
+    (theorem_1_sufficiency (effectiveRedundantChannel ch) proc hsuf1)
   exact ⟨liftPolicyToRedundant M π₁, fun φ₀ hpos₀ s₀ ↦
     (isRedundantStableUnder_liftPolicyToRedundant_iff ch proc π₁ (PMF.pure (φ₀, s₀))).mpr
       (hπ₁ φ₀ hpos₀ s₀)⟩
 
-/-- **Theorem 4 (`\ref{theo:main3}`)**: under redundant multi-channel transmissions, the remote
+/-- **`v1` Theorem 4**: under redundant multi-channel transmissions, the remote
 estimation system is uniformly mean-square stabilizable if and only if
 $\rho_{\max}^2 \lambda'_\infty < 1$. -/
 theorem theorem_4_iff {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
@@ -1013,7 +1038,7 @@ theorem theorem_4_iff {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
   exact theorem_4_necessity ch proc hnec π (fun _ ↦ 1) (fun _ ↦ le_rfl) s₀
     (hπ (fun _ ↦ 1) (fun _ ↦ le_rfl) s₀)
 
-/-- Pointwise initial-state equivalence for **Theorem 4 (`\ref{theo:main3}`)**: for every valid
+/-- Pointwise initial-state equivalence for **`v1` Theorem 4**: for every valid
 initial state $(\phi_0, s_0)$, `IsRedundantStabilizableAt ch proc φ₀ s₀` holds if and only if
 $\rho_{\max}^2 \lambda'_\infty < 1$. -/
 theorem theorem_4_at_iff {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
@@ -1036,7 +1061,7 @@ lemma iidBinaryTransMat_pos {M : ℕ} {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1)
     (i j : Fin M → Bool) : 0 < iidBinaryTransMat M p i j :=
   Finset.prod_pos fun m _ ↦ by by_cases hm : j m <;> simp [hm, hp.1, sub_pos.mpr hp.2]
 
-/-- Memoryless i.i.d. `M`-channel binary fading model (**Remark 6**, `draft_v1.tex` L1081–1084):
+/-- Memoryless i.i.d. `M`-channel binary fading model (**Remark 6** (`v1` L1081–1084)):
 each channel fails independently at each time slot with probability `p ∈ (0, 1)`. -/
 def iidBinaryChannel (M : ℕ) (p : ℝ) (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
     MarkovFadingChannel (Fin M → Bool) M :=
@@ -1065,7 +1090,7 @@ lemma iidBinaryChannel_dropProb (M : ℕ) (p : ℝ) (hp : p ∈ Set.Ioo (0 : ℝ
     (iidBinaryChannel M p hp).dropProb j m = if j m then 0 else 1 :=
   MarkovFadingChannel.ofBinary_dropProb _ _ _ _ _ j m
 
-/-- **Remark 6 (`draft_v1.tex` L1081–1084)** spectral indicator identity: for `M` i.i.d.
+/-- **Remark 6** (`v1` L1081–1084) spectral indicator identity: for `M` i.i.d.
 memoryless binary channels with packet error probability `p ∈ (0, 1)`,
 $\lambda'_\infty = \rho(\mathbf{M}') = p^M$. -/
 theorem redundantLambdaInf_iidBinaryChannel (M : ℕ) (p : ℝ) (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
@@ -1088,7 +1113,7 @@ theorem redundantLambdaInf_iidBinaryChannel (M : ℕ) (p : ℝ) (hp : p ∈ Set.
     rw [hzero, mul_zero]
   · intro hmem; exact False.elim (hmem (Finset.mem_univ allFalse))
 
-/-- **Remark 6 (`draft_v1.tex` L1081–1084)** (`\ref{theo:main3}`): under redundant transmissions
+/-- **Remark 6** (`v1` L1081–1084, `v1` Theorem 4): under redundant transmissions
 over `M` i.i.d. memoryless binary fading channels with packet error probability `p ∈ (0, 1)`, the
 remote estimation system is uniformly mean-square stabilizable if and only if
 $\rho_{\max}^2 p^M < 1$. -/
@@ -1099,5 +1124,13 @@ theorem remark_6_iid_binary_iff {N M : ℕ} [NeZero N] {l r : Fin N → Type*} [
   rw [theorem_4_iff, redundantLambdaInf_iidBinaryChannel]
 
 end RedundantTransmissionsTheorem4
+
+attribute [nolint defsWithUnderscore]
+  RedundantAction.assign RedundantAction.allToOne RedundantPolicy redundantDropProb
+  redundantSensorOutcomePMF redundantJointOutcomePMF redundantStepPMF redundantKernel redundantLaw
+  redundantDist redundantStepTraceMSE redundantAvgMSE IsRedundantStableUnder
+  IsRedundantStabilizable IsRedundantStabilizableAt redundantErrMat redundantLambdaInf
+  effectiveRedundantChannel liftActionToRedundant liftPolicyToRedundant iidBinaryTransMat
+  iidBinaryChannel
 
 end Papers.arxiv_2104_04181

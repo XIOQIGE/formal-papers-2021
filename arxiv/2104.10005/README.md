@@ -1,10 +1,10 @@
-# Probability Mass of Rademacher Sums Beyond One Standard Deviation (`arXiv:2104.10005`)
+# Probability Mass of Rademacher Sums Beyond One Standard Deviation (`arXiv:2104.10005v2`)
 
-Lean 4 formalization of Vojtěch Dvořák and Ohad Klein, *"Probability Mass of Rademacher Sums Beyond One Standard Deviation"* (`arXiv:2104.10005`, *SIAM Journal on Discrete Mathematics* 36(3), 2022, DOI: [10.1137/21m1428212](https://doi.org/10.1137/21m1428212)).
+Lean 4 formalization of Vojtěch Dvořák and Ohad Klein, *"Probability Mass of Rademacher Sums Beyond One Standard Deviation"* (`arXiv:2104.10005v2`, *SIAM Journal on Discrete Mathematics* 36(3), 2022, DOI: [10.1137/21m1428212](https://doi.org/10.1137/21m1428212)).
 
 ## Main Results
 
-All declarations live in `namespace Papers.arxiv_2104_10005` and are re-exported from [`Papers/arxiv_2104_10005.lean`](Papers/arxiv_2104_10005/) and [`Papers/arxiv_2104_10005/MainBound.lean`](Papers/arxiv_2104_10005/MainBound.lean):
+All declarations live in `namespace Papers.arxiv_2104_10005`, with the unconditional headline theorems exported from [`Papers/arxiv_2104_10005/MainBound.lean`](Papers/arxiv_2104_10005/MainBound.lean) and [`Papers/arxiv_2104_10005/HighDimensional.lean`](Papers/arxiv_2104_10005/HighDimensional.lean):
 
 - **Theorem 1.1**: [`Papers.arxiv_2104_10005.thm_intro_olesz`](Papers/arxiv_2104_10005/MainBound.lean) — for any finite independent Rademacher family `ε : ι → Ω → ℝ` on a probability space `(Ω, P)` and any weights `a : ι → ℝ`,
   $$\Pr\Big[\sum_i a_i \varepsilon_i \ge \sqrt{\mathrm{Var}\big(\sum_i a_i \varepsilon_i\big)}\Big] \ge \frac{6}{64} = \frac{3}{32},$$
@@ -42,15 +42,15 @@ The paper's numerical dynamic-programming table `D(α, β)`, the eight pointwise
 
 ## Formalization Notes
 
-- **Theorem 1.3 (`thm_intro_lowther`) — nonzero-weight hypothesis**: In the paper's introduction, Theorem 1.3 is stated for any Rademacher sum $X = \sum_i a_i \varepsilon_i$, while Section 2 normalizes to $\sum_i a_i^2 = 1$. In the degenerate zero-weight case ($a = 0$), $X \equiv 0$ and $\Pr[0 > 0.35\sqrt{\mathrm{Var}(0)}] = \Pr[0 > 0] = 0 < 1/4$. Consistent with the Section 2 normalization, `Papers.arxiv_2104_10005.thm_intro_lowther` makes the nonzero-weight hypothesis explicit via `(ha : ∃ i, a i ≠ 0)`.
-- **Claim B.7 (`claim_f2_veryclose`) — boundary inequality refinement**: In Appendix B, Claim B.7 writes the chained strict inequality $a_3 - a_{k-1} < 1 - a_1 - a_2 < 2\delta$; at the boundary $a_1 = 2/3 - \delta$, $a_2 = 1/3 - \delta$ of $F_2(\delta)$, one has $1 - a_1 - a_2 = 2\delta$ with equality. The formalization `Papers.arxiv_2104_10005.claim_f2_veryclose` proves the non-weakening conjunction $a_3 - a_{k-1} < 1 - a_1 - a_2 \land a_3 - a_{k-1} < 2\delta$, preserving the full strength used in the Appendix B argument.
+- **Theorem 1.3 (`editedarxivjune.tex:121-126`, `thm_intro_lowther`) — nonzero-weight hypothesis**: In the paper's introduction, Theorem 1.3 is stated for any Rademacher sum $X = \sum_i a_i \varepsilon_i$, while Section 2 normalizes to $\sum_i a_i^2 = 1$. In the degenerate zero-weight case ($a = 0$), $X \equiv 0$ and $\Pr[0 > 0.35\sqrt{\mathrm{Var}(0)}] = \Pr[0 > 0] = 0 < 1/4$ (formally proved in `Papers.arxiv_2104_10005.thm_intro_lowther_zero_eq_zero` and on the canonical Boolean cube in `Papers.arxiv_2104_10005.thm_intro_lowther_zero_counterexample`). Consistent with the Section 2 normalization, `Papers.arxiv_2104_10005.thm_intro_lowther` makes the sharp nonzero-weight hypothesis explicit via `(ha : ∃ i, a i ≠ 0)`.
+- **Claim B.7 (`editedarxivjune.tex:1714-1716`, `claim_f2_veryclose`) — boundary inequality refinement**: In Appendix B, Claim B.7 writes the chained strict inequality $a_3 - a_{k-1} < 1 - a_1 - a_2 < 2\delta$; however, Eq. (54) (`editedarxivjune.tex:1579`) gives $1 - a_1 - a_2 \le 2\delta$, and at the boundary $a_1 = 2/3 - \delta$, $a_2 = 1/3 - \delta$ of $F_2(\delta)$ one has $1 - a_1 - a_2 = 2\delta$ with equality (formally witnessed in `F₂(10⁻⁹)` by `Papers.arxiv_2104_10005.inFamilyF2_boundary_eq_two_delta`). The formalization `Papers.arxiv_2104_10005.claim_f2_veryclose` proves the non-weakening conjunction $a_3 - a_{k-1} < 1 - a_1 - a_2 \land a_3 - a_{k-1} < 2\delta$, preserving the full strength used in the Appendix B argument.
 
 ## Source & Attribution
 
 - **Title**: Probability Mass of Rademacher Sums Beyond One Standard Deviation
 - **Authors**: Vojtěch Dvořák and Ohad Klein
 - **Original paper copyright**: Copyright © 2022 the author(s)
-- **Source**: [https://arxiv.org/abs/2104.10005](https://arxiv.org/abs/2104.10005) (`arXiv:2104.10005`, *SIAM Journal on Discrete Mathematics* 36(3), 2022, DOI: [10.1137/21m1428212](https://doi.org/10.1137/21m1428212))
+- **Source**: [https://arxiv.org/abs/2104.10005](https://arxiv.org/abs/2104.10005) (`arXiv:2104.10005v2`, *SIAM Journal on Discrete Mathematics* 36(3), 2022, DOI: [10.1137/21m1428212](https://doi.org/10.1137/21m1428212))
 - **License**: Creative Commons Attribution 4.0 International ([https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/); legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Warranty disclaimer**: The original work is provided without warranties of any kind (see Section 5 of the CC BY 4.0 legal code).
 - **Adaptation statement**: This Lean 4 formalization is an AI-generated adaptation translating and proving the mathematical definitions, lemmas, and theorems of the source paper into Lean 4. No endorsement by the original authors is implied.

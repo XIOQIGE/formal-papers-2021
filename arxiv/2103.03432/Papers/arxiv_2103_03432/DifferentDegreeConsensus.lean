@@ -25,18 +25,15 @@ privacy degrees $p \in \mathbb{N}^N$ from Silun Zhang, Thomas Ohlson Timoudas, a
 standard Lean axioms.
 
 ## Source correspondence
-* Theorem 7 (`\label{thm:dif_degree}`, eq. (13) `\label{eq:consensus_in_thm_common_degree}`,
-  lines 889–900 of `privacy.tex`) and Remark 5:
+* Theorem 7 (eq. (13), lines 889–900 of `privacy.tex`) and Remark 5:
   `thm_dif_degree_general`, `thm_dif_degree`, `thm_dif_degree_ae_tendsto`, `xInfDiff`.
-* Equation (26) (`\label{eq:total_dynamics_distinctp}`, lines 1194–1209): `agentBlockProjMatrix`,
+* Equation (26) (lines 1194–1209): `agentBlockProjMatrix`,
   `agentBlockProjMatrixFlat`, `channelAgentProjMatrix`, `diffStepMatrix`,
   `stackedEncoded_syncEncoded_diff_succ`.
-* Equations (27)–(28) and Lemma 11 (`\label{lem:property_GTG_Tp}`, lines 1210–1245):
-  `minPrivacyDegree`, `minProjEncodedMatrix`,
+* Equations (27)–(28) and Lemma 11 (lines 1210–1245): `minPrivacyDegree`, `minProjEncodedMatrix`,
   `channelAgentProjMatrix_mulVec_vandermondeCol_kronecker_one`,
   `channelAgentProjMatrix_mul_minProjEncodedMatrix_kronecker_one`.
-* Proposition 12 (`\label{prop:r_converge_diff}`, lines 1248–1349) and Equations (29)–(35)
-  (`eq:def_delta_diff_k` through `eq:x_inf_different_degree`): `rBarInf`, `diffDisagreement`,
+* Proposition 12 (lines 1248–1349) and Equations (29)–(35): `rBarInf`, `diffDisagreement`,
   `diffDisagreementSubspace`, `sup_zeroSum_consensusOrth_eq_diffDisagreementSubspace`,
   `expectation_sum_sq_diffStepMatrix_le`, `prop_r_converge_diff`,
   `xInfDiff_eq_sum_lagrangeZeroWeight`, `xInfDiff_const_degree`.
@@ -243,8 +240,8 @@ theorem minProjEncodedMatrix_eq_of_eq_minPrivacyDegree (s : Fin M → ℝ) {p : 
     (hℓ : p ℓ = minPrivacyDegree p) :
     minProjEncodedMatrix s p = vandermondeRect s (p ℓ) * projCoeffMatrix s (p ℓ) := by
   rw [minProjEncodedMatrix_def, ← hℓ, projEncodedMatrix_def]
-/-- Invariance of `v_m ⊗ 1_N` under `channelAgentProjMatrix s p` for
-`m ≤ minPrivacyDegree p`. -/
+/-- Lemma 11 (i) (Section V.B, `privacy.tex:1221–1229`): invariance of `v_m ⊗ 1_N` under
+`channelAgentProjMatrix s p` for `m ≤ minPrivacyDegree p`. -/
 theorem channelAgentProjMatrix_mulVec_vandermondeCol_kronecker_one {s : Fin M → ℝ}
     (hs : Function.Injective s) {p : Fin N → ℕ} (hp : ∀ i : Fin N, p i + 1 ≤ M) {m : ℕ}
     (hm : m ≤ minPrivacyDegree p) :
@@ -262,8 +259,9 @@ theorem channelAgentProjMatrix_mul_vandermondeRect_kronecker_one {s : Fin M → 
   ext ⟨k, i⟩ ⟨m, _⟩; simpa [Matrix.mul_apply, mulVec, dotProduct] using congrFun
     (channelAgentProjMatrix_mulVec_vandermondeCol_kronecker_one hs hp (Nat.le_of_lt_succ m.2))
     (k, i)
-/-- Matrix invariance `channelAgentProjMatrix s p * (minProjEncodedMatrix s p ⊗ 1_N) =
-minProjEncodedMatrix s p ⊗ 1_N`. -/
+/-- Lemma 11 (ii) (Section V.B, `privacy.tex:1221–1229`): matrix invariance
+`channelAgentProjMatrix s p * (minProjEncodedMatrix s p ⊗ 1_N) = minProjEncodedMatrix s p ⊗ 1_N`.
+-/
 theorem channelAgentProjMatrix_mul_minProjEncodedMatrix_kronecker_one {s : Fin M → ℝ}
     (hs : Function.Injective s) {p : Fin N → ℕ} (hp : ∀ i : Fin N, p i + 1 ≤ M) :
     channelAgentProjMatrix s p * (minProjEncodedMatrix s p ⊗ₖ
@@ -1035,8 +1033,8 @@ theorem prop_r_converge_diff_general {Ω : Type*} [MeasurableSpace Ω]
 theorem one_le_channels_of_connected_of_privacy {G : SimpleGraph (Fin N)}
     (hG : G.Connected) {p : Fin N → ℕ} (hp : ∀ i : Fin N, p i + 1 ≤ M) : 1 ≤ M := by
   obtain ⟨i⟩ := hG.nonempty; have _ := hp i; omega
-/-- Simultaneous almost-sure encoded-share convergence to `rBarInf` for general privacy degrees
-under `handshakeSampleMeasure`. -/
+/-- Proposition 12 (Section V.B, `privacy.tex:1250–1257`): simultaneous almost-sure encoded-share
+convergence to `rBarInf` for general privacy degrees under `handshakeSampleMeasure`. -/
 theorem prop_r_converge_diff {G : SimpleGraph (Fin N)} [DecidableRel G.Adj]
     (hG : G.Connected) (hM : 2 * G.maxDegree ≤ M + 1) {s : Fin M → ℝ} (hs : Function.Injective s)
     {p : Fin N → ℕ} (hp : ∀ i : Fin N, p i + 1 ≤ M) {γ : ℝ} (hγ₀ : 0 < γ) (hγ₁ : γ < 1) :
@@ -1152,8 +1150,8 @@ theorem thm_dif_degree_general {Ω : Type*} [MeasurableSpace Ω] {μ : Measure �
     reconstructState_syncEncoded G hs γ p x₀ a₀ (fun τ ↦ (c τ ω).coloring) t i
       (by simpa using hp i)
   rwa [hstate_eq, ← xInfDiff_def] at hrec_lim
-/-- Privacy-preserving consensus under heterogeneous privacy degrees on the canonical
-`handshakeSampleMeasure` probability space. -/
+/-- Theorem 7 (Section IV.C, eq. (13), `privacy.tex:889–896`): privacy-preserving consensus under
+heterogeneous privacy degrees on the canonical `handshakeSampleMeasure` probability space. -/
 theorem thm_dif_degree {G : SimpleGraph (Fin N)} [DecidableRel G.Adj] (hG : G.Connected)
     (hM : 2 * G.maxDegree ≤ M + 1) {s : Fin M → ℝ} (hs : Function.Injective s)
     (hs0 : ∀ k : Fin M, s k ≠ 0) {p : Fin N → ℕ} (hp : ∀ i : Fin N, p i + 1 ≤ M)

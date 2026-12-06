@@ -78,12 +78,11 @@ Optimization over Hybrid Spaces* (`arXiv:2106.04682v1`), building on
 
 * `files/technical_section.tex` (`arXiv:2106.04682v1`):
   - Eq. (4.7) line 61: `Papers.arxiv_2106_04682.discreteDiffusionKernel_bool_apply`.
-  - Eq. (4.8) line 65 (``):
+  - Eq. (4.8) line 65:
     `Papers.arxiv_2106_04682.discreteDiffusionKernel`,
     `Papers.arxiv_2106_04682.discreteDiffusionKernel_eq_mul_prod_graphDiffusionMatrix`,
     `Papers.arxiv_2106_04682.discreteDiffusionKernel_posDef`.
-  - Proposition 2 line 129 (``) and Eq. (4.13)–(4.17)
-    lines 136–153 (``):
+  - Proposition 2 (lines 129–132) and Eq. (4.13)–(4.17) (lines 136–153):
     `Papers.arxiv_2106_04682.lapMatrix_mulVec_walshVec`,
     `Papers.arxiv_2106_04682.graphDiffusionMatrix_hypercubeGraph_eq_walsh_sum`,
     `Papers.arxiv_2106_04682.graphDiffusionMatrix_hypercubeGraph_rkhs_inner`,
@@ -97,7 +96,7 @@ Optimization over Hybrid Spaces* (`arXiv:2106.04682v1`), building on
 
 ## Formalization Notes
 
-* Eq. (4.15)–(4.17) lines 148–153 (``) omit the `2⁻ᵐ` eigenvector
+* Eq. (4.15)–(4.17) (`files/technical_section.tex:148-154`) omit the `2⁻ᵐ` eigenvector
   normalization factor in the Walsh–Hadamard expansion of `exp (-β • L(Q_m))`; witnessed for all
   `1 ≤ m` and `β : ℝ` by `Papers.arxiv_2106_04682.unnormalized_walsh_diffusion_erratum`.
 -/

@@ -80,7 +80,7 @@ Carderera, and Pokutta (*FrankWolfe.jl*, `main.tex`):
   `apply_le_of_rationalShortstepSharp`, `apply_le_of_rationalShortstepHalfClamped`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Set
 open scoped InnerProductSpace
@@ -90,6 +90,7 @@ namespace Papers.arxiv_2104_06675
 section RationalVectors
 
 /-- Canonical `ℚ`-linear embedding of `Fin n → ℚ` into `EuclideanSpace ℝ (Fin n)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ratToEuclidean (n : ℕ) : (Fin n → ℚ) →ₗ[ℚ] EuclideanSpace ℝ (Fin n) where
   toFun q := WithLp.toLp 2 fun i ↦ (q i : ℝ)
   map_add' p q := by ext i; simp
@@ -128,6 +129,7 @@ theorem norm_sq_ratToEuclidean {n : ℕ} (q : Fin n → ℚ) :
 
 /-- Predicate asserting that a vector `x : EuclideanSpace ℝ (Fin n)` has all rational coordinates
 (lies in the range of `ratToEuclidean n`). -/
+@[expose, nolint defsWithUnderscore]
 def IsRationalVec {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) : Prop :=
   ∃ q : Fin n → ℚ, ratToEuclidean n q = x
 
@@ -149,6 +151,7 @@ section RationalSimplexAndLMO
 
 /-- Rational scaled probability simplex `{q : Fin n → ℚ | (∀ i, 0 ≤ q i) ∧ ∑ i, q i = r}`
 (Section 4.3, `ProbabilitySimplexOracle{Rational{BigInt}}(r)`). -/
+@[expose, nolint defsWithUnderscore]
 def ratSimplex (n : ℕ) (r : ℚ) : Set (Fin n → ℚ) :=
   {q | (∀ i, 0 ≤ q i) ∧ ∑ i : Fin n, q i = r}
 
@@ -171,6 +174,7 @@ theorem mem_ratToEuclidean_scaledSimplex_iff {n : ℕ} {r : ℚ} {q : Fin n → 
   · simpa [Rat.cast_sum] using congrArg (Rat.cast : ℚ → ℝ) hsum
 
 /-- Uniform rational vector `fill(1 // n, n)` on `Fin n` (Section 4.3, lines 484–486). -/
+@[expose, nolint defsWithUnderscore]
 def uniformRatSimplex (n : ℕ) : Fin n → ℚ :=
   fun _ ↦ 1 / (n : ℚ)
 
@@ -194,6 +198,7 @@ theorem uniformRatSimplex_mem (n : ℕ) [NeZero n] :
 /-- Rational probability-simplex LMO: given any **real** (possibly irrational) direction
 `c : EuclideanSpace ℝ (Fin n)` and rational radius `r : ℚ`, selects `i* ∈ argmin_i c i` and
 returns the rational basis multiple `Pi.single i* r : Fin n → ℚ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ratSimplexLMO {n : ℕ} [NeZero n] (r : ℚ)
     (c : EuclideanSpace ℝ (Fin n)) : Fin n → ℚ :=
   let iStar := (Finset.exists_min_image Finset.univ (fun i : Fin n ↦ c i)
@@ -244,6 +249,7 @@ end RationalSimplexAndLMO
 section AgnosticRationalTrajectory
 
 /-- Rational agnostic stepsize `2 / (t + 2) : ℚ` (Section 4.3, line 478). -/
+@[expose, nolint defsWithUnderscore]
 def ratAgnosticStepSize (t : ℕ) : ℚ := 2 / ((t : ℚ) + 2)
 
 /-- Definitional unfolding of `ratAgnosticStepSize`. -/
@@ -264,6 +270,7 @@ theorem ratAgnosticStepSize_mem_Icc (t : ℕ) : ratAgnosticStepSize t ∈ Icc (0
   linarith [(Nat.cast_nonneg t : (0 : ℚ) ≤ t)]
 
 /-- Single rational Frank–Wolfe update `q + γ • (v - q)` in `Fin n → ℚ`. -/
+@[expose, nolint defsWithUnderscore]
 def ratFWUpdate {n : ℕ} (γ : ℚ) (q v : Fin n → ℚ) : Fin n → ℚ :=
   q + γ • (v - q)
 
@@ -281,6 +288,7 @@ theorem ratToEuclidean_ratFWUpdate {n : ℕ} (γ : ℚ) (q v : Fin n → ℚ) :
 
 /-- Rational Frank–Wolfe iterate sequence generated from `q₀ : Fin n → ℚ` using any LMO
 `lmo : EuclideanSpace ℝ (Fin n) → (Fin n → ℚ)` returning rational atoms from real gradients `g`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ratAgnosticIterates {n : ℕ} (g : EuclideanSpace ℝ (Fin n) →
     EuclideanSpace ℝ (Fin n)) (lmo : EuclideanSpace ℝ (Fin n) → (Fin n → ℚ))
     (q₀ : Fin n → ℚ) : ℕ → (Fin n → ℚ)
@@ -356,6 +364,7 @@ section RationalShortStep
 
 /-- Verbatim unclamped `rationalshortstep` formula from Section 4.3, line 491:
 `⟪g, x - v⟫_ℝ / (2 * L * ‖x - v‖ ^ 2)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rationalShortstepRaw {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     (L : ℝ) (g x v : X) : ℝ :=
   ⟪g, x - v⟫_ℝ / (2 * L * ‖x - v‖ ^ 2)
@@ -367,6 +376,7 @@ theorem rationalShortstepRaw_def {X : Type*} [NormedAddCommGroup X] [InnerProduc
 
 /-- Clamped variant of `main.tex` line 491 (bounded to `[0, 1]`):
 `min 1 (⟪g, x - v⟫_ℝ / (2 * L * ‖x - v‖ ^ 2))` (`0` when `‖x - v‖ ^ 2 = 0`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rationalShortstepHalfClamped {X : Type*} [NormedAddCommGroup X]
     [InnerProductSpace ℝ X] (L : ℝ) (g x v : X) : ℝ :=
   if ‖x - v‖ ^ 2 = 0 then 0 else min 1 (⟪g, x - v⟫_ℝ / (2 * L * ‖x - v‖ ^ 2))
@@ -379,6 +389,7 @@ theorem rationalShortstepHalfClamped_def {X : Type*} [NormedAddCommGroup X]
 
 /-- Exact `L`-smoothness quadratic-minimizing clamped short-step:
 `min 1 (⟪g, x - v⟫_ℝ / (L * ‖x - v‖ ^ 2))` (`0` when `‖x - v‖ ^ 2 = 0`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rationalShortstepSharp {X : Type*} [NormedAddCommGroup X]
     [InnerProductSpace ℝ X] (L : ℝ) (g x v : X) : ℝ :=
   if ‖x - v‖ ^ 2 = 0 then 0 else min 1 (⟪g, x - v⟫_ℝ / (L * ‖x - v‖ ^ 2))
@@ -390,12 +401,14 @@ theorem rationalShortstepSharp_def {X : Type*} [NormedAddCommGroup X]
       if ‖x - v‖ ^ 2 = 0 then 0 else min 1 (⟪g, x - v⟫_ℝ / (L * ‖x - v‖ ^ 2)) := rfl
 
 /-- Purely rational computation of `rationalShortstepHalfClamped` on `Fin n → ℚ`. -/
+@[nolint defsWithUnderscore]
 def ratShortstepHalfClamped {n : ℕ} (L : ℚ) (g x v : Fin n → ℚ) : ℚ :=
   let diffSq : ℚ := ∑ i : Fin n, (x i - v i) ^ 2
   if diffSq = 0 then 0
   else min 1 ((∑ i : Fin n, g i * (x i - v i)) / (2 * L * diffSq))
 
 /-- Purely rational computation of `rationalShortstepSharp` on `Fin n → ℚ`. -/
+@[nolint defsWithUnderscore]
 def ratShortstepSharp {n : ℕ} (L : ℚ) (g x v : Fin n → ℚ) : ℚ :=
   let diffSq : ℚ := ∑ i : Fin n, (x i - v i) ^ 2
   if diffSq = 0 then 0

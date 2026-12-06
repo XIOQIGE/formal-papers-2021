@@ -67,7 +67,7 @@ and `(x + 1)`, recovering the stated `O_ε(q^{1/2 + ε})` bound under `0 ≤ x �
 `Int.gcd m q = 1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_00216
 

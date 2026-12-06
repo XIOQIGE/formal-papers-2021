@@ -53,36 +53,36 @@ spaces* (`arXiv:2104.06748v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-- Lemma 2.1 (`\label{Lemma1}`, `main.tex`, lines 188–221):
+- Lemma 2.1 (`main.tex`, lines 188–221):
   `Papers.arxiv_2104_06748.dist_eq_setInfDist_of_mem_proximalSubset`,
   `Papers.arxiv_2104_06748.proximalSubset_right_eq_of_nonempty`,
   `Papers.arxiv_2104_06748.proximalSubset_eq_inter_closedBall`,
   `Papers.arxiv_2104_06748.proximalSubset_nonempty_and_eq_of_isProximinal`,
   `Papers.arxiv_2104_06748.proximalSubset_nonempty_and_eq_of_diam_le_setInfDist`.
-- Proposition 2.1 (`\label{Prop1}`, `main.tex`, lines 243–283):
+- Proposition 2.2 (`main.tex`, lines 243–283):
   `Papers.arxiv_2104_06748.sphericallyCompleteSpace_proximalSubset_left`,
   `Papers.arxiv_2104_06748.sphericallyCompleteSpace_proximalSubset_right`,
   `Papers.arxiv_2104_06748.isSphericallyCompletePair_proximalSubset`,
   `Papers.arxiv_2104_06748.question1Statement_of_isSphericallyCompletePair`.
-- Theorem 2.1 (`\label{Thm1}`, `main.tex`, lines 287–297 and 303–343):
+- Theorem 2.3 (`main.tex`, lines 287–297 and 303–343):
   `Papers.arxiv_2104_06748.mapsTo_proximalSubset_of_isNoncyclicMap`,
   `Papers.arxiv_2104_06748.mem_proximalSubset_and_dist_eq_of_mem_inter_closedBall`,
   `Papers.arxiv_2104_06748.exists_bestProximityPair_minimalInvariantBallOn`,
   `Papers.arxiv_2104_06748.exists_bestProximityPair_fixedPt_or_minimalInvariantBall`,
   `Papers.arxiv_2104_06748.exists_bestProximityPair_fourWay_dichotomy`.
-- Corollary 2.1 (`main.tex`, lines 417–419; Kirk & Shahzad 2012, Theorem 11):
+- Corollary 2.8 (`main.tex`, lines 417–419; Kirk & Shahzad 2012, Theorem 11):
   `Papers.arxiv_2104_06748.exists_bestApproximation_fixedPt_or_minimalInvariantBall`.
-- Theorem 2.2 (`\label{Thm2}`, `main.tex`, lines 424–435):
+- Theorem 2.9 (`main.tex`, lines 424–435):
   `Papers.arxiv_2104_06748.exists_bestProximityPair_fixedPt_of_hasWeakRegularProperty`.
-- Corollary 2.2 (`\label{c2}`, `main.tex`, lines 439–442):
+- Corollary 2.10 (`main.tex`, lines 439–442):
   `Papers.arxiv_2104_06748.exists_bestProximityPair_fixedPt_of_isStrictlyContractiveOnOrbit`.
-- Theorem 2.3 & preceding remark (`\label{Thm3}`, `main.tex`, lines 444–449; Prieß-Crampe &
-  Ribenboim 1993):
+- Theorem 2.11 & preceding remark (`main.tex`, lines 444–449; Prieß-Crampe & Ribenboim 1993):
   `Papers.arxiv_2104_06748.IsStrictlyContractiveOn.eq_of_isFixedPt`,
   `Papers.arxiv_2104_06748.existsUnique_fixedPt_of_isStrictlyContractive`,
   `Papers.arxiv_2104_06748.exists_bestProximityPair_fixedPt_of_isStrictlyContractive`.
-- Corollary 2.3 (`main.tex`, lines 453–455; Kirk & Shahzad 2012, Corollary 12):
-  `Papers.arxiv_2104_06748.existsUnique_bestApproximation_fixedPt_of_isStrictlyContractive`.
+- Corollary 2.12 (`main.tex`, lines 453–455; Kirk & Shahzad 2012, Corollary 12):
+  `Papers.arxiv_2104_06748.existsUnique_bestApproximation_fixedPt_of_isStrictlyContractive`,
+  `Papers.arxiv_2104_06748.mem_of_isFixedPt_of_isStrictlyContractiveOn`.
 - Section 3 Concluding remarks & Proposition 3.1 (`main.tex`, lines 459–476; Dovgoshey 2019,
   Proposition 1.2):
   `Papers.arxiv_2104_06748.exists_bestProximityPair_dist_apply_eq_setInfDist`,
@@ -94,7 +94,14 @@ spaces* (`arXiv:2104.06748v1`) under standard Lean axioms.
 
 ## Formalization Notes
 
-None.
+- Corollaries 2.8 and 2.12 (`exists_bestApproximation_fixedPt_or_minimalInvariantBall` and
+  `existsUnique_bestApproximation_fixedPt_of_isStrictlyContractive`) include `hA : A.Nonempty`
+  (since `SphericallyCompleteSpace ∅` holds vacuously while `A` must be nonempty to contain a
+  fixed point or minimal invariant ball) and omit `b* ∉ A`. In Corollary 2.12, `b* ∈ M \ A` is
+  contradictory with the remaining hypotheses (`mem_of_isFixedPt_of_isStrictlyContractiveOn` proves
+  `b* ∈ A`); omitting it yields a strictly stronger, non-vacuous theorem.
+- `existsUnique_fixedPt_of_isStrictlyContractive` assumes `[Nonempty M]`, and
+  `isLeast_radius_closedBall_diam` assumes `hr : 0 ≤ r` (since `closedBall c r = ∅` for `r < 0`).
 -/
 
 public section
@@ -103,7 +110,7 @@ namespace Papers.arxiv_2104_06748
 
 open Bornology Filter Function Metric NormedSpace Set TauCeti
 
-/-! ### Nonemptiness of $A_0$ and equality $B_0 = B$ (`\label{Lemma1}`, `main.tex`, L188–221) -/
+/-! ### Nonemptiness of $A_0$ and equality $B_0 = B$ (`main.tex`, lines 188–221) -/
 
 section Lemma1
 
@@ -221,7 +228,7 @@ theorem proximalSubset_nonempty_and_eq_of_diam_le_setInfDist {A B : Set M}
 
 end Lemma1
 
-/-! ### Spherical completeness of $(A_0, B_0)$ (`\label{Prop1}`, `main.tex`, lines 243–283) -/
+/-! ### Spherical completeness of $(A_0, B_0)$ (`main.tex`, lines 243–283) -/
 
 section Prop1
 
@@ -310,7 +317,7 @@ theorem question1Statement_of_isSphericallyCompletePair {A B : Set M}
 
 end Prop1
 
-/-! ### Nonexpansive best proximity pairs (`\label{Thm1}`, `main.tex`, lines 287–419) -/
+/-! ### Nonexpansive best proximity pairs (`main.tex`, lines 287–419) -/
 
 section Thm1
 
@@ -560,7 +567,7 @@ theorem exists_bestApproximation_fixedPt_or_minimalInvariantBall {A : Set M} (hA
 
 end Thm1Metric
 
-/-! ### Fixed-point proximity pairs (`\label{Thm2}`, L424–455) -/
+/-! ### Fixed-point proximity pairs (`main.tex`, lines 424–455) -/
 
 section FixedPointProximityPairs
 
@@ -676,6 +683,21 @@ theorem existsUnique_bestApproximation_fixedPt_of_isStrictlyContractive {A : Set
   refine ⟨aStar, ⟨haStarA, haStar_fix, isBestApproximation_iff.mpr ⟨haStarA, hdist⟩⟩, ?_⟩
   rintro a' ⟨ha'A, ha'_fix, _⟩
   exact hT_A.eq_of_isFixedPt ha'A haStarA ha'_fix haStar_fix
+
+/-- Under the standing hypotheses of Corollary 2.12 (`main.tex`, lines 453–455)—$A$ nonempty
+and spherically complete, $Tb^* = b^*$, $T$ strictly contractive on $A \cup \{b^*\}$, and
+$T(A) \subseteq A$—the fixed point $b^*$ is forced to lie in $A$ (showing that the source
+condition $b^* \in M \setminus A$ is contradictory with the remaining assumptions). -/
+theorem mem_of_isFixedPt_of_isStrictlyContractiveOn {A : Set M} (hA : A.Nonempty)
+    [SphericallyCompleteSpace A] {bStar : M} {T : M → M} (hbStar : T bStar = bStar)
+    (hT : IsStrictlyContractiveOn (A ∪ {bStar}) T) (hTA : MapsTo T A A) :
+    bStar ∈ A := by
+  obtain ⟨aStar, ⟨haStarA, haStar_fix, _⟩, _⟩ :=
+    existsUnique_bestApproximation_fixedPt_of_isStrictlyContractive hA hbStar hT hTA
+  have heq : aStar = bStar :=
+    hT.eq_of_isFixedPt (subset_union_left haStarA) (subset_union_right (mem_singleton bStar))
+      haStar_fix hbStar
+  rwa [← heq]
 
 end FixedPointProximityPairs
 

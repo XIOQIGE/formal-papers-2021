@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Moments
 
 Formalization of stream truncation, per-user and global Conjugate Detection, effective channel
 reduction, and effective receiver noise covariance and proper complex Gaussian law, following
-Section 2.1.3 (`\label{sec_ConjDet}`, lines 227–294) of Bobrov, Chinyaev, Kuznetsov, Lu,
+Section 2.1.3 (lines 227–294) of Bobrov, Chinyaev, Kuznetsov, Lu,
 Minenkov, Troshin, Yudakov, and Zaev (`arXiv:2107.00853v6`).
 
 ## Main declarations
@@ -60,15 +60,15 @@ Minenkov, Troshin, Yudakov, and Zaev (`arXiv:2107.00853v6`).
 ## Source correspondence
 
 Corresponds to `interacttfssample_cond.tex`
-(`arXiv:2107.00853v6`), Section 2.1.3 (`\label{sec_ConjDet}`, lines 227–294):
+(`arXiv:2107.00853v6`), Section 2.1.3 (lines 227–294):
 - Stream truncation (`\widetilde{\bm S}_k`, `\widetilde{\bm U}_k`, `\widetilde{\bm V}_k`,
   lines 230–236): `truncSingVals`, `truncSingMatrix`, `truncLeftUnitary`, `truncRightSing`, and
   their algebraic identities.
-- Conjugate Detection (`\eqref{Conjugate Detection}`, lines 243–246): `userConjDetector` and
+- Conjugate Detection (Eq. (4), lines 243–246): `userConjDetector` and
   `conjDetector`.
-- Effective channel and reduced system model (`\label{theorem_conj_det}`, `\eqref{model_conj}`,
+- Effective channel and reduced system model (Theorem 2.2, Eq. (5),
   lines 248–264): `conjDetector_mul_channel` and `mimoOutput_conjDetector`.
-- Effective noise distribution and covariance (`\label{cor_noise}`, lines 265–278):
+- Effective noise distribution and covariance (Corollary 2.3, lines 265–278):
   `effectiveNoise`, `effectiveNoiseCov`, `conjDetector_cov_pushforward`,
   `map_effectiveNoise_properComplexGaussianMeasure`,
   `hasLaw_effectiveNoise_properComplexGaussianMeasure`, and `integral_effectiveNoise_mul_conj`.
@@ -78,7 +78,7 @@ Corresponds to `interacttfssample_cond.tex`
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2107_00853
 
@@ -91,6 +91,7 @@ section StreamTruncation
 
 /-- Truncated per-user singular values retaining the first `L k` singular values for each user
 `k`. -/
+@[expose]
 def truncSingVals {K : ℕ} {R L : Fin K → ℕ} (s : ∀ k, Fin (R k) → ℝ)
     (hLR : ∀ k, L k ≤ R k) (k : Fin K) (l : Fin (L k)) : ℝ :=
   s k (Fin.castLE (hLR k) l)
@@ -107,6 +108,7 @@ theorem truncSingVals_apply {K : ℕ} {R L : Fin K → ℕ} (s : ∀ k, Fin (R k
     truncSingVals s hLR k l = s k (Fin.castLE (hLR k) l) := rfl
 
 /-- Truncated global diagonal singular-value matrix `S̃ = diag(s̃₁, ..., s̃_K)`. -/
+@[expose]
 def truncSingMatrix {K : ℕ} {R L : Fin K → ℕ} (s : ∀ k, Fin (R k) → ℝ)
     (hLR : ∀ k, L k ≤ R k) : Matrix (Σ k, Fin (L k)) (Σ k, Fin (L k)) ℂ :=
   Matrix.diagonal fun kl ↦ (truncSingVals s hLR kl.1 kl.2 : ℂ)
@@ -135,6 +137,7 @@ theorem conjTranspose_truncSingMatrix {K : ℕ} {R L : Fin K → ℕ} (s : ∀ k
 
 /-- Truncated block-diagonal left singular matrix `Ũ = bdiag(Ũ₁, ..., Ũ_K)` retaining the first
 `L k` rows of `U k` for each user `k`. -/
+@[expose]
 def truncLeftUnitary {K : ℕ} {R L : Fin K → ℕ}
     (U : ∀ k, Matrix (Fin (R k)) (Fin (R k)) ℂ) (hLR : ∀ k, L k ≤ R k) :
     Matrix (Σ k, Fin (L k)) (Σ k, Fin (R k)) ℂ :=
@@ -175,6 +178,7 @@ theorem conjTranspose_truncLeftUnitary {K : ℕ} {R L : Fin K → ℕ}
 
 /-- Truncated row-stacked right singular matrix `Ṽ = [Ṽ₁; ...; Ṽ_K]` retaining the first `L k`
 rows of `V k` for each user `k`. -/
+@[expose]
 def truncRightSing {K T : ℕ} {R L : Fin K → ℕ}
     (V : ∀ k, Matrix (Fin (R k)) (Fin T) ℂ) (hLR : ∀ k, L k ≤ R k) :
     Matrix (Σ k, Fin (L k)) (Fin T) ℂ :=
@@ -312,7 +316,6 @@ theorem truncRightSing_row_normSq_eq_one {K T : ℕ} {R L : Fin K → ℕ}
 
 /-- The truncated singular-value matrix `truncSingMatrix s hLR` is invertible iff every retained
 singular value is nonzero. -/
-@[simp]
 theorem isUnit_truncSingMatrix_iff {K : ℕ} {R L : Fin K → ℕ}
     (s : ∀ k, Fin (R k) → ℝ) (hLR : ∀ k, L k ≤ R k) :
     IsUnit (truncSingMatrix s hLR) ↔ ∀ k l, truncSingVals s hLR k l ≠ 0 := by
@@ -343,6 +346,7 @@ end StreamTruncation
 section ConjugateDetection
 
 /-- Per-user Conjugate Detection matrix `G_k^C = S̃_k⁻¹ Ũ_k` of size `l × r`. -/
+@[expose]
 noncomputable def userConjDetector {r l : ℕ} (sk : Fin r → ℝ)
     (Uk : Matrix (Fin r) (Fin r) ℂ) (hk : l ≤ r) : Matrix (Fin l) (Fin r) ℂ :=
   (Matrix.diagonal fun i : Fin l ↦ ((sk (Fin.castLE hk i) : ℂ))⁻¹) *
@@ -365,6 +369,7 @@ theorem userConjDetector_apply {r l : ℕ} (sk : Fin r → ℝ)
   rfl
 
 /-- Global Conjugate Detection matrix `G^C = S̃⁻¹ Ũ` across all users. -/
+@[expose]
 noncomputable def conjDetector {K : ℕ} {R L : Fin K → ℕ} (s : ∀ k, Fin (R k) → ℝ)
     (U : ∀ k, Matrix (Fin (R k)) (Fin (R k)) ℂ) (hLR : ∀ k, L k ≤ R k) :
     Matrix (Σ k, Fin (L k)) (Σ k, Fin (R k)) ℂ :=
@@ -484,6 +489,7 @@ end ConjugateDetection
 section EffectiveNoise
 
 /-- Effective receiver noise vector `ñ = G^C n = S̃⁻¹ Ũ n` induced by Conjugate Detection. -/
+@[expose]
 noncomputable def effectiveNoise {K : ℕ} {R L : Fin K → ℕ} (s : ∀ k, Fin (R k) → ℝ)
     (U : ∀ k, Matrix (Fin (R k)) (Fin (R k)) ℂ) (hLR : ∀ k, L k ≤ R k)
     (n : (Σ k, Fin (R k)) → ℂ) : (Σ k, Fin (L k)) → ℂ :=
@@ -511,6 +517,7 @@ theorem effectiveNoise_eq_inv_mul_trunc {K : ℕ} {R L : Fin K → ℕ} (s : ∀
   rw [effectiveNoise_def, conjDetector_def, Matrix.mulVec_mulVec]
 
 /-- Effective noise covariance matrix `σ² S̃⁻²` under Conjugate Detection. -/
+@[expose]
 noncomputable def effectiveNoiseCov {K : ℕ} {R L : Fin K → ℕ} (s : ∀ k, Fin (R k) → ℝ)
     (hLR : ∀ k, L k ≤ R k) (σ : ℝ) : Matrix (Σ k, Fin (L k)) (Σ k, Fin (L k)) ℂ :=
   ((σ ^ 2 : ℝ) : ℂ) • ((truncSingMatrix s hLR) ^ 2)⁻¹

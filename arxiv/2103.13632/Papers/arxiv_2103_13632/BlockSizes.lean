@@ -30,36 +30,35 @@ classes, and the cactus switching-class cardinality formula from Section 4 (`mai
 Monu Kadyan and Bikash Bhattacharjya, *Switching equivalence of Hermitian adjacency matrices of
 mixed graphs* (`arXiv:2103.13632`), under standard Lean axioms:
 
-- **Restricted gain graphs and Remark `\label{r1}`** (`main.tex:525-529`): definition of
-  restricted
-  gain graphs $G^R$ over a finite gain set $R \subseteq \Gamma$ and fundamental-cycle
-  characterization of switching equivalence.
-- **Block-product Theorem `\label{size1}`** (`main.tex:531-540`): block-factorization identity
+- **Restricted gain graphs and Remark 4.5** (`main.tex:525-529`): definition of restricted gain
+  graphs $G^R$ over a finite gain set $R \subseteq \Gamma$ and fundamental-cycle characterization of
+  switching equivalence.
+- **Block-product Theorem 4.6** (`main.tex:531-540`): block-factorization identity
   $|[G^R]| = \prod_B |[G_B^R]|$ across the blocks of `G`.
 - **Cactus class-size corollary** (`main.tex:542-551`): for any mixed cactus graph $G^\phi$,
   $|[G^\phi]| = 3^{|S|} \prod_{C \in \mathcal{C}(G)} \alpha_{\zeta(C)}(|C|)$.
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.13632».RestrictedGainGraph`,
-  `Papers.«arxiv-2103.13632».RestrictedGainGraph.isSwitchingEquiv_iff_forall_fundamentalCycle`,
-  `Papers.«arxiv-2103.13632».RestrictedGainGraph.card_switchingClass_eq_prod_blocks`:
+- `Papers.arxiv_2103_13632.RestrictedGainGraph`,
+  `Papers.arxiv_2103_13632.RestrictedGainGraph.isSwitchingEquiv_iff_forall_fundamentalCycle`,
+  `Papers.arxiv_2103_13632.RestrictedGainGraph.card_switchingClass_eq_prod_blocks`:
   restricted gain graphs $G^R$ and the block-product formula $|[G^R]| = \prod_B |[G_B^R]|$.
-- `Papers.«arxiv-2103.13632».allCycles`, `Papers.«arxiv-2103.13632».mixedCycleAlpha`,
-  `Papers.«arxiv-2103.13632».MixedGraph.card_switchingClass_of_isCactus`: switching class size
+- `Papers.arxiv_2103_13632.allCycles`, `Papers.arxiv_2103_13632.mixedCycleAlpha`,
+  `Papers.arxiv_2103_13632.MixedGraph.card_switchingClass_of_isCactus`: switching class size
   formula for mixed cactus graphs.
 
 ## Source correspondence
 
-- Restricted gain graphs & Remark `\label{r1}` (`main.tex:525-529`):
+- Restricted gain graphs & Remark 4.5 (`main.tex:525-529`):
   `RestrictedGainGraph`, `RestrictedGainGraph.isSwitchingEquiv_iff_forall_fundamentalCycle`.
-- Theorem `\label{size1}` (`main.tex:531-540`):
+- Theorem 4.6 (`main.tex:531-540`):
   `RestrictedGainGraph.card_switchingClass_eq_prod_blocks`.
 - Cactus corollary (`main.tex:542-551`):
   `MixedGraph.card_switchingClass_of_isCactus`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_13632
 
@@ -90,7 +89,7 @@ variable {Γ : Subgroup Circle} {R : Finset ℂ} {V : Type*} {G : SimpleGraph V}
 
 /-- Two restricted gain graphs on `G` are switching equivalent if their matrices are switching
 equivalent over `Γ`. -/
-def IsSwitchingEquiv [Fintype V] [DecidableEq V]
+@[expose] def IsSwitchingEquiv [Fintype V] [DecidableEq V]
     (X Y : RestrictedGainGraph Γ R G) : Prop :=
   Papers.arxiv_2103_13632.IsSwitchingEquiv Γ X.matrix Y.matrix
 
@@ -100,7 +99,7 @@ theorem isSwitchingEquiv_iff [Fintype V] [DecidableEq V]
     X.IsSwitchingEquiv Y ↔ Papers.arxiv_2103_13632.IsSwitchingEquiv Γ X.matrix Y.matrix := Iff.rfl
 
 /-- The switching equivalence class `[G^R]` inside `RestrictedGainGraph Γ R G`. -/
-def switchingClass [Fintype V] [DecidableEq V]
+@[expose] def switchingClass [Fintype V] [DecidableEq V]
     (X : RestrictedGainGraph Γ R G) : Set (RestrictedGainGraph Γ R G) :=
   {Y | X.IsSwitchingEquiv Y}
 
@@ -153,10 +152,11 @@ def restrictInduce (X : RestrictedGainGraph Γ R G) (B : Set V) :
     RestrictedGainGraph Γ R (G.induce B) :=
   let A : Matrix B B ℂ := X.matrix.submatrix Subtype.val Subtype.val
   have hIn : InHermitianGainSet Γ A :=
-    ⟨Matrix.ext fun u v ↦ by
-        simp [A, Matrix.conjTranspose_apply, X.inHermitianGainSet.isHermitian.apply],
-      fun v ↦ X.inHermitianGainSet.diag_eq_zero v.1,
-      fun u v ↦ X.inHermitianGainSet.entry_eq_zero_or_mem u.1 v.1⟩
+    inHermitianGainSet_iff.mpr
+      ⟨Matrix.ext fun u v ↦ by
+          simp [A, Matrix.conjTranspose_apply, X.inHermitianGainSet.isHermitian.apply],
+        fun v ↦ X.inHermitianGainSet.diag_eq_zero v.1,
+        fun u v ↦ X.inHermitianGainSet.entry_eq_zero_or_mem u.1 v.1⟩
   { matrix := A
     inHermitianGainSet := hIn
     matrixGraph_eq := by
@@ -205,7 +205,7 @@ theorem mem_blocksFinset_iff {V : Type*} [Fintype V]
     B ∈ blocksFinset G ↔ G.IsBlock (B : Set V) := by
   classical simp [blocksFinset]
 
-private lemma exists_isBlock_superset_of_isCycle {V : Type*} [Finite V] {G : SimpleGraph V}
+private lemma exists_isBlock_superset_of_isCycle {V : Type*} {G : SimpleGraph V}
     {u : V} {c : G.Walk u u} (hc : c.IsCycle) :
     ∃ B, G.IsBlock B ∧ {z | z ∈ c.support} ⊆ B := by
   cases hc_eq : c with
@@ -287,7 +287,7 @@ theorem RestrictedGainGraph.card_switchingClass_eq_prod_blocks
       · have hs : ¬ G.Adj v u := fun hs ↦ h hs.symm
         simp [A, h, hs]
     have hA_in : InHermitianGainSet Γ A := by
-      refine ⟨hA_herm, fun v ↦ by simp [A], fun u v ↦ ?_⟩
+      refine inHermitianGainSet_iff.mpr ⟨hA_herm, fun v ↦ by simp [A], fun u v ↦ ?_⟩
       by_cases h : G.Adj u v
       · obtain ⟨b, ⟨hu, hv⟩, -⟩ := huniq h
         rw [hA_eval h b hu hv]
@@ -402,7 +402,7 @@ open scoped Fin.CommRing
 variable {V : Type*}
 
 /-- The finite set $\mathcal{C}(G)$ of all undirected cycles `s(c, c⁻¹)` in `G`. -/
-noncomputable def allCycles [Fintype V] [DecidableEq V] (G : SimpleGraph V) :
+@[expose] noncomputable def allCycles [Fintype V] [DecidableEq V] (G : SimpleGraph V) :
     Finset (Sym2 (Equiv.Perm V)) :=
   (@Finset.filter _ (IsGraphDicycle G) (Classical.decPred _) Finset.univ).image (fun c ↦ s(c, c⁻¹))
 
@@ -419,7 +419,7 @@ theorem mem_allCycles_iff [Fintype V] [DecidableEq V] {G : SimpleGraph V}
 
 /-- Orientation-invariant cycle factor $\alpha_{\zeta_{G^\phi}(C)}(|C|)$ on an undirected cycle
 `C : Sym2 (Equiv.Perm V)`. -/
-noncomputable def mixedCycleAlpha [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+@[expose] noncomputable def mixedCycleAlpha [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     (M : MixedGraph G) (C : Sym2 (Equiv.Perm V)) : ℕ := by
   classical
   exact if h : ∃ c, IsGraphDicycle G c ∧ C = s(c, c⁻¹) then
@@ -431,7 +431,7 @@ theorem mixedCycleAlpha_def [Fintype V] [DecidableEq V] {G : SimpleGraph V}
       classical
       exact if h : ∃ c, IsGraphDicycle G c ∧ C = s(c, c⁻¹) then
         alphaCount #h.choose.support (dicycleGain M.hermitianMatrix h.choose) else 0 := by
-  classical rfl
+  classical exact Eq.refl (mixedCycleAlpha M C)
 
 theorem mixedCycleAlpha_pair_inv [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     (M : MixedGraph G) {c : Equiv.Perm V} (hc : IsGraphDicycle G c) :
@@ -449,8 +449,8 @@ theorem mixedCycleAlpha_pair_inv [Fintype V] [DecidableEq V] {G : SimpleGraph V}
 
 private def MixedGraph.restrictInduce {G : SimpleGraph V} (M : MixedGraph G) (B : Set V) :
     MixedGraph (G.induce B) where
-  rel u v := M.rel u.1 v.1
-  underlying_iff u v := M.underlying_iff u.1 v.1
+  edgeSet := {p | M.rel p.1.1 p.2.1}
+  underlying_iff' u v := M.underlying_iff u.1 v.1
 
 private lemma MixedGraph.hermitianMatrix_restrictInduce {G : SimpleGraph V}
     (M : MixedGraph G) (B : Set V) :
@@ -470,8 +470,13 @@ private lemma MixedGraph.hermitianMatrix_restrictInduce {G : SimpleGraph V}
 
 private def MixedGraph.mapIso {W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     (φ : G ≃g H) (M : MixedGraph G) : MixedGraph H where
-  rel u v := M.rel (φ.symm u) (φ.symm v)
-  underlying_iff _ _ := (M.underlying_iff _ _).trans φ.symm.map_rel_iff
+  edgeSet := {p | M.rel (φ.symm p.1) (φ.symm p.2)}
+  underlying_iff' _ _ := (M.underlying_iff _ _).trans φ.symm.map_rel_iff
+
+private lemma MixedGraph.mapIso_rel {W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
+    (φ : G ≃g H) (M : MixedGraph G) (u v : W) :
+    (M.mapIso φ).rel u v ↔ M.rel (φ.symm u) (φ.symm v) :=
+  Iff.rfl
 
 private lemma MixedGraph.hermitianMatrix_mapIso {W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     (φ : G ≃g H) (M : MixedGraph G) (u v : W) :
@@ -502,13 +507,14 @@ private lemma MixedGraph.card_switchingClass_mapIso {W : Type*} [Fintype V] [Dec
     · simpa [hermitianMatrix_mapIso] using hθ (φ.symm u) (φ.symm v)
   refine Nat.card_congr
     { toFun := fun Y ↦ ⟨Y.1.mapIso φ.symm, by
-        have hmap_inv : (Y.1.mapIso φ.symm).mapIso φ = Y.1 := by ext u v; simp [MixedGraph.mapIso]
+        have hmap_inv : (Y.1.mapIso φ.symm).mapIso φ = Y.1 := by
+          ext u v; simp [MixedGraph.mapIso_rel]
         have hY : (M.mapIso φ).IsSwitchingEquiv ((Y.1.mapIso φ.symm).mapIso φ) := by
           rw [hmap_inv]; exact Y.2
         exact (hsw _).mp hY⟩
       invFun := fun N ↦ ⟨N.1.mapIso φ, (hsw N.1).mpr N.2⟩
-      left_inv := fun Y ↦ Subtype.ext (by ext u v; simp [MixedGraph.mapIso])
-      right_inv := fun N ↦ Subtype.ext (by ext u v; simp [MixedGraph.mapIso]) }
+      left_inv := fun Y ↦ Subtype.ext (by ext u v; simp [MixedGraph.mapIso_rel])
+      right_inv := fun N ↦ Subtype.ext (by ext u v; simp [MixedGraph.mapIso_rel]) }
 
 private lemma isGraphDicycle_cycleGraph_eq {n : ℕ} [NeZero n]
     {c : Equiv.Perm (Fin n)} (hc : IsGraphDicycle (cycleGraph n) c) :
@@ -989,5 +995,10 @@ theorem MixedGraph.card_switchingClass_of_isCactus [Fintype V] [DecidableEq V]
         dsimp only [f]; rw [hEq, hf_eq])
 
 end CactusClassSizeCorollary
+
+attribute [nolint defsWithUnderscore] MixedGraph.equivRestrictedGainGraph
+  MixedGraph.switchingClassEquivRestricted RestrictedGainGraph.IsSwitchingEquiv
+  RestrictedGainGraph.matrix RestrictedGainGraph.restrictInduce RestrictedGainGraph.switchingClass
+  allCycles blocksFinset mixedCycleAlpha
 
 end Papers.arxiv_2103_13632

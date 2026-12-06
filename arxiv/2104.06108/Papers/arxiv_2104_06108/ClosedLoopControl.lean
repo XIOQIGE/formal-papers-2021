@@ -49,7 +49,7 @@ standard Lean axioms for Section 2 and Section 4 of Oster, Sallandt, and Schneid
 ## Source correspondence
 
 * `main.tex` (`arXiv:2104.06108`):
-  - `\label{eq:closed_loop}`, and line 437 (lines 419–438):
+  - Eq. (7) and line 437 (lines 419–438):
     `closedLoopRHS`, `IsClosedLoopTrajOn`, `closedLoopTrajectory`, `closedLoopFlow`,
     `policyCostFunctional`, `optimalValueFun_le_policyCostFunctional`.
 

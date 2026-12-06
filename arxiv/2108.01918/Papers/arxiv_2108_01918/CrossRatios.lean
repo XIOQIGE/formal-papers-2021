@@ -42,8 +42,8 @@ This module formalizes Section 5 of Ayush Kumar Tewari, *Fundamental Theorem of 
 Geometry over Semirings* (`arXiv:2108.01918`):
 
 1. **Classical cross-ratios and perspectivity invariance**:
-   * `classicalCrossRatio`, `crossRatio_mk_eq_classicalCrossRatio`: bracket cross-ratio on
-     `Projectivization.detFinTwo`, bridged to `Projectivization.crossRatio`.
+   * `detFinTwo_eq_det_cols`, `classicalCrossRatio`, `crossRatio_mk_eq_classicalCrossRatio`:
+     bracket cross-ratio on `Projectivization.detFinTwo`, bridged to `Projectivization.crossRatio`.
    * `classicalCrossRatio_scale_invariant`, `classicalCrossRatio_matrix_invariant`,
      `classicalCrossRatio_perspectivity_invariant`: invariance under vector rescalings,
      invertible `2 × 2` matrices, and planar perspectivities from a viewpoint `o ∉ l ∪ l'`.

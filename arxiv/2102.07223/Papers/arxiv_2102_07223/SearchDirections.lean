@@ -77,26 +77,26 @@ B. Kheirfam (`arXiv:2102.07223v1`), proved under standard Lean axioms.
 
 Corresponds to Section 3 (`main.tex`, lines 211–321, excluding the global `while` loop of
 Algorithm 1) and Section 4.1 (`main.tex`, lines 324–419) of `arXiv:2102.07223v1`:
-- Section 3 (``–``, lines 212–221, 263–267): `IsAdmissibleAET`,
+- Section 3 (Equations `(9)`–`(11)` and `(19)`, `main.tex:212–221, 263–267`): `IsAdmissibleAET`,
   `IsAdmissibleAET.denom_pos`, `IsAdmissibleAET.strictMonoOn`,
   `IsAdmissibleAET.apply_eq_sqrt_iff`, `isAdmissibleAET_sq`, `rpow_one_fourth_half_sq`,
   `sq_eq_sq_sqrt_iff`.
-- Equations (8)–(12) (``–``, lines 239–271): `scaledV`, `scaledMatrix`,
+- Equations `(12)`–`(20)` (`main.tex:239–271`): `scaledV`, `scaledMatrix`,
   `aetPv`, `pvVec`, `aetPv_sq_eq_pvVec`, `hasDerivAt_aetCentering`, `IsGeneralAETNewtonStep`,
   `IsGeneralScaledNewtonStep`, `isGeneralAETNewtonStep_iff_isGeneralScaledNewtonStep`,
   `existsUnique_isGeneralAETNewtonStep`, `existsUnique_isGeneralScaledNewtonStep`, `IsNewtonStep`,
   `IsScaledNewtonStep`, `isNewtonStep_iff_isScaledNewtonStep`,
   `isNewtonStep_iff_backTransformed_isScaledNewtonStep`, `existsUnique_isNewtonStep`,
   `existsUnique_isScaledNewtonStep`, `newtonStep`, `fullNewtonIterate`.
-- Equations (13)–(15) (``–``, lines 272–289): `proximity`, `qvVec`,
+- Equations `(21)`–`(23)` (`main.tex:272–289`): `proximity`, `qvVec`,
   `omegaVal`, `dxScaled_eq_half_add`, `dsScaled_eq_half_sub`, `dxScaled_mul_dsScaled_eq`,
   `vecNorm_qvVec_sq_div_four_eq`, `proximity_sq_add_qvVec_sq_div_four`.
-- Section 4.1, Equations (16)–(17) (``–``) and Lemma 2 (``,
-  lines 332–371): `lineSearch_product_div_mu_eq`, `lineSearch_product_div_mu_ge`,
+- Section 4.1, Equations `(24)`–`(25)` and Lemma 2 (`main.tex:332–371`):
+  `lineSearch_product_div_mu_eq`, `lineSearch_product_div_mu_ge`,
   `sq_add_mul_pvVec_sub_one_eq`, `sq_add_mul_pvVec_sub_one_nonneg`,
   `nextIterate_strictFeasible`, `nextIterate_primalResidual_eq`, `nextIterate_dualResidual_eq`.
-- Section 4.1, Equations (18)–(19) (``–``), Lemma 3 (``,
-  lines 373–419), and `Fin 2` witness: `pvVec_aux_comb_eq`, `nine_mul_sq_sub_four_pos`,
+- Section 4.1, Equations `(26)`–`(27)`, Lemma 3 (`main.tex:373–419`), and `Fin 2` witness:
+  `pvVec_aux_comb_eq`, `nine_mul_sq_sub_four_pos`,
   `sqrt_le_nextScaledV`, `inv_sqrt_two_lt_nextScaledV`, `div_two_mul_sq_sub_one_antitone`,
   `vecNorm_one_sub_nextScaledV_sq_le`, `proximity_next_le_eight`, `proximity_next_le`,
   `exists_newtonStep_and_proximity_witness_fin2`.
@@ -106,7 +106,7 @@ Algorithm 1) and Section 4.1 (`main.tex`, lines 324–419) of `arXiv:2102.07223v
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 open Optimization.InteriorPoint (vecNorm vecNorm_def vecNorm_zero vecNorm_nonneg vecNorm_sq
@@ -122,7 +122,7 @@ section AET
 /-- Admissibility condition for a Darvay-type algebraic equivalent transformation (AET) function
 `ψ` with threshold `k ∈ [0, 1)`: `ψ` is continuously differentiable on `(k², ∞)` and satisfies
 `2 * t * ψ'(t²) - ψ'(t) > 0` for all `t > k²`. -/
-def IsAdmissibleAET (ψ : ℝ → ℝ) (k : ℝ) : Prop :=
+@[expose] def IsAdmissibleAET (ψ : ℝ → ℝ) (k : ℝ) : Prop :=
   0 ≤ k ∧ k < 1 ∧ ContDiffOn ℝ 1 ψ (Set.Ioi (k ^ 2)) ∧
     ∀ t, k ^ 2 < t → 0 < 2 * t * deriv ψ (t ^ 2) - deriv ψ t
 
@@ -233,6 +233,7 @@ section ScalingAndDirections
 variable {m n : Type*}
 
 /-- Scaled primal–dual vector `v_j = √(x_j s_j / μ)` associated with `(x, s)` and barrier `μ`. -/
+@[expose]
 noncomputable def scaledV (x s : n → ℝ) (μ : ℝ) : n → ℝ := fun j ↦ Real.sqrt (x j * s j / μ)
 
 /-- Definitional unfolding of `scaledV`. -/
@@ -255,6 +256,7 @@ theorem scaledV_sq {x s : n → ℝ} {μ : ℝ} {j : n} (hx : 0 ≤ x j) (hs : 0
     scaledV x s μ j ^ 2 = x j * s j / μ := Real.sq_sqrt (div_nonneg (mul_nonneg hx hs) hμ)
 
 /-- Scaled constraint matrix `Ā = A * diag(x / v)` in the rescaled primal–dual space. -/
+@[expose]
 noncomputable def scaledMatrix [Fintype n] [DecidableEq n] (A : Matrix m n ℝ) (x v : n → ℝ) :
     Matrix m n ℝ := A * Matrix.diagonal (fun j ↦ x j / v j)
 
@@ -286,7 +288,7 @@ theorem hasFullRowRank_scaledMatrix [Fintype n] [DecidableEq n] {A : Matrix m n 
 
 /-- Rescaled centrality direction `p_v(j) = (2 ψ(v_j) - 2 ψ(v_j²)) / (2 v_j ψ'(v_j²) - ψ'(v_j))`
 for a general Darvay AET function `ψ`. -/
-noncomputable def aetPv (ψ : ℝ → ℝ) (v : n → ℝ) : n → ℝ :=
+@[expose] noncomputable def aetPv (ψ : ℝ → ℝ) (v : n → ℝ) : n → ℝ :=
   fun j ↦ (2 * ψ (v j) - 2 * ψ (v j ^ 2)) / (2 * v j * deriv ψ (v j ^ 2) - deriv ψ (v j))
 
 /-- Definitional unfolding of `aetPv`. -/
@@ -300,6 +302,7 @@ theorem aetPv_def (ψ : ℝ → ℝ) (v : n → ℝ) :
       (2 * ψ (v j) - 2 * ψ (v j ^ 2)) / (2 * v j * deriv ψ (v j ^ 2) - deriv ψ (v j)) := rfl
 
 /-- Rescaled centrality direction `p_v(j) = (v_j - v_j³) / (2 v_j² - 1)` for `ψ(t) = t²`. -/
+@[expose]
 noncomputable def pvVec (v : n → ℝ) : n → ℝ := fun j ↦ (v j - v j ^ 3) / (2 * v j ^ 2 - 1)
 
 /-- Definitional unfolding of `pvVec`. -/
@@ -332,6 +335,7 @@ section NewtonSystems
 variable {m n : Type*} [Fintype m] [Fintype n]
 
 /-- Unreduced primal–dual Newton system for a general Darvay AET function `ψ`. -/
+@[expose]
 def IsGeneralAETNewtonStep (ψ : ℝ → ℝ) (A : Matrix m n ℝ) (x s : n → ℝ) (rB0 : m → ℝ)
     (rC0 : n → ℝ) (θ ν μ : ℝ) (dx : n → ℝ) (dy : m → ℝ) (ds : n → ℝ) : Prop :=
   A *ᵥ dx = (θ * ν) • rB0 ∧ Aᵀ *ᵥ dy + ds = (θ * ν) • rC0 ∧
@@ -381,6 +385,7 @@ theorem IsGeneralAETNewtonStep.comp_eq {ψ : ℝ → ℝ} {A : Matrix m n ℝ} {
           1 / (2 * Real.sqrt (x j * s j / μ)) * deriv ψ (Real.sqrt (x j * s j / μ))) := h.2.2 j
 
 /-- Scaled primal–dual Newton system for a general Darvay AET function `ψ`. -/
+@[expose]
 def IsGeneralScaledNewtonStep [DecidableEq n] (ψ : ℝ → ℝ) (A : Matrix m n ℝ) (x s : n → ℝ)
     (rB0 : m → ℝ) (rC0 : n → ℝ) (θ ν μ : ℝ) (dxScaled : n → ℝ) (dy : m → ℝ)
     (dsScaled : n → ℝ) : Prop :=
@@ -512,7 +517,7 @@ theorem isGeneralAETNewtonStep_iff_isGeneralScaledNewtonStep [DecidableEq n] {ψ
   exact mul_right_inj' (scaledV_pos (hx j) (hs j) hμ).ne'
 
 /-- Unreduced primal–dual Newton system specialized to `ψ(t) = t²`. -/
-def IsNewtonStep (A : Matrix m n ℝ) (x s : n → ℝ) (rB0 : m → ℝ) (rC0 : n → ℝ) (θ ν μ : ℝ)
+@[expose] def IsNewtonStep (A : Matrix m n ℝ) (x s : n → ℝ) (rB0 : m → ℝ) (rC0 : n → ℝ) (θ ν μ : ℝ)
     (dx : n → ℝ) (dy : m → ℝ) (ds : n → ℝ) : Prop :=
   A *ᵥ dx = (θ * ν) • rB0 ∧ Aᵀ *ᵥ dy + ds = (θ * ν) • rC0 ∧
     ∀ j, (s j * dx j + x j * ds j) / μ = scaledV x s μ j * pvVec (scaledV x s μ) j
@@ -548,6 +553,7 @@ theorem IsNewtonStep.comp_eq {A : Matrix m n ℝ} {x s : n → ℝ} {rB0 : m →
     (s j * dx j + x j * ds j) / μ = scaledV x s μ j * pvVec (scaledV x s μ) j := h.2.2 j
 
 /-- Scaled primal–dual Newton system specialized to `ψ(t) = t²`. -/
+@[expose]
 def IsScaledNewtonStep [DecidableEq n] (A : Matrix m n ℝ) (x s : n → ℝ) (rB0 : m → ℝ)
     (rC0 : n → ℝ) (θ ν μ : ℝ) (dxScaled : n → ℝ) (dy : m → ℝ) (dsScaled : n → ℝ) : Prop :=
   scaledMatrix A x (scaledV x s μ) *ᵥ dxScaled = (θ * ν) • rB0 ∧
@@ -742,7 +748,7 @@ theorem existsUnique_isGeneralScaledNewtonStep [DecidableEq n] (ψ : ℝ → ℝ
 
 /-- Equivalence between solving the unreduced quadratic-AET Newton system `IsNewtonStep` and
 solving the scaled system `IsScaledNewtonStep` followed by the back-transformation
-`Δx = x d_x / v`, `Δs = s d_s / v` (Algorithm 1, Equations `(9)` and `(10)`). -/
+`Δx = x d_x / v`, `Δs = s d_s / v` (Algorithm 1, Equations `(15)` and `(16)`–`(18)`). -/
 theorem isNewtonStep_iff_backTransformed_isScaledNewtonStep [DecidableEq n]
     {A : Matrix m n ℝ} {x s : n → ℝ} (hx : ∀ j, 0 < x j) (hs : ∀ j, 0 < s j)
     {μ : ℝ} (hμ : 0 < μ) {rB0 : m → ℝ} {rC0 : n → ℝ} {θ ν : ℝ}
@@ -763,7 +769,7 @@ theorem isNewtonStep_iff_backTransformed_isScaledNewtonStep [DecidableEq n]
 
 omit [Fintype m] [Fintype n] in
 /-- Exact derivative of the AET centering residual `t ↦ ψ(t / μ) - ψ(√(t / μ))` at
-`t = x_j s_j`, justifying the third block equation of the Newton system `(8)` (``). -/
+`t = x_j s_j`, justifying the third block equation of the Newton system `(12)`–`(14)`. -/
 theorem hasDerivAt_aetCentering {ψ : ℝ → ℝ} {k : ℝ} (hψ : IsAdmissibleAET ψ k)
     {x s : n → ℝ} {μ : ℝ} {j : n} (hx : 0 < x j) (hs : 0 < s j) (hμ : 0 < μ)
     (hv : k < Real.sqrt (x j * s j / μ)) :
@@ -792,6 +798,7 @@ theorem hasDerivAt_aetCentering {ψ : ℝ → ℝ} {k : ℝ} (hψ : IsAdmissible
 
 /-- Totalized selector for the primal–dual Newton step `(Δx, Δy, Δs)` solving `IsNewtonStep`,
 defaulting to `(0, 0, 0)` when no solution exists. -/
+@[expose]
 noncomputable def newtonStep (A : Matrix m n ℝ) (x s : n → ℝ) (rB0 : m → ℝ) (rC0 : n → ℝ)
     (θ ν μ : ℝ) : (n → ℝ) × (m → ℝ) × (n → ℝ) :=
   @dite _
@@ -829,6 +836,7 @@ theorem newtonStep_eq_of_isNewtonStep {A : Matrix m n ℝ} {x s : n → ℝ} (hA
     (newtonStep_spec hA hx hs hμ rB0 rC0 θ ν) hstep
 
 /-- Single full-Newton primal–dual iterate update `(x + Δx, y + Δy, s + Δs)` via `newtonStep`. -/
+@[expose]
 noncomputable def fullNewtonIterate (A : Matrix m n ℝ) (x : n → ℝ) (y : m → ℝ) (s : n → ℝ)
     (rB0 : m → ℝ) (rC0 : n → ℝ) (θ ν μ : ℝ) : (n → ℝ) × (m → ℝ) × (n → ℝ) :=
   let step := newtonStep A x s rB0 rC0 θ ν μ
@@ -865,7 +873,7 @@ section ProximityAndIdentities
 variable {n : Type*}
 
 /-- Proximity measure `δ(v) = ‖p_v‖ / 2 = (1 / 2) ‖(v - v³) / (2 v² - e)‖`. -/
-noncomputable def proximity [Fintype n] (v : n → ℝ) : ℝ := vecNorm (pvVec v) / 2
+@[expose] noncomputable def proximity [Fintype n] (v : n → ℝ) : ℝ := vecNorm (pvVec v) / 2
 
 /-- Definitional unfolding of `proximity`. -/
 theorem proximity_def [Fintype n] (v : n → ℝ) : proximity v = vecNorm (pvVec v) / 2 := rfl
@@ -902,7 +910,7 @@ theorem proximity_eq_zero_iff [Fintype n] {v : n → ℝ} (hv : ∀ j, 1 / Real.
   · norm_num at htwo
 
 /-- Difference vector `q_v = d_x - d_s` of the rescaled search directions. -/
-def qvVec (dxScaled dsScaled : n → ℝ) : n → ℝ := dxScaled - dsScaled
+@[expose] def qvVec (dxScaled dsScaled : n → ℝ) : n → ℝ := dxScaled - dsScaled
 
 /-- Definitional unfolding of `qvVec`. -/
 theorem qvVec_def (dxScaled dsScaled : n → ℝ) : qvVec dxScaled dsScaled = dxScaled - dsScaled :=
@@ -913,7 +921,7 @@ theorem qvVec_def (dxScaled dsScaled : n → ℝ) : qvVec dxScaled dsScaled = dx
     qvVec dxScaled dsScaled j = dxScaled j - dsScaled j := rfl
 
 /-- Half squared-norm sum `ω = (‖d_x‖² + ‖d_s‖²) / 2` of the rescaled search directions. -/
-noncomputable def omegaVal [Fintype n] (dxScaled dsScaled : n → ℝ) : ℝ :=
+@[expose] noncomputable def omegaVal [Fintype n] (dxScaled dsScaled : n → ℝ) : ℝ :=
   (vecNorm dxScaled ^ 2 + vecNorm dsScaled ^ 2) / 2
 
 /-- Definitional unfolding of `omegaVal`. -/

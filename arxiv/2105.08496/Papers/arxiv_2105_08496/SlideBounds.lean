@@ -23,10 +23,10 @@ import Mathlib.Tactic.Linarith
 This module formalizes Section 3.2 of Akagi et al., *Combinatorics of minimal absent words for a
 sliding window* (`arXiv:2105.08496`), under standard Lean axioms:
 
-1. **Left-character deletion (`\label{lem:reduction_total}`)**: upper bound
+1. **Left-character deletion (Corollary 2)**: upper bound
    `σ_{i,j} + d + 1` and matching tightness constructions over alphabets of size at least `3` via
    word reversal.
-2. **Single-step sliding window bounds (`\label{col:increase_MAW_at_one_slide}`)**: concrete
+2. **Single-step sliding window bounds (Theorem 2)**: concrete
    `4 * d + 2` (and `6 * d`) upper bounds, `O(d)` asymptotic upper bounds, matching `≥ d` (`Ω(d)`)
    lower bounds, and `Θ(d)` characterization for a single unit shift of a length-`d` window.
 
@@ -59,12 +59,12 @@ sliding window* (`arXiv:2105.08496`), under standard Lean axioms:
 ## Source correspondence
 
 Corresponds to `maw.tex` (§3.2):
-* `\label{lem:reduction_total}` (`maw.tex`):
+* Corollary 2 (`maw.tex:280–287`):
   `card_symmDiff_cons_le`, `card_symmDiff_subword_pred_left_le`,
   `exists_tight_reduction_of_two_le`, `tight_reduction_of_three_le_card`,
   `tight_reduction_subword_of_three_le_card`, `tight_reduction_subword_of_two_le`,
   `tight_reduction_subword_length_one`.
-* `\label{col:increase_MAW_at_one_slide}` (`maw.tex`):
+* Theorem 2 (`maw.tex:298–307`):
   `card_symmDiff_slide_window_le`, `card_symmDiff_slide_window_le_six_mul`,
   `card_symmDiff_slide_subword_le`, `isBigO_card_symmDiff_slide_window`,
   `isBigO_card_symmDiff_slide_subword`, `exists_slide_window_lower_bound`,

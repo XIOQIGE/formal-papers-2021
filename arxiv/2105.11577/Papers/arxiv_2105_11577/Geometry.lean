@@ -345,6 +345,7 @@ theorem conicCosineMap_cosineConicMap {γ : ℝ} (hγ : 1 < γ) {c : ℝ × ℝ}
 
 /-- Bijection $f : T(\gamma) \simeq T^*(\gamma)$ between the closed elliptic parameter triangle
 and the cosine-space triangle for `1 < γ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ellipticTriangleCosineEquiv (γ : ℝ) (hγ : 1 < γ) :
     ellipticParamTriangle γ ≃ cosineTriangle γ where
   toFun pe := ⟨conicCosineMap γ pe, conicCosineMap_mapsTo_cosineTriangle hγ pe.2⟩
@@ -364,6 +365,7 @@ lemma ellipticTriangleCosineEquiv_symm_apply (γ : ℝ) (hγ : 1 < γ) (c : cosi
 
 /-- Restricted bijection $T_{\mathrm{ell}}(\gamma) \simeq T^*_{\mathrm{ell}}(\gamma)$ between
 the strict-ellipse parameter region (`e < 1`) and the cosine-space strict-ellipse region. -/
+@[nolint defsWithUnderscore]
 noncomputable def ellipticInteriorCosineEquiv (γ : ℝ) (hγ : 1 < γ) :
     ellipticParamInterior γ ≃ cosineTriangleInterior γ where
   toFun pe := ⟨conicCosineMap γ pe, conicCosineMap_mapsTo_cosineTriangleInterior hγ pe.2⟩
@@ -486,6 +488,7 @@ lemma cosineOval_mem_cosineOvalSet_of_mem_Icc {Δν x : ℝ}
       cosineOval_add_two_pi Δν x⟩
 
 /-- Amplitude `√(1 - 2γ cos Δν + γ²)` of the phase-shifted denominator `admissibleDenom`. -/
+@[nolint defsWithUnderscore]
 noncomputable def admissibleAmplitude (γ Δν : ℝ) : ℝ :=
   Real.sqrt (1 - 2 * γ * Real.cos Δν + γ ^ 2)
 
@@ -526,6 +529,7 @@ lemma gamma_sub_one_lt_admissibleAmplitude {γ Δν : ℝ} (hγ : 1 < γ) (hcos 
   linarith
 
 /-- Phase angle `ψ` satisfying `A cos ψ = 1 - γ cos Δν` and `A sin ψ = γ sin Δν`. -/
+@[nolint defsWithUnderscore]
 noncomputable def admissiblePhase (γ Δν : ℝ) : ℝ :=
   Complex.arg ⟨1 - γ * Real.cos Δν, γ * Real.sin Δν⟩
 
@@ -563,6 +567,7 @@ theorem admissibleDenom_eq_amplitude_mul_cos (γ Δν ν₁ : ℝ) :
 
 /-- Half-width `arccos((γ - 1) / admissibleAmplitude γ Δν)` of the admissible inside-angle
 interval around `admissiblePhase γ Δν`. -/
+@[nolint defsWithUnderscore]
 noncomputable def admissibleHalfWidth (γ Δν : ℝ) : ℝ :=
   Real.arccos ((γ - 1) / admissibleAmplitude γ Δν)
 
@@ -572,6 +577,7 @@ lemma admissibleHalfWidth_def (γ Δν : ℝ) :
 
 /-- Lower endpoint `admissiblePhase γ Δν - admissibleHalfWidth γ Δν` of the admissible
 inside-angle interval in `(-π, π)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def admissibleLowerAngle (γ Δν : ℝ) : ℝ :=
   admissiblePhase γ Δν - admissibleHalfWidth γ Δν
 
@@ -581,6 +587,7 @@ lemma admissibleLowerAngle_def (γ Δν : ℝ) :
 
 /-- Upper endpoint `admissiblePhase γ Δν + admissibleHalfWidth γ Δν` of the admissible
 inside-angle interval in `(-π, π)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def admissibleUpperAngle (γ Δν : ℝ) : ℝ :=
   admissiblePhase γ Δν + admissibleHalfWidth γ Δν
 
@@ -1034,6 +1041,7 @@ theorem elliptic_transfer_conic_solution {R₁ R₂ : ℝ} (hR₁ : 0 < R₁) (h
   exact ⟨⟨he_pos, he_lt⟩, hp_pos, hall, hc₁, hc₂⟩
 
 /-- Three-dimensional conic position in the plane spanned by `u, v : EuclideanSpace ℝ (Fin 3)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def conicPoint3D (u v : EuclideanSpace ℝ (Fin 3)) (p e ω θ : ℝ) :
     EuclideanSpace ℝ (Fin 3) :=
   (conicRadius p e ω θ * Real.cos θ) • u + (conicRadius p e ω θ * Real.sin θ) • v

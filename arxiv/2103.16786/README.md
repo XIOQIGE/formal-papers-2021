@@ -6,7 +6,7 @@ All references below are to the compiled TeX source `Robust_covert.tex` (`arXiv:
 
 ### 1. Unnormalized Orthogonal Projector in Zero-Forcing Beamforming (Section III-B)
 
-- **Source location**: `Robust_covert.tex`, Section III-B, lines 767–774 (``).
+- **Source location**: `Robust_covert.tex`, Section III-B, lines 767–774.
 - **Compiled statement**: With $\mathbf{H}_{w,c} \triangleq [\mathbf{h}_w, \mathbf{h}_c] \in \mathbb{C}^{N \times 2}$, the source defines
   $$\Pi_{w,c}^\perp \triangleq \mathbf{I} - \frac{\mathbf{H}_{w,c}\mathbf{H}_{w,c}^H}{\|\mathbf{H}_{w,c}\|^2}$$
   and substitutes $\mathbf{w}_b = \sqrt{P_{\mathrm{total}} - P_c}\,\frac{\Pi_{w,c}^\perp \mathbf{h}_b}{\|\Pi_{w,c}^\perp \mathbf{h}_b\|}$ as a zero-forcing beamformer satisfying $\mathbf{h}_w^H \mathbf{w}_b = 0$ and $\mathbf{h}_c^H \mathbf{w}_b = 0$.
@@ -16,21 +16,22 @@ All references below are to the compiled TeX source `Robust_covert.tex` (`arXiv:
 - **Compiling Lean counterexamples**:
   - `Papers.arxiv_2103_16786.paper_zf_projector_counterexample` (`Papers/arxiv_2103_16786/ZeroForcing.lean`)
   - `Papers.arxiv_2103_16786.paper_zf_projector_scalar_norm_counterexample` (`Papers/arxiv_2103_16786/ZeroForcing.lean`)
-- **Formal repair**: Replaced `paperRawProj` with the exact orthogonal projection `zfOrthProj` (`Submodule.starProjection` onto $(\mathrm{span}\{\mathbf{h}_w, \mathbf{h}_c\})^\perp$), proving exact orthogonality (`channelInner_left_zfOrthProj`, `channelInner_right_zfOrthProj`), global optimality of `zfOptBeamformer` for `\eqref{C_21B}` (`channelGain_le_zfOptBeamformer`), and asymptotic multiplexing gain $1$ (`zf_multiplexing_gain`).
+- **Formal repair**: Replaced `paperRawProj` with the exact orthogonal projection `zfOrthProj` (`Submodule.starProjection` onto $(\mathrm{span}\{\mathbf{h}_w, \mathbf{h}_c\})^\perp$), proving exact orthogonality (`channelInner_left_zfOrthProj`, `channelInner_right_zfOrthProj`), global optimality of `zfOptBeamformer` for Bob's ZF subproblem (`Robust_covert.tex:746-752`, `channelGain_le_zfOptBeamformer`), and asymptotic multiplexing gain $1$ (`zf_multiplexing_gain`).
 
 ### 2. Omitted Slater Strict-Feasibility Condition in Complex $\mathcal{S}$-Procedure (Section IV-A, Lemma 2)
 
-- **Source location**: `Robust_covert.tex`, Section IV-A, Lemma 2, lines 883–899 (``).
+- **Source location**: `Robust_covert.tex`, Section IV-A, Lemma 2, lines 883–899.
 - **Compiled statement**: For quadratic forms $f_m(\mathbf{x}) = \mathbf{x}^H \mathbf{A}_m \mathbf{x} + 2\mathrm{Re}\{\mathbf{b}_m^H \mathbf{x}\} + c_m$ ($m \in \{1, 2\}$) with Hermitian $\mathbf{A}_m$, Lemma 2 asserts unconditionally that $(f_1(\mathbf{x}) \le 0 \implies f_2(\mathbf{x}) \le 0) \iff \exists \eta \ge 0,\; \eta \begin{bmatrix} \mathbf{A}_1 & \mathbf{b}_1 \\ \mathbf{b}_1^H & c_1 \end{bmatrix} - \begin{bmatrix} \mathbf{A}_2 & \mathbf{b}_2 \\ \mathbf{b}_2^H & c_2 \end{bmatrix} \succeq \mathbf{0}$.
 - **Note**: The forward implication requires Slater's strict feasibility hypothesis $\exists \mathbf{x}_0 \in \mathbb{C}^N,\; f_1(\mathbf{x}_0) < 0$. Without strict feasibility, the implication $f_1(\mathbf{x}) \le 0 \implies f_2(\mathbf{x}) \le 0$ can hold while no $\eta \ge 0$ satisfies the $(N+1) \times (N+1)$ LMI, even for $N = 1$ with Hermitian matrices $\mathbf{A}_1, \mathbf{A}_2$.
 - **Compiling Lean counterexample**:
   - `Papers.arxiv_2103_16786.sProcedure_missing_slater_counterexample` (`Papers/arxiv_2103_16786/RobustWCSI.lean`)
-- **Formal repair**: Included explicit strict feasibility `(hSlater : ∃ x₀, Matrix.complexInhomogQuad A₁ b₁ c₁ x₀ < 0)` in `sProcedure_complex_iff`, and proved unconditional LMI sufficiency separately in `sProcedure_lmi_implies`. In the paper's ellipsoidal robust constraints `\eqref{slemma1}`–`\eqref{slemma2}`, strict feasibility holds automatically at $\Delta\mathbf{h}_w = \mathbf{0}$ because $v_w > 0$ (`Robust_covert.tex`, line 526).
+- **Formal repair**: Included explicit strict feasibility `(hSlater : ∃ x₀, Matrix.complexInhomogQuad A₁ b₁ c₁ x₀ < 0)` in `sProcedure_complex_iff`, and proved unconditional LMI sufficiency separately in `sProcedure_lmi_implies`. In the paper's ellipsoidal robust LMI constraints (`Robust_covert.tex:905-916`), strict feasibility holds automatically at $\Delta\mathbf{h}_w = \mathbf{0}$ because $v_w > 0$ (`Robust_covert.tex:526`).
 
 ### 3. Minor Notation and Tacit-Assumption Notes
 
-- **Omitted $\mathrm{Re}\{\cdot\}$ in cross terms (`Robust_covert.tex`, lines 851–852, `\eqref{W1a}`–`\eqref{W1b}`)**: The display equations write $2\Delta\mathbf{h}_w^H \widehat{\mathbf{W}}_1 \hat{\mathbf{h}}_w$ and $2\Delta\mathbf{h}_w^H \widetilde{\mathbf{W}}_1 \hat{\mathbf{h}}_w$ without $\mathrm{Re}\{\cdot\}$; because $\widehat{\mathbf{W}}_1$ and $\widetilde{\mathbf{W}}_1$ are Hermitian, the cross term in $(\hat{\mathbf{h}}_w + \Delta\mathbf{h}_w)^H \mathbf{M} (\hat{\mathbf{h}}_w + \Delta\mathbf{h}_w)$ equals $\Delta\mathbf{h}_w^H \mathbf{M} \hat{\mathbf{h}}_w + \hat{\mathbf{h}}_w^H \mathbf{M} \Delta\mathbf{h}_w = 2\mathrm{Re}\{\Delta\mathbf{h}_w^H \mathbf{M} \hat{\mathbf{h}}_w\}$ (`quadFormTrace_add_eq_complexInhomogQuad`).
-- **Tacit $\lambda_1 > \lambda_0$ assumption in Section IV-C (`Robust_covert.tex`, lines 997–1023, ``, ``)**: Dividing through by $(\lambda_1 - \lambda_0)/(\lambda_0 \lambda_1)$ in the log-likelihood ratio equivalence and writing $P(\mathcal{D}_1 \mid \mathcal{H}_0) = (\lambda_1/\lambda_0)^{-\lambda_1/(\lambda_1-\lambda_0)}$ assumes $\lambda_1 > \lambda_0$ (which is made explicit as `hlt : lam0 < lam1` in `WillieDetection.lean`).
+- **Omitted $\mathrm{Re}\{\cdot\}$ in cross terms (`Robust_covert.tex:850-853`)**: The display equations write $2\Delta\mathbf{h}_w^H \widehat{\mathbf{W}}_1 \hat{\mathbf{h}}_w$ and $2\Delta\mathbf{h}_w^H \widetilde{\mathbf{W}}_1 \hat{\mathbf{h}}_w$ without $\mathrm{Re}\{\cdot\}$; because $\widehat{\mathbf{W}}_1$ and $\widetilde{\mathbf{W}}_1$ are Hermitian, the cross term in $(\hat{\mathbf{h}}_w + \Delta\mathbf{h}_w)^H \mathbf{M} (\hat{\mathbf{h}}_w + \Delta\mathbf{h}_w)$ equals $\Delta\mathbf{h}_w^H \mathbf{M} \hat{\mathbf{h}}_w + \hat{\mathbf{h}}_w^H \mathbf{M} \Delta\mathbf{h}_w = 2\mathrm{Re}\{\Delta\mathbf{h}_w^H \mathbf{M} \hat{\mathbf{h}}_w\}$ (`quadFormTrace_add_eq_complexInhomogQuad`).
+- **Tacit $\lambda_1 > \lambda_0$ assumption in Section IV-C (`Robust_covert.tex:997-1023`)**: Dividing through by $(\lambda_1 - \lambda_0)/(\lambda_0 \lambda_1)$ in the log-likelihood ratio equivalence and writing $P(\mathcal{D}_1 \mid \mathcal{H}_0) = (\lambda_1/\lambda_0)^{-\lambda_1/(\lambda_1-\lambda_0)}$ assumes $\lambda_1 > \lambda_0$ (made explicit as `hlt : lam0 < lam1` in `WillieDetection.lean`).
+- **Domain & extended-real formulation of Lemma 1 (`Robust_covert.tex:603-610`, Appendix A `Robust_covert.tex:1272-1332`)**: Because the supremum over an empty feasible set equals $-\infty$ in extended reals (whereas Mathlib's `ConcaveOn ℝ` requires a real-valued codomain where `sSup ∅ = 0`), `PerfectWCSI.lean` proves both real-valued concavity on the convex feasible SINR threshold set (`convex_perfectSdrFeasibleSet`, `concaveOn_lemma1Obj`) and extended-real Jensen concavity on $[0, \infty)$ (`lemma1ExtendedObj_jensen` in `EReal`).
 
 ## Source & Attribution
 
@@ -40,7 +41,7 @@ All references below are to the compiled TeX source `Robust_covert.tex` (`arXiv:
 - **Source**: https://arxiv.org/abs/2103.16786 (`arXiv:2103.16786v1`); arXiv cs.IT / math.IT (2021)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -59,12 +60,12 @@ Outside scope: numerical Monte-Carlo simulation plots, MATLAB runtime benchmarks
 
 | Module | Source Correspondence | Key Declarations |
 |:--- |:--- |:--- |
-| `SystemModel.lean` | Section II, Section III-A (``) | `rateCarolH0`, `rateCarolH1`, `rateBob`, `willieMeasure`, `toReal_klDiv_willieMeasure_eq`, `covertness_of_klDiv_le`, `ellipsoidalUncertaintySet`, `exists_vec_outerSelf_of_posSemidef_rank_one` |
-| `PerfectWCSI.lean` | Section III-A, Lemma 1, Algorithm 1, Appendix A | `IsPerfectCovertFeasible`, `isPerfectCovert_optimal_iff_epigraph`, `IsPerfectSdrFeasible`, `concaveOn_lemma1Obj`, `bisectionRun_sdr_contains_feasible`, `exists_perfectCovertAndSdrFeasible_witness` |
-| `ZeroForcing.lean` | Section III-B (``–``) | `IsZeroForcingFeasible`, `isZFBobSocpFeasible_optimality_iff`, `zfOrthSubmodule_eq_bot_of_card_le_two`, `zfOrthProj`, `channelGain_le_zfOptBeamformer`, `zf_multiplexing_gain`, `paper_zf_projector_counterexample`, `exists_zeroForcing_witness` |
-| `KLSublevel.lean` | Sections IV-A, IV-B, V-B | `klLowerRoot`, `klUpperRoot`, `klDivReal_le_iff_ratio_mem_Icc`, `klDivReal_rev_le_iff_inv_roots`, `klDivReal_lt_rev_of_lt`, `klUpperRoot_inv_lt_klLowerRoot` |
-| `RobustWCSI.lean` | Sections IV-A, IV-B, Lemma 2, Algorithm 2 | `sProcedure_complex_iff`, `sProcedure_missing_slater_counterexample`, `robustLowerLMI_iff`, `robustUpperLMI_iff`, `robustSdrFeasible_klDiv_le`, `robustRankOne_covert_guarantee`, `reverseKL_lmi_iff`, `bisectionRun_robustSdr_contains_feasible`, `exists_robustSdrFeasible_witness` |
-| `WillieDetection.lean` | Section IV-C (``, ``) | `willieOptimalThreshold`, `willieLikelihoodRatio_gt_one_iff`, `willieMeasure_real_energy_le_eq`, `willieMeasure_falseAlarm_eq`, `willieMeasure_missedDetection_eq`, `willieMinDetectionErrorProb_le_detectionErrorProb`, `willieMinDetectionErrorProb_eq_one_sub_totalVarDist`, `exists_joint_covert_beamforming_witness` |
+| `SystemModel.lean` | Section II (`Robust_covert.tex:384-526`), Section III-A (`Robust_covert.tex:575-580`) | `rateCarolH0`, `rateCarolH1`, `rateBob`, `willieMeasure`, `toReal_klDiv_willieMeasure_eq`, `covertness_of_klDiv_le`, `ellipsoidalUncertaintySet`, `exists_vec_outerSelf_of_posSemidef_rank_one` |
+| `PerfectWCSI.lean` | Section III-A, Lemma 1, Algorithm 1, Appendix A (`Robust_covert.tex:530-655, 1272-1332`) | `IsPerfectCovertFeasible`, `isPerfectCovert_optimal_iff_epigraph`, `IsPerfectSdrFeasible`, `concaveOn_lemma1Obj`, `lemma1ExtendedObj_jensen`, `bisectionRun_sdr_contains_feasible`, `exists_perfectCovertAndSdrFeasible_witness` |
+| `ZeroForcing.lean` | Section III-B (`Robust_covert.tex:664-785`) | `IsZeroForcingFeasible`, `isZFBobSocpFeasible_optimality_iff`, `zfOrthSubmodule_eq_bot_of_card_le_two`, `zfOrthProj`, `channelGain_le_zfOptBeamformer`, `zf_multiplexing_gain`, `paper_zf_projector_counterexample`, `exists_zeroForcing_witness` |
+| `KLSublevel.lean` | Sections IV-A, IV-B, V-B (`Robust_covert.tex:823-832, 973-980, 1237-1241`) | `klLowerRoot`, `klUpperRoot`, `klDivReal_le_iff_ratio_mem_Icc`, `klDivReal_rev_le_iff_inv_roots`, `klDivReal_lt_rev_of_lt`, `klUpperRoot_inv_lt_klLowerRoot` |
+| `RobustWCSI.lean` | Sections IV-A, IV-B, Lemma 2, Algorithm 2 (`Robust_covert.tex:801-980`) | `sProcedure_complex_iff`, `sProcedure_missing_slater_counterexample`, `robustLowerLMI_iff`, `robustUpperLMI_iff`, `robustSdrFeasible_klDiv_le`, `robustRankOne_covert_guarantee`, `reverseKL_lmi_iff`, `bisectionRun_robustSdr_contains_feasible`, `exists_robustSdrFeasible_witness` |
+| `WillieDetection.lean` | Section IV-C (`Robust_covert.tex:982-1028`) | `willieOptimalThreshold`, `willieLikelihoodRatio_gt_one_iff`, `willieMeasure_real_energy_le_eq`, `willieMeasure_falseAlarm_eq`, `willieMeasure_missedDetection_eq`, `willieMinDetectionErrorProb_le_detectionErrorProb`, `willieMinDetectionErrorProb_eq_one_sub_totalVarDist`, `exists_joint_covert_beamforming_witness` |
 
 ## Canonical Foundations Reused
 

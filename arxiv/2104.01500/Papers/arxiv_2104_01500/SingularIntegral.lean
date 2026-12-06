@@ -18,11 +18,11 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 /-!
 # Singular-Integral Representation of $\Phi_\alpha(x, t; \theta)$ (Section 4.2)
 
-This module formalizes Section 4.2 (Eqs. 36–39) of Nelson Faustino, *On Fundamental Solutions of
+This module formalizes Section 4.2 (Eqs. 34–38) of Nelson Faustino, *On Fundamental Solutions of
 Higher-Order Space-Fractional Dirac equations* (`arXiv:2104.01500v1`):
 
 * `rieszKernel_stdBasisVec_apply`: explicit Euclidean formula
-  $E_j(x) = \frac{\Gamma((n+1)/2)}{\pi^{(n+1)/2}} \frac{x_j}{|x|^{n+1}}$ (Eq. 36).
+  $E_j(x) = \frac{\Gamma((n+1)/2)}{\pi^{(n+1)/2}} \frac{x_j}{|x|^{n+1}}$ (Eq. 35).
 * `rieszHilbertTruncatedLeft`, `rieszHilbertTruncatedRight`,
   `rieszHilbertTruncatedRight_algebraMap`: left- and right-multiplying $\varepsilon$-truncated
   Clifford Riesz–Hilbert singular integrals and their coincidence on scalar-valued kernels.
@@ -30,10 +30,10 @@ Higher-Order Space-Fractional Dirac equations* (`arXiv:2104.01500v1`):
   $\mathcal{H}\Psi = \sum_{j=1}^n \mathbf{e}_j R_j\Psi$ and pointwise Stein–Weiss principal-value
   convergence for $C^1$ functions in $L^1 \cap L^2$ with $\mathcal{F}\Psi \in L^1$.
 * `exists_schwartz_rieszHilbertTruncatedRight_ne_left`: $n = 2$ Schwartz counterexample
-  demonstrating that Eq. (38) requires left multiplication by $y/|y|^{n+1}$ on general
+  demonstrating that Eq. (37) requires left multiplication by $y/|y|^{n+1}$ on general
   Clifford-valued inputs (while coinciding with right multiplication on scalar $K_{\alpha,n}$).
 * `spaceFracDiracKernel_eq_pv_singular_integral`: principal-value singular integral representation
-  of $\Phi_\alpha(x, t; \theta)$ (Eq. 39).
+  of $\Phi_\alpha(x, t; \theta)$ (Eq. 38).
 
 All declarations are proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
@@ -47,9 +47,9 @@ open MeasureTheory Complex Filter Set
 open scoped InnerProductSpace ComplexConjugate ENNReal NNReal SchwartzMap TemperedDistribution
   FourierTransform Topology
 
-/-! ### 1. Riesz Kernels and Truncated Clifford Riesz–Hilbert Integrals (Eqs. 36–38) -/
+/-! ### 1. Riesz Kernels and Truncated Clifford Riesz–Hilbert Integrals (Eqs. 35–37) -/
 
-/-- Explicit Euclidean formula for the Riesz kernel (Eq. 36, `\label{RieszKernel}`):
+/-- Explicit Euclidean formula for the Riesz kernel (Eq. 35):
 $E_j(x) = \frac{\Gamma((n+1)/2)}{\pi^{(n+1)/2}} \frac{x_j}{|x|^{n+1}}$. -/
 theorem rieszKernel_stdBasisVec_apply {n : ℕ} (j : Fin n) (x : EuclideanSpace ℝ (Fin n)) :
     TauCeti.rieszKernel (stdBasisVec n j) x =
@@ -86,7 +86,7 @@ theorem rieszHilbertTruncatedLeft_def (n : ℕ)
           ((‖y‖ ^ (n + 1))⁻¹ : ℝ) • (cliffordVec n y * Ψ (x - y)) := by rfl
 
 /-- Right-multiplying $\varepsilon$-truncated Clifford Riesz–Hilbert singular integral (as written
-in Eq. 38):
+in Eq. 37):
 $\frac{\Gamma((n+1)/2)}{\pi^{(n+1)/2}}
 \int_{|y| > \varepsilon} \Psi(x - y)\frac{y}{|y|^{n+1}}\,dy$. -/
 noncomputable def rieszHilbertTruncatedRight (n : ℕ)
@@ -267,7 +267,7 @@ theorem tendsto_rieszHilbertTruncatedLeft {n : ℕ}
       hΨ_diff hΨ₁ hΨ₂ hF_int x)
 
 /-- Schwartz counterexample in dimension $n = 2$ showing that the right-multiplying singular
-integral in Eq. (38) ($\int_{|y| > \varepsilon} \Psi(x - y) \frac{y}{|y|^{n+1}}\,dy$) does not
+integral in Eq. (37) ($\int_{|y| > \varepsilon} \Psi(x - y) \frac{y}{|y|^{n+1}}\,dy$) does not
 coincide with `rieszHilbertTruncatedLeft` or $\mathcal{H}\Psi$ on general Clifford-valued
 functions (whereas they agree on scalar-valued $K_{\alpha,n}$). -/
 theorem exists_schwartz_rieszHilbertTruncatedRight_ne_left :
@@ -553,7 +553,7 @@ theorem exists_schwartz_rieszHilbertTruncatedRight_ne_left :
     exact hL_ne heq
   exact ⟨Ψ, hev_ne, L, hR_lim, hL_ne⟩
 
-/-! ### 2. Principal-Value Representation of $\Phi_\alpha(x, t; \theta)$ (Eq. 39) -/
+/-! ### 2. Principal-Value Representation of $\Phi_\alpha(x, t; \theta)$ (Eq. 38) -/
 
 private theorem contDiff_levyKernel_im_skewTime {α : ℝ} (hα : 1 < α) (n : ℕ) {t θ : ℝ}
     (ht : 0 < t) (hθ : |θ| < 1) :
@@ -673,9 +673,8 @@ private theorem integrable_paperFourier_levyKernel_im_skewTime {α : ℝ} (hα :
   rw [hdiff]
   exact ((hF₁.sub hF₂).smul (2 * Complex.I)⁻¹)
 
-/-- Singular-integral principal-value representation of $\Phi_\alpha(x, t; \theta)$ (Eq. 39,
-`\label{PhiSingularInt}`), valid for all $\alpha > 1$, $t > 0$, $|\theta| < 1$, and
-$x \in \mathbb{R}^n$:
+/-- Singular-integral principal-value representation of $\Phi_\alpha(x, t; \theta)$ (Eq. 38),
+valid for all $\alpha > 1$, $t > 0$, $|\theta| < 1$, and $x \in \mathbb{R}^n$:
 $$\Phi_\alpha(x, t; \theta) = \mathrm{Re}\,K_{\alpha,n}(x, t e^{i\pi\theta/2}) +
 i \frac{\Gamma((n+1)/2)}{\pi^{(n+1)/2}} \lim_{\varepsilon \to 0^+}
 \int_{|y| > \varepsilon} \mathrm{Im}\,K_{\alpha,n}(x - y, t e^{i\pi\theta/2})

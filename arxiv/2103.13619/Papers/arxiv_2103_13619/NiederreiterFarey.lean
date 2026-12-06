@@ -11,8 +11,9 @@ original author or licensor is implied. See README.md. -/
 
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Papers.arxiv_2103_13619.MoebiusPNT
+public import Papers.arxiv_2103_13619.TotientFareyCounting
 
+import Papers.arxiv_2103_13619.MoebiusPNT
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -60,8 +61,8 @@ Möbius fractional-part sums and Farey prefix discrepancies:
     `Papers.arxiv_2103_13619.exists_abs_coprimeFracSum_one_sub_le`.
   - Mertens function bound supporting Niederreiter's estimate (Section 3, lines 463–475):
     `Papers.arxiv_2103_13619.exists_abs_moebiusSum_le`.
-  - Single-level and cumulative uniform Möbius fractional-part bounds `` and
-    `` (Section 3, lines 463–475):
+  - Single-level and cumulative uniform Möbius fractional-part bounds Eq. (11) and Eq. (12)
+    (`BalancedWords4.tex:463-475`):
     `Papers.arxiv_2103_13619.exists_abs_moebiusFractSingle_le`,
     `Papers.arxiv_2103_13619.exists_abs_moebiusFractCumul_le`.
   - Conditional second-main-term observation (Section 3, lines 507–515):
@@ -808,9 +809,9 @@ private lemma exists_sum_div_one_add_log_sq_le :
     _ ≤ 2 * (m : ℝ) * S_dyad := by gcongr; exact hsum_j _
     _ = 2 * S_dyad * (m : ℝ) := by ring
 
-/-- Niederreiter's uniform bound on the single-level Möbius fractional-part sum:
-there exists an absolute constant `C > 0` (independent of `t`) such that for all `m : ℕ` and
-all `t : ℝ`, `|moebiusFractSingle m t| ≤ C * m`. -/
+/-- **Eq. (11) (`BalancedWords4.tex:464-467`)**: Niederreiter's uniform bound on the single-level
+Möbius fractional-part sum: there exists an absolute constant `C > 0` (independent of `t`) such
+that for all `m : ℕ` and all `t : ℝ`, `|moebiusFractSingle m t| ≤ C * m`. -/
 theorem exists_abs_moebiusFractSingle_le :
     ∃ C : ℝ, 0 < C ∧ ∀ (m : ℕ) (t : ℝ), |moebiusFractSingle m t| ≤ C * (m : ℝ) := by
   obtain ⟨C₁, hC₁, hM⟩ := exists_abs_moebiusSum_le
@@ -839,9 +840,9 @@ theorem exists_abs_moebiusFractSingle_le :
     _ ≤ C₁ * (C₂ * (m : ℝ)) := by gcongr; exact hdyad m
     _ = (C₁ * C₂) * (m : ℝ) := by ring
 
-/-- Niederreiter's uniform bound on the cumulative Möbius fractional-part sum:
-there exists an absolute constant `C > 0` (independent of `t`) such that for all `n : ℕ` and
-all `t : ℝ`, `|moebiusFractCumul n t| ≤ C * n ^ 2`. -/
+/-- **Eq. (12) (`BalancedWords4.tex:471-474`)**: Niederreiter's uniform bound on the cumulative
+Möbius fractional-part sum: there exists an absolute constant `C > 0` (independent of `t`) such
+that for all `n : ℕ` and all `t : ℝ`, `|moebiusFractCumul n t| ≤ C * n ^ 2`. -/
 theorem exists_abs_moebiusFractCumul_le :
     ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ) (t : ℝ), |moebiusFractCumul n t| ≤ C * (n : ℝ) ^ 2 := by
   obtain ⟨C, hC, hsingle⟩ := exists_abs_moebiusFractSingle_le
@@ -855,8 +856,9 @@ theorem exists_abs_moebiusFractCumul_le :
     _ = (n : ℝ) * (C * (n : ℝ)) := by rw [Finset.sum_const, Nat.card_Icc, nsmul_eq_mul]; simp
     _ = C * (n : ℝ) ^ 2 := by ring
 
-/-- Uniform $O(m)$ Farey discrepancy bound: there exists an absolute constant `C > 0` such that
-for all `m ≥ 1` and all `t ∈ [0, 1]`, `|A(m, t, 1) - t * Φ(m)| ≤ C * m`. -/
+/-- **Section 1 Farey discrepancy (`BalancedWords4.tex:173`)**: uniform $O(m)$ Farey discrepancy
+bound: there exists an absolute constant `C > 0` such that for all `m ≥ 1` and all `t ∈ [0, 1]`,
+`|A(m, t, 1) - t * Φ(m)| ≤ C * m`. -/
 theorem exists_abs_coprimeFracSum_one_sub_le :
     ∃ C : ℝ, 0 < C ∧ ∀ (m : ℕ), 1 ≤ m → ∀ t ∈ Set.Icc (0 : ℝ) 1,
       |(coprimeFracSum m t 1 : ℝ) - t * (totientSummatory m : ℝ)| ≤ C * (m : ℝ) := by

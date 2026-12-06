@@ -22,10 +22,10 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 Formalization of Section 5 (`DD.tex`) of `arXiv:2106.12828v1` under standard Lean axioms:
 Doppler spreading via the Dirichlet / periodic sinc kernel (`eq:doppler_spread`, `eq:dirichlet`,
 `fig:DopplerSpreading`), delay spreading (`delayResolution`, support-window magnitude invariance,
-Example 4 `ex:Delay_spread`, `fig:DelaySpreading`), integer-shift DD input-output relations
-(Example 5 `ex:integer_shift` repaired, and Remark on quasi-periodicity), fractional-shift
-two-stage spreading (Example 6 `ex:frac_delay_Doppler`, `fig:dd_spread`), and the TDL-E channel
-Doppler-resolution comparison (Example 7 `ex:TDL_E`, `fig:tdlE`).
+Example 5 `ex:Delay_spread`, `fig:DelaySpreading`), integer-shift DD input-output relations
+(Example 6 `ex:integer_shift` repaired, and Remark 3 on quasi-periodicity), fractional-shift
+two-stage spreading (Example 7 `ex:frac_delay_Doppler`, `fig:dd_spread`), and the TDL-E channel
+Doppler-resolution comparison (Example 8 `ex:TDL_E`, `fig:tdlE`).
 
 ## Main declarations
 
@@ -35,13 +35,13 @@ Doppler-resolution comparison (Example 7 `ex:TDL_E`, `fig:tdlE`).
 * `delayResolution`, `dzt_of_support_Ico`, `dzt_norm_indep_of_support_Ico`,
   `dzt_windowedPulseSample_norm_indep`, `exDelaySpread_phase`,
   `exDelaySpread_phase_windowedPulse`, `dzt_intDelay_eq`: delay resolution, window-support
-  magnitude invariance, Example 4 phase structure, and integer-delay DZT formula.
+  magnitude invariance, Example 5 phase structure, and integer-delay DZT formula.
 * `dzt_ddModSeq_int`, `dzt_intDelayPulse`, `ex_integer_shift`, `ex_integer_shift_piecewise`,
-  `ex_integer_shift_paper_phase_ne`: integer-shift DD relation (repaired) and Remark.
+  `ex_integer_shift_paper_phase_ne`: integer-shift DD relation (repaired) and Remark 3.
 * `ddIntermediate`, `dzt_pathCircularConv_eq_twoStage`, `dzt_pathCircularConv_zakBasis`,
-  `exFracDelayDoppler_point_source`: two-stage fractional-shift DD spreading and Example 6.
+  `exFracDelayDoppler_point_source`: two-stage fractional-shift DD spreading and Example 7.
 * `tdlE_nuMax_lt_dopplerResolution`, `tdlE_delayResolution_lt_rmsDelay`: TDL-E Doppler and delay
-  resolution comparisons.
+  resolution comparisons (Example 8).
 
 ## Source correspondence
 
@@ -431,7 +431,7 @@ theorem dzt_windowedPulseSample_norm_indep {L K : ℕ} [NeZero L] [NeZero K] {T 
   rw [dzt_norm_indep_of_support_Ico hh a hsupp n k₁,
     dzt_norm_indep_of_support_Ico hh a hsupp n k₂]
 
-/-- Example 4 (`DD.tex:36`, `ex:Delay_spread`, `fig:DelaySpreading`): for `L = 30` and `30 * K`-
+/-- Example 5 (`DD.tex:36`, `ex:Delay_spread`, `fig:DelaySpreading`): for `L = 30` and `30 * K`-
 periodic `h_p` supported mod `30 * K` on `[-14, 15]`, the DZT magnitude is independent of `k`,
 the phase has zero `k`-dependence on `0 ≤ n ≤ 15`, and for `16 ≤ n < 30` acquires the linear
 phase factor `exp(2π i k / K)` on `h_p (n - 30)`. -/
@@ -468,7 +468,7 @@ theorem exDelaySpread_phase {K : ℕ} [NeZero K] {h_p : ℤ → ℂ}
     rw [dzt_norm_indep_of_support_Ico hh' (-14) hsupp' n k,
       dzt_norm_indep_of_support_Ico hh' (-14) hsupp' n k']
 
-/-- Example 4 (`DD.tex:36`, `ex:Delay_spread`, `fig:DelaySpreading`) specialized to the
+/-- Example 5 (`DD.tex:36`, `ex:Delay_spread`, `fig:DelaySpreading`) specialized to the
 `30 * K`-periodization of `windowedPulseSample 30 1 (1 / 2) h` matching `hp.tex`. -/
 theorem exDelaySpread_phase_windowedPulse {K : ℕ} [NeZero K] (h : ℝ → ℂ) {h_p : ℤ → ℂ}
     (hh : Function.Periodic h_p (30 * K : ℤ))
@@ -648,7 +648,7 @@ private lemma pathCircularConv_intDelay_intDoppler {K L : ℕ} [NeZero K] [NeZer
     rw [periodicDelta_apply, ite_eq_right_iff.mpr (fun h ↦ absurd h hnd), mul_zero]
   · intro hmem; exact False.elim (hmem (Finset.mem_range.mpr (by omega)))
 
-/-- Repaired Example 5 (`DD.tex:52`, `ex:integer_shift`): for `P` scatterers with integer delays
+/-- Repaired Example 6 (`DD.tex:52`, `ex:integer_shift`): for `P` scatterers with integer delays
 `n_p p : ℤ` and integer Dopplers `k_p p : ℤ`, the exact DZT output for all `n, k : ℤ` is
 `∑ p, α_p exp(2π i k_p (n - n_p) / (KL)) Z_x[n - n_p, k - k_p]`. -/
 theorem ex_integer_shift {L K : ℕ} [NeZero L] [NeZero K] (P : ℕ) (α : Fin P → ℂ)
@@ -688,7 +688,7 @@ theorem ex_integer_shift {L K : ℕ} [NeZero L] [NeZero K] (P : ℕ) (α : Fin P
     show n + (l : ℤ) * (L : ℤ) - n_p p = (n - n_p p) + (l : ℤ) * (L : ℤ) by ring]
   ring
 
-/-- Fundamental-rectangle piecewise form of `ex_integer_shift` (`DD.tex:57-60`, Remark): for
+/-- Fundamental-rectangle piecewise form of `ex_integer_shift` (`DD.tex:57-60`, Remark 3): for
 `0 ≤ n < L` and `0 ≤ n_p p < L`, indices `n < n_p p` acquire the quasi-periodicity phase
 `exp(-2π i (k - k_p) / K)` upon wrapping `n - n_p p` back into `[0, L)` via `L + n - n_p p`. -/
 theorem ex_integer_shift_piecewise {L K : ℕ} [NeZero L] [NeZero K] (P : ℕ) (α : Fin P → ℂ)
@@ -849,7 +849,7 @@ theorem dzt_pathCircularConv_zakBasis {L K : ℕ} [NeZero L] [NeZero K]
       zero_mul]
   · intro hmem; exact False.elim (hmem (Finset.mem_range.mpr (by omega)))
 
-/-- Example 6 (`DD.tex:62-81`, `ex:frac_delay_Doppler`, `fig:dd_spread`): for `K = L = 30`, point
+/-- Example 7 (`DD.tex:62-81`, `ex:frac_delay_Doppler`, `fig:dd_spread`): for `K = L = 30`, point
 source `x = zakBasis 30 30 15 0`, and fractional Doppler `k_p = 1 / 2`, the inner stage produces
 pure Doppler Dirichlet spreading along `n = 15`, and the outer stage convolves in delay with
 `Z_{h_p}[n - 15, k]`. -/
@@ -871,7 +871,7 @@ theorem exFracDelayDoppler_point_source {h_p : ℤ → ℂ}
   · simpa [show ((30 * 30 : ℕ) : ℂ) = 900 by norm_num] using hgen.1 n hn0 hn30 k
   · simpa [show ((30 * 30 : ℕ) : ℂ) = 900 by norm_num] using hgen.2 n k
 
-/-- Example 7 (`DD.tex:94-96`, `ex:TDL_E`, `fig:tdlE`): in the 50 MHz, `L = 128`, `K = 32` TDL-E
+/-- Example 8 (`DD.tex:94-96`, `ex:TDL_E`, `fig:tdlE`): in the 50 MHz, `L = 128`, `K = 32` TDL-E
 channel at `150` km/h and `28` GHz, the maximum Doppler shift `ν_max ≈ 3888` Hz is strictly below
 the Doppler resolution `Δν ≈ 12207.03` Hz, explaining why delay ISI dominates Doppler spread. -/
 theorem tdlE_nuMax_lt_dopplerResolution :
@@ -879,7 +879,7 @@ theorem tdlE_nuMax_lt_dopplerResolution :
       150 / 3.6 * 28e9 / 3e8 < dopplerResolution 32 128 (50e6 : ℝ)⁻¹ := by
   norm_num [dopplerResolution_apply]
 
-/-- In Example 7 (`DD.tex:94-96`), the 20 ns sampling delay resolution `Δτ = T` is strictly
+/-- In Example 8 (`DD.tex:94-96`), the 20 ns sampling delay resolution `Δτ = T` is strictly
 smaller than the 300 ns RMS delay spread, confirming significant inter-tap delay ISI. -/
 theorem tdlE_delayResolution_lt_rmsDelay :
     delayResolution (50e6 : ℝ)⁻¹ < 300e-9 := by

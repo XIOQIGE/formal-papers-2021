@@ -19,7 +19,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 /-!
 # LQR Feedback Control, Stabilizing DARE, and Four-Regime Wireless Actuation
 
-Formalizes Section II-E (`\label{Sec:Sys_Actuation}`) and the closed-loop algebraic foundations of
+Formalizes Section II-E (lines 275–327) and the closed-loop algebraic foundations of
 Section III-A of `arXiv:2101.11647v1` under standard Lean axioms on canonical `Mathlib`,
 `TauCeti`, and `PaperLib` control carriers:
 
@@ -38,43 +38,43 @@ Section III-A of `arXiv:2101.11647v1` under standard Lean axioms on canonical `M
 
 ## Main declarations
 
-- `Papers.«arxiv-2101.11647».controllerState`, `Papers.«arxiv-2101.11647».lqrAction`,
-  `Papers.«arxiv-2101.11647».closedLoopMatrix`.
-- `Papers.«arxiv-2101.11647».existsUnique_posDef_isStabilizingDARE`,
-  `Papers.«arxiv-2101.11647».existsUnique_posDef_isStabilizingDARE_of_posDef`,
-  `Papers.«arxiv-2101.11647».existsUnique_posDef_steinLyapunov`.
-- `Papers.«arxiv-2101.11647».actuatorAction`, `Papers.«arxiv-2101.11647».controllerActionObs`,
-  `Papers.«arxiv-2101.11647».openLoopNextState`,
-  `Papers.«arxiv-2101.11647».sensingLoopNextState`,
-  `Papers.«arxiv-2101.11647».actuatingLoopNextState`,
-  `Papers.«arxiv-2101.11647».closedLoopNextState`,
-  `Papers.«arxiv-2101.11647».regimeNextState`.
+- `Papers.arxiv_2101_11647.controllerState`, `Papers.arxiv_2101_11647.lqrAction`,
+  `Papers.arxiv_2101_11647.closedLoopMatrix`.
+- `Papers.arxiv_2101_11647.existsUnique_posDef_isStabilizingDARE`,
+  `Papers.arxiv_2101_11647.existsUnique_posDef_isStabilizingDARE_of_posDef`,
+  `Papers.arxiv_2101_11647.existsUnique_posDef_steinLyapunov`.
+- `Papers.arxiv_2101_11647.actuatorAction`, `Papers.arxiv_2101_11647.controllerActionObs`,
+  `Papers.arxiv_2101_11647.openLoopNextState`,
+  `Papers.arxiv_2101_11647.sensingLoopNextState`,
+  `Papers.arxiv_2101_11647.actuatingLoopNextState`,
+  `Papers.arxiv_2101_11647.closedLoopNextState`,
+  `Papers.arxiv_2101_11647.regimeNextState`.
 
 ## Source correspondence
 
 Compiled source `IEEE_TCOM_V2_JH.tex` (`arXiv:2101.11647v1`):
-- `\label{eq20}` (Sec. II-E, line 283): `controllerState`.
-- `\label{eq11}` (Sec. II-E, lines 287–288): `lqrAction`, `closedLoopMatrix`,
+- Eq. (15) (Sec. II-E, line 283): `controllerState`.
+- Eq. (16) (Sec. II-E, lines 287–288): `lqrAction`, `closedLoopMatrix`,
   `existsUnique_posDef_isStabilizingDARE`, `existsUnique_posDef_isStabilizingDARE_of_posDef`.
-- `\label{eq21}` (Sec. II-E, line 314) and Sec. III-A mirror action GPR (line 410):
+- Eq. (17) (Sec. II-E, line 314) and Sec. III-A mirror action GPR (line 410):
   `actuatorAction`, `controllerActionObs`.
-- `\label{eq22.1}`–`\label{eq22.4}` (Sec. II-E, line 318): `openLoopNextState`,
+- Eqs. (18)–(21) (Sec. II-E, line 318): `openLoopNextState`,
   `sensingLoopNextState`, `actuatingLoopNextState`, `closedLoopNextState`, `regimeNextState`,
   and error-residual expansions.
-- `\label{Lyapunov_fun}` discrete Stein Lyapunov matrix existence/uniqueness (Sec. III-A,
+- Eq. (23) discrete Stein Lyapunov matrix existence/uniqueness (Sec. III-A,
   line 351): `existsUnique_posDef_steinLyapunov`.
 
 ## Formalization notes
 
-- In `\label{eq22.1}`–`\label{eq22.4}` (line 318), factoring $-B_i$ out of
-  $B_i(-\Phi_i x^c + e^d)$ (where $\hat{u}^d = u^d + e^d$ in `\label{eq9+a}` and
-  $\bar{u}^d = u^d + v^d$ in `\label{eq5}`) gives $-B_i(\Phi_i x^c - e^d)$ rather than
+- In Eqs. (18)–(21) (line 318), factoring $-B_i$ out of
+  $B_i(-\Phi_i x^c + e^d)$ (where $\hat{u}^d = u^d + e^d$ in Eq. (13) and
+  $\bar{u}^d = u^d + v^d$ in Eq. (5)) gives $-B_i(\Phi_i x^c - e^d)$ rather than
   $-B_i(\Phi_i x^c + e^d)$ (an opposite sign convention on zero-mean symmetric action errors
   $e^d, v^d$, leaving all second-moment covariances invariant). Both the exact substitution from
   `plantNextState` and the paper's four regime formulas are proved explicitly below.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2101_11647
 
@@ -88,6 +88,7 @@ variable {d p q : Type*}
 
 /-- State vector $x^c = \xi^u \bar{x}^u + (1 - \xi^u)\hat{x}^u$ available at the controller from
 either uplink MMSE estimation or GPR prediction. -/
+@[expose]
 def controllerState (ξu : ℝ) (xBar xHat : d → ℝ) : d → ℝ :=
   ξu • xBar + (1 - ξu) • xHat
 
@@ -110,6 +111,7 @@ lemma controllerState_one (xBar xHat : d → ℝ) :
   ext j; simp
 
 /-- Linear feedback control action $u^d = -\Phi x^c$ computed at the controller. -/
+@[expose]
 def lqrAction [Fintype d] (Φ : Matrix p d ℝ) (xc : d → ℝ) : p → ℝ :=
   -(Φ *ᵥ xc)
 
@@ -132,6 +134,7 @@ theorem lqrAction_lqrGain [Fintype d] [Fintype p] [DecidableEq p]
 
 /-- Closed-loop state transition matrix $A^c = A - B \Phi$ under linear state feedback
 $u = -\Phi x$. -/
+@[expose]
 def closedLoopMatrix [Fintype p] (A : Matrix d d ℝ) (B : Matrix d p ℝ)
     (Φ : Matrix p d ℝ) : Matrix d d ℝ :=
   A - B * Φ
@@ -246,6 +249,7 @@ variable {d p : Type*}
 
 /-- Control action $u^a = \xi^d \bar{u}^d + (1 - \xi^d)\hat{u}^d$ applied at the actuator from
 either downlink MMSE estimation or action GPR prediction. -/
+@[expose]
 def actuatorAction (ξd : ℝ) (uBar uHat : p → ℝ) : p → ℝ :=
   ξd • uBar + (1 - ξd) • uHat
 
@@ -269,6 +273,7 @@ lemma actuatorAction_one (uBar uHat : p → ℝ) :
 
 /-- Controller-side mirror action observation $\bar{u}^{d_c} = u^d + v^d$ used to replicate the
 actuator GPR training set at the base station. -/
+@[expose]
 def controllerActionObs (ud vd : p → ℝ) : p → ℝ := ud + vd
 
 /-- Definitional formula for `controllerActionObs`. -/
@@ -287,6 +292,7 @@ theorem controllerActionObs_eq_mmseEstimate [Fintype p] [DecidableEq p]
 
 /-- Open-loop next state $x^o_{k+1} = A x^u_k - B(\Phi \hat{x}^u_k + e^d_k) + w_k$
 ($\xi^u_k = 0$, $\xi^d_k = 0$). -/
+@[expose]
 def openLoopNextState [Fintype d] [Fintype p] (A : Matrix d d ℝ) (B : Matrix d p ℝ)
     (Φ : Matrix p d ℝ) (xu xHat : d → ℝ) (ed : p → ℝ) (w : d → ℝ) : d → ℝ :=
   A *ᵥ xu - B *ᵥ (Φ *ᵥ xHat + ed) + w
@@ -298,6 +304,7 @@ theorem openLoopNextState_def [Fintype d] [Fintype p] (A : Matrix d d ℝ) (B : 
 
 /-- Sensing-loop next state $x^s_{k+1} = A x^u_k - B(\Phi \bar{x}^u_k + e^d_k) + w_k$
 ($\xi^u_k = 1$, $\xi^d_k = 0$). -/
+@[expose]
 def sensingLoopNextState [Fintype d] [Fintype p] (A : Matrix d d ℝ) (B : Matrix d p ℝ)
     (Φ : Matrix p d ℝ) (xu xBar : d → ℝ) (ed : p → ℝ) (w : d → ℝ) : d → ℝ :=
   A *ᵥ xu - B *ᵥ (Φ *ᵥ xBar + ed) + w
@@ -309,6 +316,7 @@ theorem sensingLoopNextState_def [Fintype d] [Fintype p] (A : Matrix d d ℝ) (B
 
 /-- Actuating-loop next state $x^a_{k+1} = A x^u_k - B(\Phi \hat{x}^u_k + v^d_k) + w_k$
 ($\xi^u_k = 0$, $\xi^d_k = 1$). -/
+@[expose]
 def actuatingLoopNextState [Fintype d] [Fintype p] (A : Matrix d d ℝ) (B : Matrix d p ℝ)
     (Φ : Matrix p d ℝ) (xu xHat : d → ℝ) (vd : p → ℝ) (w : d → ℝ) : d → ℝ :=
   A *ᵥ xu - B *ᵥ (Φ *ᵥ xHat + vd) + w
@@ -320,6 +328,7 @@ theorem actuatingLoopNextState_def [Fintype d] [Fintype p] (A : Matrix d d ℝ) 
 
 /-- Closed-loop next state $x^c_{k+1} = A x^u_k - B(\Phi \bar{x}^u_k + v^d_k) + w_k$
 ($\xi^u_k = 1$, $\xi^d_k = 1$). -/
+@[expose]
 def closedLoopNextState [Fintype d] [Fintype p] (A : Matrix d d ℝ) (B : Matrix d p ℝ)
     (Φ : Matrix p d ℝ) (xu xBar : d → ℝ) (vd : p → ℝ) (w : d → ℝ) : d → ℝ :=
   A *ᵥ xu - B *ᵥ (Φ *ᵥ xBar + vd) + w
@@ -331,6 +340,7 @@ theorem closedLoopNextState_def [Fintype d] [Fintype p] (A : Matrix d d ℝ) (B 
 
 /-- Unified indicator-indexed next state generated by feeding `controllerState` into `lqrAction`
 and `actuatorAction` into `plantNextState` under negated downlink action errors. -/
+@[expose]
 def regimeNextState [Fintype d] [Fintype p] (A : Matrix d d ℝ) (B : Matrix d p ℝ)
     (Φ : Matrix p d ℝ) (ξu ξd : ℝ) (xu xBar xHat : d → ℝ) (vd ed : p → ℝ)
     (w : d → ℝ) : d → ℝ :=

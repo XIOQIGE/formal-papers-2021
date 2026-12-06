@@ -11,6 +11,7 @@ module
 -/
 
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
+import Mathlib.Tactic.Linter.Style
 public import Papers.arxiv_2108_02033.GroupMatrixRingCodes
 
 /-!
@@ -36,11 +37,11 @@ and row-reversibility of the dihedral generator matrix $\mathcal{G} = \tau_k^*(v
   `Papers.arxiv_2108_02033.bkStar`: structured group matrix ring element $v^*$ and its
   associated matrices and codes $\sigma_k^*(v), C_k^*(v), \tau_k^*(v), B_k^*(v)$.
 * `Papers.arxiv_2108_02033.reversible_of_leftIdeal_groupMatrixRing`,
-  `Papers.arxiv_2108_02033.ckStar_reversible`: Theorem `\label{RevGroupMatrixRingCode}`.
+  `Papers.arxiv_2108_02033.ckStar_reversible`: Theorem 3.1.
 * `Papers.arxiv_2108_02033.reverseWord_row_tauKStar`,
-  `Papers.arxiv_2108_02033.bkStar_reversible`: Theorem `\label{MainTheorem}`, proving that
+  `Papers.arxiv_2108_02033.bkStar_reversible`: Theorem 3.2, proving that
   $B_k^*(v)$ is reversible of index $1$.
-* `Papers.arxiv_2108_02033.eta_bkStar_reversible`: Theorem `\label{DNATheorem}`, proving that
+* `Papers.arxiv_2108_02033.eta_bkStar_reversible`: Theorem 3.3, proving that
   $\eta(B_k^*(v))$ is a reversible DNA code of index $1$.
 * `Papers.arxiv_2108_02033.dihedralFixedOrdering`: canonical `IndexTwoInvolutionOrdering` on
   `DihedralGroup p`.
@@ -52,14 +53,14 @@ and row-reversibility of the dihedral generator matrix $\mathcal{G} = \tau_k^*(v
 ## Source correspondence
 
 * `main.tex`:
-  * Subsection `\label{newsigmakv}` (lines 232--272): `mkStarElement`, `sigmaKStar`, `ckStar`,
+  * Section 3.1 and Eq. (3.1) (lines 232--272): `mkStarElement`, `sigmaKStar`, `ckStar`,
     `tauKStar`, `bkStar`.
-  * Theorem `\label{RevGroupMatrixRingCode}` (lines 290--306):
+  * Theorem 3.1 (lines 290--306):
     `reversible_of_leftIdeal_groupMatrixRing`, `ckStar_reversible`.
-  * Theorem `\label{MainTheorem}` (lines 310--320): `reverseWord_row_tauKStar`,
+  * Theorem 3.2 (lines 310--320): `reverseWord_row_tauKStar`,
     `bkStar_reversible`.
-  * Theorem `\label{DNATheorem}` (lines 326--329): `eta_bkStar_reversible`.
-  * Definition `\label{dihedralfixed}` and dihedral construction (lines 333--366):
+  * Theorem 3.3 (lines 326--329): `eta_bkStar_reversible`.
+  * Definition 3.4, Eq. (3.5), and Eq. (3.6) (lines 333--366):
     `dihedralFixedOrdering`, `dihedralHurleyMatrix_quadrants`, `dihedralGeneratorMatrix`,
     `dihedralGeneratorCode_reversible`.
 
@@ -71,7 +72,7 @@ and row-reversibility of the dihedral generator matrix $\mathcal{G} = \tau_k^*(v
   errors for $g_2^{-1} g_1$ and $g_n^{-1} g_1$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2108_02033
 
@@ -81,6 +82,7 @@ open Finset Matrix MonoidAlgebra TauCeti
 
 /-- The group matrix ring element $v^* = \sum_{i=0}^{n-1} \sigma(v_{g_i}) g_i \in M_k(R)G$
 constructed from a family of group ring elements $v_{g_i} \in R T_i$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mkStarElement {R G : Type*} [Semiring R] {n k : ℕ}
     (g : Fin n ≃ G) {T : Fin n → Type*} [∀ i, Group (T i)]
     (t : ∀ i, Fin k ≃ T i) (v : ∀ i, MonoidAlgebra R (T i)) :
@@ -103,6 +105,7 @@ theorem mkStarElement_coeff {R G : Type*} [Semiring R] {n k : ℕ}
     exact absurd (Finset.mem_univ (g.symm x)) h
 
 /-- The structured block matrix $\sigma_k^*(v) \in M_n(M_k(R))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def sigmaKStar {R G : Type*} [Semiring R] [Group G] {n k : ℕ}
     (g : Fin n ≃ G) {T : Fin n → Type*} [∀ i, Group (T i)]
     (t : ∀ i, Fin k ≃ T i) (v : ∀ i, MonoidAlgebra R (T i)) :
@@ -119,6 +122,7 @@ theorem sigmaKStar_apply {R G : Type*} [Semiring R] [Group G] {n k : ℕ}
 
 /-- Construction 1: the structured group matrix ring code $C_k^*(v) = \langle \sigma_k^*(v) \rangle$
 over $M_k(R)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ckStar {R G : Type*} [Semiring R] [Group G] {n k : ℕ}
     (g : Fin n ≃ G) {T : Fin n → Type*} [∀ i, Group (T i)]
     (t : ∀ i, Fin k ≃ T i) (v : ∀ i, MonoidAlgebra R (T i)) :
@@ -126,6 +130,7 @@ noncomputable def ckStar {R G : Type*} [Semiring R] [Group G] {n k : ℕ}
   groupMatrixRingCode g (mkStarElement g t v)
 
 /-- Construction 2: the flattened matrix $\tau_k^*(v) \in M_{nk}(R)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def tauKStar {R G : Type*} [Semiring R] [Group G] {n k : ℕ}
     (g : Fin n ≃ G) {T : Fin n → Type*} [∀ i, Group (T i)]
     (t : ∀ i, Fin k ≃ T i) (v : ∀ i, MonoidAlgebra R (T i)) :
@@ -144,6 +149,7 @@ theorem tauKStar_apply {R G : Type*} [Semiring R] [Group G] {n k : ℕ}
 
 /-- Construction 2: the $R$-linear code $B_k^*(v) = \langle \tau_k^*(v) \rangle \subseteq R^{nk}$.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def bkStar {R G : Type*} [Semiring R] [Group G] {n k : ℕ}
     (g : Fin n ≃ G) {T : Fin n → Type*} [∀ i, Group (T i)]
     (t : ∀ i, Fin k ≃ T i) (v : ∀ i, MonoidAlgebra R (T i)) :
@@ -153,11 +159,13 @@ noncomputable def bkStar {R G : Type*} [Semiring R] [Group G] {n k : ℕ}
 theorem bkStar_def {R G : Type*} [Semiring R] [Group G] {n k : ℕ}
     (g : Fin n ≃ G) {T : Fin n → Type*} [∀ i, Group (T i)]
     (t : ∀ i, Fin k ≃ T i) (v : ∀ i, MonoidAlgebra R (T i)) :
-    bkStar g t v = Submodule.span R (Set.range (tauKStar g t v).row) := rfl
+    bkStar g t v = Submodule.span R (Set.range (tauKStar g t v).row) := by
+  unfold bkStar tauKStar
+  rw [gkBlockCode_def]
 
-/-! ### Theorem `\label{RevGroupMatrixRingCode}` -/
+/-! ### Theorem 3.1 -/
 
-/-- Theorem `\label{RevGroupMatrixRingCode}`: under an `IndexTwoInvolutionOrdering` of $G$ of
+/-- Theorem 3.1: under an `IndexTwoInvolutionOrdering` of $G$ of
 order $2\ell$, any linear group matrix ring code in $(M_k(R))^{2\ell}$ corresponding via
 `groupRingCoordEquiv` to a left ideal $I \subseteq M_k(R)G$ is reversible of index $1$ over
 $M_k(R)$. -/
@@ -170,7 +178,7 @@ theorem reversible_of_leftIdeal_groupMatrixRing {R G : Type*} [Ring R] [Group G]
       groupRingCoordEquiv (Matrix (Fin k) (Fin k) R) ord.toEquiv (reverseWord c) ∈ I :=
   reversible_of_leftIdeal_groupRing ord I
 
-/-- Corollary of Theorem `\label{RevGroupMatrixRingCode}`: $C_k^*(v)$ is reversible of index
+/-- Corollary of Theorem 3.1: $C_k^*(v)$ is reversible of index
 $1$ over $M_k(R)$. -/
 theorem ckStar_reversible {R G : Type*} [Ring R] [Group G] {ℓ k : ℕ}
     (ordG : IndexTwoInvolutionOrdering G ℓ) {T : Fin (2 * ℓ) → Type*} [∀ i, Group (T i)]
@@ -194,7 +202,7 @@ theorem ckStar_reversible {R G : Type*} [Ring R] [Group G] {ℓ k : ℕ}
     _ = (ordG.toEquiv i)⁻¹ * (ordG.β * ordG.toEquiv j) := by
           rw [ordG.β_inv, mul_assoc]
 
-/-! ### Theorem `\label{MainTheorem}`: Reversibility of $B_k^*(v)$ -/
+/-! ### Theorem 3.2: Reversibility of $B_k^*(v)$ -/
 
 private theorem finProdFinEquiv_rev {a b : ℕ} (p : Fin a × Fin b) :
     Fin.rev (finProdFinEquiv p) = finProdFinEquiv (Fin.rev p.1, Fin.rev p.2) := by
@@ -257,7 +265,7 @@ private theorem reverseWord_add_lin {R : Type*} [Semiring R] {n : ℕ} (x y : Fi
 private theorem reverseWord_smul_lin {R : Type*} [Semiring R] {n : ℕ} (r : R) (x : Fin n → R) :
     reverseWord (r • x) = r • reverseWord x := rfl
 
-/-- Theorem `\label{MainTheorem}`: under `IndexTwoInvolutionOrdering`s on $G$ of order $2\ell$ and
+/-- Theorem 3.2: under `IndexTwoInvolutionOrdering`s on $G$ of order $2\ell$ and
 each $T_i$ of order $2m$, the code $B_k^*(v) \subseteq R^{(2\ell)(2m)}$ is reversible of index
 $1$. -/
 theorem bkStar_reversible {R G : Type*} [Semiring R] [Group G] {ℓ m : ℕ}
@@ -288,9 +296,9 @@ theorem bkStar_reversible {R G : Type*} [Semiring R] [Group G] {ℓ m : ℕ}
   congr 1
   simp [e]
 
-/-! ### Theorem `\label{DNATheorem}`: Reversible DNA Codes from $B_k^*(v)$ -/
+/-! ### Theorem 3.3: Reversible DNA Codes from $B_k^*(v)$ -/
 
-/-- Theorem `\label{DNATheorem}`: over $R = \mathbb{F}_4$, under `IndexTwoInvolutionOrdering`s
+/-- Theorem 3.3: over $R = \mathbb{F}_4$, under `IndexTwoInvolutionOrdering`s
 on $G$ and $T_1, \dots, T_{2\ell}$, the DNA code $\eta(B_k^*(v)) \subseteq S_{D_4}^{(2\ell)(2m)}$
 is reversible of index $1$. -/
 theorem eta_bkStar_reversible {G : Type*} [Group G] {ℓ m : ℕ}
@@ -310,6 +318,7 @@ theorem eta_bkStar_reversible {G : Type*} [Group G] {ℓ m : ℕ}
 /-! ### Dihedral Group Ordering and Generator Matrix $\mathcal{G}$ -/
 
 /-- The rotation subgroup $\langle r(1) \rangle \le D_{2p}$. -/
+@[nolint defsWithUnderscore]
 def dihedralRotationSubgroup (p : ℕ) : Subgroup (DihedralGroup p) where
   carrier := Set.range DihedralGroup.r
   one_mem' := ⟨0, DihedralGroup.r_zero⟩
@@ -337,6 +346,7 @@ theorem dihedralRotationSubgroup_index (p : ℕ) [NeZero p] :
   exact Nat.mul_right_cancel (Nat.pos_of_ne_zero (NeZero.ne p)) hmul
 
 /-- Bijection between `Fin p` and the rotation subgroup of `DihedralGroup p`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dihedralRotFinEquiv (p : ℕ) [NeZero p] :
     Fin p ≃ dihedralRotationSubgroup p where
   toFun i := ⟨DihedralGroup.r (i.val : ZMod p), ⟨(i.val : ZMod p), rfl⟩⟩
@@ -356,10 +366,13 @@ noncomputable def dihedralRotFinEquiv (p : ℕ) [NeZero p] :
 
 @[simp]
 theorem dihedralRotFinEquiv_apply (p : ℕ) [NeZero p] (i : Fin p) :
-    (dihedralRotFinEquiv p i : DihedralGroup p) = DihedralGroup.r (i.val : ZMod p) := rfl
+    (dihedralRotFinEquiv p i : DihedralGroup p) = DihedralGroup.r (i.val : ZMod p) := by
+  unfold dihedralRotFinEquiv
+  rfl
 
-/-- Definition `\label{dihedralfixed}`: the canonical `IndexTwoInvolutionOrdering` on
+/-- Definition 3.4 (Eq. (3.5)): the canonical `IndexTwoInvolutionOrdering` on
 $D_{2p}$ listing $\{e, a, a^2, \dots, a^{p-1}, ba^{p-1}, ba^{p-2}, \dots, ba, b\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def dihedralFixedOrdering (p : ℕ) [NeZero p] :
     IndexTwoInvolutionOrdering (DihedralGroup p) p where
   H := dihedralRotationSubgroup p
@@ -444,17 +457,28 @@ theorem dihedralHurleyMatrix_quadrants {R : Type*} [Semiring R] (m : ℕ) [NeZer
 
 /-- The dihedral generator matrix $\mathcal{G} = \tau_{2m}^*(v)$ constructed from $G = D_{2\ell}$
 and $T = D_{2m}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def dihedralGeneratorMatrix {R : Type*} [Semiring R] (ℓ m : ℕ) [NeZero ℓ] [NeZero m]
     (v : Fin (2 * ℓ) → MonoidAlgebra R (DihedralGroup m)) :
     Matrix (Fin ((2 * ℓ) * (2 * m))) (Fin ((2 * ℓ) * (2 * m))) R :=
   tauKStar (dihedralFixedOrdering ℓ).toEquiv (fun _ => (dihedralFixedOrdering m).toEquiv) v
+
+theorem dihedralGeneratorMatrix_def {R : Type*} [Semiring R] (ℓ m : ℕ) [NeZero ℓ] [NeZero m]
+    (v : Fin (2 * ℓ) → MonoidAlgebra R (DihedralGroup m)) :
+    dihedralGeneratorMatrix ℓ m v =
+      tauKStar (dihedralFixedOrdering ℓ).toEquiv
+        (fun _ => (dihedralFixedOrdering m).toEquiv) v := by
+  unfold dihedralGeneratorMatrix
+  rfl
 
 /-- Reversibility of the code $\langle \mathcal{G} \rangle$ generated by the dihedral matrix
 $\mathcal{G} = \tau_{2m}^*(v)$. -/
 theorem dihedralGeneratorCode_reversible {R : Type*} [Semiring R] (ℓ m : ℕ) [NeZero ℓ] [NeZero m]
     (v : Fin (2 * ℓ) → MonoidAlgebra R (DihedralGroup m)) :
     ∀ c ∈ Submodule.span R (Set.range (dihedralGeneratorMatrix ℓ m v).row),
-      reverseWord c ∈ Submodule.span R (Set.range (dihedralGeneratorMatrix ℓ m v).row) :=
-  bkStar_reversible (dihedralFixedOrdering ℓ) (fun _ => dihedralFixedOrdering m) v
+      reverseWord c ∈ Submodule.span R (Set.range (dihedralGeneratorMatrix ℓ m v).row) := by
+  unfold dihedralGeneratorMatrix
+  rw [← bkStar_def]
+  exact bkStar_reversible (dihedralFixedOrdering ℓ) (fun _ => dihedralFixedOrdering m) v
 
 end Papers.arxiv_2108_02033

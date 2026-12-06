@@ -21,16 +21,17 @@ import Mathlib.Tactic.Ring
 
 Formalizes the $k \to 0$ Laplace limits of the exact integral-form primitive `exactPrimitiveH`
 and its six partial derivatives `exactDxH`, `exactDy'H`, `exactDz'H`, `exactDxy'H`, `exactDy'2H`,
-and `exactDz'y'H` (Eq. `(H9)`), for Nail A. Gumerov and Ramani Duraiswami,
+and `exactDz'y'H` (Eq. `(21)`), for Nail A. Gumerov and Ramani Duraiswami,
 *Analytical computation of boundary integrals for the Helmholtz equation in three dimensions*,
 `arXiv:2103.17196v1`
-(`BEM_Helmholtz_integrals.tex`, lines 239–328).
+(`BEM_Helmholtz_integrals.tex`, lines 305–328).
 
 Main declarations:
 * `tendsto_exactDxH_zero`, `tendsto_exactDxy'H_zero`: Laplace limits of `exactDxH` and
   `exactDxy'H`.
-* `tendsto_exactPrimitiveH_sub_zero`, `tendsto_exactPrimitiveH_zero`: Laplace limits of
-  `exactPrimitiveH` (corrected Eq. `(H9)`).
+* `tendsto_exactPrimitiveH_sub_zero`, `tendsto_exactPrimitiveH_zero`,
+  `not_tendsto_exactPrimitiveH_sub_plus_sign`: Laplace limits of `exactPrimitiveH`
+  (repaired Eq. `(21)`) and direct limit refutation of the printed $+k_1$ sign.
 * `tendsto_exactDy'H_zero`, `tendsto_exactDz'H_sub_zero`, `tendsto_exactDz'H_zero`,
   `tendsto_exactDy'2H_zero`, `tendsto_exactDz'y'H_zero`: Laplace limits of the remaining exact
   first and second partial derivatives.
@@ -275,13 +276,44 @@ theorem tendsto_exactPrimitiveH_sub_zero (x₁ x₂ y' z' : ℝ) :
       rw [mul_sub, hf_sub x₂, hf_sub x₁]; push_cast; ring
     exact hlim_eq ▸ hsub
 
-/-- Laplace $k \to 0$ limit of `exactPrimitiveH` (corrected Eq. `(H9)`):
+/-- Laplace $k \to 0$ limit of `exactPrimitiveH` (repaired Eq. `(21)`):
 $\lim_{k \to 0} H(k; x, y', z') = H_{\mathrm{Lap}}(x, y', z') - H_{\mathrm{Lap}}(0, y', z')$. -/
 theorem tendsto_exactPrimitiveH_zero (x y' z' : ℝ) :
     Tendsto (fun k : ℝ ↦ exactPrimitiveH k x y' z') (nhdsWithin 0 {0}ᶜ)
       (nhds ((laplaceH x y' z' - laplaceH 0 y' z' : ℝ) : ℂ)) := by
   simpa [show ∀ k : ℝ, exactPrimitiveH k 0 y' z' = 0 from fun k ↦ by rw [exactPrimitiveH_def]; simp]
     using tendsto_exactPrimitiveH_sub_zero 0 x y' z'
+
+/-- Direct limit refutation of the printed $+k_1$ sign in Eq. `(21)`
+(`BEM_Helmholtz_integrals.tex:310`) for exact primitive differences on $[0, 1]$ at
+$(y', z') = (1, 1)$. -/
+theorem not_tendsto_exactPrimitiveH_sub_plus_sign :
+    ¬ Tendsto (fun k : ℝ ↦ exactPrimitiveH k 1 1 1 - exactPrimitiveH k 0 1 1)
+      (nhdsWithin 0 {0}ᶜ)
+      (nhds ((((1 * integralK 0 1 1 1 + integralK 1 1 1 1) -
+        (1 * integralK 0 0 1 1 + integralK 1 0 1 1)) / (4 * Real.pi) : ℝ) : ℂ)) := by
+  intro h
+  have heq := Complex.ofReal_injective
+    (tendsto_nhds_unique h (tendsto_exactPrimitiveH_sub_zero 0 1 1 1))
+  rw [laplaceH_def, laplaceH_def] at heq
+  have hr1 : r3D 1 1 1 = Real.sqrt 3 := by rw [r3D_def]; norm_num
+  have hr0 : r3D 0 1 1 = Real.sqrt 2 := by rw [r3D_def]; norm_num
+  have h2 : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+  have h3 : 0 < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+  have harc : 0 < Real.arctan (1 / Real.sqrt 3) := Real.arctan_pos.mpr (by positivity)
+  have h23 : Real.sqrt 2 < Real.sqrt 3 := Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  have hlog : Real.log (Real.sqrt 2) < Real.log (Real.sqrt 3 + 1) :=
+    Real.log_lt_log h2 (by linarith)
+  have hdiff : 0 < integralK 1 1 1 1 - integralK 1 0 1 1 := by
+    rw [integralK_one 1 1 one_ne_zero, integralK_one 0 1 one_ne_zero, hr1, hr0]
+    simp only [sign_pos zero_lt_one, SignType.coe_one, one_mul, mul_zero, zero_div,
+      Real.arctan_zero, add_zero, abs_one, mul_one,
+      abs_of_pos (by linarith : 0 < Real.sqrt 3 + 1), abs_of_pos h2]
+    linarith
+  have h4pi : (4 * Real.pi) ≠ 0 := by positivity
+  have hmul := congrArg (· * (4 * Real.pi)) heq
+  field_simp at hmul
+  linarith
 
 /-- Laplace $k \to 0$ limit of `exactDy'H` (Eq. `(H9)`):
 $\lim_{k \to 0} \frac{\partial H}{\partial y'}(k; x, y', z') =

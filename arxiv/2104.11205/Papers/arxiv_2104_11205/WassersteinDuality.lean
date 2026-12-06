@@ -25,7 +25,7 @@ Proves the remaining results of Section 2.1 of Ok & Weaver (`arXiv:2104.11205`) 
 [MeasurableSpace X] [BorelSpace X]` without Polishness (`CompleteSpace` / `StandardBorelSpace`):
 
 1. `wassersteinEDist_one_eq_iSup_separable`, `w1Dist_eq_iSup_abs`, `w1Dist_eq_iSup_lipZero`:
-   Kantorovich–Rubinstein duality (`\label{krthm}`).
+   Kantorovich–Rubinstein duality (eq. (4)).
 2. `w1Dist_triangle`, `eq_of_w1Dist_eq_zero`, and non-instance `w1MetricSpace`: $W_1$ is a genuine
    metric on $\Delta_1(X)$.
 3. `w1Dist_mix_le`, `w1Dist_mix_left`: affine contraction and homogeneity of $W_1$ under `mix`.
@@ -43,7 +43,7 @@ open scoped ENNReal NNReal Topology BigOperators BoundedContinuousFunction
 
 namespace Papers.arxiv_2104_11205
 
-/-! ### 1. Separable Kantorovich–Rubinstein duality (`\label{krthm}`) -/
+/-! ### 1. Separable Kantorovich–Rubinstein duality (eq. (4)) -/
 
 section SeparableDuality
 
@@ -687,7 +687,7 @@ end W1Metric
 
 /-- Non-instance `MetricSpace` structure on `TauCeti.WassersteinSpace 1 X` induced by `w1Dist`
 for arbitrary separable Borel metric spaces. -/
-@[expose, instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def w1MetricSpace (X : Type*) [MetricSpace X] [SecondCountableTopology X]
     [MeasurableSpace X] [BorelSpace X] : MetricSpace (TauCeti.WassersteinSpace 1 X) where
   dist := w1Dist
@@ -959,9 +959,27 @@ theorem continuous_toProbabilityMeasure_w1 :
 
 /-- Uniform integrability of distances to a basepoint `e`:
 `limsup_{m} ∫_{{d(·, e) ≥ K}} d(·, e) d(p_m) → 0` as `K → ∞`. -/
+@[nolint defsWithUnderscore]
 def UniformlyIntegrableDist (e : X) (ps : ℕ → TauCeti.WassersteinSpace 1 X) : Prop :=
   ∀ ε > 0, ∃ K : ℝ, 0 < K ∧
     ∀ᶠ m in atTop, ∫ x in {y : X | K ≤ dist y e}, dist x e ∂(deltaOneMeasure (ps m)) < ε
+
+omit [SecondCountableTopology X] [BorelSpace X] in
+theorem uniformlyIntegrableDist_def (e : X) (ps : ℕ → TauCeti.WassersteinSpace 1 X) :
+    UniformlyIntegrableDist e ps =
+      (∀ ε > 0, ∃ K : ℝ, 0 < K ∧
+        ∀ᶠ m in atTop,
+          ∫ x in {y : X | K ≤ dist y e}, dist x e ∂(deltaOneMeasure (ps m)) < ε) := by
+  rw [UniformlyIntegrableDist]
+
+omit [SecondCountableTopology X] [BorelSpace X] in
+@[simp]
+theorem uniformlyIntegrableDist_iff (e : X) (ps : ℕ → TauCeti.WassersteinSpace 1 X) :
+    UniformlyIntegrableDist e ps ↔
+      ∀ ε > 0, ∃ K : ℝ, 0 < K ∧
+        ∀ᶠ m in atTop,
+          ∫ x in {y : X | K ≤ dist y e}, dist x e ∂(deltaOneMeasure (ps m)) < ε := by
+  rw [UniformlyIntegrableDist]
 
 omit [SecondCountableTopology X] in
 private theorem measurableSet_le_dist (e : X) (K : ℝ) :

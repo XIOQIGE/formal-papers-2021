@@ -55,7 +55,7 @@ the weighted frame-potential characterization for Iverson–King–Mixon,
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,11 +78,11 @@ def multiIndexCount {d t : ℕ} (f : Fin t → Fin d) (j : Fin d) : ℕ :=
   (Finset.univ.filter fun r : Fin t ↦ f r = j).card
 
 theorem multiIndexCount_def {d t : ℕ} (f : Fin t → Fin d) (j : Fin d) :
-    multiIndexCount f j = (Finset.univ.filter fun r : Fin t ↦ f r = j).card := rfl
+    multiIndexCount f j = (Finset.univ.filter fun r : Fin t ↦ f r = j).card := by rfl
 
 @[simp, grind =]
 theorem multiIndexCount_apply {d t : ℕ} (f : Fin t → Fin d) (j : Fin d) :
-    multiIndexCount f j = (Finset.univ.filter fun r : Fin t ↦ f r = j).card := rfl
+    multiIndexCount f j = (Finset.univ.filter fun r : Fin t ↦ f r = j).card := by rfl
 
 private theorem sum_multiIndexCount {d t : ℕ} (f : Fin t → Fin d) :
     ∑ j : Fin d, multiIndexCount f j = t := by

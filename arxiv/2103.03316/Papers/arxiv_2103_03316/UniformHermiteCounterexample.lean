@@ -13,6 +13,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.RingTheory.Polynomial.Hermite.Basic
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -22,9 +23,9 @@ import Mathlib.MeasureTheory.Integral.Pi
 # Uniform Distribution vs. Hermite Polynomial Orthonormality (`arXiv:2103.03316`, §2.1)
 
 Formal counterexamples and non-vacuity witnesses (under standard Lean axioms) documenting the
-Section 2.1 exposition discrepancy (`main.tex`, `arXiv:2103.03316v1`,
-``, lines 107 vs. 120–124, ``) between uniform input random
-variables and $L^2$-orthonormality of probabilists' Hermite polynomials:
+Section 2.1 exposition discrepancy (`main.tex`, `arXiv:2103.03316v1`, Eq. (3) and Eq. (8), lines
+88, 95–98, 107, and 120–124) between uniform input random variables, Gaussianity of `g`, and
+$L^2$-orthonormality of probabilists' Hermite polynomials:
 
 - On `[-1, 1]`, the degree-1 Hermite polynomial `H_1(x) = x` has squared `L^2` norm `1 / 3 ≠ 1`
   (`integral_uniform_hermiteOne_sq_ne_one`).
@@ -37,6 +38,9 @@ variables and $L^2$-orthonormality of probabilists' Hermite polynomials:
   uniform product measure `Measure.pi (fun _ : Fin M ↦ P)` (`M ≥ 1`) makes the normalized
   multivariate probabilists' Hermite polynomials orthonormal (`not_orthonormal_hermite_uniform`,
   `not_orthonormal_hermite_uniform_measure`, `not_orthonormal_mvHermite_uniform_pi`).
+- Any bounded random variable—in particular any finite KL linear combination of bounded uniform
+  variables `ξ_i ∈ [a, b]`—cannot follow a non-degenerate Gaussian law `gaussianReal m v` with
+  `v ≠ 0` (`not_gaussian_bounded`, `not_gaussian_truncatedKL_uniform`).
 
 ## Main declarations
 
@@ -46,12 +50,14 @@ variables and $L^2$-orthonormality of probabilists' Hermite polynomials:
 - `Papers.arxiv_2103_03316.not_orthonormal_hermite_uniform`
 - `Papers.arxiv_2103_03316.not_orthonormal_hermite_uniform_measure`
 - `Papers.arxiv_2103_03316.not_orthonormal_mvHermite_uniform_pi`
+- `Papers.arxiv_2103_03316.not_gaussian_bounded`
+- `Papers.arxiv_2103_03316.not_gaussian_truncatedKL_uniform`
 -/
 
 public section
 
-open MeasureTheory Polynomial
-open scoped ENNReal BigOperators
+open MeasureTheory Polynomial ProbabilityTheory
+open scoped ENNReal NNReal BigOperators
 
 namespace Papers.arxiv_2103_03316
 
@@ -309,5 +315,46 @@ theorem not_orthonormal_mvHermite_uniform_pi {M : ℕ} (hM : 0 < M) (a b : ℝ) 
       at h22
     exact h22
   exact (not_orthonormal_hermite_uniform_measure a b hab).2 ⟨h1mean, h1sq, h2sq⟩
+
+/-- Any a.e. bounded random variable `Y : Ω → ℝ` cannot have a non-degenerate Gaussian law
+`gaussianReal m v` (`v ≠ 0`). -/
+theorem not_gaussian_bounded {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {Y : Ω → ℝ} {B : ℝ} (hB : ∀ᵐ ω ∂P, Y ω ≤ B) {m : ℝ} {v : ℝ≥0} (hv : v ≠ 0) :
+    ¬ HasLaw Y (gaussianReal m v) P := by
+  intro hY
+  have hzero : (P.map Y) (Set.Ioi B) = 0 := by
+    rw [Measure.map_apply_of_aemeasurable hY.aemeasurable measurableSet_Ioi]
+    exact measure_mono_null (fun ω (hω : B < Y ω) ↦ not_le.mpr hω)
+      (ae_iff.mp hB)
+  rw [hY.map_eq] at hzero
+  have hvol_zero : volume (Set.Ioi B) = 0 :=
+    (gaussianReal_absolutelyContinuous' m hv) hzero
+  simp [Real.volume_Ioi] at hvol_zero
+
+/-- A finite KL linear combination `g₀ x + ∑ i, √(λ_i) g_i(x) ξ_i` driven by uniform (or any
+bounded) random variables `ξ_i ∈ [a, b]` is bounded on `Ω`, hence cannot follow any non-degenerate
+Gaussian marginal law `gaussianReal m v` (`v ≠ 0`)—confirming that Section 2.1's Gaussianity of
+`g` (`main.tex` lines 88, 95–98) requires Gaussian (not uniform) KL coordinates `ξ_i`. -/
+theorem not_gaussian_truncatedKL_uniform {Ω X : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {M : ℕ} (g₀ : X → ℝ) (lam : Fin M → ℝ) (g : Fin M → X → ℝ) (x : X)
+    {a b : ℝ} (_hab : a ≤ b) {ξ : Ω → Fin M → ℝ}
+    (hUnif : ∀ᵐ ω ∂P, ∀ i : Fin M, ξ ω i ∈ Set.Icc a b)
+    {m : ℝ} {v : ℝ≥0} (hv : v ≠ 0) :
+    ¬ HasLaw (fun ω ↦ g₀ x + ∑ i : Fin M, Real.sqrt (lam i) * g i x * ξ ω i)
+      (gaussianReal m v) P := by
+  let B : ℝ := |g₀ x| + ∑ i : Fin M, |Real.sqrt (lam i) * g i x| * max |a| |b|
+  refine not_gaussian_bounded (B := B) ?_ hv
+  filter_upwards [hUnif] with ω hω
+  calc g₀ x + ∑ i : Fin M, Real.sqrt (lam i) * g i x * ξ ω i
+      ≤ |g₀ x| + ∑ i : Fin M, |Real.sqrt (lam i) * g i x * ξ ω i| :=
+        add_le_add (le_abs_self _) (Finset.sum_le_sum fun i _ ↦ le_abs_self _)
+    _ = |g₀ x| + ∑ i : Fin M, |Real.sqrt (lam i) * g i x| * |ξ ω i| := by
+        simp_rw [abs_mul]
+    _ ≤ B := by
+        refine add_le_add le_rfl (Finset.sum_le_sum fun i _ ↦ ?_)
+        refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
+        have hxi := hω i
+        exact abs_le.mpr ⟨by linarith [hxi.1, neg_abs_le a, le_max_left |a| |b|],
+          by linarith [hxi.2, le_abs_self b, le_max_right |a| |b|]⟩
 
 end Papers.arxiv_2103_03316

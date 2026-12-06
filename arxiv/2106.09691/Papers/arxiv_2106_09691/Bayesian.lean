@@ -84,7 +84,7 @@ formally documented:
    in the denominator (`erratum_posteriour_tau_j_index_shift`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal ProbabilityTheory
@@ -152,7 +152,7 @@ theorem isMaxOn_log_bayes_iff {α : Type*} {p_ba p_a : α → ℝ} {p_b : ℝ} {
 /-- Single-change-point posterior probability for a split at `τ` given pre-change segment
 likelihood `likPre`, post-change segment likelihood `likPost`, prior `prior`, and data evidence
 `evidence`. -/
-noncomputable def singleChangePointPosterior (likPre likPost prior : ℕ → ℝ)
+@[expose] noncomputable def singleChangePointPosterior (likPre likPost prior : ℕ → ℝ)
     (evidence : ℝ) (τ : ℕ) : ℝ :=
   likPre τ * likPost τ * prior τ / evidence
 
@@ -203,7 +203,7 @@ section SegmentLikelihood
 /-- Marginal likelihood `P(t, s)` of the segment `y_{t:s}` under observation density `f` and
 parameter prior measure `π` on a measurable space `Θ`, defined by the Bochner integral
 `∫ θ, (∏ i ∈ Icc t s, f (y i) θ) ∂π`. -/
-noncomputable def segLikelihood {Θ : Type*} [MeasurableSpace Θ]
+@[expose] noncomputable def segLikelihood {Θ : Type*} [MeasurableSpace Θ]
     (f : ℝ → Θ → ℝ) (π : Measure Θ) (y : ℕ → ℝ) (t s : ℕ) : ℝ :=
   ∫ θ, (∏ i ∈ Finset.Icc t s, f (y i) θ) ∂π
 
@@ -277,7 +277,7 @@ section BackwardRecursion
 /-- Fearnhead backward recursion indexed by the number `r` of remaining change points in
 `[i, n - 1]`. At `r = 0`, it returns `P i n`; at `r + 1`, it sums
 `P i s * backwardQRem P π_step n r (s + 1) * π_step i s` over `s ∈ Icc i (n - (r + 1))`. -/
-def backwardQRem (P : ℕ → ℕ → ℝ) (π_step : ℕ → ℕ → ℝ) (n : ℕ) : ℕ → ℕ → ℝ
+@[expose] def backwardQRem (P : ℕ → ℕ → ℝ) (π_step : ℕ → ℕ → ℝ) (n : ℕ) : ℕ → ℕ → ℝ
   | 0, i => P i n
   | r + 1, i =>
     ∑ s ∈ Finset.Icc i (n - (r + 1)), P i s * backwardQRem P π_step n r (s + 1) * π_step i s
@@ -294,7 +294,7 @@ lemma backwardQRem_succ (P : ℕ → ℕ → ℝ) (π_step : ℕ → ℕ → ℝ
 
 /-- Fearnhead's backward quantity `Q_j^{(k)}(i)`, defined as `backwardQRem P π_step n (k - j) i`
 for `k` total change points and current change point index `j`. -/
-def backwardQ (P : ℕ → ℕ → ℝ) (π_step : ℕ → ℕ → ℝ) (n k j i : ℕ) : ℝ :=
+@[expose] def backwardQ (P : ℕ → ℕ → ℝ) (π_step : ℕ → ℕ → ℝ) (n k j i : ℕ) : ℝ :=
   backwardQRem P π_step n (k - j) i
 
 /-- Definitional unfolding of `ChangePoint.backwardQ`. -/
@@ -318,7 +318,7 @@ theorem backwardQ_step (P : ℕ → ℕ → ℝ) (π_step : ℕ → ℕ → ℝ)
 /-- Initial backward normalizing constant `Q^{(k)}(1)` with initial change point prior `π_init` and
 inter-change-point prior `π_step`. When `k = 0`, it returns `P 1 n`; otherwise it sums
 `P 1 s * backwardQ P π_step n k 1 (s + 1) * π_init s` over `s ∈ Icc 1 (n - k)`. -/
-def backwardQ0 (P : ℕ → ℕ → ℝ) (π_init : ℕ → ℝ) (π_step : ℕ → ℕ → ℝ) (n k : ℕ) : ℝ :=
+@[expose] def backwardQ0 (P : ℕ → ℕ → ℝ) (π_init : ℕ → ℝ) (π_step : ℕ → ℕ → ℝ) (n k : ℕ) : ℝ :=
   if k = 0 then P 1 n
   else ∑ s ∈ Finset.Icc 1 (n - k), P 1 s * backwardQ P π_step n k 1 (s + 1) * π_init s
 
@@ -335,7 +335,7 @@ lemma backwardQ0_of_ne_zero (P : ℕ → ℕ → ℝ) (π_init : ℕ → ℝ) (�
 
 /-- The finite set of all strictly increasing `r`-element change point chains contained in the
 discrete interval `[i, n - 1]`. -/
-def validChains (i n : ℕ) : ℕ → Finset (List ℕ)
+@[expose] def validChains (i n : ℕ) : ℕ → Finset (List ℕ)
   | 0 => {[]}
   | r + 1 =>
     (Finset.Icc i (n - (r + 1))).biUnion fun s ↦ (validChains (s + 1) n r).image (s :: ·)
@@ -350,7 +350,7 @@ lemma validChains_succ (i n r : ℕ) :
 
 /-- Unnormalized weight of a tail chain `L` starting from segment index `i`, multiplying each
 segment likelihood and step prior and terminating with the final segment `P i n`. -/
-def chainWeightFrom (P : ℕ → ℕ → ℝ) (π_step : ℕ → ℕ → ℝ) (n : ℕ) : ℕ → List ℕ → ℝ
+@[expose] def chainWeightFrom (P : ℕ → ℕ → ℝ) (π_step : ℕ → ℕ → ℝ) (n : ℕ) : ℕ → List ℕ → ℝ
   | i, [] => P i n
   | i, s :: rest => P i s * π_step i s * chainWeightFrom P π_step n (s + 1) rest
 
@@ -365,7 +365,7 @@ lemma chainWeightFrom_cons (P : ℕ → ℕ → ℝ) (π_step : ℕ → ℕ → 
 
 /-- Full unnormalized weight of a change point chain `L` starting at time index `1`, using `π_init`
 for the first change point and `π_step` for all subsequent change points. -/
-def chainWeight (P : ℕ → ℕ → ℝ) (π_init : ℕ → ℝ) (π_step : ℕ → ℕ → ℝ) (n : ℕ) : List ℕ → ℝ
+@[expose] def chainWeight (P : ℕ → ℕ → ℝ) (π_init : ℕ → ℝ) (π_step : ℕ → ℕ → ℝ) (n : ℕ) : List ℕ → ℝ
   | [] => P 1 n
   | s :: rest => P 1 s * π_init s * chainWeightFrom P π_step n (s + 1) rest
 
@@ -516,7 +516,7 @@ end BackwardRecursion
 section ConditionalPosteriors
 
 /-- Conditional posterior probability `Pr(τ_1 | y_{1:n}, k)` for the first change point `τ₁`. -/
-noncomputable def condPostFirst (P : ℕ → ℕ → ℝ) (π_init : ℕ → ℝ) (π_step : ℕ → ℕ → ℝ)
+@[expose] noncomputable def condPostFirst (P : ℕ → ℕ → ℝ) (π_init : ℕ → ℝ) (π_step : ℕ → ℕ → ℝ)
     (n k τ₁ : ℕ) : ℝ :=
   P 1 τ₁ * backwardQ P π_step n k 1 (τ₁ + 1) * π_init τ₁ / backwardQ0 P π_init π_step n k
 
@@ -529,7 +529,7 @@ lemma condPostFirst_def (P : ℕ → ℕ → ℝ) (π_init : ℕ → ℝ) (π_st
 
 /-- Conditional posterior probability `Pr(τ_j | τ_{j-1}, y_{1:n}, k)` for the `j`-th change point
 `τ_curr` given the previous change point `τ_prev`. -/
-noncomputable def condPostNext (P : ℕ → ℕ → ℝ) (π_step : ℕ → ℕ → ℝ)
+@[expose] noncomputable def condPostNext (P : ℕ → ℕ → ℝ) (π_step : ℕ → ℕ → ℝ)
     (n k j τ_prev τ_curr : ℕ) : ℝ :=
   P (τ_prev + 1) τ_curr * backwardQ P π_step n k j (τ_curr + 1) *
       π_step (τ_prev + 1) τ_curr /
@@ -568,7 +568,7 @@ theorem sum_condPostNext_eq_one (P : ℕ → ℕ → ℝ) (π_step : ℕ → ℕ
 
 /-- Recursive product of conditional posteriors `condPostNext` along the tail of a change point
 chain, starting at change point index `j` after previous change point `τ_prev`. -/
-noncomputable def condPostTailProd (P : ℕ → ℕ → ℝ) (π_step : ℕ → ℕ → ℝ) (n k : ℕ) :
+@[expose] noncomputable def condPostTailProd (P : ℕ → ℕ → ℝ) (π_step : ℕ → ℕ → ℝ) (n k : ℕ) :
     ℕ → ℕ → List ℕ → ℝ
   | _, _, [] => 1
   | j, τ_prev, τ_curr :: rest =>
@@ -588,6 +588,7 @@ lemma condPostTailProd_cons (P : ℕ → ℕ → ℝ) (π_step : ℕ → ℕ →
 /-- Factorized joint posterior `Pr(τ_1, ..., τ_k | y_{1:n}, k)` formed by multiplying
 `condPostFirst τ₁` by the sequential conditionals `condPostNext j τ_{j-1} τ_j` for `j = 2, ..., k`.
 On the empty chain (`k = 0`), it returns `1`. -/
+@[expose]
 noncomputable def jointPostFactorized (P : ℕ → ℕ → ℝ) (π_init : ℕ → ℝ) (π_step : ℕ → ℕ → ℝ)
     (n k : ℕ) : List ℕ → ℝ
   | [] => 1
@@ -607,7 +608,7 @@ lemma jointPostFactorized_cons (P : ℕ → ℕ → ℝ) (π_init : ℕ → ℝ)
 
 /-- Recursive sum of logarithms of conditional posteriors `condPostNext` along the tail of a change
 point chain. -/
-noncomputable def logCondPostTailSum (P : ℕ → ℕ → ℝ) (π_step : ℕ → ℕ → ℝ) (n k : ℕ) :
+@[expose] noncomputable def logCondPostTailSum (P : ℕ → ℕ → ℝ) (π_step : ℕ → ℕ → ℝ) (n k : ℕ) :
     ℕ → ℕ → List ℕ → ℝ
   | _, _, [] => 0
   | j, τ_prev, τ_curr :: rest =>
@@ -626,7 +627,7 @@ lemma logCondPostTailSum_cons (P : ℕ → ℕ → ℝ) (π_step : ℕ → ℕ �
         logCondPostTailSum P π_step n k (j + 1) τ_curr rest := rfl
 
 /-- Sum of log conditional posteriors for a change point chain `L`. -/
-noncomputable def logJointPostSum (P : ℕ → ℕ → ℝ) (π_init : ℕ → ℝ) (π_step : ℕ → ℕ → ℝ)
+@[expose] noncomputable def logJointPostSum (P : ℕ → ℕ → ℝ) (π_init : ℕ → ℝ) (π_step : ℕ → ℕ → ℝ)
     (n k : ℕ) : List ℕ → ℝ
   | [] => 0
   | τ₁ :: rest =>

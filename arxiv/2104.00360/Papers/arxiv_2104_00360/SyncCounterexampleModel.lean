@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xia Jiang, Xianlin Zeng, Jian Sun, Jie
    Chen, "Distributed synchronous and asynchronous algorithms for semi-definite programming with
-   diagonal constraints", arXiv:2104.00360, https://arxiv.org/abs/2104.00360. Original paper
+   diagonal constraints", arXiv:2104.00360v1, https://arxiv.org/abs/2104.00360. Original paper
    copyright (c) 2021 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,16 +14,17 @@ module
 public import Papers.arxiv_2104_00360.SyncAlgorithm
 
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Tactic.Linter.Style
 
 /-!
-# Counterexample Instance, Local Minimum, and PL Inequality for `Theorem \ref{syn_theo}`
+# Counterexample Instance, Local Minimum, and PL Inequality for `Theorem 3.1`
 
 Construction of the explicit `m = 4, n = 10, p = 5` path-tree decomposition (`decomp_ce`, `M_ce`,
 `θ_ce`), the spurious critical point `V_star_ce` (`f = -17`), the strictly better point
 `V_better_ce` (`f = -2163 / 125`), and the local Polyak–Łojasiewicz inequality on a ball around
 `V_star_ce` via rational SOS certificates for
 *Distributed synchronous and asynchronous algorithms for semi-definite programming with diagonal
-constraints* (`arXiv:2104.00360`).
+constraints* (`arXiv:2104.00360v1`).
 
 ## Main declarations
 
@@ -41,11 +42,11 @@ constraints* (`arXiv:2104.00360`).
 ## Source correspondence
 
 - `bare_jrnl.tex`:
-  counterexample construction refuting `Theorem \ref{syn_theo}` (`bare_jrnl.tex:820-822`).
+  counterexample construction refuting `Theorem 3.1` (`bare_jrnl.tex:820-822`).
 
 ## Formalization Notes
 
-- Prepares the Case-2 counterexample refuting `Theorem \ref{syn_theo}` (`bare_jrnl.tex:820-822`),
+- Prepares the explicit counterexample refuting `Theorem 3.1` (`bare_jrnl.tex:820-822`),
   completed in `Papers.arxiv_2104_00360.SyncCounterexample`.
 -/
 
@@ -59,14 +60,17 @@ namespace Papers.arxiv_2104_00360
 section PathTreeCounterexample
 
 /-- Pair index `k = j / 2` in `Fin 5` associated with coordinate `j : Fin 10`. -/
+@[nolint defsWithUnderscore]
 def pairIdx (j : Fin 10) : Fin 5 := ⟨j.val / 2, by omega⟩
 
 theorem pairIdx_def (j : Fin 10) : pairIdx j = ⟨j.val / 2, by omega⟩ := by rfl
 
 /-- Even coordinate `2 * k` in `Fin 10` for pair `k : Fin 5`. -/
+@[nolint defsWithUnderscore]
 def evenFin (k : Fin 5) : Fin 10 := ⟨2 * k.val, by omega⟩
 
 /-- Odd coordinate `2 * k + 1` in `Fin 10` for pair `k : Fin 5`. -/
+@[nolint defsWithUnderscore]
 def oddFin (k : Fin 5) : Fin 10 := ⟨2 * k.val + 1, by omega⟩
 
 @[simp]
@@ -81,6 +85,7 @@ private lemma sum_fin10_eq_sum_pairs {α : Type*} [AddCommMonoid α] (f : Fin 10
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero, evenFin, oddFin]; dsimp; abel
 
 /-- Path matrix `A = (17 / 10) I_5 + P_5` on `Fin 5`. -/
+@[nolint defsWithUnderscore]
 noncomputable def A_ce : Matrix (Fin 5) (Fin 5) ℝ :=
   Matrix.of fun k l ↦
     if k = l then (17 / 10 : ℝ) else if k.val + 1 = l.val ∨ l.val + 1 = k.val then 1 else 0
@@ -111,6 +116,7 @@ private lemma A_ce_offdiag_sq_sum_le (i : Fin 5) :
   rw [Finset.sum_filter, Fin.sum_univ_five]; fin_cases i <;> simp only [A_ce_apply] <;> norm_num
 
 /-- Global `10 × 10` matrix `M_ce = [[A, A], [A, A]] - (17/10) I_{10}` in paired ordering. -/
+@[nolint defsWithUnderscore]
 noncomputable def M_ce : Matrix (Fin 10) (Fin 10) ℝ :=
   Matrix.of fun j l ↦ if j = l then 0 else A_ce (pairIdx j) (pairIdx l)
 
@@ -198,6 +204,7 @@ private lemma mem_J_ce_of_max_owner {i : Fin 4} {j l : Fin 10}
   fin_cases i <;> simp only [Fin.ext_iff] <;> norm_num at * <;> split_ifs at hiv <;> omega
 
 /-- Concrete 4-agent path-tree decomposition over `n = 10` variables. -/
+@[nolint defsWithUnderscore]
 noncomputable def decomp_ce : AgentDecomposition 4 10 where
   G := G_ce
   J := J_ce
@@ -269,6 +276,7 @@ theorem decomp_ce_srIndice : SRIndice decomp_ce := by
       simp only [Finset.mem_insert, Finset.mem_singleton, Finset.notMem_empty] at hl hq <;> omega
 
 /-- Explicit valid synchronous step size `θ_j = 1 / 6` for `decomp_ce`. -/
+@[nolint defsWithUnderscore]
 noncomputable def θ_ce : Fin 10 → ℝ := fun _ ↦ (1 / 6 : ℝ)
 
 @[simp]
@@ -300,6 +308,7 @@ end PathTreeCounterexample
 section SpuriousLocalMinAndBetterConfig
 
 /-- Standard basis vector `e_k ∈ ℝ^5`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eVec (k : Fin 5) : EuclideanSpace ℝ (Fin 5) :=
   (WithLp.equiv 2 (Fin 5 → ℝ)).symm (Pi.single k 1)
 
@@ -323,6 +332,7 @@ theorem inner_eVec_left (k : Fin 5) (x : EuclideanSpace ℝ (Fin 5)) : ⟪eVec k
   rw [real_inner_comm, inner_eVec_right]
 
 /-- Spurious local minimum `V_star_ce : SphereConfig 5 10` (`v_{2k} = e_k, v_{2k+1} = -e_k`). -/
+@[nolint defsWithUnderscore]
 noncomputable def V_star_ce : SphereConfig 5 10 := fun j ↦
   if j.val % 2 = 0 then ⟨eVec (pairIdx j), by rw [Metric.mem_sphere, dist_zero_right, norm_eVec]⟩
   else ⟨-eVec (pairIdx j), by rw [Metric.mem_sphere, dist_zero_right, norm_neg, norm_eVec]⟩
@@ -338,6 +348,7 @@ theorem V_star_ce_odd (k : Fin 5) :
   simp [V_star_ce, h]
 
 /-- Pair sum `s_k(V) = v_{2k} + v_{2k+1}` for `V : SphereConfig 5 10`. -/
+@[nolint defsWithUnderscore]
 def pairSum (V : SphereConfig 5 10) (k : Fin 5) : EuclideanSpace ℝ (Fin 5) :=
   (V (evenFin k) : EuclideanSpace ℝ (Fin 5)) + (V (oddFin k) : EuclideanSpace ℝ (Fin 5))
 
@@ -454,6 +465,7 @@ private lemma norm_v_better (j : Fin 10) : ‖v_better j‖ = 1 := by
   nlinarith only [hsq, norm_nonneg (v_better j)]
 
 /-- Better feasible point `V_better_ce : SphereConfig 5 10` with objective `-2163 / 125 < -17`. -/
+@[nolint defsWithUnderscore]
 noncomputable def V_better_ce : SphereConfig 5 10 :=
   fun j ↦ ⟨v_better j, by rw [Metric.mem_sphere, dist_zero_right, norm_v_better j]⟩
 

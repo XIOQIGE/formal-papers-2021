@@ -19,7 +19,7 @@ constants for the Discrete Element Method (DEM) sea-ice floe model, superfloe pa
 and Lagrangian data assimilation system of Chen, Deng, and Stechmann (`arXiv:2105.13569`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_13569
 
@@ -42,7 +42,7 @@ class IsPhysicalFloe (floe : CylindricalFloe) : Prop where
   /-- Strictly positive sea-ice density. -/
   density_pos : 0 < floe.density
 
-@[simp, grind =]
+@[grind =]
 theorem isPhysicalFloe_iff (floe : CylindricalFloe) :
     IsPhysicalFloe floe ↔ 0 < floe.radius ∧ 0 < floe.thickness ∧ 0 < floe.density :=
   ⟨fun h ↦ ⟨h.radius_pos, h.thickness_pos, h.density_pos⟩,
@@ -80,14 +80,14 @@ class IsPhysicalContactParams (p : FloeContactParams) : Prop where
   /-- Nonnegative Coulomb friction coefficient. -/
   frictionCoeff_nonneg : 0 ≤ p.frictionCoeff
 
-@[simp, grind =]
+@[grind =]
 theorem isPhysicalContactParams_iff (p : FloeContactParams) :
     IsPhysicalContactParams p ↔
       0 < p.youngModulus ∧ 0 ≤ p.shearModulus ∧ 0 ≤ p.frictionCoeff :=
   ⟨fun h ↦ ⟨h.youngModulus_pos, h.shearModulus_nonneg, h.frictionCoeff_nonneg⟩,
     fun ⟨hE, hG, hμ⟩ ↦ ⟨hE, hG, hμ⟩⟩
 
-/-- 2D Fourier ocean mode $(\mathbf{k}, \zeta)$ (`\eqref{eq:ofm}`, lines 300–305). -/
+/-- 2D Fourier ocean mode $(\mathbf{k}, \zeta)$ (Eq. (2.9), lines 300–305). -/
 @[ext]
 structure OceanModeSpec where
   /-- Two-dimensional Fourier wavenumber $\mathbf{k} = (k_1, k_2) \in \mathbb{Z}^2$. -/
@@ -110,7 +110,7 @@ class IsDampedOceanMode (m : OceanModeSpec) : Prop where
   /-- Nonnegativity of the stochastic noise amplitude. -/
   noiseAmp_nonneg : 0 ≤ m.noiseAmp
 
-@[simp, grind =]
+@[grind =]
 theorem isDampedOceanMode_iff (m : OceanModeSpec) :
     IsDampedOceanMode m ↔ 0 < m.damping ∧ 0 ≤ m.noiseAmp :=
   ⟨fun h ↦ ⟨h.damping_pos, h.noiseAmp_nonneg⟩, fun ⟨hd, hσ⟩ ↦ ⟨hd, hσ⟩⟩
@@ -127,7 +127,7 @@ structure FloeParticle where
 def demStateDim (numFloes oceanDof : ℕ) : ℕ := 6 * numFloes + oceanDof
 
 theorem demStateDim_def (numFloes oceanDof : ℕ) :
-    demStateDim numFloes oceanDof = 6 * numFloes + oceanDof := rfl
+    demStateDim numFloes oceanDof = 6 * numFloes + oceanDof := by rfl
 
 theorem demStateDim_le_of_le {L_r L D_o : ℕ} (hL : L_r ≤ L) :
     demStateDim L_r D_o ≤ demStateDim L D_o := by rw [demStateDim_def, demStateDim_def]; omega
@@ -153,12 +153,12 @@ structure FloePartialObs (L₀ : ℕ) where
 /-- Standard sea-ice mass density $\rho_{\mathrm{ice}} = 900\,\mathrm{kg}/\mathrm{m}^3$
 (Table 2). -/
 noncomputable def table2IceDensity : ℝ := 900
-theorem table2IceDensity_def : table2IceDensity = 900 := rfl
+theorem table2IceDensity_def : table2IceDensity = 900 := by rfl
 theorem table2IceDensity_pos : 0 < table2IceDensity := by rw [table2IceDensity_def]; norm_num
 
 /-- Standard seawater mass density $\rho_o = 10^3\,\mathrm{kg}/\mathrm{m}^3$ (Table 2). -/
 noncomputable def table2SeawaterDensity : ℝ := 1000
-theorem table2SeawaterDensity_def : table2SeawaterDensity = 1000 := rfl
+theorem table2SeawaterDensity_def : table2SeawaterDensity = 1000 := by rfl
 
 /-- Distinctness of sea-ice density ($900$) and seawater density ($1000$) despite the colliding
 $\rho_o$ symbol in Table 2 (lines 843, 855). -/
@@ -167,7 +167,7 @@ theorem table2IceDensity_ne_seawaterDensity : table2IceDensity ≠ table2Seawate
 
 /-- Dimensionless quadratic ocean drag coefficient $d_o = 3 \times 10^{-3}$ (Table 2). -/
 noncomputable def table2OceanDragCoeff : ℝ := 3 / 1000
-theorem table2OceanDragCoeff_def : table2OceanDragCoeff = 3 / 1000 := rfl
+theorem table2OceanDragCoeff_def : table2OceanDragCoeff = 3 / 1000 := by rfl
 
 /-- Benchmark pairwise elastic-frictional sea-ice contact parameters
 ($E^{lj} = G^{lj} = 1.25 \times 10^8\,\mathrm{Pa}$, $\mu^{lj} = 0.2$, Table 2). -/
@@ -177,7 +177,7 @@ noncomputable def table2ContactParams : FloeContactParams where
   frictionCoeff := 1 / 5
 
 theorem table2ContactParams_def :
-    table2ContactParams = ⟨125000000, 125000000, 1 / 5⟩ := rfl
+    table2ContactParams = ⟨125000000, 125000000, 1 / 5⟩ := by rfl
 
 instance instIsPhysicalContactParams_table2ContactParams :
     IsPhysicalContactParams table2ContactParams where
@@ -188,11 +188,11 @@ instance instIsPhysicalContactParams_table2ContactParams :
 /-- Benchmark position observation error standard deviation $\sigma_{\mathbf{x}} = 80\,\mathrm{m}$.
 -/
 noncomputable def table2ObsPosNoiseStd : ℝ := 80
-theorem table2ObsPosNoiseStd_def : table2ObsPosNoiseStd = 80 := rfl
+theorem table2ObsPosNoiseStd_def : table2ObsPosNoiseStd = 80 := by rfl
 
 /-- Benchmark angular observation error standard deviation $\sigma_\Omega = 0.01\,\mathrm{rad}$. -/
 noncomputable def table2ObsAngleNoiseStd : ℝ := 1 / 100
-theorem table2ObsAngleNoiseStd_def : table2ObsAngleNoiseStd = 1 / 100 := rfl
+theorem table2ObsAngleNoiseStd_def : table2ObsAngleNoiseStd = 1 / 100 := by rfl
 
 theorem table2ObsNoise_pos : 0 < table2ObsPosNoiseStd ∧ 0 < table2ObsAngleNoiseStd :=
   ⟨by rw [table2ObsPosNoiseStd_def]; norm_num, by rw [table2ObsAngleNoiseStd_def]; norm_num⟩
@@ -200,12 +200,12 @@ theorem table2ObsNoise_pos : 0 < table2ObsPosNoiseStd ∧ 0 < table2ObsAngleNois
 /-- Benchmark large cylindrical floe ($r = 4.22\,\mathrm{km} = 4220\,\mathrm{m}$,
 $h = 2.54\,\mathrm{m}$, $\rho_{\mathrm{ice}} = 900\,\mathrm{kg}/\mathrm{m}^3$, Table 1). -/
 noncomputable def sampleLargeFloe : CylindricalFloe := ⟨4220, 254 / 100, table2IceDensity⟩
-theorem sampleLargeFloe_def : sampleLargeFloe = ⟨4220, 254 / 100, table2IceDensity⟩ := rfl
+theorem sampleLargeFloe_def : sampleLargeFloe = ⟨4220, 254 / 100, table2IceDensity⟩ := by rfl
 
 /-- Benchmark small cylindrical floe ($r = 1.51\,\mathrm{km} = 1510\,\mathrm{m}$,
 $h = 0.19\,\mathrm{m}$, $\rho_{\mathrm{ice}} = 900\,\mathrm{kg}/\mathrm{m}^3$, Table 1). -/
 noncomputable def sampleSmallFloe : CylindricalFloe := ⟨1510, 19 / 100, table2IceDensity⟩
-theorem sampleSmallFloe_def : sampleSmallFloe = ⟨1510, 19 / 100, table2IceDensity⟩ := rfl
+theorem sampleSmallFloe_def : sampleSmallFloe = ⟨1510, 19 / 100, table2IceDensity⟩ := by rfl
 
 instance instIsPhysicalFloe_sampleLargeFloe : IsPhysicalFloe sampleLargeFloe where
   radius_pos := by norm_num [sampleLargeFloe_def]

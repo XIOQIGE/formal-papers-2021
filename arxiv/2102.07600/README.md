@@ -21,7 +21,7 @@ elastic strings*, `arXiv:2102.07600`, `LongMotionSLStrings2.tex`.
 Each entry below records a mathematical discrepancy in the compiled source text where the
 literally printed statement is false under the paper's standing assumptions, together with the
 formally verified counterexample and the adjusted formulations proved under standard Lean axioms in
-`Papers/arxiv-2102.07600/`.
+`Papers/arxiv_2102_07600/`.
 
 ---
 
@@ -43,13 +43,16 @@ formally verified counterexample and the adjusted formulations proved under stan
     $[0,\infty)$.
   - `Papers.arxiv_2102_07600.IsShockSolutionOn.not_memLp_top_partialT` (`WaveDomain.lean`):
     no classical shock solution with $\zeta > 0$ has $\partial_t \chi \in L^\infty([0,\infty) \times [0,T])$.
-- **Formalization**: Interpret the boundedness conditions as local boundedness ($L^\infty_{\mathrm{loc}}$),
-  which holds automatically from the $C^1$/$C^2$ regularity requirements (`IsShockFrontInitialData`
-  and `IsShockSolutionOn` in `ShockData.lean`). Note also that at the shock interface $s = \sigma_0$
-  (respectively $s = \sigma(t)$), the inextensible-segment formulas $\chi_1(s) = 0$ and
-  $N_0(s) > N_1$ (respectively $N(s,t) > N_1$) hold on the half-open segment $[0,\sigma_0)$
-  (respectively $[0,\sigma(t))$) rather than simultaneously with the extensible-side values
-  $\chi_1(\sigma_0^+) > 0$ and $N_0(\sigma_0^+) < N_1$ at the interface point.
+- **Formalization**: Interpret the velocity boundedness conditions as local boundedness
+  ($L^\infty_{\mathrm{loc}}$), which holds automatically from the $C^1$/$C^2$ regularity
+  requirements (`IsShockFrontInitialData` and `IsShockSolutionOn` in `ShockData.lean`); the
+  tension bounds $N_0 \in L^\infty([0,\infty))$ and $N \in L^\infty([0,T]\times[0,\infty))$ follow
+  automatically from $\eta < N < N_1$ on the extensible segment and the Rankine–Hugoniot formulas
+  on the inextensible segment. Note also that at the shock interface $s = \sigma_0$ (respectively
+  $s = \sigma(t)$), the inextensible-segment formulas $\chi_1(s) = 0$ and $N_0(s) > N_1$
+  (respectively $N(s,t) > N_1$) hold on the half-open segment $[0,\sigma_0)$ (respectively
+  $[0,\sigma(t))$) rather than simultaneously with the extensible-side values $\chi_1(\sigma_0^+) > 0$
+  and $N_0(\sigma_0^+) < N_1$ at the interface point.
 
 ---
 
@@ -165,51 +168,61 @@ This formalization covers all definitions, propositions, theorems, and construct
 All declarations live in `namespace Papers.arxiv_2102_07600` and are proved under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
+## Source Correspondence
+
+| TeX Item | Label | Source Span | Lean Declaration(s) |
+| :--- | :--- | :--- | :--- |
+| Definition 3.1 | `d:diss_data` | `LongMotionSLStrings2.tex:947-971` | `Papers.arxiv_2102_07600.IsShockFrontInitialData` |
+| Definition 3.2 | `d:diss_solution` | `LongMotionSLStrings2.tex:983-1019` | `Papers.arxiv_2102_07600.IsShockSolutionOn`, `IsShockSolutionOnIco`, `IsMaximalShockSolution` |
+| Theorem 3.3 | `p:wellposedness` | `LongMotionSLStrings2.tex:1025-1028` | `Papers.arxiv_2102_07600.wellposedness`, `maximal_shock_solution_exists` |
+| Proposition 3.4 | `p:cont_criterion` | `LongMotionSLStrings2.tex:1097-1115` | `Papers.arxiv_2102_07600.continuation_criterion`, `continuation_criterion_of_bddAbove`, `continuation_criterion_counterexample` |
+| Proposition 3.5 | `p:diss` | `LongMotionSLStrings2.tex:1121-1136` | `Papers.arxiv_2102_07600.dissipation_energy_balance` |
+| Proposition 4.1 | `p:solutions_g0` | `LongMotionSLStrings2.tex:1196-1207` | `Papers.arxiv_2102_07600.piecewiseConst_isMaximalShockSolution`, `piecewiseConst_unique_maximal` |
+| Theorem 4.2 | `t:asymptotic_stability` | `LongMotionSLStrings2.tex:1267-1290` | `Papers.arxiv_2102_07600.zeroZeta_asymptotic_stability`, `zeroZeta_asymptotic_stability_sSup`, `zeroZeta_quantifier_order_counterexample` |
+| Theorem 4.3 | `t:asymptotic_stability_poszeta` | `LongMotionSLStrings2.tex:1388-1415` | `Papers.arxiv_2102_07600.posZeta_asymptotic_stability`, `posZeta_asymptotic_stability_sSup`, `posZeta_shock_front_blowup`, `posZeta_tension_blowup` |
+
 ## Module Map
 
-- `Papers/arxiv-2102.07600.lean`: umbrella export module for the entire formalization.
-- `Papers/arxiv-2102.07600/Defs.lean`: standing parameters (`StringParams`), `blowupTime`,
+- `Papers/arxiv_2102_07600/Defs.lean`: standing parameters (`StringParams`), `blowupTime`,
   `finalTime`, stored energy density, Rankine–Hugoniot tension jump and Lax entropy speed bound,
   space-time regions, boundary-aware partial derivatives (`partialS`, `partialT`), and unique
   differentiability on `extensibleRegion` and `charDomain`.
-- `Papers/arxiv-2102.07600/HalfLineExtension.lean`: $C^1$ and $C^2$ half-line initial-data
+- `Papers/arxiv_2102_07600/HalfLineExtension.lean`: $C^1$ and $C^2$ half-line initial-data
   extensions preserving strict $(\eta, N_1)$ derivative bounds.
-- `Papers/arxiv-2102.07600/ShockData.lean`: Definition 3.1 (`IsShockFrontInitialData`), simple
+- `Papers/arxiv_2102_07600/ShockData.lean`: Definition 3.1 (`IsShockFrontInitialData`), simple
   initial data class, Definition 3.2 (`IsShockSolutionOn`, `IsShockSolutionOnIco`,
   `IsMaximalShockSolution`), uniqueness of the shock front, `T ≤ T(ζ)`, and the $L^\infty$
   velocity discrepancy for initial data when $\zeta > 0$.
-- `Papers/arxiv-2102.07600/WaveExtension.lean`: global d'Alembert extension `barChi` via
+- `Papers/arxiv_2102_07600/WaveExtension.lean`: global d'Alembert extension `barChi` via
   `TauCeti.PDE.dAlembert`, $C^2$ regularity, first and second derivatives, wave equation, and
   asymptotic/local tension bounds.
-- `Papers/arxiv-2102.07600/WaveDomain.lean`: finite-speed-of-propagation identification
+- `Papers/arxiv_2102_07600/WaveDomain.lean`: finite-speed-of-propagation identification
   `χ = barChi` on the extensible region, derivative identifications, and the $L^\infty$ velocity
   discrepancy for solutions when $\zeta > 0$.
-- `Papers/arxiv-2102.07600/WellPosedness.lean`: Theorem 3.3 (`wellposedness`), arbitrary-horizon
+- `Papers/arxiv_2102_07600/WellPosedness.lean`: Theorem 3.3 (`wellposedness`), arbitrary-horizon
   uniqueness (`shockSolutionOn_unique`, `shockSolutionOnIco_unique`), local continuation at
   arbitrary pre-blow-up time `T₀ < T(ζ)` via the implicit function theorem, and existence and
   uniqueness of maximal shock solutions (`maximal_shock_solution_exists`).
-- `Papers/arxiv-2102.07600/Dissipation.lean`: smooth 3D energy balance (`smooth_energy_balance`)
+- `Papers/arxiv_2102_07600/Dissipation.lean`: smooth 3D energy balance (`smooth_energy_balance`)
   and Proposition 3.5 (`dissipation_energy_balance`) with non-vacuity witnesses.
-- `Papers/arxiv-2102.07600/PiecewiseConstant.lean`: Proposition 4.1 (`piecewiseConst_*`),
+- `Papers/arxiv_2102_07600/PiecewiseConstant.lean`: Proposition 4.1 (`piecewiseConst_*`),
   explicit state-variable formulas, maximal existence on `[0, T(ζ))`, and uniqueness.
-- `Papers/arxiv-2102.07600/Continuation.lean`: amended Proposition 3.4
+- `Papers/arxiv_2102_07600/Continuation.lean`: amended Proposition 3.4
   (`continuation_criterion`, `continuation_criterion_of_bddAbove`), counterexample at `T = T(ζ)`
   (`continuation_criterion_counterexample`), and Section 4.2 $L^\infty$ instability
   (`linfty_instability_second_inextensible_segment`).
-- `Papers/arxiv-2102.07600/StabilityZeroZeta.lean`: amended Theorem 4.2
+- `Papers/arxiv_2102_07600/StabilityZeroZeta.lean`: amended Theorem 4.2
   (`zeroZeta_asymptotic_stability`, `zeroZeta_asymptotic_stability_sSup`), concrete non-vacuity
   witness (`zeroZeta_asymptotic_stability_nonvacuous`), and quantifier-order counterexample
   (`zeroZeta_quantifier_order_counterexample`).
-- `Papers/arxiv-2102.07600/StabilityPosZetaBootstrap.lean`: repaired and printed weighted
+- `Papers/arxiv_2102_07600/StabilityPosZetaBootstrap.lean`: repaired and printed weighted
   perturbation norms for $\zeta > 0$, initial-data tail bounds, `barChi` error estimates,
   integrating-factor shock-front representation, and closed bootstrap on `[0, T]` (`T < T(ζ)`).
-- `Papers/arxiv-2102.07600/StabilityPosZeta.lean`: amended Theorem 4.3
+- `Papers/arxiv_2102_07600/StabilityPosZeta.lean`: amended Theorem 4.3
   (`posZeta_asymptotic_stability`, `posZeta_asymptotic_stability_sSup`), finite-time full
   inextensibility (`posZeta_shock_front_blowup`), tension blow-up (`posZeta_tension_blowup`),
   and concrete non-vacuity witness (`posZeta_asymptotic_stability_nonvacuous`).
-- `Papers/arxiv-2102.07600/StabilityPosZetaErrata.lean`: formal counterexamples to the four
+- `Papers/arxiv_2102_07600/StabilityPosZetaErrata.lean`: formal counterexamples to the four
   discrepancies in printed Theorem 4.3 (`posZeta_printed_perturbation_unbounded`,
   `posZeta_printed_tension_ref_counterexample`, `posZeta_printed_mixed_deriv_counterexample`,
   `posZeta_quantifier_order_counterexample`).
-- `## Formalization Notes`: detailed record of all source discrepancies, counterexample
-  theorems, and adjusted formulations.

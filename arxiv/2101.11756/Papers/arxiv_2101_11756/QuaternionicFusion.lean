@@ -58,7 +58,7 @@ Formalization of the second half of Section 4 (`L1073-L1183`) of Iverson–King�
     (`lem_quat_hermitian_ortho_antiHermitian`) and dimension count.
   - `L1095-L1121`: $S(x)$ and orthogonal basis
     $\{x \mathrm{i} x^*, x \mathrm{j} x^*, x \mathrm{k} x^*\}$.
-  - Theorem 24 (``, `L1124-L1175`): `thm_cousin_object_a`,
+  - Theorem 24 (`L1124-L1175`): `thm_cousin_object_a`,
     `thm_cousin_object_b`, and `thm_cousin_object`.
   - `L1177-L1179`: `cor_tight_quat_two_design_fusion_frame` and the $d = 2$ realization of $6$
     subspaces of dimension $3$ in $\mathbb{R}^{10}$.
@@ -371,7 +371,6 @@ def quatPureSubspace {d : ℕ} (x : QSpace d) : Submodule ℝ (QuatMatSpace d) w
   smul_mem' := fun r _ ⟨z, hz, h⟩ ↦
     ⟨r • z, by simp [hz], by rw [h, quatRankOne_smul]⟩
 
-@[simp, grind =]
 theorem mem_quatPureSubspace_iff {d : ℕ} {x : QSpace d} {A : QuatMatSpace d} :
     A ∈ quatPureSubspace x ↔ ∃ z : ℍ[ℝ], z.re = 0 ∧ A = quatRankOne x z := Iff.rfl
 
@@ -390,7 +389,7 @@ def quatPureAntiHermSubspace {d : ℕ} (x : QSpace d) :
 @[simp, grind =]
 theorem mem_quatPureAntiHermSubspace_iff {d : ℕ} {x : QSpace d}
     {B : quatAntiHermitianSubspace d} :
-    B ∈ quatPureAntiHermSubspace x ↔ (B : QuatMatSpace d) ∈ quatPureSubspace x := Iff.rfl
+    B ∈ quatPureAntiHermSubspace x ↔ (B : QuatMatSpace d) ∈ quatPureSubspace x := by rfl
 
 /-- Quaternionic inner-product trace identity:
 $\langle x u x^*, y v y^* \rangle = \mathrm{Re}(\overline{u} (x^* y) v (y^* x))$. -/
@@ -546,7 +545,7 @@ theorem finrank_quatPureAntiHermSubspace {d : ℕ} {x : QSpace d} (hx : x ≠ 0)
 
 end PureSubspace
 
-/-! ### 6. Equi-isoclinic and Tight Fusion Frames (``, `L1124-L1179`) -/
+/-! ### 6. Equi-isoclinic and Tight Fusion Frames (Theorem 24, `L1124-L1179`) -/
 
 section CousinObject
 
@@ -727,6 +726,14 @@ def quatTetrahedron : Fin 4 → ℍ[ℝ]
   | 2 => (Real.sqrt 3)⁻¹ • ⟨0, -1, 1, -1⟩
   | 3 => (Real.sqrt 3)⁻¹ • ⟨0, -1, -1, 1⟩
 
+theorem quatTetrahedron_def (s : Fin 4) :
+    quatTetrahedron s = match s with
+      | 0 => (Real.sqrt 3)⁻¹ • ⟨0, 1, 1, 1⟩
+      | 1 => (Real.sqrt 3)⁻¹ • ⟨0, 1, -1, -1⟩
+      | 2 => (Real.sqrt 3)⁻¹ • ⟨0, -1, 1, -1⟩
+      | 3 => (Real.sqrt 3)⁻¹ • ⟨0, -1, -1, 1⟩ := by
+  fin_cases s <;> rfl
+
 private lemma quatTetrahedron_re (s : Fin 4) : (quatTetrahedron s).re = 0 := by
   fin_cases s <;> simp [quatTetrahedron]
 
@@ -746,6 +753,10 @@ private lemma star_real_smul (r : ℝ) (q : ℍ[ℝ]) : star (r • q) = r • s
 def quatFourSimplex : Fin 5 → ℍ[ℝ] :=
   Fin.cons 1 fun s : Fin 4 ↦
     (-1 / 4 : ℝ) • (1 : ℍ[ℝ]) + (Real.sqrt 15 / 4) • quatTetrahedron s
+
+theorem quatFourSimplex_def :
+    quatFourSimplex = Fin.cons 1 (fun s : Fin 4 ↦
+      (-1 / 4 : ℝ) • (1 : ℍ[ℝ]) + (Real.sqrt 15 / 4) • quatTetrahedron s) := by rfl
 
 private lemma quatFourSimplex_star_mul_re (r₁ r₂ : Fin 5) :
     (star (quatFourSimplex r₁) * quatFourSimplex r₂).re = if r₁ = r₂ then 1 else -1 / 4 := by
@@ -778,6 +789,11 @@ $\mathbb{HP}^1 \cong S^4$, forming an explicit tight projective $2$-design. -/
 def quatSimplexTwo : Fin 6 → QSpace 2 :=
   Fin.cons (WithLp.toLp 2 ![1, 0]) fun r : Fin 5 ↦
     WithLp.toLp 2 ![Real.sqrt (2 / 5) • (1 : ℍ[ℝ]), Real.sqrt (3 / 5) • quatFourSimplex r]
+
+theorem quatSimplexTwo_def :
+    quatSimplexTwo = Fin.cons (WithLp.toLp 2 ![1, 0]) (fun r : Fin 5 ↦
+      WithLp.toLp 2 ![Real.sqrt (2 / 5) • (1 : ℍ[ℝ]), Real.sqrt (3 / 5) • quatFourSimplex r]) := by
+  rfl
 
 /-- Every vector in `quatSimplexTwo` has unit $L^2$ norm. -/
 theorem norm_quatSimplexTwo (k : Fin 6) : ‖quatSimplexTwo k‖ = 1 := by
@@ -875,6 +891,9 @@ theorem isQuatTightProjectiveTwoDesign_quatSimplexTwo :
 $10$-dimensional real Hilbert space `quatAntiHermitianSubspace 2`. -/
 def quatSimplexTwoSubspaces : Fin 6 → Submodule ℝ (quatAntiHermitianSubspace 2) :=
   fun k ↦ quatPureAntiHermSubspace (quatSimplexTwo k)
+
+theorem quatSimplexTwoSubspaces_def (k : Fin 6) :
+    quatSimplexTwoSubspaces k = quatPureAntiHermSubspace (quatSimplexTwo k) := by rfl
 
 /-- The $6$ subspaces `quatSimplexTwoSubspaces` have dimension $3$ and form an equi-isoclinic
 tight fusion frame in the $10$-dimensional anti-Hermitian space `quatAntiHermitianSubspace 2`. -/

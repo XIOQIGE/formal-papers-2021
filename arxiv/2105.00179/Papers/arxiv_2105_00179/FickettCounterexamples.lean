@@ -12,13 +12,15 @@ no endorsement by the original author or copyright holder is implied.
 See README.md.
 -/
 
-public import Papers.arxiv_2105_00179.Defs
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import PaperLib.Topology.MetricSpace.QuasiIsometry
+import Papers.arxiv_2105_00179.Defs
 
 /-!
 # Sharpness Counterexamples and Refutation of Unnormalized Fickett Bound
 
 This module formalizes counterexamples to the unnormalized statement of Fickett's stability
-theorem (`\label{thm:fickett}`, `\label{eq:fickett}`) on bounded subsets of $\mathbb{R}^n$,
+theorem (Theorem 1.1, eq. (1.3), `main.tex:196`–`206`) on bounded subsets of $\mathbb{R}^n$,
 showing that the uniform bound $27 \varepsilon^{1/2^n}$ fails both without an upper bound on
 $\mathrm{diam}(D)$ and when $\mathrm{diam}(D) \le 1$ with $\varepsilon > 1$ arbitrarily large.
 It also establishes the direct refutation of the literal unnormalized statement together with

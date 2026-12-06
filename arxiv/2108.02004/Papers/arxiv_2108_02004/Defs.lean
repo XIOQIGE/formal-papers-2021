@@ -54,7 +54,7 @@ with restricted conditions* (`arXiv:2108.02004v1`).
     `frobenius_ten_eleven_eightyNine`.
   - §1 & §2 residue classes $\mathcal{C}_m$ (lines 84, 198): `residueClass`, `multiplesOfEleven`,
     `posMultiplesOfEleven`.
-  - §2 Fact (``, line 200): `exists_unique_mod_eleven_residue`,
+  - §2 Fact (lines 199–201): `exists_unique_mod_eleven_residue`,
     `exists_unique_residueClass_of_ge_hundred`, `mem_posMultiplesOfEleven_or_residueClass`.
   - §3 bounded-$a$ restriction (line 547): `restrictedA`.
 
@@ -63,13 +63,13 @@ with restricted conditions* (`arXiv:2108.02004v1`).
 - Under the paper's definition $\mathcal{A} = \{10a + 11b \mid \gcd(a,b)=1, a \ge 1, b \ge 2a+1\}$,
   every element of $\mathcal{A}$ is at least $43$ (`fortyThree_le_of_mem_A`), so
   $11 \notin \mathcal{A}$ (`eleven_not_mem_A`). The paper's prime list (§2, line 90), line 137,
-  Proposition 3(c) (``, line 145), and Table 1 (``, line 494)
-  occasionally treat $11$ (and $1, 8$ in Table 1, belonging to
-  $\mathrm{Per}(F_4) = \mathcal{A} \cup \{1, 8, 11\}$) as if included; see
-  `README.md#formalization-notes`.
+  Proposition 3(c) (lines 144–145), and Table 1 (line 494) occasionally treat $11$ (and $1, 8$ in
+  Table 1, belonging to $\mathrm{Per}(F_4) = \mathcal{A} \cup \{1, 8, 11\}$) as if included.
+- In Section 3 (line 547), the paper prints $1 \ge a \ge 10$ (an empty range) instead of the
+  intended $1 \le a \le 10$ (`restrictedA 10`). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2108_02004
 
@@ -77,28 +77,28 @@ namespace Papers.arxiv_2108_02004
 
 /-- The restricted numerical-semigroup subset
 $\mathcal{A} = \{10a + 11b \mid \gcd(a,b) = 1,\, a \ge 1,\, b \ge 2a + 1\} \subseteq \mathbb{N}$. -/
-def A : Set ℕ :=
+@[expose] def A : Set ℕ :=
   {n | ∃ a b : ℕ, Nat.Coprime a b ∧ 1 ≤ a ∧ 2 * a + 1 ≤ b ∧ n = 10 * a + 11 * b}
 
 /-- The complement $\mathcal{NA} = \mathbb{N} \setminus \mathcal{A}$. -/
-def NA : Set ℕ :=
+@[expose] def NA : Set ℕ :=
   Set.univ \ A
 
 /-- The arithmetic progression $\mathcal{C}_m = \{10m + 11k \mid k \ge 0\}$
 for $m \in \mathbb{N}$. -/
-def residueClass (m : ℕ) : Set ℕ :=
+@[expose] def residueClass (m : ℕ) : Set ℕ :=
   {n | ∃ k : ℕ, n = 10 * m + 11 * k}
 
 /-- The set of natural-number multiples of $11$. -/
-def multiplesOfEleven : Set ℕ :=
+@[expose] def multiplesOfEleven : Set ℕ :=
   {n | ∃ k : ℕ, n = 11 * k}
 
 /-- The set of positive multiples of $11$, $\{11k \mid k \ge 1\}$. -/
-def posMultiplesOfEleven : Set ℕ :=
+@[expose] def posMultiplesOfEleven : Set ℕ :=
   {n | ∃ k : ℕ, 1 ≤ k ∧ n = 11 * k}
 
 /-- The further-restricted subset of $\mathcal{A}$ where $1 \le a \le a_{\max}$. -/
-def restrictedA (aMax : ℕ) : Set ℕ :=
+@[expose] def restrictedA (aMax : ℕ) : Set ℕ :=
   {n | ∃ a b : ℕ,
     Nat.Coprime a b ∧ 1 ≤ a ∧ a ≤ aMax ∧ 2 * a + 1 ≤ b ∧ n = 10 * a + 11 * b}
 
@@ -162,7 +162,7 @@ theorem fortyThree_mem_A : 43 ∈ A :=
 
 /-- Boolean decision procedure checking whether $n \in \mathcal{A}$ by searching
 $1 \le a \le n / 10$ with $11 \mid (n - 10a)$ and $b = (n - 10a) / 11 \ge 2a + 1$ coprime to $a$. -/
-def isInA (n : ℕ) : Bool :=
+@[expose] def isInA (n : ℕ) : Bool :=
   (List.range (n / 10 + 1)).any fun a =>
     let rem := n - 10 * a
     let b := rem / 11

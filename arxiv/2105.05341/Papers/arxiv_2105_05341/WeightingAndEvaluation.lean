@@ -44,7 +44,7 @@ standard Lean axioms.
 ## Source correspondence
 
 From `main.tex` (`arXiv:2105.05341v1`):
-- Section 5 (``, ``, ``): `minMaxScale`,
+- Section 5 (Eq. (16), Eq. (17), Eq. (18)): `minMaxScale`,
   `simpleLossWeights`, `weightedDesignMatrix`, `segmentPartitionEntropy`,
   `iterativeEntropyWeightStep`, `iterativeEntropyWeights`.
 - Section 6 (line 497) & Section 7.1 (line 741): `adjustedRandIndex`, `segmentLabel`,
@@ -55,7 +55,7 @@ From `main.tex` (`arXiv:2105.05341v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Set
 open scoped BigOperators
@@ -68,6 +68,7 @@ open InformationTheory.Coding (Nucleotide)
 
 /-- Min-max scaling transformation `ℱ(x_j) = 1 - (x_j - min x) / (max x - min x)` over a
 nonempty finite vector `vals : Fin V → ℝ`. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def minMaxScale {V : ℕ} (vals : Fin V → ℝ) (j : Fin V) : ℝ :=
   let S := Finset.univ.image vals
   let hS : S.Nonempty := ⟨vals j, Finset.mem_image_of_mem vals (Finset.mem_univ j)⟩
@@ -112,6 +113,7 @@ theorem one_le_sum_minMaxScale {V : ℕ} (vals : Fin V → ℝ) (hV : 0 < V) :
   exact hj₀_eq ▸ Finset.single_le_sum (fun j _ ↦ minMaxScale_nonneg vals j) (Finset.mem_univ j₀)
 
 /-- Simple loss-based relevance weights `w^{(j)} = ℱ(L^{(j)}) / ∑ k, ℱ(L^{(k)})`. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def simpleLossWeights {V : ℕ} (L : Fin V → ℝ) : Fin V → ℝ :=
   fun j ↦ minMaxScale L j / ∑ k : Fin V, minMaxScale L k
 lemma simpleLossWeights_def {V : ℕ} (L : Fin V → ℝ) (j : Fin V) :
@@ -126,6 +128,7 @@ theorem sum_simpleLossWeights_eq_one {V : ℕ} (L : Fin V → ℝ) (hV : 0 < V) 
   exact div_self (ne_of_gt (lt_of_lt_of_le zero_lt_one (one_le_sum_minMaxScale L hV)))
 
 /-- Column-weighted design matrix `ℳ^{weighted}` scaling each column `j` of `M` by `w j`. -/
+@[nolint defsWithUnderscore, expose]
 def weightedDesignMatrix {N V : ℕ} (M : Matrix (Fin N) (Fin V) ℝ) (w : Fin V → ℝ) :
     Matrix (Fin N) (Fin V) ℝ := Matrix.of fun t j ↦ M t j * w j
 lemma weightedDesignMatrix_def {N V : ℕ} (M : Matrix (Fin N) (Fin V) ℝ) (w : Fin V → ℝ) :
@@ -140,6 +143,7 @@ theorem weightedDesignMatrix_eq_mul_diagonal {N V : ℕ} (M : Matrix (Fin N) (Fi
 
 /-- Shannon entropy `H(B) = -∑ i, (|B ∩ S_i| / |B|) log (|B ∩ S_i| / |B|)` of a sample subset
 `B : Finset ℕ` across the segments `S_i` of `segmentIntervals N τ`. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def segmentPartitionEntropy (B : Finset ℕ) (N : ℕ) (τ : List ℕ) : ℝ :=
   ((segmentIntervals N τ).map fun ab ↦
     Real.negMulLog (((B ∩ Finset.Ioc ab.1 ab.2).card : ℝ) / (B.card : ℝ))).sum
@@ -187,6 +191,7 @@ private lemma sum_segmentPartitionProb_eq_one (B : Finset ℕ) (N : ℕ) (τ : L
 
 /-- Empirical probability mass function induced by intersecting a nonempty subset
 `B ⊆ {1, ..., N}` with the segments of `segmentIntervals N τ`. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def segmentPartitionPMF (B : Finset ℕ) (N : ℕ) (τ : List ℕ)
     (hB : B.Nonempty) (hBN : B ⊆ Finset.Icc 1 N) :
     PMF (Fin (segmentIntervals N τ).length) :=
@@ -235,6 +240,7 @@ theorem segmentPartitionEntropy_le_log (B : Finset ℕ) (N : ℕ) (τ : List ℕ
 
 /-- One iterative entropy weight update step
 `w_{c+1}^{(j)} = 0.5 * w_c^{(j)} + 0.5 * ℱ(H_c^{(j)}) / ∑ k, ℱ(H_c^{(k)})`. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def iterativeEntropyWeightStep {V : ℕ} (w H : Fin V → ℝ) : Fin V → ℝ :=
   fun j ↦ (1 / 2 : ℝ) * w j + (1 / 2 : ℝ) * (minMaxScale H j / ∑ k : Fin V, minMaxScale H k)
 lemma iterativeEntropyWeightStep_def {V : ℕ} (w H : Fin V → ℝ) (j : Fin V) :
@@ -261,8 +267,9 @@ theorem iterativeEntropyWeightStep_sum_eq_one {V : ℕ} (w H : Fin V → ℝ)
 /-- Full iterative entropy weight sequence `{w_c}_{c ≥ 0}` starting from initial weights `w₀`
 and updated at each step `c` using entropies `H c` via `iterativeEntropyWeightStep` (Eq. 18):
 `w_{c+1}^{(j)} = 0.5 * w_c^{(j)} + 0.5 * ℱ(H_c^{(j)}) / ∑ k, ℱ(H_c^{(k)})`. -/
-noncomputable def iterativeEntropyWeights {V : ℕ} (w₀ : Fin V → ℝ) (H : ℕ → Fin V → ℝ) :
-    ℕ → Fin V → ℝ
+@[nolint defsWithUnderscore, expose]
+noncomputable def iterativeEntropyWeights {V : ℕ} (w₀ : Fin V → ℝ)
+    (H : ℕ → Fin V → ℝ) : ℕ → Fin V → ℝ
   | 0 => w₀
   | c + 1 => iterativeEntropyWeightStep (iterativeEntropyWeights w₀ H c) (H c)
 
@@ -297,6 +304,7 @@ theorem sum_iterativeEntropyWeights_eq_one {V : ℕ} (w₀ : Fin V → ℝ) (H :
 
 /-- Hubert–Arabie Adjusted Rand Index (ARI) comparing two clusterings `u : α → β` and `v : α → γ`
 on a finite set `S : Finset α`. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def adjustedRandIndex {α β γ : Type*} [DecidableEq β] [DecidableEq γ]
     (S : Finset α) (u : α → β) (v : α → γ) : ℝ :=
   let U := S.image u; let V := S.image v
@@ -487,6 +495,7 @@ theorem example_adjustedRandIndex_self :
 
 /-- Segment cluster label `(cuts.filter (· < t)).length` assigning each time `t` to its segment
 index in the partition induced by `cuts`. -/
+@[nolint defsWithUnderscore, expose]
 def segmentLabel (cuts : List ℕ) (t : ℕ) : ℕ := (cuts.filter (· < t)).length
 lemma segmentLabel_def (cuts : List ℕ) (t : ℕ) :
     segmentLabel cuts t = (cuts.filter (· < t)).length := rfl
@@ -504,7 +513,7 @@ theorem segmentLabel_eq_of_mem_segmentIntervals {N a b t₁ t₂ : ℕ} {cuts : 
 
 /-- CpG dinucleotide binary encoding of a nucleotide sequence `X : ℕ → Nucleotide`: returns `1`
 if `X t = Nucleotide.C` and `X (t + 1) = Nucleotide.G`, and `0` otherwise. -/
-def cpgDinucleotideEncode (X : ℕ → Nucleotide) (t : ℕ) : ℕ :=
+@[nolint defsWithUnderscore, expose] def cpgDinucleotideEncode (X : ℕ → Nucleotide) (t : ℕ) : ℕ :=
   if X t = Nucleotide.C ∧ X (t + 1) = Nucleotide.G then 1 else 0
 lemma cpgDinucleotideEncode_def (X : ℕ → Nucleotide) (t : ℕ) :
     cpgDinucleotideEncode X t =

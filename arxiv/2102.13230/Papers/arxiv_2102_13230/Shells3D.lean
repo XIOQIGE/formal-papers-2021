@@ -9,16 +9,20 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2102_13230.ShellsLift
+public import Papers.arxiv_2102_13230.Defs
+public import Papers.arxiv_2102_13230.Shells2D
+
+import Papers.arxiv_2102_13230.ShellsLift
 
 /-!
 # Classification of 3-Lineal and 3-Cyclic Shells
 
 Formalizes Section 3.1–3.7 of Arocha and Fernández-Hidalgo (`arXiv:2102.13230`, `shells.tex`,
 lines 130–286):
-- **Truncation Lemma 3.7 (`trunca`)**: extending $3LW_m$ ($m \ge 5$) in a $3$-lineal shell can
-  only yield $3LW_{m+1}$, so any $3$-lineal shell whose first $m \ge 5$ facets realize $3LW_m$
-  is isomorphic to $3LW_k$ (`realizesModel_threeLW_of_init`,
+- **Truncation Lemma 3.7**: any $3$-lineal shell with $k$ facets containing
+  $3LW_5$ (as a $5$-facet subshell or subcomplex, or an initial $3LW_m$ prefix with $m \ge 5$) is
+  isomorphic to $3LW_k$ (`spansShell_threeLW_of_contains_threeLW5`,
+  `spansShell_threeLW_of_subcomplex_threeLW5`, `realizesModel_threeLW_of_init`,
   `spansShell_threeLW_of_realizesModel_init`, `spansShell_threeLW_of_spansShell_init`).
 - **Theorem 3.8 (`classification_threeLinealShell`)**: inductive facet-by-facet classification of
   all $3$-lineal shells into $3LW_k$ ($k \ge 2$), $3LE_4$, $3LE_5$, $3LE_6$, $LS_5$, $LF_6$, $LF_7$,
@@ -29,24 +33,24 @@ lines 130–286):
 
 ## Source correspondence & errata
 
-- `shells.tex` (Section 3, lines 130–286, Lemma 3.7 `trunca`,
+- `shells.tex` (Section 3, lines 130–286, Lemma 3.7,
   Theorems 3.8–3.9).
 - Source discrepancies: None for Lemma 3.7 and Theorem 3.8; see `README.md#formalization-notes` for
   the Theorem 3.9 $k = 3$ $3$-page book erratum.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2102_13230
 
-open Finset PreAbstractSimplicialComplex
+open Finset PreAbstractSimplicialComplex PaperLib.PreAbstractSimplicialComplex
 
 /-! ### 1. Model extension helpers and Fin-indexed lifted shell models -/
 
 section ModelExtensions
 
 /-- Extend a `k`-facet model `M` on `Fin m` by adding a new apex `Fin.last m` joined to `A`. -/
-def liftExtend {k m : ℕ} (M : Fin k → Finset (Fin m)) (A : Finset (Fin m)) :
+@[expose] def liftExtend {k m : ℕ} (M : Fin k → Finset (Fin m)) (A : Finset (Fin m)) :
     Fin (k + 1) → Finset (Fin (m + 1)) :=
   Fin.lastCases (insert (Fin.last m) (A.image Fin.castSucc))
     (fun i ↦ (M i).image Fin.castSucc)
@@ -56,8 +60,8 @@ theorem realizesModel_map_equiv {V : Type*} [DecidableEq V] {k m₁ m₂ : ℕ}
     {H : Fin k → Finset V} {M₁ : Fin k → Finset (Fin m₁)} {M₂ : Fin k → Finset (Fin m₂)}
     (hreal : RealizesModel H M₁) (e : Fin m₁ ≃ Fin m₂)
     (he : ∀ i : Fin k, (M₁ i).image e = M₂ i) : RealizesModel H M₂ := by
-  obtain ⟨f, hfinj, hfeq⟩ := hreal
-  refine ⟨f ∘ e.symm, hfinj.comp e.symm.injective, fun i ↦ ?_⟩
+  obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp hreal
+  refine realizesModel_iff.mpr ⟨f ∘ e.symm, hfinj.comp e.symm.injective, fun i ↦ ?_⟩
   rw [← he i, Finset.image_image, hfeq i]
   congr 1; funext x; simp
 
@@ -77,7 +81,7 @@ theorem realizesModel_extend_four {V : Type*} [DecidableEq V] {k m : ℕ}
     (hcard_last : (H (Fin.last k)).card = 4) {A : Finset (Fin m)} (hA : A.card = 4)
     (hfilter : Finset.univ.filter (fun r : Fin m ↦ f r ∈ H (Fin.last k)) = A) :
     RealizesModel H (Fin.lastCases A M) := by
-  refine ⟨f, hfinj, fun i ↦ Fin.lastCases ?_ (fun j ↦ ?_) i⟩
+  refine realizesModel_iff.mpr ⟨f, hfinj, fun i ↦ Fin.lastCases ?_ (fun j ↦ ?_) i⟩
   · simp only [Fin.lastCases_last]
     have hsub : A.image f ⊆ H (Fin.last k) := fun x hx ↦ by
       obtain ⟨r, hrA, rfl⟩ := Finset.mem_image.mp hx
@@ -119,29 +123,29 @@ theorem realizesModel_extend_three {V : Type*} [DecidableEq V] {k m : ℕ}
     · rw [hf'_cast, hf'_cast] at hab
       exact congrArg Fin.castSucc (hfinj hab)
   have hcomp : f' ∘ Fin.castSucc = f := funext hf'_cast
-  refine ⟨f', hf'_inj, fun i ↦ Fin.lastCases ?_ (fun j ↦ ?_) i⟩
+  refine realizesModel_iff.mpr ⟨f', hf'_inj, fun i ↦ Fin.lastCases ?_ (fun j ↦ ?_) i⟩
   · simp only [liftExtend, Fin.lastCases_last, Finset.image_insert, Finset.image_image,
       hf'_last, hcomp, hlast_eq]
   · simp only [liftExtend, Fin.lastCases_castSucc, Finset.image_image, hcomp, hfeq j]
 
 /-- `Fin 6`-indexed presentation of `facets3LE4`. -/
-def facets3LE4Fin : Fin 4 → Finset (Fin 6) :=
+@[expose] def facets3LE4Fin : Fin 4 → Finset (Fin 6) :=
   ![{0, 1, 2, 5}, {1, 2, 3, 5}, {4, 2, 3, 5}, {0, 4, 3, 5}]
 
 /-- `Fin 7`-indexed presentation of `facets3LE5`. -/
-def facets3LE5Fin : Fin 5 → Finset (Fin 7) :=
+@[expose] def facets3LE5Fin : Fin 5 → Finset (Fin 7) :=
   ![{0, 1, 2, 6}, {1, 2, 3, 6}, {4, 2, 3, 6}, {0, 4, 3, 6}, {3, 0, 5, 6}]
 
 /-- `Fin 8`-indexed presentation of `liftFacets facetsLE6Ordered`. -/
-def facets3LE6OrdFin : Fin 6 → Finset (Fin 8) :=
+@[expose] def facets3LE6OrdFin : Fin 6 → Finset (Fin 8) :=
   ![{0, 6, 2, 7}, {0, 1, 2, 7}, {1, 2, 3, 7}, {4, 2, 3, 7}, {0, 4, 3, 7}, {3, 0, 5, 7}]
 
 /-- `Fin 6`-indexed presentation of `facets3CE5`. -/
-def facets3CE5Fin : Fin 5 → Finset (Fin 6) :=
+@[expose] def facets3CE5Fin : Fin 5 → Finset (Fin 6) :=
   ![{0, 1, 2, 5}, {1, 2, 3, 5}, {4, 2, 3, 5}, {0, 4, 3, 5}, {0, 1, 4, 5}]
 
 /-- `Fin 7`-indexed presentation of `facets3CE6`. -/
-def facets3CE6Fin : Fin 6 → Finset (Fin 7) :=
+@[expose] def facets3CE6Fin : Fin 6 → Finset (Fin 7) :=
   ![{0, 1, 2, 6}, {1, 2, 3, 6}, {4, 2, 3, 6}, {0, 4, 3, 6}, {3, 0, 5, 6}, {0, 2, 5, 6}]
 
 private def equivOptionFin (n : ℕ) : Option (Fin n) ≃ Fin (n + 1) where
@@ -175,7 +179,7 @@ theorem spansShell_facets3CE6Fin : SpansShell facets3CE6Fin facets3CE6 :=
 
 end ModelExtensions
 
-/-! ### 2. Truncation Lemma 3.7 (`trunca`) -/
+/-! ### 2. Truncation Lemma 3.7 -/
 
 section TruncationLemma
 
@@ -430,9 +434,9 @@ private theorem extend_facets3LW_of_five_le {V : Type*} [DecidableEq V] {m : ℕ
     {H : Fin (m + 1) → Finset V} (hH : IsLinealShellFacets 3 (m + 1) H) (hm : 5 ≤ m)
     (hinit : RealizesModel (fun i : Fin m ↦ H i.castSucc) (facets3LW m)) :
     RealizesModel H (facets3LW (m + 1)) := by
-  obtain ⟨f, hfinj, hfeq⟩ := hinit
-  have hcard := hH.2.2.2.1
-  have hinter := hH.2.2.2.2
+  obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp hinit
+  have hcard := (isLinealShellFacets_iff.mp hH).2.2.2.1
+  have hinter := (isLinealShellFacets_iff.mp hH).2.2.2.2
   have hlast : ((Finset.univ.filter fun r : Fin (m + 3) ↦ f r ∈ H (Fin.last m)) ∩
       facets3LW m ⟨m - 1, by omega⟩).card = 3 :=
     filter_inter_card_eq hfinj hfeq (by
@@ -506,8 +510,8 @@ private theorem extend_facets3LW_of_five_le {V : Type*} [DecidableEq V] {m : ℕ
       · exact ⟨⟨m + 2, by omega⟩, ⟨⟨m + 2, by omega⟩, Or.inr (Or.inr (Or.inr rfl)), rfl⟩,
           by dsimp only; split_ifs <;> omega⟩
 
-/-- **Truncation Lemma 3.7 (`trunca`, model form)**: if a $3$-lineal shell with $k$ facets has its
-first $m \ge 5$ facets realizing $3LW_m$, then all $k$ facets realize $3LW_k$. -/
+/-- **Truncation Lemma 3.7 (model form)**: if a $3$-lineal shell with $k$ facets
+has its first $m \ge 5$ facets realizing $3LW_m$, then all $k$ facets realize $3LW_k$. -/
 theorem realizesModel_threeLW_of_init {V : Type*} [DecidableEq V] {k m : ℕ}
     {H : Fin k → Finset V} (hH : IsLinealShellFacets 3 k H)
     (hm5 : 5 ≤ m) (hmk : m ≤ k)
@@ -517,19 +521,22 @@ theorem realizesModel_threeLW_of_init {V : Type*} [DecidableEq V] {k m : ℕ}
   induction d with
   | zero => exact hinit
   | succ d ih =>
+    have hH's := isLinealShellFacets_iff.mp hH
     have hH_prev : IsLinealShellFacets 3 (m + d) (fun i : Fin (m + d) ↦ H i.castSucc) :=
-      ⟨hH.1, by omega, hH.2.2.1.comp (Fin.castSucc_injective _), fun i ↦ hH.2.2.2.1 i.castSucc,
-        fun i j hij ↦ hH.2.2.2.2 i.castSucc j.castSucc hij⟩
+      isLinealShellFacets_iff.mpr ⟨hH's.1, by omega,
+        hH's.2.2.1.comp (Fin.castSucc_injective _), fun i ↦ hH's.2.2.2.1 i.castSucc,
+        fun i j hij ↦ hH's.2.2.2.2 i.castSucc j.castSucc hij⟩
     have hH' : IsLinealShellFacets 3 ((m + d) + 1)
         (fun i : Fin ((m + d) + 1) ↦ H ⟨i.1, by omega⟩) :=
-      ⟨hH.1, by omega, fun i j hij ↦ Fin.ext (Fin.mk.inj (hH.2.2.1 hij)),
-        fun i ↦ hH.2.2.2.1 _, fun i j hij ↦ hH.2.2.2.2 _ _ hij⟩
+      isLinealShellFacets_iff.mpr ⟨hH's.1, by omega,
+        fun i j hij ↦ Fin.ext (Fin.mk.inj (hH's.2.2.1 hij)),
+        fun i ↦ hH's.2.2.2.1 _, fun i j hij ↦ hH's.2.2.2.2 _ _ hij⟩
     have hres := extend_facets3LW_of_five_le hH' (by omega)
       (ih hH_prev (Nat.le_add_right m d) hinit)
     convert hres using 1
 
-/-- **Truncation Lemma 3.7 (`trunca`)**: any $3$-lineal shell whose first $m \ge 5$ facets realize
-$3LW_m$ is isomorphic to $3LW_k$. -/
+/-- **Truncation Lemma 3.7**: any $3$-lineal shell whose first $m \ge 5$ facets
+realize $3LW_m$ is isomorphic to $3LW_k$. -/
 theorem spansShell_threeLW_of_realizesModel_init {V : Type*} [DecidableEq V] {k m : ℕ}
     {H : Fin k → Finset V} (hH : IsLinealShellFacets 3 k H)
     (hm5 : 5 ≤ m) (hmk : m ≤ k)
@@ -545,7 +552,7 @@ section Classification3Lineal
 
 private lemma base_3LW2 {V : Type*} [DecidableEq V] {H : Fin 2 → Finset V}
     (hH : IsLinealShellFacets 3 2 H) : RealizesModel H (facets3LW 2) := by
-  rcases hH with ⟨_, _, _, hcard, hinter⟩
+  obtain ⟨_, _, _, hcard, hinter⟩ := isLinealShellFacets_iff.mp hH
   obtain ⟨v₁, t, b, hv₁t, hv₁b, htb, h01_eq⟩ :=
     Finset.card_eq_three.mp (by simpa using hinter 0 1 (by decide))
   have hsub_inter : ({v₁, t, b} : Finset V) ⊆ H 0 ∩ H 1 := h01_eq ▸ Finset.Subset.refl _
@@ -566,7 +573,7 @@ private lemma base_3LW2 {V : Type*} [DecidableEq V] {H : Fin 2 → Finset V}
     rw [← Finset.sdiff_union_of_subset h1_sub, hv₂, Finset.singleton_union]
     ext x; simp only [Finset.mem_insert, Finset.mem_singleton]; tauto
   let f : Fin 5 → V | 0 => v₀ | 1 => v₁ | 2 => v₂ | 3 => t | 4 => b
-  refine ⟨f, fun a b' hab ↦ ?_, fun i ↦ ?_⟩
+  refine realizesModel_iff.mpr ⟨f, fun a b' hab ↦ ?_, fun i ↦ ?_⟩
   · simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hv₀not hv₂not
     fin_cases a <;> fin_cases b' <;>
       simp_all [f, hv₁t.symm, hv₁b.symm, htb.symm, hv₀2.symm, Ne.symm hv₀not.1,
@@ -582,15 +589,16 @@ private lemma lin3_all_inter {k m : ℕ} {V : Type*} [DecidableEq V]
     (hfinj : Function.Injective f) (hfeq : ∀ i : Fin k, H i.castSucc = (M i).image f) :
     ∀ i : Fin k, ((Finset.univ.filter fun r : Fin m ↦ f r ∈ H (Fin.last k)) ∩ M i).card =
       if k = i.1 + 1 then 3 else 2 := fun i ↦
-  filter_inter_card_eq hfinj hfeq (hH.2.2.2.2 i.castSucc (Fin.last k) (by simp))
+  filter_inter_card_eq hfinj hfeq
+    ((isLinealShellFacets_iff.mp hH).2.2.2.2 i.castSucc (Fin.last k) (by simp))
 
 /-- Number of set bits among the lowest `n` bits of `u`. -/
-def popCount : ℕ → ℕ → ℕ
+@[expose] def popCount : ℕ → ℕ → ℕ
   | 0, _ => 0
   | n + 1, u => (if u.testBit n then 1 else 0) + popCount n u
 
 /-- Binary-tree range check verifying `p u = true` for `lo ≤ u < lo + 2 ^ d`. -/
-def checkRange (p : ℕ → Bool) : ℕ → ℕ → Bool
+@[expose] def checkRange (p : ℕ → Bool) : ℕ → ℕ → Bool
   | 0, lo => p lo
   | d + 1, lo => checkRange p d lo && checkRange p d (lo + 2 ^ d)
 
@@ -606,12 +614,12 @@ private lemma checkRange_true {p : ℕ → Bool} :
     · exact checkRange_true d (lo + 2 ^ d) h.2 u (by omega) (by rw [Nat.pow_succ] at hhi; omega)
 
 /-- Encode a Boolean predicate on `Fin n` as a natural-number bitmask. -/
-def maskOfPred : ∀ (n : ℕ), (Fin n → Bool) → ℕ
+@[expose] def maskOfPred : ∀ (n : ℕ), (Fin n → Bool) → ℕ
   | 0, _ => 0
   | n + 1, p => (if p ⟨n, by omega⟩ then 2 ^ n else 0) + maskOfPred n (fun i ↦ p i.castSucc)
 
 /-- Encode a finite subset `T : Finset (Fin n)` as a natural-number bitmask. -/
-def maskOfFinset {n : ℕ} (T : Finset (Fin n)) : ℕ :=
+@[expose] def maskOfFinset {n : ℕ} (T : Finset (Fin n)) : ℕ :=
   maskOfPred n (fun x ↦ decide (x ∈ T))
 
 private lemma maskOfPred_lt : ∀ (n : ℕ) (p : Fin n → Bool), maskOfPred n p < 2 ^ n
@@ -792,7 +800,7 @@ private lemma ext_LF8_rev_impossible (T : Finset (Fin 9)) (hc : T.card ≤ 4)
     False :=
   finset_mask_nil (facetsLF8 ∘ Fin.rev) (fun i ↦ if 8 = i.1 + 1 then 3 else 2) (by decide) T hc hall
 /-- Construct an explicit self-equivalence `Fin n ≃ Fin n` from inverse functions. -/
-def permOfList {n : ℕ} (toL invL : Fin n → Fin n)
+@[expose] def permOfList {n : ℕ} (toL invL : Fin n → Fin n)
     (h1 : ∀ i : Fin n, invL (toL i) = i) (h2 : ∀ i : Fin n, toL (invL i) = i) : Fin n ≃ Fin n :=
   { toFun := toL, invFun := invL, left_inv := h1, right_inv := h2 }
 
@@ -800,54 +808,57 @@ private lemma extend_3LW2_to_3LW3 {V : Type*} [DecidableEq V] {H : Fin 3 → Fin
     (hH : IsLinealShellFacets 3 3 H)
     (hinit : RealizesModel (fun i : Fin 2 ↦ H i.castSucc) (facets3LW 2)) :
     RealizesModel H (facets3LW 3) := by
-  obtain ⟨f, hfinj, hfeq⟩ := hinit
-  rcases ext_3LW2_candidates _ ((card_filter_le hfinj _).trans (hH.2.2.2.1 2).le)
+  obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp hinit
+  have hcard2 := (isLinealShellFacets_iff.mp hH).2.2.2.1 2
+  rcases ext_3LW2_candidates _ ((card_filter_le hfinj _).trans hcard2.le)
     (lin3_all_inter hH hfinj hfeq) with hT | hT | hT
   · exact realizesModel_map_equiv
-      (realizesModel_extend_three hfinj hfeq (hH.2.2.2.1 2) (by decide) hT)
+      (realizesModel_extend_three hfinj hfeq hcard2 (by decide) hT)
       (permOfList ![0, 4, 2, 5, 1, 3] ![0, 4, 2, 5, 1, 3] (by decide) (by decide)) (by decide)
   · exact realizesModel_map_equiv
-      (realizesModel_extend_three hfinj hfeq (hH.2.2.2.1 2) (by decide) hT)
+      (realizesModel_extend_three hfinj hfeq hcard2 (by decide) hT)
       (permOfList ![0, 4, 2, 1, 5, 3] ![0, 3, 2, 5, 1, 4] (by decide) (by decide)) (by decide)
   · exact realizesModel_map_equiv
-      (realizesModel_extend_three hfinj hfeq (hH.2.2.2.1 2) (by decide) hT)
+      (realizesModel_extend_three hfinj hfeq hcard2 (by decide) hT)
       (permOfList ![0, 1, 2, 4, 5, 3] ![0, 1, 2, 5, 3, 4] (by decide) (by decide)) (by decide)
 
 private lemma extend_3LW3_step {V : Type*} [DecidableEq V] {H : Fin 4 → Finset V}
     (hH : IsLinealShellFacets 3 4 H)
     (hinit : RealizesModel (fun i : Fin 3 ↦ H i.castSucc) (facets3LW 3)) :
     RealizesModel H (facets3LW 4) ∨ RealizesModel H facets3LE4Fin := by
-  obtain ⟨f, hfinj, hfeq⟩ := hinit
-  rcases ext_3LW3_candidates _ ((card_filter_le hfinj _).trans (hH.2.2.2.1 3).le)
+  obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp hinit
+  have hcard3 := (isLinealShellFacets_iff.mp hH).2.2.2.1 3
+  rcases ext_3LW3_candidates _ ((card_filter_le hfinj _).trans hcard3.le)
     (lin3_all_inter hH hfinj hfeq) with hT | hT | hT
   · exact Or.inl (realizesModel_map_equiv
-      (realizesModel_extend_three hfinj hfeq (hH.2.2.2.1 3) (by decide) hT)
+      (realizesModel_extend_three hfinj hfeq hcard3 (by decide) hT)
       (permOfList ![0, 1, 2, 3, 5, 6, 4] ![0, 1, 2, 3, 6, 4, 5] (by decide) (by decide))
       (by decide))
   · exact Or.inr (realizesModel_map_equiv
-      (realizesModel_extend_four hfinj hfeq (hH.2.2.2.1 3) (by decide) hT)
+      (realizesModel_extend_four hfinj hfeq hcard3 (by decide) hT)
       (permOfList ![0, 1, 3, 4, 5, 2] ![0, 1, 5, 2, 3, 4] (by decide) (by decide)) (by decide))
   · exact Or.inr (realizesModel_map_equiv
-      (realizesModel_extend_four hfinj hfeq (hH.2.2.2.1 3) (by decide) hT)
+      (realizesModel_extend_four hfinj hfeq hcard3 (by decide) hT)
       (permOfList ![0, 1, 3, 4, 2, 5] ![0, 1, 4, 2, 3, 5] (by decide) (by decide)) (by decide))
 
 private lemma extend_3LW4_step {V : Type*} [DecidableEq V] {H : Fin 5 → Finset V}
     (hH : IsLinealShellFacets 3 5 H)
     (hinit : RealizesModel (fun i : Fin 4 ↦ H i.castSucc) (facets3LW 4)) :
     RealizesModel H (facets3LW 5) ∨ RealizesModel H (facets3LE5Fin ∘ Fin.rev) := by
-  obtain ⟨f, hfinj, hfeq⟩ := hinit
-  rcases ext_3LW4_candidates _ ((card_filter_le hfinj _).trans (hH.2.2.2.1 4).le)
+  obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp hinit
+  have hcard4 := (isLinealShellFacets_iff.mp hH).2.2.2.1 4
+  rcases ext_3LW4_candidates _ ((card_filter_le hfinj _).trans hcard4.le)
     (lin3_all_inter hH hfinj hfeq) with hT | hT | hT
   · exact Or.inl (realizesModel_map_equiv
-      (realizesModel_extend_three hfinj hfeq (hH.2.2.2.1 4) (by decide) hT)
+      (realizesModel_extend_three hfinj hfeq hcard4 (by decide) hT)
       (permOfList ![0, 1, 2, 3, 4, 6, 7, 5] ![0, 1, 2, 3, 4, 7, 5, 6] (by decide) (by decide))
       (by decide))
   · exact Or.inr (realizesModel_map_equiv
-      (realizesModel_extend_four hfinj hfeq (hH.2.2.2.1 4) (by decide) hT)
+      (realizesModel_extend_four hfinj hfeq hcard4 (by decide) hT)
       (permOfList ![5, 0, 4, 2, 1, 6, 3] ![1, 4, 3, 6, 2, 0, 5] (by decide) (by decide))
       (by decide))
   · exact Or.inr (realizesModel_map_equiv
-      (realizesModel_extend_four hfinj hfeq (hH.2.2.2.1 4) (by decide) hT)
+      (realizesModel_extend_four hfinj hfeq hcard4 (by decide) hT)
       (permOfList ![5, 0, 4, 2, 1, 3, 6] ![1, 4, 3, 5, 2, 0, 6] (by decide) (by decide))
       (by decide))
 
@@ -855,15 +866,16 @@ private lemma extend_3LE4_step {V : Type*} [DecidableEq V] {H : Fin 5 → Finset
     (hH : IsLinealShellFacets 3 5 H)
     (hinit : RealizesModel (fun i : Fin 4 ↦ H i.castSucc) facets3LE4Fin) :
     RealizesModel H facets3LE5Fin ∨ RealizesModel H facetsLS5 := by
-  obtain ⟨f, hfinj, hfeq⟩ := hinit
-  rcases ext_3LE4_candidates _ ((card_filter_le hfinj _).trans (hH.2.2.2.1 4).le)
+  obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp hinit
+  have hcard4 := (isLinealShellFacets_iff.mp hH).2.2.2.1 4
+  rcases ext_3LE4_candidates _ ((card_filter_le hfinj _).trans hcard4.le)
     (lin3_all_inter hH hfinj hfeq) with hT | hT
   · exact Or.inl (realizesModel_map_equiv
-      (realizesModel_extend_three hfinj hfeq (hH.2.2.2.1 4) (by decide) hT)
+      (realizesModel_extend_three hfinj hfeq hcard4 (by decide) hT)
       (permOfList ![0, 1, 2, 3, 4, 6, 5] ![0, 1, 2, 3, 4, 6, 5] (by decide) (by decide))
       (by decide))
   · exact Or.inr (realizesModel_map_equiv
-      (realizesModel_extend_four hfinj hfeq (hH.2.2.2.1 4) (by decide) hT)
+      (realizesModel_extend_four hfinj hfeq hcard4 (by decide) hT)
       (permOfList ![3, 0, 1, 5, 2, 4] ![1, 2, 4, 0, 5, 3] (by decide) (by decide)) (by decide))
 
 private lemma extend_five_step {V : Type*} [DecidableEq V] {H : Fin 6 → Finset V}
@@ -874,24 +886,24 @@ private lemma extend_five_step {V : Type*} [DecidableEq V] {H : Fin 6 → Finset
       RealizesModel (fun i : Fin 5 ↦ H i.castSucc) facetsLS5) :
     RealizesModel H (facets3LW 6) ∨ RealizesModel H facets3LE6OrdFin ∨
       RealizesModel H (facets3LE6OrdFin ∘ Fin.rev) ∨ RealizesModel H facetsLF6 := by
-  have hcard := hH.2.2.2.1
+  have hcard := (isLinealShellFacets_iff.mp hH).2.2.2.1
   rcases hinit with h1 | h2 | h3 | h4
   · exact Or.inl (extend_facets3LW_of_five_le hH (by decide) h1)
-  · obtain ⟨f, hfinj, hfeq⟩ := h2
+  · obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp h2
     have hT := ext_3LE5_candidates _ ((card_filter_le hfinj _).trans (hcard 5).le)
       (lin3_all_inter hH hfinj hfeq)
     exact Or.inr (Or.inr (Or.inr (realizesModel_map_equiv
       (realizesModel_extend_four hfinj hfeq (hcard 5) (by decide) hT)
       (permOfList ![6, 1, 0, 4, 3, 5, 2] ![2, 1, 6, 4, 3, 5, 0] (by decide) (by decide))
       (by decide))))
-  · obtain ⟨f, hfinj, hfeq⟩ := h3
+  · obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp h3
     have hT := ext_3LE5_rev_candidates _ ((card_filter_le hfinj _).trans (hcard 5).le)
       (lin3_all_inter hH hfinj hfeq)
     exact Or.inr (Or.inr (Or.inl (realizesModel_map_equiv
       (realizesModel_extend_three hfinj hfeq (hcard 5) (by decide) hT)
       (permOfList ![0, 1, 2, 3, 4, 5, 7, 6] ![0, 1, 2, 3, 4, 5, 7, 6] (by decide) (by decide))
       (by decide))))
-  · obtain ⟨f, hfinj, hfeq⟩ := h4
+  · obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp h4
     exact False.elim (ext_LS5_impossible _ ((card_filter_le hfinj _).trans (hcard 5).le)
       (lin3_all_inter hH hfinj hfeq))
 
@@ -903,24 +915,24 @@ private lemma extend_six_step {V : Type*} [DecidableEq V] {H : Fin 7 → Finset 
       RealizesModel (fun i : Fin 6 ↦ H i.castSucc) facetsLF6) :
     RealizesModel H (facets3LW 7) ∨ RealizesModel H facetsLF7 ∨
       RealizesModel H (facetsLF7 ∘ Fin.rev) := by
-  have hcard := hH.2.2.2.1
+  have hcard := (isLinealShellFacets_iff.mp hH).2.2.2.1
   rcases hinit with h1 | h2 | h3 | h4
   · exact Or.inl (extend_facets3LW_of_five_le hH (by decide) h1)
-  · obtain ⟨f, hfinj, hfeq⟩ := h2
+  · obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp h2
     have hT := ext_3LE6_candidates _ ((card_filter_le hfinj _).trans (hcard 6).le)
       (lin3_all_inter hH hfinj hfeq)
     exact Or.inr (Or.inr (realizesModel_map_equiv
       (realizesModel_extend_four hfinj hfeq (hcard 6) (by decide) hT)
       (permOfList ![0, 5, 6, 2, 3, 1, 7, 4] ![0, 5, 3, 4, 7, 1, 2, 6] (by decide) (by decide))
       (by decide)))
-  · obtain ⟨f, hfinj, hfeq⟩ := h3
+  · obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp h3
     have hT := ext_3LE6_rev_candidates _ ((card_filter_le hfinj _).trans (hcard 6).le)
       (lin3_all_inter hH hfinj hfeq)
     exact Or.inr (Or.inr (realizesModel_map_equiv
       (realizesModel_extend_four hfinj hfeq (hcard 6) (by decide) hT)
       (permOfList ![0, 3, 2, 6, 5, 7, 1, 4] ![0, 6, 2, 1, 7, 4, 3, 5] (by decide) (by decide))
       (by decide)))
-  · obtain ⟨f, hfinj, hfeq⟩ := h4
+  · obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp h4
     have hT := ext_LF6_candidates _ ((card_filter_le hfinj _).trans (hcard 6).le)
       (lin3_all_inter hH hfinj hfeq)
     exact Or.inr (Or.inl (realizesModel_map_equiv
@@ -935,13 +947,13 @@ private lemma extend_seven_step {V : Type*} [DecidableEq V] {H : Fin 8 → Finse
       RealizesModel (fun i : Fin 7 ↦ H i.castSucc) (facetsLF7 ∘ Fin.rev)) :
     RealizesModel H (facets3LW 8) ∨ RealizesModel H facetsLF8 ∨
       RealizesModel H (facetsLF8 ∘ Fin.rev) := by
-  have hcard := hH.2.2.2.1
+  have hcard := (isLinealShellFacets_iff.mp hH).2.2.2.1
   rcases hinit with h1 | h2 | h3
   · exact Or.inl (extend_facets3LW_of_five_le hH (by decide) h1)
-  · obtain ⟨f, hfinj, hfeq⟩ := h2
+  · obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp h2
     exact False.elim (ext_LF7_impossible _ ((card_filter_le hfinj _).trans (hcard 7).le)
       (lin3_all_inter hH hfinj hfeq))
-  · obtain ⟨f, hfinj, hfeq⟩ := h3
+  · obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp h3
     have hT := ext_LF7_rev_candidates _ ((card_filter_le hfinj _).trans (hcard 7).le)
       (lin3_all_inter hH hfinj hfeq)
     exact Or.inr (Or.inr (realizesModel_map_equiv
@@ -955,13 +967,13 @@ private lemma extend_eight_step {V : Type*} [DecidableEq V] {H : Fin 9 → Finse
       RealizesModel (fun i : Fin 8 ↦ H i.castSucc) facetsLF8 ∨
       RealizesModel (fun i : Fin 8 ↦ H i.castSucc) (facetsLF8 ∘ Fin.rev)) :
     RealizesModel H (facets3LW 9) := by
-  have hcard := hH.2.2.2.1
+  have hcard := (isLinealShellFacets_iff.mp hH).2.2.2.1
   rcases hinit with h1 | h2 | h3
   · exact extend_facets3LW_of_five_le hH (by decide) h1
-  · obtain ⟨f, hfinj, hfeq⟩ := h2
+  · obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp h2
     exact False.elim (ext_LF8_impossible _ ((card_filter_le hfinj _).trans (hcard 8).le)
       (lin3_all_inter hH hfinj hfeq))
-  · obtain ⟨f, hfinj, hfeq⟩ := h3
+  · obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp h3
     exact False.elim (ext_LF8_rev_impossible _ ((card_filter_le hfinj _).trans (hcard 8).le)
       (lin3_all_inter hH hfinj hfeq))
 
@@ -984,17 +996,40 @@ def OrderedModel3L {V : Type*} [DecidableEq V] (k : ℕ) (H : Fin k → Finset V
       RealizesModel H (fun i : Fin k ↦ facetsLF8 ⟨i.1, by omega⟩) ∨
       RealizesModel H (fun i : Fin k ↦ (facetsLF8 ∘ Fin.rev) ⟨i.1, by omega⟩))
 
+/-- Characterization of `OrderedModel3L k H`. -/
+theorem orderedModel3L_iff {V : Type*} [DecidableEq V] {k : ℕ} {H : Fin k → Finset V} :
+    OrderedModel3L k H ↔
+      RealizesModel H (facets3LW k) ∨
+        (∃ hk : k = 4, RealizesModel H (fun i : Fin k ↦ facets3LE4Fin ⟨i.1, by omega⟩)) ∨
+        (∃ hk : k = 5,
+          RealizesModel H (fun i : Fin k ↦ facets3LE5Fin ⟨i.1, by omega⟩) ∨
+          RealizesModel H (fun i : Fin k ↦ (facets3LE5Fin ∘ Fin.rev) ⟨i.1, by omega⟩) ∨
+          RealizesModel H (fun i : Fin k ↦ facetsLS5 ⟨i.1, by omega⟩)) ∨
+        (∃ hk : k = 6,
+          RealizesModel H (fun i : Fin k ↦ facets3LE6OrdFin ⟨i.1, by omega⟩) ∨
+          RealizesModel H (fun i : Fin k ↦ (facets3LE6OrdFin ∘ Fin.rev) ⟨i.1, by omega⟩) ∨
+          RealizesModel H (fun i : Fin k ↦ facetsLF6 ⟨i.1, by omega⟩)) ∨
+        (∃ hk : k = 7,
+          RealizesModel H (fun i : Fin k ↦ facetsLF7 ⟨i.1, by omega⟩) ∨
+          RealizesModel H (fun i : Fin k ↦ (facetsLF7 ∘ Fin.rev) ⟨i.1, by omega⟩)) ∨
+        (∃ hk : k = 8,
+          RealizesModel H (fun i : Fin k ↦ facetsLF8 ⟨i.1, by omega⟩) ∨
+          RealizesModel H (fun i : Fin k ↦ (facetsLF8 ∘ Fin.rev) ⟨i.1, by omega⟩)) := by
+  rfl
+
 private lemma isLinealShellFacets_init3 {V : Type*} [DecidableEq V] {k : ℕ}
     {H : Fin (k + 1) → Finset V} (hH : IsLinealShellFacets 3 (k + 1) H) (hk : 2 ≤ k) :
     IsLinealShellFacets 3 k (fun i : Fin k ↦ H i.castSucc) :=
-  ⟨hH.1, hk, hH.2.2.1.comp (Fin.castSucc_injective _), fun i ↦ hH.2.2.2.1 i.castSucc,
-    fun i j hij ↦ hH.2.2.2.2 i.castSucc j.castSucc hij⟩
+  let h := isLinealShellFacets_iff.mp hH
+  isLinealShellFacets_iff.mpr
+    ⟨h.1, hk, h.2.2.1.comp (Fin.castSucc_injective _), fun i ↦ h.2.2.2.1 i.castSucc,
+      fun i j hij ↦ h.2.2.2.2 i.castSucc j.castSucc hij⟩
 
 /-- Every $3$-lineal shell facet sequence realizes one of the canonical ordered $3$-lineal models
 (or its reversal). -/
 theorem orderedModel3L_of_isLinealShellFacets {V : Type*} [DecidableEq V] {k : ℕ}
     {H : Fin k → Finset V} (hH : IsLinealShellFacets 3 k H) : OrderedModel3L k H := by
-  have hk2 : 2 ≤ k := hH.2.1
+  have hk2 : 2 ≤ k := (isLinealShellFacets_iff.mp hH).2.1
   induction k with
   | zero => omega
   | succ m ih =>
@@ -1059,16 +1094,19 @@ theorem orderedModel3L_of_isLinealShellFacets {V : Type*} [DecidableEq V] {k : �
         h1 | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ <;>
         first | exact Or.inl (extend_facets3LW_of_five_le hH (by omega) h1) | omega
 
-/-- **Truncation Lemma 3.7 (`trunca`, `SpansShell` form)**: if a $3$-lineal shell has its first
-$m \ge 5$ facets isomorphic to $3LW_m$, then it is isomorphic to $3LW_k$. -/
+/-- **Truncation Lemma 3.7 (initial-prefix `SpansShell` form)**: if a
+$3$-lineal shell has its first $m \ge 5$ facets isomorphic to $3LW_m$, then it is isomorphic to
+$3LW_k$. -/
 theorem spansShell_threeLW_of_spansShell_init {V : Type*} [DecidableEq V] {k m : ℕ}
     {H : Fin k → Finset V} (hH : IsLinealShellFacets 3 k H) (hm5 : 5 ≤ m) (hmk : m ≤ k)
     (hinit : SpansShell (fun i : Fin m ↦ H ⟨i.1, by omega⟩) (facets3LW m)) :
     SpansShell H (facets3LW k) := by
   let H₀ : Fin m → Finset V := fun i ↦ H ⟨i.1, by omega⟩
+  have hH' := isLinealShellFacets_iff.mp hH
   have hH₀ : IsLinealShellFacets 3 m H₀ :=
-    ⟨hH.1, by omega, fun i j hij ↦ Fin.ext (Fin.mk.inj (hH.2.2.1 hij)),
-      fun i ↦ hH.2.2.2.1 _, fun i j hij ↦ hH.2.2.2.2 _ _ hij⟩
+    isLinealShellFacets_iff.mpr
+      ⟨hH'.1, by omega, fun i j hij ↦ Fin.ext (Fin.mk.inj (hH'.2.2.1 hij)),
+        fun i ↦ hH'.2.2.2.1 _, fun i j hij ↦ hH'.2.2.2.2 _ _ hij⟩
   have hcard_eq : ∀ {n₁ n₂ : ℕ} {M₁ : Fin m → Finset (Fin n₁)} {M₂ : Fin m → Finset (Fin n₂)},
       RealizesModel H₀ M₁ → SpansShell H₀ M₂ →
       (Finset.univ.biUnion M₁).card = (Finset.univ.biUnion M₂).card := fun hreal₁ hspan₂ ↦
@@ -1087,7 +1125,7 @@ theorem spansShell_facets3LW_six_of_five : SpansShell (facets3LW 6) (facets3LW 6
   refine spansShell_threeLW_of_spansShell_init (m := 5)
     (isLinealShellFacets_facets3LW (by decide)) (by decide) (by decide) ?_
   let f : Fin 8 → Fin 9 := fun r ↦ if r.1 ≤ 5 then ⟨r.1, by omega⟩ else ⟨r.1 + 1, by omega⟩
-  exact spansShell_of_realizesModel ⟨f, by decide, by decide⟩
+  exact spansShell_of_realizesModel (realizesModel_iff.mpr ⟨f, by decide, by decide⟩)
 
 /-- **Theorem 3.8**: every $3$-lineal shell is isomorphic to $3LW_k$ ($k \ge 2$), $3LE_4$, $3LE_5$,
 $3LE_6$, $LS_5$, $LF_6$, $LF_7$, or $LF_8$. -/
@@ -1120,6 +1158,285 @@ theorem classification_threeLinealShell {V : Type*} [DecidableEq V] {k : ℕ}
       (spansShell_of_realizesModel h2)))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
       (spansShell_of_realizesModel_rev h2)))))))
+
+private lemma exists_pair_mem_five_facets_transport {V W : Type*} [DecidableEq V] [DecidableEq W]
+    {k m : ℕ} {H : Fin k → Finset V} {M : Fin m → Finset W}
+    (hH_inj : Function.Injective H)
+    (hH_card : ∀ i : Fin k, (H i).card = 4) (hM_card : ∀ j : Fin m, (M j).card = 4)
+    (hspan : SpansShell H M) {v₁ v₂ : V} (hvne : v₁ ≠ v₂)
+    (hfive : 5 ≤ (Finset.univ.filter fun i : Fin k ↦ v₁ ∈ H i ∧ v₂ ∈ H i).card) :
+    ∃ w₁ w₂ : W, w₁ ≠ w₂ ∧ 5 ≤ (Finset.univ.filter fun j : Fin m ↦ w₁ ∈ M j ∧ w₂ ∈ M j).card := by
+  classical
+  let PH := ofFacetFinset (Finset.univ.image H)
+  let PM := ofFacetFinset (Finset.univ.image M)
+  let P_act : V → Prop := fun v ↦ ({v} : Finset V) ∈ PH
+  let Q_act : W → Prop := fun w ↦ ({w} : Finset W) ∈ PM
+  let S : Finset (Fin k) := Finset.univ.filter fun i : Fin k ↦ v₁ ∈ H i ∧ v₂ ∈ H i
+  have hS_pos : 0 < S.card := by dsimp only [S]; omega
+  obtain ⟨i₀, hi₀⟩ := Finset.card_pos.mp hS_pos
+  obtain ⟨hv₁_i₀, hv₂_i₀⟩ := (Finset.mem_filter.mp hi₀).2
+  have hv₁_act : P_act v₁ := mem_ofFacetFinset_iff.mpr
+    ⟨Finset.singleton_nonempty v₁, H i₀, Finset.mem_image_of_mem _ (Finset.mem_univ i₀),
+      Finset.singleton_subset_iff.mpr hv₁_i₀⟩
+  have hv₂_act : P_act v₂ := mem_ofFacetFinset_iff.mpr
+    ⟨Finset.singleton_nonempty v₂, H i₀, Finset.mem_image_of_mem _ (Finset.mem_univ i₀),
+      Finset.singleton_subset_iff.mpr hv₂_i₀⟩
+  obtain ⟨e⟩ := spansShell_iff.mp hspan
+  let a₁ : {w : W // Q_act w} := e ⟨v₁, hv₁_act⟩
+  let a₂ : {w : W // Q_act w} := e ⟨v₂, hv₂_act⟩
+  have ha_ne : a₁ ≠ a₂ := fun h ↦ hvne (congrArg Subtype.val ((EquivLike.injective e) h))
+  have hw_ne : a₁.1 ≠ a₂.1 := fun h ↦ ha_ne (Subtype.ext h)
+  let T : Finset (Fin m) := Finset.univ.filter fun j : Fin m ↦ a₁.1 ∈ M j ∧ a₂.1 ∈ M j
+  have hsub_val : ∀ i : Fin k, ((H i).subtype P_act).image Subtype.val = H i := fun i ↦ by
+    ext v; simp only [Finset.mem_image, Finset.mem_subtype, Subtype.exists, exists_and_right,
+      exists_eq_right]
+    refine ⟨fun ⟨_, hv⟩ ↦ hv, fun hv ↦ ⟨mem_ofFacetFinset_iff.mpr ⟨Finset.singleton_nonempty v,
+      H i, Finset.mem_image_of_mem _ (Finset.mem_univ i),
+      Finset.singleton_subset_iff.mpr hv⟩, hv⟩⟩
+  have hex_j : ∀ i ∈ S, ∃ j ∈ T,
+      (((H i).subtype P_act).image e).image Subtype.val = M j := by
+    intro i hi
+    obtain ⟨hv₁_i, hv₂_i⟩ := (Finset.mem_filter.mp hi).2
+    let σ : Finset {v : V // P_act v} := (H i).subtype P_act
+    have hσ_mem : σ ∈ activeComplex PH := mem_activeComplex_iff.mpr (mem_ofFacetFinset_iff.mpr
+      ⟨⟨v₁, Finset.mem_map.mpr ⟨⟨v₁, hv₁_act⟩, Finset.mem_subtype.mpr hv₁_i, rfl⟩⟩,
+        H i, Finset.mem_image_of_mem _ (Finset.mem_univ i), fun z hz ↦ by
+          obtain ⟨u, hu, rfl⟩ := Finset.mem_map.mp hz; exact Finset.mem_subtype.mp hu⟩)
+    obtain ⟨_, F, hF, hsubF⟩ := mem_ofFacetFinset_iff.mp (mem_activeComplex_iff.mp
+      ((e.image_mem_iff σ).mpr
+        (AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex.mpr hσ_mem)))
+    obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hF
+    let τ : Finset W := (σ.image e).image Subtype.val
+    have hτ_sub : τ ⊆ M j := fun w hw ↦ by
+      obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hw
+      exact hsubF (Finset.mem_map_of_mem (Function.Embedding.subtype _) hu)
+    have hσ_card : σ.card = 4 := by
+      rw [← Finset.card_image_of_injective σ Subtype.val_injective, hsub_val i, hH_card i]
+    have hτ_card : τ.card = 4 := by
+      dsimp only [τ]
+      rw [Finset.card_image_of_injective _ Subtype.val_injective,
+        Finset.card_image_of_injective _ (EquivLike.injective e), hσ_card]
+    have hτ_eq : τ = M j := Finset.eq_of_subset_of_card_le hτ_sub (by rw [hτ_card, hM_card j])
+    have ha₁_mem : a₁.1 ∈ M j := hτ_eq ▸ Finset.mem_image_of_mem Subtype.val
+      (Finset.mem_image_of_mem e (Finset.mem_subtype.mpr hv₁_i))
+    have ha₂_mem : a₂.1 ∈ M j := hτ_eq ▸ Finset.mem_image_of_mem Subtype.val
+      (Finset.mem_image_of_mem e (Finset.mem_subtype.mpr hv₂_i))
+    exact ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j, ha₁_mem, ha₂_mem⟩, hτ_eq⟩
+  let j₀ : Fin m := (hex_j i₀ hi₀).choose
+  let f : Fin k → Fin m := fun i ↦ if hi : i ∈ S then (hex_j i hi).choose else j₀
+  have hS_le_T : S.card ≤ T.card := by
+    refine Finset.card_le_card_of_injOn f (fun i hi ↦ ?_) (fun i₁ hi₁ i₂ hi₂ heq ↦ ?_)
+    · have hi' : i ∈ S := Finset.mem_coe.mp hi
+      simpa only [f, hi', ↓reduceDIte, Finset.mem_coe] using (hex_j i hi').choose_spec.1
+    · have hi₁' : i₁ ∈ S := Finset.mem_coe.mp hi₁
+      have hi₂' : i₂ ∈ S := Finset.mem_coe.mp hi₂
+      have hf1 : f i₁ = (hex_j i₁ hi₁').choose := by simp only [f, hi₁', ↓reduceDIte]
+      have hf2 : f i₂ = (hex_j i₂ hi₂').choose := by simp only [f, hi₂', ↓reduceDIte]
+      have hM_eq : M (hex_j i₁ hi₁').choose = M (hex_j i₂ hi₂').choose := by
+        rw [← hf1, ← hf2, heq]
+      have himg_eq : (((H i₁).subtype P_act).image e).image Subtype.val =
+          (((H i₂).subtype P_act).image e).image Subtype.val := by
+        rw [(hex_j i₁ hi₁').choose_spec.2, (hex_j i₂ hi₂').choose_spec.2, hM_eq]
+      have hsub_eq : (H i₁).subtype P_act = (H i₂).subtype P_act :=
+        Finset.image_injective (EquivLike.injective e)
+          (Finset.image_injective Subtype.val_injective himg_eq)
+      have hH_eq : H i₁ = H i₂ := by
+        rw [← hsub_val i₁, ← hsub_val i₂, hsub_eq]
+      exact hH_inj hH_eq
+  exact ⟨a₁.1, a₂.1, hw_ne, hfive.trans hS_le_T⟩
+
+private lemma exists_pair_mem_five_facets_of_subcomplex_threeLW5 {V : Type*} [DecidableEq V]
+    {k : ℕ} {H : Fin k → Finset V} (hH : IsLinealShellFacets 3 k H)
+    {L : PreAbstractSimplicialComplex V} (hLK : L ≤ ofFacetFinset (Finset.univ.image H))
+    (he : Nonempty (SimplicialEquiv
+      (activeComplex L).toPreAbstractSimplicialComplex
+      (activeComplex (ofFacetFinset
+        (Finset.univ.image (facets3LW 5)))).toPreAbstractSimplicialComplex)) :
+    ∃ s : Fin 5 → Fin k, Function.Injective s ∧ SpansShell (fun i ↦ H (s i)) (facets3LW 5) := by
+  classical
+  obtain ⟨e⟩ := he
+  let PM := ofFacetFinset (Finset.univ.image (facets3LW 5))
+  let Q_act : Fin 8 → Prop := fun r ↦ ({r} : Finset (Fin 8)) ∈ PM
+  have hsub_val : ∀ i : Fin 5, ((facets3LW 5 i).subtype Q_act).image Subtype.val = facets3LW 5 i :=
+    fun i ↦ by
+      ext r; simp only [Finset.mem_image, Finset.mem_subtype, Subtype.exists, exists_and_right,
+        exists_eq_right]
+      refine ⟨fun ⟨_, hr⟩ ↦ hr, fun hr ↦ ⟨mem_ofFacetFinset_iff.mpr ⟨Finset.singleton_nonempty r,
+        facets3LW 5 i, Finset.mem_image_of_mem _ (Finset.mem_univ i),
+        Finset.singleton_subset_iff.mpr hr⟩, hr⟩⟩
+  have hfacets_card : ∀ i : Fin 5, (facets3LW 5 i).card = 4 := by decide
+  have hfacets_inj : Function.Injective (facets3LW 5) := by decide
+  have hex_s : ∀ i : Fin 5, ∃ j : Fin k,
+      ((((facets3LW 5 i).subtype Q_act).image e.symm).image Subtype.val) = H j ∧ H j ∈ L := by
+    intro i
+    let σ : Finset {r : Fin 8 // Q_act r} := (facets3LW 5 i).subtype Q_act
+    have hσ_card : σ.card = 4 := by
+      rw [← Finset.card_image_of_injective σ Subtype.val_injective, hsub_val i, hfacets_card i]
+    obtain ⟨r₀, hr₀⟩ := Finset.card_pos.mp (by omega : 0 < σ.card)
+    have hσ_mem : σ ∈ activeComplex PM := mem_activeComplex_iff.mpr (mem_ofFacetFinset_iff.mpr
+      ⟨⟨r₀.1, Finset.mem_map.mpr ⟨r₀, hr₀, rfl⟩⟩,
+        facets3LW 5 i, Finset.mem_image_of_mem _ (Finset.mem_univ i), fun z hz ↦ by
+          obtain ⟨u, hu, rfl⟩ := Finset.mem_map.mp hz; exact Finset.mem_subtype.mp hu⟩)
+    have himg_L_act : σ.image e.symm ∈ activeComplex L := by
+      have h := (e.symm.image_mem_iff σ).mpr
+        (AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex.mpr hσ_mem)
+      simpa only [Finset.map_eq_image, Function.Embedding.coe_subtype] using
+        AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex.mp h
+    have htau_L : (σ.image e.symm).image Subtype.val ∈ L := by
+      simpa only [Finset.map_eq_image, Function.Embedding.coe_subtype] using
+        mem_activeComplex_iff.mp himg_L_act
+    have htau_K : (σ.image e.symm).image Subtype.val ∈ ofFacetFinset (Finset.univ.image H) :=
+      hLK htau_L
+    obtain ⟨_, F, hF, hsubF⟩ := mem_ofFacetFinset_iff.mp htau_K
+    obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hF
+    have htau_card : ((σ.image e.symm).image Subtype.val).card = 4 := by
+      rw [Finset.card_image_of_injective _ Subtype.val_injective,
+        Finset.card_image_of_injective _ (EquivLike.injective e.symm), hσ_card]
+    have htau_eq : (σ.image e.symm).image Subtype.val = H j :=
+      Finset.eq_of_subset_of_card_le hsubF
+        (by rw [htau_card, (isLinealShellFacets_iff.mp hH).2.2.2.1 j])
+    exact ⟨j, htau_eq, htau_eq ▸ htau_L⟩
+  let s : Fin 5 → Fin k := fun i ↦ (hex_s i).choose
+  have hs_inj : Function.Injective s := by
+    intro i₁ i₂ heq
+    have hH_eq : H (s i₁) = H (s i₂) := by rw [heq]
+    have himg_eq : (((facets3LW 5 i₁).subtype Q_act).image e.symm).image Subtype.val =
+        (((facets3LW 5 i₂).subtype Q_act).image e.symm).image Subtype.val := by
+      rw [(hex_s i₁).choose_spec.1, (hex_s i₂).choose_spec.1, hH_eq]
+    have hsub_eq : (facets3LW 5 i₁).subtype Q_act = (facets3LW 5 i₂).subtype Q_act :=
+      Finset.image_injective (EquivLike.injective e.symm)
+        (Finset.image_injective Subtype.val_injective himg_eq)
+    exact hfacets_inj (by rw [← hsub_val i₁, ← hsub_val i₂, hsub_eq])
+  have hL_eq : L = ofFacetFinset (Finset.univ.image (fun i ↦ H (s i))) := by
+    refine SetLike.ext fun ω ↦ ⟨fun hωL ↦ ?_, fun hωF ↦ ?_⟩
+    · have hω_act : ω.subtype (fun v ↦ ({v} : Finset V) ∈ L) ∈ activeComplex L := by
+        rw [mem_activeComplex_iff]
+        have hsub : (ω.subtype (fun v ↦ ({v} : Finset V) ∈ L)).map
+            (Function.Embedding.subtype _) = ω := by
+          ext v; simp only [Finset.mem_map, Finset.mem_subtype, Function.Embedding.coe_subtype,
+            Subtype.exists, exists_and_right, exists_eq_right]
+          exact ⟨fun ⟨_, hv⟩ ↦ hv, fun hv ↦ ⟨(L.isRelLowerSet_faces hωL).2
+            (Finset.singleton_subset_iff.mpr hv) (Finset.singleton_nonempty v), hv⟩⟩
+        rwa [hsub]
+      have he_mem : (ω.subtype (fun v ↦ ({v} : Finset V) ∈ L)).image e ∈ activeComplex PM := by
+        have h := (e.image_mem_iff (ω.subtype (fun v ↦ ({v} : Finset V) ∈ L))).mpr
+          (AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex.mpr hω_act)
+        simpa only [Finset.map_eq_image, Function.Embedding.coe_subtype] using
+          AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex.mp h
+      obtain ⟨_, F, hF, hsubF⟩ := mem_ofFacetFinset_iff.mp (mem_activeComplex_iff.mp he_mem)
+      obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hF
+      refine mem_ofFacetFinset_iff.mpr ⟨(L.isRelLowerSet_faces hωL).1, H (s i),
+        Finset.mem_image_of_mem _ (Finset.mem_univ i), fun v hvω ↦ ?_⟩
+      have hvL : ({v} : Finset V) ∈ L := (L.isRelLowerSet_faces hωL).2
+        (Finset.singleton_subset_iff.mpr hvω) (Finset.singleton_nonempty v)
+      have hv_sub : e ⟨v, hvL⟩ ∈ (ω.subtype (fun v ↦ ({v} : Finset V) ∈ L)).image e :=
+        Finset.mem_image_of_mem e (Finset.mem_subtype.mpr hvω)
+      have hv_M : (e ⟨v, hvL⟩).1 ∈ facets3LW 5 i :=
+        hsubF (Finset.mem_map_of_mem (Function.Embedding.subtype _) hv_sub)
+      rw [← (hex_s i).choose_spec.1]
+      refine Finset.mem_image.mpr ⟨⟨v, hvL⟩, ?_, rfl⟩
+      have he_eq : e.symm (e ⟨v, hvL⟩) = ⟨v, hvL⟩ := e.symm_apply_apply _
+      rw [← he_eq]
+      exact Finset.mem_image_of_mem e.symm (Finset.mem_subtype.mpr hv_M)
+    · obtain ⟨hne, _, hmem, hsub⟩ := mem_ofFacetFinset_iff.mp hωF
+      obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hmem
+      exact (L.isRelLowerSet_faces (hex_s i).choose_spec.2).2 hsub hne
+  exact ⟨s, hs_inj, spansShell_iff.mpr ⟨hL_eq ▸ e⟩⟩
+
+private lemma not_exists_pair_five_facetsLE5 :
+    ¬ ∃ w₁ w₂ : Option (Fin 6), w₁ ≠ w₂ ∧
+      5 ≤ (Finset.univ.filter fun j : Fin 5 ↦ w₁ ∈ facets3LE5 j ∧ w₂ ∈ facets3LE5 j).card := by
+  decide
+
+private lemma not_exists_pair_five_facetsLE6 :
+    ¬ ∃ w₁ w₂ : Option (Fin 7), w₁ ≠ w₂ ∧
+      5 ≤ (Finset.univ.filter fun j : Fin 6 ↦ w₁ ∈ facets3LE6 j ∧ w₂ ∈ facets3LE6 j).card := by
+  decide
+
+private lemma not_exists_pair_five_facetsLS5 :
+    ¬ ∃ w₁ w₂ : Fin 6, w₁ ≠ w₂ ∧
+      5 ≤ (Finset.univ.filter fun j : Fin 5 ↦ w₁ ∈ facetsLS5 j ∧ w₂ ∈ facetsLS5 j).card := by
+  decide
+
+private lemma not_exists_pair_five_facetsLF6 :
+    ¬ ∃ w₁ w₂ : Fin 7, w₁ ≠ w₂ ∧
+      5 ≤ (Finset.univ.filter fun j : Fin 6 ↦ w₁ ∈ facetsLF6 j ∧ w₂ ∈ facetsLF6 j).card := by
+  decide
+
+private lemma not_exists_pair_five_facetsLF7 :
+    ¬ ∃ w₁ w₂ : Fin 8, w₁ ≠ w₂ ∧
+      5 ≤ (Finset.univ.filter fun j : Fin 7 ↦ w₁ ∈ facetsLF7 j ∧ w₂ ∈ facetsLF7 j).card := by
+  decide
+
+private lemma not_exists_pair_five_facetsLF8 :
+    ¬ ∃ w₁ w₂ : Fin 9, w₁ ≠ w₂ ∧
+      5 ≤ (Finset.univ.filter fun j : Fin 8 ↦ w₁ ∈ facetsLF8 j ∧ w₂ ∈ facetsLF8 j).card := by
+  decide
+
+/-- **Truncation Lemma 3.7**: if a $3$-lineal shell with $k$ facets contains
+five distinct facets spanning a shell isomorphic to $3LW_5$, then it is isomorphic to $3LW_k$. -/
+theorem spansShell_threeLW_of_contains_threeLW5 {V : Type*} [DecidableEq V] {k : ℕ}
+    {H : Fin k → Finset V} (hH : IsLinealShellFacets 3 k H)
+    (hsub : ∃ s : Fin 5 → Fin k, Function.Injective s ∧
+      SpansShell (fun i ↦ H (s i)) (facets3LW 5)) :
+    SpansShell H (facets3LW k) := by
+  obtain ⟨s, hs, hspan5⟩ := hsub
+  have h5_model : 5 ≤ (Finset.univ.filter fun i : Fin 5 ↦
+      (⟨6, by decide⟩ : Fin 8) ∈ facets3LW 5 i ∧ (⟨7, by decide⟩ : Fin 8) ∈ facets3LW 5 i).card :=
+    by decide
+  have hH' := isLinealShellFacets_iff.mp hH
+  have h3LW5' := isLinealShellFacets_iff.mp (isLinealShellFacets_facets3LW (by decide : 2 ≤ 5))
+  obtain ⟨v₁, v₂, hvne, hfive_sub⟩ := exists_pair_mem_five_facets_transport
+    h3LW5'.2.2.1 (fun i ↦ h3LW5'.2.2.2.1 i)
+    (fun i ↦ hH'.2.2.2.1 (s i)) (spansShell_symm hspan5) (by decide) h5_model
+  have hfive : 5 ≤ (Finset.univ.filter fun j : Fin k ↦ v₁ ∈ H j ∧ v₂ ∈ H j).card := by
+    refine hfive_sub.trans (Finset.card_le_card_of_injOn s (fun i hi ↦ ?_) fun _ _ _ _ h ↦ hs h)
+    simpa only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] using
+      (Finset.mem_filter.mp hi).2
+  rcases classification_threeLinealShell hH with
+    hW | hE4 | hE5 | hE6 | hS5 | hF6 | hF7 | hF8
+  · exact hW
+  · obtain ⟨w₁, w₂, _, hw5⟩ := exists_pair_mem_five_facets_transport hH'.2.2.1 hH'.2.2.2.1
+      (fun r ↦ by revert r; decide) hE4 hvne hfive
+    have hle4 : (Finset.univ.filter fun j : Fin 4 ↦
+        w₁ ∈ facets3LE4 j ∧ w₂ ∈ facets3LE4 j).card ≤ 4 :=
+      (Finset.card_filter_le _ _).trans (by decide)
+    omega
+  · exact absurd (exists_pair_mem_five_facets_transport hH'.2.2.1 hH'.2.2.2.1
+      (fun r ↦ by revert r; decide) hE5 hvne hfive) not_exists_pair_five_facetsLE5
+  · exact absurd (exists_pair_mem_five_facets_transport hH'.2.2.1 hH'.2.2.2.1
+      (fun r ↦ by revert r; decide) hE6 hvne hfive) not_exists_pair_five_facetsLE6
+  · exact absurd (exists_pair_mem_five_facets_transport hH'.2.2.1 hH'.2.2.2.1
+      (fun r ↦ by revert r; decide) hS5 hvne hfive) not_exists_pair_five_facetsLS5
+  · exact absurd (exists_pair_mem_five_facets_transport hH'.2.2.1 hH'.2.2.2.1
+      (fun r ↦ by revert r; decide) hF6 hvne hfive) not_exists_pair_five_facetsLF6
+  · exact absurd (exists_pair_mem_five_facets_transport hH'.2.2.1 hH'.2.2.2.1
+      (fun r ↦ by revert r; decide) hF7 hvne hfive) not_exists_pair_five_facetsLF7
+  · exact absurd (exists_pair_mem_five_facets_transport hH'.2.2.1 hH'.2.2.2.1
+      (fun r ↦ by revert r; decide) hF8 hvne hfive) not_exists_pair_five_facetsLF8
+
+/-- **Truncation Lemma 3.7 (subcomplex form)**: if a $3$-lineal shell with $k$
+facets contains a subcomplex isomorphic to $3LW_5$, then it is isomorphic to $3LW_k$. -/
+theorem spansShell_threeLW_of_subcomplex_threeLW5 {V : Type*} [DecidableEq V] {k : ℕ}
+    {H : Fin k → Finset V} (hH : IsLinealShellFacets 3 k H)
+    {L : PreAbstractSimplicialComplex V} (hLK : L ≤ ofFacetFinset (Finset.univ.image H))
+    (hL : Nonempty (SimplicialEquiv
+      (activeComplex L).toPreAbstractSimplicialComplex
+      (activeComplex (ofFacetFinset
+        (Finset.univ.image (facets3LW 5)))).toPreAbstractSimplicialComplex)) :
+    SpansShell H (facets3LW k) :=
+  spansShell_threeLW_of_contains_threeLW5 hH
+    (exists_pair_mem_five_facets_of_subcomplex_threeLW5 hH hLK hL)
+
+/-- Non-vacuity witness for `spansShell_threeLW_of_contains_threeLW5` in a non-initial suffix
+subshell (`s = Fin.succ`, `k = 6`). -/
+theorem spansShell_facets3LW_six_of_suffix_five : SpansShell (facets3LW 6) (facets3LW 6) := by
+  refine spansShell_threeLW_of_contains_threeLW5 (isLinealShellFacets_facets3LW (by decide))
+    ⟨Fin.succ, Fin.succ_injective _, ?_⟩
+  refine spansShell_symm (spansShell_of_injective_image
+    (fun q : Fin 8 ↦ (⟨q.1 + 1, by omega⟩ : Fin 9))
+    (fun a b h ↦ Fin.ext (by simp at h; omega)) ?_)
+  decide
 
 end Classification3Lineal
 

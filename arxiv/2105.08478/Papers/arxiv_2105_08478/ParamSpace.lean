@@ -87,7 +87,7 @@ def isIdentifiable (n : ℕ) (θ : Fin n → Bool) : Prop :=
 theorem isIdentifiable_def (n : ℕ) (θ : Fin n → Bool) :
     isIdentifiable n θ ↔
       2 * classOneSize θ < n ∨ (2 * classOneSize θ = n ∧ ∀ h : 0 < n, θ ⟨0, h⟩ = false) := Iff.rfl
-@[simp] theorem isIdentifiable_iff {n : ℕ} {θ : Fin n → Bool} :
+theorem isIdentifiable_iff {n : ℕ} {θ : Fin n → Bool} :
     isIdentifiable n θ ↔
       2 * classOneSize θ < n ∨ (2 * classOneSize θ = n ∧ ∀ h : 0 < n, θ ⟨0, h⟩ = false) := Iff.rfl
 

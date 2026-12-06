@@ -68,6 +68,7 @@ section PolarConic
 
 /-- Polar conic radius $r(\theta) = \frac{p}{1 + e \cos(\theta - \omega)}$ with scale parameter
 (semi-latus rectum) `p`, eccentricity `e`, and argument of periapse `ω`. -/
+@[nolint defsWithUnderscore]
 noncomputable def conicRadius (p e ω θ : ℝ) : ℝ :=
   p / (1 + e * Real.cos (θ - ω))
 
@@ -92,6 +93,7 @@ lemma conicRadius_scale_rotate (R p e ω θ : ℝ) :
 
 /-- Planar point `(r cos θ, r sin θ)` in `EuclideanSpace ℝ (Fin 2)` with polar coordinates
 `(r, θ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def polarPoint (r θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   !₂[r * Real.cos θ, r * Real.sin θ]
 
@@ -137,6 +139,7 @@ lemma unit_smul_polarPoint {r : ℝ} (hr : 0 < r) (θ : ℝ) :
   · simp [polarPoint_apply_one, hr.ne']
 
 /-- Planar Cartesian point on the conic `(p, e, ω)` at polar angle `θ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def conicPoint (p e ω θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   polarPoint (conicRadius p e ω θ) θ
 
@@ -158,6 +161,7 @@ section ParameterTriangles
 
 /-- Closed parameter triangle $T(\gamma) = \{(p, e) : e \le 1,\; \gamma(1 - e) \le p \le 1 + e\}$
 for circle radius ratio `γ > 1`. -/
+@[nolint defsWithUnderscore]
 def ellipticParamTriangle (γ : ℝ) : Set (ℝ × ℝ) :=
   {pe | pe.2 ≤ 1 ∧ γ * (1 - pe.2) ≤ pe.1 ∧ pe.1 ≤ 1 + pe.2}
 
@@ -174,6 +178,7 @@ lemma mem_ellipticParamTriangle_iff {γ : ℝ} {pe : ℝ × ℝ} :
 
 /-- Strict-ellipse subset $T_{\mathrm{ell}}(\gamma) = \{(p, e) \in T(\gamma) : e < 1\}$
 corresponding to genuine bounded elliptic transfer orbits intersecting radii `1` and `γ`. -/
+@[nolint defsWithUnderscore]
 def ellipticParamInterior (γ : ℝ) : Set (ℝ × ℝ) :=
   {pe | pe.2 < 1 ∧ γ * (1 - pe.2) ≤ pe.1 ∧ pe.1 ≤ 1 + pe.2}
 
@@ -229,6 +234,7 @@ lemma one_add_ecc_mul_cos_pos_of_mem_interior {γ : ℝ} (hγ : 1 < γ) {pe : �
   linarith [hpe.1]
 
 /-- Cosine-space map $f(p, e) = \bigl((p - 1)/e,\; (p - \gamma)/(e \gamma)\bigr)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def conicCosineMap (γ : ℝ) (pe : ℝ × ℝ) : ℝ × ℝ :=
   ((pe.1 - 1) / pe.2, (pe.1 - γ) / (pe.2 * γ))
 
@@ -243,6 +249,7 @@ lemma conicCosineMap_apply (γ p e : ℝ) :
 
 /-- Inverse map $f^{-1}(c_1, c_2) = \bigl(1 + c_1 \tfrac{\gamma - 1}{c_1 - \gamma c_2},\;
 \tfrac{\gamma - 1}{c_1 - \gamma c_2}\bigr)$ from cosine coordinates to `(p, e)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cosineConicMap (γ : ℝ) (c : ℝ × ℝ) : ℝ × ℝ :=
   (1 + c.1 * (γ - 1) / (c.1 - γ * c.2), (γ - 1) / (c.1 - γ * c.2))
 
@@ -259,6 +266,7 @@ lemma cosineConicMap_apply (γ c₁ c₂ : ℝ) :
 
 /-- Cosine-space triangle
 $T^*(\gamma) = \{(c_1, c_2) \in [-1, 1]^2 : c_2 \le \gamma^{-1}(c_1 + 1) - 1\}$. -/
+@[nolint defsWithUnderscore]
 def cosineTriangle (γ : ℝ) : Set (ℝ × ℝ) :=
   {c | c.1 ∈ Set.Icc (-1 : ℝ) 1 ∧ c.2 ∈ Set.Icc (-1 : ℝ) 1 ∧ c.2 ≤ γ⁻¹ * (c.1 + 1) - 1}
 
@@ -277,6 +285,7 @@ lemma mem_cosineTriangle_iff {γ : ℝ} {c : ℝ × ℝ} :
 
 /-- Strict-ellipse cosine-space triangle
 $T^*_{\mathrm{ell}}(\gamma) = \{(c_1, c_2) \in [-1, 1]^2 : c_2 < \gamma^{-1}(c_1 + 1) - 1\}$. -/
+@[nolint defsWithUnderscore]
 def cosineTriangleInterior (γ : ℝ) : Set (ℝ × ℝ) :=
   {c | c.1 ∈ Set.Icc (-1 : ℝ) 1 ∧ c.2 ∈ Set.Icc (-1 : ℝ) 1 ∧ c.2 < γ⁻¹ * (c.1 + 1) - 1}
 
@@ -324,6 +333,7 @@ section CosineOval
 
 /-- Parameterized cosine oval curve
 $\mathrm{Oval}_{\Delta\nu}(x) = (\cos x, \cos(x + \Delta\nu))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def cosineOval (Δν x : ℝ) : ℝ × ℝ :=
   (Real.cos x, Real.cos (x + Δν))
 
@@ -340,6 +350,7 @@ lemma cosineOval_fst (Δν x : ℝ) : (cosineOval Δν x).1 = Real.cos x := by r
 lemma cosineOval_snd (Δν x : ℝ) : (cosineOval Δν x).2 = Real.cos (x + Δν) := by rfl
 
 /-- Image set $\mathrm{Oval}(\Delta\nu) = \{\mathrm{Oval}_{\Delta\nu}(x) : x \in [0, 2\pi]\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def cosineOvalSet (Δν : ℝ) : Set (ℝ × ℝ) :=
   cosineOval Δν '' Set.Icc (0 : ℝ) (2 * Real.pi)
 
@@ -349,6 +360,7 @@ lemma cosineOvalSet_def (Δν : ℝ) :
 
 /-- Denominator $\cos \nu_1 - \gamma \cos(\nu_1 + \Delta \nu)$ of the transfer eccentricity
 formula. -/
+@[nolint defsWithUnderscore]
 noncomputable def admissibleDenom (γ Δν ν₁ : ℝ) : ℝ :=
   Real.cos ν₁ - γ * Real.cos (ν₁ + Δν)
 
@@ -358,6 +370,7 @@ lemma admissibleDenom_def (γ Δν ν₁ : ℝ) :
 
 /-- Transfer eccentricity
 $e(\gamma, \Delta\nu, \nu_1) = \frac{\gamma - 1}{\cos\nu_1 - \gamma \cos(\nu_1 + \Delta\nu)}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def transferEcc (γ Δν ν₁ : ℝ) : ℝ :=
   (γ - 1) / admissibleDenom γ Δν ν₁
 
@@ -367,6 +380,7 @@ lemma transferEcc_def (γ Δν ν₁ : ℝ) :
 
 /-- Transfer scale parameter
 $p(\gamma, \Delta\nu, \nu_1) = e(\gamma, \Delta\nu, \nu_1)\cos\nu_1 + 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def transferParam (γ Δν ν₁ : ℝ) : ℝ :=
   transferEcc γ Δν ν₁ * Real.cos ν₁ + 1
 
@@ -376,6 +390,7 @@ lemma transferParam_def (γ Δν ν₁ : ℝ) :
 
 /-- Transfer parameter curve
 $g(\nu_1) = (p(\gamma, \Delta\nu, \nu_1), e(\gamma, \Delta\nu, \nu_1))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def transferCurve (γ Δν ν₁ : ℝ) : ℝ × ℝ :=
   (transferParam γ Δν ν₁, transferEcc γ Δν ν₁)
 
@@ -391,6 +406,7 @@ theorem transferCurve_eq_cosineConicMap_oval (γ Δν ν₁ : ℝ) :
 
 /-- Strict elliptic admissibility predicate: `ν₁` yields an ellipse (`0 < e < 1`) connecting the
 unit circle and the circle of radius `γ > 1` with transfer angle `Δν`. -/
+@[nolint defsWithUnderscore]
 def IsAdmissibleEllipticAngle (γ Δν ν₁ : ℝ) : Prop :=
   γ - 1 < admissibleDenom γ Δν ν₁
 
@@ -404,6 +420,7 @@ lemma isAdmissibleEllipticAngle_iff {γ Δν ν₁ : ℝ} :
     IsAdmissibleEllipticAngle γ Δν ν₁ ↔ γ - 1 < admissibleDenom γ Δν ν₁ := by rfl
 
 /-- Parabolic boundary predicate: `ν₁` lies on the upper boundary of `T*(γ)` (`e = 1`). -/
+@[nolint defsWithUnderscore]
 def IsAdmissibleParabolicAngle (γ Δν ν₁ : ℝ) : Prop :=
   admissibleDenom γ Δν ν₁ = γ - 1
 
@@ -418,6 +435,7 @@ lemma isAdmissibleParabolicAngle_iff {γ Δν ν₁ : ℝ} :
 
 /-- General physical conic admissibility predicate (covering elliptic, parabolic, and
 attractive-branch hyperbolic transfers with `e > 0` and `p > 0`). -/
+@[nolint defsWithUnderscore]
 def IsAdmissibleConicAngle (γ Δν ν₁ : ℝ) : Prop :=
   0 < admissibleDenom γ Δν ν₁ ∧ Real.cos (ν₁ + Δν) < Real.cos ν₁
 

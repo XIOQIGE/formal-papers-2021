@@ -74,7 +74,7 @@ Source file: `KrunicNedeljkovShadowWaves.tex` (`arXiv:2105.14297v1`):
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2105_14297
@@ -85,12 +85,12 @@ open scoped Topology
 
 /-- Effective left interface state $u_0 = \max(u_l, \theta_l)$ connecting left Riemann datum $u_l$
 to the stationary shadow wave at $x = 0$. -/
-def effectiveLeftState (fₗ : ℝ → ℝ) (uₗ : ℝ) : ℝ :=
+@[expose] def effectiveLeftState (fₗ : ℝ → ℝ) (uₗ : ℝ) : ℝ :=
   max uₗ (convexFluxMin fₗ)
 
 /-- Unfolding identity for `effectiveLeftState`. -/
 theorem effectiveLeftState_def (fₗ : ℝ → ℝ) (uₗ : ℝ) :
-    effectiveLeftState fₗ uₗ = max uₗ (convexFluxMin fₗ) := rfl
+    effectiveLeftState fₗ uₗ = max uₗ (convexFluxMin fₗ) := by rfl
 
 /-- When $\theta_l \le u_l$, `effectiveLeftState fₗ uₗ` evaluates to $u_l$. -/
 @[simp, grind =]
@@ -120,12 +120,12 @@ theorem convexFluxMin_le_effectiveLeftState (fₗ : ℝ → ℝ) (uₗ : ℝ) :
 
 /-- Effective right interface state $u_1 = \max(u_r, \theta_r)$ connecting the stationary shadow
 wave at $x = 0$ to right Riemann datum $u_r$. -/
-def effectiveRightState (fᵣ : ℝ → ℝ) (uᵣ : ℝ) : ℝ :=
+@[expose] def effectiveRightState (fᵣ : ℝ → ℝ) (uᵣ : ℝ) : ℝ :=
   max uᵣ (concaveFluxMax fᵣ)
 
 /-- Unfolding identity for `effectiveRightState`. -/
 theorem effectiveRightState_def (fᵣ : ℝ → ℝ) (uᵣ : ℝ) :
-    effectiveRightState fᵣ uᵣ = max uᵣ (concaveFluxMax fᵣ) := rfl
+    effectiveRightState fᵣ uᵣ = max uᵣ (concaveFluxMax fᵣ) := by rfl
 
 /-- When $\theta_r \le u_r$, `effectiveRightState fᵣ uᵣ` evaluates to $u_r$. -/
 @[simp, grind =]
@@ -201,7 +201,7 @@ def IsLeftWaveAdmissible (fₗ : ℝ → ℝ) (uₗ u₀ : ℝ) : Prop :=
 /-- Unfolding identity for `IsLeftWaveAdmissible`. -/
 theorem isLeftWaveAdmissible_def (fₗ : ℝ → ℝ) (uₗ u₀ : ℝ) :
     IsLeftWaveAdmissible fₗ uₗ u₀ =
-      (u₀ = uₗ ∨ (uₗ < u₀ ∧ deriv fₗ uₗ ≤ deriv fₗ u₀ ∧ deriv fₗ u₀ ≤ 0)) := rfl
+      (u₀ = uₗ ∨ (uₗ < u₀ ∧ deriv fₗ uₗ ≤ deriv fₗ u₀ ∧ deriv fₗ u₀ ≤ 0)) := by rfl
 
 /-- Equivalence characterization of `IsLeftWaveAdmissible`. -/
 @[simp, grind =]
@@ -218,7 +218,7 @@ def IsRightWaveAdmissible (fᵣ : ℝ → ℝ) (u₁ uᵣ : ℝ) : Prop :=
 /-- Unfolding identity for `IsRightWaveAdmissible`. -/
 theorem isRightWaveAdmissible_def (fᵣ : ℝ → ℝ) (u₁ uᵣ : ℝ) :
     IsRightWaveAdmissible fᵣ u₁ uᵣ =
-      (u₁ = uᵣ ∨ (uᵣ < u₁ ∧ 0 ≤ deriv fᵣ u₁ ∧ deriv fᵣ u₁ ≤ deriv fᵣ uᵣ)) := rfl
+      (u₁ = uᵣ ∨ (uᵣ < u₁ ∧ 0 ≤ deriv fᵣ u₁ ∧ deriv fᵣ u₁ ≤ deriv fᵣ uᵣ)) := by rfl
 
 /-- Equivalence characterization of `IsRightWaveAdmissible`. -/
 @[simp, grind =]
@@ -234,7 +234,7 @@ def IsLeftShockAdmissible (fₗ : ℝ → ℝ) (uₗ u₀ : ℝ) : Prop :=
 /-- Unfolding identity for `IsLeftShockAdmissible`. -/
 theorem isLeftShockAdmissible_def (fₗ : ℝ → ℝ) (uₗ u₀ : ℝ) :
     IsLeftShockAdmissible fₗ uₗ u₀ =
-      (u₀ = uₗ ∨ (u₀ ≠ uₗ ∧ (fₗ u₀ - fₗ uₗ) / (u₀ - uₗ) ≤ 0)) := rfl
+      (u₀ = uₗ ∨ (u₀ ≠ uₗ ∧ (fₗ u₀ - fₗ uₗ) / (u₀ - uₗ) ≤ 0)) := by rfl
 
 /-- Equivalence characterization of `IsLeftShockAdmissible`. -/
 @[simp, grind =]
@@ -250,7 +250,7 @@ def IsRightShockAdmissible (fᵣ : ℝ → ℝ) (u₁ uᵣ : ℝ) : Prop :=
 /-- Unfolding identity for `IsRightShockAdmissible`. -/
 theorem isRightShockAdmissible_def (fᵣ : ℝ → ℝ) (u₁ uᵣ : ℝ) :
     IsRightShockAdmissible fᵣ u₁ uᵣ =
-      (u₁ = uᵣ ∨ (u₁ ≠ uᵣ ∧ 0 ≤ (fᵣ uᵣ - fᵣ u₁) / (uᵣ - u₁))) := rfl
+      (u₁ = uᵣ ∨ (u₁ ≠ uᵣ ∧ 0 ≤ (fᵣ uᵣ - fᵣ u₁) / (uᵣ - u₁))) := by rfl
 
 /-- Equivalence characterization of `IsRightShockAdmissible`. -/
 @[simp, grind =]
@@ -399,7 +399,7 @@ theorem backwardRarefaction_def (fₗ : ℝ → ℝ) (uₗ θₗ ξ : ℝ) :
       if θₗ ≤ uₗ then uₗ
       else if ξ ≤ deriv fₗ uₗ then uₗ
       else if 0 ≤ ξ then θₗ
-      else sInf {u ∈ Set.Icc uₗ θₗ | ξ ≤ deriv fₗ u} := rfl
+      else sInf {u ∈ Set.Icc uₗ θₗ | ξ ≤ deriv fₗ u} := by rfl
 
 /-- Self-similar centered forward rarefaction profile $\overrightarrow{R}(\theta_r, u_r)(\xi)$
 on $\{x > 0\}$ ($\xi = x / t$): constant $u_r$ when $\theta_r \le u_r$, and otherwise clamping the
@@ -416,7 +416,7 @@ theorem forwardRarefaction_def (fᵣ : ℝ → ℝ) (θᵣ uᵣ ξ : ℝ) :
       if θᵣ ≤ uᵣ then uᵣ
       else if ξ ≤ 0 then θᵣ
       else if deriv fᵣ uᵣ ≤ ξ then uᵣ
-      else sInf {u ∈ Set.Icc uᵣ θᵣ | deriv fᵣ u ≤ ξ} := rfl
+      else sInf {u ∈ Set.Icc uᵣ θᵣ | deriv fᵣ u ≤ ξ} := by rfl
 
 /-- When $\theta_l \le u_l$, `backwardRarefaction fₗ uₗ θₗ` is identically equal to $u_l$. -/
 @[simp, grind =]

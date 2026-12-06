@@ -57,22 +57,22 @@ covering Section 1 standing definitions and Section 2 preliminaries:
 ## Source correspondence
 
 - `SGPMNonMon4Junho2021.tex` (`arXiv:2106.04786v1`), Sections 1–2:
-  - `\eqref{eq:OptP}` (line 89): `optimalValue`, `solutionSet`.
-  - `` (line 112): `descent_lemma_lipschitzOn`.
-  - `\eqref{eq:StatPoint}` (line 118): `IsStationaryPoint`,
+  - Problem Eq. (1) (`SGPMNonMon4Junho2021.tex:89–91`): `optimalValue`, `solutionSet`.
+  - Lemma 1 (`SGPMNonMon4Junho2021.tex:112–114`): `descent_lemma_lipschitzOn`.
+  - Eq. (2) (`SGPMNonMon4Junho2021.tex:118–120`): `IsStationaryPoint`,
     `IsStationaryPoint.mem_solutionSet_of_convexOn`.
-  - `\eqref{def:normaD}`, `\eqref{eq:pnv}` (lines 122–128): `scaledMatrixSet`,
+  - Eqs. (3)–(4) (`SGPMNonMon4Junho2021.tex:122–128`): `scaledMatrixSet`,
     `mem_scaledMatrixSet_iff_eigenvalues`, `isCompact_scaledMatrixSet`, `inv_mem_scaledMatrixSet`,
     `weightedNorm_sq_bounds_of_mem_scaledMatrixSet`.
-  - `` (line 130): `IsQuasiFejerConvergent`.
-  - `` (line 136): `quasiFejer_isBounded_and_tendsto`.
+  - Definition 1 (`SGPMNonMon4Junho2021.tex:130–132`): `IsQuasiFejerConvergent`.
+  - Theorem 2 (`SGPMNonMon4Junho2021.tex:136–138`): `quasiFejer_isBounded_and_tendsto`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped BigOperators InnerProductSpace Matrix MatrixOrder RealInnerProductSpace
@@ -86,22 +86,24 @@ section ProblemData
 variable {E : Type*}
 
 /-- Optimal objective value $f^* = \inf_{x \in C} f(x)$ of the constrained problem. -/
+@[nolint defsWithUnderscore]
 noncomputable def optimalValue (f : E → ℝ) (C : Set E) : ℝ :=
   sInf (f '' C)
 
 theorem optimalValue_def (f : E → ℝ) (C : Set E) :
-    optimalValue f C = sInf (f '' C) := rfl
+    optimalValue f C = sInf (f '' C) := by rfl
 
 /-- Solution set $\Omega^* = \{x \in C : \forall y \in C,\ f(x) \le f(y)\}$. -/
+@[nolint defsWithUnderscore]
 def solutionSet (f : E → ℝ) (C : Set E) : Set E :=
   {x ∈ C | IsMinOn f C x}
 
 theorem solutionSet_def (f : E → ℝ) (C : Set E) :
-    solutionSet f C = {x ∈ C | IsMinOn f C x} := rfl
+    solutionSet f C = {x ∈ C | IsMinOn f C x} := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_solutionSet_iff {f : E → ℝ} {C : Set E} {x : E} :
-    x ∈ solutionSet f C ↔ x ∈ C ∧ IsMinOn f C x := Iff.rfl
+    x ∈ solutionSet f C ↔ x ∈ C ∧ IsMinOn f C x := by rfl
 
 theorem bddBelow_image_of_solutionSet_nonempty {f : E → ℝ} {C : Set E}
     (hsol : (solutionSet f C).Nonempty) : BddBelow (f '' C) := by
@@ -205,19 +207,21 @@ theorem convexOn_iff_forall_le_sub_inner_gradient {f : EuclideanSpace ℝ (Fin n
 
 /-- A point `xBar ∈ C` is stationary for minimizing `f` over `C` if
 `⟪gradient f xBar, x - xBar⟫_ℝ ≥ 0` for all `x ∈ C`. -/
+@[nolint defsWithUnderscore]
 def IsStationaryPoint (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (C : Set (EuclideanSpace ℝ (Fin n))) (xBar : EuclideanSpace ℝ (Fin n)) : Prop :=
   xBar ∈ C ∧ ∀ x ∈ C, 0 ≤ ⟪gradient f xBar, x - xBar⟫_ℝ
 
 theorem isStationaryPoint_def (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (C : Set (EuclideanSpace ℝ (Fin n))) (xBar : EuclideanSpace ℝ (Fin n)) :
-    IsStationaryPoint f C xBar = (xBar ∈ C ∧ ∀ x ∈ C, 0 ≤ ⟪gradient f xBar, x - xBar⟫_ℝ) := rfl
+    IsStationaryPoint f C xBar = (xBar ∈ C ∧ ∀ x ∈ C, 0 ≤ ⟪gradient f xBar, x - xBar⟫_ℝ) := by
+  rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isStationaryPoint_iff {f : EuclideanSpace ℝ (Fin n) → ℝ}
     {C : Set (EuclideanSpace ℝ (Fin n))} {xBar : EuclideanSpace ℝ (Fin n)} :
     IsStationaryPoint f C xBar ↔ xBar ∈ C ∧ ∀ x ∈ C, 0 ≤ ⟪gradient f xBar, x - xBar⟫_ℝ :=
-  Iff.rfl
+  by rfl
 
 /-- For a convex differentiable objective, every stationary point belongs to `solutionSet f C`. -/
 theorem IsStationaryPoint.mem_solutionSet_of_convexOn {f : EuclideanSpace ℝ (Fin n) → ℝ}
@@ -242,17 +246,18 @@ variable {n : ℕ}
 
 /-- The set $\mathcal{D}_\mu$ of symmetric positive definite $n \times n$ real matrices whose
 eigenvalues lie in $[\mu^{-1}, \mu]$, modeled via `Matrix.loewnerMetricBall 1 μ`. -/
+@[nolint defsWithUnderscore]
 def scaledMatrixSet (n : ℕ) (μ : ℝ) : Set (Matrix (Fin n) (Fin n) ℝ) :=
   Matrix.loewnerMetricBall (1 : Matrix (Fin n) (Fin n) ℝ) μ
 
 theorem scaledMatrixSet_def (n : ℕ) (μ : ℝ) :
-    scaledMatrixSet n μ = Matrix.loewnerMetricBall (1 : Matrix (Fin n) (Fin n) ℝ) μ := rfl
+    scaledMatrixSet n μ = Matrix.loewnerMetricBall (1 : Matrix (Fin n) (Fin n) ℝ) μ := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_scaledMatrixSet_iff {μ : ℝ} {D : Matrix (Fin n) (Fin n) ℝ} :
     D ∈ scaledMatrixSet n μ ↔
-      μ⁻¹ • (1 : Matrix (Fin n) (Fin n) ℝ) ≤ D ∧ D ≤ μ • (1 : Matrix (Fin n) (Fin n) ℝ) :=
-  Matrix.mem_loewnerMetricBall_iff
+      μ⁻¹ • (1 : Matrix (Fin n) (Fin n) ℝ) ≤ D ∧ D ≤ μ • (1 : Matrix (Fin n) (Fin n) ℝ) := by
+  exact Matrix.mem_loewnerMetricBall_iff
 
 theorem scaledMatrixSet_subset_posDef {μ : ℝ} (hμ : 1 ≤ μ) :
     scaledMatrixSet n μ ⊆ {D : Matrix (Fin n) (Fin n) ℝ | D.PosDef} :=
@@ -518,6 +523,7 @@ variable {n : ℕ}
 /-- Variable-metric quasi-Fejér convergence: sequence `y` is quasi-Fejér
 convergent to `W` with respect to `(D k)` if for every `w ∈ W` there exists a nonnegative summable
 sequence `ε` with `‖y (k + 1) - w‖_{D (k + 1)}^2 ≤ ‖y k - w‖_{D k}^2 + ε k` for all `k`. -/
+@[nolint defsWithUnderscore]
 def IsQuasiFejerConvergent (y : ℕ → EuclideanSpace ℝ (Fin n))
     (W : Set (EuclideanSpace ℝ (Fin n))) (D : ℕ → Matrix (Fin n) (Fin n) ℝ) : Prop :=
   ∀ w ∈ W, ∃ ε : ℕ → ℝ, (∀ k, 0 ≤ ε k) ∧ Summable ε ∧
@@ -530,16 +536,16 @@ theorem isQuasiFejerConvergent_def (y : ℕ → EuclideanSpace ℝ (Fin n))
       (∀ w ∈ W, ∃ ε : ℕ → ℝ, (∀ k, 0 ≤ ε k) ∧ Summable ε ∧
         ∀ k, Matrix.weightedNorm (D (k + 1)) (y (k + 1) - w) ^ 2 ≤
           Matrix.weightedNorm (D k) (y k - w) ^ 2 + ε k) :=
-  rfl
+  by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isQuasiFejerConvergent_iff {y : ℕ → EuclideanSpace ℝ (Fin n)}
     {W : Set (EuclideanSpace ℝ (Fin n))} {D : ℕ → Matrix (Fin n) (Fin n) ℝ} :
     IsQuasiFejerConvergent y W D ↔
       ∀ w ∈ W, ∃ ε : ℕ → ℝ, (∀ k, 0 ≤ ε k) ∧ Summable ε ∧
         ∀ k, Matrix.weightedNorm (D (k + 1)) (y (k + 1) - w) ^ 2 ≤
           Matrix.weightedNorm (D k) (y k - w) ^ 2 + ε k :=
-  Iff.rfl
+  by rfl
 
 /-- A variable-metric quasi-Fejér convergent sequence toward a nonempty
 set `W` with respect to `(D k) ⊂ scaledMatrixSet n μ` is bounded. -/

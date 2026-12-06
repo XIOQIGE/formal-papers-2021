@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vojtech Dvorak, Ohad Klein, "Probability
-   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005,
+   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005v2,
    https://arxiv.org/abs/2104.10005, DOI: https://doi.org/10.1137/21m1428212. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2104_10005.Basic
+public import Mathlib.Analysis.Real.Sqrt
 
 import Mathlib.Tactic
 
@@ -18,7 +18,7 @@ import Mathlib.Tactic
 # Algebraic Box-Vertex Soundness and `mesh_025` Exclusion Lemmas
 
 This module develops pure algebraic concavity, hyper-rectangle vertex soundness, integer-grid
-bridge lemmas, and `mesh_025` exclusion bounds for `arXiv:2104.10005` under standard Lean axioms,
+bridge lemmas, and `mesh_025` exclusion bounds for `arXiv:2104.10005v2` under standard Lean axioms,
 using zero calculus:
 
 - **Pure-algebraic concavity**: `sqrt_one_sub_sq_concave_3d`, `sqrt_one_sub_sq_concave_2d`, and

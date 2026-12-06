@@ -33,7 +33,7 @@ Formalizes the Section VI-A convergence proof for Algorithm 1:
 * `Alg1Trajectory`, `Alg1Trajectory.obj`, `Alg1Trajectory.rho_nonneg`,
   `Alg1Trajectory.feasible`, `Alg1Trajectory.step_chain`, `Alg1Trajectory.monotone`,
   `Alg1Trajectory.obj_le_upperBound`, `Alg1Trajectory.bddAbove`, `Alg1Trajectory.tendsto_ciSup`,
-  `exists_alg1Trajectory_witness`
+  `exists_alg1Trajectory_witness`, `exists_alg1Trajectory_convergent_not_localOpt`
 
 ## Source correspondence
 
@@ -43,7 +43,12 @@ Corresponds to `ActiveRIS-double.tex` (`arXiv:2103.15154v1`):
 
 ## Formalization Notes
 
-None.
+* **Section VI-A (Algorithm 1 local-optimality claim)**: monotonic ascent and uniform upper
+  boundedness imply objective-value convergence (`Alg1Trajectory.tendsto_ciSup`) but do not
+  imply convergence to a local optimum of `(P_o)` (`exists_alg1Trajectory_convergent_not_localOpt`
+  gives a concrete `M = N = K = 2` convergent trajectory with `0 < λ₁`, `0 < μ`, strictly
+  positive-definite KKT matrices, and `0 ≤ fpXi` whose limit is not a local maximizer of
+  `sumRate` over diagonal feasible pairs `{ (Ψ, w) | IsFeasible sys Ψ w ∧ Ψ.IsDiag }`).
 -/
 
 public section
@@ -79,15 +84,15 @@ theorem userSINR_le_of_isFeasible (sys : ActiveRISSystem)
     {Ψ : Matrix (Fin sys.N) (Fin sys.N) ℂ} {w : Fin sys.K → Fin sys.M → ℂ}
     (hfeas : IsFeasible sys Ψ w) (k : Fin sys.K) :
     userSINR sys Ψ w k ≤
-      2 * (vecNormSq (sys.h k) * sys.P_bs_max + vecNormSq (sys.f k) * sys.P_a_max) / sys.σsq := by
+      2 * (vecNormSq (sys.h k) * sys.pBsMax + vecNormSq (sys.f k) * sys.pAMax) / sys.σsq := by
   rcases (isFeasible_iff sys Ψ w).mp hfeas with ⟨hbs, hris⟩
-  have hwk : vecNormSq (w k) ≤ sys.P_bs_max := by
+  have hwk : vecNormSq (w k) ≤ sys.pBsMax := by
     have hle : vecNormSq (w k) ≤ bsPower sys w := by
       rw [bsPower_apply]
       exact Finset.single_le_sum (f := fun j ↦ vecNormSq (w j))
         (fun j _ ↦ vecNormSq_nonneg _) (Finset.mem_univ k)
     exact hle.trans hbs
-  have hpsik : vecNormSq (Ψ *ᵥ (sys.G *ᵥ w k)) ≤ sys.P_a_max := by
+  have hpsik : vecNormSq (Ψ *ᵥ (sys.G *ᵥ w k)) ≤ sys.pAMax := by
     have hsum : vecNormSq (Ψ *ᵥ (sys.G *ᵥ w k)) ≤ ∑ j, vecNormSq (Ψ *ᵥ (sys.G *ᵥ w j)) :=
       Finset.single_le_sum (f := fun j ↦ vecNormSq (Ψ *ᵥ (sys.G *ᵥ w j)))
         (fun j _ ↦ vecNormSq_nonneg _) (Finset.mem_univ k)
@@ -95,15 +100,15 @@ theorem userSINR_le_of_isFeasible (sys : ActiveRISSystem)
       rw [risPower_apply]
       linarith [mul_nonneg (frobNormSq_nonneg Ψ) sys.hσvsq.le]
     exact (hsum.trans hadd).trans hris
-  have hnum1 : ‖star (sys.h k) ⬝ᵥ w k‖ ^ 2 ≤ vecNormSq (sys.h k) * sys.P_bs_max :=
+  have hnum1 : ‖star (sys.h k) ⬝ᵥ w k‖ ^ 2 ≤ vecNormSq (sys.h k) * sys.pBsMax :=
     (norm_star_dotProduct_sq_le_vecNormSq (sys.h k) (w k)).trans
       (mul_le_mul_of_nonneg_left hwk (vecNormSq_nonneg _))
   have hnum2 : ‖star (sys.f k) ⬝ᵥ (Ψ *ᵥ (sys.G *ᵥ w k))‖ ^ 2 ≤
-      vecNormSq (sys.f k) * sys.P_a_max :=
+      vecNormSq (sys.f k) * sys.pAMax :=
     (norm_star_dotProduct_sq_le_vecNormSq (sys.f k) (Ψ *ᵥ (sys.G *ᵥ w k))).trans
       (mul_le_mul_of_nonneg_left hpsik (vecNormSq_nonneg _))
   have hnum : ‖star (equivChannel sys Ψ k) ⬝ᵥ w k‖ ^ 2 ≤
-      2 * (vecNormSq (sys.h k) * sys.P_bs_max + vecNormSq (sys.f k) * sys.P_a_max) := by
+      2 * (vecNormSq (sys.h k) * sys.pBsMax + vecNormSq (sys.f k) * sys.pAMax) := by
     rw [star_equivChannel_dotProduct]
     exact (complex_norm_add_sq_le _ _).trans (by linarith)
   have hden : sys.σsq ≤ userInterferencePlusNoise sys Ψ w k := by
@@ -115,7 +120,7 @@ theorem userSINR_le_of_isFeasible (sys : ActiveRISSystem)
     linarith
   rw [userSINR_apply]
   have hnum_nn :
-      0 ≤ 2 * (vecNormSq (sys.h k) * sys.P_bs_max + vecNormSq (sys.f k) * sys.P_a_max) := by
+      0 ≤ 2 * (vecNormSq (sys.h k) * sys.pBsMax + vecNormSq (sys.f k) * sys.pAMax) := by
     have := sys.hP_bs.le
     have := sys.hP_a.le
     have := vecNormSq_nonneg (sys.h k)
@@ -127,19 +132,19 @@ theorem userSINR_le_of_isFeasible (sys : ActiveRISSystem)
 def sumRateUpperBound (sys : ActiveRISSystem) : ℝ :=
   ∑ k : Fin sys.K,
     Real.logb 2
-      (1 + 2 * (vecNormSq (sys.h k) * sys.P_bs_max + vecNormSq (sys.f k) * sys.P_a_max) / sys.σsq)
+      (1 + 2 * (vecNormSq (sys.h k) * sys.pBsMax + vecNormSq (sys.f k) * sys.pAMax) / sys.σsq)
 
 lemma sumRateUpperBound_def (sys : ActiveRISSystem) :
     sumRateUpperBound sys =
       ∑ k : Fin sys.K,
-        Real.logb 2 (1 + 2 * (vecNormSq (sys.h k) * sys.P_bs_max +
-          vecNormSq (sys.f k) * sys.P_a_max) / sys.σsq) := by rfl
+        Real.logb 2 (1 + 2 * (vecNormSq (sys.h k) * sys.pBsMax +
+          vecNormSq (sys.f k) * sys.pAMax) / sys.σsq) := by rfl
 
 @[simp] lemma sumRateUpperBound_apply (sys : ActiveRISSystem) :
     sumRateUpperBound sys =
       ∑ k : Fin sys.K,
-        Real.logb 2 (1 + 2 * (vecNormSq (sys.h k) * sys.P_bs_max +
-          vecNormSq (sys.f k) * sys.P_a_max) / sys.σsq) := by rfl
+        Real.logb 2 (1 + 2 * (vecNormSq (sys.h k) * sys.pBsMax +
+          vecNormSq (sys.f k) * sys.pAMax) / sys.σsq) := by rfl
 
 /-- Uniform upper bound `sumRate sys Ψ w ≤ sumRateUpperBound sys` over all feasible `(Ψ, w)`. -/
 theorem sumRate_le_sumRateUpperBound (sys : ActiveRISSystem)
@@ -206,19 +211,19 @@ structure Alg1Trajectory (sys : ActiveRISSystem) where
         stackVec (w (t + 1)) =
       p2VecB sys (Matrix.diagonal (star (psi t))) (rho (t + 1)) (varpi (t + 1))
   /-- Complementary slackness of `C₁` at `w^{t+1}`. -/
-  hcs_w₁ : ∀ t, lam1 t * (bsPower sys (w (t + 1)) - sys.P_bs_max) = 0
+  hcs_w₁ : ∀ t, lam1 t * (bsPower sys (w (t + 1)) - sys.pBsMax) = 0
   /-- Complementary slackness of `C₂` at `w^{t+1}` for fixed `Ψ^t`. -/
   hcs_w₂ : ∀ t, lam2 t * (risPower sys (Matrix.diagonal (star (psi t))) (w (t + 1)) -
-    sys.P_a_max) = 0
+    sys.pAMax) = 0
   /-- Active RIS power feasibility `C₂` of `ψ^{t+1}` after solving `(P_3)`. -/
-  hfeas_next : ∀ t, risPower sys (Matrix.diagonal (star (psi (t + 1)))) (w (t + 1)) ≤ sys.P_a_max
+  hfeas_next : ∀ t, risPower sys (Matrix.diagonal (star (psi (t + 1)))) (w (t + 1)) ≤ sys.pAMax
   /-- KKT stationarity for `(P_3)` at `ψ^{t+1}`. -/
   hstat_psi : ∀ t,
     p3SystemMatrix sys (w (t + 1)) (varpi (t + 1)) (mu t) *ᵥ psi (t + 1) =
       p3VecUpsilon sys (w (t + 1)) (rho (t + 1)) (varpi (t + 1))
   /-- Complementary slackness of `C₂` at `ψ^{t+1}`. -/
   hcs_psi : ∀ t,
-    mu t * (risPower sys (Matrix.diagonal (star (psi (t + 1)))) (w (t + 1)) - sys.P_a_max) = 0
+    mu t * (risPower sys (Matrix.diagonal (star (psi (t + 1)))) (w (t + 1)) - sys.pAMax) = 0
 
 /-- Objective value `R'_sum(w^t, Ψ^t, ρ^t, ϖ^t)` along an Algorithm 1 trajectory. -/
 def Alg1Trajectory.obj {sys : ActiveRISSystem} (traj : Alg1Trajectory sys) (t : ℕ) : ℝ :=
@@ -321,7 +326,7 @@ theorem exists_alg1Trajectory_witness :
     { M := 2, N := 2, K := 2, G := 1,
       h := fun k m ↦ if k = m then 1 / 2 else 0,
       f := fun k m ↦ if k = m then 1 else 0,
-      σsq := 1 / 2, σvsq := 1 / 4, P_bs_max := 2, P_a_max := 5 / 2,
+      σsq := 1 / 2, σvsq := 1 / 4, pBsMax := 2, pAMax := 5 / 2,
       hσsq := by norm_num, hσvsq := by norm_num, hP_bs := by norm_num, hP_a := by norm_num }
   let psi₀ : Fin sys.N → ℂ := fun _ ↦ 1
   let w₀ : Fin sys.K → Fin sys.M → ℂ := fun k m ↦ if k = m then 1 else 0
@@ -408,5 +413,214 @@ theorem exists_alg1Trajectory_witness :
           rw [hsinr k], by rw [← hvarpi, varpiUpdate_apply]⟩, hrate]
   exact ⟨sys, traj, rfl, rfl, rfl, fun _ ↦ by norm_num, fun _ ↦ by norm_num,
     by rw [hrate]; norm_num, by rw [hobj]; exact mul_pos (Real.log_pos one_lt_two) (by norm_num)⟩
+
+/-- **Counterexample to local optimality in Algorithm 1 (Section VI-A)**:
+there exists a non-degenerate `M = N = K = 2` active RIS system and a valid `Alg1Trajectory`
+with strictly positive Lagrange multipliers (`0 < λ₁`, `0 < μ`), strictly positive-definite
+`(P_2)` and `(P_3)` KKT matrices, `0 ≤ fpXi` at every step (so Eq. (14) requires no clamping),
+and convergent iterates (`Ψ^t = Ψ₀`, `w^t = w₀`), whose limit `(Ψ₀, w₀)` is **not** a local
+maximizer of `sumRate` on `{ (Ψ, w) | IsFeasible sys Ψ w ∧ Ψ.IsDiag }`: every neighborhood of
+`(Ψ₀, w₀)` contains a diagonal feasible `(Ψ', w')` with strictly larger `sumRate`. -/
+theorem exists_alg1Trajectory_convergent_not_localOpt :
+    ∃ (sys : ActiveRISSystem) (traj : Alg1Trajectory sys)
+      (ΨStar : Matrix (Fin sys.N) (Fin sys.N) ℂ) (wStar : Fin sys.K → Fin sys.M → ℂ),
+      sys.M = 2 ∧ sys.N = 2 ∧ sys.K = 2 ∧
+      (∀ t, 0 < traj.lam1 t) ∧ (∀ t, 0 < traj.mu t) ∧
+      (∀ t, (p2SystemMatrix sys (Matrix.diagonal (star (traj.psi t))) (traj.varpi (t + 1))
+        (traj.lam1 t) (traj.lam2 t)).PosDef) ∧
+      (∀ t, (p3SystemMatrix sys (traj.w (t + 1)) (traj.varpi (t + 1)) (traj.mu t)).PosDef) ∧
+      (∀ t k, 0 ≤ fpXi sys (Matrix.diagonal (star (traj.psi t))) (traj.w t) (traj.varpi t) k) ∧
+      Tendsto (fun t ↦ Matrix.diagonal (star (traj.psi t))) atTop (𝓝 ΨStar) ∧
+      Tendsto traj.w atTop (𝓝 wStar) ∧
+      IsFeasible sys ΨStar wStar ∧ ΨStar.IsDiag ∧
+      ∀ ε : ℝ, 0 < ε →
+        ∃ (Ψ' : Matrix (Fin sys.N) (Fin sys.N) ℂ) (w' : Fin sys.K → Fin sys.M → ℂ),
+          IsFeasible sys Ψ' w' ∧ Ψ'.IsDiag ∧
+          (∀ i j, ‖Ψ' i j - ΨStar i j‖ < ε) ∧
+          (∀ k m, ‖w' k m - wStar k m‖ < ε) ∧
+          sumRate sys ΨStar wStar < sumRate sys Ψ' w' := by
+  let sys : ActiveRISSystem :=
+    { M := 2, N := 2, K := 2, G := 1,
+      h := fun k m ↦ if k = 0 ∧ m = 0 then 1 / 2 else if k = 1 ∧ m = 1 then 4 else 0,
+      f := fun k m ↦ if k = m then 1 else 0,
+      σsq := 1 / 2, σvsq := 1 / 4, pBsMax := 1, pAMax := 5 / 4,
+      hσsq := by norm_num, hσvsq := by norm_num, hP_bs := by norm_num, hP_a := by norm_num }
+  let psi₀ : Fin sys.N → ℂ := fun i ↦ if i = 0 then 1 else 0
+  let w₀ : Fin sys.K → Fin sys.M → ℂ := fun k m ↦ if k = 0 ∧ m = 0 then 1 else 0
+  let rho₀ : Fin sys.K → ℝ := fun k ↦ if k = 0 then 3 else 0
+  let varpi₀ : Fin sys.K → ℂ := fun k ↦ if k = 0 then 1 else 0
+  let Ψ₀ : Matrix (Fin sys.N) (Fin sys.N) ℂ := Matrix.diagonal (star psi₀)
+  have hΨ : Ψ₀ = Matrix.diagonal (fun i : Fin 2 ↦ if i = 0 then (1 : ℂ) else 0) := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [Ψ₀, psi₀]
+  have hbs : bsPower sys w₀ = 1 := by
+    simp [sys, w₀, bsPower_apply, vecNormSq_apply, Fin.sum_univ_two]
+  have hris : risPower sys Ψ₀ w₀ = 5 / 4 := by
+    rw [hΨ]
+    simp [sys, w₀, risPower_apply, frobNormSq_apply, vecNormSq_apply, Fin.sum_univ_two,
+      Matrix.mulVec_diagonal]
+    norm_num
+  have hfeas : IsFeasible sys Ψ₀ w₀ := by
+    rw [isFeasible_iff, hbs, hris]; norm_num [sys]
+  have hxi (k : Fin sys.K) : fpXi sys Ψ₀ w₀ varpi₀ k = if k = 0 then 3 / 2 else 0 := by
+    rw [hΨ]
+    fin_cases k <;>
+      simp [sys, w₀, varpi₀, fpXi_apply, equivChannel_apply, dotProduct, Matrix.mulVec_diagonal]
+    norm_num
+  have hrho : rhoUpdateSharp sys Ψ₀ w₀ varpi₀ = rho₀ := by
+    funext k
+    rw [rhoUpdateSharp_apply, hxi k]
+    fin_cases k
+    · change Optimization.lagrangianDualRhoOpt (3 / 2) = 3
+      rw [Optimization.lagrangianDualRhoOpt_of_nonneg (by norm_num)]
+      have hsq : Real.sqrt ((3 / 2 : ℝ) ^ 2 + 4) = 5 / 2 := by
+        rw [show (3 / 2 : ℝ) ^ 2 + 4 = (5 / 2 : ℝ) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+      rw [hsq]; norm_num
+    · change Optimization.lagrangianDualRhoOpt 0 = 0
+      rw [Optimization.lagrangianDualRhoOpt_of_nonneg le_rfl]
+      norm_num
+  have h4 : Real.sqrt (1 + (3 : ℝ)) = 2 := by
+    rw [show (1 + (3 : ℝ)) = (2 : ℝ) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have hconj2 : (starRingEnd ℂ) (2 : ℂ) = 2 := map_ofNat _ 2
+  have hvarpi : varpiUpdate sys Ψ₀ w₀ rho₀ = varpi₀ := by
+    funext k; rw [hΨ]
+    fin_cases k <;>
+      simp [sys, w₀, rho₀, varpi₀, varpiUpdate_apply, equivChannel_apply, dotProduct,
+        vecNormSq_apply, Fin.sum_univ_two, Matrix.mulVec_diagonal, h4, hconj2]
+    norm_num
+  have hstat_w :
+      p2SystemMatrix sys Ψ₀ varpi₀ (3 / 4) 0 *ᵥ stackVec w₀ = p2VecB sys Ψ₀ rho₀ varpi₀ := by
+    rw [hΨ]; ext ⟨k, m⟩
+    fin_cases k <;> fin_cases m <;>
+      simp [sys, w₀, rho₀, varpi₀, p2SystemMatrix_apply, p2MatA_apply, p2VecB_apply,
+        Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Fin.sum_univ_two,
+        Matrix.vecMulVec_apply, equivChannel_apply, stackVec_apply, h4, map_ofNat]
+    norm_num
+  have hstat_psi :
+      p3SystemMatrix sys w₀ varpi₀ (1 / 5) *ᵥ psi₀ = p3VecUpsilon sys w₀ rho₀ varpi₀ := by
+    ext i
+    fin_cases i <;>
+      simp [sys, psi₀, w₀, rho₀, varpi₀, p3SystemMatrix_apply, p3MatOmega_apply, p3MatPi_apply,
+        p3VecUpsilon_apply, Matrix.mulVec, dotProduct, Matrix.mul_apply, Matrix.vecMulVec_apply,
+        Fin.sum_univ_two, h4]
+    norm_num
+  let traj : Alg1Trajectory sys :=
+    { psi := fun _ ↦ psi₀, w := fun _ ↦ w₀, rho := fun _ ↦ rho₀, varpi := fun _ ↦ varpi₀,
+      lam1 := fun _ ↦ 3 / 4, lam2 := fun _ ↦ 0, mu := fun _ ↦ 1 / 5,
+      hρ0 := fun k ↦ by fin_cases k <;> norm_num [rho₀],
+      hfeas0 := hfeas,
+      hrho_step := fun _ ↦ hrho.symm, hvarpi_step := fun _ ↦ hvarpi.symm,
+      hlam1_nonneg := fun _ ↦ by norm_num, hlam2_nonneg := fun _ ↦ le_rfl,
+      hmu_nonneg := fun _ ↦ by norm_num, hfeas_mid := fun _ ↦ hfeas,
+      hstat_w := fun _ ↦ hstat_w, hcs_w₁ := fun _ ↦ by rw [hbs]; norm_num [sys],
+      hcs_w₂ := fun _ ↦ zero_mul _, hfeas_next := fun _ ↦ by rw [hris],
+      hstat_psi := fun _ ↦ hstat_psi, hcs_psi := fun _ ↦ by rw [hris]; norm_num [sys] }
+  have hp2_pd : ∀ t, (p2SystemMatrix sys (Matrix.diagonal (star (traj.psi t)))
+      (traj.varpi (t + 1)) (traj.lam1 t) (traj.lam2 t)).PosDef := fun t ↦
+    p2SystemMatrix_posDef sys _ _ (by norm_num [traj]) le_rfl
+  have hp3_pd : ∀ t, (p3SystemMatrix sys (traj.w (t + 1)) (traj.varpi (t + 1))
+      (traj.mu t)).PosDef := fun t ↦
+    p3SystemMatrix_posDef sys _ _ (by norm_num [traj])
+  have hnorm32 : ‖(2⁻¹ + 1 : ℂ)‖ = 3 / 2 := by
+    rw [show (2⁻¹ + 1 : ℂ) = ((3 / 2 : ℝ) : ℂ) by norm_num, Complex.norm_real,
+      Real.norm_of_nonneg (by norm_num)]
+  have hsinr0_0 : userSINR sys Ψ₀ w₀ 0 = 3 := by
+    have he0 : (Finset.univ.erase (0 : Fin 2)) = {1} := by decide
+    rw [hΨ]
+    simp [sys, w₀, userSINR_apply, equivChannel_apply, userInterferencePlusNoise_apply,
+      dotProduct, vecNormSq_apply, Fin.sum_univ_two, Matrix.mulVec_diagonal, he0, hconj2,
+      hnorm32]
+    norm_num
+  have hsinr0_1 : userSINR sys Ψ₀ w₀ 1 = 0 := by
+    simp [sys, w₀, userSINR_apply, dotProduct, Fin.sum_univ_two]
+  have hrate0 : sumRate sys Ψ₀ w₀ = Real.logb 2 4 := by
+    rw [sumRate_apply, Fin.sum_univ_two, hsinr0_0, hsinr0_1]
+    norm_num [Real.logb_one]
+  have hxi_nn : ∀ t k,
+      0 ≤ fpXi sys (Matrix.diagonal (star (traj.psi t))) (traj.w t) (traj.varpi t) k := by
+    intro _ k
+    change 0 ≤ fpXi sys Ψ₀ w₀ varpi₀ k
+    rw [hxi k]
+    split_ifs <;> norm_num
+  have hΨ_diag : Ψ₀.IsDiag := by
+    rw [hΨ]
+    exact Matrix.isDiag_diagonal _
+  refine ⟨sys, traj, Ψ₀, w₀, rfl, rfl, rfl, fun _ ↦ by norm_num [traj],
+    fun _ ↦ by norm_num [traj], hp2_pd, hp3_pd, hxi_nn, tendsto_const_nhds, tendsto_const_nhds,
+    hfeas, hΨ_diag, ?_⟩
+  intro ε hε
+  let δ : ℝ := min (1 / 2) ((ε / 2) ^ 2)
+  have hδ_pos : 0 < δ := lt_min (by norm_num) (sq_pos_of_pos (half_pos hε))
+  have hδ_le_half : δ ≤ 1 / 2 := min_le_left _ _
+  have hδ_le_sq : δ ≤ (ε / 2) ^ 2 := min_le_right _ _
+  have hδ_lt_ε : δ < ε := by
+    by_cases hε2 : ε ≤ 2
+    · exact hδ_le_sq.trans_lt (by nlinarith)
+    · exact hδ_le_half.trans_lt (by linarith)
+  let w' : Fin sys.K → Fin sys.M → ℂ := fun k m ↦
+    if k = 0 ∧ m = 0 then (Real.sqrt (1 - δ) : ℂ)
+    else if k = 1 ∧ m = 1 then (Real.sqrt δ : ℂ) else 0
+  have h1mδ : 0 ≤ 1 - δ := by linarith
+  have hfeas' : IsFeasible sys Ψ₀ w' := by
+    rw [isFeasible_iff]
+    have hbs' : bsPower sys w' = 1 := by
+      simp [sys, w', bsPower_apply, vecNormSq_apply, Fin.sum_univ_two,
+        Real.sq_sqrt h1mδ, Real.sq_sqrt hδ_pos.le]
+    have hris' : risPower sys Ψ₀ w' = 5 / 4 - δ := by
+      have h1 : Real.sqrt (1 - δ) ^ 2 = 1 - δ := Real.sq_sqrt h1mδ
+      have hris_eq : risPower sys Ψ₀ w' = (1 - δ) + 4⁻¹ := by
+        rw [hΨ]
+        simp [sys, w', risPower_apply, frobNormSq_apply, vecNormSq_apply, Fin.sum_univ_two,
+          Matrix.mulVec_diagonal, h1]
+      rw [hris_eq]; ring
+    rw [hbs', hris']
+    exact ⟨le_rfl, by norm_num [sys]; linarith⟩
+  have hw_close : ∀ k m, ‖w' k m - w₀ k m‖ < ε := by
+    intro k m
+    fin_cases k <;> fin_cases m
+    · change ‖(Real.sqrt (1 - δ) : ℂ) - 1‖ < ε
+      have hsq_le_one : Real.sqrt (1 - δ) ≤ 1 :=
+        Real.sqrt_le_iff.mpr ⟨zero_le_one, by linarith⟩
+      have hsq_ge : 1 - δ ≤ Real.sqrt (1 - δ) :=
+        Real.le_sqrt_of_sq_le (by nlinarith)
+      rw [show (Real.sqrt (1 - δ) : ℂ) - 1 = ((Real.sqrt (1 - δ) - 1 : ℝ) : ℂ) by push_cast; rfl,
+        Complex.norm_real, Real.norm_of_nonpos (by linarith), neg_sub]
+      linarith
+    · simpa [w', w₀] using hε
+    · simpa [w', w₀] using hε
+    · change ‖(Real.sqrt δ : ℂ) - 0‖ < ε
+      rw [sub_zero, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
+      exact (Real.sqrt_le_sqrt hδ_le_sq).trans_lt (by
+        rw [Real.sqrt_sq (half_pos hε).le]; linarith)
+  have hsinr'_0 : userSINR sys Ψ₀ w' 0 = 3 * (1 - δ) := by
+    have he0 : (Finset.univ.erase (0 : Fin 2)) = {1} := by decide
+    have h1 : |Real.sqrt (1 - δ)| = Real.sqrt (1 - δ) := abs_of_nonneg (Real.sqrt_nonneg _)
+    have h2 : (3 / 2 * Real.sqrt (1 - δ)) ^ 2 = 9 / 4 * (1 - δ) := by
+      rw [mul_pow, Real.sq_sqrt h1mδ]; ring
+    have hsinr_eq : userSINR sys Ψ₀ w' 0 = 9 / 4 * (1 - δ) / (4⁻¹ + 2⁻¹) := by
+      rw [hΨ]
+      simp [sys, w', userSINR_apply, equivChannel_apply, userInterferencePlusNoise_apply,
+        dotProduct, vecNormSq_apply, Fin.sum_univ_two, Matrix.mulVec_diagonal, he0, hconj2,
+        hnorm32, h1, h2]
+    rw [hsinr_eq]; ring
+  have hsinr'_1 : userSINR sys Ψ₀ w' 1 = 32 * δ := by
+    have he1 : (Finset.univ.erase (1 : Fin 2)) = {0} := by decide
+    have h1 : |Real.sqrt δ| = Real.sqrt δ := abs_of_nonneg (Real.sqrt_nonneg _)
+    have h2 : (4 * Real.sqrt δ) ^ 2 = 16 * δ := by
+      rw [mul_pow, Real.sq_sqrt hδ_pos.le]; ring
+    have hsinr_eq : userSINR sys Ψ₀ w' 1 = 16 * δ / 2⁻¹ := by
+      rw [hΨ]
+      simp [sys, w', userSINR_apply, equivChannel_apply, userInterferencePlusNoise_apply,
+        dotProduct, vecNormSq_apply, Fin.sum_univ_two, Matrix.mulVec_diagonal, he1, h1, h2]
+    rw [hsinr_eq]; ring
+  have hrate' : sumRate sys Ψ₀ w' = Real.logb 2 ((1 + 3 * (1 - δ)) * (1 + 32 * δ)) := by
+    rw [sumRate_apply, Fin.sum_univ_two, hsinr'_0, hsinr'_1, Real.logb, Real.logb, ← add_div,
+      ← Real.log_mul (by linarith) (by linarith), ← Real.logb]
+  have hprod_gt : (4 : ℝ) < (1 + 3 * (1 - δ)) * (1 + 32 * δ) := by nlinarith
+  have hrate_lt : sumRate sys Ψ₀ w₀ < sumRate sys Ψ₀ w' := by
+    rw [hrate0, hrate', Real.logb, Real.logb]
+    exact div_lt_div_of_pos_right (Real.log_lt_log (by norm_num) hprod_gt)
+      (Real.log_pos one_lt_two)
+  exact ⟨Ψ₀, w', hfeas', hΨ_diag, fun i j ↦ by simpa using hε, hw_close, hrate_lt⟩
 
 end Papers.arxiv_2103_15154

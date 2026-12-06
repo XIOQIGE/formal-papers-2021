@@ -72,6 +72,7 @@ namespace Papers.arxiv_2104_11895
 
 /-- Coordinate gradient `∇_{a_j} L_n(a; u, λ)` of the balanced regularized empirical loss
 with respect to the second-layer weights `a` (`text.tex:1316, 1558`). -/
+@[nolint defsWithUnderscore]
 def balancedGrad {d n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ) (lam : Fin m → ℝ)
     (u : Fin m → EuclideanSpace ℝ (Fin d)) (a : Fin m → ℝ) (j : Fin m) : ℝ :=
@@ -691,6 +692,7 @@ theorem balancedEmpiricalLoss_sub_le_of_local {d n m : ℕ} {ℓ : ℝ → ℝ} 
   linarith
 
 /-- One gradient-descent update `a ↦ a - η ∇_a L_n(a; u, λ)` on second-layer weights. -/
+@[nolint defsWithUnderscore]
 def gdStep {d n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ) (lam : Fin m → ℝ)
     (u : Fin m → EuclideanSpace ℝ (Fin d)) (eta : ℝ) (a : Fin m → ℝ) (j : Fin m) : ℝ :=
@@ -710,6 +712,7 @@ lemma gdStep_apply {d n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ
   rw [gdStep]
 
 /-- `t`-step gradient-descent trajectory `a(t)` starting from `a₀`. -/
+@[nolint defsWithUnderscore]
 def gdIterate {d n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ) (lam : Fin m → ℝ)
     (u : Fin m → EuclideanSpace ℝ (Fin d)) (eta : ℝ) (a₀ : Fin m → ℝ) : ℕ → (Fin m → ℝ)

@@ -61,7 +61,7 @@ and counterexamples for Corollary 3 and the Section 5 spacing-sum bound live in
 ## Source correspondence
 
 - `BalancedWords4.tex`:
-  - Section 1, Theorem 2 (``, lines 106–121, part 1):
+  - Section 1, Theorem 2 (`BalancedWords4.tex:106-121`, part 1):
     `Papers.arxiv_2103_13619.exists_abs_balancedBoxCount_sub_le`,
     `Papers.arxiv_2103_13619.exists_abs_balancedBoxCount_sub_le_rpow`,
     `Papers.arxiv_2103_13619.balancedBoxCount_sub_isBigO`.
@@ -128,9 +128,9 @@ private lemma balancedBoxCount_zero_right (n : ℕ) (t : ℝ) : balancedBoxCount
     simp
   rw [hempty, Finset.card_empty]
 
-/-- Uniform quantitative asymptotic bound for `balancedBoxCount n t u`: there exists `C > 0` such
-that for all `n ≥ 2` and `t, u ∈ [0, 1]`,
-`|B(n, t, u) - t u n^3 / π^2| ≤ C n^2 (log n)^3`. -/
+/-- **Theorem 2, part 1 (`BalancedWords4.tex:106-110`, sharpened to `(log n)^3`)**: uniform
+quantitative asymptotic bound for `balancedBoxCount n t u`: there exists `C > 0` such that for all
+`n ≥ 2` and `t, u ∈ [0, 1]`, `|B(n, t, u) - t u n^3 / π^2| ≤ C n^2 (log n)^3`. -/
 theorem exists_abs_balancedBoxCount_sub_le :
     ∃ C > (0 : ℝ), ∀ (n : ℕ), 2 ≤ n → ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ u ∈ Set.Icc (0 : ℝ) 1,
       |(balancedBoxCount n t u : ℝ) - t * u * (n : ℝ) ^ 3 / Real.pi ^ 2| ≤
@@ -163,8 +163,8 @@ theorem exists_abs_balancedBoxCount_sub_le :
         _ = 8 * (n : ℝ) ^ 2 * (Real.log (n : ℝ)) ^ 3 := by ring
     linarith
 
-/-- Uniform quantitative asymptotic bound for `balancedBoxCount n t u` with error
-`O(n^2 (log n)^{15/2})`. -/
+/-- **Theorem 2, part 1 (`BalancedWords4.tex:106-110`)**: uniform quantitative asymptotic bound
+for `balancedBoxCount n t u` with error `O(n^2 (log n)^{15/2})`. -/
 theorem exists_abs_balancedBoxCount_sub_le_rpow :
     ∃ C > (0 : ℝ), ∀ (n : ℕ), 2 ≤ n → ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ u ∈ Set.Icc (0 : ℝ) 1,
       |(balancedBoxCount n t u : ℝ) - t * u * (n : ℝ) ^ 3 / Real.pi ^ 2| ≤
@@ -177,7 +177,8 @@ theorem exists_abs_balancedBoxCount_sub_le_rpow :
     _ ≤ C * (n : ℝ) ^ 2 * (32 * (Real.log (n : ℝ)) ^ (15 / 2 : ℝ)) := by gcongr
     _ = (32 * C) * (n : ℝ) ^ 2 * (Real.log (n : ℝ)) ^ (15 / 2 : ℝ) := by ring
 
-/-- Asymptotic `BigO` formulation of the box-count formula for any fixed `t, u ∈ [0, 1]`. -/
+/-- **Theorem 2, part 1 (`BalancedWords4.tex:106-110`)**: asymptotic `BigO` formulation of the
+box-count formula for any fixed `t, u ∈ [0, 1]`. -/
 theorem balancedBoxCount_sub_isBigO :
     ∀ {t u : ℝ}, t ∈ Set.Icc (0 : ℝ) 1 → u ∈ Set.Icc (0 : ℝ) 1 →
       (fun n : ℕ ↦ (balancedBoxCount n t u : ℝ) - t * u * (n : ℝ) ^ 3 / Real.pi ^ 2)
@@ -571,8 +572,9 @@ private lemma abs_card_sub_diff_of_inter_le {α : Type*} [DecidableEq α] (S₁ 
   rw [heq, abs_of_nonneg (Nat.cast_nonneg _)]
   exact hM
 
-/-- Uniform quantitative asymptotic formula for balanced words realized in any half-open rectangle
-`[a, b) × [c, d)` inside `[0, 1) × [0, 1]`. -/
+/-- **Section 1 rectangle formula (`BalancedWords4.tex:131-143`)**: uniform quantitative
+asymptotic formula for balanced words realized in any half-open rectangle `[a, b) × [c, d)` inside
+`[0, 1) × [0, 1]`. -/
 theorem exists_abs_card_balancedWordsInRegion_Ico_prod_Ico_sub_le :
     ∃ C > (0 : ℝ), ∀ (n : ℕ), 2 ≤ n → ∀ {a b c d : ℝ},
       0 ≤ a → a ≤ b → b ≤ 1 → 0 ≤ c → c ≤ d → d ≤ 1 →
@@ -699,8 +701,8 @@ theorem exists_abs_card_balancedWordsInRegion_Ico_prod_Ico_sub_le :
   rw [abs_le]
   constructor <;> linarith
 
-/-- Asymptotic formula for balanced words realized in a rectangle `(a, b] × [c, d)` inside
-`[0, 1) × [0, 1]`. -/
+/-- **Section 1 rectangle formula (`BalancedWords4.tex:131-143`)**: asymptotic formula for balanced
+words realized in a rectangle `(a, b] × [c, d)` inside `[0, 1) × [0, 1]`. -/
 theorem card_balancedWordsInRegion_Ioc_prod_Ico_sub_isBigO :
     ∀ {a b c d : ℝ}, 0 ≤ a → a ≤ b → b < 1 → 0 ≤ c → c ≤ d → d ≤ 1 →
       (fun n : ℕ ↦ ((balancedWordsInRegion n (Set.Ioc a b ×ˢ Set.Ico c d)).card : ℝ) -
@@ -933,8 +935,9 @@ private lemma abs_card_biUnion_sub_sum_le {ι α : Type*} [DecidableEq α] (G : 
   rw [abs_le]
   exact ⟨by linarith, by linarith⟩
 
-/-- Asymptotic formula for any finite union of axis-aligned rectangles `Set.Ico a b ×ˢ Set.Ico c d`
-contained in `[0, 1) × [0, 1]`. -/
+/-- **Corollary 3 (finite rectangle-union case, `BalancedWords4.tex:145-149`)**: asymptotic
+formula for any finite union of axis-aligned rectangles `Set.Ico a b ×ˢ Set.Ico c d` contained in
+`[0, 1) × [0, 1]`. -/
 theorem card_balancedWordsInRegion_biUnion_rect_sub_isBigO {ι : Type*} (s : Finset ι)
     (a b c d : ι → ℝ)
     (hW : (⋃ i ∈ s, Set.Ico (a i) (b i) ×ˢ Set.Ico (c i) (d i)) ⊆

@@ -18,36 +18,41 @@ import Mathlib.Analysis.Real.Pi.Bounds
 # Counterexamples for Compiled-Source Discrepancies (`README.md#formalization-notes`)
 
 Provides compiling, `sorry`-free counterexamples on the canonical carriers of
-`Papers.arxiv_2104_09788` demonstrating the three minor omissions in the compiled LaTeX
-manuscript (`pi-rnl-rev_3.tex`, `arXiv:2104.09788v1`):
+`Papers.arxiv_2104_09788` demonstrating the four minor omissions/discrepancies in the compiled
+LaTeX manuscript (`pi-rnl-rev_3.tex`, `arXiv:2104.09788v1`):
 
-1. `erratum_eq_A_missing_sector_factor`: Equation `\eqref{A}` (`pi-rnl-rev_3.tex:82`) states
+1. `erratum_eq_A_missing_sector_factor`: Eq. (8) (`pi-rnl-rev_3.tex:82`) states
    $\delta_n^L, \delta_n^U \le \frac{1}{2}(a_n + b_n) L_n$, omitting the sector-count factor $2^n k$
    (since $2^n k \cdot \frac{1}{2}(a_n + b_n) L_n = \frac{1}{2}(a_n + b_n) P_n^L$). For $k = 4$,
    $r = 1$, $n = 0$, $\delta_0^U = A_0^U - \mathcal{A} = 4 - \pi > 0.85 > 0.5 =
    \frac{1}{2}(a_0 + b_0) L_0$.
-2. `erratum_affine_cavex_non_strict`: Lemma 2, Corollary 2,
-   Corollary 4, and Corollary 5 assert strict inequalities for general "cavex" (convex or concave)
-   segments, whereas the affine cavex segment $f(x) = 0$ on $[0, 1]$ (explicitly noted in
-   Theorem 2 at line 145) satisfies $S(\Omega) = T(\Omega) = \mathcal{L} = 1$ for every partition
-   $\Omega$.
-3. `erratum_theorem2_requires_mesh_zero`: Theorem 2 (`\label{T2}`, `pi-rnl-rev_3.tex:141-146`)
+2. `erratum_inscribedArea_stage_index`: Lines 73 and 84 of `pi-rnl-rev_3.tex` identify
+   $r P_n^L / 2$ with the stage-$n$ inscribed area $A_n^L$ (and $A_n^L / r^2$ with $P_n^L / (2r)$),
+   whereas $r P_n^L / 2$ is the stage-$(n+1)$ inscribed area $A_{n+1}^L$ and the true stage-$n$
+   inscribed area is $A_n^L = \frac{1}{2}(r - b_n) P_n^L$ (e.g., for $k = 4$, $r = 1$, $n = 0$,
+   $A_0^L = 2 \ne 2\sqrt{2} = r P_0^L / 2 = A_1^L$).
+3. `erratum_affine_cavex_non_strict`: Lemma 2, Corollary 2, and Corollary 4 assert strict
+   inequalities for general "cavex" (convex or concave) segments, whereas the affine cavex segment
+   $f(x) = 0$ on $[0, 1]$ (explicitly noted in Theorem 2 at line 145) satisfies
+   $S(\Omega) = T(\Omega) = \mathcal{L} = 1$ for every partition $\Omega$.
+4. `erratum_theorem2_requires_mesh_zero`: Theorem 2 (`pi-rnl-rev_3.tex:141-146`)
    assumes only an infinite strictly nested chain $\Omega_1 \subset \Omega_2 \subset \cdots$
    without $\mathrm{mesh}(\Omega_n) \to 0$. On the strictly convex segment $f(x) = x^2$ on $[0, 1]$
-   with $\Omega_n = \{0 < 1 - 2^{-(n+1)} < 1\}$, $\Omega_n$ refines strictly at every step while
-   $S(\Omega_n) \to \sqrt{2} < \mathcal{L}$.
+   with $\Omega_n = \{0 < 2^{-(n+1)} < 2^{-n} < \dots < 1/2 < 1\}$, $\Omega_n$ refines strictly
+   at every step while keeping $\mathrm{mesh}(\Omega_n) = 1/2$, and
+   $\lim_{n \to \infty} S(\Omega_n) < \mathcal{L}(x^2; [0, 1])$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_09788
 
 open Real Filter Topology Set
 
-/-! ### Erratum 1: Missing Sector-Count Factor $2^n k$ in Equation `\eqref{A}` -/
+/-! ### Erratum 1: Missing Sector-Count Factor $2^n k$ in Eq. (8) -/
 
 /-- Counterexample to the literal inequality $\delta_n^U \le \frac{1}{2}(a_n + b_n) L_n$ in
-Equation `\eqref{A}` (`pi-rnl-rev_3.tex:82`): for $k = 4$, $r = 1$, $n = 0$, the upper area
+Eq. (8) (`pi-rnl-rev_3.tex:82`): for $k = 4$, $r = 1$, $n = 0$, the upper area
 deficit is $\delta_0^U = 4 - \pi > 0.85$, whereas $\frac{1}{2}(a_0 + b_0) L_0 = 1/2$. -/
 theorem erratum_eq_A_missing_sector_factor :
     ¬ (circumscribedArea 4 1 0 - circleArea 1 ≤
@@ -84,11 +89,45 @@ theorem erratum_eq_A_missing_sector_factor :
   rw [hAU, hA, hrhs]
   linarith
 
-/-! ### Erratum 2: Non-Strict Inequalities on Affine Cavex Segments -/
+/-! ### Erratum 2: Stage-Index Shift in Inscribed Polygon Area (`pi-rnl-rev_3.tex:73,84`) -/
+
+/-- Counterexample to the stage-index identification $A_n^L = r P_n^L / 2$
+(`pi-rnl-rev_3.tex:73,84`): for $k = 4$, $r = 1$, $n = 0$ (the unit-circle inscribed square),
+$A_0^L = 2$, whereas $r P_0^L / 2 = 2\sqrt{2} = A_1^L$ (the inscribed regular octagon). -/
+theorem erratum_inscribedArea_stage_index :
+    inscribedArea 4 1 0 = 2 ∧
+      1 * inscribedPerimeter 4 1 0 / 2 = 2 * Real.sqrt 2 ∧
+      inscribedArea 4 1 0 ≠ 1 * inscribedPerimeter 4 1 0 / 2 ∧
+      inscribedArea 4 1 1 = 1 * inscribedPerimeter 4 1 0 / 2 := by
+  have hang : polyHalfAngle 4 0 = Real.pi / 4 := by
+    rw [polyHalfAngle_def]; norm_num
+  have hcos : Real.cos (polyHalfAngle 4 0) = Real.sqrt 2 / 2 := by
+    rw [hang, Real.cos_pi_div_four]
+  have hsin : Real.sin (polyHalfAngle 4 0) = Real.sqrt 2 / 2 := by
+    rw [hang, Real.sin_pi_div_four]
+  have hP0 : inscribedPerimeter 4 1 0 = 4 * Real.sqrt 2 := by
+    rw [inscribedPerimeter_def, inscribedSide_def, hsin]; ring
+  have hb0 : apothemDeficit 4 1 0 = 1 - Real.sqrt 2 / 2 := by
+    rw [apothemDeficit_def, hcos]; ring
+  have hA0 : inscribedArea 4 1 0 = 2 := by
+    rw [inscribedArea_def, hb0, hP0]
+    have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt zero_le_two
+    linarith
+  have hrP : 1 * inscribedPerimeter 4 1 0 / 2 = 2 * Real.sqrt 2 := by
+    rw [hP0]; ring
+  have hne : inscribedArea 4 1 0 ≠ 1 * inscribedPerimeter 4 1 0 / 2 := by
+    rw [hA0, hrP]
+    have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt zero_le_two
+    intro h
+    have h2 : (2 : ℝ) ^ 2 = (2 * Real.sqrt 2) ^ 2 := congrArg (· ^ 2) h
+    nlinarith
+  exact ⟨hA0, hrP, hne, inscribedArea_succ_eq 4 1 0⟩
+
+/-! ### Erratum 3: Non-Strict Inequalities on Affine Cavex Segments -/
 
 /-- The zero function $f(x) = 0$ on $[0, 1]$ is a cavex segment (`IsCavexOn`) with derivative $0$
 everywhere, and satisfies $S(\Omega) = T(\Omega) = \mathcal{L} = 1$ for every partition $\Omega$
-(refuting strictness in Lemma 2, Corollary 2, Corollary 4, and Corollary 5 without strict
+(refuting strictness in Lemma 2, Corollary 2, and Corollary 4 without strict
 convexity/concavity). -/
 theorem erratum_affine_cavex_non_strict :
     IsCavexOn (fun _ : ℝ ↦ (0 : ℝ)) 0 1 ∧
@@ -140,7 +179,7 @@ theorem erratum_affine_cavex_non_strict :
     linarith
   exact ⟨hf, fun Ω ↦ ⟨hS Ω, hT Ω, hL⟩⟩
 
-/-! ### Erratum 3: Strictly Nested Partitions Without $\mathrm{mesh}(\Omega_n) \to 0$ -/
+/-! ### Erratum 4: Strictly Nested Partitions Without $\mathrm{mesh}(\Omega_n) \to 0$ -/
 
 /-- Counterexample partition sequence $\Omega_n = \{0 < 2^{-(n+1)} < \dots < 1/2 < 1\}$ of
 $[0, 1]$: strictly nested (`strictRefines (Ω n) (Ω (n + 1))`), yet
@@ -187,7 +226,7 @@ private noncomputable def nonVanishingLeftPartition (n : ℕ) : IntervalPartitio
     simp only [nonVanishingMeshPartition, h1, h2, ↓reduceIte]
     simp [show n + 2 - (n + 1) = 1 by omega]
 
-/-- Counterexample to Theorem 2 (`\label{T2}`, `pi-rnl-rev_3.tex:141-146`) without the hypothesis
+/-- Counterexample to Theorem 2 (`pi-rnl-rev_3.tex:141-146`) without the hypothesis
 $\mathrm{mesh}(\Omega_n) \to 0$: on the strictly convex segment $f(x) = x^2$ on $[0, 1]$, the
 strictly nested chain $\Omega_n = \{0 < 2^{-(n+1)} < \dots < 1/2 < 1\}$ has
 $\lim_{n \to \infty} S(\Omega_n) < \mathcal{L}(x^2; [0, 1])$. -/

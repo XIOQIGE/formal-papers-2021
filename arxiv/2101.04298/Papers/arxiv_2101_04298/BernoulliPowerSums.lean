@@ -9,8 +9,9 @@ module
    README.md.
 -/
 
-public import Papers.arxiv_2101_04298.Basic
+public import PaperLib.NumberTheory.NumericalSemigroup.AperyInvariants
 
+import Papers.arxiv_2101_04298.Basic
 import Mathlib.NumberTheory.BernoulliPolynomials
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -34,15 +35,15 @@ Yuan Zhang, *Weighted Sylvester sums on the Frobenius set in more variables*
 
 ## Main declarations
 
-- `Papers.«arxiv-2101.04298».gapPowerSum_eq_sum_bernoulli_sub_aperyMin`:
+- `Papers.arxiv_2101_04298.gapPowerSum_eq_sum_bernoulli_sub_aperyMin`:
   general numerical-semigroup Bernoulli power-sum formula in terms of `S.aperyMin d i - i`.
-- `Papers.«arxiv-2101.04298».th_h1`:
+- `Papers.arxiv_2101_04298.th_h1`:
   multi-generator Bernoulli power-sum formula for positive coprime tuples `a : Fin (k + 1) → ℕ`.
-- `Papers.«arxiv-2101.04298».th_h1_rhs_one`,
-  `Papers.«arxiv-2101.04298».th_h1_one`:
+- `Papers.arxiv_2101_04298.th_h1_rhs_one`,
+  `Papers.arxiv_2101_04298.th_h1_one`:
   algebraic reduction of the `μ = 1` double sum to Tripathi's linear Sylvester-sum formula.
-- `Papers.«arxiv-2101.04298».th_h1_rhs_pair_one`,
-  `Papers.«arxiv-2101.04298».th_h1_pair_one`:
+- `Papers.arxiv_2101_04298.th_h1_rhs_pair_one`,
+  `Papers.arxiv_2101_04298.th_h1_pair_one`:
   algebraic reduction of the `μ = 1`, `k = 1` two-generator formula to the Brown–Shiue
   Sylvester-sum formula.
 
@@ -58,7 +59,7 @@ Source file: `main.tex` (`arXiv:2101.04298v3`), Section 3.
   witnesses section.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2101_04298
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lyuben Lichev, "The giant component after
-   percolation of product graphs", arXiv:2103.07325v1, https://arxiv.org/abs/2103.07325, DOI:
+   percolation of product graphs", arXiv:2103.07325v2, https://arxiv.org/abs/2103.07325, DOI:
    https://doi.org/10.1002/jgt.22758. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2103_07325.Defs
 public import Papers.arxiv_2103_07325.SlicePercolation
 
 import Papers.arxiv_2103_07325.ExplorationDomination
@@ -18,10 +19,9 @@ import Papers.arxiv_2103_07325.ExplorationDomination
 # Linear-Sized Cells and Neighboring-Cell Properties in `piBoxProd`
 
 Formalization of Section 4.1 (`main.tex` lines 333–403) of
-Lyuben Lichev, *The giant component after percolation of product graphs* (`arXiv:2103.07325v1`),
-proved under standard Lean axioms: Chernoff lower tails, Lemma 4.3 (``),
-Property $P_p$ & Lemma 4.4 (``), and Property $\overline{P}_p$ & Corollary 4.5
-(``). Errata: None.
+Lyuben Lichev, *The giant component after percolation of product graphs* (`arXiv:2103.07325v2`),
+proved under standard Lean axioms: Chernoff lower tails, Lemma 4.3,
+Property $P_p$ & Lemma 4.4, and Property $\overline{P}_p$ & Corollary 4.5.
 -/
 
 public section
@@ -132,11 +132,12 @@ theorem one_sub_exp_le_measureReal_gt_of_iIndepFun {Ω ι : Type*} [MeasurableSp
 
 end ChernoffAndSplitting
 
-/-! ### 2. Lemma 4.3 (``): Local Linear-Size Survival -/
+/-! ### 2. Lemma 4.3: Local Linear-Size Survival -/
 
 section Lemma43
 
-/-- Survival probability constant $c_1(\varepsilon) = \varepsilon / 16$ (``). -/
+/-- Survival probability constant $c_1(\varepsilon) = \varepsilon / 16$ (`main.tex` line 349). -/
+@[nolint defsWithUnderscore]
 noncomputable def aksLem1Const (ε : ℝ) : ℝ := ε / 16
 theorem aksLem1Const_def (ε : ℝ) : aksLem1Const ε = ε / 16 := by rfl
 theorem aksLem1Const_pos {ε : ℝ} (hε : 0 < ε) : 0 < aksLem1Const ε := by
@@ -150,7 +151,7 @@ private lemma averageDegree_piBoxProd_fintype_ge_card {ι : Type*} [Fintype ι] 
   exact (by simp : (Fintype.card ι : ℝ) = ∑ _j : ι, (1 : ℝ)).trans_le (Finset.sum_le_sum fun j _ ↦
     one_le_averageDegree_of_connected_of_edgeSet_nonempty (hconn j) (hedge j))
 
-/-- **Fintype-indexed Lemma 4.3 (``)**: on `piBoxProd G` over `ι` with
+/-- **Fintype-indexed Lemma 4.3**: on `piBoxProd G` over `ι` with
 `⌈8 / ε⌉₊ ≤ Fintype.card ι`, connected nonempty-edge factors of max degree `≤ C`, `0 < ε < 1/10`,
 `(1 + 7ε/8) / d̄ ≤ p`, and `(1 - ε/4) d̄ ≤ deg(v)`, `v`'s open cluster has size `≥ ε d̄ / (4 C)`
 with probability `≥ aksLem1Const ε`. -/
@@ -222,7 +223,7 @@ theorem bondMeasure_real_ncard_bondCluster_ge_aksLem1_fintype
     Set.ext fun _ ↦ Nat.ceil_le]
   exact hc1_le.trans (hsurv.1.trans hsurv.2)
 
-/-- **Lemma 4.3 (``, `main.tex` lines 335–337)** over `Fin n`. -/
+/-- **Lemma 4.3 (`main.tex` lines 335–337)** over `Fin n`. -/
 theorem bondMeasure_real_ncard_bondCluster_ge_aksLem1 (C : ℕ) {ε : ℝ} (hε0 : 0 < ε)
     (hε1 : ε < 1 / 10) :
     ∃ c₁ > 0, ∃ N₀ : ℕ, ∀ n ≥ N₀,
@@ -241,12 +242,13 @@ theorem bondMeasure_real_ncard_bondCluster_ge_aksLem1 (C : ℕ) {ε : ℝ} (hε0
 
 end Lemma43
 
-/-! ### 3. Property $P_p$, Slice-Range Cells, and Lemma 4.4 (``) -/
+/-! ### 3. Property $P_p$, Slice-Range Cells, and Lemma 4.4 -/
 
 section PropertyPpAndLemma44
 
 /-- Property $P_p$ (`main.tex` lines 352–356): `v` has `≥ c₁ ε n / (64 C)` pairwise disjoint
 connected cells in `(piBoxProd G).bondOpenGraph ω`, each of order `≥ ε n / (8 C)`. -/
+@[nolint defsWithUnderscore]
 def HasPropertyPp {n : ℕ} {V : Fin n → Type*} (G : ∀ j, SimpleGraph (V j))
     (C : ℕ) (ε c₁ : ℝ) (ω : (piBoxProd G).edgeSet → Bool) (v : ∀ j, V j) : Prop :=
   ∃ k : ℕ, c₁ * ε * (n : ℝ) / (64 * (C : ℝ)) ≤ (k : ℝ) ∧
@@ -283,7 +285,8 @@ theorem hasPropertyPp_mono_threshold {n : ℕ} {V : Fin n → Type*} (G : ∀ j,
     cell, hconn, hdisj, hadj, hcard⟩
 
 /-- Rate constant $c_2(\varepsilon, C) = c_1(\varepsilon)\varepsilon / (512 C)$
-(``). -/
+(`main.tex` line 382). -/
+@[nolint defsWithUnderscore]
 noncomputable def aksLem2Const (ε : ℝ) (C : ℕ) : ℝ := aksLem1Const ε * ε / (512 * (C : ℝ))
 theorem aksLem2Const_def (ε : ℝ) (C : ℕ) :
     aksLem2Const ε C = aksLem1Const ε * ε / (512 * (C : ℝ)) := by rfl
@@ -292,6 +295,7 @@ theorem aksLem2Const_pos {ε : ℝ} {C : ℕ} (hε : 0 < ε) (hC : 1 ≤ C) : 0 
   have : (0 : ℝ) < (C : ℝ) := Nat.cast_pos.mpr hC; positivity
 
 /-- Edges of `piBoxProd G` in neighbor-seeded slices `i ∈ [Ilo, Ihi)`. -/
+@[nolint defsWithUnderscore]
 def edgesInSliceRange {n : ℕ} {V : Fin n → Type*} (G : ∀ j, SimpleGraph (V j))
     (v : ∀ j, V j) (u : ∀ i : Fin n, V i) (Ilo Ihi : ℕ) : Set (piBoxProd G).edgeSet :=
   ⋃ i : Fin n, if Ilo ≤ (i : ℕ) ∧ (i : ℕ) < Ihi then
@@ -303,6 +307,7 @@ theorem edgesInSliceRange_def {n : ℕ} {V : Fin n → Type*} (G : ∀ j, Simple
       Set.range (edgeLift (sliceNeighborEmbedding G v i (u i))) else ∅ := by rfl
 
 /-- Restricts a bond configuration `ω` to `E` by closing edges outside `E`. -/
+@[nolint defsWithUnderscore]
 noncomputable def restrictBond {W : Type*} {H : SimpleGraph W}
     (E : Set H.edgeSet) (ω : H.edgeSet → Bool) : H.edgeSet → Bool :=
   fun e ↦ @ite Bool (e ∈ E) (Classical.propDecidable _) (ω e) false
@@ -326,6 +331,7 @@ theorem restrictBond_eq_of_eqOn {W : Type*} {H : SimpleGraph W}
 
 /-- Slice-range restricted `HasPropertyPp`: cells use only `edgesInSliceRange G v u Ilo Ihi`
 and lie in single slices `i ∈ [Ilo, Ihi)`. -/
+@[nolint defsWithUnderscore]
 def HasSliceRangeCells {n : ℕ} {V : Fin n → Type*} (G : ∀ j, SimpleGraph (V j))
     (C : ℕ) (ε c₁ : ℝ) (v : ∀ j, V j) (u : ∀ i : Fin n, V i) (Ilo Ihi : ℕ)
     (ω : (piBoxProd G).edgeSet → Bool) : Prop :=
@@ -559,7 +565,7 @@ theorem bondMeasure_real_hasPropertyPp_range {n : ℕ} {V : Fin n → Type*}
     rw [edgesInSliceRange_def, Set.mem_iUnion]; exact ⟨(e r).1, by simp [he_rng r, ← hu_eq r]⟩]
   exact (he_mem r).2
 
-/-- **Lemma 4.4 (``, `main.tex` lines 358–383)**: for `0 < ε < 1/10`,
+/-- **Lemma 4.4 (`main.tex` lines 358–383)**: for `0 < ε < 1/10`,
 `max ⌈64 C / ε⌉₊ ⌈32 / ε⌉₊ ≤ n`, and `(1 - ε / 8) d̄ ≤ deg(v)`, `v` satisfies `HasPropertyPp`
 with probability `≥ 1 - exp (-aksLem2Const ε C * n)`. -/
 theorem bondMeasure_real_hasPropertyPp_aksLem2 {n : ℕ} {V : Fin n → Type*}
@@ -623,13 +629,14 @@ theorem bondMeasure_real_hasPropertyPp_aksLem2 {n : ℕ} {V : Fin n → Type*}
 
 end PropertyPpAndLemma44
 
-/-! ### 4. Property $\overline{P}_p$ and Corollary 4.5 (``) -/
+/-! ### 4. Property $\overline{P}_p$ and Corollary 4.5 -/
 
 section PropertyPpBarAndCorollary45
 
 /-- Property $\overline{P}_p$ (`main.tex` lines 387–389): `v` has `≥ c₁ ε n / (64 C)` pairwise
 disjoint connected cells in `(piBoxProd G).bondOpenGraph ω`, each containing `≥ ε n / (17 C)`
 vertices satisfying `HasPropertyPp`. -/
+@[nolint defsWithUnderscore]
 def HasPropertyPpBar {n : ℕ} {V : Fin n → Type*} (G : ∀ j, SimpleGraph (V j))
     (C : ℕ) (ε c₁ : ℝ) (ω : (piBoxProd G).edgeSet → Bool) (v : ∀ j, V j) : Prop :=
   ∃ k : ℕ, c₁ * ε * (n : ℝ) / (64 * (C : ℝ)) ≤ (k : ℝ) ∧
@@ -872,7 +879,7 @@ private lemma akmCor2Bar_goodHigh_pointwise {n : ℕ} {V : Fin n → Type*} [∀
       simp only [Finset.sum_const, nsmul_eq_mul]
       exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hWf_card) (Real.exp_pos _).le))
 
-/-- **Corollary 4.5 (``, `main.tex` lines 387–403)**: for `0 < ε < 1/10`,
+/-- **Corollary 4.5 (`main.tex` lines 387–403)**: for `0 < ε < 1/10`,
 there exists `N₀` such that for all `n ≥ N₀` and every vertex `v` with `(1 - ε / 16) d̄ ≤ deg(v)`,
 `HasPropertyPpBar` holds with probability `≥ 1 - exp (-aksLem2Const ε C * n)`. -/
 theorem bondMeasure_real_hasPropertyPpBar_akmCor2Bar (C : ℕ) {ε : ℝ} (hε0 : 0 < ε)
@@ -1022,7 +1029,7 @@ theorem bondMeasure_real_hasPropertyPpBar_akmCor2Bar (C : ℕ) {ε : ℝ} (hε0 
     measureReal_compl .of_discrete, probReal_univ] at hbad_le
   linarith only [hbad_le]
 
-/-- Asymptotic `(c₂ + o(1))` form of Corollary 4.5 (``). -/
+/-- Asymptotic `(c₂ + o(1))` form of Corollary 4.5 (`main.tex` lines 387–403). -/
 theorem bondMeasure_real_hasPropertyPpBar_akmCor2Bar_asymptotic (C : ℕ) {ε : ℝ} (hε0 : 0 < ε)
     (hε1 : ε < 1 / 10) :
     ∃ r : ℕ → ℝ, Filter.Tendsto r Filter.atTop (nhds 0) ∧ ∃ N₀ : ℕ, ∀ n ≥ N₀,

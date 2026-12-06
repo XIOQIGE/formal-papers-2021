@@ -41,10 +41,10 @@ determining $N_m := \max(\mathcal{NA} \cap \mathcal{C}_m)$ for $m \in \{1, 2, 3,
 
 - Source file `Linero_Bas_Nieves_Roldan_Maximum_of_a_semigroup_complementary.tex`:
   - §2.1 (lines 203–204): `isGreatest_NA_inter_C1`.
-  - §2.2, Eq. (`\ref{Eq:paraCaso2}`) (lines 206–247): `isGreatest_NA_inter_C2`.
-  - §2.3, Eq. (`\ref{Eq:paraCaso3}`) (lines 249–283): `isGreatest_NA_inter_C3`.
-  - §2.4, Eq. (`\ref{Eq:paraCaso4}`) (lines 285–310): `isGreatest_NA_inter_C4`.
-  - §2.5, Eq. (`\ref{Eq:paraCaso5}`) (lines 312–335): `isGreatest_NA_inter_C5`.
+  - §2.2, Eq. (2.2) (lines 206–247): `isGreatest_NA_inter_C2`.
+  - §2.3, Eq. (2.3) (lines 249–283): `isGreatest_NA_inter_C3`.
+  - §2.4, Eq. (2.4) (lines 285–310): `isGreatest_NA_inter_C4`.
+  - §2.5, Eq. (2.5) (lines 312–335): `isGreatest_NA_inter_C5`.
 
 ## Formalization Notes
 

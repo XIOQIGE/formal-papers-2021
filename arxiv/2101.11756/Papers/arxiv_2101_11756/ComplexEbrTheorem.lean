@@ -11,9 +11,9 @@ module
 -/
 
 public import Papers.arxiv_2101_11756.ComplexChoiThreshold
-public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 public import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
 
+import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 import Mathlib.Tactic
 
 /-!

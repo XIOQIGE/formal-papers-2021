@@ -11,7 +11,6 @@ proofs translated and formalized in Lean 4; no endorsement by the original autho
 README.md. -/
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import TauCeti.Analysis.Matrix.Frobenius
 
 import TauCeti.Analysis.InnerProductSpace.SingularValues
 
@@ -19,8 +18,8 @@ import TauCeti.Analysis.InnerProductSpace.SingularValues
 # Multi-User MIMO Channel Model and Reduced SVD Decomposition
 
 Foundational definitions and structural lemmas for the multi-user massive MIMO downlink linear
-broadcast system with multi-antenna user equipment (UE), following Section 2.1 (`\label{sec_model}`
-and `\label{sec_SVD}`) and Algorithm 1 of Bobrov, Chinyaev, Kuznetsov, Lu,
+broadcast system with multi-antenna user equipment (UE), following Section 2.1 (lines 107–217)
+and Algorithm 1 of Bobrov, Chinyaev, Kuznetsov, Lu,
 Minenkov, Troshin, Yudakov, and Zaev (`arXiv:2107.00853v6`).
 
 ## Main declarations
@@ -68,21 +67,21 @@ Minenkov, Troshin, Yudakov, and Zaev (`arXiv:2107.00853v6`).
 ## Source correspondence
 
 Corresponds to `interacttfssample_cond.tex` (`arXiv:2107.00853v6`):
-- Section 2.1 (`\label{sec_model}`, lines 107–175): `totalAntennas`, `rowStackChannel`,
+- Section 2.1 (lines 107–175): `totalAntennas`, `rowStackChannel`,
   `colStackPrecoder`, `extractUserPrecoder`, `extractUserChannel`, `mimoOutput`, and
-  `mimoOutput_block_apply` (`\eqref{model}`).
-- Section 2.1.1 (`\label{sec_SVD}`, lines 181–217): `IsUserReducedSVD`,
-  `IsUserReducedSVD.row_normSq_eq_one`, and `exists_isUserReducedSVD` (`\eqref{User k SVD}`).
-- Section 2.1.1 (`\label{lem_decomposition}`, lines 191–206): `globalLeftUnitary`,
+  `mimoOutput_block_apply` (Eq. (1)).
+- Section 2.1.1 (lines 181–217): `IsUserReducedSVD`,
+  `IsUserReducedSVD.row_normSq_eq_one`, and `exists_isUserReducedSVD` (Eq. (2)).
+- Section 2.1.1 (Lemma 2.1, lines 191–206): `globalLeftUnitary`,
   `globalSingMatrix`, `interLayerCorr`, and `mainChannelDecomposition` (Lemma 2.1).
-- Section 2.3.3 (`\label{OPT Scheme}`, lines 793–795): `OptTolerances`.
+- Section 2.3.3 (Algorithm 1, lines 793–795): `OptTolerances`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2107_00853
 
@@ -93,6 +92,7 @@ open scoped ComplexConjugate Matrix
 section Counts
 
 /-- Total number of receive antennas (or data streams) summed across `K` users. -/
+@[expose]
 def totalAntennas {K : ℕ} (R : Fin K → ℕ) : ℕ :=
   ∑ k : Fin K, R k
 
@@ -119,6 +119,7 @@ section BlockSystem
 
 /-- Row-wise concatenation `H = [H₁; ...; H_K]` of per-user downlink channel matrices
 `H k : Matrix (Fin (R k)) (Fin T) ℂ`. -/
+@[expose]
 def rowStackChannel {K T : ℕ} {R : Fin K → ℕ}
     (H : ∀ k : Fin K, Matrix (Fin (R k)) (Fin T) ℂ) :
     Matrix (Σ k : Fin K, Fin (R k)) (Fin T) ℂ :=
@@ -138,6 +139,7 @@ theorem rowStackChannel_apply {K T : ℕ} {R : Fin K → ℕ}
 
 /-- Column-wise concatenation `W = (W₁, ..., W_K)` of per-user precoding matrices
 `W k : Matrix (Fin T) (Fin (L k)) ℂ`. -/
+@[expose]
 def colStackPrecoder {K T : ℕ} {L : Fin K → ℕ}
     (W : ∀ k : Fin K, Matrix (Fin T) (Fin (L k)) ℂ) :
     Matrix (Fin T) (Σ k : Fin K, Fin (L k)) ℂ :=
@@ -172,6 +174,7 @@ theorem conjTranspose_colStackPrecoder {K T : ℕ} {L : Fin K → ℕ}
   simp
 
 /-- Extract the `k`-th user's precoding block `W_k` from a global precoding matrix `W`. -/
+@[expose]
 def extractUserPrecoder {K T : ℕ} {L : Fin K → ℕ}
     (W : Matrix (Fin T) (Σ k : Fin K, Fin (L k)) ℂ) (k : Fin K) :
     Matrix (Fin T) (Fin (L k)) ℂ :=
@@ -206,6 +209,7 @@ theorem extractUserPrecoder_colStackPrecoder {K T : ℕ} {L : Fin K → ℕ}
   simp
 
 /-- Extract the `k`-th user's channel block `H_k` from a global channel matrix `H`. -/
+@[expose]
 def extractUserChannel {K T : ℕ} {R : Fin K → ℕ}
     (H : Matrix (Σ k : Fin K, Fin (R k)) (Fin T) ℂ) (k : Fin K) :
     Matrix (Fin (R k)) (Fin T) ℂ :=
@@ -240,6 +244,7 @@ theorem extractUserChannel_rowStackChannel {K T : ℕ} {R : Fin K → ℕ}
   simp
 
 /-- Linear multi-user MIMO broadcast channel output `r = G (H W x + n)`. -/
+@[expose]
 def mimoOutput {ιR ιL : Type*} [Fintype ιR] [Fintype ιL] {T : ℕ}
     (G : Matrix ιL ιR ℂ) (H : Matrix ιR (Fin T) ℂ) (W : Matrix (Fin T) ιL ℂ)
     (x : ιL → ℂ) (n : ιR → ℂ) : ιL → ℂ :=
@@ -306,6 +311,7 @@ section ReducedSVD
 channel matrix `Hk : Matrix (Fin r) (Fin T) ℂ`: `Hk = Ukᴴ * diagonal sk * Vk`, where `Uk` is
 unitary (`r × r`), `sk` has nonnegative nonincreasing entries, and `Vk` has orthonormal rows
 (`Vk * Vkᴴ = 1`). -/
+@[expose]
 def IsUserReducedSVD {r T : ℕ} (Hk : Matrix (Fin r) (Fin T) ℂ)
     (Uk : Matrix (Fin r) (Fin r) ℂ) (sk : Fin r → ℝ)
     (Vk : Matrix (Fin r) (Fin T) ℂ) : Prop :=
@@ -327,7 +333,6 @@ theorem isUserReducedSVD_def {r T : ℕ} (Hk : Matrix (Fin r) (Fin T) ℂ)
         Hk = Ukᴴ * Matrix.diagonal (fun i ↦ (sk i : ℂ)) * Vk) := rfl
 
 /-- Characterization of `IsUserReducedSVD` as a conjunction of its five defining conditions. -/
-@[simp]
 theorem isUserReducedSVD_iff {r T : ℕ} (Hk : Matrix (Fin r) (Fin T) ℂ)
     (Uk : Matrix (Fin r) (Fin r) ℂ) (sk : Fin r → ℝ)
     (Vk : Matrix (Fin r) (Fin T) ℂ) :
@@ -441,6 +446,7 @@ end ReducedSVD
 section MainDecomposition
 
 /-- Block-diagonal global left singular matrix `U = bdiag(U₁, ..., U_K)`. -/
+@[expose]
 def globalLeftUnitary {K : ℕ} {R : Fin K → ℕ}
     (U : ∀ k : Fin K, Matrix (Fin (R k)) (Fin (R k)) ℂ) :
     Matrix (Σ k : Fin K, Fin (R k)) (Σ k : Fin K, Fin (R k)) ℂ :=
@@ -475,6 +481,7 @@ theorem conjTranspose_globalLeftUnitary {K : ℕ} {R : Fin K → ℕ}
   Matrix.blockDiagonal'_conjTranspose U
 
 /-- Global diagonal singular-value matrix `S = diag(s₁,₁, ..., s_{K, R_K})`. -/
+@[expose]
 def globalSingMatrix {K : ℕ} {R : Fin K → ℕ} (s : ∀ k : Fin K, Fin (R k) → ℝ) :
     Matrix (Σ k : Fin K, Fin (R k)) (Σ k : Fin K, Fin (R k)) ℂ :=
   Matrix.diagonal fun kr ↦ (s kr.1 kr.2 : ℂ)
@@ -491,6 +498,7 @@ theorem globalSingMatrix_apply {K : ℕ} {R : Fin K → ℕ} (s : ∀ k : Fin K,
   Matrix.diagonal_apply _ kr₁ kr₂
 
 /-- Inter-layer correlation matrix `C = V * Vᴴ - I`. -/
+@[expose]
 def interLayerCorr {ιR : Type*} [DecidableEq ιR] {T : ℕ}
     (V : Matrix ιR (Fin T) ℂ) : Matrix ιR ιR ℂ :=
   V * Vᴴ - 1
@@ -609,7 +617,7 @@ end OptimizationTolerances
 section Witness
 
 /-- Receive antenna counts `R = ![2, 2]` for the 2-user, 4-transmit-antenna witness. -/
-@[reducible]
+@[reducible, expose]
 def witnessR : Fin 2 → ℕ := fun _ ↦ 2
 
 /-- Definitional equality for `witnessR` as `![2, 2]`. -/
@@ -622,7 +630,7 @@ theorem witnessR_def : witnessR = ![2, 2] := by
 theorem witnessR_apply (k : Fin 2) : witnessR k = 2 := rfl
 
 /-- Stream counts `L = ![1, 1]` for the 2-user, 4-transmit-antenna witness. -/
-@[reducible]
+@[reducible, expose]
 def witnessL : Fin 2 → ℕ := fun _ ↦ 1
 
 /-- Definitional equality for `witnessL` as `![1, 1]`. -/
@@ -636,6 +644,7 @@ theorem witnessL_apply (k : Fin 2) : witnessL k = 1 := rfl
 
 /-- Per-user singular values for the 2-user witness: `![2, 1]` for user `0` and `![1, 1 / 2]` for
 user `1`. -/
+@[expose]
 noncomputable def witnessSing (k : Fin 2) : Fin (witnessR k) → ℝ :=
   if k = 0 then ![2, 1] else ![1, 1 / 2]
 
@@ -649,6 +658,7 @@ theorem witnessSing_apply (k : Fin 2) (r : Fin (witnessR k)) :
     witnessSing k r = (if k = 0 then ![2, 1] else ![1, 1 / 2]) r := rfl
 
 /-- Per-user left unitary factors `U_k` for the 2-user witness. -/
+@[expose]
 def witnessU (k : Fin 2) : Matrix (Fin (witnessR k)) (Fin (witnessR k)) ℂ :=
   Matrix.of fun r₁ r₂ ↦
     if k = 0 then (if r₁ = r₂ then 1 else 0)
@@ -670,6 +680,7 @@ theorem witnessU_apply (k : Fin 2) (r₁ r₂ : Fin (witnessR k)) :
 /-- Per-user right singular row-orthonormal factors `V_k` for the 2-user, 4-antenna witness:
 rows `(1, 0, 0, 0), (0, 1, 0, 0)` for user `0` and `(3/5, 0, 4/5, 0), (0, 0, 0, 1)` for
 user `1`. -/
+@[expose]
 noncomputable def witnessV (k : Fin 2) : Matrix (Fin (witnessR k)) (Fin 4) ℂ :=
   Matrix.of fun r t ↦
     if k = 0 then
@@ -695,6 +706,7 @@ theorem witnessV_apply (k : Fin 2) (r : Fin (witnessR k)) (t : Fin 4) :
         (if r = 0 then ![3 / 5, 0, 4 / 5, 0] t else ![0, 0, 0, 1] t) := rfl
 
 /-- Per-user channel matrices `H_k = U_kᴴ S_k V_k` for the 2-user witness. -/
+@[expose]
 noncomputable def witnessH (k : Fin 2) : Matrix (Fin (witnessR k)) (Fin 4) ℂ :=
   (witnessU k)ᴴ * Matrix.diagonal (fun r ↦ (witnessSing k r : ℂ)) * witnessV k
 

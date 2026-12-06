@@ -51,15 +51,22 @@ $\mathbb{F}_{p^r} + v\mathbb{F}_{p^r}$ ($v^2 = 1$) from Sison and Repizo (`arXiv
 * `isIdempotentElem_pi_iff`, `isIdempotentElem_prod_iff`,
   `isIdempotentElem_eq_zero_or_one_of_isLocalRing`, `zmod_six_idempotents_iff`,
   `not_forall_isIdempotentElem_zmod_six`, `card_idempotent_zmod`: §2.2 idempotent results.
-* `orthogonalGroupQuotientJacobsonMulEquiv`, `glSemilocalMulEquiv_of_jacobson_eq_bot`,
-  `orthogonalGroupSemilocalMulEquiv_of_jacobson_eq_bot`,
+* `glQuotientJacobsonMulEquiv`, `orthogonalGroupQuotientJacobsonMulEquiv`,
+  `leftKOrthogonalQuotientJacobsonMulEquiv`, `rightKOrthogonalQuotientJacobsonMulEquiv`,
+  `twoSidedKOrthogonalQuotientJacobsonMulEquiv`, `glSemilocalMulEquivOfJacobsonEqBot`,
+  `natCard_gl_semilocal_of_jacobson_eq_bot`,
+  `orthogonalGroupSemilocalMulEquivOfJacobsonEqBot`,
   `natCard_orthogonalGroup_semilocal_of_jacobson_eq_bot`,
-  `leftKOrthogonalSemilocalMulEquiv_of_jacobson_eq_bot`,
-  `rightKOrthogonalSemilocalMulEquiv_of_jacobson_eq_bot`,
-  `twoSidedKOrthogonalSemilocalMulEquiv_of_jacobson_eq_bot`,
-  `natCard_leftKOrthogonal_semilocal_of_jacobson_eq_bot`: §3.2 CRT decompositions and counts.
+  `leftKOrthogonalSemilocalMulEquivOfJacobsonEqBot`,
+  `rightKOrthogonalSemilocalMulEquivOfJacobsonEqBot`,
+  `twoSidedKOrthogonalSemilocalMulEquivOfJacobsonEqBot`,
+  `natCard_leftKOrthogonal_semilocal_of_jacobson_eq_bot`,
+  `natCard_rightKOrthogonal_semilocal_of_jacobson_eq_bot`,
+  `natCard_twoSidedKOrthogonal_semilocal_of_jacobson_eq_bot`: §3.2 CRT decompositions and counts.
 * `card_orthogonalGroup_fin_two_zmod_two`, `card_orthogonalGroup_fin_two_zmod_three_paper`,
-  `orthogonalGroupFinTwoZModSixEquivZMod2ProdDihedral4`, and concrete §3.2 splittings for
+  `orthogonalGroupFinTwoZModSixEquivZMod2ProdDihedral4`,
+  `leftKOrthogonalQuadraticUnitSquareMulEquiv`,
+  `leftKOrthogonalQuadraticUnitSquareDisplayMulEquiv`, and concrete §3.2 splittings for
   $\mathcal{R}_2$, $\mathbb{Z}_6$, and quadratic extensions.
 
 ## Formalization Notes
@@ -481,6 +488,15 @@ def leftKOrthogonalOneEquivOrthogonalGroup {R : Type*} [CommRing R] (ι : Type*)
 
 section SemilocalVars
 variable {R : Type*} [CommRing R] [IsSemilocalRing R]
+/-- Over any commutative semi-local ring `R`, `GL_ι(R ⧸ Ring.jacobson R)` splits across
+`MaximalSpectrum R`. -/
+noncomputable def glQuotientJacobsonMulEquiv (ι : Type*) [Fintype ι] [DecidableEq ι] :
+    Matrix.GeneralLinearGroup ι (R ⧸ Ring.jacobson R) ≃*
+      ∀ m : MaximalSpectrum R, Matrix.GeneralLinearGroup ι (R ⧸ m.asIdeal) := by
+  have : Finite (MaximalSpectrum R) :=
+    PaperLib.CommRing.finite_maximalSpectrum_of_isSemilocalRing (R := R)
+  exact (Matrix.GeneralLinearGroup.mapEquiv ι
+    (PaperLib.CommRing.quotientJacobsonEquivPiQuotient R)).trans (glPiMulEquiv ι)
 /-- Over any commutative semi-local ring `R`, `O_ι(R ⧸ Ring.jacobson R)` splits across
 `MaximalSpectrum R`. -/
 noncomputable def orthogonalGroupQuotientJacobsonMulEquiv (ι : Type*) [Fintype ι]
@@ -490,30 +506,93 @@ noncomputable def orthogonalGroupQuotientJacobsonMulEquiv (ι : Type*) [Fintype 
     PaperLib.CommRing.finite_maximalSpectrum_of_isSemilocalRing (R := R)
   exact (orthogonalGroupMulEquiv (PaperLib.CommRing.quotientJacobsonEquivPiQuotient R) ι).trans
     (orthogonalGroupPiMulEquiv ι)
+/-- Over any commutative semi-local ring `R`, `LO_ι(kbar, R ⧸ Ring.jacobson R)` splits across
+`MaximalSpectrum R`. -/
+noncomputable def leftKOrthogonalQuotientJacobsonMulEquiv (k : R) (hk : IsIdempotentElem k)
+    (ι : Type*) [Fintype ι] [DecidableEq ι] :
+    leftKOrthogonalSubsemigroup (Ideal.Quotient.mk (Ring.jacobson R) k)
+        (hk.map (Ideal.Quotient.mk (Ring.jacobson R))) ι ≃*
+      ∀ m : MaximalSpectrum R, leftKOrthogonalSubsemigroup (Ideal.Quotient.mk m.asIdeal k)
+        (hk.map (Ideal.Quotient.mk m.asIdeal)) ι := by
+  have : Finite (MaximalSpectrum R) :=
+    PaperLib.CommRing.finite_maximalSpectrum_of_isSemilocalRing (R := R)
+  let e := PaperLib.CommRing.quotientJacobsonEquivPiQuotient R
+  let kbar := Ideal.Quotient.mk (Ring.jacobson R) k
+  let hkbar := hk.map (Ideal.Quotient.mk (Ring.jacobson R))
+  exact ((leftKOrthogonalMulEquiv e kbar hkbar ι).trans
+    (leftKOrthogonalPiMulEquiv (e kbar)
+      (fun m ↦ (isIdempotentElem_pi_iff.mpr (hkbar.map e)) m) ι)).trans
+    (mulEquivPiCongrRight fun m ↦ leftKOrthogonalSubsemigroupCongr _ _
+      (PaperLib.CommRing.quotientJacobsonEquivPiQuotient_mk k m))
+/-- Over any commutative semi-local ring `R`, `RO_ι(kbar, R ⧸ Ring.jacobson R)` splits across
+`MaximalSpectrum R`. -/
+noncomputable def rightKOrthogonalQuotientJacobsonMulEquiv (k : R) (hk : IsIdempotentElem k)
+    (ι : Type*) [Fintype ι] [DecidableEq ι] :
+    rightKOrthogonalSubsemigroup (Ideal.Quotient.mk (Ring.jacobson R) k)
+        (hk.map (Ideal.Quotient.mk (Ring.jacobson R))) ι ≃*
+      ∀ m : MaximalSpectrum R, rightKOrthogonalSubsemigroup (Ideal.Quotient.mk m.asIdeal k)
+        (hk.map (Ideal.Quotient.mk m.asIdeal)) ι := by
+  have : Finite (MaximalSpectrum R) :=
+    PaperLib.CommRing.finite_maximalSpectrum_of_isSemilocalRing (R := R)
+  let e := PaperLib.CommRing.quotientJacobsonEquivPiQuotient R
+  let kbar := Ideal.Quotient.mk (Ring.jacobson R) k
+  let hkbar := hk.map (Ideal.Quotient.mk (Ring.jacobson R))
+  exact ((rightKOrthogonalMulEquiv e kbar hkbar ι).trans
+    (rightKOrthogonalPiMulEquiv (e kbar)
+      (fun m ↦ (isIdempotentElem_pi_iff.mpr (hkbar.map e)) m) ι)).trans
+    (mulEquivPiCongrRight fun m ↦ rightKOrthogonalSubsemigroupCongr _ _
+      (PaperLib.CommRing.quotientJacobsonEquivPiQuotient_mk k m))
+/-- Over any commutative semi-local ring `R`, `O_ι(kbar, R ⧸ Ring.jacobson R)` splits across
+`MaximalSpectrum R`. -/
+noncomputable def twoSidedKOrthogonalQuotientJacobsonMulEquiv (k : R) (hk : IsIdempotentElem k)
+    (ι : Type*) [Fintype ι] [DecidableEq ι] :
+    twoSidedKOrthogonalSubsemigroup (Ideal.Quotient.mk (Ring.jacobson R) k)
+        (hk.map (Ideal.Quotient.mk (Ring.jacobson R))) ι ≃*
+      ∀ m : MaximalSpectrum R, twoSidedKOrthogonalSubsemigroup (Ideal.Quotient.mk m.asIdeal k)
+        (hk.map (Ideal.Quotient.mk m.asIdeal)) ι := by
+  have : Finite (MaximalSpectrum R) :=
+    PaperLib.CommRing.finite_maximalSpectrum_of_isSemilocalRing (R := R)
+  let e := PaperLib.CommRing.quotientJacobsonEquivPiQuotient R
+  let kbar := Ideal.Quotient.mk (Ring.jacobson R) k
+  let hkbar := hk.map (Ideal.Quotient.mk (Ring.jacobson R))
+  exact ((twoSidedKOrthogonalMulEquiv e kbar hkbar ι).trans
+    (twoSidedKOrthogonalPiMulEquiv (e kbar)
+      (fun m ↦ (isIdempotentElem_pi_iff.mpr (hkbar.map e)) m) ι)).trans
+    (mulEquivPiCongrRight fun m ↦ twoSidedKOrthogonalSubsemigroupCongr _ _
+      (PaperLib.CommRing.quotientJacobsonEquivPiQuotient_mk k m))
 /-- Canonical CRT isomorphism `R ≃+* ∀ m : MaximalSpectrum R, R ⧸ m.asIdeal` when `Jac(R) = ⊥`. -/
-noncomputable def semilocalRingEquivPiQuotient_of_jacobson_eq_bot (hjac : Ring.jacobson R = ⊥) :
+noncomputable def semilocalRingEquivPiQuotientOfJacobsonEqBot (hjac : Ring.jacobson R = ⊥) :
     R ≃+* ∀ m : MaximalSpectrum R, R ⧸ m.asIdeal := by
   have : Finite (MaximalSpectrum R) :=
     PaperLib.CommRing.finite_maximalSpectrum_of_isSemilocalRing (R := R)
   exact (RingEquiv.quotientBot R).symm.trans
     ((Ideal.quotEquivOfEq hjac.symm).trans (PaperLib.CommRing.quotientJacobsonEquivPiQuotient R))
-/-- Coordinate evaluation of `semilocalRingEquivPiQuotient_of_jacobson_eq_bot`. -/
+/-- Coordinate evaluation of `semilocalRingEquivPiQuotientOfJacobsonEqBot`. -/
 theorem semilocalRingEquivPiQuotient_of_jacobson_eq_bot_apply (hjac : Ring.jacobson R = ⊥)
     (r : R) (m : MaximalSpectrum R) :
-    semilocalRingEquivPiQuotient_of_jacobson_eq_bot hjac r m = Ideal.Quotient.mk m.asIdeal r := by
-  simp [semilocalRingEquivPiQuotient_of_jacobson_eq_bot]
+    semilocalRingEquivPiQuotientOfJacobsonEqBot hjac r m = Ideal.Quotient.mk m.asIdeal r := by
+  simp [semilocalRingEquivPiQuotientOfJacobsonEqBot]
 /-- General linear group decomposition over a semi-local ring with `Ring.jacobson R = ⊥`. -/
-noncomputable def glSemilocalMulEquiv_of_jacobson_eq_bot (hjac : Ring.jacobson R = ⊥)
+noncomputable def glSemilocalMulEquivOfJacobsonEqBot (hjac : Ring.jacobson R = ⊥)
     (ι : Type*) [Fintype ι] [DecidableEq ι] : Matrix.GeneralLinearGroup ι R ≃*
       ∀ m : MaximalSpectrum R, Matrix.GeneralLinearGroup ι (R ⧸ m.asIdeal) :=
   (Matrix.GeneralLinearGroup.mapEquiv ι
-    (semilocalRingEquivPiQuotient_of_jacobson_eq_bot hjac)).trans (glPiMulEquiv ι)
+    (semilocalRingEquivPiQuotientOfJacobsonEqBot hjac)).trans (glPiMulEquiv ι)
+/-- Product formula for `Nat.card (GL_ι(R))` when `Ring.jacobson R = ⊥`. -/
+theorem natCard_gl_semilocal_of_jacobson_eq_bot (hjac : Ring.jacobson R = ⊥)
+    (ι : Type*) [Fintype ι] [DecidableEq ι] : Nat.card (Matrix.GeneralLinearGroup ι R) =
+      ∏ᶠ m : MaximalSpectrum R, Nat.card (Matrix.GeneralLinearGroup ι (R ⧸ m.asIdeal)) := by
+  have : Finite (MaximalSpectrum R) :=
+    PaperLib.CommRing.finite_maximalSpectrum_of_isSemilocalRing (R := R)
+  let _ : Fintype (MaximalSpectrum R) := Fintype.ofFinite (MaximalSpectrum R)
+  rw [Nat.card_congr (glSemilocalMulEquivOfJacobsonEqBot hjac ι).toEquiv,
+    Nat.card_pi, finprod_eq_prod_of_fintype]
 /-- Orthogonal group decomposition over a semi-local ring with `Ring.jacobson R = ⊥`. -/
-noncomputable def orthogonalGroupSemilocalMulEquiv_of_jacobson_eq_bot
+noncomputable def orthogonalGroupSemilocalMulEquivOfJacobsonEqBot
     (hjac : Ring.jacobson R = ⊥) (ι : Type*) [Fintype ι] [DecidableEq ι] :
     Matrix.orthogonalGroup ι R ≃*
       ∀ m : MaximalSpectrum R, Matrix.orthogonalGroup ι (R ⧸ m.asIdeal) :=
-  (orthogonalGroupMulEquiv (semilocalRingEquivPiQuotient_of_jacobson_eq_bot hjac) ι).trans
+  (orthogonalGroupMulEquiv (semilocalRingEquivPiQuotientOfJacobsonEqBot hjac) ι).trans
     (orthogonalGroupPiMulEquiv ι)
 /-- Product formula for `Nat.card (O_ι(R))` when `Ring.jacobson R = ⊥`. -/
 theorem natCard_orthogonalGroup_semilocal_of_jacobson_eq_bot (hjac : Ring.jacobson R = ⊥)
@@ -522,39 +601,39 @@ theorem natCard_orthogonalGroup_semilocal_of_jacobson_eq_bot (hjac : Ring.jacobs
   have : Finite (MaximalSpectrum R) :=
     PaperLib.CommRing.finite_maximalSpectrum_of_isSemilocalRing (R := R)
   let _ : Fintype (MaximalSpectrum R) := Fintype.ofFinite (MaximalSpectrum R)
-  rw [Nat.card_congr (orthogonalGroupSemilocalMulEquiv_of_jacobson_eq_bot hjac ι).toEquiv,
+  rw [Nat.card_congr (orthogonalGroupSemilocalMulEquivOfJacobsonEqBot hjac ι).toEquiv,
     Nat.card_pi, finprod_eq_prod_of_fintype]
 /-- Left `k`-orthogonal semigroup decomposition when `Ring.jacobson R = ⊥`. -/
-noncomputable def leftKOrthogonalSemilocalMulEquiv_of_jacobson_eq_bot
+noncomputable def leftKOrthogonalSemilocalMulEquivOfJacobsonEqBot
     (hjac : Ring.jacobson R = ⊥) (k : R) (hk : IsIdempotentElem k) (ι : Type*) [Fintype ι]
     [DecidableEq ι] : leftKOrthogonalSubsemigroup k hk ι ≃*
       ∀ m : MaximalSpectrum R, leftKOrthogonalSubsemigroup (Ideal.Quotient.mk m.asIdeal k)
         (hk.map (Ideal.Quotient.mk m.asIdeal)) ι :=
-  let e := semilocalRingEquivPiQuotient_of_jacobson_eq_bot hjac
+  let e := semilocalRingEquivPiQuotientOfJacobsonEqBot hjac
   ((leftKOrthogonalMulEquiv e k hk ι).trans
     (leftKOrthogonalPiMulEquiv (e k)
       (fun m ↦ (isIdempotentElem_pi_iff.mpr (hk.map e)) m) ι)).trans
     (mulEquivPiCongrRight fun m ↦ leftKOrthogonalSubsemigroupCongr _ _
       (semilocalRingEquivPiQuotient_of_jacobson_eq_bot_apply hjac k m))
 /-- Right `k`-orthogonal semigroup decomposition when `Ring.jacobson R = ⊥`. -/
-noncomputable def rightKOrthogonalSemilocalMulEquiv_of_jacobson_eq_bot
+noncomputable def rightKOrthogonalSemilocalMulEquivOfJacobsonEqBot
     (hjac : Ring.jacobson R = ⊥) (k : R) (hk : IsIdempotentElem k) (ι : Type*) [Fintype ι]
     [DecidableEq ι] : rightKOrthogonalSubsemigroup k hk ι ≃*
       ∀ m : MaximalSpectrum R, rightKOrthogonalSubsemigroup (Ideal.Quotient.mk m.asIdeal k)
         (hk.map (Ideal.Quotient.mk m.asIdeal)) ι :=
-  let e := semilocalRingEquivPiQuotient_of_jacobson_eq_bot hjac
+  let e := semilocalRingEquivPiQuotientOfJacobsonEqBot hjac
   ((rightKOrthogonalMulEquiv e k hk ι).trans
     (rightKOrthogonalPiMulEquiv (e k)
       (fun m ↦ (isIdempotentElem_pi_iff.mpr (hk.map e)) m) ι)).trans
     (mulEquivPiCongrRight fun m ↦ rightKOrthogonalSubsemigroupCongr _ _
       (semilocalRingEquivPiQuotient_of_jacobson_eq_bot_apply hjac k m))
 /-- Two-sided `k`-orthogonal semigroup decomposition when `Ring.jacobson R = ⊥`. -/
-noncomputable def twoSidedKOrthogonalSemilocalMulEquiv_of_jacobson_eq_bot
+noncomputable def twoSidedKOrthogonalSemilocalMulEquivOfJacobsonEqBot
     (hjac : Ring.jacobson R = ⊥) (k : R) (hk : IsIdempotentElem k) (ι : Type*) [Fintype ι]
     [DecidableEq ι] : twoSidedKOrthogonalSubsemigroup k hk ι ≃*
       ∀ m : MaximalSpectrum R, twoSidedKOrthogonalSubsemigroup (Ideal.Quotient.mk m.asIdeal k)
         (hk.map (Ideal.Quotient.mk m.asIdeal)) ι :=
-  let e := semilocalRingEquivPiQuotient_of_jacobson_eq_bot hjac
+  let e := semilocalRingEquivPiQuotientOfJacobsonEqBot hjac
   ((twoSidedKOrthogonalMulEquiv e k hk ι).trans
     (twoSidedKOrthogonalPiMulEquiv (e k)
       (fun m ↦ (isIdempotentElem_pi_iff.mpr (hk.map e)) m) ι)).trans
@@ -569,7 +648,30 @@ theorem natCard_leftKOrthogonal_semilocal_of_jacobson_eq_bot (hjac : Ring.jacobs
   have : Finite (MaximalSpectrum R) :=
     PaperLib.CommRing.finite_maximalSpectrum_of_isSemilocalRing (R := R)
   let _ : Fintype (MaximalSpectrum R) := Fintype.ofFinite (MaximalSpectrum R)
-  rw [Nat.card_congr (leftKOrthogonalSemilocalMulEquiv_of_jacobson_eq_bot hjac k hk ι).toEquiv,
+  rw [Nat.card_congr (leftKOrthogonalSemilocalMulEquivOfJacobsonEqBot hjac k hk ι).toEquiv,
+    Nat.card_pi, finprod_eq_prod_of_fintype]
+/-- Product formula for `Nat.card (RO_ι(k, R))` when `Ring.jacobson R = ⊥`. -/
+theorem natCard_rightKOrthogonal_semilocal_of_jacobson_eq_bot (hjac : Ring.jacobson R = ⊥)
+    (k : R) (hk : IsIdempotentElem k) (ι : Type*) [Fintype ι] [DecidableEq ι] :
+    Nat.card (rightKOrthogonalSubsemigroup k hk ι) =
+      ∏ᶠ m : MaximalSpectrum R, Nat.card (rightKOrthogonalSubsemigroup
+        (Ideal.Quotient.mk m.asIdeal k) (hk.map (Ideal.Quotient.mk m.asIdeal)) ι) := by
+  have : Finite (MaximalSpectrum R) :=
+    PaperLib.CommRing.finite_maximalSpectrum_of_isSemilocalRing (R := R)
+  let _ : Fintype (MaximalSpectrum R) := Fintype.ofFinite (MaximalSpectrum R)
+  rw [Nat.card_congr (rightKOrthogonalSemilocalMulEquivOfJacobsonEqBot hjac k hk ι).toEquiv,
+    Nat.card_pi, finprod_eq_prod_of_fintype]
+/-- Product formula for `Nat.card (O_ι(k, R))` when `Ring.jacobson R = ⊥`. -/
+theorem natCard_twoSidedKOrthogonal_semilocal_of_jacobson_eq_bot (hjac : Ring.jacobson R = ⊥)
+    (k : R) (hk : IsIdempotentElem k) (ι : Type*) [Fintype ι] [DecidableEq ι] :
+    Nat.card (twoSidedKOrthogonalSubsemigroup k hk ι) =
+      ∏ᶠ m : MaximalSpectrum R, Nat.card (twoSidedKOrthogonalSubsemigroup
+        (Ideal.Quotient.mk m.asIdeal k) (hk.map (Ideal.Quotient.mk m.asIdeal)) ι) := by
+  have : Finite (MaximalSpectrum R) :=
+    PaperLib.CommRing.finite_maximalSpectrum_of_isSemilocalRing (R := R)
+  let _ : Fintype (MaximalSpectrum R) := Fintype.ofFinite (MaximalSpectrum R)
+  rw [Nat.card_congr
+      (twoSidedKOrthogonalSemilocalMulEquivOfJacobsonEqBot hjac k hk ι).toEquiv,
     Nat.card_pi, finprod_eq_prod_of_fintype]
 end SemilocalVars
 end SemilocalCRT
@@ -844,6 +946,21 @@ noncomputable def leftKOrthogonalQuadraticUnitSquareMulEquiv {F : Type*} [Field 
             (splitUnitSquareRingEquiv_apply ⟨a, b⟩ ▸ hk.map (splitUnitSquareRingEquiv F))).2 ι :=
   splitLeftProdMulEquiv (splitUnitSquareRingEquiv F) hk _ _
     (splitUnitSquareRingEquiv_apply ⟨a, b⟩)
+
+/-- Display-order splitting `LO_ι(a + v b, F + v F) ≃* LO_ι(a + b, F) × LO_ι(a - b, F)`
+for `v² = 1`, matching the factor order printed in `main.tex:256`. -/
+noncomputable def leftKOrthogonalQuadraticUnitSquareDisplayMulEquiv {F : Type*} [Field F]
+    [Invertible (2 : F)] (a b : F) (hk : IsIdempotentElem (⟨a, b⟩ : QuadraticAlgebra F 1 0))
+    (ι : Type*) [Fintype ι] [DecidableEq ι] :
+    leftKOrthogonalSubsemigroup (⟨a, b⟩ : QuadraticAlgebra F 1 0) hk ι ≃*
+      leftKOrthogonalSubsemigroup (a + b)
+          (isIdempotentElem_prod_iff.mpr
+            (splitUnitSquareRingEquiv_apply ⟨a, b⟩ ▸ hk.map (splitUnitSquareRingEquiv F))).2 ι ×
+        leftKOrthogonalSubsemigroup (a - b)
+          (isIdempotentElem_prod_iff.mpr
+            (splitUnitSquareRingEquiv_apply ⟨a, b⟩ ▸ hk.map (splitUnitSquareRingEquiv F))).1 ι :=
+  (leftKOrthogonalQuadraticUnitSquareMulEquiv a b hk ι).trans
+    { toEquiv := Equiv.prodComm _ _, map_mul' := fun _ _ ↦ rfl }
 
 end ConcreteExamples
 

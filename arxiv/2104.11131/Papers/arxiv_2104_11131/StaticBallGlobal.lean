@@ -12,11 +12,13 @@ module
 
 public import Papers.arxiv_2104_11131.StaticBallLocal
 
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.TangentCone.Real
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Tactic.FieldSimp
@@ -40,7 +42,7 @@ balls, providing the general existence and uniqueness engine underlying Theorems
   strongly regular static balls for any hyperbolic constitutive model with $\delta_c > 1$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_11131
 
@@ -607,7 +609,8 @@ theorem existsUnique_stronglyRegularStaticBall
     have h1 := hpRad_pos_ball hdist
     simp only [Real.dist_eq, Function.uncurry] at h1; linarith [(abs_lt.mp h1).1]
   -- Step 1: Local existence on [0, r₀]
-  obtain ⟨r₀, hr₀, δ_loc, hδ_loc0, hδ_loc_c, hδ_loc_anti, hδ_loc_box, hδ_loc_d, hδ_loc_r0⟩ :=
+  obtain ⟨r₀, hr₀, δ_loc, hδ_loc0, hδ_loc_c, hδ_loc_anti, hδ_loc_box, hδ_loc_d, hδ_loc_r0,
+      hδ_loc_0d, hδ_loc_0c⟩ :=
     local_staticBall_exists hCgrav ha hεc (half_pos hm_a) (by linarith) hε_lo hε_lo1 hε_hi
       hbHat_diag hLa hLb ha_box
   -- Step 2: Global continuation beyond r₀ via ODE.globalSolution
@@ -907,11 +910,111 @@ theorem existsUnique_stronglyRegularStaticBall
       have hlt : R - R / ((n : ℝ) + 2) < R := sub_lt_self R (div_pos hR_pos hpos)
       have hge : 0 ≤ R - R / ((n : ℝ) + 2) := sub_nonneg.mpr (div_le_self hR_pos.le (by linarith))
       exact (hp_pos_Ico _ ⟨hge, hlt⟩).le)
+  let d_full : ℝ → ℝ := fun r ↦
+    if r = 0 then 0
+    else qFn aHat bHat (δ_full r, meanDensityRatio δ_full r) *
+        (meanDensityRatio δ_full r - δ_full r) / r -
+      hFn aHat Cgrav (δ_full r, meanDensityRatio δ_full r) * r
+  have hd_full_within : ∀ r ∈ Set.Icc 0 R, HasDerivWithinAt δ_full (d_full r) (Set.Icc 0 R) r := by
+    intro r hr
+    by_cases hr0 : r = 0
+    · subst hr0
+      simp only [d_full, ↓reduceIte]
+      have hev : δ_full =ᶠ[nhdsWithin 0 (Set.Icc 0 R)] δ_loc := by
+        filter_upwards [nhdsWithin_le_nhds (isOpen_Iio.mem_nhds hr₀), self_mem_nhdsWithin] with
+          s hs0 hsIcc
+        exact hδ_full_le s ⟨hsIcc.1, hs0.le⟩
+      exact (hδ_loc_0d.mono Set.Icc_subset_Ici_self).congr_of_eventuallyEq hev
+        (hδ_full_le 0 ⟨le_rfl, hr₀.le⟩)
+    · by_cases hrR : r = R
+      · subst hrR
+        simp only [d_full, hR_pos.ne', ↓reduceIte]
+        have htri := hδ_full_tri R ⟨hR_pos.le, hR_S.1.2⟩
+        have hR_le_Rmax : R ≤ Rmax := hR_S.1.2.trans (hR₁_mem.2.trans (by linarith))
+        have hV : (V (R, δ_ode R, η_ode R)).2.1 =
+            qFn aHat bHat (δ_full R, meanDensityRatio δ_full R) *
+                (meanDensityRatio δ_full R - δ_full R) / R -
+              hFn aHat Cgrav (δ_full R, meanDensityRatio δ_full R) * R := by
+          simp only [V, clampedBallVF, clampIcc_of_mem ⟨hr₀_lt_R.le, hR_le_Rmax⟩,
+            ← hδ_full_ge R hr₀_lt_R.le, ← hη_eq ⟨hr₀_lt_R.le, hR_S.1.2⟩,
+            projT_of_mem (p := (δ_full R, meanDensityRatio δ_full R)) htri.1 htri.2.1 htri.2.2]
+        have hev : δ_full =ᶠ[nhdsWithin R (Set.Icc 0 R)] δ_ode := by
+          filter_upwards [nhdsWithin_le_nhds (isOpen_Ioi.mem_nhds hr₀_lt_R)] with s hs
+          exact hδ_full_ge s hs.le
+        rw [← hV]
+        exact (hδ_ode_d R).hasDerivWithinAt.congr_of_eventuallyEq hev
+          (hδ_full_ge R hr₀_lt_R.le)
+      · have hrIoo : r ∈ Set.Ioo 0 R₁ :=
+          ⟨lt_of_le_of_ne hr.1 (Ne.symm hr0), (lt_of_le_of_ne hr.2 hrR).trans_le hR_S.1.2⟩
+        simp only [d_full, hr0, ↓reduceIte]
+        exact (hδ_full_d r hrIoo).hasDerivWithinAt
+  have hd_full_cont : ContinuousOn d_full (Set.Icc 0 R) := by
+    intro r hr
+    by_cases hr0 : r = 0
+    · subst hr0
+      have hnh : nhdsWithin (0 : ℝ) (Set.Icc 0 R) ≤ nhdsWithin (0 : ℝ) (Set.Icc 0 r₀) := by
+        rw [nhdsWithin_le_iff]
+        filter_upwards [nhdsWithin_le_nhds (isOpen_Iio.mem_nhds hr₀), self_mem_nhdsWithin] with
+          s hs0 hsIcc
+        exact ⟨hsIcc.1, hs0.le⟩
+      have hev : (fun s ↦ if s = 0 then 0 else
+            qFn aHat bHat (δ_loc s, meanDensityRatio δ_loc s) *
+                (meanDensityRatio δ_loc s - δ_loc s) / s -
+              hFn aHat Cgrav (δ_loc s, meanDensityRatio δ_loc s) * s) =ᶠ[
+          nhdsWithin 0 (Set.Icc 0 R)] d_full := by
+        filter_upwards [nhdsWithin_le_nhds (isOpen_Iio.mem_nhds hr₀), self_mem_nhdsWithin] with
+          s hs0 hsIcc
+        by_cases hs : s = 0
+        · simp [d_full, hs]
+        · have hηs : meanDensityRatio δ_full s = meanDensityRatio δ_loc s :=
+            meanDensityRatio_congr hsIcc.1 fun u hu ↦ hδ_full_le u ⟨hu.1, hu.2.trans hs0.le⟩
+          simp [d_full, hs, hδ_full_le s ⟨hsIcc.1, hs0.le⟩, hηs]
+      have h0' : ContinuousWithinAt (fun s ↦ if s = 0 then 0 else
+            qFn aHat bHat (δ_loc s, meanDensityRatio δ_loc s) *
+                (meanDensityRatio δ_loc s - δ_loc s) / s -
+              hFn aHat Cgrav (δ_loc s, meanDensityRatio δ_loc s) * s) (Set.Icc 0 R) 0 :=
+        hδ_loc_0c.mono_left hnh
+      exact h0'.congr_of_eventuallyEq hev.symm (by simp [d_full])
+    · have hrpos : 0 < r := lt_of_le_of_ne hr.1 (Ne.symm hr0)
+      let p_full : ℝ → ℝ × ℝ := fun s ↦ (δ_full s, meanDensityRatio δ_full s)
+      have hp_cont : ContinuousOn p_full (Set.Icc 0 R) :=
+        hδ_full_cont.continuousOn.prodMk
+          ((continuousOn_meanDensityRatio hR₁_pos hδ_full_cont.continuousOn).mono
+            (Set.Icc_subset_Icc_right hR_S.1.2))
+      have hp_mem : ∀ s ∈ Set.Icc 0 R, p_full s ∈ T := fun s hs ↦
+        hδ_full_tri s ⟨hs.1, hs.2.trans hR_S.1.2⟩
+      have ha_cont : ContinuousOn (fun s ↦ aHat (p_full s).1 (p_full s).2) (Set.Icc 0 R) :=
+        (hLa.continuousOn.mono hT_sub).comp hp_cont hp_mem
+      have hb_cont : ContinuousOn (fun s ↦ bHat (p_full s).1 (p_full s).2) (Set.Icc 0 R) :=
+        (hLb.continuousOn.mono hT_sub).comp hp_cont hp_mem
+      have ha_ne : aHat (p_full r).1 (p_full r).2 ≠ 0 :=
+        (lt_of_lt_of_le hm_a (ha_T _ (hp_mem r hr)).1).ne'
+      have hq_cont : ContinuousWithinAt
+          (fun s ↦ qFn aHat bHat (p_full s) * ((p_full s).2 - (p_full s).1) / s -
+            hFn aHat Cgrav (p_full s) * s) (Set.Icc 0 R) r := by
+        have hq1 : ContinuousWithinAt (fun s ↦ qFn aHat bHat (p_full s)) (Set.Icc 0 R) r := by
+          simp_rw [qFn_def]
+          exact (hb_cont r hr).div (ha_cont r hr) ha_ne
+        have hh1 : ContinuousWithinAt (fun s ↦ hFn aHat Cgrav (p_full s)) (Set.Icc 0 R) r := by
+          simp_rw [hFn_def]
+          exact ((continuousWithinAt_const.mul (hp_cont.snd r hr)).mul (hp_cont.fst r hr)).div
+            (ha_cont r hr) ha_ne
+        exact ((hq1.mul ((hp_cont.snd r hr).sub (hp_cont.fst r hr))).div
+          continuousWithinAt_id hr0).sub (hh1.mul continuousWithinAt_id)
+      have hev : (fun s ↦ qFn aHat bHat (p_full s) * ((p_full s).2 - (p_full s).1) / s -
+            hFn aHat Cgrav (p_full s) * s) =ᶠ[nhdsWithin r (Set.Icc 0 R)] d_full := by
+        filter_upwards [nhdsWithin_le_nhds (isOpen_Ioi.mem_nhds hrpos)] with s hs
+        simp [d_full, p_full, hs.ne']
+      exact hq_cont.congr_of_eventuallyEq hev.symm (by simp [d_full, p_full, hr0])
+  have hδ_full_c1 : ContDiffOn ℝ 1 δ_full (Set.Icc 0 R) := by
+    rw [contDiffOn_one_iff_derivWithin (uniqueDiffOn_Icc hR_pos)]
+    exact ⟨fun r hr ↦ (hd_full_within r hr).differentiableWithinAt,
+      hd_full_cont.congr fun r hr ↦
+        (hd_full_within r hr).derivWithin (uniqueDiffOn_Icc hR_pos r hr)⟩
   have hball : IsStronglyRegularStaticBall pRad pTan G K (K * δc) R δ_full := by
-    refine ⟨⟨hR_pos, hδ_full_cont.continuousOn, fun r hr ↦ by
+    refine ⟨⟨hR_pos, hδ_full_c1, fun r hr ↦ by
         linarith [(hδ_full_tri r ⟨hr.1, hr.2.trans hR_S.1.2⟩).1],
       by rw [hδ_full_le 0 ⟨le_rfl, hr₀.le⟩, hδ_loc0],
-      fun r hr ↦ (hδ_full_d r ⟨hr.1, hr.2.trans_le hR_S.1.2⟩).differentiableAt,
       fun r hr ↦ ?_, hp_pos_Ico, hp_bdry⟩, fun r hr ↦ ?_⟩
     · have htri := hδ_full_tri r ⟨hr.1.le, hr.2.le.trans hR_S.1.2⟩
       have hd_pos : 0 < δ_full r := by linarith [htri.1]

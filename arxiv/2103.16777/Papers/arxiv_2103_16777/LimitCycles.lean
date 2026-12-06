@@ -71,10 +71,14 @@ bifurcation"* (`arXiv:2103.16777v1`).
 
 ## Formalization notes
 
-None.
+- Section 2 (`20210331_arXiv.tex:562–567`): in Case (ii) (`0 < B`), the preprint states
+  informally that every trajectory hits `lineB B`; because the fixed point `fixedPtI B = (B, -B)`
+  remains off `lineB B` for all `n`, hitting `lineB B` holds precisely for `p ≠ fixedPtI B`
+  (`exists_mem_lineB_of_ne_fixedPtI`, `exists_pos_mem_lineB_of_ne_fixedPtI`,
+  `exists_mem_lineB_iff_of_pos`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_16777
 
@@ -84,6 +88,7 @@ section SevenPointCycles
 
 /-- Vertices `0..6` of the outer seven-point limit cycle in clockwise order for parameter
 `B : ℝ`. -/
+@[nolint defsWithUnderscore]
 def cycleCPt (B : ℝ) : Fin 7 → ℝ × ℝ
   | 0 => (B, B)
   | 1 => (3 * B, -B)
@@ -107,34 +112,35 @@ theorem cycleCPt_def (B : ℝ) (i : Fin 7) :
 
 /-- Evaluation of `cycleCPt B` at index `0`. -/
 @[simp, grind =]
-theorem cycleCPt_zero (B : ℝ) : cycleCPt B 0 = (B, B) := rfl
+theorem cycleCPt_zero (B : ℝ) : cycleCPt B 0 = (B, B) := by rfl
 
 /-- Evaluation of `cycleCPt B` at index `1`. -/
 @[simp, grind =]
-theorem cycleCPt_one (B : ℝ) : cycleCPt B 1 = (3 * B, -B) := rfl
+theorem cycleCPt_one (B : ℝ) : cycleCPt B 1 = (3 * B, -B) := by rfl
 
 /-- Evaluation of `cycleCPt B` at index `2`. -/
 @[simp, grind =]
-theorem cycleCPt_two (B : ℝ) : cycleCPt B 2 = (5 * B, -5 * B) := rfl
+theorem cycleCPt_two (B : ℝ) : cycleCPt B 2 = (5 * B, -5 * B) := by rfl
 
 /-- Evaluation of `cycleCPt B` at index `3`. -/
 @[simp, grind =]
-theorem cycleCPt_three (B : ℝ) : cycleCPt B 3 = (5 * B, -9 * B) := rfl
+theorem cycleCPt_three (B : ℝ) : cycleCPt B 3 = (5 * B, -9 * B) := by rfl
 
 /-- Evaluation of `cycleCPt B` at index `4`. -/
 @[simp, grind =]
-theorem cycleCPt_four (B : ℝ) : cycleCPt B 4 = (B, -9 * B) := rfl
+theorem cycleCPt_four (B : ℝ) : cycleCPt B 4 = (B, -9 * B) := by rfl
 
 /-- Evaluation of `cycleCPt B` at index `5`. -/
 @[simp, grind =]
-theorem cycleCPt_five (B : ℝ) : cycleCPt B 5 = (-7 * B, -B) := rfl
+theorem cycleCPt_five (B : ℝ) : cycleCPt B 5 = (-7 * B, -B) := by rfl
 
 /-- Evaluation of `cycleCPt B` at index `6`. -/
 @[simp, grind =]
-theorem cycleCPt_six (B : ℝ) : cycleCPt B 6 = (-B, B) := rfl
+theorem cycleCPt_six (B : ℝ) : cycleCPt B 6 = (-B, B) := by rfl
 
 /-- Vertices `0..6` of the inner seven-point limit cycle in clockwise order for parameter
 `B : ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cycleCsPt (B : ℝ) : Fin 7 → ℝ × ℝ
   | 0 => (B / 15, B)
   | 1 => (17 * B / 15, 13 * B / 15)
@@ -158,53 +164,55 @@ theorem cycleCsPt_def (B : ℝ) (i : Fin 7) :
 
 /-- Evaluation of `cycleCsPt B` at index `0`. -/
 @[simp, grind =]
-theorem cycleCsPt_zero (B : ℝ) : cycleCsPt B 0 = (B / 15, B) := rfl
+theorem cycleCsPt_zero (B : ℝ) : cycleCsPt B 0 = (B / 15, B) := by rfl
 
 /-- Evaluation of `cycleCsPt B` at index `1`. -/
 @[simp, grind =]
-theorem cycleCsPt_one (B : ℝ) : cycleCsPt B 1 = (17 * B / 15, 13 * B / 15) := rfl
+theorem cycleCsPt_one (B : ℝ) : cycleCsPt B 1 = (17 * B / 15, 13 * B / 15) := by rfl
 
 /-- Evaluation of `cycleCsPt B` at index `2`. -/
 @[simp, grind =]
-theorem cycleCsPt_two (B : ℝ) : cycleCsPt B 2 = (47 * B / 15, -19 * B / 15) := rfl
+theorem cycleCsPt_two (B : ℝ) : cycleCsPt B 2 = (47 * B / 15, -19 * B / 15) := by rfl
 
 /-- Evaluation of `cycleCsPt B` at index `3`. -/
 @[simp, grind =]
-theorem cycleCsPt_three (B : ℝ) : cycleCsPt B 3 = (5 * B, -79 * B / 15) := rfl
+theorem cycleCsPt_three (B : ℝ) : cycleCsPt B 3 = (5 * B, -79 * B / 15) := by rfl
 
 /-- Evaluation of `cycleCsPt B` at index `4`. -/
 @[simp, grind =]
-theorem cycleCsPt_four (B : ℝ) : cycleCsPt B 4 = (71 * B / 15, -9 * B) := rfl
+theorem cycleCsPt_four (B : ℝ) : cycleCsPt B 4 = (71 * B / 15, -9 * B) := by rfl
 
 /-- Evaluation of `cycleCsPt B` at index `5`. -/
 @[simp, grind =]
-theorem cycleCsPt_five (B : ℝ) : cycleCsPt B 5 = (7 * B / 15, -127 * B / 15) := rfl
+theorem cycleCsPt_five (B : ℝ) : cycleCsPt B 5 = (7 * B / 15, -127 * B / 15) := by rfl
 
 /-- Evaluation of `cycleCsPt B` at index `6`. -/
 @[simp, grind =]
-theorem cycleCsPt_six (B : ℝ) : cycleCsPt B 6 = (-113 * B / 15, B / 15) := rfl
+theorem cycleCsPt_six (B : ℝ) : cycleCsPt B 6 = (-113 * B / 15, B / 15) := by rfl
 
 /-- Underlying planar point set of the outer seven-point limit cycle for parameter `B : ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def cycleCSet (B : ℝ) : Set (ℝ × ℝ) := Set.range (cycleCPt B)
 
 /-- Explicit defining equation for `cycleCSet`. -/
-theorem cycleCSet_def (B : ℝ) : cycleCSet B = Set.range (cycleCPt B) := rfl
+theorem cycleCSet_def (B : ℝ) : cycleCSet B = Set.range (cycleCPt B) := by rfl
 
 /-- Membership characterization for `cycleCSet`. -/
 @[simp, grind =]
 theorem mem_cycleCSet_iff {B : ℝ} {p : ℝ × ℝ} :
-    p ∈ cycleCSet B ↔ ∃ i : Fin 7, cycleCPt B i = p := Iff.rfl
+    p ∈ cycleCSet B ↔ ∃ i : Fin 7, cycleCPt B i = p := by exact Iff.rfl
 
 /-- Underlying planar point set of the inner seven-point limit cycle for parameter `B : ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cycleCsSet (B : ℝ) : Set (ℝ × ℝ) := Set.range (cycleCsPt B)
 
 /-- Explicit defining equation for `cycleCsSet`. -/
-theorem cycleCsSet_def (B : ℝ) : cycleCsSet B = Set.range (cycleCsPt B) := rfl
+theorem cycleCsSet_def (B : ℝ) : cycleCsSet B = Set.range (cycleCsPt B) := by rfl
 
 /-- Membership characterization for `cycleCsSet`. -/
 @[simp, grind =]
 theorem mem_cycleCsSet_iff {B : ℝ} {p : ℝ × ℝ} :
-    p ∈ cycleCsSet B ↔ ∃ i : Fin 7, cycleCsPt B i = p := Iff.rfl
+    p ∈ cycleCsSet B ↔ ∃ i : Fin 7, cycleCsPt B i = p := by exact Iff.rfl
 
 private lemma step_of_pos {B x y : ℝ} (hx : 0 < x) :
     ultradiscreteHopfStep B (x, y) = (2 * x + y, -2 * x + B) := by
@@ -493,6 +501,19 @@ theorem exists_mem_lineB_of_ne_fixedPtI (B : ℝ) {p : ℝ × ℝ} (hp : p ≠ f
   obtain ⟨n, _, hn⟩ := exists_pos_mem_lineB_of_ne_fixedPtI B hp
   exact ⟨n, hn⟩
 
+/-- Sharp boundary characterization for hitting `lineB B` when `0 < B`: an orbit enters `lineB B`
+if and only if `p ≠ fixedPtI B` (since the fixed point `fixedPtI B = (B, -B)` remains off
+`lineB B` forever). -/
+theorem exists_mem_lineB_iff_of_pos {B : ℝ} (hB : 0 < B) (p : ℝ × ℝ) :
+    (∃ n : ℕ, ultradiscreteHopfOrbit B p n ∈ lineB B) ↔ p ≠ fixedPtI B := by
+  constructor
+  · rintro ⟨n, hn⟩ rfl
+    have hfix : ultradiscreteHopfOrbit B (fixedPtI B) n = fixedPtI B :=
+      (isFixedPt_fixedPtI_of_pos hB).iterate n
+    rw [hfix, mem_lineB_iff, fixedPtI_apply] at hn
+    linarith
+  · exact exists_mem_lineB_of_ne_fixedPtI B
+
 /-- For `0 < B`, the unique fixed point `fixedPtI B = (B, -B)` is not discrete-time Lyapunov
 stable under `ultradiscreteHopfStep B`. -/
 theorem not_isDiscreteLyapunovStable_fixedPtI_of_pos {B : ℝ} (hB : 0 < B) :
@@ -530,31 +551,33 @@ section ReturnMapAndLineBBasin
 
 /-- Predicate asserting that the forward orbit of `p : ℝ × ℝ` under `ultradiscreteHopfStep B`
 eventually enters the outer seven-cycle `cycleCSet B`. -/
+@[nolint defsWithUnderscore]
 def AbsorbsToC (B : ℝ) (p : ℝ × ℝ) : Prop :=
   ∃ N : ℕ, ultradiscreteHopfOrbit B p N ∈ cycleCSet B
 
 /-- Explicit defining equation for `AbsorbsToC`. -/
 theorem absorbsToC_def (B : ℝ) (p : ℝ × ℝ) :
-    AbsorbsToC B p = (∃ N : ℕ, ultradiscreteHopfOrbit B p N ∈ cycleCSet B) := rfl
+    AbsorbsToC B p = (∃ N : ℕ, ultradiscreteHopfOrbit B p N ∈ cycleCSet B) := by rfl
 
 /-- Membership characterization for `AbsorbsToC`. -/
 @[simp, grind =]
 theorem absorbsToC_iff {B : ℝ} {p : ℝ × ℝ} :
-    AbsorbsToC B p ↔ ∃ N : ℕ, ultradiscreteHopfOrbit B p N ∈ cycleCSet B := Iff.rfl
+    AbsorbsToC B p ↔ ∃ N : ℕ, ultradiscreteHopfOrbit B p N ∈ cycleCSet B := by exact Iff.rfl
 
 /-- Predicate asserting that the forward orbit of `p : ℝ × ℝ` under `ultradiscreteHopfStep B`
 eventually enters the inner seven-cycle `cycleCsSet B`. -/
+@[nolint defsWithUnderscore]
 def AbsorbsToCs (B : ℝ) (p : ℝ × ℝ) : Prop :=
   ∃ N : ℕ, ultradiscreteHopfOrbit B p N ∈ cycleCsSet B
 
 /-- Explicit defining equation for `AbsorbsToCs`. -/
 theorem absorbsToCs_def (B : ℝ) (p : ℝ × ℝ) :
-    AbsorbsToCs B p = (∃ N : ℕ, ultradiscreteHopfOrbit B p N ∈ cycleCsSet B) := rfl
+    AbsorbsToCs B p = (∃ N : ℕ, ultradiscreteHopfOrbit B p N ∈ cycleCsSet B) := by rfl
 
 /-- Membership characterization for `AbsorbsToCs`. -/
 @[simp, grind =]
 theorem absorbsToCs_iff {B : ℝ} {p : ℝ × ℝ} :
-    AbsorbsToCs B p ↔ ∃ N : ℕ, ultradiscreteHopfOrbit B p N ∈ cycleCsSet B := Iff.rfl
+    AbsorbsToCs B p ↔ ∃ N : ℕ, ultradiscreteHopfOrbit B p N ∈ cycleCsSet B := by exact Iff.rfl
 
 private lemma ultradiscreteHopfOrbit_add (B : ℝ) (p : ℝ × ℝ) (m n : ℕ) :
     ultradiscreteHopfOrbit B p (m + n) =

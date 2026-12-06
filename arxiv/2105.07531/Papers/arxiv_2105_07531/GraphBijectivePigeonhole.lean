@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2105_07531.GraphPigeonholePigeons
+public import Papers.arxiv_2105_07531.GraphBijectivePigeonholePC
 
 /-!
 # Bounded-Degree Graph Bijective PHP Reductions & Propositional Corollaries (§4.1)
@@ -28,6 +29,8 @@ All results are proved under standard Lean axioms.
 * `Papers.arxiv_2105_07531.graph_bPHP_refute_tpcNoRingQ`,
   `Papers.arxiv_2105_07531.graph_bPHP_refute_tpc`: Proposition `pro:graph_bPHP_TPCR`.
 * `Papers.arxiv_2105_07531.cor_graph_bPHP_forall_tpc`,
+  `Papers.arxiv_2105_07531.cor_graph_bPHP_pcr_of_isUnit`,
+  `Papers.arxiv_2105_07531.cor_graph_bPHP_pcr`,
   `Papers.arxiv_2105_07531.cor_graph_bPHP_pcrad`,
   `Papers.arxiv_2105_07531.cor_graph_bPHP_pcr_of_ringChar_pos`: Corollary (`1618-1628`).
 -/
@@ -595,5 +598,47 @@ theorem cor_graph_bPHP_pcr_of_ringChar_pos {R : Type*} [Field R] (hchar : 0 < ri
   refine ⟨f d₀, fun α n ↦ hf d₀ _ ?_⟩
   obtain ⟨ls, hls, h1, hdeg⟩ := hd₀ α n
   exact ⟨ls, hls.mono Set.subset_union_left, h1, hdeg⟩
+
+/-- **Corollary (Constant-Degree $\mathsf{PC}_{\mathcal{R}, d}$ Refutations when $m(n) - n$ is a
+Unit, `BA-SoS-full-version.tex:1618-1623`)**: over any commutative ring `R`, if
+$(m(n) : R) - (n : R)$ is a unit for every $n \in \mathbb{N}$, then the propositional family
+$\langle \mathrm{bPHP}_G \rangle_{[n]}$ has radical-free $\mathsf{PC}_{\mathcal{R}}$ refutations
+within uniform constant degree `max 2 (d + 1)`. -/
+theorem cor_graph_bPHP_pcr_of_isUnit {R : Type*} [CommRing R] {d : ℕ}
+    (G : BoundedBipartiteGraphFamily d)
+    (hunit : ∀ n : ℕ, IsUnit ((G.numPigeons n : R) - (n : R))) :
+    ∃ d_ref : ℕ, ∀ (α : Assignment R) (n : ℕ),
+      PCRRefutable (transFormula (α.updateInd 0 n) (bPHPGraph R G (.fvar 0))) d_ref := by
+  refine ⟨max 2 (d + 1), fun α n ↦ ?_⟩
+  by_cases h10 : (1 : R) = 0
+  · have h_eq : (1 : MvPolynomial ℕ R) = 0 := by
+      rw [← map_one (MvPolynomial.C (σ := ℕ) (R := R)), h10, map_zero]
+    refine ⟨[0], .zero .nil, ?_, by simp⟩
+    rw [h_eq]
+    exact List.mem_cons_self
+  · by_cases hd0 : d = 0
+    · subst hd0
+      have h1_mem := graph_bPHP_pcr_d0_one_mem G α n (hunit n) h10
+      exact ⟨[1], .ax .nil h1_mem, List.mem_cons_self, by simp⟩
+    · have hd : 0 < d := Nat.pos_of_ne_zero hd0
+      have hdiff := graph_bPHP_pcr_diff_const G α n hd
+      obtain ⟨u, hu⟩ := hunit n
+      have hsmul := pcrDerivable_smul (↑u⁻¹ : R) hdiff
+      have heq1 : MvPolynomial.C (σ := ℕ) (↑u⁻¹ : R) *
+          MvPolynomial.C ((G.numPigeons n : R) - (n : R)) = 1 := by
+        rw [← map_mul, ← hu, Units.inv_mul, map_one]
+      rwa [heq1] at hsmul
+
+/-- **Corollary (Constant-Degree $\mathsf{PC}_{\mathcal{R}, d}$ Refutations over Fields,
+`BA-SoS-full-version.tex:1618-1623`)**: over any field `R`, if $(m(n) : R) \neq (n : R)$ for all
+$n \in \mathbb{N}$, then the propositional family $\langle \mathrm{bPHP}_G \rangle_{[n]}$ has
+radical-free $\mathsf{PC}_{\mathcal{R}}$ refutations within uniform constant degree `max 2 (d + 1)`.
+-/
+theorem cor_graph_bPHP_pcr {R : Type*} [Field R] {d : ℕ}
+    (G : BoundedBipartiteGraphFamily d)
+    (hcard : ∀ n : ℕ, (G.numPigeons n : R) ≠ (n : R)) :
+    ∃ d_ref : ℕ, ∀ (α : Assignment R) (n : ℕ),
+      PCRRefutable (transFormula (α.updateInd 0 n) (bPHPGraph R G (.fvar 0))) d_ref :=
+  cor_graph_bPHP_pcr_of_isUnit G fun n ↦ isUnit_iff_ne_zero.mpr (sub_ne_zero.mpr (hcard n))
 
 end Papers.arxiv_2105_07531

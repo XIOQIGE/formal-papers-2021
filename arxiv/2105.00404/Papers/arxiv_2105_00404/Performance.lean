@@ -72,8 +72,10 @@ NOMA-CoMP Networks: A Simultaneous-Signal-Enhancement-and-Cancellation-based (SS
   $\log_2(1 + \mathrm{SNR})$ and ergodic achievable rates for the CCU and CEU.
 - `Papers.arxiv_2105_00404.SimulationParameters`, `Papers.arxiv_2105_00404.table2Parameters`,
   `Papers.arxiv_2105_00404.table2Parameters_powerAlloc_sum`,
-  `Papers.arxiv_2105_00404.table2CcuRatioSqrt`, `Papers.arxiv_2105_00404.table2CeuRatioSqrt`,
+  `Papers.arxiv_2105_00404.table2CcuRatioSqrt`, `Papers.arxiv_2105_00404.table2CcuRatioSqrt_def`,
+  `Papers.arxiv_2105_00404.table2CeuRatioSqrt`, `Papers.arxiv_2105_00404.table2CeuRatioSqrt_def`,
   `Papers.arxiv_2105_00404.table2FeasibilityThreshold`,
+  `Papers.arxiv_2105_00404.table2FeasibilityThreshold_def`,
   `Papers.arxiv_2105_00404.table2CeuRatioSqrt_lt_26`,
   `Papers.arxiv_2105_00404.table2CcuRatioSqrt_gt_26`,
   `Papers.arxiv_2105_00404.table2CcuRatioSqrt_lt_27`,
@@ -89,7 +91,7 @@ NOMA-CoMP Networks: A Simultaneous-Signal-Enhancement-and-Cancellation-based (SS
 Source file: `STAR_RIS_CoMP_SSEC_letter.tex` (`arXiv:2105.00404v1`,
 Sections III–IV, lines 281–397):
 
-- Eq. (23) and inline CEU channel gain (``, lines 282–286):
+- Eq. (23) and inline CEU channel gain (`STAR_RIS_CoMP_SSEC_letter.tex:282–286`):
   `Papers.arxiv_2105_00404.IsNomaPowerAllocation`,
   `Papers.arxiv_2105_00404.isNomaPowerAllocation_iff`,
   `Papers.arxiv_2105_00404.superimposedCeuChannelGain`,
@@ -98,7 +100,7 @@ Sections III–IV, lines 281–397):
   `Papers.arxiv_2105_00404.ceuSinr`, `Papers.arxiv_2105_00404.ceuSinr_def`,
   `Papers.arxiv_2105_00404.ceuSinr_nonneg`, `Papers.arxiv_2105_00404.ceuSinr_pos`,
   `Papers.arxiv_2105_00404.ceuSinr_lt_powerRatio`.
-- Eqs. (24)–(25) (``, ``, lines 287–295; source writes
+- Eqs. (24)–(25) (`STAR_RIS_CoMP_SSEC_letter.tex:287–295`; source writes
   $\alpha_e^2, \alpha_c^2$ in Eqs. (24)–(25) for the NOMA power allocation factors denoted
   $\gamma_e^2, \gamma_c^2$ in Eq. (23) and Section IV):
   `Papers.arxiv_2105_00404.ccuDecodeCeuSinr`,
@@ -109,7 +111,7 @@ Sections III–IV, lines 281–397):
   `Papers.arxiv_2105_00404.ceuSinr_le_ccuDecodeCeuSinr_of_channelGain_le`,
   `Papers.arxiv_2105_00404.ccuSnr_strictMono_power`,
   `Papers.arxiv_2105_00404.ccuSnr_mono_channelGain`.
-- Eqs. (27)–(28) (``, ``, lines 305–314):
+- Eqs. (27)–(28) (`STAR_RIS_CoMP_SSEC_letter.tex:305–314`):
   `Papers.arxiv_2105_00404.instantaneousRate`, `Papers.arxiv_2105_00404.instantaneousRate_def`,
   `Papers.arxiv_2105_00404.instantaneousRate_zero`,
   `Papers.arxiv_2105_00404.instantaneousRate_nonneg`,
@@ -122,13 +124,14 @@ Sections III–IV, lines 281–397):
   `Papers.arxiv_2105_00404.ergodicCeuRate_nonneg`,
   `Papers.arxiv_2105_00404.ergodicCcuRate_mono`, `Papers.arxiv_2105_00404.ergodicCcuRate_const`,
   `Papers.arxiv_2105_00404.ergodicCeuRate_const`.
-- Section IV, Table II (``, lines 316–356) and Subsections IV-1 to IV-3
-  (Figs. 2–4, ``, ``,
-  ``, lines 358–397):
+- Section IV, Table II (`STAR_RIS_CoMP_SSEC_letter.tex:316–356`) and Subsections IV-1 to IV-3
+  (Figs. 2–4, `STAR_RIS_CoMP_SSEC_letter.tex:358–397`):
   `Papers.arxiv_2105_00404.SimulationParameters`, `Papers.arxiv_2105_00404.table2Parameters`,
   `Papers.arxiv_2105_00404.table2Parameters_powerAlloc_sum`,
-  `Papers.arxiv_2105_00404.table2CcuRatioSqrt`, `Papers.arxiv_2105_00404.table2CeuRatioSqrt`,
+  `Papers.arxiv_2105_00404.table2CcuRatioSqrt`, `Papers.arxiv_2105_00404.table2CcuRatioSqrt_def`,
+  `Papers.arxiv_2105_00404.table2CeuRatioSqrt`, `Papers.arxiv_2105_00404.table2CeuRatioSqrt_def`,
   `Papers.arxiv_2105_00404.table2FeasibilityThreshold`,
+  `Papers.arxiv_2105_00404.table2FeasibilityThreshold_def`,
   `Papers.arxiv_2105_00404.table2CeuRatioSqrt_lt_26`,
   `Papers.arxiv_2105_00404.table2CcuRatioSqrt_gt_26`,
   `Papers.arxiv_2105_00404.table2CcuRatioSqrt_lt_27`,
@@ -146,7 +149,7 @@ Sections III–IV, lines 281–397):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_00404
 
@@ -154,17 +157,19 @@ namespace Papers.arxiv_2105_00404
 
 /-- NOMA power allocation condition `γe ^ 2 + γc ^ 2 = 1` for cell-edge amplitude factor `γe` and
 cell-center amplitude factor `γc`. -/
+@[nolint defsWithUnderscore]
 def IsNomaPowerAllocation (γe γc : ℝ) : Prop :=
   γe ^ 2 + γc ^ 2 = 1
 
 /-- Definitional iff characterization of `IsNomaPowerAllocation`. -/
 @[simp, grind =]
 theorem isNomaPowerAllocation_iff (γe γc : ℝ) :
-    IsNomaPowerAllocation γe γc ↔ γe ^ 2 + γc ^ 2 = 1 :=
-  Iff.rfl
+    IsNomaPowerAllocation γe γc ↔ γe ^ 2 + γc ^ 2 = 1 := by
+  rfl
 
 /-- Superimposed effective channel gain at the cell-edge user combining the RIS-reflected signal
 and the direct BS-CEU signal. -/
+@[nolint defsWithUnderscore]
 noncomputable def superimposedCeuChannelGain {L : ℕ} (εReflE : ℝ) (h1 re : Fin L → ℂ)
     (β : Fin L → ℝ) (εDirectE : ℝ) (we : ℂ) : ℝ :=
   ‖(Real.sqrt εReflE : ℂ) * (∑ l : Fin L, h1 l * re l * (β l : ℂ)) +
@@ -175,7 +180,7 @@ theorem superimposedCeuChannelGain_def {L : ℕ} (εReflE : ℝ) (h1 re : Fin L 
     (β : Fin L → ℝ) (εDirectE : ℝ) (we : ℂ) :
     superimposedCeuChannelGain εReflE h1 re β εDirectE we =
       ‖(Real.sqrt εReflE : ℂ) * (∑ l : Fin L, h1 l * re l * (β l : ℂ)) +
-        (Real.sqrt εDirectE : ℂ) * we‖ :=
+        (Real.sqrt εDirectE : ℂ) * we‖ := by
   rfl
 
 /-- The superimposed CEU effective channel gain is always nonnegative. -/
@@ -191,7 +196,7 @@ noncomputable def ceuSinr (hGain p γe γc ρ : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `ceuSinr`. -/
 theorem ceuSinr_def (hGain p γe γc ρ : ℝ) :
-    ceuSinr hGain p γe γc ρ = hGain ^ 2 * p * γe ^ 2 / (hGain ^ 2 * p * γc ^ 2 + ρ ^ 2) :=
+    ceuSinr hGain p γe γc ρ = hGain ^ 2 * p * γe ^ 2 / (hGain ^ 2 * p * γc ^ 2 + ρ ^ 2) := by
   rfl
 
 /-- Signal-to-interference-plus-noise ratio at the cell-center user when decoding the cell-edge
@@ -202,14 +207,14 @@ noncomputable def ccuDecodeCeuSinr (hGainC p γe γc ρ : ℝ) : ℝ :=
 /-- Definitional unfolding of `ccuDecodeCeuSinr`. -/
 theorem ccuDecodeCeuSinr_def (hGainC p γe γc ρ : ℝ) :
     ccuDecodeCeuSinr hGainC p γe γc ρ =
-      hGainC ^ 2 * p * γe ^ 2 / (hGainC ^ 2 * p * γc ^ 2 + ρ ^ 2) :=
+      hGainC ^ 2 * p * γe ^ 2 / (hGainC ^ 2 * p * γc ^ 2 + ρ ^ 2) := by
   rfl
 
 /-- `ccuDecodeCeuSinr` has the same functional form as `ceuSinr` evaluated at the CCU effective
 channel gain `hGainC`. -/
 @[simp, grind =]
 theorem ccuDecodeCeuSinr_eq_ceuSinr (hGainC p γe γc ρ : ℝ) :
-    ccuDecodeCeuSinr hGainC p γe γc ρ = ceuSinr hGainC p γe γc ρ :=
+    ccuDecodeCeuSinr hGainC p γe γc ρ = ceuSinr hGainC p γe γc ρ := by
   rfl
 
 /-- Post-SIC signal-to-noise ratio `hGainC ^ 2 * p * γc ^ 2 / ρ ^ 2` at the cell-center user after
@@ -219,7 +224,7 @@ noncomputable def ccuSnr (hGainC p γc ρ : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `ccuSnr`. -/
 theorem ccuSnr_def (hGainC p γc ρ : ℝ) :
-    ccuSnr hGainC p γc ρ = hGainC ^ 2 * p * γc ^ 2 / ρ ^ 2 :=
+    ccuSnr hGainC p γc ρ = hGainC ^ 2 * p * γc ^ 2 / ρ ^ 2 := by
   rfl
 
 /-- The CEU SINR is nonnegative for nonnegative transmit power `p`. -/
@@ -305,7 +310,7 @@ noncomputable def ccuSnrWithResidualInterference (hGainC p γc IRes ρ : ℝ) : 
 /-- Definitional unfolding of `ccuSnrWithResidualInterference`. -/
 theorem ccuSnrWithResidualInterference_def (hGainC p γc IRes ρ : ℝ) :
     ccuSnrWithResidualInterference hGainC p γc IRes ρ =
-      hGainC ^ 2 * p * γc ^ 2 / (IRes ^ 2 * p + ρ ^ 2) :=
+      hGainC ^ 2 * p * γc ^ 2 / (IRes ^ 2 * p + ρ ^ 2) := by
   rfl
 
 /-- SINR at the cell-edge user in the presence of residual inter-cell interference amplitude
@@ -316,7 +321,7 @@ noncomputable def ceuSinrWithResidualInterference (hGainE p γe γc IRes ρ : �
 /-- Definitional unfolding of `ceuSinrWithResidualInterference`. -/
 theorem ceuSinrWithResidualInterference_def (hGainE p γe γc IRes ρ : ℝ) :
     ceuSinrWithResidualInterference hGainE p γe γc IRes ρ =
-      hGainE ^ 2 * p * γe ^ 2 / (hGainE ^ 2 * p * γc ^ 2 + IRes ^ 2 * p + ρ ^ 2) :=
+      hGainE ^ 2 * p * γe ^ 2 / (hGainE ^ 2 * p * γc ^ 2 + IRes ^ 2 * p + ρ ^ 2) := by
   rfl
 
 /-- When residual inter-cell interference vanishes (`IRes = 0`), `ccuSnrWithResidualInterference`
@@ -362,7 +367,7 @@ noncomputable def instantaneousRate (snr : ℝ) : ℝ :=
   Real.logb 2 (1 + snr)
 
 /-- Definitional unfolding of `instantaneousRate`. -/
-theorem instantaneousRate_def (snr : ℝ) : instantaneousRate snr = Real.logb 2 (1 + snr) :=
+theorem instantaneousRate_def (snr : ℝ) : instantaneousRate snr = Real.logb 2 (1 + snr) := by
   rfl
 
 /-- At zero SNR, the instantaneous achievable rate is zero. -/
@@ -402,7 +407,7 @@ noncomputable def ergodicCcuRate {Ω : Type*} [MeasurableSpace Ω] (μ : Measure
 
 /-- Definitional unfolding of `ergodicCcuRate`. -/
 theorem ergodicCcuRate_def {Ω : Type*} [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)
-    (snrC : Ω → ℝ) : ergodicCcuRate μ snrC = ∫ ω, instantaneousRate (snrC ω) ∂μ :=
+    (snrC : Ω → ℝ) : ergodicCcuRate μ snrC = ∫ ω, instantaneousRate (snrC ω) ∂μ := by
   rfl
 
 /-- Ergodic achievable rate of the cell-edge user `𝔼[log₂(1 + sinrE)]` with respect to fading
@@ -413,7 +418,7 @@ noncomputable def ergodicCeuRate {Ω : Type*} [MeasurableSpace Ω] (μ : Measure
 
 /-- Definitional unfolding of `ergodicCeuRate`. -/
 theorem ergodicCeuRate_def {Ω : Type*} [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)
-    (sinrE : Ω → ℝ) : ergodicCeuRate μ sinrE = ∫ ω, instantaneousRate (sinrE ω) ∂μ :=
+    (sinrE : Ω → ℝ) : ergodicCeuRate μ sinrE = ∫ ω, instantaneousRate (sinrE ω) ∂μ := by
   rfl
 
 /-- The ergodic CCU rate is nonnegative whenever the SNR process is pointwise nonnegative. -/
@@ -495,6 +500,7 @@ structure SimulationParameters where
 
 /-- Concrete simulation parameters specified in Table II and Section IV (`B = 1` MHz,
 `γ_e^2 = 0.6`, `γ_c^2 = 0.4`). -/
+@[expose]
 noncomputable def table2Parameters : SimulationParameters where
   dBsCcu := 30
   dBsCeu := 60
@@ -528,6 +534,15 @@ noncomputable def table2CcuRatioSqrt : ℝ :=
     (cascadedPathLoss table2Parameters.dBsRis table2Parameters.α2
       table2Parameters.dRisCcu table2Parameters.α3c)
 
+/-- Definitional unfolding of `table2CcuRatioSqrt`. -/
+theorem table2CcuRatioSqrt_def :
+    table2CcuRatioSqrt =
+      pathLossRatioSqrt
+        (directPathLoss table2Parameters.dIntCcu table2Parameters.α4)
+        (cascadedPathLoss table2Parameters.dBsRis table2Parameters.α2
+          table2Parameters.dRisCcu table2Parameters.α3c) := by
+  rfl
+
 /-- CEU interference-cancellation path-loss ratio square root `√(ε_{2,1,e} / ε_{2,T,e})` evaluated
 at the Table II simulation parameters. -/
 noncomputable def table2CeuRatioSqrt : ℝ :=
@@ -536,10 +551,24 @@ noncomputable def table2CeuRatioSqrt : ℝ :=
     (cascadedPathLoss table2Parameters.dBsRis table2Parameters.α2
       table2Parameters.dRisCeu table2Parameters.α3e)
 
+/-- Definitional unfolding of `table2CeuRatioSqrt`. -/
+theorem table2CeuRatioSqrt_def :
+    table2CeuRatioSqrt =
+      pathLossRatioSqrt
+        (directPathLoss table2Parameters.dIntCeu table2Parameters.α4)
+        (cascadedPathLoss table2Parameters.dBsRis table2Parameters.α2
+          table2Parameters.dRisCeu table2Parameters.α3e) := by
+  rfl
+
 /-- Minimal RIS element feasibility threshold
 `max(√(ε_{2,1,c}/ε_{2,T,c}), √(ε_{2,1,e}/ε_{2,T,e}))` for the Table II simulation parameters. -/
 noncomputable def table2FeasibilityThreshold : ℝ :=
   max table2CcuRatioSqrt table2CeuRatioSqrt
+
+/-- Definitional unfolding of `table2FeasibilityThreshold`. -/
+theorem table2FeasibilityThreshold_def :
+    table2FeasibilityThreshold = max table2CcuRatioSqrt table2CeuRatioSqrt := by
+  rfl
 
 private theorem rpow_ten_nat {x a : ℝ} (hx : 0 ≤ x) :
     (x ^ a) ^ (10 : ℕ) = x ^ (a * 10) := by
@@ -628,5 +657,36 @@ theorem table2_feasible_numElements_iff (L : ℕ) :
   · intro hL
     have h27 : (27 : ℝ) ≤ (L : ℝ) := by exact_mod_cast hL
     exact table2FeasibilityThreshold_lt_27.trans_le h27
+
+attribute [nolint defsWithUnderscore]
+  ceuSinr
+  ccuDecodeCeuSinr
+  ccuSnr
+  ccuSnrWithResidualInterference
+  ceuSinrWithResidualInterference
+  instantaneousRate
+  ergodicCcuRate
+  ergodicCeuRate
+  SimulationParameters.dBsCcu
+  SimulationParameters.dBsCeu
+  SimulationParameters.dBsRis
+  SimulationParameters.dRisCeu
+  SimulationParameters.dRisCcu
+  SimulationParameters.dIntCcu
+  SimulationParameters.dIntCeu
+  SimulationParameters.α1
+  SimulationParameters.α2
+  SimulationParameters.α3e
+  SimulationParameters.α3c
+  SimulationParameters.α4
+  SimulationParameters.K1
+  SimulationParameters.K2
+  SimulationParameters.bandwidth
+  SimulationParameters.powerAllocE
+  SimulationParameters.powerAllocC
+  table2Parameters
+  table2CcuRatioSqrt
+  table2CeuRatioSqrt
+  table2FeasibilityThreshold
 
 end Papers.arxiv_2105_00404

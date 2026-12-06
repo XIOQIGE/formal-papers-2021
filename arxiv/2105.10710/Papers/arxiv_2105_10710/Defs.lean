@@ -29,18 +29,23 @@ open scoped Nat
 namespace Papers.arxiv_2105_10710
 
 /-- A finite sequence of positive integers, represented as a `List ℕ+`. -/
-@[ext]
+@[ext, nolint defsWithUnderscore]
 structure PosSeq where
   /-- The underlying list of positive integers. -/
   toList : List ℕ+
   deriving DecidableEq
 
+attribute [nolint defsWithUnderscore]
+  PosSeq.toList instDecidableEqPosSeq instDecidableEqPosSeq.decEq
+
 namespace PosSeq
 
 /-- Construct a `PosSeq` from a `List ℕ+`. -/
+@[nolint defsWithUnderscore]
 abbrev ofList (l : List ℕ+) : PosSeq := ⟨l⟩
 
 /-- The length of a finite sequence of positive integers. -/
+@[nolint defsWithUnderscore]
 def length (a : PosSeq) : ℕ := a.toList.length
 
 theorem length_def (a : PosSeq) : a.length = a.toList.length := by rfl
@@ -49,6 +54,7 @@ theorem length_def (a : PosSeq) : a.length = a.toList.length := by rfl
 theorem length_ofList (l : List ℕ+) : (ofList l).length = l.length := by rfl
 
 /-- The sum of the entries of a sequence of positive integers. -/
+@[nolint defsWithUnderscore]
 def sum (a : PosSeq) : ℕ := (a.toList.map PNat.val).sum
 
 theorem sum_def (a : PosSeq) : a.sum = (a.toList.map PNat.val).sum := by rfl
@@ -68,6 +74,7 @@ theorem sum_append (l₁ l₂ : List ℕ+) :
   simp [sum, List.map_append, List.sum_append]
 
 /-- The prefix of length `i` of a sequence of positive integers. -/
+@[nolint defsWithUnderscore]
 def take (a : PosSeq) (i : ℕ) : PosSeq := ofList (a.toList.take i)
 
 theorem take_def (a : PosSeq) (i : ℕ) : a.take i = ofList (a.toList.take i) := by rfl
@@ -76,6 +83,7 @@ theorem take_def (a : PosSeq) (i : ℕ) : a.take i = ofList (a.toList.take i) :=
 theorem take_ofList (l : List ℕ+) (i : ℕ) : (ofList l).take i = ofList (l.take i) := by rfl
 
 /-- The suffix after dropping `i` entries of a sequence of positive integers. -/
+@[nolint defsWithUnderscore]
 def drop (a : PosSeq) (i : ℕ) : PosSeq := ofList (a.toList.drop i)
 
 theorem drop_def (a : PosSeq) (i : ℕ) : a.drop i = ofList (a.toList.drop i) := by rfl
@@ -84,6 +92,7 @@ theorem drop_def (a : PosSeq) (i : ℕ) : a.drop i = ofList (a.toList.drop i) :=
 theorem drop_ofList (l : List ℕ+) (i : ℕ) : (ofList l).drop i = ofList (l.drop i) := by rfl
 
 /-- The product of the entries of a sequence of positive integers. -/
+@[nolint defsWithUnderscore]
 def prod (a : PosSeq) : ℕ := (a.toList.map PNat.val).prod
 
 theorem prod_def (a : PosSeq) : a.prod = (a.toList.map PNat.val).prod := by rfl
@@ -107,6 +116,7 @@ theorem prod_pos (a : PosSeq) : 0 < a.prod := by
   | cons x xs ih => rw [prod_cons]; exact Nat.mul_pos x.pos ih
 
 /-- The product of factorials `a₁! ⋯ aₙ!` of the entries of `a`. -/
+@[nolint defsWithUnderscore]
 def factorialProd (a : PosSeq) : ℕ := (a.toList.map fun x : ℕ+ ↦ (x : ℕ)!).prod
 
 theorem factorialProd_def (a : PosSeq) :
@@ -161,6 +171,7 @@ theorem sum_eq_length_iff (a : PosSeq) : a.sum = a.length ↔ ∀ x ∈ a.toList
       omega
 
 /-- A finite sequence of positive integers is non-increasing (`a₁ ≥ a₂ ≥ ⋯ ≥ aₙ`). -/
+@[nolint defsWithUnderscore]
 def IsNonIncreasing (a : PosSeq) : Prop := a.toList.Pairwise (· ≥ ·)
 
 theorem isNonIncreasing_def (a : PosSeq) :
@@ -171,6 +182,7 @@ theorem isNonIncreasing_ofList (l : List ℕ+) :
     (ofList l).IsNonIncreasing ↔ l.Pairwise (· ≥ ·) := Iff.rfl
 
 /-- A finite sequence of positive integers is strictly decreasing (`a₁ > a₂ > ⋯ > aₙ`). -/
+@[nolint defsWithUnderscore]
 def IsStrictlyDecreasing (a : PosSeq) : Prop := a.toList.Pairwise (· > ·)
 
 theorem isStrictlyDecreasing_def (a : PosSeq) :
@@ -201,6 +213,7 @@ end PosSeq
 /-- Variable-length majorization `(a₁, …, aₙ) ≻ (b₁, …, bₖ)` on sequences of positive integers:
 `n ≤ k`, every prefix sum `a₁ + ⋯ + aᵢ ≥ b₁ + ⋯ + bᵢ` for `i ≤ n`, and total sum
 `a₁ + ⋯ + aₙ ≥ b₁ + ⋯ + bₖ`. -/
+@[nolint defsWithUnderscore]
 def Majorizes (a b : PosSeq) : Prop :=
   a.length ≤ b.length ∧
     (∀ i ≤ a.length, (a.take i).sum ≥ (b.take i).sum) ∧
@@ -267,6 +280,7 @@ theorem two_le_sum_add_of_ne {a b : PosSeq} (hab : Majorizes a b) (hne : a ≠ b
 end Majorizes
 
 /-- The majorization partial order on `PosSeq` (`b ≤ a ↔ Majorizes a b`). -/
+@[nolint defsWithUnderscore]
 instance instPartialOrderPosSeq : PartialOrder PosSeq where
   le b a := Majorizes a b
   le_refl := Majorizes.refl

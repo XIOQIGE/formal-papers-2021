@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2104.06695"
     source_category: "arxiv"
     arxiv: "2104.06695"
+    arxiv_version: "v1"
     submitted_date: "2021-04-14"
 
 classification:
@@ -44,14 +45,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "Minor permuted 3-cycle KVL sign/superscript slips (UnbalancedSDPSOC.tex:528-531) and Section 4.2 equation cross-reference typo (UnbalancedSDPSOC.tex:556) are witnessed and repaired; see README.md (## Formalization Notes)."
+  divergences: "Minor permuted 3-cycle KVL sign/superscript slips (UnbalancedSDPSOC.tex:528-531) and Section 4.2 equation cross-reference typo (UnbalancedSDPSOC.tex:556) are witnessed and repaired, and Section 6 implicit OPF conditions (0 ≤ (M i i).re, M ≠ 0; UnbalancedSDPSOC.tex:658-660) are made explicit and proved sharp; see README.md (## Formalization Notes)."
 
 review:
   status: "agent-reviewed"

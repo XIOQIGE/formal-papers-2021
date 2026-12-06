@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin M. Smith and Margaret P. Chapman,
    "On Exponential Utility and Conditional Value-at-Risk as Risk-Averse Performance Criteria",
-   arXiv:2108.01771 (v1, 2021), https://arxiv.org/abs/2108.01771.
+   arXiv:2108.01771 (v2, 2023), https://arxiv.org/abs/2108.01771.
    Original paper copyright (c) 2021 Kevin M. Smith and Margaret P. Chapman, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,11 +20,11 @@ import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 /-!
 # Risk-Averse Safe Sets, Monotonicity, and Uniform Risk-Neutral Convergence
 
-This module formalizes Section VI (`root.tex` lines 1110–1166), Section II-C/D & III-B3
-(`root.tex` lines 310–405, 629–650), and Supplementary Material Section 0.1 (`supp_material.tex`
+This module formalizes Section VI (`main.tex` lines 683–709), Section II-C/D & III-B3
+(`main.tex` lines 227–264, 405–418), and Supplementary Material Section 1.1 (`supp_material.tex`
 lines 3–44) of Smith and Chapman (`arXiv:2108.01771`):
 
-1. **EU-, CVaR-, and Risk-Neutral Safe Sets** (Section VI, `root.tex` lines 1117–1151):
+1. **EU-, CVaR-, and Risk-Neutral Safe Sets** (Section VI, `main.tex` lines 688–705):
    `\mathcal{E}_\theta^r := \{ x \in S : V_\theta^*(x) \le r \}`,
    `\mathcal{C}_\alpha^r := \{ x \in S : J_\alpha^*(x) \le r \}`, and
    `\mathcal{R}^r := \{ x \in S : \underline{b} + J'(x) \le r \}`, together with threshold
@@ -59,7 +59,7 @@ lines 3–44) of Smith and Chapman (`arXiv:2108.01771`):
    whenever `[20, 21] \subset (x_{\min}, x_{\max})`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set Topology
 open scoped ENNReal NNReal BigOperators
@@ -73,67 +73,62 @@ section SafeSets
 variable {S A D : Type*} [MeasurableSpace S] [MeasurableSpace A] [MeasurableSpace D]
 
 /-- Exponential-Utility-safe set `\mathcal{E}_\theta^r := \{ x \in S : V_\theta^*(x) \le r \}`
-(Section VI, `root.tex` line 1117). -/
+(Section VI, `main.tex` line 688). -/
 def ControlSystemModel.euSafeSet (M : ControlSystemModel S A D) (θ r : ℝ) : Set S :=
   {x : S | M.optimalEUValue θ x ≤ r}
 
 theorem ControlSystemModel.euSafeSet_def (M : ControlSystemModel S A D) (θ r : ℝ) :
-    M.euSafeSet θ r = {x : S | M.optimalEUValue θ x ≤ r} :=
-  rfl
+    M.euSafeSet θ r = {x : S | M.optimalEUValue θ x ≤ r} := by rfl
 
-@[simp, grind =]
 theorem ControlSystemModel.mem_euSafeSet_iff (M : ControlSystemModel S A D) (θ r : ℝ) (x : S) :
-    x ∈ M.euSafeSet θ r ↔ M.optimalEUValue θ x ≤ r :=
-  Iff.rfl
+    x ∈ M.euSafeSet θ r ↔ M.optimalEUValue θ x ≤ r := by rfl
 
 /-- CVaR-safe set `\mathcal{C}_\alpha^r := \{ x \in S : J_\alpha^*(x) \le r \}`
-(Section VI, `root.tex` line 1118). -/
+(Section VI, `main.tex` line 689). -/
 def ControlSystemModel.cvarSafeSet (M : ControlSystemModel S A D) (α r : ℝ) : Set S :=
   {x : S | M.optimalCVaRValue α x ≤ r}
 
 theorem ControlSystemModel.cvarSafeSet_def (M : ControlSystemModel S A D) (α r : ℝ) :
-    M.cvarSafeSet α r = {x : S | M.optimalCVaRValue α x ≤ r} :=
-  rfl
+    M.cvarSafeSet α r = {x : S | M.optimalCVaRValue α x ≤ r} := by rfl
 
-@[simp, grind =]
 theorem ControlSystemModel.mem_cvarSafeSet_iff (M : ControlSystemModel S A D) (α r : ℝ) (x : S) :
-    x ∈ M.cvarSafeSet α r ↔ M.optimalCVaRValue α x ≤ r :=
-  Iff.rfl
+    x ∈ M.cvarSafeSet α r ↔ M.optimalCVaRValue α x ≤ r := by rfl
 
 /-- Risk-neutral safe set `\mathcal{R}^r := \{ x \in S : \underline{b} + J'(x) \le r \}`. -/
 def ControlSystemModel.riskNeutralSafeSet (M : ControlSystemModel S A D) (r : ℝ) : Set S :=
   {x : S | M.cumCostLowerBound + M.riskNeutralTranslatedValue x ≤ r}
 
 theorem ControlSystemModel.riskNeutralSafeSet_def (M : ControlSystemModel S A D) (r : ℝ) :
-    M.riskNeutralSafeSet r = {x : S | M.cumCostLowerBound + M.riskNeutralTranslatedValue x ≤ r} :=
-  rfl
+    M.riskNeutralSafeSet r =
+      {x : S | M.cumCostLowerBound + M.riskNeutralTranslatedValue x ≤ r} := by rfl
 
-@[simp, grind =]
 theorem ControlSystemModel.mem_riskNeutralSafeSet_iff (M : ControlSystemModel S A D)
     (r : ℝ) (x : S) :
-    x ∈ M.riskNeutralSafeSet r ↔ M.cumCostLowerBound + M.riskNeutralTranslatedValue x ≤ r :=
-  Iff.rfl
+    x ∈ M.riskNeutralSafeSet r ↔ M.cumCostLowerBound + M.riskNeutralTranslatedValue x ≤ r := by rfl
 
 /-- Monotonicity of EU-safe sets in the risk threshold `r`:
 `r_1 \le r_2 \implies \mathcal{E}_\theta^{r_1} \subseteq \mathcal{E}_\theta^{r_2}`. -/
 theorem ControlSystemModel.euSafeSet_mono_threshold (M : ControlSystemModel S A D)
     (θ : ℝ) {r₁ r₂ : ℝ} (hr : r₁ ≤ r₂) :
-    M.euSafeSet θ r₁ ⊆ M.euSafeSet θ r₂ := fun _ hx ↦
-  le_trans hx hr
+    M.euSafeSet θ r₁ ⊆ M.euSafeSet θ r₂ := fun _ hx ↦ by
+  rw [M.mem_euSafeSet_iff] at hx ⊢
+  exact le_trans hx hr
 
 /-- Monotonicity of CVaR-safe sets in the risk threshold `r`:
 `r_1 \le r_2 \implies \mathcal{C}_\alpha^{r_1} \subseteq \mathcal{C}_\alpha^{r_2}`. -/
 theorem ControlSystemModel.cvarSafeSet_mono_threshold (M : ControlSystemModel S A D)
     (α : ℝ) {r₁ r₂ : ℝ} (hr : r₁ ≤ r₂) :
-    M.cvarSafeSet α r₁ ⊆ M.cvarSafeSet α r₂ := fun _ hx ↦
-  le_trans hx hr
+    M.cvarSafeSet α r₁ ⊆ M.cvarSafeSet α r₂ := fun _ hx ↦ by
+  rw [M.mem_cvarSafeSet_iff] at hx ⊢
+  exact le_trans hx hr
 
 /-- Monotonicity of risk-neutral safe sets in the threshold `r`:
 `r_1 \le r_2 \implies \mathcal{R}^{r_1} \subseteq \mathcal{R}^{r_2}`. -/
 theorem ControlSystemModel.riskNeutralSafeSet_mono_threshold (M : ControlSystemModel S A D)
     {r₁ r₂ : ℝ} (hr : r₁ ≤ r₂) :
-    M.riskNeutralSafeSet r₁ ⊆ M.riskNeutralSafeSet r₂ := fun _ hx ↦
-  le_trans hx hr
+    M.riskNeutralSafeSet r₁ ⊆ M.riskNeutralSafeSet r₂ := fun _ hx ↦ by
+  rw [M.mem_riskNeutralSafeSet_iff] at hx ⊢
+  exact le_trans hx hr
 
 end SafeSets
 
@@ -256,7 +251,7 @@ theorem ControlSystemModel.optimalEUValue_antitoneOn (M : ControlSystemModel S A
     exact M.cumCostLowerBound_le_policyEU hθ₁ hM q.2 x
   exact (ciInf_le h_bdd p).trans (M.policyEU_antitoneOn hM p.2 x hθ₂ hθ₁ hle)
 
-/-- EU-safe-set contraction (`root.tex` Section VI):
+/-- EU-safe-set contraction (`main.tex` Section VI, line 693):
 `\theta_2 \le \theta_1 < 0 \implies \mathcal{E}_{\theta_2}^r \subseteq \mathcal{E}_{\theta_1}^r`. -/
 theorem ControlSystemModel.euSafeSet_mono_theta (M : ControlSystemModel S A D) [Nonempty A]
     {dBar : ℝ} (hM : M.HasUpperCostBound dBar)
@@ -276,8 +271,8 @@ theorem ControlSystemModel.policyCVaRAt_antitoneOn (M : ControlSystemModel S A D
     exact M.augCumulativeCost_bounds hM ω
   exact paperCVaR_antitoneOn hint hα₁ hα₂ hle
 
-/-- Optimal CVaR value `\alpha \mapsto J_\alpha^*(x)` is antitone on `(0, 1]` (`root.tex` lines
-393–395, Section VI): smaller `\alpha` yields larger `J_\alpha^*(x)`. -/
+/-- Optimal CVaR value `\alpha \mapsto J_\alpha^*(x)` is antitone on `(0, 1]` (`main.tex` lines
+257–263, Section VI line 693): smaller `\alpha` yields larger `J_\alpha^*(x)`. -/
 theorem ControlSystemModel.optimalCVaRValue_antitoneOn (M : ControlSystemModel S A D) [Nonempty A]
     {dBar : ℝ} (hM : M.HasUpperCostBound dBar) (x : S) :
     AntitoneOn (fun α ↦ M.optimalCVaRValue α x) (Set.Ioc 0 1) := by
@@ -297,7 +292,7 @@ theorem ControlSystemModel.optimalCVaRValue_antitoneOn (M : ControlSystemModel S
   rw [M.policyCVaR_def, M.policyCVaR_def]
   exact M.policyCVaRAt_antitoneOn hM p.1 p.2 x 0 hα₁ hα₂ hle
 
-/-- CVaR-safe-set contraction (`root.tex` Section VI, Fig. 12):
+/-- CVaR-safe-set contraction (`main.tex` Section VI, Fig. 12, line 693):
 `0 < \alpha_1 \le \alpha_2 \le 1 \implies \mathcal{C}_{\alpha_1}^r \subseteq
 \mathcal{C}_{\alpha_2}^r`. -/
 theorem ControlSystemModel.cvarSafeSet_mono_alpha (M : ControlSystemModel S A D) [Nonempty A]
@@ -325,16 +320,14 @@ noncomputable def ControlSystemModel.riskNeutralDPFromEnd (M : ControlSystemMode
 
 @[simp, grind =]
 theorem ControlSystemModel.riskNeutralDPFromEnd_zero (M : ControlSystemModel S A D) (x : S) :
-    M.riskNeutralDPFromEnd 0 x = M.translatedTerminalCost x :=
-  rfl
+    M.riskNeutralDPFromEnd 0 x = M.translatedTerminalCost x := by rfl
 
 @[simp, grind =]
 theorem ControlSystemModel.riskNeutralDPFromEnd_succ (M : ControlSystemModel S A D)
     (k : ℕ) (x : S) :
     M.riskNeutralDPFromEnd (k + 1) x =
       ⨅ u : A, (M.translatedStageCost x u +
-        ∫ w, M.riskNeutralDPFromEnd k (M.dynamics x u w) ∂(M.disturbanceKernel (x, u))) :=
-  rfl
+        ∫ w, M.riskNeutralDPFromEnd k (M.dynamics x u w) ∂(M.disturbanceKernel (x, u))) := by rfl
 
 private lemma ControlSystemModel.riskNeutralDPFromEnd_nonneg (M : ControlSystemModel S A D)
     [Nonempty A] :
@@ -349,7 +342,8 @@ private lemma riskNeutralDPFromEnd_meas_and_le_of_eq
     (M : ControlSystemModel S A D)
     [TopologicalSpace S] [TopologicalSpace.PseudoMetrizableSpace S] [BorelSpace S]
     [TopologicalSpace A] [TopologicalSpace.PseudoMetrizableSpace A] [Nonempty A]
-    [TopologicalSpace D] [PolishSpace D] [BorelSpace D]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [BorelSpace D]
     {dBar : ℝ} (hAssump : M.Assumption2 dBar)
     (hc_cont : Continuous (Function.uncurry M.stageCost))
     (hcN_cont : Continuous M.terminalCost)
@@ -376,7 +370,8 @@ private lemma cvarDPFromEnd_eq_riskNeutralDPFromEnd_sub
     (M : ControlSystemModel S A D)
     [TopologicalSpace S] [TopologicalSpace.PseudoMetrizableSpace S] [BorelSpace S]
     [TopologicalSpace A] [TopologicalSpace.PseudoMetrizableSpace A] [Nonempty A]
-    [TopologicalSpace D] [PolishSpace D] [BorelSpace D]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [BorelSpace D]
     {dBar : ℝ} (hAssump : M.Assumption2 dBar)
     (hc_cont : Continuous (Function.uncurry M.stageCost))
     (hcN_cont : Continuous M.terminalCost) :
@@ -442,7 +437,8 @@ private lemma riskNeutralDPFromEnd_le_policyTranslatedFromEnd
     (M : ControlSystemModel S A D)
     [TopologicalSpace S] [TopologicalSpace.PseudoMetrizableSpace S] [BorelSpace S]
     [TopologicalSpace A] [TopologicalSpace.PseudoMetrizableSpace A] [Nonempty A]
-    [TopologicalSpace D] [PolishSpace D] [BorelSpace D]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [BorelSpace D]
     {dBar : ℝ} (hAssump : M.Assumption2 dBar)
     (hc_cont : Continuous (Function.uncurry M.stageCost))
     (hcN_cont : Continuous M.terminalCost)
@@ -485,7 +481,8 @@ private lemma policyTranslatedFromEnd_eq_riskNeutralDPFromEnd_of_selector
     (M : ControlSystemModel S A D)
     [TopologicalSpace S] [TopologicalSpace.PseudoMetrizableSpace S] [BorelSpace S]
     [TopologicalSpace A] [TopologicalSpace.PseudoMetrizableSpace A] [Nonempty A]
-    [TopologicalSpace D] [PolishSpace D] [BorelSpace D]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [BorelSpace D]
     {dBar : ℝ} (hAssump : M.Assumption2 dBar)
     (hc_cont : Continuous (Function.uncurry M.stageCost))
     (hcN_cont : Continuous M.terminalCost)
@@ -550,8 +547,10 @@ attained by the deterministic Markov selector `\mu_t^{\mathrm{RN}}(x) := \kappa_
 theorem ControlSystemModel.riskNeutralTranslatedValue_eq_cvarInnerValue_zero
     (M : ControlSystemModel S A D)
     [TopologicalSpace S] [TopologicalSpace.PseudoMetrizableSpace S] [BorelSpace S]
-    [TopologicalSpace A] [PolishSpace A] [BorelSpace A] [Nonempty A]
-    [TopologicalSpace D] [PolishSpace D] [BorelSpace D]
+    [TopologicalSpace A] [T2Space A] [TopologicalSpace.PseudoMetrizableSpace A]
+    [BorelSpace A] [Nonempty A]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [BorelSpace D]
     {dBar : ℝ} (hAssump : M.Assumption2 dBar)
     (hc_cont : Continuous (Function.uncurry M.stageCost))
     (hcN_cont : Continuous M.terminalCost) (x : S) :
@@ -586,13 +585,15 @@ theorem ControlSystemModel.riskNeutralTranslatedValue_eq_cvarInnerValue_zero
   exact (policyTranslatedFromEnd_eq_riskNeutralDPFromEnd_of_selector M hAssump hc_cont hcN_cont
     κ hsel le_rfl y).symm
 
-/-- Exact `\alpha = 1` identity (`root.tex` line 368 & Section III-B3): under `Assumption2` and
+/-- Exact `\alpha = 1` identity (`main.tex` line 260 & Section III-B3): under `Assumption2` and
 continuous `c, c_N`, `J_1^*(x) = \underline{b} + J'(x)`. -/
 theorem ControlSystemModel.optimalCVaRValue_one_eq
     (M : ControlSystemModel S A D)
     [TopologicalSpace S] [TopologicalSpace.PseudoMetrizableSpace S] [BorelSpace S]
-    [TopologicalSpace A] [PolishSpace A] [BorelSpace A] [Nonempty A]
-    [TopologicalSpace D] [PolishSpace D] [BorelSpace D]
+    [TopologicalSpace A] [T2Space A] [TopologicalSpace.PseudoMetrizableSpace A]
+    [BorelSpace A] [Nonempty A]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [BorelSpace D]
     {dBar : ℝ} (hAssump : M.Assumption2 dBar)
     (hc_cont : Continuous (Function.uncurry M.stageCost))
     (hcN_cont : Continuous M.terminalCost) (x : S) :
@@ -633,8 +634,10 @@ expectation for every `\alpha \in (0, 1]`: `\underline{b} + J'(x) \le J_\alpha^*
 theorem ControlSystemModel.riskNeutralTranslatedValue_add_le_optimalCVaRValue
     (M : ControlSystemModel S A D)
     [TopologicalSpace S] [TopologicalSpace.PseudoMetrizableSpace S] [BorelSpace S]
-    [TopologicalSpace A] [PolishSpace A] [BorelSpace A] [Nonempty A]
-    [TopologicalSpace D] [PolishSpace D] [BorelSpace D]
+    [TopologicalSpace A] [T2Space A] [TopologicalSpace.PseudoMetrizableSpace A]
+    [BorelSpace A] [Nonempty A]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [BorelSpace D]
     {dBar : ℝ} (hAssump : M.Assumption2 dBar)
     (hc_cont : Continuous (Function.uncurry M.stageCost))
     (hcN_cont : Continuous M.terminalCost)
@@ -674,8 +677,10 @@ theorem ControlSystemModel.riskNeutralTranslatedValue_add_le_optimalEUValue
 theorem ControlSystemModel.cvarSafeSet_subset_riskNeutralSafeSet
     (M : ControlSystemModel S A D)
     [TopologicalSpace S] [TopologicalSpace.PseudoMetrizableSpace S] [BorelSpace S]
-    [TopologicalSpace A] [PolishSpace A] [BorelSpace A] [Nonempty A]
-    [TopologicalSpace D] [PolishSpace D] [BorelSpace D]
+    [TopologicalSpace A] [T2Space A] [TopologicalSpace.PseudoMetrizableSpace A]
+    [BorelSpace A] [Nonempty A]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [BorelSpace D]
     {dBar : ℝ} (hAssump : M.Assumption2 dBar)
     (hc_cont : Continuous (Function.uncurry M.stageCost))
     (hcN_cont : Continuous M.terminalCost)
@@ -691,7 +696,7 @@ theorem ControlSystemModel.euSafeSet_subset_riskNeutralSafeSet
     M.euSafeSet θ r ⊆ M.riskNeutralSafeSet r := fun x hx ↦
   le_trans (M.riskNeutralTranslatedValue_add_le_optimalEUValue hθ hM x) hx
 
-/-- Section III-B3 (`\eqref{my23}`) inner approximation of CVaR-safe sets by risk-neutral
+/-- Section III-B3 (Eq. (16)) inner approximation of CVaR-safe sets by risk-neutral
 dynamic programming without state-space augmentation:
 `\{x \in S \mid \underline{b} + \alpha^{-1} J'(x) \le r\} \subseteq \mathcal{C}_\alpha^r`. -/
 theorem ControlSystemModel.upperBoundSafeSet_subset_cvarSafeSet
@@ -824,8 +829,9 @@ theorem expUtility_le_integral_add_quadratic {Ω : Type*} [MeasurableSpace Ω] {
       (∫ ω, Z' ω ∂P) + (-θ / 4) * aBar ^ 2 * Real.exp ((-θ / 2) * aBar) := by
     field_simp [hθ_ne]
     ring
+  refine ⟨h_low, ?_⟩
   rw [expUtility_apply]
-  exact ⟨h_low, h_mul.trans_eq h_simp⟩
+  exact h_mul.trans_eq h_simp
 
 variable {S A D : Type*} [MeasurableSpace S] [MeasurableSpace A] [MeasurableSpace D]
 
@@ -871,8 +877,10 @@ for all `x \in S`. -/
 theorem ControlSystemModel.optimalCVaRValue_sub_riskNeutral_bounds
     (M : ControlSystemModel S A D)
     [TopologicalSpace S] [TopologicalSpace.PseudoMetrizableSpace S] [BorelSpace S]
-    [TopologicalSpace A] [PolishSpace A] [BorelSpace A] [Nonempty A]
-    [TopologicalSpace D] [PolishSpace D] [BorelSpace D]
+    [TopologicalSpace A] [T2Space A] [TopologicalSpace.PseudoMetrizableSpace A]
+    [BorelSpace A] [Nonempty A]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [BorelSpace D]
     {dBar α : ℝ} (hAssump : M.Assumption2 dBar)
     (hc_cont : Continuous (Function.uncurry M.stageCost))
     (hcN_cont : Continuous M.terminalCost)
@@ -901,7 +909,7 @@ theorem ControlSystemModel.optimalCVaRValue_sub_riskNeutral_bounds
       ((1 - α) / α) * M.riskNeutralTranslatedValue x by rw [h_coef]]
 
 /-- Pointwise and uniform convergence `V_\theta^*(x) \to \underline{b} + J'(x)` as
-`\theta \to 0^-` (`root.tex` Section VI, Fig. 12). -/
+`\theta \to 0^-` (`main.tex` Section VI, Fig. 12, line 693). -/
 theorem ControlSystemModel.tendsto_optimalEUValue_nhdsLT_zero
     (M : ControlSystemModel S A D) [Nonempty A]
     {dBar : ℝ} (hM : M.HasUpperCostBound dBar) :
@@ -944,12 +952,14 @@ theorem ControlSystemModel.tendsto_optimalEUValue_nhdsLT_zero
     exact hb.2.trans hg_lt.le
 
 /-- Pointwise and uniform convergence `J_\alpha^*(x) \to \underline{b} + J'(x)` as
-`\alpha \to 1^-` (`root.tex` Section VI, Fig. 12). -/
+`\alpha \to 1^-` (`main.tex` Section VI, Fig. 12, line 693). -/
 theorem ControlSystemModel.tendsto_optimalCVaRValue_nhdsWithin_one
     (M : ControlSystemModel S A D)
     [TopologicalSpace S] [TopologicalSpace.PseudoMetrizableSpace S] [BorelSpace S]
-    [TopologicalSpace A] [PolishSpace A] [BorelSpace A] [Nonempty A]
-    [TopologicalSpace D] [PolishSpace D] [BorelSpace D]
+    [TopologicalSpace A] [T2Space A] [TopologicalSpace.PseudoMetrizableSpace A]
+    [BorelSpace A] [Nonempty A]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [BorelSpace D]
     {dBar : ℝ} (hAssump : M.Assumption2 dBar)
     (hc_cont : Continuous (Function.uncurry M.stageCost))
     (hcN_cont : Continuous M.terminalCost) :
@@ -1005,8 +1015,8 @@ theorem ControlSystemModel.tendsto_optimalCVaRValue_nhdsWithin_one
       exact hb.2.trans h_ratio
     · refine ⟨1 / 2, by norm_num, fun α _ x ↦ False.elim (hS ⟨x⟩)⟩
 
-/-- Uniform safe-set sandwich convergence and EU/CVaR near-risk-neutral agreement (`root.tex`
-Section VI, Fig. 12): for every `\varepsilon > 0`, sufficiently close to risk neutrality (`\theta`
+/-- Uniform safe-set sandwich convergence and EU/CVaR near-risk-neutral agreement (`main.tex`
+Section VI, Fig. 12, line 693): for every `\varepsilon > 0`, near risk neutrality (`\theta`
 near `0^-` and `\alpha` near `1^-`),
 - `\mathcal{R}^{r - \varepsilon} \subseteq \mathcal{E}_\theta^r \subseteq \mathcal{R}^r`,
 - `\mathcal{R}^{r - \varepsilon} \subseteq \mathcal{C}_\alpha^r \subseteq \mathcal{R}^r`, and
@@ -1014,8 +1024,10 @@ near `0^-` and `\alpha` near `1^-`),
 theorem ControlSystemModel.safeSet_sandwich_and_eu_cvar_close
     (M : ControlSystemModel S A D)
     [TopologicalSpace S] [TopologicalSpace.PseudoMetrizableSpace S] [BorelSpace S]
-    [TopologicalSpace A] [PolishSpace A] [BorelSpace A] [Nonempty A]
-    [TopologicalSpace D] [PolishSpace D] [BorelSpace D]
+    [TopologicalSpace A] [T2Space A] [TopologicalSpace.PseudoMetrizableSpace A]
+    [BorelSpace A] [Nonempty A]
+    [TopologicalSpace D] [TopologicalSpace.PseudoMetrizableSpace D] [IsSuslinSpace D]
+    [BorelSpace D]
     {dBar : ℝ} (hAssump : M.Assumption2 dBar)
     (hc_cont : Continuous (Function.uncurry M.stageCost))
     (hcN_cont : Continuous M.terminalCost)
@@ -1086,12 +1098,11 @@ private lemma ControlSystemModel.lowerBound_add_le_riskNeutralTranslatedValue
 because cumulative cost is non-negative (`\underline{b} = 0`) and stage/terminal cost at
 `x` equals `P.stormwaterClampedCost x`, any initial water level `x \in \mathcal{C}_\alpha^0`
 satisfies `x \in K_{\mathrm{storm}} = (-\infty, z_{\mathrm{cs}, 1}] \times (-\infty,
-z_{\mathrm{cs}, 2}]` (`root.tex` Section IV-B & VI). -/
+z_{\mathrm{cs}, 2}]` (`main.tex` Section IV-B & VI, lines 557–562, 702). -/
 theorem stormwaterCompactModel_cvarSafeSet_subset
     (P : StormwaterParams) (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W]
     {α : ℝ} (hα : α ∈ Set.Ioc 0 1) :
     (stormwaterCompactModel P μ_W).cvarSafeSet α 0 ⊆ P.stormwaterConstraintSet := by
-  let _ : PolishSpace (Set.Icc (-1 : ℝ) 1) := isClosed_Icc.polishSpace
   let _ : Nonempty (Set.Icc (-1 : ℝ) 1) := ⟨⟨0, by norm_num⟩⟩
   obtain ⟨hAssump, hc_cont, hcN_cont⟩ := stormwaterCompactModel_assumption2 P μ_W
   intro x hx
@@ -1172,7 +1183,6 @@ theorem thermostaticCompactModel_cvarSafeSet_subset
     (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] {α : ℝ} (hα : α ∈ Set.Ioc 0 1) :
     (thermostaticCompactModel P xMin xMax μ_W).cvarSafeSet α (-(P.N : ℝ) / 2) ⊆
       thermostaticConstraintSet := by
-  let _ : PolishSpace (Set.Icc (0 : ℝ) 1) := isClosed_Icc.polishSpace
   let _ : Nonempty (Set.Icc (0 : ℝ) 1) := ⟨⟨0, by norm_num⟩⟩
   have hbox : xMin ≤ xMax := by linarith
   obtain ⟨hAssump, hc_cont, hcN_cont⟩ := thermostaticCompactModel_assumption2 P hbox μ_W

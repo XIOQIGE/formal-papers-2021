@@ -13,7 +13,7 @@ module
 public import PaperLib.NumericalAnalysis.FiniteDifference.DirichletLaplacian3D
 public import PaperLib.NumericalAnalysis.LinearAlgebra.Krylov.PreconditionedCG
 public import PaperLib.Analysis.Matrix.Interlacing
-public import PaperLib.NumericalAnalysis.LinearAlgebra.FastDiagonalization
+import PaperLib.NumericalAnalysis.LinearAlgebra.FastDiagonalization
 import Mathlib.Analysis.Matrix.Order
 
 /-!
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Matrix.Order
 Formalization of the continuous and seven-point finite-difference 3D Dirichlet Laplacian
 problems, exact eigenpairs, Rayleigh quotients, LOBPCG Ritz interlacing, and split- and
 left-preconditioned Conjugate Gradient convergence theorems from Section 4 (Equations (8)–(9)
-and Section 4.4) of Zhongjie Lu, *A sparse approximate inverse for triangular
+and Section 4.5) of Zhongjie Lu, *A sparse approximate inverse for triangular
 matrices based on Jacobi iteration* (`arXiv:2106.12836v2`, updated `2021-11-18`; initial `v1`
 submitted `2021-06-24`), under standard Lean axioms.
 
@@ -63,7 +63,7 @@ Corresponds to `SAIT.tex`, Section 4 (lines 615–668 & 943–961):
   `isSymm_dirichletLaplacian3D`, `posDef_dirichletLaplacian3D`, `isUnit_dirichletLaplacian3D`,
   `dirichletLaplacian3DEig`, `dirichletLaplacian3DMode`, `mulVec_dirichletLaplacian3D_mode`,
   `dirichletEigenfunction3D_grid_eq_mode`, `dirichletLaplacian3D_hundred`.
-* PCG and LOBPCG solvers (lines 649–651 & Section 4.4, lines 943–961):
+* PCG and LOBPCG solvers (lines 649–651 & Section 4.5, lines 943–961):
   `dirichletLaplacian3D_rayleighQuotient_mode`, `dirichletLaplacian3D_ritz_interlace`,
   `dirichletLaplacian3D_cg_convergence`, `dirichletLaplacian3D_splitPrecond_cg_convergence`,
   `dirichletLaplacian3D_leftPrecond_cg_energy_minimality`,

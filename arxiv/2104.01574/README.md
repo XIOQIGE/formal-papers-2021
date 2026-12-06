@@ -58,7 +58,7 @@ All references below are to the compiled TeX source `_final_hyperplane_famlies.t
 
 ## Scope & Canonical Carriers
 
-This project formalizes the compiled mathematical content of Takashi Nishimura's paper *Hyperplane families creating envelopes* (`_final_hyperplane_famlies.tex`, `arXiv:2104.01574` / *Nonlinearity* 2022; no separate `arxiv_metadata.json` version manifest is staged locally, and `%`-commented draft passages in the source TeX are excluded).
+This project formalizes the compiled mathematical content of Takashi Nishimura's paper *Hyperplane families creating envelopes* (`_final_hyperplane_famlies.tex`, `arXiv:2104.01574` / *Nonlinearity* 2022).
 
 - **Canonical carriers**: Hyperplane families, envelopes, and creators are formalized on Mathlib's finite-dimensional Euclidean spaces (`AmbientSpace n := EuclideanSpace ℝ (Fin (n + 1))`), `Metric.sphere 0 1`, `IsManifold (𝓡 n) ∞ N`, and `TauCeti`'s smooth cotangent bundle `TauCeti.CotangentBundle`, sphere tangent isomorphism `TauCeti.sphereTangentEquiv`, Liouville contactization, constant-rank theorem, and regular-point rank API.
 - **Statement scope notes (`## Formalization Notes`)**: Six repairable statement and formula discrepancies in the compiled source are documented with both sharp verified theorems and compiling `C^∞` counterexamples in `Papers/arxiv_2104_01574/Theorem1Errata.lean`—`C^∞` smoothness of the envelope in Theorem 1 (3) (`E₁ ⇒ E₂`, `Papers.arxiv_2104_01574.theorem1_part3_e1_not_implies_e2`), regularity or local constancy of `ν` in Theorem 1 (3) (`E₂ ⇒ E₁`, `Papers.arxiv_2104_01574.theorem1_part3_e2_not_implies_e1`), unconditional equality `E₁ = D` when `θ₀ ∈ πℤ` in Example 4.1 (1) (`Papers.arxiv_2104_01574.example4_1_1_discriminant_e1_counterexample`), the printed `dγ̃/dt` vs `dΘ` fiber coordinate in Example 4.1 (4) (`θ₀ = 0`, `Papers.arxiv_2104_01574.example4_1_4_printed_coordinate_counterexample`), vanishing of `β = α - ⟪r, t⟫` rather than `α` outside `(a, b)` in Example 4.2 (1) (`Papers.arxiv_2104_01574.example4_2_1_flat_interval_alpha_counterexample`), and dense nonvanishing torsion in Example 4.2 (2) (`Papers.arxiv_2104_01574.example4_2_2_planar_circle_counterexample`).
@@ -67,7 +67,6 @@ This project formalizes the compiled mathematical content of Takashi Nishimura's
 
 | Module | Source Sections | Main Mathematical Content |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2104_01574.lean` | All | Public umbrella exporting all submodules |
 | `Papers/arxiv_2104_01574/Defs.lean` | Section 1 (Defs 1–2, Remark 1.1 (4)) | Hyperplanes, frontals, Gauss maps, `IsEnvelope`, `CreatesEnvelope`, `CreatesUniqueEnvelope`, `supportFn`, `cotangentToAmbient` / `ambientToCotangent`, `IsCreator`, `IsCreative`, composition & invariance properties |
 | `Papers/arxiv_2104_01574/MirrorOrthotomic.lean` | Section 1 (Remark 1.1 (3), PDEs), Section 2.1, Theorem 1 (1)–(2) | Contactization Legendrian lift (`isCreator_iff_isHorizontalMap_contactization`), chart PDE system (`isEnvelope_iff_chart_pde`), mirror-image / anti-orthotomic / pedal lemmas (Lemmas 2.1–2.10), and Theorem 1 (1)–(2) |
 | `Papers/arxiv_2104_01574/PlanarRotations.lean` | Planar infrastructure | Planar rotation operators `rotAngle`, `rotQuarter`, angle parametrization of `S¹`, local and global smooth angle lifts |

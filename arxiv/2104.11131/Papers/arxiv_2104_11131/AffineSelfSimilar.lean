@@ -72,7 +72,7 @@ and `(2.17)`. The affine polytropic family `(2.18)` and the unnumbered `C(θ)` d
   (`john_paper_eq217_erratum`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_11131
 
@@ -95,18 +95,19 @@ private lemma sum_fin_three {β : Type*} [AddCommMonoid β] {m : ℕ} (hm : m = 
 /-- Self-similar density profile $\delta(r) = c r^\alpha$. -/
 noncomputable def selfSimilarDelta (c α r : ℝ) : ℝ := c * r ^ α
 
-theorem selfSimilarDelta_def (c α r : ℝ) : selfSimilarDelta c α r = c * r ^ α := rfl
+theorem selfSimilarDelta_def (c α r : ℝ) : selfSimilarDelta c α r = c * r ^ α := by rfl
 
 /-- Associated mean-density profile $\eta(r) = \frac{3}{3 + \alpha} c r^\alpha$. -/
 noncomputable def selfSimilarEta (c α r : ℝ) : ℝ := 3 / (3 + α) * (c * r ^ α)
 
-theorem selfSimilarEta_def (c α r : ℝ) : selfSimilarEta c α r = 3 / (3 + α) * (c * r ^ α) := rfl
+theorem selfSimilarEta_def (c α r : ℝ) :
+    selfSimilarEta c α r = 3 / (3 + α) * (c * r ^ α) := by rfl
 
 /-- Enclosed mass primitive $F(s) = \frac{c}{3 + \alpha} s^{3 + \alpha}$ for $\delta(s) s^2$. -/
 noncomputable def selfSimilarMassPrimitive (c α s : ℝ) : ℝ := c / (3 + α) * s ^ (3 + α)
 
 theorem selfSimilarMassPrimitive_def (c α s : ℝ) :
-    selfSimilarMassPrimitive c α s = c / (3 + α) * s ^ (3 + α) := rfl
+    selfSimilarMassPrimitive c α s = c / (3 + α) * s ^ (3 + α) := by rfl
 
 /-- Derivative of `selfSimilarDelta c α` at $r > 0$. -/
 theorem hasDerivAt_selfSimilarDelta {c α r : ℝ} (hr : 0 < r) :
@@ -167,13 +168,12 @@ def SatisfiesStaticBallODE (aHat bHat : ℝ → ℝ → ℝ) (G K : ℝ) (δ η 
     aHat (δ r) (η r) * deriv δ r =
       bHat (δ r) (η r) / r * (η r - δ r) - (4 * Real.pi * G / 3) * K ^ 2 * r * η r * δ r
 
-@[simp]
 theorem satisfiesStaticBallODE_iff {aHat bHat : ℝ → ℝ → ℝ} {G K : ℝ} {δ η : ℝ → ℝ} :
     SatisfiesStaticBallODE aHat bHat G K δ η ↔
       ∀ r : ℝ, 0 < r →
         aHat (δ r) (η r) * deriv δ r =
           bHat (δ r) (η r) / r * (η r - δ r) -
-            (4 * Real.pi * G / 3) * K ^ 2 * r * η r * δ r := Iff.rfl
+            (4 * Real.pi * G / 3) * K ^ 2 * r * η r * δ r := by exact Iff.rfl
 
 /-- Corrected affine constitutive condition derived from `(1.3a)` (for $\alpha \notin \{0, -3\}$,
 with `+` before $\widehat{b}$ and Newton's constant $G$ retained). -/
@@ -183,14 +183,13 @@ def IsAffineConstitutive (aHat bHat : ℝ → ℝ → ℝ) (G K c α : ℝ) : Pr
       aHat δ (3 / (3 + α) * δ) * α + bHat δ (3 / (3 + α) * δ) * (α / (α + 3)) +
         (4 * Real.pi * G / 3) * K ^ 2 * (3 / (3 + α)) * c ^ (-(2 / α)) * δ ^ (1 + 2 / α) = 0
 
-@[simp]
 theorem isAffineConstitutive_iff {aHat bHat : ℝ → ℝ → ℝ} {G K c α : ℝ} :
     IsAffineConstitutive aHat bHat G K c α ↔
       α ≠ 0 ∧ α ≠ -3 ∧
         ∀ δ : ℝ, 0 < δ →
           aHat δ (3 / (3 + α) * δ) * α + bHat δ (3 / (3 + α) * δ) * (α / (α + 3)) +
             (4 * Real.pi * G / 3) * K ^ 2 * (3 / (3 + α)) * c ^ (-(2 / α)) *
-              δ ^ (1 + 2 / α) = 0 := Iff.rfl
+              δ ^ (1 + 2 / α) = 0 := by exact Iff.rfl
 
 /-- Verbatim printed equation `(2.15)` (``, line 421) of
 `arXiv:2104.11131v1` (for $\alpha \notin \{0, -3\}$, with a minus sign before $\widehat{b}$
@@ -201,14 +200,13 @@ def PaperAffineCondition (aHat bHat : ℝ → ℝ → ℝ) (K c α : ℝ) : Prop
       aHat δ (3 / (3 + α) * δ) * α - bHat δ (3 / (3 + α) * δ) * (α / (α + 3)) +
         (4 * Real.pi / 3) * K ^ 2 * (3 / (3 + α)) * c ^ (-(2 / α)) * δ ^ (1 + 2 / α) = 0
 
-@[simp]
 theorem paperAffineCondition_iff {aHat bHat : ℝ → ℝ → ℝ} {K c α : ℝ} :
     PaperAffineCondition aHat bHat K c α ↔
       α ≠ 0 ∧ α ≠ -3 ∧
         ∀ δ : ℝ, 0 < δ →
           aHat δ (3 / (3 + α) * δ) * α - bHat δ (3 / (3 + α) * δ) * (α / (α + 3)) +
             (4 * Real.pi / 3) * K ^ 2 * (3 / (3 + α)) * c ^ (-(2 / α)) *
-              δ ^ (1 + 2 / α) = 0 := Iff.rfl
+              δ ^ (1 + 2 / α) = 0 := by exact Iff.rfl
 
 private lemma selfSimilar_ode_pointwise_iff (aHat bHat : ℝ → ℝ → ℝ) {G K c α r : ℝ}
     (hc : 0 < c) (hα : -3 < α) (hα0 : α ≠ 0) (hr : 0 < r) :
@@ -309,7 +307,7 @@ def HasUniqueActiveBlock (e : PowerLawExponents) (q : Fin e.m) : Prop := activeO
 
 @[simp]
 theorem hasUniqueActiveBlock_iff {e : PowerLawExponents} {q : Fin e.m} :
-    HasUniqueActiveBlock e q ↔ activeOuter e = {q} := Iff.rfl
+    HasUniqueActiveBlock e q ↔ activeOuter e = {q} := by exact Iff.rfl
 
 /-- Exact coefficient of $\delta^{\theta_j}$ contributed by outer block $j$ in
 `IsAffineConstitutive (powerAHat e κ α) (powerBHat e κ α)` at self-similar exponent $\alpha$. -/
@@ -334,7 +332,7 @@ theorem powerBlockAffineCoeff_def (e : PowerLawExponents) (κ : ℝ)
             α j i * (e.θ j - e.β j i) *
               (((1 / (3 / (3 + α_exp))) ^ (1 + e.β j i) - 1 / (3 / (3 + α_exp))) /
                   (1 - 1 / (3 / (3 + α_exp))) +
-                e.β j i * (1 / (3 / (3 + α_exp))) ^ (1 + e.β j i))) := rfl
+                e.β j i * (1 / (3 / (3 + α_exp))) ^ (1 + e.β j i))) := by rfl
 
 /-- Exact $\delta$-scaling of `powerAHat` for a single active block (`powerAHat 1 y` already
 contains $y^{\theta_q}$, unlike lines 444–445 of `arXiv:2104.11131v1`). -/
@@ -618,6 +616,7 @@ theorem twoBlock_powerLawLinearSystem {ν : ℝ} (hν : 1 + ν ≠ 0) :
 
 /-- `twoBlockExponents` is a valid admissible power-law material (Definition 1) on `(-1, 1/2)`. -/
 theorem twoBlock_isAdmissiblePowerLaw : IsAdmissiblePowerLaw twoBlockExponents := by
+  rw [isAdmissiblePowerLaw_iff]
   refine ⟨Set.Ioo (-1 : ℝ) (1 / 2), isIntervalInPoissonRange_Ioo (by norm_num) le_rfl le_rfl,
     fun ν ⟨hν1, hν2⟩ ↦ ⟨twoBlockAlpha ν, fun j i ↦ ?_, twoBlock_powerLawLinearSystem (by linarith)⟩⟩
   rcases j with ⟨_ | _ | _ | _, hj⟩ <;> rcases i with ⟨_ | _ | _, hi⟩ <;>
@@ -709,7 +708,7 @@ noncomputable def affineC (aHat bHat : ℝ → ℝ → ℝ) (θ : ℝ) : ℝ :=
 theorem affineC_def (aHat bHat : ℝ → ℝ → ℝ) (θ : ℝ) :
     affineC aHat bHat θ =
       -(2 / (θ - 1)) * (aHat 1 ((3 - 3 * θ) / (1 - 3 * θ)) +
-        (1 - θ) / (1 - 3 * θ) * bHat 1 ((3 - 3 * θ) / (1 - 3 * θ))) := rfl
+        (1 - θ) / (1 - 3 * θ) * bHat 1 ((3 - 3 * θ) / (1 - 3 * θ))) := by rfl
 
 /-- Repaired amplitude $c$ in Proposition 1 (retaining $G$ and raising $(1-3\theta)/(3-3\theta)$
 to the $1/(1-\theta)$ power). -/
@@ -720,7 +719,7 @@ noncomputable def affineCoeff (G K θ Cval : ℝ) : ℝ :=
 theorem affineCoeff_def (G K θ Cval : ℝ) :
     affineCoeff G K θ Cval =
       (3 / (4 * Real.pi * G * K ^ 2)) ^ (1 / (1 - θ)) *
-        ((1 - 3 * θ) / (3 - 3 * θ)) ^ (1 / (1 - θ)) * Cval ^ (1 / (1 - θ)) := rfl
+        ((1 - 3 * θ) / (3 - 3 * θ)) ^ (1 / (1 - θ)) * Cval ^ (1 / (1 - θ)) := by rfl
 
 /-- Printed constant $C(\theta)$ from Proposition 1 (line 432 of `arXiv:2104.11131v1`). -/
 noncomputable def paperAffineC (aHat bHat : ℝ → ℝ → ℝ) (θ : ℝ) : ℝ :=
@@ -730,7 +729,7 @@ noncomputable def paperAffineC (aHat bHat : ℝ → ℝ → ℝ) (θ : ℝ) : �
 theorem paperAffineC_def (aHat bHat : ℝ → ℝ → ℝ) (θ : ℝ) :
     paperAffineC aHat bHat θ =
       (2 / (θ - 1)) * ((1 - θ) / (1 - 3 * θ) * bHat 1 ((3 - 3 * θ) / (1 - 3 * θ)) -
-        aHat 1 ((3 - 3 * θ) / (1 - 3 * θ))) := rfl
+        aHat 1 ((3 - 3 * θ) / (1 - 3 * θ))) := by rfl
 
 /-- Printed amplitude $c$ from `(2.17)` (``, line 436 of `arXiv:2104.11131v1`). -/
 noncomputable def paperAffineCoeff (K θ Cval : ℝ) : ℝ :=
@@ -740,7 +739,7 @@ noncomputable def paperAffineCoeff (K θ Cval : ℝ) : ℝ :=
 theorem paperAffineCoeff_def (K θ Cval : ℝ) :
     paperAffineCoeff K θ Cval =
       (3 / (4 * Real.pi * K ^ 2)) ^ (1 / (1 - θ)) *
-        ((1 - 3 * θ) / (3 - 3 * θ)) * Cval ^ (1 / (1 - θ)) := rfl
+        ((1 - 3 * θ) / (3 - 3 * θ)) * Cval ^ (1 / (1 - θ)) := by rfl
 
 private lemma theta_not_mem_Icc_iff_alpha {θ α_exp : ℝ} (hα : -3 < α_exp) (hα0 : α_exp ≠ 0)
     (heq : θ = 1 + 2 / α_exp) :

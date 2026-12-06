@@ -38,12 +38,12 @@ the generalized Touchard polynomials and Stirling numbers* (`arXiv:2106.12935v1`
 
 ## Source correspondence & errata
 
-- Proposition 2.1 (``, ``, ``): `pqStirlingSecond`,
-  `pqBellNumber`, `coordMul_pqDeriv_iter_of_ne_zero`.
-- Proposition 3.1 (``, ``) and Corollary 3.2 (``):
+- Proposition 2.1 (Eqs. (30)–(32)): `pqStirlingSecond`, `pqBellNumber`,
+  `coordMul_pqDeriv_iter_of_ne_zero`.
+- Proposition 3.1 (Eq. (37)) and Corollary 3.2 (Eq. (38)):
   `comm_pow_of_pqWeyl`, `cor_pqDeriv_coordMul_pow_end`, `cor_pqDeriv_coordMul_pow`.
-- Definition 3.3 (``, ``, ``, ``), Examples 3.4,
-  Theorem 3.5 (``), Corollary 3.6, Remark 3.7: `genPqStirlingTwoBase`,
+- Definition 3.3 (Eqs. (39)–(41)), Examples 3.4, Theorem 3.5 (Eq. (42)),
+  Corollary 3.6, Remark 3.7: `genPqStirlingTwoBase`,
   `genPqStirling`, `genPqBellPoly`, `genPqBellNumber`, `genPqStirling_succ_of_pos`,
   `genPqStirling_eq_pow_mul_one`, `genPqStirlingReal_zero_one`, `mul_pow_of_pqWeyl_twoBase`, and
   normal-ordering uniqueness on $(0, \infty)$ (`genPqStirlingTwoBase_unique_of_pos`).
@@ -141,7 +141,7 @@ theorem tildePqBellNumber_def (p q : R) (n : ℕ) :
     tildePqBellNumber p q n = tildePqBellPoly p q n 1 := by rfl
 end PqStirling
 
-/-- Proposition 2.1 (``, Eq. ``):
+/-- Proposition 2.1 (Eq. (30)):
 $(X D_{p,q})^n f(x) = \sum_{k=0}^n S_{p,q}(n, k) x^k (N_p^{n-k} D_{p,q}^k f)(x)$ for
 $x \neq 0$, $p, q \neq 0$, $p \neq q$. -/
 theorem coordMul_pqDeriv_iter_of_ne_zero {𝕜 : Type*} [NontriviallyNormedField 𝕜] {p q : 𝕜}
@@ -192,7 +192,7 @@ theorem vPow_natCast {A : Type*} [Ring A] {vPow : ℝ → A} (hv0 : vPow 0 = 1)
     vPow (k : ℝ) = (vPow 1) ^ k := by
   induction k with | zero => simp [hv0] | succ k ih => rw [Nat.cast_succ, hv_add, ih, pow_succ]
 
-/-- Proposition 3.1 (``, Eq. ``):
+/-- Proposition 3.1 (Eq. (37)):
 $U V^k - q^k V^k U = h [k]_{p, q} V^{s + k - 1} W_p$ in any complex associative algebra. -/
 theorem comm_pow_of_pqWeyl {A : Type*} [Ring A] [Algebra ℂ A] {u w : A} {vPow : ℝ → A}
     (hv0 : vPow 0 = 1) (hv_add : ∀ a b : ℝ, vPow (a + b) = vPow a * vPow b) {p q s : ℝ} {h : ℂ}
@@ -226,10 +226,9 @@ theorem comm_pow_of_pqWeyl_pqNumber {A : Type*} [Ring A] [Algebra ℂ A] {u w : 
       (h * (QCalculus.pqNumber p q (k : ℝ) : ℂ)) • (vPow (s + (k : ℝ) - 1) * w) := by
   rw [QCalculus.pqNumber_natCast hpq k]; exact comm_pow_of_pqWeyl hv0 hv_add huv hwv k
 
-/-- Associativity obstruction for the single-base commutation rules Eqs. (33)--(35) (``--
-``, Sec. 3.1 (3.1)--(3.3)): imposing $U V - q V U = h V^s W_p$, $W_p V = p V W_p$,
-$W_p V^s = p^s V^s W_p$, and $U W_p = p W_p U$ in an associative algebra forces
-$p(p^s - 1) h V^s W_p^2 = 0$. -/
+/-- Associativity obstruction for the single-base commutation rules Eqs. (33)--(35):
+imposing $U V - q V U = h V^s W_p$, $W_p V = p V W_p$, $W_p V^s = p^s V^s W_p$, and
+$U W_p = p W_p U$ in an associative algebra forces $p(p^s - 1) h V^s W_p^2 = 0$. -/
 theorem assoc_obstruction_single_p {A : Type*} [Ring A] [Algebra ℂ A] {u w : A} {vPow : ℝ → A}
     {p q s : ℝ} {h : ℂ}
     (huv : u * vPow 1 - (q : ℂ) • (vPow 1 * u) = h • (vPow s * w))
@@ -424,7 +423,7 @@ theorem genPqStirling_zero_right (s p q : ℝ) (h : ℂ) (n : ℕ) :
 theorem genPqStirling_zero_left (s p q : ℝ) (h : ℂ) (k : ℕ) :
     genPqStirling s p q h 0 k = if k = 0 then 1 else 0 := by cases k <;> rfl
 
-/-- Theorem 3.5 (``): recurrence for $\mathfrak{S}_{s; h}(n + 1, k \mid p, q)$ for
+/-- Theorem 3.5 (Eq. (42)): recurrence for $\mathfrak{S}_{s; h}(n + 1, k \mid p, q)$ for
 $k \ge 1$. -/
 theorem genPqStirling_succ_of_pos (s p q : ℝ) (h : ℂ) (n : ℕ) {k : ℕ} (hk : 1 ≤ k) :
     genPqStirling s p q h (n + 1) k =
@@ -729,7 +728,7 @@ theorem posDeformedPqDerivEnd_comm_posFibScaleEnd (s : ℝ) {p q : ℝ} (hp : 0 
   rw [heq]; push_cast
   field_simp [Complex.ofReal_ne_zero.mpr hp.ne',
     Complex.ofReal_ne_zero.mpr (Real.rpow_pos_of_pos hp s).ne']
-/-- Operator-level Corollary 3.2 (``):
+/-- Operator-level Corollary 3.2 (Eq. (38)):
 $D_{p,q} X^k - q^k X^k D_{p,q} = [k]_{p,q} X^{k-1} N_p$ in `Module.End ℂ` on $(0, \infty)$. -/
 theorem cor_pqDeriv_coordMul_pow_end {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (hpq : p ≠ q) (k : ℕ) :
     posPqDerivEnd hp hq * (posRpowMulEnd 1) ^ k -
@@ -747,7 +746,7 @@ theorem cor_pqDeriv_coordMul_pow_end {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (hpq 
     simpa using posFibScaleEnd_mul_posRpowMulEnd hp 1
   simpa using comm_pow_of_pqWeyl posRpowMulEnd_zero posRpowMulEnd_add huv hwv k
 
-/-- Corollary 3.2 (``, Eq. ``):
+/-- Corollary 3.2 (Eq. (38)):
 $D_{p,q} (X^k f)(x) = q^k x^k D_{p,q} f(x) + [k]_{p,q} x^{k-1} (N_p f)(x)$ on $(0, \infty)$. -/
 theorem cor_pqDeriv_coordMul_pow {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (hpq : p ≠ q) (k : ℕ)
     (f : ℝ → ℝ) {x : ℝ} (hx : 0 < x) :

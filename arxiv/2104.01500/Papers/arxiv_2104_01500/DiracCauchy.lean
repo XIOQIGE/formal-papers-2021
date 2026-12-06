@@ -30,11 +30,14 @@ Faustino, *On Fundamental Solutions of Higher-Order Space-Fractional Dirac equat
    e^{-t e^{-i\pi\theta/2}|\xi|^\alpha} \chi_+(\xi)$, its initial condition at $t = 0$, its
   exponential power-series expansion (Eq. (33)), its Fourier-space evolution ODE (Eq. (32)), and
   its $L^\infty$/$L^1$/$L^p$ estimates on the closed and open admissibility regimes.
-* `spaceFracDiracKernel`, `spaceFracDiracDist`: the physical-space fundamental solution
-  $\Phi_\alpha(x, t; \theta)$ and its tempered-distribution extension to the full closed range
-  $|\theta| \le \min\{\alpha - 2m, 2m + 2 - \alpha\}$ and $t \ge 0$, together with **Theorem 1**,
-  its Bochner $L^p$ spectral-projection decomposition, verification of the space-fractional Dirac
-  Cauchy problem (Eq. (7)), and specializations at $\theta = 0$ and $\alpha = 2m$.
+* `spaceFracDiracKernel`, `spaceFracDiracDist`, `levyKernelProjPlusDist`,
+  `levyKernelProjMinusDist`: the physical-space fundamental solution $\Phi_\alpha(x, t; \theta)$
+  and its tempered-distribution extension (together with the distributional projections
+  $\frac{1}{2}(I \pm \mathcal{H})K_{\alpha,n}(\cdot, \tau)$) across the full closed admissibility
+  range $|\theta| \le \min\{\alpha - 2m, 2m + 2 - \alpha\}$ and $t \ge 0$, **Theorem 1** in
+  $\mathcal{S}'$ (closed range), pointwise and Bochner $L^p$ forms on $|\theta| < 1$,
+  verification of the space-fractional Dirac Cauchy problem (Eq. (7)) both pointwise and in
+  $\mathcal{S}'$, and specializations at $\theta = 0$ and $\alpha = 2m$.
 
 All declarations are proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
@@ -348,29 +351,21 @@ theorem spaceFracDiracKernel_theta_zero (α : ℝ) (n : ℕ)
         algebraMap ℂ (ComplexClifford n) (levySymbol α n (t : ℂ) ξ) :=
     funext fun ξ ↦ by rw [spaceFracDiracSymbol_theta_zero]
   rw [hsym]
-  let algCLM := (Algebra.linearMap ℂ (ComplexClifford n)).toContinuousLinearMap
+  let algLI : ℂ →ₗᵢ[ℂ] ComplexClifford n :=
+    { toLinearMap := Algebra.linearMap ℂ (ComplexClifford n)
+      norm_map' := fun z ↦ by
+        rw [Algebra.linearMap_apply, Algebra.algebraMap_eq_smul_one, norm_smul,
+          norm_one_complexClifford, mul_one] }
   have heq : (fun ξ : EuclideanSpace ℝ (Fin n) ↦ Complex.exp (Complex.I * (⟪x, ξ⟫_ℝ : ℂ)) •
         algebraMap ℂ (ComplexClifford n) (levySymbol α n (t : ℂ) ξ)) =
-      fun ξ ↦ algCLM (Complex.exp (Complex.I * (⟪x, ξ⟫_ℝ : ℂ)) • levySymbol α n (t : ℂ) ξ) := by
+      fun ξ ↦ algLI (Complex.exp (Complex.I * (⟪x, ξ⟫_ℝ : ℂ)) • levySymbol α n (t : ℂ) ξ) := by
     ext ξ
-    simp only [algCLM, LinearMap.coe_toContinuousLinearMap', Algebra.linearMap_apply,
+    simp only [algLI, LinearIsometry.coe_mk, Algebra.linearMap_apply,
       Algebra.algebraMap_eq_smul_one, smul_smul, smul_eq_mul]
-  by_cases hInt : Integrable (fun ξ ↦ Complex.exp (Complex.I * (⟪x, ξ⟫_ℝ : ℂ)) •
-      levySymbol α n (t : ℂ) ξ) volume
-  · have hcomm := algCLM.integral_comp_comm hInt
-    change ((2 * Real.pi) ^ (-(n : ℤ))) • _ = algCLM _
-    rw [heq, hcomm, RCLike.real_smul_eq_coe_smul (K := ℂ) ((2 * Real.pi) ^ (-(n : ℤ))), ← map_smul]
-    rfl
-  · have hInt2 : ¬ Integrable (fun ξ ↦ Complex.exp (Complex.I * (⟪x, ξ⟫_ℝ : ℂ)) •
-        algebraMap ℂ (ComplexClifford n) (levySymbol α n (t : ℂ) ξ)) volume := by
-      intro h2; apply hInt
-      let scCLM := scalarPartCLM n
-      have heq' : (fun ξ ↦ Complex.exp (Complex.I * (⟪x, ξ⟫_ℝ : ℂ)) •
-          levySymbol α n (t : ℂ) ξ) = fun ξ ↦ scCLM (Complex.exp (Complex.I * (⟪x, ξ⟫_ℝ : ℂ)) •
-          algebraMap ℂ (ComplexClifford n) (levySymbol α n (t : ℂ) ξ)) := by
-        ext ξ; simp [scCLM, Algebra.algebraMap_eq_smul_one]
-      rw [heq']; exact scCLM.integrable_comp h2
-    rw [integral_undef hInt, integral_undef hInt2, smul_zero, smul_zero, map_zero]
+  change ((2 * Real.pi) ^ (-(n : ℤ))) • _ = algLI _
+  rw [heq, algLI.integral_comp_comm,
+    RCLike.real_smul_eq_coe_smul (K := ℂ) ((2 * Real.pi) ^ (-(n : ℤ))), ← map_smul]
+  rfl
 
 private theorem paperFourier_levyKernelClifford_eq {α : ℝ} (hα : 1 < α) (n : ℕ) {τ : ℂ}
     (hτ : 0 < τ.re) (ξ : EuclideanSpace ℝ (Fin n)) :
@@ -512,6 +507,143 @@ theorem spaceFracDiracDist_def {m : ℕ} (α : ℝ) (n : ℕ) (t θ : ℝ)
   refine integral_congr_ae ?_
   filter_upwards [(memLp_spaceFracDiracSymbol_top n hadm ht).coeFn_toLp] with ξ hξ
   rw [hξ, coe_paperFourierInvSchwartz]
+
+private theorem measurable_levySymbol' (α : ℝ) (n : ℕ) (τ : ℂ) :
+    Measurable (levySymbol α n τ) := by
+  rw [levySymbol_def]
+  exact Complex.continuous_exp.measurable.comp (measurable_const.mul
+    (Complex.continuous_ofReal.measurable.comp (measurable_norm.pow_const α)))
+
+theorem memLp_levySymbol_smul_rieszProjNeg_top (α : ℝ) (n : ℕ) {τ : ℂ}
+    (hτ : 0 ≤ τ.re) :
+    MemLp (fun ξ ↦ levySymbol α n τ ξ • rieszProjNeg n ξ) ∞ volume := by
+  refine memLp_top_of_bound
+    ((measurable_levySymbol' α n τ).smul (measurable_rieszProjNeg n)).aestronglyMeasurable
+    1 (Eventually.of_forall fun ξ ↦ ?_)
+  rw [norm_smul]
+  calc ‖levySymbol α n τ ξ‖ * ‖rieszProjNeg n ξ‖
+      ≤ 1 * 1 := mul_le_mul (norm_levySymbol_le_one α n hτ ξ) (norm_rieszProjNeg_le n ξ)
+        (norm_nonneg _) zero_le_one
+    _ = 1 := one_mul 1
+
+theorem memLp_levySymbol_smul_rieszProjPos_top (α : ℝ) (n : ℕ) {τ : ℂ}
+    (hτ : 0 ≤ τ.re) :
+    MemLp (fun ξ ↦ levySymbol α n τ ξ • rieszProjPos n ξ) ∞ volume := by
+  refine memLp_top_of_bound
+    ((measurable_levySymbol' α n τ).smul (measurable_rieszProjPos n)).aestronglyMeasurable
+    1 (Eventually.of_forall fun ξ ↦ ?_)
+  rw [norm_smul]
+  calc ‖levySymbol α n τ ξ‖ * ‖rieszProjPos n ξ‖
+      ≤ 1 * 1 := mul_le_mul (norm_levySymbol_le_one α n hτ ξ) (norm_rieszProjPos_le n ξ)
+        (norm_nonneg _) zero_le_one
+    _ = 1 := one_mul 1
+
+/-- Distributional projection $\frac{1}{2}(I + \mathcal{H}) K_{\alpha,n}(\cdot, \tau) =
+\mathcal{F}^{-1}(\chi_-(\xi)\, e^{-\tau \|\xi\|^\alpha}) \in
+\mathcal{S}'(\mathbb{R}^n; \mathbb{C} \otimes \mathcal{C}\ell_{0,n})$ defined for all
+$\mathrm{Re}(\tau) \ge 0$ (including the imaginary-time boundary $\mathrm{Re}(\tau) = 0$). -/
+noncomputable def levyKernelProjPlusDist (α : ℝ) (n : ℕ) (τ : ℂ) (hτ : 0 ≤ τ.re) :
+    𝓢'(EuclideanSpace ℝ (Fin n), ComplexClifford n) :=
+  paperFourierInvDist (ComplexClifford n) n (MeasureTheory.Lp.toTemperedDistribution
+    ((memLp_levySymbol_smul_rieszProjNeg_top α n hτ).toLp
+      (fun ξ ↦ levySymbol α n τ ξ • rieszProjNeg n ξ)))
+
+theorem levyKernelProjPlusDist_def (α : ℝ) (n : ℕ) (τ : ℂ) (hτ : 0 ≤ τ.re) :
+    levyKernelProjPlusDist α n τ hτ =
+      paperFourierInvDist (ComplexClifford n) n (MeasureTheory.Lp.toTemperedDistribution
+        ((memLp_levySymbol_smul_rieszProjNeg_top α n hτ).toLp
+          (fun ξ ↦ levySymbol α n τ ξ • rieszProjNeg n ξ))) := by rfl
+
+@[simp] theorem levyKernelProjPlusDist_apply (α : ℝ) (n : ℕ) (τ : ℂ) (hτ : 0 ≤ τ.re)
+    (φ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :
+    levyKernelProjPlusDist α n τ hτ φ =
+      ∫ ξ, paperFourierInv (φ : EuclideanSpace ℝ (Fin n) → ℂ) ξ •
+        (levySymbol α n τ ξ • rieszProjNeg n ξ) := by
+  rw [levyKernelProjPlusDist_def, paperFourierInvDist_apply_apply,
+    MeasureTheory.Lp.toTemperedDistribution_apply]
+  refine integral_congr_ae ?_
+  filter_upwards [(memLp_levySymbol_smul_rieszProjNeg_top α n hτ).coeFn_toLp] with ξ hξ
+  rw [hξ, coe_paperFourierInvSchwartz]
+
+/-- Distributional projection $\frac{1}{2}(I - \mathcal{H}) K_{\alpha,n}(\cdot, \tau) =
+\mathcal{F}^{-1}(\chi_+(\xi)\, e^{-\tau \|\xi\|^\alpha}) \in
+\mathcal{S}'(\mathbb{R}^n; \mathbb{C} \otimes \mathcal{C}\ell_{0,n})$ defined for all
+$\mathrm{Re}(\tau) \ge 0$ (including the imaginary-time boundary $\mathrm{Re}(\tau) = 0$). -/
+noncomputable def levyKernelProjMinusDist (α : ℝ) (n : ℕ) (τ : ℂ) (hτ : 0 ≤ τ.re) :
+    𝓢'(EuclideanSpace ℝ (Fin n), ComplexClifford n) :=
+  paperFourierInvDist (ComplexClifford n) n (MeasureTheory.Lp.toTemperedDistribution
+    ((memLp_levySymbol_smul_rieszProjPos_top α n hτ).toLp
+      (fun ξ ↦ levySymbol α n τ ξ • rieszProjPos n ξ)))
+
+theorem levyKernelProjMinusDist_def (α : ℝ) (n : ℕ) (τ : ℂ) (hτ : 0 ≤ τ.re) :
+    levyKernelProjMinusDist α n τ hτ =
+      paperFourierInvDist (ComplexClifford n) n (MeasureTheory.Lp.toTemperedDistribution
+        ((memLp_levySymbol_smul_rieszProjPos_top α n hτ).toLp
+          (fun ξ ↦ levySymbol α n τ ξ • rieszProjPos n ξ))) := by rfl
+
+@[simp] theorem levyKernelProjMinusDist_apply (α : ℝ) (n : ℕ) (τ : ℂ) (hτ : 0 ≤ τ.re)
+    (φ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :
+    levyKernelProjMinusDist α n τ hτ φ =
+      ∫ ξ, paperFourierInv (φ : EuclideanSpace ℝ (Fin n) → ℂ) ξ •
+        (levySymbol α n τ ξ • rieszProjPos n ξ) := by
+  rw [levyKernelProjMinusDist_def, paperFourierInvDist_apply_apply,
+    MeasureTheory.Lp.toTemperedDistribution_apply]
+  refine integral_congr_ae ?_
+  filter_upwards [(memLp_levySymbol_smul_rieszProjPos_top α n hτ).coeFn_toLp] with ξ hξ
+  rw [hξ, coe_paperFourierInvSchwartz]
+
+/-- **Theorem 1 (Section 1.2, Distributional form across the full closed admissibility range)**:
+for all $2m \le \alpha < 2m + 2$, $|\theta| \le \min\{\alpha - 2m, 2m + 2 - \alpha\}$ (including
+the imaginary-time boundary $|\theta| = 1$), and $t \ge 0$,
+$\Phi_\alpha(\cdot, t; \theta) =
+\frac{1}{2}(I + \mathcal{H}) K_{\alpha,n}(\cdot, t e^{i\pi\theta/2}) +
+\frac{1}{2}(I - \mathcal{H}) K_{\alpha,n}(\cdot, t e^{-i\pi\theta/2})$ in
+$\mathcal{S}'(\mathbb{R}^n; \mathbb{C} \otimes \mathcal{C}\ell_{0,n})$. -/
+theorem spaceFracDiracDist_eq_add_levyKernelProjDist {m : ℕ} (α : ℝ) (n : ℕ) (t θ : ℝ)
+    (hadm : IsAdmissibleOrderSkewness m α θ) (ht : 0 ≤ t) :
+    spaceFracDiracDist α n t θ hadm ht =
+      levyKernelProjPlusDist α n ((t : ℂ) * Complex.exp (Complex.I * Real.pi * θ / 2))
+          (re_skewTime_nonneg_of_isAdmissible hadm ht) +
+        levyKernelProjMinusDist α n ((t : ℂ) * Complex.exp (-Complex.I * Real.pi * θ / 2))
+          (re_skewTime_neg_nonneg_of_isAdmissible hadm ht) := by
+  ext φ
+  rw [spaceFracDiracDist_apply, add_apply,
+    levyKernelProjPlusDist_apply, levyKernelProjMinusDist_apply]
+  have hψ_int : Integrable (paperFourierInv (φ : EuclideanSpace ℝ (Fin n) → ℂ)) volume := by
+    rw [← coe_paperFourierInvSchwartz]; exact (paperFourierInvSchwartz ℂ n φ).integrable
+  have hi1 : Integrable (fun ξ ↦ paperFourierInv (φ : EuclideanSpace ℝ (Fin n) → ℂ) ξ •
+      (levySymbol α n ((t : ℂ) * Complex.exp (Complex.I * Real.pi * θ / 2)) ξ •
+        rieszProjNeg n ξ)) volume := by
+    refine hψ_int.norm.mono' ?_ (Eventually.of_forall fun ξ ↦ ?_)
+    · exact ((coe_paperFourierInvSchwartz φ ▸ (paperFourierInvSchwartz ℂ n φ).continuous.measurable
+          |>.aestronglyMeasurable).smul
+        ((measurable_levySymbol' α n _).smul (measurable_rieszProjNeg n)).aestronglyMeasurable)
+    · rw [norm_smul, norm_smul]
+      refine mul_le_of_le_one_right (norm_nonneg _) ?_
+      calc ‖levySymbol α n ((t : ℂ) * Complex.exp (Complex.I * Real.pi * θ / 2)) ξ‖ *
+            ‖rieszProjNeg n ξ‖
+          ≤ 1 * 1 := mul_le_mul
+            (norm_levySymbol_le_one α n (re_skewTime_nonneg_of_isAdmissible hadm ht) ξ)
+            (norm_rieszProjNeg_le n ξ) (norm_nonneg _) zero_le_one
+        _ = 1 := one_mul 1
+  have hi2 : Integrable (fun ξ ↦ paperFourierInv (φ : EuclideanSpace ℝ (Fin n) → ℂ) ξ •
+      (levySymbol α n ((t : ℂ) * Complex.exp (-Complex.I * Real.pi * θ / 2)) ξ •
+        rieszProjPos n ξ)) volume := by
+    refine hψ_int.norm.mono' ?_ (Eventually.of_forall fun ξ ↦ ?_)
+    · exact ((coe_paperFourierInvSchwartz φ ▸ (paperFourierInvSchwartz ℂ n φ).continuous.measurable
+          |>.aestronglyMeasurable).smul
+        ((measurable_levySymbol' α n _).smul (measurable_rieszProjPos n)).aestronglyMeasurable)
+    · rw [norm_smul, norm_smul]
+      refine mul_le_of_le_one_right (norm_nonneg _) ?_
+      calc ‖levySymbol α n ((t : ℂ) * Complex.exp (-Complex.I * Real.pi * θ / 2)) ξ‖ *
+            ‖rieszProjPos n ξ‖
+          ≤ 1 * 1 := mul_le_mul
+            (norm_levySymbol_le_one α n (re_skewTime_neg_nonneg_of_isAdmissible hadm ht) ξ)
+            (norm_rieszProjPos_le n ξ) (norm_nonneg _) zero_le_one
+        _ = 1 := one_mul 1
+  rw [← integral_add hi1 hi2]
+  refine integral_congr_ae (Eventually.of_forall fun ξ ↦ ?_)
+  dsimp only; rw [spaceFracDiracSymbol_apply, smul_add]
 
 theorem integral_smul_spaceFracDiracKernel_schwartz {α : ℝ} (hα : 0 < α) (n : ℕ) {t θ : ℝ}
     (ht : 0 < t) (hθ : |θ| < 1) (φ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :
@@ -689,6 +821,150 @@ theorem spaceFracDiracDist_eq_lpToTemperedDistribution_rieszProjOp {m : ℕ} {α
   filter_upwards [(memLp_spaceFracDiracKernel_top hα0 n ht hθ).coeFn_toLp,
     spaceFracDiracKernel_ae_eq_rieszProjOp_lp hα n ht hθ p hp1 hp_top] with x hx1 hx2
   rw [hx1, hx2]
+
+/-- Compatibility of `levyKernelProjPlusDist` with the bounded $L^p$ spectral projection
+$\frac{1}{2}(I + \mathcal{H}) K_{\alpha,n}(\cdot, \tau)$ when $\alpha > 1$, $\mathrm{Re}(\tau) > 0$,
+and $1 < p < \infty$. -/
+theorem levyKernelProjPlusDist_eq_lpToTemperedDistribution {α : ℝ} (hα : 1 < α) (n : ℕ)
+    {τ : ℂ} (hτ : 0 < τ.re) (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp1 : 1 < p) (hp_top : p ≠ ∞) :
+    let Kp : MemLp (fun y ↦ levyKernelClifford α n y τ) p volume :=
+      memLp_levyKernelClifford hα n hτ Fact.out
+    levyKernelProjPlusDist α n τ hτ.le =
+      lpToTemperedDistribution n p (rieszProjOpPlus n p hp1 hp_top (Kp.toLp _)) := by
+  intro Kp
+  have hα0 : 0 < α := zero_lt_one.trans hα
+  let algCLM := (Algebra.linearMap ℂ (ComplexClifford n)).toContinuousLinearMap
+  have hK_cont : Continuous (fun y ↦ levyKernelClifford α n y τ) := by
+    rw [show (fun y ↦ levyKernelClifford α n y τ) = fun y ↦ algCLM (levyKernel α n y τ) from
+      funext fun y ↦ by rw [levyKernelClifford_apply]; rfl]
+    exact algCLM.continuous.comp (continuous_levyKernel hα0 n hτ)
+  have hK_int : Integrable (fun y ↦ levyKernelClifford α n y τ) volume :=
+    integrable_levyKernelClifford hα n hτ
+  have hK_2 : MemLp (fun y ↦ levyKernelClifford α n y τ) 2 volume :=
+    memLp_levyKernelClifford hα n hτ (by norm_num)
+  have hF_eq := paperFourier_levyKernelClifford_eq hα n hτ
+  have hF_int : Integrable (paperFourier (fun y ↦ levyKernelClifford α n y τ)) volume := by
+    rw [funext hF_eq]; exact algCLM.integrable_comp (integrable_levySymbol hα0 n hτ)
+  have hae : (⇑(rieszProjOpPlus n p hp1 hp_top (Kp.toLp _)) :
+      EuclideanSpace ℝ (Fin n) → ComplexClifford n) =ᵐ[volume]
+      fun x ↦ paperFourierInv (fun ξ ↦ levySymbol α n τ ξ • rieszProjNeg n ξ) x := by
+    rw [rieszProjOpPlus_apply]
+    filter_upwards [Lp.coeFn_smul (2⁻¹ : ℂ) (Kp.toLp _ + rieszHilbertLp n p hp1 hp_top (Kp.toLp _)),
+      Lp.coeFn_add (Kp.toLp _) (rieszHilbertLp n p hp1 hp_top (Kp.toLp _)), Kp.coeFn_toLp,
+      rieszHilbertLp_ae_eq_rieszHilbertFun p hp1 hp_top hK_int hK_2 Kp hF_int]
+      with x h1 h2 h3 h4
+    rw [h1, Pi.smul_apply, h2, Pi.add_apply, h3, h4,
+      rieszProjNeg_paperFourierInv_eq hK_cont hK_int hF_int x]
+    congr 1; ext ξ
+    rw [hF_eq ξ, Algebra.algebraMap_eq_smul_one, mul_smul_comm, mul_one]
+  ext φ
+  rw [levyKernelProjPlusDist_apply, lpToTemperedDistribution_apply_apply]
+  have hcongr : (∫ x, φ x • (rieszProjOpPlus n p hp1 hp_top (Kp.toLp _)) x) =
+      ∫ x, φ x • paperFourierInv (fun ξ ↦ levySymbol α n τ ξ • rieszProjNeg n ξ) x :=
+    integral_congr_ae (hae.mono fun x hx ↦ by dsimp only; rw [hx])
+  rw [hcongr]
+  let F : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) → ComplexClifford n :=
+    fun q ↦ (φ q.1 * Complex.exp (Complex.I * (⟪q.1, q.2⟫_ℝ : ℂ))) •
+      (levySymbol α n τ q.2 • rieszProjNeg n q.2)
+  have hF_meas : AEStronglyMeasurable F (volume.prod volume) :=
+    (((φ.continuous.measurable.comp measurable_fst).mul
+      (Complex.continuous_exp.measurable.comp (measurable_const.mul
+        (Complex.continuous_ofReal.measurable.comp
+          (Continuous.inner continuous_fst continuous_snd).measurable)))).aestronglyMeasurable.smul
+      (((measurable_levySymbol' α n τ).smul
+        (measurable_rieszProjNeg n)).comp measurable_snd).aestronglyMeasurable)
+  have hF_int2 : Integrable F (volume.prod volume) :=
+    ((φ.integrable (μ := volume)).norm.mul_prod (integrable_levySymbol hα0 n hτ).norm).mono'
+      hF_meas (Eventually.of_forall fun q ↦ by
+        dsimp [F]
+        rw [norm_smul, norm_smul, norm_mul, Complex.norm_exp,
+          show (Complex.I * (⟪q.1, q.2⟫_ℝ : ℂ)).re = 0 by simp, Real.exp_zero, mul_one]
+        exact mul_le_mul_of_nonneg_left
+          (mul_le_of_le_one_right (norm_nonneg _) (norm_rieszProjNeg_le n q.2)) (norm_nonneg _))
+  have hlhs : (∫ x, φ x • paperFourierInv (fun ξ ↦ levySymbol α n τ ξ • rieszProjNeg n ξ) x) =
+      ((2 * Real.pi) ^ (-(n : ℤ))) • ∫ x, ∫ ξ, F (x, ξ) := by
+    rw [← integral_smul]
+    refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
+    dsimp only; rw [paperFourierInv_apply, smul_comm, ← integral_smul]
+    congr 1; refine integral_congr_ae (Eventually.of_forall fun ξ ↦ ?_)
+    dsimp [F]; rw [← smul_smul]
+  rw [hlhs, integral_integral_swap hF_int2, ← integral_smul]
+  refine integral_congr_ae (Eventually.of_forall fun ξ ↦ ?_)
+  dsimp only; rw [paperFourierInv_apply, smul_assoc, ← integral_smul_const]
+  congr 1; refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
+  dsimp [F]; rw [mul_comm (φ x), real_inner_comm]
+
+/-- Compatibility of `levyKernelProjMinusDist` with the bounded $L^p$ spectral projection
+$\frac{1}{2}(I - \mathcal{H}) K_{\alpha,n}(\cdot, \tau)$ when $\alpha > 1$, $\mathrm{Re}(\tau) > 0$,
+and $1 < p < \infty$. -/
+theorem levyKernelProjMinusDist_eq_lpToTemperedDistribution {α : ℝ} (hα : 1 < α) (n : ℕ)
+    {τ : ℂ} (hτ : 0 < τ.re) (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp1 : 1 < p) (hp_top : p ≠ ∞) :
+    let Kp : MemLp (fun y ↦ levyKernelClifford α n y τ) p volume :=
+      memLp_levyKernelClifford hα n hτ Fact.out
+    levyKernelProjMinusDist α n τ hτ.le =
+      lpToTemperedDistribution n p (rieszProjOpMinus n p hp1 hp_top (Kp.toLp _)) := by
+  intro Kp
+  have hα0 : 0 < α := zero_lt_one.trans hα
+  let algCLM := (Algebra.linearMap ℂ (ComplexClifford n)).toContinuousLinearMap
+  have hK_cont : Continuous (fun y ↦ levyKernelClifford α n y τ) := by
+    rw [show (fun y ↦ levyKernelClifford α n y τ) = fun y ↦ algCLM (levyKernel α n y τ) from
+      funext fun y ↦ by rw [levyKernelClifford_apply]; rfl]
+    exact algCLM.continuous.comp (continuous_levyKernel hα0 n hτ)
+  have hK_int : Integrable (fun y ↦ levyKernelClifford α n y τ) volume :=
+    integrable_levyKernelClifford hα n hτ
+  have hK_2 : MemLp (fun y ↦ levyKernelClifford α n y τ) 2 volume :=
+    memLp_levyKernelClifford hα n hτ (by norm_num)
+  have hF_eq := paperFourier_levyKernelClifford_eq hα n hτ
+  have hF_int : Integrable (paperFourier (fun y ↦ levyKernelClifford α n y τ)) volume := by
+    rw [funext hF_eq]; exact algCLM.integrable_comp (integrable_levySymbol hα0 n hτ)
+  have hae : (⇑(rieszProjOpMinus n p hp1 hp_top (Kp.toLp _)) :
+      EuclideanSpace ℝ (Fin n) → ComplexClifford n) =ᵐ[volume]
+      fun x ↦ paperFourierInv (fun ξ ↦ levySymbol α n τ ξ • rieszProjPos n ξ) x := by
+    rw [rieszProjOpMinus_apply]
+    filter_upwards [Lp.coeFn_smul (2⁻¹ : ℂ) (Kp.toLp _ - rieszHilbertLp n p hp1 hp_top (Kp.toLp _)),
+      Lp.coeFn_sub (Kp.toLp _) (rieszHilbertLp n p hp1 hp_top (Kp.toLp _)), Kp.coeFn_toLp,
+      rieszHilbertLp_ae_eq_rieszHilbertFun p hp1 hp_top hK_int hK_2 Kp hF_int]
+      with x h1 h2 h3 h4
+    rw [h1, Pi.smul_apply, h2, Pi.sub_apply, h3, h4,
+      rieszProjPos_paperFourierInv_eq hK_cont hK_int hF_int x]
+    congr 1; ext ξ
+    rw [hF_eq ξ, Algebra.algebraMap_eq_smul_one, mul_smul_comm, mul_one]
+  ext φ
+  rw [levyKernelProjMinusDist_apply, lpToTemperedDistribution_apply_apply]
+  have hcongr : (∫ x, φ x • (rieszProjOpMinus n p hp1 hp_top (Kp.toLp _)) x) =
+      ∫ x, φ x • paperFourierInv (fun ξ ↦ levySymbol α n τ ξ • rieszProjPos n ξ) x :=
+    integral_congr_ae (hae.mono fun x hx ↦ by dsimp only; rw [hx])
+  rw [hcongr]
+  let F : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) → ComplexClifford n :=
+    fun q ↦ (φ q.1 * Complex.exp (Complex.I * (⟪q.1, q.2⟫_ℝ : ℂ))) •
+      (levySymbol α n τ q.2 • rieszProjPos n q.2)
+  have hF_meas : AEStronglyMeasurable F (volume.prod volume) :=
+    (((φ.continuous.measurable.comp measurable_fst).mul
+      (Complex.continuous_exp.measurable.comp (measurable_const.mul
+        (Complex.continuous_ofReal.measurable.comp
+          (Continuous.inner continuous_fst continuous_snd).measurable)))).aestronglyMeasurable.smul
+      (((measurable_levySymbol' α n τ).smul
+        (measurable_rieszProjPos n)).comp measurable_snd).aestronglyMeasurable)
+  have hF_int2 : Integrable F (volume.prod volume) :=
+    ((φ.integrable (μ := volume)).norm.mul_prod (integrable_levySymbol hα0 n hτ).norm).mono'
+      hF_meas (Eventually.of_forall fun q ↦ by
+        dsimp [F]
+        rw [norm_smul, norm_smul, norm_mul, Complex.norm_exp,
+          show (Complex.I * (⟪q.1, q.2⟫_ℝ : ℂ)).re = 0 by simp, Real.exp_zero, mul_one]
+        exact mul_le_mul_of_nonneg_left
+          (mul_le_of_le_one_right (norm_nonneg _) (norm_rieszProjPos_le n q.2)) (norm_nonneg _))
+  have hlhs : (∫ x, φ x • paperFourierInv (fun ξ ↦ levySymbol α n τ ξ • rieszProjPos n ξ) x) =
+      ((2 * Real.pi) ^ (-(n : ℤ))) • ∫ x, ∫ ξ, F (x, ξ) := by
+    rw [← integral_smul]
+    refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
+    dsimp only; rw [paperFourierInv_apply, smul_comm, ← integral_smul]
+    congr 1; refine integral_congr_ae (Eventually.of_forall fun ξ ↦ ?_)
+    dsimp [F]; rw [← smul_smul]
+  rw [hlhs, integral_integral_swap hF_int2, ← integral_smul]
+  refine integral_congr_ae (Eventually.of_forall fun ξ ↦ ?_)
+  dsimp only; rw [paperFourierInv_apply, smul_assoc, ← integral_smul_const]
+  congr 1; refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
+  dsimp [F]; rw [mul_comm (φ x), real_inner_comm]
 
 /-! ### 2a. Verification of the Cauchy Problem Eq. (7) & Specializations -/
 
@@ -956,6 +1232,194 @@ theorem tendsto_spaceFracDiracKernel_schwartz_zero {α : ℝ} (hα : 0 < α) (n 
       (spaceFracDiracSymbol_zero_time α n θ ξ) ▸
         hcont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
     exact tendsto_const_nhds.smul hlim
+
+/-- Exact distributional initial value $\Phi_\alpha(\cdot, 0; \theta) = \delta$ (Eq. (7))
+across the full closed admissibility range $|\theta| \le \min\{\alpha - 2m, 2m + 2 - \alpha\}$. -/
+theorem spaceFracDiracDist_zero_time {m : ℕ} (α : ℝ) (n : ℕ) (θ : ℝ)
+    (hadm : IsAdmissibleOrderSkewness m α θ) (φ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :
+    spaceFracDiracDist α n 0 θ hadm le_rfl φ = φ 0 • (1 : ComplexClifford n) := by
+  rw [spaceFracDiracDist_apply]
+  simp_rw [spaceFracDiracSymbol_zero_time]
+  rw [integral_smul_const]
+  have hinv := congr_fun (paperFourier_paperFourierInv_schwartz φ) 0
+  rw [paperFourier_apply] at hinv
+  have hphi0 : φ 0 = ∫ ξ, paperFourierInv (φ : EuclideanSpace ℝ (Fin n) → ℂ) ξ := by
+    simpa using hinv.symm
+  rw [hphi0]
+
+/-- Distributional initial convergence $\lim_{t \to 0^+} \Phi_\alpha(\cdot, t; \theta) = \delta$
+on $\mathcal{S}(\mathbb{R}^n; \mathbb{C})$ (Eq. (7)) across the full closed admissibility range
+$2m \le \alpha < 2m + 2$, $|\theta| \le \min\{\alpha - 2m, 2m + 2 - \alpha\}$ (including the
+imaginary-time boundary $|\theta| = 1$). -/
+theorem tendsto_spaceFracDiracDist_schwartz_zero {m : ℕ} (α : ℝ) (n : ℕ) (θ : ℝ)
+    (hadm : IsAdmissibleOrderSkewness m α θ) (φ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :
+    Tendsto (fun s : ℝ ↦ if hs : 0 ≤ s then spaceFracDiracDist α n s θ hadm hs φ else 0)
+      (𝓝[>] 0) (𝓝 (φ 0 • (1 : ComplexClifford n))) := by
+  have hcongr :
+      (fun s : ℝ ↦ if hs : 0 ≤ s then spaceFracDiracDist α n s θ hadm hs φ else 0) =ᶠ[𝓝[>] 0]
+      fun s : ℝ ↦ ∫ ξ, paperFourierInv (φ : EuclideanSpace ℝ (Fin n) → ℂ) ξ •
+        spaceFracDiracSymbol α n s θ ξ := by
+    filter_upwards [self_mem_nhdsWithin] with s hs
+    split_ifs with h_nn
+    · rw [spaceFracDiracDist_apply]
+    · exact absurd (mem_Ioi.mp hs).le h_nn
+  refine Tendsto.congr' hcongr.symm ?_
+  have hψ_int : Integrable (paperFourierInv (φ : EuclideanSpace ℝ (Fin n) → ℂ)) volume := by
+    rw [← coe_paperFourierInvSchwartz]; exact (paperFourierInvSchwartz ℂ n φ).integrable
+  have htarget : φ 0 • (1 : ComplexClifford n) =
+      ∫ ξ, paperFourierInv (φ : EuclideanSpace ℝ (Fin n) → ℂ) ξ • (1 : ComplexClifford n) := by
+    have hinv := congr_fun (paperFourier_paperFourierInv_schwartz φ) 0
+    rw [paperFourier_apply] at hinv
+    have hphi0 : φ 0 = ∫ ξ, paperFourierInv (φ : EuclideanSpace ℝ (Fin n) → ℂ) ξ := by
+      simpa using hinv.symm
+    rw [hphi0, integral_smul_const]
+  rw [htarget]
+  refine tendsto_integral_filter_of_dominated_convergence
+    (fun ξ ↦ 2 * ‖paperFourierInv (φ : EuclideanSpace ℝ (Fin n) → ℂ) ξ‖) ?_ ?_
+    (hψ_int.norm.const_mul 2) ?_
+  · filter_upwards [self_mem_nhdsWithin] with s _
+    exact hψ_int.aestronglyMeasurable.smul
+      (measurable_spaceFracDiracSymbol α n s θ).aestronglyMeasurable
+  · filter_upwards [self_mem_nhdsWithin] with s hs
+    filter_upwards with ξ
+    rw [norm_smul, mul_comm 2]
+    exact mul_le_mul_of_nonneg_left
+      (norm_spaceFracDiracSymbol_le n hadm (mem_Ioi.mp hs).le ξ) (norm_nonneg _)
+  · filter_upwards with ξ
+    have hcont : Continuous (fun s : ℝ ↦ spaceFracDiracSymbol α n s θ ξ) := by
+      rw [funext fun s ↦ spaceFracDiracSymbol_apply α n s θ ξ]
+      have hc1 : Continuous (fun s : ℝ ↦
+          levySymbol α n ((s : ℂ) * Complex.exp (Complex.I * Real.pi * θ / 2)) ξ) := by
+        rw [funext fun s ↦ levySymbol_apply α n _ ξ]
+        exact Complex.continuous_exp.comp
+          (((Complex.continuous_ofReal.mul continuous_const).neg).mul continuous_const)
+      have hc2 : Continuous (fun s : ℝ ↦
+          levySymbol α n ((s : ℂ) * Complex.exp (-Complex.I * Real.pi * θ / 2)) ξ) := by
+        rw [funext fun s ↦ levySymbol_apply α n _ ξ]
+        exact Complex.continuous_exp.comp
+          (((Complex.continuous_ofReal.mul continuous_const).neg).mul continuous_const)
+      exact (hc1.smul continuous_const).add (hc2.smul continuous_const)
+    have hlim : Tendsto (fun s : ℝ ↦ spaceFracDiracSymbol α n s θ ξ) (𝓝[>] 0) (𝓝 1) :=
+      (spaceFracDiracSymbol_zero_time α n θ ξ) ▸
+        hcont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+    exact tendsto_const_nhds.smul hlim
+
+/-- Distributional Cauchy evolution ODE (Eq. (7)) in $\mathcal{S}'$ across the full closed
+admissibility range $m \ge 1$, $n \ge 1$, $2m \le \alpha < 2m + 2$,
+$|\theta| \le \min\{\alpha - 2m, 2m + 2 - \alpha\}$ (including $|\theta| = 1$), and $t > 0$. -/
+theorem hasDerivAt_spaceFracDiracDist_time {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) {α θ t : ℝ}
+    (hadm : IsAdmissibleOrderSkewness m α θ) (ht : 0 < t)
+    (φ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :
+    HasDerivAt (fun s : ℝ ↦ if hs : 0 ≤ s then spaceFracDiracDist α n s θ hadm hs φ else 0)
+      (∫ ξ, paperFourierInv (φ : EuclideanSpace ℝ (Fin n) → ℂ) ξ •
+        (-(‖ξ‖ ^ α : ℝ) • ((Real.cos (Real.pi * θ / 2) : ℂ) • (1 : ComplexClifford n) +
+          (Complex.I * Real.sin (Real.pi * θ / 2)) • rieszHilbertSymbol n ξ) *
+          spaceFracDiracSymbol α n t θ ξ)) t := by
+  have hα : 1 < α := one_lt_alpha_of_isAdmissible hm hadm
+  have hα0 : 0 < α := zero_lt_one.trans hα
+  let ψ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ) := paperFourierInvSchwartz ℂ n φ
+  let r₀ : ℝ := t / 2
+  have hr₀ : 0 < r₀ := half_pos ht
+  let F : ℝ → EuclideanSpace ℝ (Fin n) → ComplexClifford n := fun s ξ ↦
+    (ψ ξ) • spaceFracDiracSymbol α n s θ ξ
+  let F' : ℝ → EuclideanSpace ℝ (Fin n) → ComplexClifford n := fun s ξ ↦
+    (ψ ξ) • (-(‖ξ‖ ^ α : ℝ) • ((Real.cos (Real.pi * θ / 2) : ℂ) • (1 : ComplexClifford n) +
+      (Complex.I * Real.sin (Real.pi * θ / 2)) • rieszHilbertSymbol n ξ) *
+      spaceFracDiracSymbol α n s θ ξ)
+  have hF_meas : ∀ᶠ s in 𝓝 t, AEStronglyMeasurable (F s) volume :=
+    Eventually.of_forall fun s ↦
+      ψ.continuous.aestronglyMeasurable.smul
+        (measurable_spaceFracDiracSymbol α n s θ).aestronglyMeasurable
+  have hF_int : Integrable (F t) volume := by
+    refine (ψ.integrable (μ := volume)).norm.const_mul 2 |>.mono' (hF_meas.self_of_nhds)
+      (Eventually.of_forall fun ξ ↦ ?_)
+    dsimp [F]; rw [norm_smul, mul_comm 2]
+    exact mul_le_mul_of_nonneg_left (norm_spaceFracDiracSymbol_le n hadm ht.le ξ) (norm_nonneg _)
+  have hF'_meas : AEStronglyMeasurable (F' t) volume := by
+    have hm_pow : Measurable (fun ξ : EuclideanSpace ℝ (Fin n) ↦ -(‖ξ‖ ^ α)) :=
+      (measurable_norm.pow_const α).neg
+    have hm_mat : Measurable (fun ξ : EuclideanSpace ℝ (Fin n) ↦
+        (Real.cos (Real.pi * θ / 2) : ℂ) • (1 : ComplexClifford n) +
+          (Complex.I * Real.sin (Real.pi * θ / 2)) • rieszHilbertSymbol n ξ) :=
+      Measurable.add measurable_const
+        ((measurable_rieszHilbertSymbol n).const_smul
+          (Complex.I * (Real.sin (Real.pi * θ / 2) : ℂ)))
+    exact ψ.continuous.aestronglyMeasurable.smul
+      (((hm_pow.smul hm_mat).mul (measurable_spaceFracDiracSymbol α n t θ)).aestronglyMeasurable)
+  have h_lip : ∀ᵐ ξ ∂volume, ∀ s ∈ Metric.ball t r₀,
+      ‖F' s ξ‖ ≤ (4 * Real.sqrt (2 ^ n)) * (‖ξ‖ ^ α * ‖ψ ξ‖) := by
+    refine Eventually.of_forall fun ξ s hs ↦ ?_
+    rw [Metric.mem_ball, Real.dist_eq] at hs
+    have hs_nn : 0 ≤ s := by dsimp [r₀] at hs; linarith [(abs_lt.mp hs).1]
+    let Mξ : ComplexClifford n :=
+      (Real.cos (Real.pi * θ / 2) : ℂ) • (1 : ComplexClifford n) +
+        (Complex.I * Real.sin (Real.pi * θ / 2)) • rieszHilbertSymbol n ξ
+    have hMξ : ‖Mξ‖ ≤ 2 := by
+      refine (norm_add_le _ _).trans ?_
+      rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, norm_one_complexClifford, mul_one,
+        norm_smul, norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs]
+      have h1 : |Real.cos (Real.pi * θ / 2)| ≤ 1 := Real.abs_cos_le_one _
+      have h2 : |Real.sin (Real.pi * θ / 2)| * ‖rieszHilbertSymbol n ξ‖ ≤ 1 := by
+        calc |Real.sin (Real.pi * θ / 2)| * ‖rieszHilbertSymbol n ξ‖
+            ≤ 1 * 1 := mul_le_mul (Real.abs_sin_le_one _) (norm_rieszHilbertSymbol_le n ξ)
+              (norm_nonneg _) zero_le_one
+          _ = 1 := one_mul 1
+      linarith
+    dsimp [F']
+    rw [norm_smul]
+    calc ‖ψ ξ‖ * ‖-(‖ξ‖ ^ α : ℝ) • Mξ * spaceFracDiracSymbol α n s θ ξ‖
+        ≤ ‖ψ ξ‖ * (Real.sqrt (2 ^ n) * ‖-(‖ξ‖ ^ α : ℝ) • Mξ‖ *
+            ‖spaceFracDiracSymbol α n s θ ξ‖) := by gcongr; exact norm_mul_le n _ _
+      _ = ‖ψ ξ‖ * (Real.sqrt (2 ^ n) * (‖ξ‖ ^ α * ‖Mξ‖) *
+            ‖spaceFracDiracSymbol α n s θ ξ‖) := by
+          rw [neg_smul, norm_neg, norm_smul,
+            Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)]
+      _ ≤ ‖ψ ξ‖ * (Real.sqrt (2 ^ n) * (‖ξ‖ ^ α * 2) * 2) := by
+          gcongr; exact norm_spaceFracDiracSymbol_le n hadm hs_nn ξ
+      _ = (4 * Real.sqrt (2 ^ n)) * (‖ξ‖ ^ α * ‖ψ ξ‖) := by ring
+  have hpow_int : Integrable (fun ξ : EuclideanSpace ℝ (Fin n) ↦ ‖ξ‖ ^ α * ‖ψ ξ‖) volume := by
+    let k : ℕ := Nat.ceil α
+    have hk_int : Integrable (fun ξ : EuclideanSpace ℝ (Fin n) ↦ ‖ξ‖ ^ k * ‖ψ ξ‖) volume :=
+      ψ.integrable_pow_mul volume k
+    refine ((ψ.integrable (μ := volume)).norm.add hk_int).mono'
+      ((measurable_norm.pow_const α).mul ψ.continuous.norm.measurable).aestronglyMeasurable
+      (Eventually.of_forall fun ξ ↦ ?_)
+    rw [Real.norm_of_nonneg (mul_nonneg (Real.rpow_nonneg (norm_nonneg _) _) (norm_nonneg _))]
+    have hle_sum : ‖ξ‖ ^ α ≤ 1 + ‖ξ‖ ^ k := by
+      rcases le_or_gt ‖ξ‖ 1 with hle | hgt
+      · have hle1 : ‖ξ‖ ^ α ≤ 1 := Real.rpow_le_one (norm_nonneg _) hle hα0.le
+        linarith [pow_nonneg (norm_nonneg ξ) k]
+      · have hk_ge : α ≤ (k : ℝ) := Nat.le_ceil α
+        have hle_k : ‖ξ‖ ^ α ≤ ‖ξ‖ ^ k := by
+          simpa [Real.rpow_natCast] using Real.rpow_le_rpow_of_exponent_le hgt.le hk_ge
+        linarith
+    calc ‖ξ‖ ^ α * ‖ψ ξ‖
+        ≤ (1 + ‖ξ‖ ^ k) * ‖ψ ξ‖ := mul_le_mul_of_nonneg_right hle_sum (norm_nonneg _)
+      _ = ((fun a ↦ ‖ψ a‖) + fun ξ ↦ ‖ξ‖ ^ k * ‖ψ ξ‖) ξ := by dsimp; ring
+  have hbound_int : Integrable (fun ξ : EuclideanSpace ℝ (Fin n) ↦
+      (4 * Real.sqrt (2 ^ n)) * (‖ξ‖ ^ α * ‖ψ ξ‖)) volume := hpow_int.const_mul _
+  have _ : Nontrivial (EuclideanSpace ℝ (Fin n)) :=
+    ⟨0, stdBasisVec n ⟨0, hn⟩, fun h ↦ by have hn0 := congr_arg norm h; simp at hn0⟩
+  have hae_ne : ∀ᵐ ξ : EuclideanSpace ℝ (Fin n) ∂volume, ξ ≠ 0 :=
+    Measure.ae_ne volume (0 : EuclideanSpace ℝ (Fin n))
+  have h_diff : ∀ᵐ ξ ∂volume, ∀ s ∈ Metric.ball t r₀,
+      HasDerivAt (fun u ↦ F u ξ) (F' s ξ) s := by
+    filter_upwards [hae_ne] with ξ hξ s _
+    exact (hasDerivAt_spaceFracDiracSymbol_time α n s θ hξ).const_smul (ψ ξ)
+  have hderiv := (hasDerivAt_integral_of_dominated_loc_of_deriv_le (Metric.ball_mem_nhds t hr₀)
+    hF_meas hF_int hF'_meas h_lip hbound_int h_diff).2
+  have hcongr : (fun s : ℝ ↦ ∫ ξ, F s ξ) =ᶠ[𝓝 t]
+      fun s : ℝ ↦ if hs : 0 ≤ s then spaceFracDiracDist α n s θ hadm hs φ else 0 := by
+    filter_upwards [Metric.ball_mem_nhds t hr₀] with s hs
+    rw [Metric.mem_ball, Real.dist_eq] at hs
+    have hs_nn : 0 ≤ s := by dsimp [r₀] at hs; linarith [(abs_lt.mp hs).1]
+    split_ifs
+    rw [spaceFracDiracDist_apply]
+    refine integral_congr_ae (Eventually.of_forall fun ξ ↦ ?_)
+    dsimp [F, ψ]; rw [coe_paperFourierInvSchwartz]
+  have hderiv' := hderiv.congr_of_eventuallyEq hcongr.symm
+  convert hderiv' using 2 with ξ
+  dsimp [F', ψ]; rw [coe_paperFourierInvSchwartz]
 
 /-- Higher-order polyharmonic heat specialization (Remark 2):
 for $\alpha = 2m$ ($m \ge 1$) and $\theta = 0$, `(m, 2m, 0)` is admissible and

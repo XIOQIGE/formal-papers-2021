@@ -84,6 +84,7 @@ variable {M N : ℕ}
 
 /-- Complex baseband received signal `y = √P_T ((h₂ᵀ Φ G + h_sdᵀ) w) x + ñ` at a single-antenna
 receiver, where `Φ = diag(e^{i φ_n})` is the diagonal RIS phase-shift matrix. -/
+@[nolint defsWithUnderscore]
 def risBasebandSignal (P_T : ℝ) (h₂ : Fin N → ℂ) (φ : Fin N → ℝ)
     (G : Matrix (Fin N) (Fin M) ℂ) (h_sd w : Fin M → ℂ) (x ntilde : ℂ) : ℂ :=
   (√P_T : ℂ) *
@@ -107,6 +108,7 @@ theorem vecMul_diagonal_comm (u v : Fin N → ℂ) :
   simp [Matrix.vecMul_diagonal, mul_comm]
 
 /-- Effective `1 × M` composite channel row vector `vᵀ diag(h₂) G + h_sdᵀ`. -/
+@[nolint defsWithUnderscore]
 def risEffectiveRow (v h₂ : Fin N → ℂ) (G : Matrix (Fin N) (Fin M) ℂ) (h_sd : Fin M → ℂ) :
     Fin M → ℂ :=
   (v ᵥ* Matrix.diagonal h₂) ᵥ* G + h_sd
@@ -136,6 +138,7 @@ theorem risBasebandSignal_eq_effective (P_T : ℝ) (h₂ : Fin N → ℂ) (φ : 
 
 /-- Maximal-ratio transmission (MRT) beamforming vector `w_opt = aᴴ / ‖a‖₂`, returning `0` when
 the effective channel row `a` vanishes. -/
+@[nolint defsWithUnderscore]
 def mrtBeamformer (a : Fin M → ℂ) : Fin M → ℂ :=
   (‖(WithLp.toLp 2 a : EuclideanSpace ℂ (Fin M))‖⁻¹ : ℂ) • star a
 
@@ -196,6 +199,7 @@ theorem dotProduct_mrtBeamformer (a : Fin M → ℂ) :
 
 /-- Equivalent scalar channel magnitude `h = ‖(vᵀ diag(h₂) G + h_sdᵀ) w_opt‖` under MRT
 beamforming. -/
+@[nolint defsWithUnderscore]
 def equivChannelMagnitude (v h₂ : Fin N → ℂ) (G : Matrix (Fin N) (Fin M) ℂ)
     (h_sd : Fin M → ℂ) : ℝ :=
   ‖risEffectiveRow v h₂ G h_sd ⬝ᵥ mrtBeamformer (risEffectiveRow v h₂ G h_sd)‖
@@ -246,6 +250,7 @@ theorem equivChannelMagnitude_fin_one (v h₂ : Fin N → ℂ)
   simp
 
 /-- Instantaneous received signal-to-noise ratio `γ = (P_T / σSq) * h²`. -/
+@[nolint defsWithUnderscore]
 def instSNR (P_T σSq h : ℝ) : ℝ :=
   (P_T / σSq) * h ^ 2
 
@@ -291,6 +296,7 @@ theorem norm_sq_risBasebandSignal_mrt_noiseless_eq_mul_instSNR {P_T σSq : ℝ}
 
 /-- Scalar circularly symmetric complex Gaussian distribution `CN(0, σSq)` for the additive white
 Gaussian receiver noise `ñ`. -/
+@[nolint defsWithUnderscore]
 def awgnNoiseLaw (σSq : ℝ) : Measure ℂ :=
   (properComplexGaussianMeasure (0 : Unit → ℂ) (Matrix.of fun _ _ ↦ (σSq : ℂ))).map (fun f ↦ f ())
 
@@ -505,6 +511,7 @@ section CorrelatedRayleigh
 open PaperLib.MeasureTheory
 
 /-- Normalized sinc function `\sinc(w) = \sin(\pi w) / (\pi w)` with value `1` at `0`. -/
+@[nolint defsWithUnderscore]
 def risNormalizedSinc (w : ℝ) : ℝ :=
   Real.sinc (Real.pi * w)
 
@@ -533,6 +540,7 @@ theorem abs_risNormalizedSinc_le_one (w : ℝ) : |risNormalizedSinc w| ≤ 1 := 
 
 /-- 3D Euclidean position `u_ζ = (0, (ζ mod N_H) d_H, ⌊ζ / N_H⌋ d_V)` of the `ζ`-th element of an
 `N_V × N_H` rectangular RIS array indexed `0`-based by `Fin (N_V * N_H)`. -/
+@[nolint defsWithUnderscore]
 def risElementPos (N_V N_H : ℕ) (d_H d_V : ℝ) (ζ : Fin (N_V * N_H)) :
     EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![0, ((ζ.val % N_H : ℕ) : ℝ) * d_H, ((ζ.val / N_H : ℕ) : ℝ) * d_V]
@@ -544,6 +552,7 @@ theorem risElementPos_def (N_V N_H : ℕ) (d_H d_V : ℝ) (ζ : Fin (N_V * N_H))
   risElementPos.eq_def N_V N_H d_H d_V ζ
 
 /-- General 3D isotropic sinc kernel matrix `K_{a,b} = Real.sinc (c * ‖u a - u b‖)`. -/
+@[nolint defsWithUnderscore]
 def sincKernelMatrix {ι : Type*} (u : ι → EuclideanSpace ℝ (Fin 3)) (c : ℝ) : Matrix ι ι ℝ :=
   Matrix.of fun a b ↦ Real.sinc (c * ‖u a - u b‖)
 
@@ -722,6 +731,7 @@ theorem posSemidef_sincKernelMatrix {ι : Type*} [Finite ι]
 
 /-- Spatial correlation matrix `R ∈ ℝ^{N × N}` of an `N_V × N_H` rectangular RIS array under
 3D isotropic scattering: `r_{a,b} = \sinc(2 ‖u_a - u_b‖ / λ)` using `risNormalizedSinc`. -/
+@[nolint defsWithUnderscore]
 def risSpatialCorrelation (N_V N_H : ℕ) (d_H d_V lam : ℝ) :
     Matrix (Fin (N_V * N_H)) (Fin (N_V * N_H)) ℝ :=
   Matrix.of fun a b ↦
@@ -787,6 +797,7 @@ theorem posSemidef_risSpatialCorrelation_complex (N_V N_H : ℕ) (d_H d_V lam : 
 
 /-- Complex spatial covariance matrix `(d_H * d_V * β) • R` for an RIS link with element dimensions
 `d_H, d_V` and path-loss attenuation `β`. -/
+@[nolint defsWithUnderscore]
 def risChannelCovMatrix (N_V N_H : ℕ) (β d_H d_V lam : ℝ) :
     Matrix (Fin (N_V * N_H)) (Fin (N_V * N_H)) ℂ :=
   ((d_H * d_V * β : ℝ) : ℂ) •
@@ -810,6 +821,7 @@ theorem posSemidef_risChannelCovMatrix (N_V N_H : ℕ) {β d_H d_V : ℝ}
     (Complex.nonneg_iff.mpr ⟨by simpa using hnonneg, rfl⟩)
 
 /-- Complex isotropic covariance matrix `β_sd • I_M` for the direct `M`-antenna channel. -/
+@[nolint defsWithUnderscore]
 def directChannelCovMatrix (M : ℕ) (β_sd : ℝ) : Matrix (Fin M) (Fin M) ℂ :=
   (β_sd : ℂ) • (1 : Matrix (Fin M) (Fin M) ℂ)
 
@@ -820,6 +832,7 @@ theorem directChannelCovMatrix_def (M : ℕ) (β_sd : ℝ) :
 
 /-- Direct transmitter-to-receiver circularly symmetric complex Gaussian distribution
 `CN(0_M, β_sd I_M)`. -/
+@[nolint defsWithUnderscore]
 def directChannelLaw (M : ℕ) (β_sd : ℝ) : Measure (Fin M → ℂ) :=
   properComplexGaussianMeasure 0 (directChannelCovMatrix M β_sd)
 
@@ -830,6 +843,7 @@ theorem directChannelLaw_def (M : ℕ) (β_sd : ℝ) :
   directChannelLaw.eq_def M β_sd
 
 /-- RIS-to-receiver spatially correlated Rayleigh distribution `CN(0_N, (d_H d_V β₂) R)`. -/
+@[nolint defsWithUnderscore]
 def risToDestChannelLaw (N_V N_H : ℕ) (β₂ d_H d_V lam : ℝ) :
     Measure (Fin (N_V * N_H) → ℂ) :=
   properComplexGaussianMeasure 0 (risChannelCovMatrix N_V N_H β₂ d_H d_V lam)
@@ -842,6 +856,7 @@ theorem risToDestChannelLaw_def (N_V N_H : ℕ) (β₂ d_H d_V lam : ℝ) :
 
 /-- Transmitter-to-RIS column spatially correlated Rayleigh distribution
 `CN(0_N, (d_H d_V β₁) R)`. -/
+@[nolint defsWithUnderscore]
 def srcToRisColumnLaw (N_V N_H : ℕ) (β₁ d_H d_V lam : ℝ) :
     Measure (Fin (N_V * N_H) → ℂ) :=
   properComplexGaussianMeasure 0 (risChannelCovMatrix N_V N_H β₁ d_H d_V lam)
@@ -886,6 +901,7 @@ section GeneralizedFading
 /-- Generalized specular-plus-diffuse fading coefficient
 `√scale * (∑ l : Fin L, V_l e^{i θ_l} + Z)`, specializing to Rayleigh (`L = 0`), Rician (`L = 1`),
 and two-wave with diffuse power (`L = 2`) fading. -/
+@[nolint defsWithUnderscore]
 def rayBasedChannelCoeff {L : ℕ} (scale : ℝ) (V : Fin L → ℝ)
     (θ : Fin L → AddCircle (2 * Real.pi)) (Z : ℂ) : ℂ :=
   (√scale : ℂ) * ((∑ l : Fin L, (V l : ℂ) * fourier (1 : ℤ) (θ l)) + Z)
@@ -939,6 +955,7 @@ theorem rayBasedChannelCoeff_two_rays (scale : ℝ) (V : Fin 2 → ℝ)
 
 /-- Normalized Haar uniform probability distribution on `AddCircle (2π)` modeling specular ray
 phases. -/
+@[nolint defsWithUnderscore]
 def rayBasedPhaseLaw : Measure (AddCircle (2 * Real.pi)) :=
   let _ : Fact (0 < 2 * Real.pi) := ⟨Real.two_pi_pos⟩
   AddCircle.haarAddCircle
@@ -952,6 +969,7 @@ theorem rayBasedPhaseLaw_def :
 
 /-- Scalar circularly symmetric complex Gaussian distribution `CN(0, Ω₀)` with mean power `Ω₀`
 modeling diffuse multipath components. -/
+@[nolint defsWithUnderscore]
 def diffuseRayleighLaw (Ω₀ : ℝ) : Measure ℂ :=
   (properComplexGaussianMeasure (0 : Unit → ℂ) (Matrix.of fun _ _ ↦ (Ω₀ : ℂ))).map (fun f ↦ f ())
 
@@ -1035,6 +1053,7 @@ theorem rayleighMeasure_diffuse_eq_nakagami {Ω₀ : ℝ} (hΩ₀ : 0 < Ω₀) :
 
 /-- Zero-mean von Mises distribution `VonMises(0, κ)` on `AddCircle (2π)` with concentration `κ`
 modeling residual RIS phase errors. -/
+@[nolint defsWithUnderscore]
 def phaseErrorLaw (κ : ℝ) : Measure (AddCircle (2 * Real.pi)) :=
   vonMisesMeasure 0 κ
 
@@ -1058,6 +1077,7 @@ theorem phaseErrorLaw_zero_eq_uniform :
   exact vonMisesMeasure_zero_concentration 0
 
 /-- Total power `Ω_L = ∑_{l=1}^L V_l^2` carried by the `L` specular ray amplitudes `V`. -/
+@[nolint defsWithUnderscore]
 def specularPower {L : ℕ} (V : Fin L → ℝ) : ℝ :=
   ∑ l : Fin L, V l ^ 2
 
@@ -1074,6 +1094,7 @@ theorem specularPower_nonneg {L : ℕ} (V : Fin L → ℝ) :
 
 /-- Specular-to-diffuse power ratio `K_L = Ω_L / Ω₀` for specular amplitudes `V` and diffuse
 multipath mean power `Ω₀`. -/
+@[nolint defsWithUnderscore]
 def rayPowerRatio {L : ℕ} (V : Fin L → ℝ) (Ω₀ : ℝ) : ℝ :=
   specularPower V / Ω₀
 

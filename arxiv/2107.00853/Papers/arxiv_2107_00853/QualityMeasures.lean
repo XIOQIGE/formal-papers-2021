@@ -18,7 +18,7 @@ public import Papers.arxiv_2107_00853.ConjugateDetection
 
 Formalization of multi-user MIMO downlink quality metrics—per-symbol and conjugate-detection SINR,
 Shannon spectral efficiency, geometric-mean effective SINR, sum and minimum spectral efficiency,
-and single-user SINR benchmarks—from Section 2.1.5 (`\label{sec_QM}`, lines 356–430) of Bobrov,
+and single-user SINR benchmarks—from Section 2.1.5 (lines 356–430) of Bobrov,
 Chinyaev, Kuznetsov, Lu, Minenkov, Troshin, Yudakov, and Zaev (`arXiv:2107.00853v6`).
 
 ## Main declarations
@@ -53,21 +53,20 @@ Chinyaev, Kuznetsov, Lu, Minenkov, Troshin, Yudakov, and Zaev (`arXiv:2107.00853
 ## Source correspondence
 
 Corresponds to `interacttfssample_cond.tex` (`arXiv:2107.00853v6`):
-- Section 2.1.5 (`\label{sec_QM}`, lines 364–376): `symbolSINR`, `conjSINR`, and
-  `symbolSINR_eq_conjSINR` (`\eqref{Symbol SINR}`, Corollary 2.5 `\label{SINR_conj}`).
-- Section 2.1.5 (`\label{sec_QM}`, lines 388–416): `shannonSE`, `userSE`, `effSINR`, `logb_effSINR`,
+- Section 2.1.5 (lines 364–376): `symbolSINR`, `conjSINR`, and
+  `symbolSINR_eq_conjSINR` (Eq. (14), Corollary 2.5 Eq. (15)).
+- Section 2.1.5 (lines 388–416): `shannonSE`, `userSE`, `effSINR`, `logb_effSINR`,
   `conjEffSINR`, `effSINR_eq_conjEffSINR`, `sumSE`, `conjSumSE`, `sumSE_eq_conjSumSE`, `minSE`,
-  and `minSINR` (`\eqref{f:sek}`, `\eqref{f:SE}`, `\eqref{f:SINReff}`, `\eqref{J_SE}`,
-  `\eqref{Min SE}`).
-- Section 2.1.5 (`\label{sec_QM}`, lines 421–430): `suSINR`, `avSUSINR`, and
-  `singleUser_conjEffSINR_eq_suSINR` (`\eqref{SU SINR}`).
+  and `minSINR` (Eqs. (16)–(20)).
+- Section 2.1.5 (lines 421–430): `suSINR`, `avSUSINR`, and
+  `singleUser_conjEffSINR_eq_suSINR` (Eq. (22)).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2107_00853
 
@@ -77,8 +76,9 @@ open scoped ComplexConjugate ComplexOrder Matrix
 
 section SINR
 
-/-- Per-symbol Signal-to-Interference-and-Noise Ratio (`\eqref{Symbol SINR}`) for precoder `W`,
+/-- Per-symbol Signal-to-Interference-and-Noise Ratio (Eq. (14)) for precoder `W`,
 user channel `Hk`, receive combining vector `gl`, noise amplitude `σ`, and symbol index `l`. -/
+@[expose]
 noncomputable def symbolSINR {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {r T : ℕ}
     (W : Matrix (Fin T) ιL ℂ) (Hk : Matrix (Fin r) (Fin T) ℂ)
     (gl : Fin r → ℂ) (σ : ℝ) (l : ιL) : ℝ :=
@@ -115,8 +115,9 @@ theorem symbolSINR_nonneg {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {r T : �
     (add_nonneg (Finset.sum_nonneg fun _ _ ↦ Complex.normSq_nonneg _)
       (mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun _ _ ↦ Complex.normSq_nonneg _)))
 
-/-- Conjugate-detection per-symbol SINR (`\eqref{SINR_conj}`) expressed in terms of the right
+/-- Conjugate-detection per-symbol SINR (Eq. (15)) expressed in terms of the right
 singular row vector `vl`, singular value `sl`, precoder `W`, and noise amplitude `σ`. -/
+@[expose]
 noncomputable def conjSINR {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     (W : Matrix (Fin T) ιL ℂ) (vl : Fin T → ℂ) (sl σ : ℝ) (l : ιL) : ℝ :=
   Complex.normSq (vl ⬝ᵥ fun t ↦ W t l) /
@@ -240,7 +241,7 @@ theorem symbolSINR_eq_conjSINR {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {r 
 
 /-- Under per-user reduced SVD `IsUserReducedSVD Hk Uk sk Vk` and stream truncation `Lk ≤ Rk` with
 nonzero retained singular value `truncSingVals s hLR k l ≠ 0`, `userConjDetector` reduces
-`symbolSINR` directly to `conjSINR` (`\eqref{SINR_conj}`). -/
+`symbolSINR` directly to `conjSINR` (Eq. (15)). -/
 theorem symbolSINR_userConjDetector_eq_conjSINR {K T : ℕ} {R L : Fin K → ℕ}
     (W : Matrix (Fin T) (Σ k, Fin (L k)) ℂ)
     {H : ∀ k, Matrix (Fin (R k)) (Fin T) ℂ}
@@ -265,7 +266,8 @@ end SINR
 
 section SpectralEfficiency
 
-/-- Single-stream Shannon spectral efficiency `log₂ (1 + sinr)` (`\eqref{f:sek}`). -/
+/-- Single-stream Shannon spectral efficiency `log₂ (1 + sinr)` (Eq. (16)). -/
+@[expose]
 noncomputable def shannonSE (sinr : ℝ) : ℝ :=
   Real.logb 2 (1 + sinr)
 
@@ -288,7 +290,8 @@ theorem shannonSE_strictMono : StrictMonoOn shannonSE {x : ℝ | 0 ≤ x} := by
   exact Real.strictMonoOn_logb (by norm_num) (by simp only [Set.mem_Ioi]; linarith [hx.out])
     (by simp only [Set.mem_Ioi]; linarith [hy.out]) (by linarith)
 
-/-- Per-user spectral efficiency `L_k * log₂ (1 + sinrEff)` (`\eqref{f:SE}`). -/
+/-- Per-user spectral efficiency `L_k * log₂ (1 + sinrEff)` (Eq. (17)). -/
+@[expose]
 noncomputable def userSE (Lk : ℕ) (sinrEff : ℝ) : ℝ :=
   (Lk : ℝ) * shannonSE sinrEff
 
@@ -307,7 +310,8 @@ theorem userSE_nonneg (Lk : ℕ) {sinrEff : ℝ} (hsinr : 0 ≤ sinrEff) :
   rw [userSE_def]
   exact mul_nonneg (Nat.cast_nonneg Lk) (shannonSE_nonneg hsinr)
 
-/-- Geometric-mean effective SINR for user `k` (`\eqref{f:SINReff}`). -/
+/-- Geometric-mean effective SINR for user `k` (Eq. (18)). -/
+@[expose]
 noncomputable def effSINR {K T : ℕ} {R L : Fin K → ℕ}
     (W : Matrix (Fin T) (Σ k, Fin (L k)) ℂ) (k : Fin K)
     (Hk : Matrix (Fin (R k)) (Fin T) ℂ)
@@ -363,6 +367,7 @@ theorem logb_effSINR {K T : ℕ} {R L : Fin K → ℕ}
     Finset.sum_div]
 
 /-- Conjugate-detection geometric-mean effective SINR for user `k`. -/
+@[expose]
 noncomputable def conjEffSINR {K T : ℕ} {L : Fin K → ℕ}
     (W : Matrix (Fin T) (Σ k, Fin (L k)) ℂ)
     (V : Matrix (Σ k, Fin (L k)) (Fin T) ℂ)
@@ -440,7 +445,8 @@ theorem effSINR_userConjDetector_eq_conjEffSINR {K T : ℕ} {R L : Fin K → ℕ
     (fun l r ↦ userConjDetector_apply (s k) (U k) (hLR k) l r)
     (fun _ _ ↦ rfl) (fun _ ↦ rfl)
 
-/-- Sum of per-user spectral efficiencies across all `K` users (`\eqref{J_SE}`). -/
+/-- Sum of per-user spectral efficiencies across all `K` users (Eq. (19)). -/
+@[expose]
 noncomputable def sumSE {K T : ℕ} {R L : Fin K → ℕ}
     (W : Matrix (Fin T) (Σ k, Fin (L k)) ℂ)
     (H : ∀ k, Matrix (Fin (R k)) (Fin T) ℂ)
@@ -463,6 +469,7 @@ theorem sumSE_apply {K T : ℕ} {R L : Fin K → ℕ}
     sumSE W H G σ = ∑ k : Fin K, userSE (L k) (effSINR (R := R) W k (H k) (G k) σ) := rfl
 
 /-- Sum of conjugate-detection per-user spectral efficiencies across all `K` users. -/
+@[expose]
 noncomputable def conjSumSE {K T : ℕ} {L : Fin K → ℕ}
     (W : Matrix (Fin T) (Σ k, Fin (L k)) ℂ)
     (V : Matrix (Σ k, Fin (L k)) (Fin T) ℂ)
@@ -523,7 +530,8 @@ theorem sumSE_userConjDetector_eq_conjSumSE {K T : ℕ} {R L : Fin K → ℕ}
   exact Finset.sum_congr rfl fun k _ ↦
     congrArg (userSE (L k)) (effSINR_userConjDetector_eq_conjEffSINR W hLR hSVD σ k (hs k))
 
-/-- Worst-user spectral efficiency `min_k SE_k` (`\eqref{Min SE}`). -/
+/-- Worst-user spectral efficiency `min_k SE_k` (Eq. (20)). -/
+@[expose]
 noncomputable def minSE {K T : ℕ} [NeZero K] {R L : Fin K → ℕ}
     (W : Matrix (Fin T) (Σ k, Fin (L k)) ℂ)
     (H : ∀ k, Matrix (Fin (R k)) (Fin T) ℂ)
@@ -577,7 +585,8 @@ theorem minSE_mul_card_le_sumSE {K T : ℕ} [NeZero K] {R L : Fin K → ℕ}
         Finset.sum_le_sum fun k _ ↦ minSE_le W H G σ k
     _ = sumSE W H G σ := (sumSE_def W H G σ).symm
 
-/-- Worst-symbol SINR `min_j SINR_j` across all transmitted streams (`\eqref{Min SE}`). -/
+/-- Worst-symbol SINR `min_j SINR_j` across all transmitted streams (Eq. (20)). -/
+@[expose]
 noncomputable def minSINR {K T : ℕ} {R L : Fin K → ℕ}
     [Nonempty (Σ k : Fin K, Fin (L k))]
     (W : Matrix (Fin T) (Σ k, Fin (L k)) ℂ)
@@ -631,8 +640,9 @@ end SpectralEfficiency
 
 section SingleUserSINR
 
-/-- Single-User SINR (`\eqref{SU SINR}`) for a user with `Lk` streams, singular values `sk`,
+/-- Single-User SINR (Eq. (21)) for a user with `Lk` streams, singular values `sk`,
 noise amplitude `σ`, and total power `P`. -/
+@[expose]
 noncomputable def suSINR {Lk : ℕ} (sk : Fin Lk → ℝ) (σ P : ℝ) : ℝ :=
   (P / ((Lk : ℝ) * σ ^ 2)) * (∏ l : Fin Lk, sk l ^ 2) ^ ((Lk : ℝ)⁻¹)
 
@@ -652,7 +662,8 @@ theorem suSINR_nonneg {Lk : ℕ} (sk : Fin Lk → ℝ) (σ P : ℝ) (hP : 0 ≤ 
   exact mul_nonneg (div_nonneg hP (mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)))
     (Real.rpow_nonneg (Finset.prod_nonneg fun _ _ ↦ sq_nonneg _) _)
 
-/-- Geometric average of Single-User SINRs across `K` users (`\eqref{SU SINR}`). -/
+/-- Geometric average of Single-User SINRs across `K` users (Eq. (22)). -/
+@[expose]
 noncomputable def avSUSINR {K : ℕ} {L : Fin K → ℕ} (s : ∀ k, Fin (L k) → ℝ) (σ P : ℝ) : ℝ :=
   (∏ k : Fin K, suSINR (s k) σ P) ^ ((K : ℝ)⁻¹)
 

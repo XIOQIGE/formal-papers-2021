@@ -10,13 +10,15 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2104_12942.OddCharHalfPow
+public import Papers.arxiv_2104_12942.Defs
+public import Mathlib.Data.Nat.PadicValNat
 
-import Mathlib.Data.Nat.PadicValNat
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2104_12942.OddCharHalfPow
+import Papers.arxiv_2104_12942.OddCharHelpers
 
 /-!
 # Classification of $(-1)$-$\mathrm{PcN}$ Power Functions when $p^m \equiv 1 \pmod{4}$
@@ -35,7 +37,7 @@ This module formalizes Section 4 of Wang and Zheng (`arXiv:2104.12942v1`):
 
 ## Source correspondence
 
-- `main.tex` (Section 4, `\label{Theorem2}` & repaired Example 19).
+- `main.tex` (Section 4, Theorem 18 & repaired Example 19).
 
 ## Formalization Notes
 
@@ -46,7 +48,7 @@ This module formalizes Section 4 of Wang and Zheng (`arXiv:2104.12942v1`):
   formalized in `Papers/arxiv_2104_12942/Errata.lean`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Polynomial
 

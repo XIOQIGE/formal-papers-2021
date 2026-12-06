@@ -44,18 +44,18 @@ standard Lean axioms:
 
 - `SGPMNonMon4Junho2021.tex` (`arXiv:2106.04786v1`), Section 5.2
   (`SubSec:IterCompArm`, lines 813–849):
-  - `` (lines 817–827): `evalCount`, `evalCount_le`.
-  - Theorem at line 831 (lines 831–839): `exists_eps_stationary_evalCount_le`.
-  - Theorem at line 841 (lines 841–848): `exists_eps_optimal_evalCount_le_metricGrowth`,
+  - Lemma 22 (`SGPMNonMon4Junho2021.tex:817–827`): `evalCount`, `evalCount_le`.
+  - Theorem 23 (`SGPMNonMon4Junho2021.tex:831–839`): `exists_eps_stationary_evalCount_le`.
+  - Theorem 24 (`SGPMNonMon4Junho2021.tex:841–848`): `exists_eps_optimal_evalCount_le_metricGrowth`,
     `exists_eps_optimal_evalCount_le`.
 
 ## Formalization Notes
 
-- Section 5.2 (Theorem at line 841): inherits the metric-growth telescoping step from Theorem
-  `` (line 793). Without controlling metric growth between $D_k$ and $D_{k+1}$,
-  the printed $\mathcal{O}(1 / \varepsilon)$ evaluation bound fails for trajectories with
-  $D_k \in \mathcal{D}_\mu$ (see `ComplexityCounterexamples.lean`). Theorem
-  `exists_eps_optimal_evalCount_le_metricGrowth` proves the bound under
+- Section 5.2 (Theorem 24 at `SGPMNonMon4Junho2021.tex:841`): inherits the metric-growth
+  telescoping step from Theorem 21 (`SGPMNonMon4Junho2021.tex:793`). Without controlling metric
+  growth between $D_k$ and $D_{k+1}$, the printed $\mathcal{O}(1 / \varepsilon)$ evaluation bound
+  fails for trajectories with $D_k \in \mathcal{D}_\mu$ (see `ComplexityCounterexamples.lean`).
+  Theorem `exists_eps_optimal_evalCount_le_metricGrowth` proves the bound under
   $D_{k+1} \le (1 + \eta_k) D_k$ ($\eta_k \ge 0$, $\sum_j \eta_j < \infty$), and
   `exists_eps_optimal_evalCount_le` specializes to $D_{k+1} \le D_k$.
 -/
@@ -76,6 +76,7 @@ section EvalCount
 /-- Cumulative number of objective function evaluations
 $N_k = 1 + \sum_{\ell=0}^k (j(\ell) + 1)$ performed through iteration $k \ge 0$ of an inexact
 scaled gradient trajectory. -/
+@[nolint defsWithUnderscore]
 def evalCount (traj : InexProjSGPTrajectory n) (k : ℕ) : ℕ :=
   1 + ∑ l ∈ Finset.range (k + 1), (traj.backtrackCount l + 1)
 

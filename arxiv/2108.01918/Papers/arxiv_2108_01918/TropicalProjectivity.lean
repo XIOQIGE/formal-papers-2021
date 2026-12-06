@@ -30,7 +30,8 @@ Formalization of Section 4 of Ayush Kumar Tewari, *Fundamental Theorem of Projec
 over Semirings* (`arXiv:2108.01918`): classical perspectivities and projectivities in
 `ℙ K (Fin 3 → K)` (`thm_axiom_ax1`, `thm_uniq_proj`), and tropical pencils, reduced pencils,
 perspectivities, projectivities, diagram verifications, and uniqueness up to coaxial equivalence
-(`thm_uniq_proj_trop_reduced`, `thm_uniq_proj_trop`).
+(`thm_uniq_proj_trop_reduced`, `thm_uniq_proj_trop`, `thm_uniq_proj_trop_sameRay`,
+`nonvacuity_thm_uniq_proj_trop`).
 
 All results are proved under standard Lean axioms with zero `sorry`.
 -/
@@ -749,7 +750,14 @@ noncomputable def TropicalPencil.allPoints (P : TropicalPencil) : Finset (ℝ ×
   classical exact P.ptsDiag ∪ P.ptsNegX ∪ P.ptsNegY
 theorem TropicalPencil.mem_allPoints (P : TropicalPencil) {p : ℝ × ℝ} :
     p ∈ P.allPoints ↔ p ∈ P.ptsDiag ∨ p ∈ P.ptsNegX ∨ p ∈ P.ptsNegY := by
-  classical simp only [TropicalPencil.allPoints, Finset.mem_union, or_assoc]
+  classical
+  change p ∈ P.ptsDiag ∪ P.ptsNegX ∪ P.ptsNegY ↔ _
+  simp only [Finset.mem_union, or_assoc]
+
+theorem TropicalPencil.mem_allPoints_of_mem_ptsOnRay (P : TropicalPencil) {r : TropicalRay}
+    {p : ℝ × ℝ} (hp : p ∈ P.ptsOnRay r) : p ∈ P.allPoints :=
+  P.mem_allPoints.mpr <| by
+    cases r <;> [exact Or.inr (Or.inl hp); exact Or.inr (Or.inr hp); exact Or.inl hp]
 /-- A tropical pencil `l(p, q, r)` has total cardinality `n = p + q + r`. -/
 theorem TropicalPencil.card_allPoints (P : TropicalPencil) :
     P.allPoints.card = P.ptsDiag.card + P.ptsNegX.card + P.ptsNegY.card := by
@@ -1138,67 +1146,239 @@ theorem thm_uniq_proj_trop_unique_coaxial {P₁ P₂ : TropicalPencil}
           (P₁.mem_openRay_of_mem_ptsOnRay r (hR₁'.2 r))))).symm
   exact ⟨heq, fun r ↦ heq ▸ P₂.isReduction_coaxial hR₂ hR₂' (σ₁ r)⟩
 
-private noncomputable def tropicalPencilSumEquiv (P : TropicalPencil) :
-    P.allPoints ≃ (P.ptsDiag ⊕ P.ptsNegX) ⊕ P.ptsNegY := by
+private noncomputable def finsetEquivOfCardEqPointing {α : Type*} [DecidableEq α]
+    {s₁ s₂ : Finset α} (hcard : s₁.card = s₂.card) {a b : α} (ha : a ∈ s₁) (hb : b ∈ s₂) :
+    s₁ ≃ s₂ :=
+  let hcard' : (s₁.erase a).card = (s₂.erase b).card := by
+    rw [Finset.card_erase_of_mem ha, Finset.card_erase_of_mem hb, hcard]
+  let e' : s₁.erase a ≃ s₂.erase b := Finset.equivOfCardEq hcard'
+  { toFun := fun x ↦
+      if hx : x.1 = a then ⟨b, hb⟩
+      else ⟨(e' ⟨x.1, Finset.mem_erase.mpr ⟨hx, x.2⟩⟩).1,
+        Finset.mem_of_mem_erase (e' ⟨x.1, Finset.mem_erase.mpr ⟨hx, x.2⟩⟩).2⟩
+    invFun := fun y ↦
+      if hy : y.1 = b then ⟨a, ha⟩
+      else ⟨(e'.symm ⟨y.1, Finset.mem_erase.mpr ⟨hy, y.2⟩⟩).1,
+        Finset.mem_of_mem_erase (e'.symm ⟨y.1, Finset.mem_erase.mpr ⟨hy, y.2⟩⟩).2⟩
+    left_inv := fun x ↦ by
+      dsimp only
+      by_cases hx : x.1 = a
+      · simp only [hx, ↓reduceDIte]; exact Subtype.ext hx.symm
+      · have hne : (e' ⟨x.1, Finset.mem_erase.mpr ⟨hx, x.2⟩⟩).1 ≠ b :=
+          Finset.ne_of_mem_erase (e' ⟨x.1, Finset.mem_erase.mpr ⟨hx, x.2⟩⟩).2
+        simp only [hx, ↓reduceDIte, hne]
+        ext; change (e'.symm (e' ⟨x.1, Finset.mem_erase.mpr ⟨hx, x.2⟩⟩)).1 = x.1; simp
+    right_inv := fun y ↦ by
+      dsimp only
+      by_cases hy : y.1 = b
+      · simp only [hy, ↓reduceDIte]; exact Subtype.ext hy.symm
+      · have hne : (e'.symm ⟨y.1, Finset.mem_erase.mpr ⟨hy, y.2⟩⟩).1 ≠ a :=
+          Finset.ne_of_mem_erase (e'.symm ⟨y.1, Finset.mem_erase.mpr ⟨hy, y.2⟩⟩).2
+        simp only [hy, ↓reduceDIte, hne]
+        ext; change (e' (e'.symm ⟨y.1, Finset.mem_erase.mpr ⟨hy, y.2⟩⟩)).1 = y.1; simp }
+
+private lemma finsetEquivOfCardEqPointing_apply_left {α : Type*} [DecidableEq α]
+    {s₁ s₂ : Finset α} (hcard : s₁.card = s₂.card) {a b : α} (ha : a ∈ s₁) (hb : b ∈ s₂) :
+    (finsetEquivOfCardEqPointing hcard ha hb ⟨a, ha⟩).1 = b := by
+  simp [finsetEquivOfCardEqPointing]
+
+private noncomputable def tropicalPencilRaySumEquiv (P : TropicalPencil)
+    (σ : Equiv.Perm TropicalRay) :
+    P.allPoints ≃
+      (P.ptsOnRay (σ .diag) ⊕ P.ptsOnRay (σ .negX)) ⊕ P.ptsOnRay (σ .negY) := by
   classical
-  have hDX : Disjoint P.ptsDiag P.ptsNegX := P.disjoint_ptsOnRay .diag .negX (by decide)
-  have hDY : Disjoint P.ptsDiag P.ptsNegY := P.disjoint_ptsOnRay .diag .negY (by decide)
-  have hXY : Disjoint P.ptsNegX P.ptsNegY := P.disjoint_ptsOnRay .negX .negY (by decide)
+  have hmem : ∀ p ∈ P.allPoints,
+      p ∈ P.ptsOnRay (σ .diag) ∨ p ∈ P.ptsOnRay (σ .negX) ∨ p ∈ P.ptsOnRay (σ .negY) := by
+    intro p hp
+    have hor : ∃ r : TropicalRay, p ∈ P.ptsOnRay r := by
+      rcases P.mem_allPoints.mp hp with h | h | h
+      · exact ⟨.diag, h⟩
+      · exact ⟨.negX, h⟩
+      · exact ⟨.negY, h⟩
+    rcases hor with ⟨r, hr⟩
+    have hsurj : σ.symm r = .diag ∨ σ.symm r = .negX ∨ σ.symm r = .negY := by
+      cases σ.symm r <;> simp
+    rcases hsurj with h | h | h
+    · left; rw [← (Equiv.symm_apply_eq σ).mp h]; exact hr
+    · right; left; rw [← (Equiv.symm_apply_eq σ).mp h]; exact hr
+    · right; right; rw [← (Equiv.symm_apply_eq σ).mp h]; exact hr
+  have hDX : Disjoint (P.ptsOnRay (σ .diag)) (P.ptsOnRay (σ .negX)) :=
+    P.disjoint_ptsOnRay _ _ (σ.injective.ne (by decide))
+  have hDY : Disjoint (P.ptsOnRay (σ .diag)) (P.ptsOnRay (σ .negY)) :=
+    P.disjoint_ptsOnRay _ _ (σ.injective.ne (by decide))
+  have hXY : Disjoint (P.ptsOnRay (σ .negX)) (P.ptsOnRay (σ .negY)) :=
+    P.disjoint_ptsOnRay _ _ (σ.injective.ne (by decide))
   exact {
-    toFun := fun p ↦ if hd : p.1 ∈ P.ptsDiag then Sum.inl (Sum.inl ⟨p.1, hd⟩)
-      else if hx : p.1 ∈ P.ptsNegX then Sum.inl (Sum.inr ⟨p.1, hx⟩)
-      else Sum.inr ⟨p.1, ((P.mem_allPoints.mp p.2).resolve_left hd).resolve_left hx⟩
+    toFun := fun p ↦
+      if hd : p.1 ∈ P.ptsOnRay (σ .diag) then Sum.inl (Sum.inl ⟨p.1, hd⟩)
+      else if hx : p.1 ∈ P.ptsOnRay (σ .negX) then Sum.inl (Sum.inr ⟨p.1, hx⟩)
+      else Sum.inr ⟨p.1, ((hmem p.1 p.2).resolve_left hd).resolve_left hx⟩
     invFun := fun
-      | Sum.inl (Sum.inl p) => ⟨p.1, P.mem_allPoints.mpr (Or.inl p.2)⟩
-      | Sum.inl (Sum.inr p) => ⟨p.1, P.mem_allPoints.mpr (Or.inr (Or.inl p.2))⟩
-      | Sum.inr p => ⟨p.1, P.mem_allPoints.mpr (Or.inr (Or.inr p.2))⟩
+      | Sum.inl (Sum.inl p) => ⟨p.1, P.mem_allPoints_of_mem_ptsOnRay p.2⟩
+      | Sum.inl (Sum.inr p) => ⟨p.1, P.mem_allPoints_of_mem_ptsOnRay p.2⟩
+      | Sum.inr p => ⟨p.1, P.mem_allPoints_of_mem_ptsOnRay p.2⟩
     left_inv := fun p ↦ by dsimp only; split_ifs <;> rfl
-    right_inv := fun s ↦ by rcases s with (p | p) | p <;> simp [p.2,
-      Finset.disjoint_right.mp hDX, Finset.disjoint_right.mp hDY, Finset.disjoint_right.mp hXY] }
+    right_inv := fun s ↦ by
+      rcases s with (p | p) | p <;> simp [p.2,
+        Finset.disjoint_right.mp hDX, Finset.disjoint_right.mp hDY, Finset.disjoint_right.mp hXY] }
 
 /-- Fundamental theorem of tropical projectivities (`thm:uniq_proj_trop`): given compatible
-tropical pencils `P₁, P₂` with nonempty rays and three corresponding point pairs `(A r, B r)` with
-`A r ∈ P₁.line.openRay r` and `B r ∈ P₂.line.openRay (τ r)`, there exist full reductions and a
-unique ray permutation realized by a tropical projectivity matching `(A, B)` up to coaxiality,
-all matching reductions agree on the permutation and are ray-by-ray coaxial, and compatibility
-yields a ray-preserving bijection `P₁.allPoints ≃ P₂.allPoints`. -/
+tropical pencils `P₁, P₂` with nonempty rays (`hdiag₁`, `hnegX₁`, `hnegY₁`) and three
+corresponding point pairs `(A r, B r)` with `A r ∈ P₁.line.openRay r` and
+`B r ∈ P₂.line.openRay (τ r)`, there exist full reductions `R₁, R₂` and a unique ray permutation
+`σ` realized by a tropical projectivity matching `(A, B)` up to coaxiality; whenever ray
+cardinalities match along `σ`, `σ` lifts to a ray-mapping bijection `P₁.allPoints ≃ P₂.allPoints`
+extending `R₁.pt r ↦ R₂.pt (σ r)`; and all matching reductions agree on `σ` and are ray-by-ray
+coaxial. -/
 theorem thm_uniq_proj_trop {P₁ P₂ : TropicalPencil}
     (hcompat : CompatibleTropicalPencils P₁ P₂)
     (hdiag₁ : P₁.ptsDiag.Nonempty) (hnegX₁ : P₁.ptsNegX.Nonempty) (hnegY₁ : P₁.ptsNegY.Nonempty)
     (τ : Equiv.Perm TropicalRay) (A B : TropicalRay → ℝ × ℝ)
     (hA : ∀ r, A r ∈ P₁.line.openRay r) (hB : ∀ r, B r ∈ P₂.line.openRay (τ r)) :
-    (∃ R₁ R₂ : FullReducedTropicalPencil, P₁.IsReduction R₁ ∧ P₂.IsReduction R₂ ∧
-      ∃! σ : Equiv.Perm TropicalRay,
+    (∃ R₁ R₂ : FullReducedTropicalPencil, ∃ hR₁ : P₁.IsReduction R₁, P₂.IsReduction R₂ ∧
+      (∃! σ : Equiv.Perm TropicalRay,
         IsTropicalProjectivity R₁ R₂ σ ∧ RespectsCorrespondingPairs R₁ R₂ σ A B) ∧
+      (∀ σ : Equiv.Perm TropicalRay,
+        IsTropicalProjectivity R₁ R₂ σ → RespectsCorrespondingPairs R₁ R₂ σ A B →
+        (∀ r, (P₁.ptsOnRay r).card = (P₂.ptsOnRay (σ r)).card) →
+        ∃ e : P₁.allPoints ≃ P₂.allPoints,
+          (∀ r : TropicalRay,
+            (e ⟨R₁.pt r, P₁.mem_allPoints_of_mem_ptsOnRay
+              ((P₁.isReduction_iff.mp hR₁).2 r)⟩ : ℝ × ℝ) = R₂.pt (σ r)) ∧
+          (∀ r : TropicalRay, ∀ p : P₁.allPoints,
+            (p : ℝ × ℝ) ∈ P₁.ptsOnRay r → (e p : ℝ × ℝ) ∈ P₂.ptsOnRay (σ r)))) ∧
     (∀ R₁ R₁' R₂ R₂' σ₁ σ₂,
       P₁.IsReduction R₁ → P₁.IsReduction R₁' → P₂.IsReduction R₂ → P₂.IsReduction R₂' →
       RespectsCorrespondingPairs R₁ R₂ σ₁ A B → RespectsCorrespondingPairs R₁' R₂' σ₂ A B →
-      σ₁ = σ₂ ∧ ∀ r, CoaxialPoints (R₂.pt (σ₁ r)) (R₂'.pt (σ₂ r))) ∧
-    (∃ e : P₁.allPoints ≃ P₂.allPoints, ∀ r : TropicalRay, ∀ p : P₁.allPoints,
-      (p : ℝ × ℝ) ∈ P₁.ptsOnRay r → (e p : ℝ × ℝ) ∈ P₂.ptsOnRay r) := by
+      σ₁ = σ₂ ∧ ∀ r, CoaxialPoints (R₂.pt (σ₁ r)) (R₂'.pt (σ₂ r))) := by
+  classical
   refine ⟨?_, fun _ _ _ _ _ _ h1 h2 h3 h4 h5 h6 ↦
-    thm_uniq_proj_trop_unique_coaxial h1 h2 h3 h4 hA (fun r ↦ ⟨τ r, hB r⟩) h5 h6, ?_⟩
-  · obtain ⟨R₁, hR₁⟩ := P₁.exists_fullReduction hdiag₁ hnegX₁ hnegY₁
-    obtain ⟨R₂, hR₂⟩ := P₂.exists_fullReduction
-      (Finset.card_pos.mp (hcompat.2.1 ▸ Finset.card_pos.mpr hdiag₁))
-      (Finset.card_pos.mp (hcompat.2.2.1 ▸ Finset.card_pos.mpr hnegX₁))
-      (Finset.card_pos.mp (hcompat.2.2.2 ▸ Finset.card_pos.mpr hnegY₁))
-    have hrespτ : RespectsCorrespondingPairs R₁ R₂ τ A B := fun r _ ↦
-      P₂.line.coaxialPoints_of_mem_openRay (P₂.mem_openRay_of_mem_ptsOnRay _ (hR₂.2 _)) (hB r)
-    exact ⟨R₁, R₂, hR₁, hR₂, τ, ⟨isTropicalProjectivity_all R₁ R₂ τ, hrespτ⟩,
-      fun σ ⟨_, hresp⟩ ↦ (thm_uniq_proj_trop_unique_coaxial hR₁ hR₁ hR₂ hR₂ hA
-        (fun r ↦ ⟨τ r, hB r⟩) hresp hrespτ).1⟩
-  · let eD := Finset.equivOfCardEq hcompat.2.1; let eX := Finset.equivOfCardEq hcompat.2.2.1
-    let eY := Finset.equivOfCardEq hcompat.2.2.2; let e1 := tropicalPencilSumEquiv P₁
-    let e2 := tropicalPencilSumEquiv P₂; let eMid := Equiv.sumCongr (Equiv.sumCongr eD eX) eY
-    refine ⟨(e1.trans eMid).trans e2.symm, fun r p hp ↦ ?_⟩
-    have hinv : ∀ s, e1.symm s = p → e1 p = s := fun _ hs ↦ e1.symm.injective (by simp [hs])
-    cases r <;> [
-      (change (e2.symm (eMid (e1 p)) : ℝ × ℝ) ∈ P₂.ptsNegX
-       rw [hinv (Sum.inl (Sum.inr ⟨p.1, hp⟩)) rfl]; exact (eX ⟨p.1, hp⟩).2);
-      (change (e2.symm (eMid (e1 p)) : ℝ × ℝ) ∈ P₂.ptsNegY
-       rw [hinv (Sum.inr ⟨p.1, hp⟩) rfl]; exact (eY ⟨p.1, hp⟩).2);
-      (change (e2.symm (eMid (e1 p)) : ℝ × ℝ) ∈ P₂.ptsDiag
-       rw [hinv (Sum.inl (Sum.inl ⟨p.1, hp⟩)) rfl]; exact (eD ⟨p.1, hp⟩).2)]
+    thm_uniq_proj_trop_unique_coaxial h1 h2 h3 h4 hA (fun r ↦ ⟨τ r, hB r⟩) h5 h6⟩
+  obtain ⟨R₁, hR₁⟩ := P₁.exists_fullReduction hdiag₁ hnegX₁ hnegY₁
+  obtain ⟨R₂, hR₂⟩ := P₂.exists_fullReduction
+    (Finset.card_pos.mp (hcompat.2.1 ▸ Finset.card_pos.mpr hdiag₁))
+    (Finset.card_pos.mp (hcompat.2.2.1 ▸ Finset.card_pos.mpr hnegX₁))
+    (Finset.card_pos.mp (hcompat.2.2.2 ▸ Finset.card_pos.mpr hnegY₁))
+  have hrespτ : RespectsCorrespondingPairs R₁ R₂ τ A B := fun r _ ↦
+    P₂.line.coaxialPoints_of_mem_openRay (P₂.mem_openRay_of_mem_ptsOnRay _ (hR₂.2 _)) (hB r)
+  have huniq : ∀ σ : Equiv.Perm TropicalRay,
+      RespectsCorrespondingPairs R₁ R₂ σ A B → σ = τ := fun σ hresp ↦
+    (thm_uniq_proj_trop_unique_coaxial hR₁ hR₁ hR₂ hR₂ hA (fun r ↦ ⟨τ r, hB r⟩) hresp hrespτ).1
+  refine ⟨R₁, R₂, hR₁, hR₂, ⟨τ, ⟨isTropicalProjectivity_all R₁ R₂ τ, hrespτ⟩,
+    fun σ ⟨_, hresp⟩ ↦ huniq σ hresp⟩, fun σ _ _ hcard ↦ ?_⟩
+  let eD := finsetEquivOfCardEqPointing (hcard .diag) (hR₁.2 .diag) (hR₂.2 (σ .diag))
+  let eX := finsetEquivOfCardEqPointing (hcard .negX) (hR₁.2 .negX) (hR₂.2 (σ .negX))
+  let eY := finsetEquivOfCardEqPointing (hcard .negY) (hR₁.2 .negY) (hR₂.2 (σ .negY))
+  let e1 : P₁.allPoints ≃ (P₁.ptsOnRay .diag ⊕ P₁.ptsOnRay .negX) ⊕ P₁.ptsOnRay .negY :=
+    tropicalPencilRaySumEquiv P₁ (Equiv.refl TropicalRay)
+  let e2 := tropicalPencilRaySumEquiv P₂ σ
+  let eMid := Equiv.sumCongr (Equiv.sumCongr eD eX) eY
+  let e : P₁.allPoints ≃ P₂.allPoints := (e1.trans eMid).trans e2.symm
+  refine ⟨e, fun r ↦ ?_, fun r p hp ↦ ?_⟩
+  · cases r with
+    | diag =>
+      have hs : e1 ⟨R₁.pt .diag, P₁.mem_allPoints_of_mem_ptsOnRay
+          ((P₁.isReduction_iff.mp hR₁).2 .diag)⟩ =
+          Sum.inl (Sum.inl ⟨R₁.pt .diag, (P₁.isReduction_iff.mp hR₁).2 .diag⟩) :=
+        e1.eq_symm_apply.mp rfl
+      change (e2.symm (eMid (e1 ⟨R₁.pt .diag, _⟩)) : ℝ × ℝ) = R₂.pt (σ .diag)
+      rw [hs]
+      exact finsetEquivOfCardEqPointing_apply_left (hcard .diag) (hR₁.2 .diag) (hR₂.2 (σ .diag))
+    | negX =>
+      have hs : e1 ⟨R₁.pt .negX, P₁.mem_allPoints_of_mem_ptsOnRay
+          ((P₁.isReduction_iff.mp hR₁).2 .negX)⟩ =
+          Sum.inl (Sum.inr ⟨R₁.pt .negX, (P₁.isReduction_iff.mp hR₁).2 .negX⟩) :=
+        e1.eq_symm_apply.mp rfl
+      change (e2.symm (eMid (e1 ⟨R₁.pt .negX, _⟩)) : ℝ × ℝ) = R₂.pt (σ .negX)
+      rw [hs]
+      exact finsetEquivOfCardEqPointing_apply_left (hcard .negX) (hR₁.2 .negX) (hR₂.2 (σ .negX))
+    | negY =>
+      have hs : e1 ⟨R₁.pt .negY, P₁.mem_allPoints_of_mem_ptsOnRay
+          ((P₁.isReduction_iff.mp hR₁).2 .negY)⟩ =
+          Sum.inr ⟨R₁.pt .negY, (P₁.isReduction_iff.mp hR₁).2 .negY⟩ :=
+        e1.eq_symm_apply.mp rfl
+      change (e2.symm (eMid (e1 ⟨R₁.pt .negY, _⟩)) : ℝ × ℝ) = R₂.pt (σ .negY)
+      rw [hs]
+      exact finsetEquivOfCardEqPointing_apply_left (hcard .negY) (hR₁.2 .negY) (hR₂.2 (σ .negY))
+  · cases r with
+    | diag =>
+      have hs : e1 p = Sum.inl (Sum.inl ⟨p.1, hp⟩) := e1.eq_symm_apply.mp rfl
+      change (e2.symm (eMid (e1 p)) : ℝ × ℝ) ∈ P₂.ptsOnRay (σ .diag)
+      rw [hs]; exact (eD ⟨p.1, hp⟩).2
+    | negX =>
+      have hs : e1 p = Sum.inl (Sum.inr ⟨p.1, hp⟩) := e1.eq_symm_apply.mp rfl
+      change (e2.symm (eMid (e1 p)) : ℝ × ℝ) ∈ P₂.ptsOnRay (σ .negX)
+      rw [hs]; exact (eX ⟨p.1, hp⟩).2
+    | negY =>
+      have hs : e1 p = Sum.inr ⟨p.1, hp⟩ := e1.eq_symm_apply.mp rfl
+      change (e2.symm (eMid (e1 p)) : ℝ × ℝ) ∈ P₂.ptsOnRay (σ .negY)
+      rw [hs]; exact (eY ⟨p.1, hp⟩).2
+
+/-- Same-ray specialization of `thm_uniq_proj_trop` (`τ = 1`, matching the proof construction at
+`fund_thm_trop_proj.tex:1283`), where compatibility automatically yields the coupled full-pencil
+bijection `P₁.allPoints ≃ P₂.allPoints` extending `R₁.pt r ↦ R₂.pt r`. -/
+theorem thm_uniq_proj_trop_sameRay {P₁ P₂ : TropicalPencil}
+    (hcompat : CompatibleTropicalPencils P₁ P₂)
+    (hdiag₁ : P₁.ptsDiag.Nonempty) (hnegX₁ : P₁.ptsNegX.Nonempty) (hnegY₁ : P₁.ptsNegY.Nonempty)
+    (A B : TropicalRay → ℝ × ℝ)
+    (hA : ∀ r, A r ∈ P₁.line.openRay r) (hB : ∀ r, B r ∈ P₂.line.openRay r) :
+    ∃ R₁ R₂ : FullReducedTropicalPencil, ∃ hR₁ : P₁.IsReduction R₁, P₂.IsReduction R₂ ∧
+      IsTropicalProjectivity R₁ R₂ (Equiv.refl TropicalRay) ∧
+      RespectsCorrespondingPairs R₁ R₂ (Equiv.refl TropicalRay) A B ∧
+      (∀ σ : Equiv.Perm TropicalRay,
+        IsTropicalProjectivity R₁ R₂ σ →
+        RespectsCorrespondingPairs R₁ R₂ σ A B → σ = Equiv.refl TropicalRay) ∧
+      (∃ e : P₁.allPoints ≃ P₂.allPoints,
+        (∀ r : TropicalRay,
+          (e ⟨R₁.pt r, P₁.mem_allPoints_of_mem_ptsOnRay
+            ((P₁.isReduction_iff.mp hR₁).2 r)⟩ : ℝ × ℝ) = R₂.pt r) ∧
+        (∀ r : TropicalRay, ∀ p : P₁.allPoints,
+          (p : ℝ × ℝ) ∈ P₁.ptsOnRay r → (e p : ℝ × ℝ) ∈ P₂.ptsOnRay r)) := by
+  classical
+  have hmain := thm_uniq_proj_trop hcompat hdiag₁ hnegX₁ hnegY₁ (Equiv.refl TropicalRay) A B hA hB
+  rcases hmain.1 with ⟨R₁, R₂, hR₁, hR₂, ⟨σ₀, ⟨hproj₀, hresp₀⟩, huniq₀⟩, hbij⟩
+  have hσ₀ : σ₀ = Equiv.refl TropicalRay := by
+    refine (huniq₀ (Equiv.refl TropicalRay)
+      ⟨isTropicalProjectivity_all R₁ R₂ _, fun r _ ↦ ?_⟩).symm
+    exact P₂.line.coaxialPoints_of_mem_openRay (P₂.mem_openRay_of_mem_ptsOnRay r (hR₂.2 r)) (hB r)
+  subst hσ₀
+  have hcard : ∀ r, (P₁.ptsOnRay r).card = (P₂.ptsOnRay ((Equiv.refl TropicalRay) r)).card := by
+    intro r; cases r <;> [exact hcompat.2.2.1; exact hcompat.2.2.2; exact hcompat.2.1]
+  obtain ⟨e, heR, heray⟩ := hbij (Equiv.refl TropicalRay) hproj₀ hresp₀ hcard
+  exact ⟨R₁, R₂, hR₁, hR₂, hproj₀, hresp₀, fun σ h1 h2 ↦ huniq₀ σ ⟨h1, h2⟩, ⟨e, heR, heray⟩⟩
+
+/-- Non-vacuity witness for `thm_uniq_proj_trop` and `thm_uniq_proj_trop_sameRay` on the two
+non-coaxial tropical pencils from `fig:perspectivity` (`(0, 0)` and `(12, 4)`). -/
+theorem nonvacuity_thm_uniq_proj_trop :
+    ∃ (P₁ P₂ : TropicalPencil) (A B : TropicalRay → ℝ × ℝ),
+      CompatibleTropicalPencils P₁ P₂ ∧
+      P₁.ptsDiag.Nonempty ∧ P₁.ptsNegX.Nonempty ∧ P₁.ptsNegY.Nonempty ∧
+      (∀ r, A r ∈ P₁.line.openRay r) ∧ (∀ r, B r ∈ P₂.line.openRay r) := by
+  let L₁ : TropicalLine := ⟨(0, 0)⟩
+  let L₂ : TropicalLine := ⟨(12, 4)⟩
+  let P₁ : TropicalPencil :=
+    { line := L₁
+      ptsDiag := {(2, 2)}
+      ptsNegX := {(-2, 0)}
+      ptsNegY := {(0, -2)}
+      mem_diag := fun p hp ↦ by simp only [Finset.mem_singleton] at hp; subst hp; norm_num [L₁]
+      mem_negX := fun p hp ↦ by simp only [Finset.mem_singleton] at hp; subst hp; norm_num [L₁]
+      mem_negY := fun p hp ↦ by simp only [Finset.mem_singleton] at hp; subst hp; norm_num [L₁] }
+  let P₂ : TropicalPencil :=
+    { line := L₂
+      ptsDiag := {(15, 7)}
+      ptsNegX := {(9, 4)}
+      ptsNegY := {(12, 2)}
+      mem_diag := fun p hp ↦ by simp only [Finset.mem_singleton] at hp; subst hp; norm_num [L₂]
+      mem_negX := fun p hp ↦ by simp only [Finset.mem_singleton] at hp; subst hp; norm_num [L₂]
+      mem_negY := fun p hp ↦ by simp only [Finset.mem_singleton] at hp; subst hp; norm_num [L₂] }
+  let A : TropicalRay → ℝ × ℝ | .diag => (2, 2) | .negX => (-2, 0) | .negY => (0, -2)
+  let B : TropicalRay → ℝ × ℝ | .diag => (15, 7) | .negX => (9, 4) | .negY => (12, 2)
+  refine ⟨P₁, P₂, A, B, ⟨?_, rfl, rfl, rfl⟩, ⟨(2, 2), by simp [P₁]⟩,
+    ⟨(-2, 0), by simp [P₁]⟩, ⟨(0, -2), by simp [P₁]⟩, fun r ↦ ?_, fun r ↦ ?_⟩
+  · rw [coaxialLines_iff, coaxialPoints_iff]; norm_num [L₁, L₂]
+  · cases r <;> norm_num [A, P₁, L₁]
+  · cases r <;> norm_num [B, P₂, L₂]
+
 end TropicalProjectivities
 end Papers.arxiv_2108_01918

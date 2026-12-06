@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2103_15985.Defs
+public import Papers.arxiv_2103_15985.Discussion
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Pow
@@ -25,36 +26,39 @@ import Mathlib.Analysis.Real.Sqrt
 This module formalizes counterexamples on canonical Euclidean carriers refuting the literal
 statements of several results in Youhei Akimoto, *Saddle Point Optimization with Approximate
 Minimization Oracle* (`arXiv:2103.15985v1`), together with a sharpness theorem for the repaired
-contraction rate. All proofs use only standard Lean axioms. See `Papers/arxiv_2103_15985/README.md`
+contraction rate. All proofs use only standard Lean axioms. See `README.md`
 (Formalization Notes) for discussion and the corresponding repaired statements.
 
-- `counterexample_thm_glc_literal`: refutes literal Theorem 1 (`thm:glc`), exhibiting a globally
-  strongly convex–concave quadratic saddle problem (`δ = 0`, `\bar{σ} = 2`) and valid global
-  oracles (`ε_x = ε_y = 1/4`, `η = 3/10 < 24/79`) whose iterates diverge at exact rate `89/80`.
-- `counterexample_thm_llc_literal`: refutes literal Theorem 2 (`thm:llc`) for all local radii and
-  all neighborhoods of the saddle point, with oracle outputs remaining strictly inside the oracle
-  balls.
+- `counterexample_thm_glc_literal`: refutes literal Theorem 4.1 (`gecco.tex:401-438`), exhibiting a
+  globally strongly convex–concave quadratic saddle problem (`δ = 0`, `\bar{σ} = 2`) and valid
+  global oracles (`ε_x = ε_y = 1/4`, `η = 3/10 < 24/79`) whose iterates diverge at rate `89/80`.
+- `counterexample_thm_llc_literal`: refutes literal Theorem 4.2 (`gecco.tex:447-469`) for all local
+  radii and all neighborhoods of the saddle point, with oracle outputs remaining strictly inside
+  the oracle balls.
 - `counterexample_nonsquared_oracle_literal`: shows that omitting the `\sqrt{1 + \bar{σ}^2}`
   cross-term independently breaks the literal bound even under the stronger unsquared oracle
   contraction condition.
 - `sharpness_repaired_rate`: proves that the repaired local contraction bound
   `rateBound η s (repairedLocalErr s εBar)` is attained with exact equality for every `s ≥ 0`,
   `εBar ≥ 0`, and `η ∈ (0, 1]`.
-- `counterexample_eq_optimal_gammaStar`: refutes literal Equation (19) for `\bar{γ}^*`.
+- `counterexample_eq_optimal_gammaStar`: refutes literal Equation (17) (`gecco.tex:484`) for
+  `\bar{γ}^*`.
+- `counterexample_optimalEta_limit_sigma_zero`: shows `0 < \bar{σ}` is necessary for
+  `\eta^* \downarrow 0` as `\bar{ε} \uparrow 1` (`gecco.tex:487`).
 - `counterexample_two_step_formula`: refutes the literal two-step coordinate recurrence in
-  Section 4.3.
+  Section 4.3 (`gecco.tex:498`).
 - `counterexample_subopt_approx_lower_bound`: refutes `(1 - 2 \bar{ε}) G(x, y) ≤ F(x, y)` in
-  Section 5.1 on a 2D strongly convex–concave quadratic saddle problem.
+  Section 5.1 (`gecco.tex:555`) on a 2D strongly convex–concave quadratic saddle problem.
 -/
 
 namespace Papers.arxiv_2103_15985
 
-open Matrix
+open Filter Matrix
 open scoped Matrix.Norms.L2Operator MatrixOrder Topology
 
 public section
 
-/-- The literal expression for the optimal convergence rate `\bar{γ}^*` printed in Equation (19)
+/-- The literal expression for the optimal convergence rate `\bar{γ}^*` printed in Equation (17)
 (`gecco.tex:484`). -/
 noncomputable def paperGammaStar (σ ε : ℝ) : ℝ :=
   (σ * (1 + σ ^ 2) + (ε + ε ^ 2 * σ) * Real.sqrt (1 - ε ^ 2 + σ ^ 2)) /
@@ -454,7 +458,7 @@ private lemma signedOracle_step_quad1D (s cx cy η : ℝ) (x y : EuclideanSpace 
       Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
     ring
 
-/-! ### 1. Counterexample to Literal Theorem 1 (`thm:glc`, `gecco.tex:401-438`) -/
+/-! ### 1. Counterexample to Literal Theorem 4.1 (`gecco.tex:401-438`) -/
 
 private lemma glc_counterexample_params :
     let η : ℝ := 3 / 10
@@ -471,9 +475,9 @@ private lemma glc_counterexample_params :
     dsimp only [η, ε]
     linarith
 
-/-- Counterexample to literal Theorem 1 (`thm:glc`, `gecco.tex:401-438`): on the globally strongly
+/-- Counterexample to literal Theorem 4.1 (`gecco.tex:401-438`): on the globally strongly
 convex–concave quadratic `f(x, y) = x₀²/2 + 2 x₀ y₀ - y₀²/2` with `δ = 0`, `ε_x = ε_y = 1/4`,
-and `η = 3/10 < 24/79`, all hypotheses of literal Theorem 1 hold simultaneously, yet for every
+and `η = 3/10 < 24/79`, all hypotheses of literal Theorem 4.1 hold simultaneously, yet for every
 nonzero starting point `(x₀, y₀)` and every `t ≥ 1`,
 `\tilde{G}(x_t, y_t) = (89/80)^t \tilde{G}(x₀, y₀)` diverges exponentially to `+∞`. -/
 theorem counterexample_thm_glc_literal :
@@ -562,9 +566,9 @@ theorem counterexample_thm_glc_literal :
     · rw [hiter x0 y0 t]
       nlinarith
 
-/-! ### 2. Counterexample to Literal Theorem 2 (`thm:llc`, `gecco.tex:447-469`) -/
+/-! ### 2. Counterexample to Literal Theorem 4.2 (`gecco.tex:447-469`) -/
 
-/-- Refutation of literal Theorem 2 (`thm:llc`, `gecco.tex:447-469`): for the same `C²` locally
+/-- Refutation of literal Theorem 4.2 (`gecco.tex:447-469`): for the same `C²` locally
 strongly convex–concave quadratic `f(x, y) = x₀²/2 + 2 x₀ y₀ - y₀²/2` with `ε_x = ε_y = 1/4`
 and `η = 3/10`, for every target rate `γ ∈ (rateBound η \bar{σ} \bar{ε}, 1)`, every pair of
 radii `r_x ∈ (0, \bar{r}_x)`, `r_y ∈ (0, \bar{r}_y)`, and every neighborhood `U` of `(0, 0)`,
@@ -717,7 +721,7 @@ theorem counterexample_thm_llc_literal :
 /-! ### 3. Independent Failure Without Squared Oracle Error -/
 
 /-- Even if the oracle condition had no square on the `A`-norm, omitting the `\sqrt{1 + \bar{σ}^2}`
-cross-term factor in `eq:matrixform` independently breaks literal Theorems 1 and 2: on
+cross-term factor in Equation (24) independently breaks literal Theorems 4.1 and 4.2: on
 `f(x, y) = x₀²/2 + 10 x₀ y₀ - y₀²/2` with `ε = 1/2` and `η = 99/10000 < 4/403`, deterministic
 oracles satisfying the stronger unsquared bound `‖M(g, z) - z*‖_A ≤ ε ‖z - z*‖_A` strictly
 increase `\tilde{G}` at `(x₀, y₀) = (1, 0)`. -/
@@ -912,9 +916,9 @@ theorem sharpness_repaired_rate {s εBar η : ℝ}
   dsimp only [A, B, R, r]
   ring
 
-/-! ### 5. Counterexample to Literal Equation (19) (`gecco.tex:484`) -/
+/-! ### 5. Counterexample to Literal Equation (17) (`gecco.tex:484, 487`) -/
 
-/-- Counterexample to literal Equation (19) (`gecco.tex:484`): at `σ = 1, ε = 1/2`, the printed
+/-- Counterexample to literal Equation (17) (`gecco.tex:484`): at `σ = 1, ε = 1/2`, the printed
 formula `paperGammaStar 1 (1/2)` strictly exceeds `1`, whereas `rateBound (1/2) 1 (1/2) < 1`. -/
 theorem counterexample_eq_optimal_gammaStar :
     rateBound (1 / 2) 1 (1 / 2) < 1 ∧ 1 < paperGammaStar 1 (1 / 2) := by
@@ -933,6 +937,32 @@ theorem counterexample_eq_optimal_gammaStar :
       rw [Real.sqrt_lt' (by norm_num)]
       norm_num
     linarith
+
+/-- Counterexample showing that `0 < \bar{σ}` is necessary for `\eta^* \downarrow 0` as
+`\bar{\epsilon} \uparrow 1` (`gecco.tex:487`): for the decoupled 1D quadratic
+`f(x, y) = x₀²/2 - y₀²/2` in `\mathcal{F}(0)` with `\bar{σ} = 0`, `\eta^*(\bar{σ}, ε) = 1`
+identically for all `ε : ℝ`, so `\eta^*(\bar{σ}, ε)` does not converge to `0` as `ε ↑ 1`. -/
+theorem counterexample_optimalEta_limit_sigma_zero :
+    ∃ f : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) → ℝ,
+      InGlobalClassF 0 f 0 0 ∧
+      barSigma f 0 0 = 0 ∧
+      (∀ ε : ℝ, optimalEta (barSigma f 0 0) ε = 1) ∧
+      ¬ Tendsto (fun ε => optimalEta (barSigma f 0 0) ε) (𝓝[<] 1) (𝓝 0) := by
+  refine ⟨quad1D 0, inGlobalClassF_quad1D 0, barSigma_quad1D le_rfl, ?_, ?_⟩
+  · intro ε
+    rw [barSigma_quad1D le_rfl, optimalEta_def]
+    norm_num
+  · intro ht
+    have hev : (fun ε => optimalEta (barSigma (quad1D 0) 0 0) ε) =ᶠ[𝓝[<] (1 : ℝ)]
+        (fun _ => (1 : ℝ)) :=
+      Filter.Eventually.of_forall fun ε => by
+        dsimp only
+        rw [barSigma_quad1D le_rfl, optimalEta_def]
+        norm_num
+    have ht1 : Tendsto (fun _ : ℝ => (1 : ℝ)) (𝓝[<] (1 : ℝ)) (𝓝 (0 : ℝ)) :=
+      ht.congr' hev
+    have h01 : (0 : ℝ) = 1 := tendsto_nhds_unique ht1 tendsto_const_nhds
+    norm_num at h01
 
 /-! ### 6. Counterexample to the Literal Two-Step Recurrence (`gecco.tex:498`) -/
 

@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Ratio First Integrals and Functional Independence (Section 3)
 
-Formalizes Section 3 (`\label{section3}`, Eq. (18)–(28), and Theorem 2 `\label{teofirstintegrals}`)
+Formalizes Section 3 (Eq. (18)–(28), and Theorem 2)
 of C. Muriel and M. C. Nucci, *Generalized symmetries, first integrals, and exact solutions of
 chains of differential equations* (`arXiv:2104.04800v1`):
 
@@ -47,13 +47,13 @@ chains of differential equations* (`arXiv:2104.04800v1`):
    $C^n$ solutions of $P_n = 0$ across real ($m \in \mathbb{R}$, $u_0 > 0$), integer
    ($m \in \mathbb{Z}$, $u_0 \neq 0$), and natural ($m \in \mathbb{N}$, global) domains.
 3. **Functional independence of $I_{(n;2)}, \dots, I_{(n;n)}$
-   (Theorem 2 `\label{teofirstintegrals}`, Eq. (22)–(28))**:
+   (Theorem 2, Eq. (22)–(28))**:
    `subJacobianM`, `fullJacobianM`, exact Jacobian determinant
    $\det(\bar{\mathcal{M}}) = u_0 / (P_{n-1})^n$, and maximal row rank $n - 1$ across all three
    exponent domains, plus the explicit non-vacuity witness `theorem2_witness`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_04800
 
@@ -63,6 +63,7 @@ open Finset Matrix
 
 /-- General ratio first integral `I_{(n;i,j)} = H_{n,i} / H_{n,j} = ρ_{n,i} / ρ_{n,j}` from
 Eq. (19) of `arXiv:2104.04800v1`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ratioFirstIntegral (k m : ℝ) (n i j : ℕ) (p : JetPoint) : ℝ :=
   symPolyH k m n i p / symPolyH k m n j p
 
@@ -71,6 +72,7 @@ theorem ratioFirstIntegral_def (k m : ℝ) (n i j : ℕ) (p : JetPoint) :
 
 /-- Standard basis of `n - 1` first integrals `I_{(n;i)} = I_{(n;i,1)} = H_{n,i} / P_{n-1}`
 from Eq. (20) of `arXiv:2104.04800v1`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def firstIntegral (k m : ℝ) (n i : ℕ) (p : JetPoint) : ℝ :=
   ratioFirstIntegral k m n i 1 p
 
@@ -537,6 +539,7 @@ theorem firstIntegral_const_on_solution_nat (k : ℝ) (m : ℕ) {n i : ℕ} (hi1
 /-- `(n - 1) × (n - 1)` Jacobian submatrix
 `M̄ = ∂(I_{(n;2)}, ..., I_{(n;n)}) / ∂(u_1, ..., u_{n-1})`
 from Eq. (22)–(28) of `arXiv:2104.04800v1`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def subJacobianM (k m : ℝ) (n : ℕ) (p : JetPoint) :
     Matrix (Fin (n - 1)) (Fin (n - 1)) ℝ :=
   Matrix.of fun a b ↦ partialU (b.1 + 1) (firstIntegral k m n (a.1 + 2)) p
@@ -544,6 +547,7 @@ noncomputable def subJacobianM (k m : ℝ) (n : ℕ) (p : JetPoint) :
 /-- `(n - 1) × (n + 1)` full Jacobian matrix
 `M = ∂(I_{(n;2)}, ..., I_{(n;n)}) / ∂(t, u_0, u_1, ..., u_{n-1})` from Eq. (22) of
 `arXiv:2104.04800v1`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fullJacobianM (k m : ℝ) (n : ℕ) (p : JetPoint) :
     Matrix (Fin (n - 1)) (Fin (n + 1)) ℝ :=
   Matrix.of fun a j ↦
@@ -835,7 +839,7 @@ private lemma det_subJacobianM_aux (k m : ℝ) {n : ℕ} (hn : 2 ≤ n) {p : Jet
   rw [eq_div_iff hpow_ne]
   linarith [hdet_eq]
 
-/-- **Theorem 2 (`\label{teofirstintegrals}`, Eq. (28) `\label{determinante}`)**:
+/-- **Theorem 2 (Eq. (28))**:
 For `n ≥ 2`, `0 < u_0`, and `P_{n-1}(p) ≠ 0`, the `(n - 1) × (n - 1)` Jacobian submatrix
 `M̄ = ∂(I_{(n;2)}, ..., I_{(n;n)}) / ∂(u_1, ..., u_{n-1})` has determinant
 `det(M̄) = u_0 / (P_{n-1})^n = P_0 / (P_{n-1})^n ≠ 0`. -/
@@ -846,7 +850,7 @@ theorem det_subJacobianM (k m : ℝ) {n : ℕ} (hn : 2 ≤ n) {p : JetPoint}
     (fun b d ↦ (chainPoly_differentiableAt_coords k m d hu0).2 (b.1 + 1))
     (fun s ↦ partialU_chainPoly_self k m s hu0) hPn1
 
-/-- **Theorem 2 (`\label{teofirstintegrals}`, Eq. (28) `\label{determinante}`)** for integer
+/-- **Theorem 2 (Eq. (28))** for integer
 exponents `m : ℤ` on `{u_0 ≠ 0, P_{n-1} ≠ 0}`. -/
 theorem det_subJacobianM_int (k : ℝ) (m : ℤ) {n : ℕ} (hn : 2 ≤ n) {p : JetPoint}
     (hu0 : jetU 0 p ≠ 0) (hPn1 : chainPoly k (m : ℝ) (n - 1) p ≠ 0) :
@@ -855,7 +859,7 @@ theorem det_subJacobianM_int (k : ℝ) (m : ℤ) {n : ℕ} (hn : 2 ≤ n) {p : J
     (fun b d ↦ (chainPoly_int_differentiableAt_coords k m d hu0).2 (b.1 + 1))
     (fun s ↦ partialU_chainPoly_int_self k m s hu0) hPn1
 
-/-- Global **Theorem 2 (`\label{teofirstintegrals}`, Eq. (28) `\label{determinante}`)** for
+/-- Global **Theorem 2 (Eq. (28))** for
 natural exponents `m : ℕ` on `{P_{n-1} ≠ 0}` (valid even at `u_0 = 0`, where `det(M̄) = 0`). -/
 theorem det_subJacobianM_nat (k : ℝ) (m : ℕ) {n : ℕ} (hn : 2 ≤ n) {p : JetPoint}
     (hPn1 : chainPoly k (m : ℝ) (n - 1) p ≠ 0) :

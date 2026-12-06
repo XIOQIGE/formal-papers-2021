@@ -47,14 +47,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "See README.md (Formalization Notes: Eqs. (8)-(9) strict h > 0 domain for derivative potentials, Eq. (21) sign correction, and Eq. (32) integrand notation)"
+  divergences: "See README.md (Formalization Notes: Eqs. (8)-(9) off-patch h >= 0 derivative coverage with patch-interior h = 0 double-layer counterexample, Eq. (21) sign repair with k -> 0 limit refutations, and Eq. (32) integrand notation)"
 
 review:
   status: "agent-reviewed"

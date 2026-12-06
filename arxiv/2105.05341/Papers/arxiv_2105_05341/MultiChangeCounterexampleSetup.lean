@@ -53,10 +53,10 @@ open scoped BigOperators Topology unitInterval
 namespace Papers.arxiv_2105_05341
 
 /-- Sample space of independent horizon-indexed 3-channel binary arrays. -/
-abbrev CeOmega : Type := Π N : ℕ, Fin 3 → Fin N → ℕ
+@[nolint defsWithUnderscore] abbrev CeOmega : Type := Π N : ℕ, Fin 3 → Fin N → ℕ
 
 /-- Segmentwise Bernoulli mean matrix (`3` channels by `3` segments, summing to `1` per column). -/
-@[expose] noncomputable def ceP : Fin 3 → Fin 3 → ℝ :=
+@[nolint defsWithUnderscore, expose] noncomputable def ceP : Fin 3 → Fin 3 → ℝ :=
   ![![1 / 4, 3 / 8, 5 / 16], ![1 / 4, 3 / 8, 5 / 16], ![1 / 2, 1 / 4, 3 / 8]]
 
 /-- Definitional unfolding of `ceP`. -/
@@ -64,19 +64,19 @@ theorem ceP_def :
     ceP = ![![1 / 4, 3 / 8, 5 / 16], ![1 / 4, 3 / 8, 5 / 16], ![1 / 2, 1 / 4, 3 / 8]] := rfl
 
 /-- Channel subsets detecting change points `0` and `1`: `{0, 1}` and `{2}`. -/
-@[expose] def ceC : Fin 2 → Finset (Fin 3) := ![{0, 1}, {2}]
+@[nolint defsWithUnderscore, expose] def ceC : Fin 2 → Finset (Fin 3) := ![{0, 1}, {2}]
 
 /-- Definitional unfolding of `ceC`. -/
 theorem ceC_def : ceC = ![{0, 1}, {2}] := rfl
 
 /-- True boundary and change-point locations `[0, N / 3, 2 * N / 3, N]`. -/
-@[expose] def ceτStar (N : ℕ) : Fin 4 → ℕ := ![0, N / 3, 2 * N / 3, N]
+@[nolint defsWithUnderscore, expose] def ceτStar (N : ℕ) : Fin 4 → ℕ := ![0, N / 3, 2 * N / 3, N]
 
 /-- Definitional unfolding of `ceτStar`. -/
 theorem ceτStar_def (N : ℕ) : ceτStar N = ![0, N / 3, 2 * N / 3, N] := rfl
 
 /-- Per-channel detected change points with a `Nat.sqrt N` perturbation on channel `1`. -/
-@[expose] def ceτHatSeq (N : ℕ) (j : Fin 3) (i : Fin 2) : ℕ :=
+@[nolint defsWithUnderscore, expose] def ceτHatSeq (N : ℕ) (j : Fin 3) (i : Fin 2) : ℕ :=
   match j.1, i.1 with | 0, 0 => N / 3 | 1, 0 => N / 3 + Nat.sqrt N | 2, 1 => 2 * N / 3 | _, _ => 0
 
 /-- Definitional unfolding of `ceτHatSeq`. -/
@@ -85,7 +85,7 @@ theorem ceτHatSeq_def (N : ℕ) (j : Fin 3) (i : Fin 2) : ceτHatSeq N j i =
     | 0, 0 => N / 3 | 1, 0 => N / 3 + Nat.sqrt N | 2, 1 => 2 * N / 3 | _, _ => 0 := rfl
 
 /-- Binary indicator observation `E_t^{(j)}` extracted from `ω : CeOmega`. -/
-@[expose] def ceE (N : ℕ) (j : Fin 3) (t : ℕ) (ω : CeOmega) : ℕ :=
+@[nolint defsWithUnderscore, expose] def ceE (N : ℕ) (j : Fin 3) (t : ℕ) (ω : CeOmega) : ℕ :=
   if h : 1 ≤ t ∧ t ≤ N then (if ω N j ⟨t - 1, by omega⟩ = 1 then 1 else 0) else 0
 
 /-- Definitional unfolding of `ceE`. -/
@@ -93,7 +93,7 @@ theorem ceE_def (N : ℕ) (j : Fin 3) (t : ℕ) (ω : CeOmega) : ceE N j t ω =
     if h : 1 ≤ t ∧ t ≤ N then (if ω N j ⟨t - 1, by omega⟩ = 1 then 1 else 0) else 0 := rfl
 
 /-- True piecewise-constant Bernoulli mean for channel `j` at 1-based time `s`. -/
-@[expose] noncomputable def cepTrue (N : ℕ) (j : Fin 3) (s : ℕ) : ℝ :=
+@[nolint defsWithUnderscore, expose] noncomputable def cepTrue (N : ℕ) (j : Fin 3) (s : ℕ) : ℝ :=
   if s ≤ N / 3 then ceP j 0 else if s ≤ 2 * N / 3 then ceP j 1 else ceP j 2
 
 /-- Definitional unfolding of `cepTrue`. -/
@@ -102,7 +102,8 @@ theorem cepTrue_def (N : ℕ) (j : Fin 3) (s : ℕ) :
   rfl
 
 /-- Unit-interval Bernoulli success parameter for horizon `N`, channel `j`, and index `t`. -/
-@[expose] noncomputable def ceBernoulliParam (N : ℕ) (j : Fin 3) (t : Fin N) : unitInterval :=
+@[nolint defsWithUnderscore, expose]
+noncomputable def ceBernoulliParam (N : ℕ) (j : Fin 3) (t : Fin N) : unitInterval :=
   let q0 : Fin 3 → unitInterval := ![⟨1 / 4, by norm_num, by norm_num⟩,
     ⟨1 / 4, by norm_num, by norm_num⟩, ⟨1 / 2, by norm_num, by norm_num⟩]
   let q1 : Fin 3 → unitInterval := ![⟨3 / 8, by norm_num, by norm_num⟩,
@@ -123,7 +124,8 @@ theorem ceBernoulliParam_def (N : ℕ) (j : Fin 3) (t : Fin N) :
       if t.1 + 1 ≤ N / 3 then q0 j else if t.1 + 1 ≤ 2 * N / 3 then q1 j else q2 j := rfl
 
 /-- Finite-horizon product-Bernoulli probability measure on row `N`. -/
-@[expose] noncomputable def ceRowMeasure (N : ℕ) : Measure (Fin 3 → Fin N → ℕ) :=
+@[nolint defsWithUnderscore, expose]
+noncomputable def ceRowMeasure (N : ℕ) : Measure (Fin 3 → Fin N → ℕ) :=
   Measure.pi fun j : Fin 3 ↦ Measure.pi fun t : Fin N ↦ Ber((1 : ℕ), 0, ceBernoulliParam N j t)
 
 /-- Definitional unfolding of `ceRowMeasure`. -/
@@ -177,7 +179,7 @@ lemma tendsto_nat_div_three_add_sqrt :
   dsimp only; rw [Nat.cast_add, add_div]
 
 /-- Finite list enumerating all ordered `2`-cut tuples in `(0, N)`. -/
-def ceOrderedCutsList (N : ℕ) : List (Fin 2 → ℕ) :=
+@[nolint defsWithUnderscore] def ceOrderedCutsList (N : ℕ) : List (Fin 2 → ℕ) :=
   (((List.range N).flatMap fun a ↦ (List.range N).map fun b ↦ (a, b)).filter
     fun ab ↦ 0 < ab.1 ∧ ab.1 < ab.2).map fun ab ↦ ![ab.1, ab.2]
 
@@ -206,6 +208,7 @@ private noncomputable def ceArgminAux {α : Type*} (f : α → ℝ) (best : α) 
   | x :: xs => if f x < f best then ceArgminAux f x xs else ceArgminAux f best xs
 
 /-- Deterministic minimizer of `f` over `ceOrderedCutsList N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ceArgminCutList (f : (Fin 2 → ℕ) → ℝ) (N : ℕ) : Fin 2 → ℕ :=
   match ceOrderedCutsList N with
   | [] => ![1, 2]
@@ -376,18 +379,19 @@ lemma ce_coordSegVar_eq_zero_of_const (r : ℕ → EuclideanSpace ℝ (Fin 3))
     zero_div]
 
 /-- Concentration slack `N ^ (-3 / 8)` used in the counterexample empirical event. -/
-@[expose] noncomputable def ceDelta (N : ℕ) : ℝ := (N : ℝ) ^ (-(3 : ℝ) / 8)
+@[nolint defsWithUnderscore, expose]
+noncomputable def ceDelta (N : ℕ) : ℝ := (N : ℝ) ^ (-(3 : ℝ) / 8)
 
 /-- Definitional unfolding of `ceDelta`. -/
 theorem ceDelta_def (N : ℕ) : ceDelta N = (N : ℝ) ^ (-(3 : ℝ) / 8) := rfl
 
 /-- Long intervals `(a, b] ⊆ (0, N]` of length at least `N / 12`. -/
-def cePairs (N : ℕ) : Finset (ℕ × ℕ) :=
+@[nolint defsWithUnderscore] def cePairs (N : ℕ) : Finset (ℕ × ℕ) :=
   ((Finset.range (N + 1)) ×ˢ (Finset.range (N + 1))).filter
     (fun ab ↦ ab.1 < ab.2 ∧ N / 12 ≤ ab.2 - ab.1)
 
 /-- Bad event where at least one long interval deviates from its true mean by `ceDelta N`. -/
-def ceBadEmp (N : ℕ) : Set CeOmega :=
+@[nolint defsWithUnderscore] def ceBadEmp (N : ℕ) : Set CeOmega :=
   ⋃ j : Fin 3, ⋃ ab ∈ cePairs N,
     {ω | ceDelta N ≤ |((ab.2 - ab.1 : ℕ) : ℝ)⁻¹ * ∑ s ∈ Finset.Ioc ab.1 ab.2,
       ((ceE N j s ω : ℝ) - cepTrue N j s)|}

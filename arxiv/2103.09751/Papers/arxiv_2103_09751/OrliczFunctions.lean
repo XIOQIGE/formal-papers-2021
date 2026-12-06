@@ -126,6 +126,7 @@ private theorem tendsto_sum_zero {α ι : Type*} {l : Filter α} (s : Finset ι)
 /-- A function `φ : ℝ → ℝ` belongs to the univariate Orlicz class $\Phi$ if on $(0, \infty)$ it is
 convex, strictly decreasing, tends to $+\infty$ at $0^+$, tends to $0$ at $+\infty$, and satisfies
 $\varphi(1) = 1$. -/
+@[nolint defsWithUnderscore]
 def MemPhi (φ : ℝ → ℝ) : Prop :=
   ConvexOn ℝ (Set.Ioi (0 : ℝ)) φ ∧
     StrictAntiOn φ (Set.Ioi (0 : ℝ)) ∧
@@ -208,6 +209,7 @@ theorem MemPhi.eq_one_iff {φ : ℝ → ℝ} (hφ : MemPhi φ) {t : ℝ} (ht : 0
 
 /-- The order-reversing inverse $\varphi^{-1}(y) = \sup \{x > 0 : y \le \varphi(x)\}$ of an Orlicz
 function $\varphi$ on $(0, \infty)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def phiInv (φ : ℝ → ℝ) (y : ℝ) : ℝ :=
   sSup {x : ℝ | 0 < x ∧ y ≤ φ x}
 
@@ -286,6 +288,7 @@ theorem MemPhi.continuousOn_phiInv {φ : ℝ → ℝ} (hφ : MemPhi φ) :
 
 /-- The right-hand derivative $f'_r(a)$ of $f : \mathbb{R} \to \mathbb{R}$ at $a$, defined as
 `derivWithin f (Set.Ioi a) a`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rightDeriv (f : ℝ → ℝ) (a : ℝ) : ℝ :=
   derivWithin f (Set.Ioi a) a
 
@@ -347,6 +350,7 @@ convex and strictly positive on $(0, \infty)^m$, coordinatewise non-increasing, 
 under simultaneous strict increase of all coordinates, and along every positive ray
 $t \mapsto \varphi(x / t)$ takes a value $< 1$ at some $t > 0$ and tends to $+\infty$ as
 $t \to +\infty$. -/
+@[nolint defsWithUnderscore]
 def MemPhiMulti {m : ℕ} (φ : (Fin m → ℝ) → ℝ) : Prop :=
   0 < m ∧
     ConvexOn ℝ {x : Fin m → ℝ | ∀ j, 0 < x j} φ ∧
@@ -449,6 +453,7 @@ private theorem continuousOn_ray {m : ℕ} {φ : (Fin m → ℝ) → ℝ} (hφ :
 /-- The implicit ray-root functional $\sup \{t > 0 : \varphi(a_1/t, \dots, a_m/t) \le 1\}$
 associated to $\varphi : (\mathrm{Fin}\, m \to \mathbb{R}) \to \mathbb{R}$ and
 $a \in (0, \infty)^m$. -/
+@[nolint defsWithUnderscore]
 noncomputable def orliczRayRoot {m : ℕ} (φ : (Fin m → ℝ) → ℝ) (a : Fin m → ℝ) : ℝ :=
   sSup {t : ℝ | 0 < t ∧ φ (fun j ↦ a j / t) ≤ 1}
 
@@ -707,6 +712,7 @@ theorem memPhiMulti_linearComb {φ₁ φ₂ : ℝ → ℝ} (hφ₁ : MemPhi φ�
 /-- The perturbed two-variable ray root solving
 $\varphi_1(a / t) + \varepsilon \varphi_2(b / t) = 1$ for $\varepsilon > 0$, extended by $a$ for
 $\varepsilon \le 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def orliczPerturbRoot (φ₁ φ₂ : ℝ → ℝ) (ε a b : ℝ) : ℝ :=
   if 0 < ε then orliczRayRoot (fun x : Fin 2 → ℝ ↦ φ₁ (x 0) + ε * φ₂ (x 1)) ![a, b] else a
 

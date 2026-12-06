@@ -58,7 +58,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Unit-speed plane and space curves, Example 4.2 (1)–(2) (`\label{example0}`): Section 4.
+* Unit-speed plane and space curves, Example 4.2 (1)–(2): Section 4.
 
 ## Formalization notes
 

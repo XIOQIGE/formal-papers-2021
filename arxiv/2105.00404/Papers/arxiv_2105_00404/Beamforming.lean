@@ -78,6 +78,10 @@ NOMA-CoMP Networks: A Simultaneous-Signal-Enhancement-and-Cancellation-based (SS
   `Papers.arxiv_2105_00404.zeroForcingRightInverseVec`,
   `Papers.arxiv_2105_00404.zeroForcingRightInverseVec_def`,
   `Papers.arxiv_2105_00404.effectiveTransmissionMatrix_mulVec_zeroForcingRightInverseVec`,
+  `Papers.arxiv_2105_00404.zeroForcingPseudoinverse`,
+  `Papers.arxiv_2105_00404.zeroForcingPseudoinverse_def`,
+  `Papers.arxiv_2105_00404.mul_zeroForcingPseudoinverse`,
+  `Papers.arxiv_2105_00404.effectiveTransmissionMatrix_mulVec_zeroForcingPseudoinverse`,
   `Papers.arxiv_2105_00404.zeroForcingSquareInverseVec`,
   `Papers.arxiv_2105_00404.zeroForcingSquareInverseVec_def`,
   `Papers.arxiv_2105_00404.mulVec_zeroForcingSquareInverseVec`:
@@ -85,7 +89,7 @@ NOMA-CoMP Networks: A Simultaneous-Signal-Enhancement-and-Cancellation-based (SS
   interference cancellation target vector $\mathbf{I}_{2,1}$, equivalence between
   $\overline{\mathbf{H}}_{2,\mathrm{T}} \overline{\mathbf{\Phi}}_{2,\mathrm{T}} = \mathbf{I}_{2,1}$
   and simultaneous inter-cell interference cancellation at CCU1 and CEU1, and right-inverse /
-  $2 \times 2$ inverse zero-forcing solutions.
+  Moore–Penrose pseudoinverse / $2 \times 2$ inverse zero-forcing solutions.
 - `Papers.arxiv_2105_00404.effectiveReflectionVec`,
   `Papers.arxiv_2105_00404.effectiveReflectionVec_def`,
   `Papers.arxiv_2105_00404.effectiveReflectionVec_apply`,
@@ -103,32 +107,36 @@ NOMA-CoMP Networks: A Simultaneous-Signal-Enhancement-and-Cancellation-based (SS
   `Papers.arxiv_2105_00404.cophasedReflectionPhaseShift_apply`,
   `Papers.arxiv_2105_00404.cophasedReflectionPhaseShift_eq_neg_paperReflectionPhaseShift`,
   `Papers.arxiv_2105_00404.norm_compositeReflectionChannel_cophased_eq`,
-  `Papers.arxiv_2105_00404.paperReflectionPhaseShift_counterexample`:
+  `Papers.arxiv_2105_00404.norm_compositeReflectionChannel_le_cophased`,
+  `Papers.arxiv_2105_00404.paperReflectionPhaseShift_counterexample`,
+  `Papers.arxiv_2105_00404.paperReflectionPhaseShift_counterexample_of_pos`:
   effective reflection channel vector $\overline{\mathbf{H}}_{1,\mathrm{R},c}$, composite
   desired channel gain, triangle-inequality upper bound $|h|_{1,1,c}$, attainment of the
   coherent channel gain under the co-phasing angle
   $\theta_{1,\mathrm{R},l} = \arg(w_{1,1,c}) - \arg(\overline{\mathbf{H}}_{1,\mathrm{R},c,l})$,
-  and counterexample to the printed sign in Eq. (21).
+  and counterexamples to the printed sign in Eq. (21).
 - `Papers.arxiv_2105_00404.minElementsThreshold`,
   `Papers.arxiv_2105_00404.minElementsThreshold_def`,
   `Papers.arxiv_2105_00404.minElementsThreshold_le_card_of_unitGain_zeroForcing`,
   `Papers.arxiv_2105_00404.minElementsThreshold_lt_card_of_unitGain_ssecb`,
+  `Papers.arxiv_2105_00404.not_exists_unitGain_ssecb_of_card_le_minElementsThreshold`,
   `Papers.arxiv_2105_00404.allOnes_zeroForcing_requires_equal_targets`,
   `Papers.arxiv_2105_00404.exists_singleUser_unitGain_ssecb_iff`,
   `Papers.arxiv_2105_00404.exists_twoUser_unitGain_ssecb_witness`:
   Remark 1 / Eq. (26) minimum STAR-RIS element-count threshold in the strong-LoS unit-gain
   regime, strict inequality $L > \max\{\sqrt{\varepsilon_{2,1,c}/\varepsilon_{2,\mathrm{T},c}},
   \sqrt{\varepsilon_{2,1,e}/\varepsilon_{2,\mathrm{T},e}}\}$ whenever reflection amplitude is
-  strictly positive, rank-1 degeneracy for literally identical all-ones rows, constructive
-  necessary and sufficient condition for single-user unit-gain SSECB feasibility, and a
-  non-degenerate two-user joint-hypothesis witness.
+  strictly positive, contrapositive impossibility for $L \le \mathrm{minElementsThreshold}$,
+  rank-1 degeneracy for literally identical all-ones rows, constructive necessary and sufficient
+  condition for single-user unit-gain SSECB feasibility, and a non-degenerate two-user
+  joint-hypothesis witness.
 
 ## Source correspondence
 
 Source file: `STAR_RIS_CoMP_SSEC_letter.tex` (`arXiv:2105.00404v1`,
 Section III, lines 160–303):
 
-- Eq. (11) (``, lines 164–171; source writes
+- Eq. (11) (`STAR_RIS_CoMP_SSEC_letter.tex:164–171`; source writes
   $\varepsilon_{1,\mathrm{T},c}$ and $\mathbf{T}_{1,2,c}$ in the BS2-to-CCU1 interference term where
   Eqs. (13a), (14), and (16) use $\varepsilon_{2,\mathrm{T},c}$ and $\mathbf{T}_{2,1,c}$):
   `Papers.arxiv_2105_00404.risPhaseFactor`, `Papers.arxiv_2105_00404.risDiagMatrix`,
@@ -136,7 +144,7 @@ Section III, lines 160–303):
   `Papers.arxiv_2105_00404.interCellInterferenceSignal`,
   `Papers.arxiv_2105_00404.receivedUserSignal`,
   `Papers.arxiv_2105_00404.receivedUserSignal_eq_desired_add_noise_of_interference_eq_zero`.
-- Eq. (12) (``, lines 173–177):
+- Eq. (12) (`STAR_RIS_CoMP_SSEC_letter.tex:173–177`):
   `Papers.arxiv_2105_00404.IsPassiveAmplitudePair`,
   `Papers.arxiv_2105_00404.IsLosslessAmplitudePair`,
   `Papers.arxiv_2105_00404.IsLosslessAmplitudePair.isPassiveAmplitudePair`,
@@ -145,11 +153,10 @@ Section III, lines 160–303):
   `Papers.arxiv_2105_00404.losslessReflectionAmplitude`,
   `Papers.arxiv_2105_00404.isLosslessAmplitudePair_losslessReflectionAmplitude`,
   `Papers.arxiv_2105_00404.losslessReflectionAmplitude_pos_iff`.
-- Eqs. (13a–d), (14), (15), (16), (17) (``,
-  ``, ``,
-  ``, ``, lines 182–219; prose on line 212 writes
-  "CCU1 and CCU2" for CCU1 and CEU1, and Eq. (17) writes $\overline{\mathbf{H}}_{2,\mathrm{T}}^{-1}$
-  for a $2 \times L$ matrix right inverse / pseudoinverse):
+- Eqs. (13a–d), (14), (15), (16), (17) (`STAR_RIS_CoMP_SSEC_letter.tex:182–219`; prose on
+  line 212 writes "CCU1 and CCU2" for CCU1 and CEU1, and Eq. (17) writes
+  $\overline{\mathbf{H}}_{2,\mathrm{T}}^{-1}$ for a $2 \times L$ matrix right inverse /
+  Moore–Penrose pseudoinverse):
   `Papers.arxiv_2105_00404.risCoeffVec`,
   `Papers.arxiv_2105_00404.effectiveTransmissionMatrix`,
   `Papers.arxiv_2105_00404.effectiveTransmissionMatrix_mulVec_zero`,
@@ -158,11 +165,12 @@ Section III, lines 160–303):
   `Papers.arxiv_2105_00404.zeroForcingEquation_iff_interference_eq_zero`,
   `Papers.arxiv_2105_00404.zeroForcingRightInverseVec`,
   `Papers.arxiv_2105_00404.effectiveTransmissionMatrix_mulVec_zeroForcingRightInverseVec`,
+  `Papers.arxiv_2105_00404.zeroForcingPseudoinverse`,
+  `Papers.arxiv_2105_00404.mul_zeroForcingPseudoinverse`,
+  `Papers.arxiv_2105_00404.effectiveTransmissionMatrix_mulVec_zeroForcingPseudoinverse`,
   `Papers.arxiv_2105_00404.zeroForcingSquareInverseVec`,
   `Papers.arxiv_2105_00404.mulVec_zeroForcingSquareInverseVec`.
-- Eqs. (18)–(22) and Table I (``, ``,
-  ``, ``,
-  ``, ``, lines 221–279):
+- Eqs. (18)–(22) and Table I (`STAR_RIS_CoMP_SSEC_letter.tex:221–279`):
   `Papers.arxiv_2105_00404.effectiveReflectionVec`,
   `Papers.arxiv_2105_00404.compositeReflectionChannel`,
   `Papers.arxiv_2105_00404.desiredReceivedSignal_eq_compositeReflectionChannel_mul`,
@@ -172,23 +180,25 @@ Section III, lines 160–303):
   `Papers.arxiv_2105_00404.cophasedReflectionPhaseShift`,
   `Papers.arxiv_2105_00404.cophasedReflectionPhaseShift_eq_neg_paperReflectionPhaseShift`,
   `Papers.arxiv_2105_00404.norm_compositeReflectionChannel_cophased_eq`,
-  `Papers.arxiv_2105_00404.paperReflectionPhaseShift_counterexample`.
-- Remark 1 / Eq. (26) (``, ``,
-  lines 297–303):
+  `Papers.arxiv_2105_00404.norm_compositeReflectionChannel_le_cophased`,
+  `Papers.arxiv_2105_00404.paperReflectionPhaseShift_counterexample`,
+  `Papers.arxiv_2105_00404.paperReflectionPhaseShift_counterexample_of_pos`.
+- Remark 1 / Eq. (26) (`STAR_RIS_CoMP_SSEC_letter.tex:297–303`):
   `Papers.arxiv_2105_00404.minElementsThreshold`,
   `Papers.arxiv_2105_00404.minElementsThreshold_le_card_of_unitGain_zeroForcing`,
   `Papers.arxiv_2105_00404.minElementsThreshold_lt_card_of_unitGain_ssecb`,
+  `Papers.arxiv_2105_00404.not_exists_unitGain_ssecb_of_card_le_minElementsThreshold`,
   `Papers.arxiv_2105_00404.allOnes_zeroForcing_requires_equal_targets`,
   `Papers.arxiv_2105_00404.exists_singleUser_unitGain_ssecb_iff`,
   `Papers.arxiv_2105_00404.exists_twoUser_unitGain_ssecb_witness`.
 
 ## Formalization notes
 
-1. **Reversed phase-difference sign in Eq. (21) (``, line 254)**:
+1. **Reversed phase-difference sign in Eq. (21) (`STAR_RIS_CoMP_SSEC_letter.tex:253–255`)**:
    The paper defines $\phi_{1,\mathrm{R},l} = \exp(j\theta_{1,\mathrm{R},l})$ in Eq. (11) (line 171)
    and sets the reflection phase shift in Eq. (21) to
    $\widetilde{\mathbf{\Phi}}_{1,\mathrm{R}}^T = \arg(\overline{\mathbf{H}}_{1,\mathrm{R},c}) -
-   \arg(w_{1,1,c})$, claiming in Eq. (22) (``, line 258)
+   \arg(w_{1,1,c})$, claiming in Eq. (22) (`STAR_RIS_CoMP_SSEC_letter.tex:257–259`)
    that this co-phases the reflected and direct links to yield the coherent sum
    $|h|_{1,1,c} = \sqrt{\varepsilon_{1,\mathrm{R},c}} \sum_{l=1}^L
    |h_{1,\mathrm{R},l} r_{1,c,l} \beta_{1,\mathrm{R},l}| + \sqrt{\varepsilon_{1,1,c}} |w_{1,1,c}|$.
@@ -197,20 +207,24 @@ Section III, lines 160–303):
    $2\arg(h_{1,\mathrm{R},l} r_{1,c,l}) - \arg(w_{1,1,c})$ rather than $\arg(w_{1,1,c})$.
    We formalize the paper's literal formula as
    `Papers.arxiv_2105_00404.paperReflectionPhaseShift` and prove in
-   `Papers.arxiv_2105_00404.paperReflectionPhaseShift_counterexample` that for $L = 1$,
-   $\varepsilon_{1,1,c} = \varepsilon_{1,\mathrm{R},c} = 1$, $w_{1,1,c} = 1$,
-   $h_{1,\mathrm{R},1} = j$, $r_{1,c,1} = 1$, and $\beta_{1,\mathrm{R},1} = 1$, the paper's phase
-   shift gives destructive cancellation ($|0| = 0 \ne 2$). The negated angle
+   `Papers.arxiv_2105_00404.paperReflectionPhaseShift_counterexample` (and
+   `Papers.arxiv_2105_00404.paperReflectionPhaseShift_counterexample_of_pos` for any $L \ge 1$) that
+   for $\varepsilon_{1,1,c} = \varepsilon_{1,\mathrm{R},c} = 1$, $w_{1,1,c} = 1$,
+   $h_{1,\mathrm{R},l} = j$, $r_{1,c,l} = 1$, and $\beta_{1,\mathrm{R},l} = 1$, the paper's phase
+   shift yields $|1 - L| \ne 1 + L$ ($|0| = 0 \ne 2$ for $L = 1$). The negated angle
    $\arg(w_{1,1,c}) - \arg(\overline{\mathbf{H}}_{1,\mathrm{R},c})$
    (`Papers.arxiv_2105_00404.cophasedReflectionPhaseShift`) achieves Eq. (22) identically
    (`Papers.arxiv_2105_00404.norm_compositeReflectionChannel_cophased_eq`).
-2. **Right-inverse notation in Eq. (17) (``, line 218) and unit-modulus
-   versus all-ones strong-LoS rows in Remark 1 (``,
-   lines 297–303)**:
+2. **Right-inverse notation in Eq. (17) (`STAR_RIS_CoMP_SSEC_letter.tex:217–219`) and unit-modulus
+   versus all-ones strong-LoS rows in Remark 1 (`STAR_RIS_CoMP_SSEC_letter.tex:297–303`)**:
    In Eq. (17), $\overline{\mathbf{H}}_{2,\mathrm{T}}$ has size $2 \times L$, so
-   $\overline{\mathbf{H}}_{2,\mathrm{T}}^{-1}$ denotes a right inverse (or Moore-Penrose
-   pseudoinverse) when $L \ge 2$ (`Papers.arxiv_2105_00404.zeroForcingRightInverseVec`,
-   `Papers.arxiv_2105_00404.effectiveTransmissionMatrix_mulVec_zeroForcingRightInverseVec`), and
+   $\overline{\mathbf{H}}_{2,\mathrm{T}}^{-1}$ denotes a right inverse (canonically the
+   Moore–Penrose pseudoinverse $\overline{\mathbf{H}}_{2,\mathrm{T}}^H
+   (\overline{\mathbf{H}}_{2,\mathrm{T}} \overline{\mathbf{H}}_{2,\mathrm{T}}^H)^{-1}$) when
+   $L \ge 2$ (`Papers.arxiv_2105_00404.zeroForcingRightInverseVec`,
+   `Papers.arxiv_2105_00404.effectiveTransmissionMatrix_mulVec_zeroForcingRightInverseVec`,
+   `Papers.arxiv_2105_00404.zeroForcingPseudoinverse`,
+   `Papers.arxiv_2105_00404.effectiveTransmissionMatrix_mulVec_zeroForcingPseudoinverse`), and
    coincides with the literal $2 \times 2$ matrix inverse when $L = 2$
    (`Papers.arxiv_2105_00404.zeroForcingSquareInverseVec`,
    `Papers.arxiv_2105_00404.mulVec_zeroForcingSquareInverseVec`). In Remark 1, if all channel
@@ -220,10 +234,11 @@ Section III, lines 160–303):
    (`Papers.arxiv_2105_00404.allOnes_zeroForcing_requires_equal_targets`), whereas unit-modulus
    LoS channels ($|h_{2,\mathrm{R},l}| = |t_{2,1,u,l}| = |w_{2,1,u}| = 1$) yield Eq. (26) for
    arbitrary target ratios
-   (`Papers.arxiv_2105_00404.minElementsThreshold_lt_card_of_unitGain_ssecb`).
+   (`Papers.arxiv_2105_00404.minElementsThreshold_lt_card_of_unitGain_ssecb`,
+   `Papers.arxiv_2105_00404.not_exists_unitGain_ssecb_of_card_le_minElementsThreshold`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_00404
 
@@ -233,12 +248,13 @@ open Matrix
 
 /-- Unit-modulus complex phase-shift factor `exp (I * θ)` of a STAR-RIS element at phase angle
 `θ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def risPhaseFactor (θ : ℝ) : ℂ :=
   Complex.exp (Complex.I * (θ : ℂ))
 
 /-- Definitional unfolding of `risPhaseFactor`. -/
 theorem risPhaseFactor_def (θ : ℝ) :
-    risPhaseFactor θ = Complex.exp (Complex.I * (θ : ℂ)) :=
+    risPhaseFactor θ = Complex.exp (Complex.I * (θ : ℂ)) := by
   rfl
 
 /-- At zero phase shift, the RIS phase factor equals `1`. -/
@@ -268,18 +284,19 @@ theorem risPhaseFactor_add (θ₁ θ₂ : ℝ) :
 
 /-- Vector of STAR-RIS passive beamforming coefficients `l ↦ β l * exp (I * θ l)` combining
 amplitude coefficients `β` and phase shifts `θ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def risCoeffVec {L : ℕ} (β θ : Fin L → ℝ) : Fin L → ℂ :=
   fun l ↦ (β l : ℂ) * risPhaseFactor (θ l)
 
 /-- Definitional unfolding of `risCoeffVec`. -/
 theorem risCoeffVec_def {L : ℕ} (β θ : Fin L → ℝ) :
-    risCoeffVec β θ = fun l ↦ (β l : ℂ) * risPhaseFactor (θ l) :=
+    risCoeffVec β θ = fun l ↦ (β l : ℂ) * risPhaseFactor (θ l) := by
   rfl
 
 /-- Coordinatewise evaluation of `risCoeffVec`. -/
 @[simp, grind =]
 theorem risCoeffVec_apply {L : ℕ} (β θ : Fin L → ℝ) (l : Fin L) :
-    risCoeffVec β θ l = (β l : ℂ) * risPhaseFactor (θ l) :=
+    risCoeffVec β θ l = (β l : ℂ) * risPhaseFactor (θ l) := by
   rfl
 
 /-- The complex norm of the `l`-th STAR-RIS passive beamforming coefficient equals its nonnegative
@@ -295,7 +312,7 @@ def risDiagMatrix {L : ℕ} (Φ : Fin L → ℂ) : Matrix (Fin L) (Fin L) ℂ :=
 
 /-- Definitional unfolding of `risDiagMatrix`. -/
 theorem risDiagMatrix_def {L : ℕ} (Φ : Fin L → ℂ) :
-    risDiagMatrix Φ = Matrix.diagonal Φ :=
+    risDiagMatrix Φ = Matrix.diagonal Φ := by
   rfl
 
 /-- Diagonal entry of `risDiagMatrix`. -/
@@ -316,7 +333,7 @@ def risCascadedForm {L : ℕ} (r : Fin L → ℂ) (Φ : Matrix (Fin L) (Fin L) �
 
 /-- Definitional unfolding of `risCascadedForm`. -/
 theorem risCascadedForm_def {L : ℕ} (r : Fin L → ℂ) (Φ : Matrix (Fin L) (Fin L) ℂ)
-    (h : Fin L → ℂ) : risCascadedForm r Φ h = ∑ l : Fin L, r l * (Φ *ᵥ h) l :=
+    (h : Fin L → ℂ) : risCascadedForm r Φ h = ∑ l : Fin L, r l * (Φ *ᵥ h) l := by
   rfl
 
 /-- For a diagonal RIS matrix `Matrix.diagonal Φ`, the cascaded bilinear form simplifies to
@@ -339,7 +356,7 @@ noncomputable def desiredReceivedSignal {L : ℕ} (εDirect : ℝ) (w : ℂ) (ε
 theorem desiredReceivedSignal_def {L : ℕ} (εDirect : ℝ) (w : ℂ) (εRefl : ℝ)
     (r : Fin L → ℂ) (ΦRefl : Matrix (Fin L) (Fin L) ℂ) (h1 : Fin L → ℂ) (p : ℂ) :
     desiredReceivedSignal εDirect w εRefl r ΦRefl h1 p =
-      (Real.sqrt εDirect : ℂ) * w * p + (Real.sqrt εRefl : ℂ) * risCascadedForm r ΦRefl h1 * p :=
+      (Real.sqrt εDirect : ℂ) * w * p + (Real.sqrt εRefl : ℂ) * risCascadedForm r ΦRefl h1 * p := by
   rfl
 
 /-- Inter-cell interference component `√εInt * wInt * p + √εTrans * (T ΦTrans H₂) * p` combining
@@ -352,7 +369,8 @@ noncomputable def interCellInterferenceSignal {L : ℕ} (εInt : ℝ) (wInt : �
 theorem interCellInterferenceSignal_def {L : ℕ} (εInt : ℝ) (wInt : ℂ) (εTrans : ℝ)
     (t : Fin L → ℂ) (ΦTrans : Matrix (Fin L) (Fin L) ℂ) (h2 : Fin L → ℂ) (p : ℂ) :
     interCellInterferenceSignal εInt wInt εTrans t ΦTrans h2 p =
-      (Real.sqrt εInt : ℂ) * wInt * p + (Real.sqrt εTrans : ℂ) * risCascadedForm t ΦTrans h2 * p :=
+      (Real.sqrt εInt : ℂ) * wInt * p +
+        (Real.sqrt εTrans : ℂ) * risCascadedForm t ΦTrans h2 * p := by
   rfl
 
 /-- Total received baseband signal at a cell-1 user, equal to the sum of the desired signal,
@@ -371,7 +389,7 @@ theorem receivedUserSignal_def {L : ℕ} (εDirect : ℝ) (w : ℂ) (εRefl : �
     (ΦTrans : Matrix (Fin L) (Fin L) ℂ) (h2 : Fin L → ℂ) (p n0 : ℂ) :
     receivedUserSignal εDirect w εRefl r ΦRefl h1 εInt wInt εTrans t ΦTrans h2 p n0 =
       desiredReceivedSignal εDirect w εRefl r ΦRefl h1 p +
-        interCellInterferenceSignal εInt wInt εTrans t ΦTrans h2 p + n0 :=
+        interCellInterferenceSignal εInt wInt εTrans t ΦTrans h2 p + n0 := by
   rfl
 
 /-- When the inter-cell interference signal is cancelled to zero, the received user signal reduces
@@ -394,8 +412,8 @@ def IsPassiveAmplitudePair (βR βT : ℝ) : Prop :=
 
 /-- Definitional iff characterization of `IsPassiveAmplitudePair`. -/
 theorem isPassiveAmplitudePair_def (βR βT : ℝ) :
-    IsPassiveAmplitudePair βR βT ↔ 0 ≤ βR ∧ 0 ≤ βT ∧ βR ^ 2 + βT ^ 2 ≤ 1 :=
-  Iff.rfl
+    IsPassiveAmplitudePair βR βT ↔ 0 ≤ βR ∧ 0 ≤ βT ∧ βR ^ 2 + βT ^ 2 ≤ 1 := by
+  rfl
 
 /-- Lossless energy-splitting amplitude constraint `0 ≤ βR ∧ 0 ≤ βT ∧ βR ^ 2 + βT ^ 2 = 1` for a
 STAR-RIS element. -/
@@ -404,8 +422,8 @@ def IsLosslessAmplitudePair (βR βT : ℝ) : Prop :=
 
 /-- Definitional iff characterization of `IsLosslessAmplitudePair`. -/
 theorem isLosslessAmplitudePair_def (βR βT : ℝ) :
-    IsLosslessAmplitudePair βR βT ↔ 0 ≤ βR ∧ 0 ≤ βT ∧ βR ^ 2 + βT ^ 2 = 1 :=
-  Iff.rfl
+    IsLosslessAmplitudePair βR βT ↔ 0 ≤ βR ∧ 0 ≤ βT ∧ βR ^ 2 + βT ^ 2 = 1 := by
+  rfl
 
 /-- Every lossless STAR-RIS amplitude pair satisfies the passive amplitude constraint. -/
 theorem IsLosslessAmplitudePair.isPassiveAmplitudePair {βR βT : ℝ}
@@ -428,7 +446,7 @@ noncomputable def losslessReflectionAmplitude (βT : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `losslessReflectionAmplitude`. -/
 theorem losslessReflectionAmplitude_def (βT : ℝ) :
-    losslessReflectionAmplitude βT = Real.sqrt (1 - βT ^ 2) :=
+    losslessReflectionAmplitude βT = Real.sqrt (1 - βT ^ 2) := by
   rfl
 
 /-- For any transmission amplitude `βT ∈ [0, 1]`, pairing `losslessReflectionAmplitude βT` with
@@ -457,19 +475,19 @@ def effectiveTransmissionMatrix {L : ℕ} (h2 tc te : Fin L → ℂ) : Matrix (F
 /-- Definitional unfolding of `effectiveTransmissionMatrix`. -/
 theorem effectiveTransmissionMatrix_def {L : ℕ} (h2 tc te : Fin L → ℂ) :
     effectiveTransmissionMatrix h2 tc te =
-      Matrix.of fun u l ↦ if u = 0 then h2 l * tc l else h2 l * te l :=
+      Matrix.of fun u l ↦ if u = 0 then h2 l * tc l else h2 l * te l := by
   rfl
 
 /-- Row `0` (CCU1) entry of `effectiveTransmissionMatrix`. -/
 @[simp, grind =]
 theorem effectiveTransmissionMatrix_zero {L : ℕ} (h2 tc te : Fin L → ℂ) (l : Fin L) :
-    effectiveTransmissionMatrix h2 tc te 0 l = h2 l * tc l :=
+    effectiveTransmissionMatrix h2 tc te 0 l = h2 l * tc l := by
   rfl
 
 /-- Row `1` (CEU1) entry of `effectiveTransmissionMatrix`. -/
 @[simp, grind =]
 theorem effectiveTransmissionMatrix_one {L : ℕ} (h2 tc te : Fin L → ℂ) (l : Fin L) :
-    effectiveTransmissionMatrix h2 tc te 1 l = h2 l * te l :=
+    effectiveTransmissionMatrix h2 tc te 1 l = h2 l * te l := by
   rfl
 
 /-- Row `0` of `effectiveTransmissionMatrix h2 tc te *ᵥ Φ` equals the cascaded RIS channel gain
@@ -500,7 +518,7 @@ theorem interferenceCancellationTarget_def (εIntC εTransC : ℝ) (wIntC : ℂ)
     interferenceCancellationTarget εIntC εTransC wIntC εIntE εTransE wIntE =
       fun u ↦
         if u = 0 then -(pathLossRatioSqrt εIntC εTransC : ℂ) * wIntC
-        else -(pathLossRatioSqrt εIntE εTransE : ℂ) * wIntE :=
+        else -(pathLossRatioSqrt εIntE εTransE : ℂ) * wIntE := by
   rfl
 
 /-- Component `0` (CCU1) of `interferenceCancellationTarget`. -/
@@ -508,7 +526,7 @@ theorem interferenceCancellationTarget_def (εIntC εTransC : ℝ) (wIntC : ℂ)
 theorem interferenceCancellationTarget_zero (εIntC εTransC : ℝ) (wIntC : ℂ)
     (εIntE εTransE : ℝ) (wIntE : ℂ) :
     interferenceCancellationTarget εIntC εTransC wIntC εIntE εTransE wIntE 0 =
-      -(pathLossRatioSqrt εIntC εTransC : ℂ) * wIntC :=
+      -(pathLossRatioSqrt εIntC εTransC : ℂ) * wIntC := by
   rfl
 
 /-- Component `1` (CEU1) of `interferenceCancellationTarget`. -/
@@ -516,7 +534,7 @@ theorem interferenceCancellationTarget_zero (εIntC εTransC : ℝ) (wIntC : ℂ
 theorem interferenceCancellationTarget_one (εIntC εTransC : ℝ) (wIntC : ℂ)
     (εIntE εTransE : ℝ) (wIntE : ℂ) :
     interferenceCancellationTarget εIntC εTransC wIntC εIntE εTransE wIntE 1 =
-      -(pathLossRatioSqrt εIntE εTransE : ℂ) * wIntE :=
+      -(pathLossRatioSqrt εIntE εTransE : ℂ) * wIntE := by
   rfl
 
 /-- Helper lemma equating a single user's zero-forcing linear equation to vanishing of its
@@ -576,7 +594,7 @@ noncomputable def zeroForcingRightInverseVec {L : ℕ}
 /-- Definitional unfolding of `zeroForcingRightInverseVec`. -/
 theorem zeroForcingRightInverseVec_def {L : ℕ}
     (HRightInv : Matrix (Fin L) (Fin 2) ℂ) (I21 : Fin 2 → ℂ) :
-    zeroForcingRightInverseVec HRightInv I21 = HRightInv *ᵥ I21 :=
+    zeroForcingRightInverseVec HRightInv I21 = HRightInv *ᵥ I21 := by
   rfl
 
 /-- If `HRightInv` is a right inverse of `effectiveTransmissionMatrix h2 tc te`, then
@@ -588,6 +606,37 @@ theorem effectiveTransmissionMatrix_mulVec_zeroForcingRightInverseVec {L : ℕ}
     effectiveTransmissionMatrix h2 tc te *ᵥ zeroForcingRightInverseVec HRightInv I21 = I21 := by
   rw [zeroForcingRightInverseVec_def, Matrix.mulVec_mulVec, hInv, Matrix.one_mulVec]
 
+/-- Canonical Moore–Penrose right pseudoinverse `Hᴴ * (H * Hᴴ)⁻¹` of a `2 × L` effective
+transmission matrix `H` (Eq. (17)). -/
+noncomputable def zeroForcingPseudoinverse {L : ℕ} (H : Matrix (Fin 2) (Fin L) ℂ) :
+    Matrix (Fin L) (Fin 2) ℂ :=
+  Hᴴ * (H * Hᴴ)⁻¹
+
+/-- Definitional unfolding of `zeroForcingPseudoinverse`. -/
+theorem zeroForcingPseudoinverse_def {L : ℕ} (H : Matrix (Fin 2) (Fin L) ℂ) :
+    zeroForcingPseudoinverse H = Hᴴ * (H * Hᴴ)⁻¹ := by
+  rfl
+
+/-- When `H * Hᴴ` is invertible (`IsUnit (H * Hᴴ).det`), the Moore–Penrose pseudoinverse
+`zeroForcingPseudoinverse H` is a right inverse of `H`. -/
+theorem mul_zeroForcingPseudoinverse {L : ℕ} (H : Matrix (Fin 2) (Fin L) ℂ)
+    (hDet : IsUnit (H * Hᴴ).det) :
+    H * zeroForcingPseudoinverse H = 1 := by
+  rw [zeroForcingPseudoinverse_def, ← Matrix.mul_assoc, Matrix.mul_nonsing_inv (H * Hᴴ) hDet]
+
+/-- When `H * Hᴴ` is invertible, `zeroForcingRightInverseVec (zeroForcingPseudoinverse H) I21`
+solves the zero-forcing equation `H *ᵥ Φ = I21` for any `L`. -/
+theorem effectiveTransmissionMatrix_mulVec_zeroForcingPseudoinverse {L : ℕ}
+    (h2 tc te : Fin L → ℂ) (I21 : Fin 2 → ℂ)
+    (hDet : IsUnit
+      (effectiveTransmissionMatrix h2 tc te * (effectiveTransmissionMatrix h2 tc te)ᴴ).det) :
+    effectiveTransmissionMatrix h2 tc te *ᵥ
+        zeroForcingRightInverseVec
+          (zeroForcingPseudoinverse (effectiveTransmissionMatrix h2 tc te)) I21 = I21 :=
+  effectiveTransmissionMatrix_mulVec_zeroForcingRightInverseVec h2 tc te
+    (zeroForcingPseudoinverse (effectiveTransmissionMatrix h2 tc te)) I21
+    (mul_zeroForcingPseudoinverse (effectiveTransmissionMatrix h2 tc te) hDet)
+
 /-- Square `2 × 2` matrix-inverse zero-forcing transmission beamforming vector `H⁻¹ *ᵥ I21` when
 `L = 2`. -/
 noncomputable def zeroForcingSquareInverseVec
@@ -597,7 +646,7 @@ noncomputable def zeroForcingSquareInverseVec
 /-- Definitional unfolding of `zeroForcingSquareInverseVec`. -/
 theorem zeroForcingSquareInverseVec_def
     (H : Matrix (Fin 2) (Fin 2) ℂ) (I21 : Fin 2 → ℂ) :
-    zeroForcingSquareInverseVec H I21 = H⁻¹ *ᵥ I21 :=
+    zeroForcingSquareInverseVec H I21 = H⁻¹ *ᵥ I21 := by
   rfl
 
 /-- When the `2 × 2` effective transmission matrix `H` has invertible determinant,
@@ -616,13 +665,13 @@ def effectiveReflectionVec {L : ℕ} (h1 rc : Fin L → ℂ) : Fin L → ℂ :=
 
 /-- Definitional unfolding of `effectiveReflectionVec`. -/
 theorem effectiveReflectionVec_def {L : ℕ} (h1 rc : Fin L → ℂ) :
-    effectiveReflectionVec h1 rc = fun l ↦ h1 l * rc l :=
+    effectiveReflectionVec h1 rc = fun l ↦ h1 l * rc l := by
   rfl
 
 /-- Coordinatewise evaluation of `effectiveReflectionVec`. -/
 @[simp, grind =]
 theorem effectiveReflectionVec_apply {L : ℕ} (h1 rc : Fin L → ℂ) (l : Fin L) :
-    effectiveReflectionVec h1 rc l = h1 l * rc l :=
+    effectiveReflectionVec h1 rc l = h1 l * rc l := by
   rfl
 
 /-- Effective composite desired channel at CCU1 combining the direct link `√εDirect * w` with the
@@ -637,7 +686,7 @@ theorem compositeReflectionChannel_def {L : ℕ} (εDirect : ℝ) (w : ℂ) (εR
     (h1 rc : Fin L → ℂ) (β θ : Fin L → ℝ) :
     compositeReflectionChannel εDirect w εRefl h1 rc β θ =
       (Real.sqrt εDirect : ℂ) * w +
-        (Real.sqrt εRefl : ℂ) * ∑ l : Fin L, h1 l * rc l * (β l : ℂ) * risPhaseFactor (θ l) :=
+        (Real.sqrt εRefl : ℂ) * ∑ l : Fin L, h1 l * rc l * (β l : ℂ) * risPhaseFactor (θ l) := by
   rfl
 
 /-- The desired received signal with diagonal RIS reflection matrix `risCoeffVec β θ` factors as
@@ -666,7 +715,7 @@ noncomputable def coherentCcuChannelGain {L : ℕ} (εDirect : ℝ) (w : ℂ) (�
 theorem coherentCcuChannelGain_def {L : ℕ} (εDirect : ℝ) (w : ℂ) (εRefl : ℝ)
     (h1 rc : Fin L → ℂ) (β : Fin L → ℝ) :
     coherentCcuChannelGain εDirect w εRefl h1 rc β =
-      Real.sqrt εRefl * (∑ l : Fin L, ‖h1 l * rc l * (β l : ℂ)‖) + Real.sqrt εDirect * ‖w‖ :=
+      Real.sqrt εRefl * (∑ l : Fin L, ‖h1 l * rc l * (β l : ℂ)‖) + Real.sqrt εDirect * ‖w‖ := by
   rfl
 
 /-- For every phase-shift vector `θ`, the magnitude of the composite reflection channel is bounded
@@ -692,14 +741,14 @@ noncomputable def paperReflectionPhaseShift {L : ℕ} (h1 rc : Fin L → ℂ) (w
 /-- Definitional unfolding of `paperReflectionPhaseShift`. -/
 theorem paperReflectionPhaseShift_def {L : ℕ} (h1 rc : Fin L → ℂ) (w : ℂ) :
     paperReflectionPhaseShift h1 rc w =
-      fun l ↦ Complex.arg (effectiveReflectionVec h1 rc l) - Complex.arg w :=
+      fun l ↦ Complex.arg (effectiveReflectionVec h1 rc l) - Complex.arg w := by
   rfl
 
 /-- Coordinatewise evaluation of `paperReflectionPhaseShift`. -/
 @[simp, grind =]
 theorem paperReflectionPhaseShift_apply {L : ℕ} (h1 rc : Fin L → ℂ) (w : ℂ) (l : Fin L) :
     paperReflectionPhaseShift h1 rc w l =
-      Complex.arg (effectiveReflectionVec h1 rc l) - Complex.arg w :=
+      Complex.arg (effectiveReflectionVec h1 rc l) - Complex.arg w := by
   rfl
 
 /-- Co-phasing reflection phase-shift vector `l ↦ arg(w) - arg(h1 l * rc l)` aligning each
@@ -710,14 +759,14 @@ noncomputable def cophasedReflectionPhaseShift {L : ℕ} (h1 rc : Fin L → ℂ)
 /-- Definitional unfolding of `cophasedReflectionPhaseShift`. -/
 theorem cophasedReflectionPhaseShift_def {L : ℕ} (h1 rc : Fin L → ℂ) (w : ℂ) :
     cophasedReflectionPhaseShift h1 rc w =
-      fun l ↦ Complex.arg w - Complex.arg (effectiveReflectionVec h1 rc l) :=
+      fun l ↦ Complex.arg w - Complex.arg (effectiveReflectionVec h1 rc l) := by
   rfl
 
 /-- Coordinatewise evaluation of `cophasedReflectionPhaseShift`. -/
 @[simp, grind =]
 theorem cophasedReflectionPhaseShift_apply {L : ℕ} (h1 rc : Fin L → ℂ) (w : ℂ) (l : Fin L) :
     cophasedReflectionPhaseShift h1 rc w l =
-      Complex.arg w - Complex.arg (effectiveReflectionVec h1 rc l) :=
+      Complex.arg w - Complex.arg (effectiveReflectionVec h1 rc l) := by
   rfl
 
 /-- The co-phasing reflection phase shift is the exact negation of `paperReflectionPhaseShift`. -/
@@ -793,6 +842,17 @@ theorem norm_compositeReflectionChannel_cophased_eq {L : ℕ}
   rw [hfactor, norm_mul, norm_risPhaseFactor, mul_one, Complex.norm_real,
     Real.norm_of_nonneg hgain_nonneg]
 
+/-- For nonnegative amplitudes `0 ≤ β l`, `cophasedReflectionPhaseShift` maximizes the composite
+reflection channel magnitude across all phase-shift vectors `θ` (Eq. (19)). -/
+theorem norm_compositeReflectionChannel_le_cophased {L : ℕ}
+    (εDirect : ℝ) (w : ℂ) (εRefl : ℝ) (h1 rc : Fin L → ℂ) {β : Fin L → ℝ}
+    (hβ : ∀ l, 0 ≤ β l) (θ : Fin L → ℝ) :
+    ‖compositeReflectionChannel εDirect w εRefl h1 rc β θ‖ ≤
+      ‖compositeReflectionChannel εDirect w εRefl h1 rc β
+        (cophasedReflectionPhaseShift h1 rc w)‖ :=
+  (norm_compositeReflectionChannel_le_coherentCcuChannelGain εDirect w εRefl h1 rc β θ).trans_eq
+    (norm_compositeReflectionChannel_cophased_eq εDirect w εRefl h1 rc hβ).symm
+
 /-- Counterexample demonstrating that the printed phase-shift sign in `paperReflectionPhaseShift`
 (`arg(h1 l * rc l) - arg(w)`) can cause destructive interference instead of achieving
 `coherentCcuChannelGain`. -/
@@ -824,6 +884,38 @@ theorem paperReflectionPhaseShift_counterexample :
     rw [hcomp, hgain, norm_zero]
     norm_num
 
+/-- Multi-element (`L ≥ 1`) counterexample demonstrating that the printed phase-shift sign in
+`paperReflectionPhaseShift` (`arg(h1 l * rc l) - arg(w)`) fails Eq. (22) for every `0 < L`. -/
+theorem paperReflectionPhaseShift_counterexample_of_pos {L : ℕ} (hL : 0 < L) :
+    ∃ (εDirect εRefl : ℝ) (w : ℂ) (h1 rc : Fin L → ℂ) (β : Fin L → ℝ),
+      0 < εDirect ∧ 0 < εRefl ∧ ‖w‖ = 1 ∧
+        (∀ l, ‖h1 l‖ = 1 ∧ ‖rc l‖ = 1 ∧ 0 < β l ∧ β l ≤ 1) ∧
+        ‖compositeReflectionChannel εDirect w εRefl h1 rc β
+            (paperReflectionPhaseShift h1 rc w)‖ ≠
+          coherentCcuChannelGain εDirect w εRefl h1 rc β := by
+  refine ⟨1, 1, 1, fun _ ↦ Complex.I, fun _ ↦ 1, fun _ ↦ 1,
+    zero_lt_one, zero_lt_one, norm_one, fun _ ↦ ⟨Complex.norm_I, norm_one, zero_lt_one, le_rfl⟩,
+    ?_⟩
+  have hexp : risPhaseFactor (Real.pi / 2) = Complex.I := by
+    rw [risPhaseFactor_def, mul_comm, Complex.ofReal_div, Complex.ofReal_ofNat,
+      Complex.exp_pi_div_two_mul_I]
+  have hcomp :
+      compositeReflectionChannel 1 1 1 (fun _ : Fin L ↦ Complex.I) (fun _ : Fin L ↦ 1)
+          (fun _ : Fin L ↦ 1)
+          (paperReflectionPhaseShift (fun _ : Fin L ↦ Complex.I) (fun _ : Fin L ↦ 1) 1) =
+        ((1 - (L : ℝ) : ℝ) : ℂ) := by
+    simp [compositeReflectionChannel_def, paperReflectionPhaseShift_apply,
+      effectiveReflectionVec_apply, hexp]
+    ring
+  have hgain :
+      coherentCcuChannelGain 1 1 1 (fun _ : Fin L ↦ Complex.I) (fun _ : Fin L ↦ 1)
+          (fun _ : Fin L ↦ 1) = 1 + (L : ℝ) := by
+    simp [coherentCcuChannelGain_def]
+    ring
+  have hLpos : (0 : ℝ) < (L : ℝ) := Nat.cast_pos.mpr hL
+  rw [hcomp, hgain, Complex.norm_real, Real.norm_eq_abs]
+  exact ne_of_lt (abs_lt.mpr ⟨by linarith, by linarith⟩)
+
 /-! ### Strong-LoS element-count feasibility analysis -/
 
 /-- Strong-LoS minimum RIS element-count threshold
@@ -834,7 +926,7 @@ noncomputable def minElementsThreshold (εIntC εTransC εIntE εTransE : ℝ) :
 /-- Definitional unfolding of `minElementsThreshold`. -/
 theorem minElementsThreshold_def (εIntC εTransC εIntE εTransE : ℝ) :
     minElementsThreshold εIntC εTransC εIntE εTransE =
-      max (pathLossRatioSqrt εIntC εTransC) (pathLossRatioSqrt εIntE εTransE) :=
+      max (pathLossRatioSqrt εIntC εTransC) (pathLossRatioSqrt εIntE εTransE) := by
   rfl
 
 /-- Unpacks the two-user zero-forcing vector equation into the row-`0` (CCU1) and row-`1` (CEU1)
@@ -929,6 +1021,25 @@ theorem minElementsThreshold_lt_card_of_unitGain_ssecb {L : ℕ}
   rw [minElementsThreshold_def, max_lt_iff]
   exact ⟨(pathLossRatioSqrt_le_sum_norm_of_unitGain_row hwC hh2 htc hrow0).trans_lt hsum_lt,
     (pathLossRatioSqrt_le_sum_norm_of_unitGain_row hwE hh2 hte hrow1).trans_lt hsum_lt⟩
+
+/-- Contrapositive form of Remark 1 (`STAR_RIS_CoMP_SSEC_letter.tex:297–303`): in the
+unit-gain strong-LoS regime, when `L ≤ minElementsThreshold`, no lossless SSECB design with
+strictly positive reflection amplitude can cancel inter-cell interference at both CCU1 and
+CEU1. -/
+theorem not_exists_unitGain_ssecb_of_card_le_minElementsThreshold {L : ℕ}
+    {εIntC εTransC εIntE εTransE : ℝ} {wIntC wIntE : ℂ}
+    (hwC : ‖wIntC‖ = 1) (hwE : ‖wIntE‖ = 1)
+    {h2 tc te : Fin L → ℂ}
+    (hh2 : ∀ l, ‖h2 l‖ = 1) (htc : ∀ l, ‖tc l‖ = 1) (hte : ∀ l, ‖te l‖ = 1)
+    (hL : (L : ℝ) ≤ minElementsThreshold εIntC εTransC εIntE εTransE) :
+    ¬ ∃ (βR βT θT : Fin L → ℝ),
+        (∀ l, IsLosslessAmplitudePair (βR l) (βT l)) ∧
+        (∃ l, 0 < βR l) ∧
+        effectiveTransmissionMatrix h2 tc te *ᵥ risCoeffVec βT θT =
+          interferenceCancellationTarget εIntC εTransC wIntC εIntE εTransE wIntE := by
+  rintro ⟨βR, βT, θT, hLossless, hReflPos, hZF⟩
+  exact not_lt_of_ge hL
+    (minElementsThreshold_lt_card_of_unitGain_ssecb hwC hwE hh2 htc hte hLossless hReflPos hZF)
 
 /-- Rank-1 observation for literally identical all-ones channels (`h2 = tc = te = 1`,
 `wIntC = wIntE = 1`): because rows `0` and `1` of `effectiveTransmissionMatrix` coincide, any
@@ -1047,5 +1158,26 @@ theorem exists_twoUser_unitGain_ssecb_witness :
         risCascadedForm_diagonal, hRatioE]
       simp [βT, Fin.sum_univ_two]
       norm_num
+
+attribute [nolint defsWithUnderscore]
+  risDiagMatrix
+  risCascadedForm
+  desiredReceivedSignal
+  interCellInterferenceSignal
+  receivedUserSignal
+  IsPassiveAmplitudePair
+  IsLosslessAmplitudePair
+  losslessReflectionAmplitude
+  effectiveTransmissionMatrix
+  interferenceCancellationTarget
+  zeroForcingRightInverseVec
+  zeroForcingPseudoinverse
+  zeroForcingSquareInverseVec
+  effectiveReflectionVec
+  compositeReflectionChannel
+  coherentCcuChannelGain
+  paperReflectionPhaseShift
+  cophasedReflectionPhaseShift
+  minElementsThreshold
 
 end Papers.arxiv_2105_00404

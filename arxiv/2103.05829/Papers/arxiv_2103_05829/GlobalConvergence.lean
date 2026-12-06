@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xin-long Luo, Hang Xiao, "Generalized
    Continuation Newton Methods and the Trust-Region Updating Strategy for the Underdetermined
-   System", arXiv:2103.05829, https://arxiv.org/abs/2103.05829, DOI:
+   System", arXiv:2103.05829v2, https://arxiv.org/abs/2103.05829, DOI:
    https://doi.org/10.1007/s10915-021-01566-0. Original paper copyright (c) 2021 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -33,62 +33,62 @@ characterization, finite-step `ℓ_∞` tolerance satisfaction, Ostrowski step-l
 and iterate convergence to a zero of `F`, convex sublevel-ball invariance and convergence, and
 a concrete underdetermined nonlinear system (`m = 1 < n = 2`) for Xin-long Luo and Hang Xiao,
 *Generalized Continuation Newton Methods and the Trust-Region Updating Strategy for the
-Underdetermined System* (`arXiv:2103.05829`), under standard Lean axioms.
+Underdetermined System* (`arXiv:2103.05829v2`), under standard Lean axioms.
 
 ## Main declarations
 
 * Predicted reduction along trajectories:
-  `Papers.«arxiv-2103.05829».updjk1Iter_predicted_reduction_eq`,
-  `Papers.«arxiv-2103.05829».exactJacIter_predicted_reduction_eq`.
-* Adaptive time-step lower bounds: `Papers.«arxiv-2103.05829».dtBoundThreshold`,
-  `Papers.«arxiv-2103.05829».dtBoundThreshold_pos`,
-  `Papers.«arxiv-2103.05829».exactJacIter_dt_ge_gamma2_mul_dtBoundThreshold`,
-  `Papers.«arxiv-2103.05829».updjk1Iter_dt_ge_gamma2_mul_dtBoundThreshold`,
-  `Papers.«arxiv-2103.05829».updjk1Iter_exists_dt_lower_bound`,
-  `Papers.«arxiv-2103.05829».updjk1Iter_exists_dt_lower_bound_of_contDiff`.
+  `Papers.arxiv_2103_05829.updjk1Iter_predicted_reduction_eq`,
+  `Papers.arxiv_2103_05829.exactJacIter_predicted_reduction_eq`.
+* Adaptive time-step lower bounds: `Papers.arxiv_2103_05829.dtBoundThreshold`,
+  `Papers.arxiv_2103_05829.dtBoundThreshold_pos`,
+  `Papers.arxiv_2103_05829.exactJacIter_dt_ge_gamma2_mul_dtBoundThreshold`,
+  `Papers.arxiv_2103_05829.updjk1Iter_dt_ge_gamma2_mul_dtBoundThreshold`,
+  `Papers.arxiv_2103_05829.updjk1Iter_exists_dt_lower_bound`,
+  `Papers.arxiv_2103_05829.updjk1Iter_exists_dt_lower_bound_of_contDiff`.
 * Global residual convergence, `liminf = 0`, `ℓ_∞` termination, and iterate convergence:
-  `Papers.«arxiv-2103.05829».updjk1Iter_tendsto_norm_zero`,
-  `Papers.«arxiv-2103.05829».exactJacIter_tendsto_norm_zero`,
-  `Papers.«arxiv-2103.05829».updjk1Iter_liminf_norm_eq_zero`,
-  `Papers.«arxiv-2103.05829».updjk1Iter_liminf_norm_eq_zero_of_contDiff`,
-  `Papers.«arxiv-2103.05829».exactJacIter_liminf_norm_eq_zero`,
-  `Papers.«arxiv-2103.05829».exactJacIter_liminf_norm_eq_zero_of_contDiff`,
-  `Papers.«arxiv-2103.05829».updjk1Iter_exists_infNorm_lt`,
-  `Papers.«arxiv-2103.05829».exactJacIter_exists_infNorm_lt`,
-  `Papers.«arxiv-2103.05829».updjk1Iter_summable_step_norm`,
-  `Papers.«arxiv-2103.05829».exactJacIter_summable_step_norm`,
-  `Papers.«arxiv-2103.05829».updjk1Iter_exists_tendsto_zero`,
-  `Papers.«arxiv-2103.05829».exactJacIter_exists_tendsto_zero`.
+  `Papers.arxiv_2103_05829.updjk1Iter_tendsto_norm_zero`,
+  `Papers.arxiv_2103_05829.exactJacIter_tendsto_norm_zero`,
+  `Papers.arxiv_2103_05829.updjk1Iter_liminf_norm_eq_zero`,
+  `Papers.arxiv_2103_05829.updjk1Iter_liminf_norm_eq_zero_of_contDiff`,
+  `Papers.arxiv_2103_05829.exactJacIter_liminf_norm_eq_zero`,
+  `Papers.arxiv_2103_05829.exactJacIter_liminf_norm_eq_zero_of_contDiff`,
+  `Papers.arxiv_2103_05829.updjk1Iter_exists_infNorm_lt`,
+  `Papers.arxiv_2103_05829.exactJacIter_exists_infNorm_lt`,
+  `Papers.arxiv_2103_05829.updjk1Iter_summable_step_norm`,
+  `Papers.arxiv_2103_05829.exactJacIter_summable_step_norm`,
+  `Papers.arxiv_2103_05829.updjk1Iter_exists_tendsto_zero`,
+  `Papers.arxiv_2103_05829.exactJacIter_exists_tendsto_zero`.
 * Convex sublevel-ball trapping and convergence, and underdetermined witness:
-  `Papers.«arxiv-2103.05829».updjk1Iter_mem_closedBall`,
-  `Papers.«arxiv-2103.05829».exactJacIter_mem_closedBall`,
-  `Papers.«arxiv-2103.05829».updjk1Iter_closedBall_exists_tendsto_zero`,
-  `Papers.«arxiv-2103.05829».exactJacIter_closedBall_exists_tendsto_zero`,
-  `Papers.«arxiv-2103.05829».exists_underdetermined_global_convergence_witness`.
+  `Papers.arxiv_2103_05829.updjk1Iter_mem_closedBall`,
+  `Papers.arxiv_2103_05829.exactJacIter_mem_closedBall`,
+  `Papers.arxiv_2103_05829.updjk1Iter_closedBall_exists_tendsto_zero`,
+  `Papers.arxiv_2103_05829.exactJacIter_closedBall_exists_tendsto_zero`,
+  `Papers.arxiv_2103_05829.exists_underdetermined_global_convergence_witness`.
 
 ## Source correspondence
 
-`ptctrunle_R1.tex` (Section 3, Section 4):
-* `\label{LEMESTPRED}`, `\label{PRERED}`: `updjk1Iter_predicted_reduction_eq`,
+`ptctrunle_R1.tex` (Section 3, lines 748--928; Section 4, line 1317):
+* Lemma 1, Eq. (32) (`ptctrunle_R1.tex:748--761`): `updjk1Iter_predicted_reduction_eq`,
   `exactJacIter_predicted_reduction_eq`.
-* `\label{DTBOUND}`, `\label{LIPCON}`, `\label{DTGEPN}`, `\label{PARDELAT}`: `dtBoundThreshold`,
+* Lemma 2, Eqs. (35), (36), (41) (`ptctrunle_R1.tex:787--803,852`): `dtBoundThreshold`,
   `exactJacIter_dt_ge_gamma2_mul_dtBoundThreshold`,
   `updjk1Iter_dt_ge_gamma2_mul_dtBoundThreshold`, `updjk1Iter_exists_dt_lower_bound`,
   `updjk1Iter_exists_dt_lower_bound_of_contDiff`.
-* `\label{THECOVFXK}`, `\label{FKTOZ}`, `\label{TERMCON}`: `updjk1Iter_tendsto_norm_zero`,
-  `exactJacIter_tendsto_norm_zero`, `updjk1Iter_liminf_norm_eq_zero`,
-  `updjk1Iter_liminf_norm_eq_zero_of_contDiff`, `exactJacIter_liminf_norm_eq_zero`,
-  `exactJacIter_liminf_norm_eq_zero_of_contDiff`, `updjk1Iter_exists_infNorm_lt`,
-  `exactJacIter_exists_infNorm_lt`, `updjk1Iter_summable_step_norm`,
-  `updjk1Iter_exists_tendsto_zero`.
+* Theorem 3.1, Eqs. (42), (65) (`ptctrunle_R1.tex:884--893,1317`):
+  `updjk1Iter_tendsto_norm_zero`, `exactJacIter_tendsto_norm_zero`,
+  `updjk1Iter_liminf_norm_eq_zero`, `updjk1Iter_liminf_norm_eq_zero_of_contDiff`,
+  `exactJacIter_liminf_norm_eq_zero`, `exactJacIter_liminf_norm_eq_zero_of_contDiff`,
+  `updjk1Iter_exists_infNorm_lt`, `exactJacIter_exists_infNorm_lt`,
+  `updjk1Iter_summable_step_norm`, `updjk1Iter_exists_tendsto_zero`.
 
 ## Formalization notes
 
-Case (ii) in the proof of Lemma 3.2 (`\label{DTBOUND}`) deduces `|1 - \rho_{k-1}| \le \eta_1`
-whenever `J_k = J_{k-1}` by invoking the unconditional Jacobian refresh rule `\eqref{UPDJK1}`
-(`updjk1Iter`) rather than the `flag_success_trialstep`-gated check in Algorithm 1
-(`alg1LiteralIter`). Under `alg1LiteralIter`, a rejected step on a frozen Jacobian can leave the
-stale Jacobian active indefinitely while `\Delta t_k \to 0`; see `Counterexamples.lean` and
+Case (ii) in the proof of Lemma 2 (`ptctrunle_R1.tex:861--864`) deduces `|1 - ρ_{k-1}| ≤ η_1`
+whenever `J_k = J_{k-1}` by invoking the unconditional Jacobian refresh rule Eq. (28)
+(`ptctrunle_R1.tex:620--624`, `updjk1Iter`) rather than the `flag_success_trialstep`-gated check
+in Algorithm 1 (`alg1LiteralIter`). Under `alg1LiteralIter`, a rejected step on a frozen Jacobian
+can leave the stale Jacobian active indefinitely while `Δt_k → 0`; see `Counterexamples.lean` and
 `README.md#formalization-notes`.
 -/
 
@@ -149,12 +149,12 @@ theorem dtBoundThreshold_of_pos (th : TrustRegionThresholds) (cσ : ℝ)
     {L normFx0 : ℝ} (hL : 0 < L) (hF0 : 0 < normFx0) :
     dtBoundThreshold th cσ L normFx0 =
       min ((2 * cσ ^ 2 / (normFx0 * L)) * th.eta1) th.dt0 := by
-  rw [dtBoundThreshold_def, ite_eq_right]; rintro (h0 | h0) <;> linarith
+  rw [dtBoundThreshold_def th cσ L normFx0, ite_eq_right]; rintro (h0 | h0) <;> linarith
 
 /-- `dtBoundThreshold` never exceeds the initial time step `th.dt0`. -/
 theorem dtBoundThreshold_le_dt0 (th : TrustRegionThresholds) (cσ L normFx0 : ℝ) :
     dtBoundThreshold th cσ L normFx0 ≤ th.dt0 := by
-  rw [dtBoundThreshold_def]
+  rw [dtBoundThreshold_def th cσ L normFx0]
   split_ifs
   · exact le_rfl
   · exact min_le_right _ _

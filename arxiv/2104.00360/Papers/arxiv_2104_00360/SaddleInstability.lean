@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xia Jiang, Xianlin Zeng, Jian Sun, Jie
    Chen, "Distributed synchronous and asynchronous algorithms for semi-definite programming with
-   diagonal constraints", arXiv:2104.00360, https://arxiv.org/abs/2104.00360. Original paper
+   diagonal constraints", arXiv:2104.00360v1, https://arxiv.org/abs/2104.00360. Original paper
    copyright (c) 2021 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,22 +21,23 @@ import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.LinearAlgebra.TensorProduct.Basis
+import Mathlib.Tactic.Linter.Style
 import TauCeti.LinearAlgebra.Complex.Conjugation
 
 /-!
 # Unstable Critical Points and Strict-Saddle Instability of `hSM`
 
-Formalization of `Definition \ref{cri_de2}` (`bare_jrnl.tex:1136-1140`) and
-`Lemma \ref{un_stable_fix}` (`bare_jrnl.tex:1154-1156`) for
+Formalization of `Definition 4.1` (`bare_jrnl.tex:1136-1140`) and
+`Lemma 4.2` (`bare_jrnl.tex:1154-1156`) for
 *Distributed synchronous and asynchronous algorithms for semi-definite programming with diagonal
-constraints* (`arXiv:2104.00360`).
+constraints* (`arXiv:2104.00360v1`).
 
 ## Main declarations
 
 - `Papers.arxiv_2104_00360.unstableCriticalPoints`,
   `Papers.arxiv_2104_00360.IsUnstableCriticalPoint`: set $\mathcal{A}_g^*$ of fixed points of
   `hSM` whose complexified tangent differential has an eigenvalue of modulus strictly greater than
-  one (`Definition \ref{cri_de2}`).
+  one (`Definition 4.1`).
 - `Papers.arxiv_2104_00360.tangInner`, `Papers.arxiv_2104_00360.tangentHessOp`,
   `Papers.arxiv_2104_00360.gsSplitM`, `Papers.arxiv_2104_00360.gsSplitN`,
   `Papers.arxiv_2104_00360.gsDiagQ`, `Papers.arxiv_2104_00360.dhSMTangentOp`: tangent-space
@@ -50,13 +51,13 @@ constraints* (`arXiv:2104.00360`).
   `Papers.arxiv_2104_00360.un_stable_fix_of_sqrt_lt`,
   `Papers.arxiv_2104_00360.un_stable_fix_succ_sqrt_lt`,
   `Papers.arxiv_2104_00360.un_stable_fix_distributed`: every strict saddle point of
-  `bmObjective M` is an unstable critical point of `hSM` (`Lemma \ref{un_stable_fix}`).
+  `bmObjective M` is an unstable critical point of `hSM` (`Lemma 4.2`).
 
 ## Source correspondence
 
 - `bare_jrnl.tex`:
-  `Definition \ref{cri_de2}` (`bare_jrnl.tex:1136-1140`),
-  `Lemma \ref{un_stable_fix}` (`bare_jrnl.tex:1154-1156`).
+  `Definition 4.1` (`bare_jrnl.tex:1136-1140`),
+  `Lemma 4.2` (`bare_jrnl.tex:1154-1156`).
 
 ## Formalization Notes
 
@@ -72,10 +73,11 @@ namespace Papers.arxiv_2104_00360
 
 section UnstableCriticalPoints
 
-/-- Set $\mathcal{A}_g^*$ of unstable critical points (`Definition \ref{cri_de2}`,
+/-- Set $\mathcal{A}_g^*$ of unstable critical points (`Definition 4.1`,
 `bare_jrnl.tex:1136-1140`): fixed points $V$ of $h_{\mathrm{SM}}$ whose complexified tangent
 differential $Dh_{\mathrm{SM}}(V)$ admits at least one complex eigenvalue $\mu \in \mathbb{C}$
 with $\|\mu\| > 1$. -/
+@[nolint defsWithUnderscore]
 def unstableCriticalPoints {p' n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (hθ : ∀ j : Fin n, 0 < θ j ∧ θ j * (∑ l : Fin n with l ≠ j, |M j l|) < 1) :
     Set (SphereConfig (p' + 1) n) :=
@@ -93,7 +95,6 @@ theorem unstableCriticalPoints_def {p' n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
             1 < ‖μ‖} := by
   rfl
 
-@[simp]
 theorem mem_unstableCriticalPoints_iff {p' n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
     (θ : Fin n → ℝ)
     (hθ : ∀ j : Fin n, 0 < θ j ∧ θ j * (∑ l : Fin n with l ≠ j, |M j l|) < 1)
@@ -107,6 +108,7 @@ theorem mem_unstableCriticalPoints_iff {p' n : ℕ} (M : Matrix (Fin n) (Fin n) 
 
 /-- Ambient-dimension-generic unstable fixed-point predicate for `V : SphereConfig p n`:
 `p = p' + 1` and the casted configuration lies in `unstableCriticalPoints M θ hθ`. -/
+@[nolint defsWithUnderscore]
 def IsUnstableCriticalPoint {p n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (hθ : ∀ j : Fin n, 0 < θ j ∧ θ j * (∑ l : Fin n with l ≠ j, |M j l|) < 1)
     (V : SphereConfig p n) : Prop :=
@@ -208,7 +210,7 @@ private lemma tangentConfig_sub_val {p' n : ℕ} (V : SphereConfig (p' + 1) n)
 private lemma finiteDimensional_tangentConfig {p' n : ℕ} (V : SphereConfig (p' + 1) n) :
     FiniteDimensional ℝ {U : Fin n → EuclideanSpace ℝ (Fin (p' + 1)) // IsTangentConfig V U} := by
   let S := tangentConfigSubmodule V
-  have _ : FiniteDimensional ℝ S := inferInstance
+  have hfinS : FiniteDimensional ℝ S := inferInstance
   let e1 : {U : Fin n → EuclideanSpace ℝ (Fin (p' + 1)) // IsTangentConfig V U} ≃ₗ[ℝ] S :=
     { toFun := fun U ↦ ⟨U.1, (mem_tangentConfigSubmodule_iff V U.1).mpr U.2⟩
       invFun := fun U ↦ ⟨U.1, (mem_tangentConfigSubmodule_iff V U.1).mp U.2⟩
@@ -221,7 +223,7 @@ private lemma finiteDimensional_tangentConfig {p' n : ℕ} (V : SphereConfig (p'
 private lemma finiteDimensional_complex_tangentConfig {p' n : ℕ} (V : SphereConfig (p' + 1) n) :
     FiniteDimensional ℂ
       (ℂ ⊗[ℝ] {U : Fin n → EuclideanSpace ℝ (Fin (p' + 1)) // IsTangentConfig V U}) := by
-  have _ : FiniteDimensional ℝ
+  have hfin : FiniteDimensional ℝ
       {U : Fin n → EuclideanSpace ℝ (Fin (p' + 1)) // IsTangentConfig V U} :=
     finiteDimensional_tangentConfig V
   let b := Module.finBasis ℝ {U : Fin n → EuclideanSpace ℝ (Fin (p' + 1)) // IsTangentConfig V U}
@@ -260,6 +262,7 @@ private lemma inner_tangentProj_left {p : ℕ} {v w : EuclideanSpace ℝ (Fin p)
 
 /-- Symmetric tangent inner product $\sum_{j=0}^{n-1} \langle U_j, W_j \rangle_{\mathbb{R}}$ on
 `{U // IsTangentConfig V U}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tangInner {p' n : ℕ} {V : SphereConfig (p' + 1) n}
     (U W : {U : Fin n → EuclideanSpace ℝ (Fin (p' + 1)) // IsTangentConfig V U}) : ℝ :=
   ∑ j : Fin n, ⟪U.1 j, W.1 j⟫_ℝ
@@ -355,6 +358,7 @@ section TangentHessianAndSplitting
 /-- Tangent-space Riemannian Hessian linear operator $H_*$ on `{U // IsTangentConfig V U}`,
 acting at coordinate $j$ by
 $P_{V_j^\perp}(\sum_l M_{j,l} U_l - \langle V_j, g_j(V) \rangle U_j)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def tangentHessOp {p' n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
     (V : SphereConfig (p' + 1) n) :
     {U : Fin n → EuclideanSpace ℝ (Fin (p' + 1)) // IsTangentConfig V U} →ₗ[ℝ]
@@ -437,6 +441,7 @@ theorem tangentHessOp_symm {p' n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ} (hM_sym
 
 /-- Gauss–Seidel normalization denominator $y_j$ at configuration $V$:
 `‖V_j - θ_j ∑_{l ≠ j} M_{j,l} V_l‖`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gsCritDenom {p' n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (V : SphereConfig (p' + 1) n) (j : Fin n) : ℝ :=
   ‖(V j : EuclideanSpace ℝ (Fin (p' + 1))) -
@@ -465,6 +470,7 @@ theorem gsCritDenom_eq_sub_inner' {p' n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
 
 /-- Lower-triangular Gauss–Seidel splitting operator $M_{\mathrm{gs}}$ on tangent configurations:
 `(gsSplitM M θ V U)_j = (y_j / θ_j) U_j + P_{V_j^\perp}(\sum_{l < j} M_{j,l} U_l)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gsSplitM {p' n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (V : SphereConfig (p' + 1) n) :
     {U : Fin n → EuclideanSpace ℝ (Fin (p' + 1)) // IsTangentConfig V U} →ₗ[ℝ]
@@ -506,6 +512,7 @@ theorem gsSplitM_apply_coord {p' n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (θ :
 
 /-- Upper-triangular Gauss–Seidel splitting operator $N_{\mathrm{gs}}$ on tangent configurations:
 `(gsSplitN M θ V U)_j = θ_j^{-1} U_j - P_{V_j^\perp}(\sum_{l > j} M_{j,l} U_l)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gsSplitN {p' n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (V : SphereConfig (p' + 1) n) :
     {U : Fin n → EuclideanSpace ℝ (Fin (p' + 1)) // IsTangentConfig V U} →ₗ[ℝ]
@@ -547,6 +554,7 @@ theorem gsSplitN_apply_coord {p' n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (θ :
 
 /-- Positive diagonal operator $Q = M_{\mathrm{gs}}^\top + N_{\mathrm{gs}}$ on tangent
 configurations: `(gsDiagQ M θ V U)_j = ((1 + y_j) / θ_j) • U_j`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gsDiagQ {p' n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (V : SphereConfig (p' + 1) n) :
     {U : Fin n → EuclideanSpace ℝ (Fin (p' + 1)) // IsTangentConfig V U} →ₗ[ℝ]
@@ -574,6 +582,7 @@ theorem gsDiagQ_apply_coord {p' n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (θ : 
 
 /-- Tangent differential `dhSM_tangent M θ hθ V hfix` transported to an `ℝ`-linear endomorphism
 of `{U // IsTangentConfig V U}` via `configTangentEquiv V`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dhSMTangentOp {p' n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (hθ : ∀ j : Fin n, 0 < θ j ∧ θ j * (∑ l : Fin n with l ≠ j, |M j l|) < 1)
     (V : SphereConfig (p' + 1) n) (hfix : hSM M θ hθ V = V) :
@@ -1269,7 +1278,7 @@ private lemma abs_tangInner_tangentHessOp_le {p' n : ℕ} (M : Matrix (Fin n) (F
         abs_sub _ _
     _ ≤ _ := by linarith
 
-/-- **Strict saddle instability (`Lemma \ref{un_stable_fix}`, `bare_jrnl.tex:1154-1156`)**:
+/-- **Strict saddle instability (`Lemma 4.2`, `bare_jrnl.tex:1154-1156`)**:
 every strict saddle point `V*` of `bmObjective M` (with symmetric zero-diagonal `M` and valid
 step sizes `θ`) is an unstable critical point of `hSM`. -/
 theorem un_stable_fix {p' n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
@@ -1291,7 +1300,7 @@ theorem un_stable_fix {p' n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
     by_contra hgt
     push Not at hgt
     exact hnot ⟨hfix, μ, (hasEigenvalue_baseChange_dhSM_iff M θ hθ Vstar hfix μ).mpr hμ, hgt⟩
-  have _ : FiniteDimensional ℂ (ℂ ⊗[ℝ] E) := finiteDimensional_complex_tangentConfig Vstar
+  have hfinC : FiniteDimensional ℂ (ℂ ⊗[ℝ] E) := finiteDimensional_complex_tangentConfig Vstar
   have htop := Module.End.iSup_maxGenEigenspace_eq_top (T.baseChange ℂ)
   have hmem : (1 ⊗ₜ[ℝ] U₀ : ℂ ⊗[ℝ] E) ∈
       ⨆ μ : ℂ, Module.End.maxGenEigenspace (T.baseChange ℂ) μ := by
@@ -1363,7 +1372,7 @@ theorem un_stable_fix {p' n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
         rw [Submodule.ne_bot_iff]
         exact ⟨m μ, hmμ_mem, hmμ_ne⟩
       have hμ_eig : Module.End.HasEigenvalue (T.baseChange ℂ) μ := by
-        have _ : Nontrivial (ℂ ⊗[ℝ] E) := ⟨⟨m μ, 0, hmμ_ne⟩⟩
+        have hnt : Nontrivial (ℂ ⊗[ℝ] E) := ⟨⟨m μ, 0, hmμ_ne⟩⟩
         rw [Module.End.maxGenEigenspace_eq_genEigenspace_finrank] at hne_bot
         exact Module.End.hasEigenvalue_of_hasGenEigenvalue (k := Module.finrank ℂ (ℂ ⊗[ℝ] E))
           hne_bot
@@ -1400,7 +1409,7 @@ theorem un_stable_fix {p' n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
   rw [← hH_rk k] at hneg_le
   linarith
 
-/-- Inclusion form $\mathcal{X}^* \subseteq \mathcal{A}_g^*$ of `Lemma \ref{un_stable_fix}`. -/
+/-- Inclusion form $\mathcal{X}^* \subseteq \mathcal{A}_g^*$ of `Lemma 4.2`. -/
 theorem un_stable_fix_subset {p' n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
     (hM_symm : M.IsSymm) (hM_diag : ∀ j : Fin n, M j j = 0) {θ : Fin n → ℝ}
     (hθ : ∀ j : Fin n, 0 < θ j ∧ θ j * (∑ l : Fin n with l ≠ j, |M j l|) < 1) :
@@ -1408,7 +1417,7 @@ theorem un_stable_fix_subset {p' n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
       unstableCriticalPoints M θ hθ :=
   fun _ hsaddle ↦ un_stable_fix hM_symm hM_diag hθ hsaddle
 
-/-- Dimension-$p$ form of `Lemma \ref{un_stable_fix}` matching `If p > \sqrt{2n}` verbatim:
+/-- Dimension-$p$ form of `Lemma 4.2` matching `If p > \sqrt{2n}` verbatim:
 under `Real.sqrt (2 * n) < p`, `1 ≤ p` holds and every strict saddle point satisfies
 `IsUnstableCriticalPoint M θ hθ Vstar`. -/
 theorem un_stable_fix_of_sqrt_lt {p n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
@@ -1428,7 +1437,7 @@ theorem un_stable_fix_of_sqrt_lt {p n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
   rw [isUnstableCriticalPoint_succ_iff]
   exact un_stable_fix hM_symm hM_diag hθ hsaddle
 
-/-- Explicit `(p' + 1) > \sqrt{2n}` variant of `Lemma \ref{un_stable_fix}` combining the rank
+/-- Explicit `(p' + 1) > \sqrt{2n}` variant of `Lemma 4.2` combining the rank
 inequality `2 * n < (p' + 1) ^ 2` with `V* ∈ unstableCriticalPoints M θ hθ`. -/
 theorem un_stable_fix_succ_sqrt_lt {p' n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
     (hM_symm : M.IsSymm) (hM_diag : ∀ j : Fin n, M j j = 0)
@@ -1445,7 +1454,7 @@ theorem un_stable_fix_succ_sqrt_lt {p' n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
   have h2n : 2 * n < (p' + 1) ^ 2 := by exact_mod_cast hsq
   exact ⟨h2n, un_stable_fix hM_symm hM_diag hθ hsaddle⟩
 
-/-- Distributed formulation of `Lemma \ref{un_stable_fix}` under `AgentDecomposition`,
+/-- Distributed formulation of `Lemma 4.2` under `AgentDecomposition`,
 `AssumptionPro`, and `ValidSyncStepSize`. -/
 theorem un_stable_fix_distributed {m n p : ℕ} {d : AgentDecomposition m n} {θ : Fin n → ℝ}
     (hpro : AssumptionPro d p) (hθ : ValidSyncStepSize d θ)

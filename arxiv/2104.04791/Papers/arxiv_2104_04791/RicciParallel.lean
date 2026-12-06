@@ -24,11 +24,11 @@ solitons `(g, ξ, λ, μ)` on $3$-dimensional trans-Sasakian manifolds of consta
 whose Ricci tensor is either of Codazzi type or cyclic parallel.
 
 ## Main declarations
-- `Papers.«arxiv-2104.04791».HasCodazziRicciTensor`: non-vanishing Ricci tensor satisfying the
+- `Papers.arxiv_2104_04791.HasCodazziRicciTensor`: non-vanishing Ricci tensor satisfying the
   Codazzi identity `(∇_u Ric)(v, w) = (∇_v Ric)(u, w)`.
-- `Papers.«arxiv-2104.04791».HasCyclicParallelRicciTensor`: non-vanishing Ricci tensor satisfying
+- `Papers.arxiv_2104_04791.HasCyclicParallelRicciTensor`: non-vanishing Ricci tensor satisfying
   the cyclic parallel identity `(∇_u Ric)(v, w) + (∇_v Ric)(w, u) + (∇_w Ric)(u, v) = 0`.
-- `Papers.«arxiv-2104.04791».derivRicciTensor_eq_of_reeb_soliton`: explicit formula for
+- `Papers.arxiv_2104_04791.derivRicciTensor_eq_of_reeb_soliton`: explicit formula for
   `(∇_u Ric)(v, w)` along a Reeb $\eta$-Einstein soliton (Equations (4.2), (4.3), (4.8)).
 - `Papers.arxiv_2104_04791.theorem_4_1` (Theorem 4.1),
   `Papers.arxiv_2104_04791.corollary_4_1` (Corollary 4.2),
@@ -75,7 +75,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- A Riemannian manifold has **Codazzi type Ricci tensor** if its Ricci tensor is non-zero and
 satisfies `(∇_u Ric)(v, w) = (∇_v Ric)(u, w)` for all tangent vectors `u, v, w` (Definition 4.1;
 note `derivRicciTensor x v w u = (∇_u Ric)(v, w)`). -/
-@[expose] def HasCodazziRicciTensor : Prop :=
+@[expose, nolint defsWithUnderscore] def HasCodazziRicciTensor : Prop :=
   (∃ (x : M) (u v : TangentSpace I x), (leviCivitaConnection I M).ricciTensor x u v ≠ 0) ∧
     ∀ (x : M) (u v w : TangentSpace I x),
       (leviCivitaConnection I M).derivRicciTensor x v w u =
@@ -84,7 +84,7 @@ note `derivRicciTensor x v w u = (∇_u Ric)(v, w)`). -/
 /-- A Riemannian manifold has **cyclic parallel Ricci tensor** if its Ricci tensor is non-zero and
 satisfies `(∇_u Ric)(v, w) + (∇_v Ric)(w, u) + (∇_w Ric)(u, v) = 0` for all tangent vectors
 `u, v, w` (Definition 4.2). -/
-@[expose] def HasCyclicParallelRicciTensor : Prop :=
+@[expose, nolint defsWithUnderscore] def HasCyclicParallelRicciTensor : Prop :=
   (∃ (x : M) (u v : TangentSpace I x), (leviCivitaConnection I M).ricciTensor x u v ≠ 0) ∧
     ∀ (x : M) (u v w : TangentSpace I x),
       (leviCivitaConnection I M).derivRicciTensor x v w u +

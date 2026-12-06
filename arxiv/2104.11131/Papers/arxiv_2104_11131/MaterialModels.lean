@@ -54,7 +54,7 @@ material models from `arXiv:2104.11131v1`.
 - Section 3.4 pressure displays (lines 895–897) omit the $\kappa^{-1}$ factor on the LHS.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_11131
 
@@ -81,7 +81,7 @@ private lemma sum_fin_three {β : Type*} [AddCommMonoid β] {m : ℕ} (hm : m = 
 /-! ### 1. Saint Venant–Kirchhoff (SVK) Model -/
 
 /-- Exponent specification `(3, 2)` for the Saint Venant–Kirchhoff stored energy `(2.11)`. -/
-noncomputable def svkExponents : PowerLawExponents where
+@[expose] noncomputable def svkExponents : PowerLawExponents where
   m := 2
   hm := le_rfl
   n := fun | 0 => 3 | 1 => 2
@@ -104,7 +104,8 @@ private lemma svk_β10 : svkExponents.β ⟨1, by decide⟩ ⟨0, by decide⟩ =
 private lemma svk_β11 : svkExponents.β ⟨1, by decide⟩ ⟨1, by decide⟩ = 0 := rfl
 
 /-- Coefficients $\alpha_{ij}(\nu)$ of the SVK stored energy `(2.11)`. -/
-noncomputable def svkAlpha (ν : ℝ) (j : Fin svkExponents.m) : Fin (svkExponents.n j) → ℝ :=
+@[expose] noncomputable def svkAlpha (ν : ℝ) (j : Fin svkExponents.m) :
+    Fin (svkExponents.n j) → ℝ :=
   fun i ↦ match j.val, i.val with
   | 0, 0 => 3 * (1 - ν) / (8 * (1 + ν))
   | 0, 1 => 3 * ν / (2 * (1 + ν))
@@ -179,6 +180,7 @@ theorem svk_powerLawLinearSystem {ν : ℝ} (hν : 1 + ν ≠ 0) :
 
 /-- SVK satisfies Definition 1 (`IsAdmissiblePowerLaw`) on `(0, 1/2)`. -/
 theorem svk_isAdmissiblePowerLaw : IsAdmissiblePowerLaw svkExponents := by
+  rw [isAdmissiblePowerLaw_iff]
   refine ⟨Set.Ioo (0 : ℝ) (1 / 2), isIntervalInPoissonRange_Ioo (by norm_num) (by norm_num) le_rfl,
     fun ν ⟨hν0, hν2⟩ ↦ ⟨svkAlpha ν, fun j i ↦ ?_, svk_powerLawLinearSystem (by linarith)⟩⟩
   rcases j with ⟨_ | _ | _, hj⟩
@@ -240,10 +242,11 @@ private lemma svk_powerLawLinearSystem_unique {ν : ℝ} (hν : 1 + ν ≠ 0)
 
 /-- The Saint Venant–Kirchhoff stored energy `(2.11)` is of Lamé type (Section 2.2). -/
 theorem svk_isLameType : IsLameType svkExponents := by
-  obtain ⟨V, hV, hsol⟩ := svk_isAdmissiblePowerLaw
+  obtain ⟨V, hV, hsol⟩ := isAdmissiblePowerLaw_iff.mp svk_isAdmissiblePowerLaw
+  rw [isLameType_def]
   refine ⟨svk_isAdmissiblePowerLaw, V, hV, fun ν hν ↦ ?_⟩
   obtain ⟨α, hnz, hsys⟩ := hsol ν hν
-  have h1ν : 1 + ν ≠ 0 := by linarith [(hV.2.2 hν).1]
+  have h1ν : 1 + ν ≠ 0 := by linarith [((isIntervalInPoissonRange_iff.mp hV).2.2 hν).1]
   refine ⟨α, ⟨hnz, hsys⟩, fun α' ⟨_, hsys'⟩ ↦ ?_⟩
   exact (svk_powerLawLinearSystem_unique h1ν hsys').trans
     (svk_powerLawLinearSystem_unique h1ν hsys).symm
@@ -365,7 +368,7 @@ noncomputable def svkDeltaFlat (ν : ℝ) : ℝ :=
   ((3 - ν) / (1 + ν)) ^ (3 / 2 : ℝ)
 
 theorem svkDeltaFlat_def (ν : ℝ) :
-    svkDeltaFlat ν = ((3 - ν) / (1 + ν)) ^ (3 / 2 : ℝ) := rfl
+    svkDeltaFlat ν = ((3 - ν) / (1 + ν)) ^ (3 / 2 : ℝ) := by rfl
 
 /-- For every Poisson ratio $\nu \in (-1, 1/2]$, $1 < \Delta_\flat(\nu)$. -/
 theorem svkDeltaFlat_gt_one {ν : ℝ} (hν1 : -1 < ν) (hν2 : ν ≤ 1 / 2) :
@@ -394,7 +397,7 @@ theorem svkPrad_diag_pos_iff {κ ν δc : ℝ} (hκ : 0 < κ) (hν : -1 < ν) (h
 /-! ### 2. Signorini Model (``, Section 3.4) -/
 
 /-- Exponent specification `(1, 2, 3)` for the Signorini stored energy `(2.12)`. -/
-noncomputable def sigExponents : PowerLawExponents where
+@[expose] noncomputable def sigExponents : PowerLawExponents where
   m := 3
   hm := by decide
   n := fun | 0 => 1 | 1 => 2 | 2 => 3
@@ -425,7 +428,8 @@ private lemma sig_β21 : sigExponents.β ⟨2, by decide⟩ ⟨1, by decide⟩ =
 private lemma sig_β22 : sigExponents.β ⟨2, by decide⟩ ⟨2, by decide⟩ = 3 := rfl
 
 /-- Coefficients $\alpha_{ij}(\nu, \tau)$ of the Signorini stored energy `(2.12)`. -/
-noncomputable def sigAlpha (ν τ : ℝ) (j : Fin sigExponents.m) : Fin (sigExponents.n j) → ℝ :=
+@[expose] noncomputable def sigAlpha (ν τ : ℝ) (j : Fin sigExponents.m) :
+    Fin (sigExponents.n j) → ℝ :=
   fun i ↦ match j.val, i.val with
   | 0, _ => (3 * (5 + 8 * ν) - τ * (1 + ν)) / (16 * (1 + ν))
   | 1, 0 => (τ * (1 + ν) - 3 * (1 + 4 * ν)) / (4 * (1 + ν))
@@ -480,6 +484,7 @@ theorem sig_powerLawLinearSystem {ν : ℝ} (τ : ℝ) (hν : 1 + ν ≠ 0) :
 
 /-- Quasi-linear Signorini ($\tau = 0$) satisfies Definition 1 on `(0, 1/2)`. -/
 theorem sig_isAdmissiblePowerLaw : IsAdmissiblePowerLaw sigExponents := by
+  rw [isAdmissiblePowerLaw_iff]
   refine ⟨Set.Ioo (0 : ℝ) (1 / 2), isIntervalInPoissonRange_Ioo (by norm_num) (by norm_num) le_rfl,
     fun ν ⟨hν0, hν2⟩ ↦ ⟨sigAlpha ν 0, fun j i ↦ ?_, sig_powerLawLinearSystem 0 (by linarith)⟩⟩
   rcases j with ⟨_ | _ | _ | _, hj⟩ <;> rcases i with ⟨_ | _ | _ | _, hi⟩ <;>
@@ -592,7 +597,7 @@ theorem sigAHat_diag (κ ν : ℝ) (hν : 1 + ν ≠ 0) {δc : ℝ} (hδ : 0 < �
 noncomputable def sigDeltaStar (ν : ℝ) : ℝ :=
   ((-5 - 8 * ν) / 3) ^ (3 / 2 : ℝ)
 
-theorem sigDeltaStar_def (ν : ℝ) : sigDeltaStar ν = ((-5 - 8 * ν) / 3) ^ (3 / 2 : ℝ) := rfl
+theorem sigDeltaStar_def (ν : ℝ) : sigDeltaStar ν = ((-5 - 8 * ν) / 3) ^ (3 / 2 : ℝ) := by rfl
 
 /-- Positivity characterization of Signorini center pressure (`Section 3.4`, line 909). -/
 theorem sigPrad_diag_pos_iff {κ ν δc : ℝ} (hκ : 0 < κ) (hν : -1 < ν) (hδ : 0 < δc) :
@@ -668,7 +673,7 @@ noncomputable def fluidStoredEnergy {m : ℕ} (κ : ℝ) (θ α : Fin m → ℝ)
   κ * (∑ j : Fin m, α j * δ ^ (θ j) - ∑ j : Fin m, α j)
 
 theorem fluidStoredEnergy_def {m : ℕ} (κ : ℝ) (θ α : Fin m → ℝ) (δ : ℝ) :
-    fluidStoredEnergy κ θ α δ = κ * (∑ j : Fin m, α j * δ ^ (θ j) - ∑ j : Fin m, α j) := rfl
+    fluidStoredEnergy κ θ α δ = κ * (∑ j : Fin m, α j * δ ^ (θ j) - ∑ j : Fin m, α j) := by rfl
 
 /-- Linear system `(2.19)` (``) for barotropic fluid coefficients. -/
 structure FluidLinearSystem {m : ℕ} (θ : Fin m → ℝ) (ν : ℝ) (α : Fin m → ℝ) : Prop where

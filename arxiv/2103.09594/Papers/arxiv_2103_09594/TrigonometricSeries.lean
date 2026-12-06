@@ -205,11 +205,11 @@ theorem trig_series_ae_convergent_of_weighted_fourier
 
 /-! ### Corollary 4: Power-decay Fourier criterion for trigonometric series -/
 
-/-- Power-decay Fourier convergence criterion for trigonometric series: if `μ` is a Borel
-probability measure on `AddCircle (1 : ℝ)` with `‖μ̂(n)‖ ≤ K |n|^{-α}` (`K > 0`, `α ≥ 0`) for all
-`n ≠ 0`, and `b ≥ 0` satisfies `b > (1 - α) / 2` with
-`∑_{n ∈ ℤ} |a_n|^2 |n|^{2b} (log₂(|n| + 1))^2 < ∞`, then the symmetric trigonometric partial sums
-converge `μ`-almost everywhere. -/
+/-- **Corollary 4** (`main.tex:286-292`, Eq. (3), label: `kaziba_enyanya`, repaired with `0 ≤ b`):
+power-decay Fourier convergence criterion for trigonometric series; if `μ` is a Borel probability
+measure on `AddCircle (1 : ℝ)` with `‖μ̂(n)‖ ≤ K |n|^{-α}` (`K > 0`, `α ≥ 0`) for all `n ≠ 0`, and
+`b ≥ 0` satisfies `b > (1 - α) / 2` with `∑_{n ∈ ℤ} |a_n|^2 |n|^{2b} (log₂(|n| + 1))^2 < ∞`, then
+the symmetric trigonometric partial sums converge `μ`-almost everywhere. -/
 theorem corollary4_trig_series_ae_convergent
     {μ : Measure (AddCircle (1 : ℝ))} [IsProbabilityMeasure μ] {K α b : ℝ} {a : ℤ → ℂ}
     (hK : 0 < K) (hα : 0 ≤ α) (hb0 : 0 ≤ b) (hb : (1 - α) / 2 < b)

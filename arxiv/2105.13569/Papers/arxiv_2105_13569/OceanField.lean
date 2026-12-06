@@ -28,7 +28,7 @@ variances $\sigma_m^2 / (2 d_m)$, matching `totalWeightedModalEnergy` on unit-no
 (`unitGbOceanMode`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_13569
 
@@ -48,7 +48,7 @@ noncomputable def oceanWavePhaseCLM (domainLen : ℝ) (k : ℤ × ℤ) :
 theorem oceanWavePhaseCLM_def (domainLen : ℝ) (k : ℤ × ℤ) :
     oceanWavePhaseCLM domainLen k = Complex.I • (Complex.ofRealCLM.comp
       ((2 * Real.pi / domainLen * (k.1 : ℝ)) • EuclideanSpace.proj (𝕜 := ℝ) 0 +
-        (2 * Real.pi / domainLen * (k.2 : ℝ)) • EuclideanSpace.proj (𝕜 := ℝ) 1)) := rfl
+        (2 * Real.pi / domainLen * (k.2 : ℝ)) • EuclideanSpace.proj (𝕜 := ℝ) 1)) := by rfl
 
 @[simp, grind =]
 theorem oceanWavePhaseCLM_apply (domainLen : ℝ) (k : ℤ × ℤ) (v : EuclideanSpace ℝ (Fin 2)) :
@@ -111,12 +111,12 @@ theorem oceanVelocityField_def (domainLen : ℝ) {ι : Type*} (s : Finset ι)
     (modes : ι → OceanModeSpec) (uHat : ι → ℂ) (x : EuclideanSpace ℝ (Fin 2)) :
     oceanVelocityField domainLen s modes uHat x = WithLp.toLp 2 fun j : Fin 2 ↦
       (∑ m ∈ s, uHat m * (modes m).polarization j *
-        oceanFourierPhase domainLen (modes m).wavenumber x).re := rfl
+        oceanFourierPhase domainLen (modes m).wavenumber x).re := by rfl
 
 @[simp, grind =] theorem oceanVelocityField_apply (domainLen : ℝ) {ι : Type*} (s : Finset ι)
     (modes : ι → OceanModeSpec) (uHat : ι → ℂ) (x : EuclideanSpace ℝ (Fin 2)) (j : Fin 2) :
     oceanVelocityField domainLen s modes uHat x j = (∑ m ∈ s, uHat m * (modes m).polarization j *
-      oceanFourierPhase domainLen (modes m).wavenumber x).re := rfl
+      oceanFourierPhase domainLen (modes m).wavenumber x).re := by rfl
 
 @[simp, grind =] theorem oceanVelocityField_empty (domainLen : ℝ) {ι : Type*}
     (modes : ι → OceanModeSpec) (uHat : ι → ℂ) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -180,12 +180,12 @@ theorem oceanReconstructionOp_def (domainLen : ℝ) {ι : Type*} (s : Finset ι)
     oceanReconstructionOp domainLen s modes x =
       { toFun := fun uHat ↦ oceanVelocityField domainLen s modes uHat x
         map_add' := fun u₁ u₂ ↦ oceanVelocityField_add domainLen s modes u₁ u₂ x
-        map_smul' := fun c u ↦ oceanVelocityField_smul domainLen s modes c u x } := rfl
+        map_smul' := fun c u ↦ oceanVelocityField_smul domainLen s modes c u x } := by rfl
 
 @[simp, grind =] theorem oceanReconstructionOp_apply (domainLen : ℝ) {ι : Type*} (s : Finset ι)
     (modes : ι → OceanModeSpec) (x : EuclideanSpace ℝ (Fin 2)) (uHat : ι → ℂ) :
-    oceanReconstructionOp domainLen s modes x uHat = oceanVelocityField domainLen s modes uHat x :=
-  rfl
+    oceanReconstructionOp domainLen s modes x uHat =
+      oceanVelocityField domainLen s modes uHat x := by rfl
 
 /-- Explicit Fréchet derivative of
 `Papers.arxiv_2105_13569.oceanVelocityField domainLen s modes uHat` at `x`. -/
@@ -204,7 +204,7 @@ theorem oceanVelocityFDeriv_def (domainLen : ℝ) {ι : Type*} (s : Finset ι)
       (EuclideanSpace.equiv (Fin 2) ℝ).symm.toContinuousLinearMap.comp
         (ContinuousLinearMap.pi fun j : Fin 2 ↦ Complex.reCLM.comp (∑ m ∈ s,
           (uHat m * (modes m).polarization j * oceanFourierPhase domainLen (modes m).wavenumber x) •
-            oceanWavePhaseCLM domainLen (modes m).wavenumber)) := rfl
+            oceanWavePhaseCLM domainLen (modes m).wavenumber)) := by rfl
 
 /-- Componentwise evaluation of `Papers.arxiv_2105_13569.oceanVelocityFDeriv`. -/
 @[simp, grind =]
@@ -264,7 +264,7 @@ theorem fourierDivergence_def (domainLen : ℝ) {ι : Type*} (s : Finset ι)
     fourierDivergence domainLen s modes uHat x = (∑ m ∈ s, Complex.I *
       (((2 * Real.pi / domainLen : ℝ) : ℂ)) * (((modes m).wavenumber.1 : ℂ) *
         (modes m).polarization 0 + ((modes m).wavenumber.2 : ℂ) * (modes m).polarization 1) *
-      uHat m * oceanFourierPhase domainLen (modes m).wavenumber x).re := rfl
+      uHat m * oceanFourierPhase domainLen (modes m).wavenumber x).re := by rfl
 
 /-- Exact planar vorticity `(∇ × u_o) · ẑ = ∂₀ u₁ - ∂₁ u₀` of the ocean velocity field. -/
 noncomputable def fourierVorticity (domainLen : ℝ) {ι : Type*} (s : Finset ι)
@@ -280,7 +280,7 @@ theorem fourierVorticity_def (domainLen : ℝ) {ι : Type*} (s : Finset ι)
     fourierVorticity domainLen s modes uHat x = (∑ m ∈ s, Complex.I *
       (((2 * Real.pi / domainLen : ℝ) : ℂ)) * (((modes m).wavenumber.1 : ℂ) *
         (modes m).polarization 1 - ((modes m).wavenumber.2 : ℂ) * (modes m).polarization 0) *
-      uHat m * oceanFourierPhase domainLen (modes m).wavenumber x).re := rfl
+      uHat m * oceanFourierPhase domainLen (modes m).wavenumber x).re := by rfl
 
 /-- Spatially uniform `(0, 0)` wavenumber modes have identically zero planar vorticity. -/
 theorem fourierVorticity_eq_zero_of_wavenumber_zero (domainLen : ℝ) {ι : Type*} (s : Finset ι)
@@ -366,7 +366,7 @@ noncomputable def totalModalEnergy {ι : Type*} (s : Finset ι) (modes : ι → 
 /-- Definitional unfolding of `Papers.arxiv_2105_13569.totalModalEnergy`. -/
 theorem totalModalEnergy_def {ι : Type*} (s : Finset ι) (modes : ι → OceanModeSpec) :
     totalModalEnergy s modes =
-      ∑ m ∈ s, stationaryModalVar (modes m).damping (modes m).noiseAmp := rfl
+      ∑ m ∈ s, stationaryModalVar (modes m).damping (modes m).noiseAmp := by rfl
 
 @[simp, grind =]
 theorem totalModalEnergy_empty {ι : Type*} (modes : ι → OceanModeSpec) :
@@ -388,7 +388,7 @@ noncomputable def totalWeightedModalEnergy {ι : Type*} (s : Finset ι)
 theorem totalWeightedModalEnergy_def {ι : Type*} (s : Finset ι) (modes : ι → OceanModeSpec) :
     totalWeightedModalEnergy s modes =
       ∑ m ∈ s, ‖(modes m).polarization‖ ^ 2 *
-        stationaryModalVar (modes m).damping (modes m).noiseAmp := rfl
+        stationaryModalVar (modes m).damping (modes m).noiseAmp := by rfl
 
 /-- When every mode in `s` has unit-norm polarization `‖(modes m).polarization‖ = 1`,
 `totalWeightedModalEnergy s modes` equals `totalModalEnergy s modes`. -/
@@ -409,13 +409,13 @@ def nonzeroSquareWavenumbers (K : ℕ) : Finset (ℤ × ℤ) := (squareWavenumbe
 def gravityModeIndices (K : ℕ) : Finset ((ℤ × ℤ) × Bool) := squareWavenumbers K ×ˢ Finset.univ
 
 theorem squareWavenumbers_def (K : ℕ) :
-    squareWavenumbers K = Finset.Icc (-(K : ℤ)) K ×ˢ Finset.Icc (-(K : ℤ)) K := rfl
+    squareWavenumbers K = Finset.Icc (-(K : ℤ)) K ×ˢ Finset.Icc (-(K : ℤ)) K := by rfl
 
 theorem nonzeroSquareWavenumbers_def (K : ℕ) :
-    nonzeroSquareWavenumbers K = (squareWavenumbers K).erase (0, 0) := rfl
+    nonzeroSquareWavenumbers K = (squareWavenumbers K).erase (0, 0) := by rfl
 
 theorem gravityModeIndices_def (K : ℕ) :
-    gravityModeIndices K = squareWavenumbers K ×ˢ Finset.univ := rfl
+    gravityModeIndices K = squareWavenumbers K ×ˢ Finset.univ := by rfl
 
 /-- Cardinality `(2 * K + 1)²` of `Papers.arxiv_2105_13569.squareWavenumbers K`. -/
 @[simp, grind =] theorem card_squareWavenumbers (K : ℕ) :
@@ -458,7 +458,7 @@ noncomputable def gbOceanMode (σ : ℝ) (k : ℤ × ℤ) : OceanModeSpec where
 theorem gbOceanMode_def (σ : ℝ) (k : ℤ × ℤ) :
     gbOceanMode σ k =
       { wavenumber := k, damping := 1 / 2, phaseSpeed := 0, noiseAmp := σ,
-        polarization := WithLp.toLp 2 ![-(k.2 : ℂ), (k.1 : ℂ)] } := rfl
+        polarization := WithLp.toLp 2 ![-(k.2 : ℂ), (k.1 : ℂ)] } := by rfl
 
 /-- Exact transverse divergence-free identity for `Papers.arxiv_2105_13569.gbOceanMode`. -/
 theorem gbOceanMode_transverse (σ : ℝ) (k : ℤ × ℤ) :
@@ -506,7 +506,7 @@ theorem unitGbOceanMode_def (σ : ℝ) (k : ℤ × ℤ) :
     unitGbOceanMode σ k =
       { wavenumber := k, damping := 1 / 2, phaseSpeed := 0, noiseAmp := σ
         polarization :=
-          ‖(gbOceanMode σ k).polarization‖⁻¹ • (gbOceanMode σ k).polarization } := rfl
+          ‖(gbOceanMode σ k).polarization‖⁻¹ • (gbOceanMode σ k).polarization } := by rfl
 
 /-- Exact transverse divergence-free identity for `Papers.arxiv_2105_13569.unitGbOceanMode`. -/
 theorem unitGbOceanMode_transverse (σ : ℝ) (k : ℤ × ℤ) :
@@ -537,7 +537,8 @@ theorem totalWeightedModalEnergy_nonzeroSquareWavenumbers_unitGbOceanMode (K : �
   exact Finset.sum_congr rfl fun k _ ↦ rfl
 
 /-- Rotating shallow-water inertia-gravity mode at `(k, b)` with `d = 1 / 2`, frequency
-`±10 * √(1 + k₁² + k₂²)` (`Ro = 0.1`), noise strength `σ`, and compressible polarization. -/
+`±10 * √(1 + k₁² + k₂²)` (`Ro = 0.1`), noise strength `σ`, and compressible polarization
+`![sgn * ω₀ * k₁ + i k₂, sgn * ω₀ * k₂ - i k₁]` where `ω₀ = Ro * |φ| = √(1 + k₁² + k₂²)`. -/
 noncomputable def gravityOceanMode (σ : ℝ) (kb : (ℤ × ℤ) × Bool) : OceanModeSpec where
   wavenumber := kb.1
   damping := 1 / 2
@@ -548,9 +549,9 @@ noncomputable def gravityOceanMode (σ : ℝ) (kb : (ℤ × ℤ) × Bool) : Ocea
     if kb.1 = (0, 0) then WithLp.toLp 2 ![1, if kb.2 then -Complex.I else Complex.I]
     else
       let sgn : ℂ := if kb.2 then 1 else -1
-      let ω : ℂ := ((10 * Real.sqrt (1 + (kb.1.1 : ℝ) ^ 2 + (kb.1.2 : ℝ) ^ 2) : ℝ) : ℂ)
-      WithLp.toLp 2 ![sgn * ω * (kb.1.1 : ℂ) + Complex.I * (kb.1.2 : ℂ),
-        sgn * ω * (kb.1.2 : ℂ) - Complex.I * (kb.1.1 : ℂ)]
+      let ω₀ : ℂ := ((Real.sqrt (1 + (kb.1.1 : ℝ) ^ 2 + (kb.1.2 : ℝ) ^ 2) : ℝ) : ℂ)
+      WithLp.toLp 2 ![sgn * ω₀ * (kb.1.1 : ℂ) + Complex.I * (kb.1.2 : ℂ),
+        sgn * ω₀ * (kb.1.2 : ℂ) - Complex.I * (kb.1.1 : ℂ)]
 
 /-- Definitional unfolding of `Papers.arxiv_2105_13569.gravityOceanMode`. -/
 theorem gravityOceanMode_def (σ : ℝ) (kb : (ℤ × ℤ) × Bool) :
@@ -562,9 +563,9 @@ theorem gravityOceanMode_def (σ : ℝ) (kb : (ℤ × ℤ) × Bool) :
         polarization :=
           if kb.1 = (0, 0) then WithLp.toLp 2 ![1, if kb.2 then -Complex.I else Complex.I]
           else let sgn : ℂ := if kb.2 then 1 else -1
-            let ω : ℂ := ((10 * Real.sqrt (1 + (kb.1.1 : ℝ) ^ 2 + (kb.1.2 : ℝ) ^ 2) : ℝ) : ℂ)
-            WithLp.toLp 2 ![sgn * ω * (kb.1.1 : ℂ) + Complex.I * (kb.1.2 : ℂ),
-              sgn * ω * (kb.1.2 : ℂ) - Complex.I * (kb.1.1 : ℂ)] } := rfl
+            let ω₀ : ℂ := ((Real.sqrt (1 + (kb.1.1 : ℝ) ^ 2 + (kb.1.2 : ℝ) ^ 2) : ℝ) : ℂ)
+            WithLp.toLp 2 ![sgn * ω₀ * (kb.1.1 : ℂ) + Complex.I * (kb.1.2 : ℂ),
+              sgn * ω₀ * (kb.1.2 : ℂ) - Complex.I * (kb.1.1 : ℂ)] } := by rfl
 
 /-- Nonzero wave phase speed `(gravityOceanMode σ kb).phaseSpeed ≠ 0` for all `(k, b)`. -/
 theorem gravityOceanMode_phaseSpeed_ne_zero (σ : ℝ) (kb : (ℤ × ℤ) × Bool) :
@@ -580,16 +581,16 @@ theorem gravityOceanMode_compressible (σ : ℝ) {kb : (ℤ × ℤ) × Bool} (hk
       ((gravityOceanMode σ kb).wavenumber.2 : ℂ) * (gravityOceanMode σ kb).polarization 1 ≠ 0 := by
   rw [gravityOceanMode_def]; dsimp only
   simp only [hk, ↓reduceIte, Matrix.cons_val_zero, Matrix.cons_val_one]
-  set ω : ℂ := ((10 * Real.sqrt (1 + (kb.1.1 : ℝ) ^ 2 + (kb.1.2 : ℝ) ^ 2) : ℝ) : ℂ)
-  rw [show (kb.1.1 : ℂ) * ((if kb.2 then (1 : ℂ) else -1) * ω * (kb.1.1 : ℂ) +
-        Complex.I * (kb.1.2 : ℂ)) + (kb.1.2 : ℂ) * ((if kb.2 then (1 : ℂ) else -1) * ω *
+  set ω₀ : ℂ := ((Real.sqrt (1 + (kb.1.1 : ℝ) ^ 2 + (kb.1.2 : ℝ) ^ 2) : ℝ) : ℂ)
+  rw [show (kb.1.1 : ℂ) * ((if kb.2 then (1 : ℂ) else -1) * ω₀ * (kb.1.1 : ℂ) +
+        Complex.I * (kb.1.2 : ℂ)) + (kb.1.2 : ℂ) * ((if kb.2 then (1 : ℂ) else -1) * ω₀ *
         (kb.1.2 : ℂ) - Complex.I * (kb.1.1 : ℂ)) =
-      (if kb.2 then (1 : ℂ) else -1) * ω * (((kb.1.1 ^ 2 + kb.1.2 ^ 2 : ℤ) : ℂ)) by
+      (if kb.2 then (1 : ℂ) else -1) * ω₀ * (((kb.1.1 ^ 2 + kb.1.2 ^ 2 : ℤ) : ℂ)) by
     push_cast; ring]
   have hsgn : (if kb.2 then (1 : ℂ) else -1) ≠ 0 := by cases kb.2 <;> norm_num
   have hrad : 0 < 1 + (kb.1.1 : ℝ) ^ 2 + (kb.1.2 : ℝ) ^ 2 := by positivity
-  have hω : ω ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr (mul_ne_zero (by norm_num) (Real.sqrt_pos.mpr hrad).ne')
+  have hω : ω₀ ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hrad).ne'
   have hksq : ((kb.1.1 ^ 2 + kb.1.2 ^ 2 : ℤ) : ℂ) ≠ 0 := Int.cast_ne_zero.mpr fun hz ↦
     hk (Prod.ext (by nlinarith [sq_nonneg kb.1.1, sq_nonneg kb.1.2])
       (by nlinarith [sq_nonneg kb.1.1, sq_nonneg kb.1.2]))
@@ -609,10 +610,10 @@ noncomputable def section5GBModes : (ℤ × ℤ) → OceanModeSpec := gbOceanMod
 noncomputable def section5GravityModes : (ℤ × ℤ) × Bool → OceanModeSpec :=
   gravityOceanMode (1 / 50)
 
-theorem section4GBModes_def : section4GBModes = gbOceanMode (1 / 10) := rfl
-theorem section4GravityModes_def : section4GravityModes = gravityOceanMode (1 / 20) := rfl
-theorem section5GBModes_def : section5GBModes = gbOceanMode (1 / 10) := rfl
-theorem section5GravityModes_def : section5GravityModes = gravityOceanMode (1 / 50) := rfl
+theorem section4GBModes_def : section4GBModes = gbOceanMode (1 / 10) := by rfl
+theorem section4GravityModes_def : section4GravityModes = gravityOceanMode (1 / 20) := by rfl
+theorem section5GBModes_def : section5GBModes = gbOceanMode (1 / 10) := by rfl
+theorem section5GravityModes_def : section5GravityModes = gravityOceanMode (1 / 50) := by rfl
 
 /-- Physical admissibility of `section4GBModes`. -/
 instance instIsDampedOceanMode_section4GBModes (k : ℤ × ℤ) :
@@ -668,12 +669,12 @@ theorem section4GravityModes_compressible_witness :
     Matrix.cons_val_one, Int.cast_one, Int.cast_zero, mul_zero, add_zero]
   simp only [one_mul, mul_one, zero_mul, add_zero]
   rw [show (Complex.I * (((2 * Real.pi / 50 : ℝ) : ℂ)) *
-      ((10 * Real.sqrt (1 + 1 ^ 2 + 0 ^ 2) : ℝ) : ℂ) * (-Complex.I)).re =
-      (2 * Real.pi / 50) * (10 * Real.sqrt (1 + 1 ^ 2 + 0 ^ 2)) by
+      ((Real.sqrt (1 + 1 ^ 2 + 0 ^ 2) : ℝ) : ℂ) * (-Complex.I)).re =
+      (2 * Real.pi / 50) * (Real.sqrt (1 + 1 ^ 2 + 0 ^ 2)) by
     rw [show Complex.I * (((2 * Real.pi / 50 : ℝ) : ℂ)) *
-        ((10 * Real.sqrt (1 + 1 ^ 2 + 0 ^ 2) : ℝ) : ℂ) * (-Complex.I) =
+        ((Real.sqrt (1 + 1 ^ 2 + 0 ^ 2) : ℝ) : ℂ) * (-Complex.I) =
         -(Complex.I * Complex.I) * (((2 * Real.pi / 50 : ℝ) : ℂ) *
-          ((10 * Real.sqrt (1 + 1 ^ 2 + 0 ^ 2) : ℝ) : ℂ)) by ring,
+          ((Real.sqrt (1 + 1 ^ 2 + 0 ^ 2) : ℝ) : ℂ)) by ring,
       Complex.I_mul_I, neg_neg, one_mul, ← Complex.ofReal_mul, Complex.ofReal_re]]
   positivity
 

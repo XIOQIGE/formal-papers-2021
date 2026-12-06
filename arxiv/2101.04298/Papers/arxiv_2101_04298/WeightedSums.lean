@@ -10,8 +10,9 @@ module
 -/
 
 public import PaperLib.Combinatorics.Derangements.EulerianSeries
-public import Papers.arxiv_2101_04298.Basic
+public import PaperLib.NumberTheory.NumericalSemigroup.AperyInvariants
 
+import Papers.arxiv_2101_04298.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -30,22 +31,23 @@ algebraically without analytic convergence assumptions on the weight `lam : K`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2101.04298».gapWeightedPowerSum_eq_eulerian_of_isNumericalSemigroup`,
-  `Papers.«arxiv-2101.04298».th_hh`: general `μ`-th weighted Sylvester sum formula for a
+- `Papers.arxiv_2101_04298.gapWeightedPowerSum_eq_eulerian_of_isNumericalSemigroup`,
+  `Papers.arxiv_2101_04298.th_hh`: general `μ`-th weighted Sylvester sum formula for a
   numerical semigroup and for a positive coprime generator tuple `a : Fin (k + 1) → ℕ` in terms
   of Eulerian numbers and Apéry residue minima modulo `a 0`.
-- `Papers.«arxiv-2101.04298».gapWeightedPowerSum_two_of_isNumericalSemigroup`,
-  `Papers.«arxiv-2101.04298».th_h2`: explicit quadratic (`μ = 2`) weighted Sylvester sum formula.
-- `Papers.«arxiv-2101.04298».gapWeightedPowerSum_one_of_isNumericalSemigroup`,
-  `Papers.«arxiv-2101.04298».th1`: explicit linear (`μ = 1`) weighted Sylvester sum formula when
+- `Papers.arxiv_2101_04298.gapWeightedPowerSum_two_of_isNumericalSemigroup`,
+  `Papers.arxiv_2101_04298.th_h2`: explicit quadratic (`μ = 2`) weighted Sylvester sum formula.
+- `Papers.arxiv_2101_04298.gapWeightedPowerSum_one_of_isNumericalSemigroup`,
+  `Papers.arxiv_2101_04298.th1`: explicit linear (`μ = 1`) weighted Sylvester sum formula when
   `lam ^ (a 0) ≠ 1`.
-- `Papers.«arxiv-2101.04298».gapWeightedPowerSum_one_of_pow_eq_one`,
-  `Papers.«arxiv-2101.04298».th1b`: explicit linear weighted Sylvester sum formula in characteristic
+- `Papers.arxiv_2101_04298.gapWeightedPowerSum_one_of_pow_eq_one`,
+  `Papers.arxiv_2101_04298.th1b`: explicit linear weighted Sylvester sum formula in characteristic
   zero when `lam ≠ 1` and `lam ^ (a 0) = 1`.
-- `Papers.«arxiv-2101.04298».cor1`: alternating linear Sylvester sum (`lam = -1`) for odd
-  `a 0` in characteristic zero.
-- `Papers.«arxiv-2101.04298».weightedSylvesterSum_pair`,
-  `Papers.«arxiv-2101.04298».weightedSylvesterSum_pair_of_pow_eq_one`: closed-form two-variable
+- `Papers.arxiv_2101_04298.cor1`,
+  `Papers.arxiv_2101_04298.cor1_printed_counterexample`: alternating linear Sylvester sum
+  (`lam = -1`) for odd `a 0` in characteristic zero, plus counterexample to the `i = 0` sum.
+- `Papers.arxiv_2101_04298.weightedSylvesterSum_pair`,
+  `Papers.arxiv_2101_04298.weightedSylvesterSum_pair_of_pow_eq_one`: closed-form two-variable
   weighted Sylvester sums for coprime positive generators `a` and `b` when `lam ^ b ≠ 1` and
   when `lam ^ b = 1` (`lam ≠ 1`).
 
@@ -61,14 +63,14 @@ Source file: `main.tex` (`arXiv:2101.04298v3`), Section 2.
   `gapWeightedPowerSum_one_of_isNumericalSemigroup`, `th1`.
 - Theorem 4 (Section 2):
   `gapWeightedPowerSum_one_of_pow_eq_one`, `th1b`.
-- Corollary 1 (Section 2): `cor1`. Note that `cor1` repairs the summation lower bound in the
-  printed formula from `i = 0` to `Finset.Ico 1 (a 0)` (`i = 1`), since `m_0 = 0` contributes `1`
-  to `(-1)^{m_i}` and is already absorbed into `(a_1 - 1) / 4`.
+- Corollary 1 (Section 2): `cor1`, `cor1_printed_counterexample`. Note that `cor1` repairs the
+  summation lower bound in the printed formula from `i = 0` to `Finset.Ico 1 (a 0)` (`i = 1`),
+  since `m_0 = 0` contributes `1` to `(-1)^{m_i}` and is already absorbed into `(a_1 - 1) / 4`.
 - Two-variable formulas (Section 2 and Eq. (3)):
   `weightedSylvesterSum_pair`, `weightedSylvesterSum_pair_of_pow_eq_one`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Polynomial PowerSeries
 
@@ -886,9 +888,12 @@ private lemma gapWeightedPowerSum_eq_eulerian_core {K : Type*} [Field K]
           ring
   rw [hmul_eval, mul_sub, sub_div, sub_eq_add_neg, hsum_eq, htail_term]
 
-private lemma gapWeightedPowerSum_eq_eulerian_of_pos {K : Type*} [Field K]
+/-- General Eulerian-number formula for the `μ`-th weighted gap power sum `G_μ(S; lam)` of a
+numerical semigroup `S`, for any positive `d ∈ S`, any `μ : ℕ`, and any field element `lam : K`
+satisfying `lam ^ d ≠ 1`. -/
+theorem gapWeightedPowerSum_eq_eulerian_of_isNumericalSemigroup {K : Type*} [Field K]
     {S : AddSubmonoid ℕ} (hS : S.IsNumericalSemigroup) {d : ℕ} (hd : d ∈ S) (hd_pos : 0 < d)
-    {μ : ℕ} (hμ : 1 ≤ μ) {lam : K} (hlam0 : lam ≠ 0) (hlamd : lam ^ d ≠ 1) :
+    (μ : ℕ) {lam : K} (hlamd : lam ^ d ≠ 1) :
     S.gapWeightedPowerSum μ lam =
       ∑ n ∈ Finset.range (μ + 1),
         (((-(d : K)) ^ n / (lam ^ d - 1) ^ (n + 1)) * (μ.choose n : K) *
@@ -899,36 +904,55 @@ private lemma gapWeightedPowerSum_eq_eulerian_of_pos {K : Type*} [Field K]
         ((-1 : K) ^ (μ + 1) / (lam - 1) ^ (μ + 1)) *
           ∑ j ∈ Finset.range (μ + 1),
             (μ.eulerianNumber (μ - j) : K) * lam ^ j := by
-  have hθ : (1 - PowerSeries.X : K⟦X⟧) ^ (μ + 1) * posTheta μ =
-      (posEulerianPoly K μ : K⟦X⟧) := by
-    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hμ)
-    rw [posEulerianPoly]
-    exact one_sub_X_pow_mul_posTheta_of_pos K hμ
-  exact gapWeightedPowerSum_eq_eulerian_core hS hd hd_pos μ hθ hlam0 hlamd
-
-/-- General Eulerian-number formula for the `μ`-th weighted gap power sum `G_μ(S; lam)` of a
-numerical semigroup `S`, for any positive `d ∈ S`, any `μ : ℕ`, and any field element `lam ≠ 0`
-satisfying `lam ^ d ≠ 1`. -/
-theorem gapWeightedPowerSum_eq_eulerian_of_isNumericalSemigroup {K : Type*} [Field K]
-    {S : AddSubmonoid ℕ} (hS : S.IsNumericalSemigroup) {d : ℕ} (hd : d ∈ S) (hd_pos : 0 < d)
-    (μ : ℕ) {lam : K} (hlam0 : lam ≠ 0) (hlamd : lam ^ d ≠ 1) :
-    S.gapWeightedPowerSum μ lam =
-      ∑ n ∈ Finset.range (μ + 1),
-        (((-(d : K)) ^ n / (lam ^ d - 1) ^ (n + 1)) * (μ.choose n : K) *
-          (∑ j ∈ Finset.range (n + 1),
-            (n.eulerianNumber (n - j) : K) * lam ^ (j * d)) *
-          ∑ i ∈ Finset.range d,
-            (S.aperyMin d i : K) ^ (μ - n) * lam ^ (S.aperyMin d i)) +
-        ((-1 : K) ^ (μ + 1) / (lam - 1) ^ (μ + 1)) *
-          ∑ j ∈ Finset.range (μ + 1),
-            (μ.eulerianNumber (μ - j) : K) * lam ^ j :=
-  gapWeightedPowerSum_eq_eulerian_core hS hd hd_pos μ (one_sub_X_pow_mul_posTheta K μ) hlam0 hlamd
+  by_cases hlam0 : lam = 0
+  · subst hlam0
+    have hLHS : S.gapWeightedPowerSum μ (0 : K) = 0 := by
+      rw [AddSubmonoid.gapWeightedPowerSum_eq_sum hS]
+      refine Finset.sum_eq_zero fun g hg ↦ ?_
+      have hg_pos : g ≠ 0 := fun h0 ↦ by
+        have hm := hS.finite_numericalGaps.mem_toFinset.mp hg
+        rw [h0, AddSubmonoid.mem_numericalGaps] at hm; exact hm S.zero_mem
+      rw [zero_pow hg_pos, zero_mul]
+    have hi_sum : ∀ n, ∑ i ∈ Finset.range d,
+        (S.aperyMin d i : K) ^ (μ - n) * (0 : K) ^ (S.aperyMin d i) = (0 : K) ^ (μ - n) := fun n ↦
+      Finset.sum_eq_single 0
+        (fun i hi hi0 ↦ by
+          have hm := AddSubmonoid.aperyMin_modEq hS hd_pos i
+          rw [Nat.ModEq, Nat.mod_eq_of_lt (Finset.mem_range.mp hi)] at hm
+          have hne : S.aperyMin d i ≠ 0 := fun h0 ↦
+            hi0 (by rw [h0, Nat.zero_mod] at hm; exact hm.symm)
+          rw [zero_pow hne, mul_zero])
+        (fun h0 ↦ absurd (Finset.mem_range.mpr hd_pos) h0)
+        |>.trans (by simp [AddSubmonoid.aperyMin_zero_right])
+    have hj_d_sum : ∀ n, ∑ j ∈ Finset.range (n + 1),
+        (n.eulerianNumber (n - j) : K) * (0 : K) ^ (j * d) = (n.eulerianNumber n : K) := fun n ↦
+      (Finset.sum_eq_single 0 (fun j _ hj0 ↦ by
+        rw [zero_pow (mul_ne_zero hj0 hd_pos.ne'), mul_zero])
+        (fun h0 ↦ absurd (Finset.mem_range.mpr (Nat.succ_pos n)) h0)).trans (by simp)
+    have hj_sum : ∑ j ∈ Finset.range (μ + 1),
+        (μ.eulerianNumber (μ - j) : K) * (0 : K) ^ j = (μ.eulerianNumber μ : K) :=
+      (Finset.sum_eq_single 0 (fun j _ hj0 ↦ by rw [zero_pow hj0, mul_zero])
+        (fun h0 ↦ absurd (Finset.mem_range.mpr (Nat.succ_pos μ)) h0)).trans (by simp)
+    rw [hLHS]; simp_rw [hi_sum, hj_d_sum, hj_sum]
+    rcases Nat.eq_zero_or_pos μ with rfl | hμ_pos
+    · simp [zero_pow hd_pos.ne']
+    · have heul : μ.eulerianNumber μ = 0 := Nat.eulerianNumber_eq_zero_of_le hμ_pos le_rfl
+      have hfirst : ∑ n ∈ Finset.range (μ + 1),
+          ((-(d : K)) ^ n / ((0 : K) ^ d - 1) ^ (n + 1)) * (μ.choose n : K) *
+            (n.eulerianNumber n : K) * (0 : K) ^ (μ - n) = 0 :=
+        Finset.sum_eq_zero fun n hn ↦ by
+          rcases lt_or_eq_of_le (Nat.lt_succ_iff.mp (Finset.mem_range.mp hn)) with hlt | rfl
+          · rw [zero_pow (Nat.sub_ne_zero_of_lt hlt), mul_zero]
+          · simp [heul]
+      rw [hfirst, heul]; simp
+  · exact gapWeightedPowerSum_eq_eulerian_core hS hd hd_pos μ
+      (one_sub_X_pow_mul_posTheta K μ) hlam0 hlamd
 
 /-- General quadratic (`μ = 2`) weighted gap power sum formula for a numerical semigroup `S`
-with positive `d ∈ S` and field element `lam ≠ 0` satisfying `lam ^ d ≠ 1`. -/
+with positive `d ∈ S` and field element `lam : K` satisfying `lam ^ d ≠ 1`. -/
 theorem gapWeightedPowerSum_two_of_isNumericalSemigroup {K : Type*} [Field K]
     {S : AddSubmonoid ℕ} (hS : S.IsNumericalSemigroup) {d : ℕ} (hd : d ∈ S) (hd_pos : 0 < d)
-    {lam : K} (hlam0 : lam ≠ 0) (hlamd : lam ^ d ≠ 1) :
+    {lam : K} (hlamd : lam ^ d ≠ 1) :
     S.gapWeightedPowerSum 2 lam =
       (lam ^ d - 1)⁻¹ *
           ∑ i ∈ Finset.range d, (S.aperyMin d i : K) ^ 2 * lam ^ (S.aperyMin d i) -
@@ -937,7 +961,7 @@ theorem gapWeightedPowerSum_two_of_isNumericalSemigroup {K : Type*} [Field K]
         ((d : K) ^ 2 * lam ^ d * (lam ^ d + 1) / (lam ^ d - 1) ^ 3) *
           ∑ i ∈ Finset.range d, lam ^ (S.aperyMin d i) -
         lam * (lam + 1) / (lam - 1) ^ 3 := by
-  have h := gapWeightedPowerSum_eq_eulerian_of_isNumericalSemigroup hS hd hd_pos 2 hlam0 hlamd
+  have h := gapWeightedPowerSum_eq_eulerian_of_isNumericalSemigroup hS hd hd_pos 2 hlamd
   rw [h]
   simp only [Finset.sum_range_succ]
   have he11 : Nat.eulerianNumber 1 1 = 0 := Nat.eulerianNumber_eq_zero_of_le le_rfl le_rfl
@@ -949,17 +973,17 @@ theorem gapWeightedPowerSum_two_of_isNumericalSemigroup {K : Type*} [Field K]
   ring
 
 /-- General linear (`μ = 1`) weighted gap power sum formula for a numerical semigroup `S`
-with positive `d ∈ S` and field element `lam ≠ 0` satisfying `lam ^ d ≠ 1`. -/
+with positive `d ∈ S` and field element `lam : K` satisfying `lam ^ d ≠ 1`. -/
 theorem gapWeightedPowerSum_one_of_isNumericalSemigroup {K : Type*} [Field K]
     {S : AddSubmonoid ℕ} (hS : S.IsNumericalSemigroup) {d : ℕ} (hd : d ∈ S) (hd_pos : 0 < d)
-    {lam : K} (hlam0 : lam ≠ 0) (hlamd : lam ^ d ≠ 1) :
+    {lam : K} (hlamd : lam ^ d ≠ 1) :
     S.gapWeightedPowerSum 1 lam =
       (lam ^ d - 1)⁻¹ *
           ∑ i ∈ Finset.range d, (S.aperyMin d i : K) * lam ^ (S.aperyMin d i) -
         ((d : K) * lam ^ d / (lam ^ d - 1) ^ 2) *
           ∑ i ∈ Finset.range d, lam ^ (S.aperyMin d i) +
         lam / (lam - 1) ^ 2 := by
-  have h := gapWeightedPowerSum_eq_eulerian_of_isNumericalSemigroup hS hd hd_pos 1 hlam0 hlamd
+  have h := gapWeightedPowerSum_eq_eulerian_of_isNumericalSemigroup hS hd hd_pos 1 hlamd
   rw [h]
   simp only [Finset.sum_range_succ]
   have he11 : Nat.eulerianNumber 1 1 = 0 := Nat.eulerianNumber_eq_zero_of_le le_rfl le_rfl
@@ -1112,10 +1136,10 @@ end GeneralWeightedSums
 section MainTheorems
 
 /-- General weighted Sylvester power-sum formula for a positive coprime generator tuple
-`a : Fin (k + 1) → ℕ` and exponent `1 ≤ μ`, assuming `lam ≠ 0` and `lam ^ a 0 ≠ 1`. -/
+`a : Fin (k + 1) → ℕ` and exponent `1 ≤ μ`, assuming `lam ^ a 0 ≠ 1`. -/
 theorem th_hh {K : Type*} [Field K] {k : ℕ} {a : Fin (k + 1) → ℕ} (ha : ∀ j, 0 < a j)
     (hgcd : Nat.setGcd (Set.range a) = 1) {μ : ℕ} (hμ : 1 ≤ μ) {lam : K}
-    (hlam0 : lam ≠ 0) (hlama : lam ^ a 0 ≠ 1) :
+    (hlama : lam ^ a 0 ≠ 1) :
     (AddSubmonoid.closure (Set.range a)).gapWeightedPowerSum μ lam =
       ∑ n ∈ Finset.range (μ + 1),
         (((-(a 0 : K)) ^ n / (lam ^ a 0 - 1) ^ (n + 1)) * (μ.choose n : K) *
@@ -1126,15 +1150,15 @@ theorem th_hh {K : Type*} [Field K] {k : ℕ} {a : Fin (k + 1) → ℕ} (ha : �
               lam ^ ((AddSubmonoid.closure (Set.range a)).aperyMin (a 0) i)) +
         ((-1 : K) ^ (μ + 1) / (lam - 1) ^ (μ + 1)) *
           ∑ j ∈ Finset.range (μ + 1),
-            (μ.eulerianNumber (μ - j) : K) * lam ^ j :=
-  gapWeightedPowerSum_eq_eulerian_of_pos
-    (isNumericalSemigroup_closure_range hgcd) (mem_closure_range_self a 0) (ha 0) hμ hlam0 hlama
+            (μ.eulerianNumber (μ - j) : K) * lam ^ j := by
+  have _ := hμ
+  exact gapWeightedPowerSum_eq_eulerian_of_isNumericalSemigroup
+    (isNumericalSemigroup_closure_range hgcd) (mem_closure_range_self a 0) (ha 0) μ hlama
 
 /-- Quadratic (`μ = 2`) weighted Sylvester sum formula for a positive coprime generator tuple
-`a : Fin (k + 1) → ℕ`, assuming `lam ≠ 0` and `lam ^ a 0 ≠ 1`. -/
+`a : Fin (k + 1) → ℕ`, assuming `lam ^ a 0 ≠ 1`. -/
 theorem th_h2 {K : Type*} [Field K] {k : ℕ} {a : Fin (k + 1) → ℕ} (ha : ∀ j, 0 < a j)
-    (hgcd : Nat.setGcd (Set.range a) = 1) {lam : K} (hlam0 : lam ≠ 0)
-    (hlama : lam ^ a 0 ≠ 1) :
+    (hgcd : Nat.setGcd (Set.range a) = 1) {lam : K} (hlama : lam ^ a 0 ≠ 1) :
     (AddSubmonoid.closure (Set.range a)).gapWeightedPowerSum 2 lam =
       (lam ^ a 0 - 1)⁻¹ *
           ∑ i ∈ Finset.range (a 0),
@@ -1149,13 +1173,12 @@ theorem th_h2 {K : Type*} [Field K] {k : ℕ} {a : Fin (k + 1) → ℕ} (ha : �
             lam ^ ((AddSubmonoid.closure (Set.range a)).aperyMin (a 0) i) -
         lam * (lam + 1) / (lam - 1) ^ 3 :=
   gapWeightedPowerSum_two_of_isNumericalSemigroup
-    (isNumericalSemigroup_closure_range hgcd) (mem_closure_range_self a 0) (ha 0) hlam0 hlama
+    (isNumericalSemigroup_closure_range hgcd) (mem_closure_range_self a 0) (ha 0) hlama
 
 /-- Linear (`μ = 1`) weighted Sylvester sum formula for a positive coprime generator tuple
-`a : Fin (k + 1) → ℕ`, assuming `lam ≠ 0` and `lam ^ a 0 ≠ 1`. -/
+`a : Fin (k + 1) → ℕ`, assuming `lam ^ a 0 ≠ 1`. -/
 theorem th1 {K : Type*} [Field K] {k : ℕ} {a : Fin (k + 1) → ℕ} (ha : ∀ j, 0 < a j)
-    (hgcd : Nat.setGcd (Set.range a) = 1) {lam : K} (hlam0 : lam ≠ 0)
-    (hlama : lam ^ a 0 ≠ 1) :
+    (hgcd : Nat.setGcd (Set.range a) = 1) {lam : K} (hlama : lam ^ a 0 ≠ 1) :
     (AddSubmonoid.closure (Set.range a)).gapWeightedPowerSum 1 lam =
       (lam ^ a 0 - 1)⁻¹ *
           ∑ i ∈ Finset.range (a 0),
@@ -1166,7 +1189,7 @@ theorem th1 {K : Type*} [Field K] {k : ℕ} {a : Fin (k + 1) → ℕ} (ha : ∀ 
             lam ^ ((AddSubmonoid.closure (Set.range a)).aperyMin (a 0) i) +
         lam / (lam - 1) ^ 2 :=
   gapWeightedPowerSum_one_of_isNumericalSemigroup
-    (isNumericalSemigroup_closure_range hgcd) (mem_closure_range_self a 0) (ha 0) hlam0 hlama
+    (isNumericalSemigroup_closure_range hgcd) (mem_closure_range_self a 0) (ha 0) hlama
 
 /-- Linear (`μ = 1`) weighted Sylvester sum formula in characteristic zero for a positive coprime
 generator tuple `a : Fin (k + 1) → ℕ` when `lam ≠ 0`, `lam ≠ 1`, and `lam ^ a 0 = 1`. -/
@@ -1199,39 +1222,57 @@ theorem cor1 {K : Type*} [Field K] [CharZero K] {k : ℕ} {a : Fin (k + 1) → �
             (-1 : K) ^ ((AddSubmonoid.closure (Set.range a)).aperyMin (a 0) i) +
         ((a 0 : K) - 1) / 4 := by
   have ha0 : 0 < a 0 := ha 0
-  have hneg1_ne : (-1 : K) ≠ 0 := by norm_num
   have hpow : (-1 : K) ^ (a 0) = -1 := Odd.neg_one_pow hodd
   have hpow_ne : (-1 : K) ^ (a 0) ≠ 1 := by
-    rw [hpow]
-    intro h
-    have h2 : (2 : K) = 0 := by linear_combination -h
-    exact two_ne_zero h2
-  have hth := th1 ha hgcd hneg1_ne hpow_ne
-  rw [hth, hpow]
+    rw [hpow]; intro h; exact two_ne_zero (by linear_combination -h : (2 : K) = 0)
+  rw [th1 ha hgcd hpow_ne, hpow]
   have hrange : Finset.range (a 0) = insert 0 (Finset.Ico 1 (a 0)) := by
-    ext x
-    simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Ico]
-    omega
-  have hsum1 :
-      ∑ i ∈ Finset.range (a 0),
-          ((AddSubmonoid.closure (Set.range a)).aperyMin (a 0) i : K) *
-            (-1 : K) ^ ((AddSubmonoid.closure (Set.range a)).aperyMin (a 0) i) =
-        ∑ i ∈ Finset.Ico 1 (a 0),
-          (-1 : K) ^ ((AddSubmonoid.closure (Set.range a)).aperyMin (a 0) i) *
-            ((AddSubmonoid.closure (Set.range a)).aperyMin (a 0) i : K) := by
+    ext x; simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Ico]; omega
+  have hsum1 : ∑ i ∈ Finset.range (a 0),
+      ((AddSubmonoid.closure (Set.range a)).aperyMin (a 0) i : K) *
+        (-1 : K) ^ ((AddSubmonoid.closure (Set.range a)).aperyMin (a 0) i) =
+      ∑ i ∈ Finset.Ico 1 (a 0),
+        (-1 : K) ^ ((AddSubmonoid.closure (Set.range a)).aperyMin (a 0) i) *
+          ((AddSubmonoid.closure (Set.range a)).aperyMin (a 0) i : K) := by
     rw [hrange, Finset.sum_insert (by simp : (0 : ℕ) ∉ Finset.Ico 1 (a 0)),
       AddSubmonoid.aperyMin_zero_right, Nat.cast_zero, zero_mul, zero_add]
-    refine Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
-  have hsum2 :
-      ∑ i ∈ Finset.range (a 0),
-          (-1 : K) ^ ((AddSubmonoid.closure (Set.range a)).aperyMin (a 0) i) =
-        1 + ∑ i ∈ Finset.Ico 1 (a 0),
-          (-1 : K) ^ ((AddSubmonoid.closure (Set.range a)).aperyMin (a 0) i) := by
+    exact Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
+  have hsum2 : ∑ i ∈ Finset.range (a 0),
+      (-1 : K) ^ ((AddSubmonoid.closure (Set.range a)).aperyMin (a 0) i) =
+      1 + ∑ i ∈ Finset.Ico 1 (a 0),
+        (-1 : K) ^ ((AddSubmonoid.closure (Set.range a)).aperyMin (a 0) i) := by
     rw [hrange, Finset.sum_insert (by simp : (0 : ℕ) ∉ Finset.Ico 1 (a 0)),
       AddSubmonoid.aperyMin_zero_right, pow_zero]
-  rw [hsum1, hsum2]
-  norm_num
-  ring
+  rw [hsum1, hsum2]; norm_num; ring
+
+/-- Counterexample to the literal `i = 0` lower bound in Corollary 1 (`main.tex:331`): for
+`a = ![3, 4]`, `a 0 = 3` is odd and coprime, yet the `Finset.range (a 0)` sum overshoots
+`cor1` by `a 0 / 4`. -/
+theorem cor1_printed_counterexample :
+    ∃ (k : ℕ) (a : Fin (k + 1) → ℕ), (∀ j, 0 < a j) ∧ Nat.setGcd (Set.range a) = 1 ∧
+      Odd (a 0) ∧
+      (AddSubmonoid.closure (Set.range a)).gapWeightedPowerSum 1 (-1 : ℚ) ≠
+        -(2 : ℚ)⁻¹ *
+            ∑ i ∈ Finset.range (a 0),
+              (-1 : ℚ) ^ ((AddSubmonoid.closure (Set.range a)).aperyMin (a 0) i) *
+                ((AddSubmonoid.closure (Set.range a)).aperyMin (a 0) i : ℚ) +
+          ((a 0 : ℚ) / 4) *
+            ∑ i ∈ Finset.range (a 0),
+              (-1 : ℚ) ^ ((AddSubmonoid.closure (Set.range a)).aperyMin (a 0) i) +
+          ((a 0 : ℚ) - 1) / 4 := by
+  have ha : ∀ j : Fin 2, 0 < (![3, 4] : Fin 2 → ℕ) j := fun j ↦ by fin_cases j <;> decide
+  have hgcd : Nat.setGcd (Set.range (![3, 4] : Fin 2 → ℕ)) = 1 := by
+    have hr : Set.range (![3, 4] : Fin 2 → ℕ) = ({3, 4} : Set ℕ) := by ext x; simp; tauto
+    rw [hr, ← AddSubmonoid.isNumericalSemigroup_closure_iff,
+      AddSubmonoid.isNumericalSemigroup_closure_pair_iff]; decide
+  refine ⟨1, ![3, 4], ha, hgcd, by decide, ?_⟩
+  rw [cor1 (K := ℚ) ha hgcd (by decide), show (![3, 4] : Fin 2 → ℕ) 0 = 3 from rfl,
+    show Finset.range 3 = insert 0 (Finset.Ico 1 3) by decide,
+    Finset.sum_insert (by decide : (0 : ℕ) ∉ Finset.Ico 1 3),
+    Finset.sum_insert (by decide : (0 : ℕ) ∉ Finset.Ico 1 3),
+    AddSubmonoid.aperyMin_zero_right]
+  intro heq
+  norm_num at heq
 
 end MainTheorems
 
@@ -1254,10 +1295,9 @@ private lemma closure_pair_one_right (a : ℕ) :
       (AddSubmonoid.subset_closure (by simp : (1 : ℕ) ∈ ({a, 1} : Set ℕ))) n
 
 /-- Closed-form two-variable weighted Sylvester sum for positive coprime generators `a` and `b`
-over any field `K` when `lam ≠ 0`, `lam ^ a ≠ 1`, and `lam ^ b ≠ 1`. -/
+over any field `K` when `lam ^ a ≠ 1` and `lam ^ b ≠ 1`. -/
 theorem weightedSylvesterSum_pair {K : Type*} [Field K] {a b : ℕ} (ha : 0 < a) (hb : 0 < b)
-    (hab : a.Coprime b) {lam : K} (hlam0 : lam ≠ 0) (hlama : lam ^ a ≠ 1)
-    (hlamb : lam ^ b ≠ 1) :
+    (hab : a.Coprime b) {lam : K} (hlama : lam ^ a ≠ 1) (hlamb : lam ^ b ≠ 1) :
     (AddSubmonoid.closure ({a, b} : Set ℕ)).gapWeightedPowerSum 1 lam =
       lam / (lam - 1) ^ 2 +
         ((a : K) * b * lam ^ (a * b)) / ((lam ^ a - 1) * (lam ^ b - 1)) -
@@ -1278,7 +1318,7 @@ theorem weightedSylvesterSum_pair {K : Type*} [Field K] {a b : ℕ} (ha : 0 < a)
       (AddSubmonoid.isNumericalSemigroup_closure_pair_iff a b).mpr hab
     have ha_mem : a ∈ AddSubmonoid.closure ({a, b} : Set ℕ) :=
       AddSubmonoid.subset_closure (by simp)
-    have h1 := gapWeightedPowerSum_one_of_isNumericalSemigroup hS ha_mem ha hlam0 hlama
+    have h1 := gapWeightedPowerSum_one_of_isNumericalSemigroup hS ha_mem ha hlama
     have hsum_lin :
         ∑ i ∈ Finset.range a,
             ((AddSubmonoid.closure ({a, b} : Set ℕ)).aperyMin a i : K) *
@@ -1317,9 +1357,9 @@ theorem weightedSylvesterSum_pair {K : Type*} [Field K] {a b : ℕ} (ha : 0 < a)
     ring
 
 /-- Closed-form two-variable weighted Sylvester sum in characteristic zero for positive coprime
-generators `a` and `b` when `lam ≠ 0`, `lam ≠ 1`, `lam ^ a ≠ 1`, and `lam ^ b = 1`. -/
+generators `a` and `b` when `lam ≠ 1`, `lam ^ a ≠ 1`, and `lam ^ b = 1`. -/
 theorem weightedSylvesterSum_pair_of_pow_eq_one {K : Type*} [Field K] [CharZero K]
-    {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hab : a.Coprime b) {lam : K} (hlam0 : lam ≠ 0)
+    {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hab : a.Coprime b) {lam : K}
     (hlam1 : lam ≠ 1) (hlama : lam ^ a ≠ 1) (hlamb : lam ^ b = 1) :
     (AddSubmonoid.closure ({a, b} : Set ℕ)).gapWeightedPowerSum 1 lam =
       lam / (lam - 1) ^ 2 +
@@ -1332,7 +1372,7 @@ theorem weightedSylvesterSum_pair_of_pow_eq_one {K : Type*} [Field K] [CharZero 
       (AddSubmonoid.isNumericalSemigroup_closure_pair_iff a b).mpr hab
     have ha_mem : a ∈ AddSubmonoid.closure ({a, b} : Set ℕ) :=
       AddSubmonoid.subset_closure (by simp)
-    have h1 := gapWeightedPowerSum_one_of_isNumericalSemigroup hS ha_mem ha hlam0 hlama
+    have h1 := gapWeightedPowerSum_one_of_isNumericalSemigroup hS ha_mem ha hlama
     have h2 : (2 : K) ≠ 0 := two_ne_zero
     have hlam_sub : lam - 1 ≠ 0 := sub_ne_zero.mpr hlam1
     have hlama_sub : lam ^ a - 1 ≠ 0 := sub_ne_zero.mpr hlama
@@ -1372,9 +1412,9 @@ end TwoVariableFormulas
 section Witnesses
 
 /-- Joint non-vacuity witness on `a = ![3, 4, 5]` (`NR = {1, 2}`, `m_1 = 4`, `m_2 = 5`) over `ℚ`:
-verifies `th_hh` (at `μ = 3, lam = 2`), `th_h2` (`lam = 2`), `th1` (`lam = 2`), and `cor1`
-(`lam = -1`, `Odd 3`), together with `th1b` on `![2, 3]` (`lam = -1`), `weightedSylvesterSum_pair`
-on `⟨3, 5⟩` (`lam = 2`), and `weightedSylvesterSum_pair_of_pow_eq_one` on `⟨3, 2⟩` (`lam = -1`). -/
+verifies `th_hh`, `th_h2`, `th1` (at `lam = 2` and `lam = 0`), and `cor1` (`lam = -1`, `Odd 3`),
+plus `th1b` on `![2, 3]` (`lam = -1`), `weightedSylvesterSum_pair` on `⟨3, 5⟩` (`lam = 2` and
+`lam = 0`), and `weightedSylvesterSum_pair_of_pow_eq_one` on `⟨3, 2⟩` (`lam = -1`). -/
 example :
     (AddSubmonoid.closure (Set.range ![3, 4, 5])).gapWeightedPowerSum 3 (2 : ℚ) = 34 ∧
       (AddSubmonoid.closure (Set.range ![3, 4, 5])).gapWeightedPowerSum 2 (2 : ℚ) = 18 ∧
@@ -1382,65 +1422,46 @@ example :
       (AddSubmonoid.closure (Set.range ![3, 4, 5])).gapWeightedPowerSum 1 (-1 : ℚ) = 1 ∧
       (AddSubmonoid.closure (Set.range ![2, 3])).gapWeightedPowerSum 1 (-1 : ℚ) = -1 ∧
       (AddSubmonoid.closure ({3, 5} : Set ℕ)).gapWeightedPowerSum 1 (2 : ℚ) = 970 ∧
-      (AddSubmonoid.closure ({3, 2} : Set ℕ)).gapWeightedPowerSum 1 (-1 : ℚ) = -1 := by
+      (AddSubmonoid.closure ({3, 2} : Set ℕ)).gapWeightedPowerSum 1 (-1 : ℚ) = -1 ∧
+      (AddSubmonoid.closure (Set.range ![3, 4, 5])).gapWeightedPowerSum 1 (0 : ℚ) = 0 ∧
+      (AddSubmonoid.closure (Set.range ![3, 4, 5])).gapWeightedPowerSum 2 (0 : ℚ) = 0 ∧
+      (AddSubmonoid.closure (Set.range ![3, 4, 5])).gapWeightedPowerSum 1 (0 : ℚ) = 0 ∧
+      (AddSubmonoid.closure ({3, 5} : Set ℕ)).gapWeightedPowerSum 1 (0 : ℚ) = 0 := by
   let v : Fin 3 → ℕ := ![3, 4, 5]
   have hv0 : v 0 = 3 := rfl
-  have hrange : Set.range v = ({3, 4, 5} : Set ℕ) := by
-    ext x
-    simp only [v, Set.mem_range, Fin.exists_fin_succ, Fin.isValue, Matrix.cons_val_zero,
-      Matrix.cons_val_succ, IsEmpty.exists_iff, or_false, Set.mem_insert_iff,
-      Set.mem_singleton_iff]
-    omega
-  have hS345 : (AddSubmonoid.closure (Set.range v)).IsNumericalSemigroup := by
-    rw [hrange]
-    exact AddSubmonoid.isNumericalSemigroup_closure_three_four_five
+  have hrange : Set.range v = ({3, 4, 5} : Set ℕ) := by ext x; simp [v]; tauto
+  have hS345 : (AddSubmonoid.closure (Set.range v)).IsNumericalSemigroup :=
+    hrange ▸ AddSubmonoid.isNumericalSemigroup_closure_three_four_five
   have hgcd : Nat.setGcd (Set.range v) = 1 :=
     (AddSubmonoid.isNumericalSemigroup_closure_iff _).mp hS345
-  have ha : ∀ j : Fin 3, 0 < v j := fun j ↦ by
-    fin_cases j <;> decide
+  have ha : ∀ j : Fin 3, 0 < v j := fun j ↦ by fin_cases j <;> decide
   have hm0 : (AddSubmonoid.closure (Set.range v)).aperyMin 3 0 = 0 :=
     AddSubmonoid.aperyMin_zero_right _ 3
   have hm1 : (AddSubmonoid.closure (Set.range v)).aperyMin 3 1 = 4 := by
-    rw [hrange]
-    refine (AddSubmonoid.aperyMin_eq_iff
+    rw [hrange]; refine (AddSubmonoid.aperyMin_eq_iff
       AddSubmonoid.isNumericalSemigroup_closure_three_four_five (by decide) 1 4).mpr
-      ⟨⟨AddSubmonoid.subset_closure (by simp), by decide⟩, fun s ⟨hs, hsmod⟩ ↦ ?_⟩
-    rw [AddSubmonoid.mem_closure_three_four_five_iff] at hs
-    have hmod : s % 3 = 1 := hsmod
-    omega
+      ⟨⟨AddSubmonoid.subset_closure (by simp), by decide⟩, fun s ⟨hs, h⟩ ↦ by
+        rw [AddSubmonoid.mem_closure_three_four_five_iff] at hs; have : s % 3 = 1 := h; omega⟩
   have hm2 : (AddSubmonoid.closure (Set.range v)).aperyMin 3 2 = 5 := by
-    rw [hrange]
-    refine (AddSubmonoid.aperyMin_eq_iff
+    rw [hrange]; refine (AddSubmonoid.aperyMin_eq_iff
       AddSubmonoid.isNumericalSemigroup_closure_three_four_five (by decide) 2 5).mpr
-      ⟨⟨AddSubmonoid.subset_closure (by simp), by decide⟩, fun s ⟨hs, hsmod⟩ ↦ ?_⟩
-    rw [AddSubmonoid.mem_closure_three_four_five_iff] at hs
-    have hmod : s % 3 = 2 := hsmod
-    omega
+      ⟨⟨AddSubmonoid.subset_closure (by simp), by decide⟩, fun s ⟨hs, h⟩ ↦ by
+        rw [AddSubmonoid.mem_closure_three_four_five_iff] at hs; have : s % 3 = 2 := h; omega⟩
   let u : Fin 2 → ℕ := ![2, 3]
   have hu0 : u 0 = 2 := rfl
-  have hrange23 : Set.range u = ({2, 3} : Set ℕ) := by
-    ext x
-    simp only [u, Set.mem_range, Fin.exists_fin_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Set.mem_insert_iff, Set.mem_singleton_iff]
-    omega
+  have hrange23 : Set.range u = ({2, 3} : Set ℕ) := by ext x; simp [u]; tauto
   have hS23 : (AddSubmonoid.closure (Set.range u)).IsNumericalSemigroup :=
     hrange23 ▸ AddSubmonoid.isNumericalSemigroup_closure_two_three
   have hgcd23 : Nat.setGcd (Set.range u) = 1 :=
     (AddSubmonoid.isNumericalSemigroup_closure_iff _).mp hS23
   have ha23 : ∀ j : Fin 2, 0 < u j := fun j ↦ by fin_cases j <;> decide
   have hm23 : (AddSubmonoid.closure (Set.range u)).aperyMin 2 1 = 3 := by
-    rw [hrange23]
-    refine (AddSubmonoid.aperyMin_eq_iff
+    rw [hrange23]; refine (AddSubmonoid.aperyMin_eq_iff
       AddSubmonoid.isNumericalSemigroup_closure_two_three (by decide) 1 3).mpr
-      ⟨⟨AddSubmonoid.subset_closure (by simp), by decide⟩, fun s ⟨hs, hsmod⟩ ↦ ?_⟩
-    rw [AddSubmonoid.mem_closure_two_three_iff] at hs
-    have hmod : s % 2 = 1 := hsmod
-    omega
-  have hIco3 : Finset.Ico 1 3 = {1, 2} := by decide
-  have hIco2 : Finset.Ico 1 2 = {1} := by decide
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · change (AddSubmonoid.closure (Set.range v)).gapWeightedPowerSum 3 (2 : ℚ) = 34
-    rw [th_hh (K := ℚ) ha hgcd (μ := 3) (by omega) (by norm_num) (by norm_num [hv0]), hv0]
+      ⟨⟨AddSubmonoid.subset_closure (by simp), by decide⟩, fun s ⟨hs, h⟩ ↦ by
+        rw [AddSubmonoid.mem_closure_two_three_iff] at hs; have : s % 2 = 1 := h; omega⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [th_hh (K := ℚ) ha hgcd (μ := 3) (by omega) (by norm_num [hv0]), hv0]
     have he31 : Nat.eulerianNumber 3 1 = 4 := by
       rw [Nat.eulerianNumber_succ_succ, Nat.eulerianNumber_pred (by omega)]; simp
     simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
@@ -1448,36 +1469,30 @@ example :
       Nat.eulerianNumber_eq_zero_of_le (by omega : 1 ≤ 3) le_rfl,
       Nat.eulerianNumber_eq_zero_of_le (by omega : 1 ≤ 2) le_rfl,
       Nat.eulerianNumber_eq_zero_of_le (by omega : 1 ≤ 1) le_rfl,
-      Nat.eulerianNumber_pred (by omega : 1 ≤ 3),
-      Nat.eulerianNumber_pred (by omega : 1 ≤ 2),
+      Nat.eulerianNumber_pred (by omega : 1 ≤ 3), Nat.eulerianNumber_pred (by omega : 1 ≤ 2),
       show 3 - 1 = 2 by rfl, show 3 - 2 = 1 by rfl, he31]
     norm_num [Nat.choose_zero_right, Nat.choose_one_right, Nat.choose_self,
       show Nat.choose 3 2 = 3 by decide]
-  · change (AddSubmonoid.closure (Set.range v)).gapWeightedPowerSum 2 (2 : ℚ) = 18
-    rw [th_h2 (K := ℚ) ha hgcd (by norm_num) (by norm_num [hv0]), hv0]
-    simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
-      hm0, hm1, hm2]
+  · rw [th_h2 (K := ℚ) ha hgcd (by norm_num [hv0]), hv0]
+    simp [Finset.sum_range_succ, hm0, hm1, hm2]; norm_num
+  · rw [th1 (K := ℚ) ha hgcd (by norm_num [hv0]), hv0]
+    simp [Finset.sum_range_succ, hm0, hm1, hm2]; norm_num
+  · rw [cor1 (K := ℚ) ha hgcd (by rw [hv0]; decide), hv0, show Finset.Ico 1 3 = {1, 2} by decide,
+      Finset.sum_pair (by decide), Finset.sum_pair (by decide), hm1, hm2]; norm_num
+  · rw [th1b (K := ℚ) ha23 hgcd23 (by norm_num) (by norm_num) (by rw [hu0]; norm_num), hu0,
+      show Finset.Ico 1 2 = {1} by decide, Finset.sum_singleton, Finset.sum_singleton, hm23]
     norm_num
-  · change (AddSubmonoid.closure (Set.range v)).gapWeightedPowerSum 1 (2 : ℚ) = 10
-    rw [th1 (K := ℚ) ha hgcd (by norm_num) (by norm_num [hv0]), hv0]
-    simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
-      hm0, hm1, hm2]
-    norm_num
-  · change (AddSubmonoid.closure (Set.range v)).gapWeightedPowerSum 1 (-1 : ℚ) = 1
-    rw [cor1 (K := ℚ) ha hgcd (by rw [hv0]; decide), hv0, hIco3,
-      Finset.sum_pair (by decide), Finset.sum_pair (by decide), hm1, hm2]
-    norm_num
-  · change (AddSubmonoid.closure (Set.range u)).gapWeightedPowerSum 1 (-1 : ℚ) = -1
-    rw [th1b (K := ℚ) ha23 hgcd23 (by norm_num) (by norm_num) (by rw [hu0]; norm_num), hu0,
-      hIco2, Finset.sum_singleton, Finset.sum_singleton, hm23]
-    norm_num
-  · rw [weightedSylvesterSum_pair (K := ℚ) (by decide) (by decide) (by decide) (by norm_num)
-      (by norm_num) (by norm_num)]
-    norm_num
+  · rw [weightedSylvesterSum_pair (K := ℚ) (by decide) (by decide) (by decide)
+      (by norm_num) (by norm_num)]; norm_num
   · rw [weightedSylvesterSum_pair_of_pow_eq_one (K := ℚ) (by decide) (by decide) (by decide)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
-    norm_num
-
+      (by norm_num) (by norm_num) (by norm_num)]; norm_num
+  · rw [th_hh (K := ℚ) ha hgcd (μ := 1) le_rfl (by norm_num [hv0]), hv0]
+    simp [Finset.sum_range_succ, hm0, hm1, hm2, Nat.eulerianNumber_eq_zero_of_le le_rfl le_rfl]
+  · rw [th_h2 (K := ℚ) ha hgcd (by norm_num [hv0]), hv0]
+    simp [Finset.sum_range_succ, hm0, hm1, hm2]
+  · rw [th1 (K := ℚ) ha hgcd (by norm_num [hv0]), hv0]
+    simp [Finset.sum_range_succ, hm0, hm1, hm2]
+  · rw [weightedSylvesterSum_pair (K := ℚ) (by decide) (by decide) (by decide)
+      (by norm_num) (by norm_num)]; norm_num
 end Witnesses
-
 end Papers.arxiv_2101_04298

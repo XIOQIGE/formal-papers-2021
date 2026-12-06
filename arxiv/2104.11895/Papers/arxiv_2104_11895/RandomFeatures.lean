@@ -24,7 +24,7 @@ import Mathlib.Tactic
 Formalization of `claim::concen::1` and repaired `claim::concen-2` from Appendix I
 (`text.tex:2183-2196, 2257-2333`) of `arXiv:2104.11895v1`.
 
-## Source erratum and repair
+## Formalization Notes
 `claim::concen-2` (`text.tex:2191-2196`) fails for general `β ∈ [0, 1]^n` when `ε > 0`
 (putting mass solely on an outlier sample `i₀`), requires `γ ≤ 1` when replacing good indicators
 by `γ / 2`, and uses two-sided Hoeffding bound `2 exp(-M γ² / 4)` (`M ≥ 4 ln(4n/δ)/γ²`). We
@@ -50,6 +50,7 @@ open MeasureTheory ProbabilityTheory Metric Set TauCeti TauCeti.Probability
 namespace Papers.arxiv_2104_11895
 
 /-- Alternating sign coefficients `a_j = +1` for `j < M` and `a_j = -1` for `M ≤ j` (L2154). -/
+@[nolint defsWithUnderscore]
 def altSign (M : ℕ) (j : Fin (2 * M)) : ℝ :=
   if j.1 < M then 1 else -1
 
@@ -66,6 +67,7 @@ lemma altSign_sq {M : ℕ} (j : Fin (2 * M)) : altSign M j * altSign M j = 1 := 
   by_cases hj : j.1 < M <;> simp [altSign, hj]
 
 /-- Antisymmetric random feature average `(1/(2M)) ∑_{j=0}^{2M-1} a_j (⟪ω_j, x⟫)_+` (L2186). -/
+@[nolint defsWithUnderscore]
 def randFeatInitTerm {d M : ℕ}
     (ω : Fin (2 * M) → sphere (0 : EuclideanSpace ℝ (Fin d)) 1)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -346,6 +348,7 @@ lemma claim_concen_1 {d n M : ℕ} (hM : 0 < M)
   exact hgoodMk_ge.trans h_mk_le_good'
 
 /-- Auxiliary good-sample score along `vbar`: `y * ∫_{S^{d-1}} 1_{⟪x,ω⟫ ≥ 0} ⟪vbar ω, x⟫ μ(dω)`. -/
+@[nolint defsWithUnderscore]
 def telgarskySphereScore {d : ℕ}
     (vbar : sphere (0 : EuclideanSpace ℝ (Fin d)) 1 → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) (y : ℝ) : ℝ :=
@@ -362,6 +365,7 @@ lemma telgarskySphereScore_def {d : ℕ}
   rw [telgarskySphereScore]
 
 /-- Empirical `2M`-feature score `(y / (2M)) ∑_j 1_{⟪x, ω_j⟫ ≥ 0} ⟪vbar ω_j, x⟫`. -/
+@[nolint defsWithUnderscore]
 def telgarskyEmpScore {d M : ℕ}
     (vbar : sphere (0 : EuclideanSpace ℝ (Fin d)) 1 → EuclideanSpace ℝ (Fin d))
     (ω : Fin (2 * M) → sphere (0 : EuclideanSpace ℝ (Fin d)) 1)

@@ -28,9 +28,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Generalized Symmetries of Differential Chains (Section 2)
 
-Formalizes Section 2 (`\label{section2}`, Eq. (14)–(17), Theorem 1 `\label{teorema1}`, and
-Remark 1 `\label{simrecursivas}`) of C. Muriel and M. C. Nucci, *Generalized symmetries, first
-integrals, and exact solutions of chains of differential equations* (`arXiv:2104.04800v1`):
+Formalizes Section 2 (Eq. (14)–(17), Theorem 1, and Remark 1) of C. Muriel and M. C. Nucci,
+*Generalized symmetries, first integrals, and exact solutions of chains of differential equations*
+(`arXiv:2104.04800v1`):
 
 1. **Polynomial factors $H_{n,i}$ and symmetry characteristics $\rho_{n,i}$** (Eq. (14)–(15)):
    `symPolyH k m n i` ($H_{n,i}$) and `symCharacteristic k m n i` ($\rho_{n,i}$), jet-order
@@ -50,7 +50,7 @@ Section 3 (ratio first integrals and functional independence, Theorem 2) lives i
 `Papers.arxiv_2104_04800.FirstIntegrals`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_04800
 
@@ -60,6 +60,7 @@ open Finset
 
 /-- Auxiliary jet function `H_{n,i} = ∑_{j=1}^i (-1)^{j+1} / (i - j)! * t^{i - j} * P_{n - j}`
 appearing in Eq. (14)–(15) of `arXiv:2104.04800v1`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def symPolyH (k m : ℝ) (n i : ℕ) (p : JetPoint) : ℝ :=
   ∑ j ∈ Icc 1 i,
     ((-1 : ℝ) ^ (j + 1) / ((i - j).factorial : ℝ)) * (jetT p) ^ (i - j) *
@@ -73,6 +74,7 @@ theorem symPolyH_def (k m : ℝ) (n i : ℕ) (p : JetPoint) :
 
 /-- Symmetry characteristic `ρ_{n,i} = u_0 * (P_{n-1})^{m-1} * H_{n,i}` (Eq. (15))
 of `arXiv:2104.04800v1`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def symCharacteristic (k m : ℝ) (n i : ℕ) (p : JetPoint) : ℝ :=
   jetU 0 p * (chainPoly k m (n - 1) p) ^ (m - 1) * symPolyH k m n i p
 

@@ -39,13 +39,12 @@ All declarations below live inside `namespace Papers.arxiv_2105_00179`.
 | §4 Bounded-Domain Stability (Theorem 4.1) | `Papers/arxiv_2105_00179/Stability.lean` | `jungStabilityConst`, `IsJungCoeffSystem.coord_sub_le_on_bounded_domain`, `IsJungCoeffSystem.exists_isometry_approx_bounded`, `exists_isometry_approx_on_bounded_domain`, `exists_isometry_approx_of_lt_inv_jungSigma`, `exists_exact_coeff_isometry_approx_on_bounded_domain`, `exists_hyers_ulam_stability_of_standardFrame_subset_closedBall`, `hasIsometryHyersUlamStabilityOn_of_standardFrame_subset_closedBall`, `radial_dilation_closedBall_stability_witness` |
 | §5 Examples in $\mathbb{R}^4$ and $\mathbb{R}^5$ (Examples 5.1–5.4) | `Papers/arxiv_2105_00179/Stability.lean` | `jungCoeff_four_values`, `jungCoeff_five_values`, `jungStabilityConst_jungCoeff_four`, `exists_isometry_approx_closedBall_four`, `jungStabilityConst_jungCoeff_five`, `exists_isometry_approx_closedBall_five` |
 | §6 Discussion & Väisälä's Theorem (Theorem 6.1) | `Papers/arxiv_2105_00179/VaisalaHelpers.lean`, `Vaisala.lean` | `prefixAffineSpan`, `maximalSeqStepDist`, `IsMaximalSequenceIn`, `exists_isMaximalSequenceIn_of_isCompact`, `vaisala_hyers_ulam_stability`, `hasIsometryHyersUlamStabilityOn_of_isMaximalSequenceIn`, `exists_isometry_approx_of_isMaximalSequenceIn` (weak pointwise corollary), `closedBallMaximalSeq_vaisala_hypotheses`, `exists_global_isometry_approx_closedBall` |
-| Paper Umbrella | `Papers/arxiv_2105_00179.lean` | Re-exports all ten modules above |
 
 ## Formalization Notes
 
-All results authored in Sections 2–6 of Soon-Mo Jung, *"Hyers-Ulam stability of isometries on bounded domains"* (`arXiv:2105.00179v1`) — Theorem 2.1, Lemma 2.2, Theorem 3.1, Remark 3.1, Theorem 4.1, Examples 5.1–5.4, and Theorem 6.1 — hold as stated and are formalized and proved in full without modification inside `namespace Papers.arxiv_2105_00179`.
+All results authored in Sections 2–6 of Soon-Mo Jung, *"Hyers-Ulam stability of isometries on bounded domains"* (`arXiv:2105.00179v1`) — Theorem 2.1, Lemma 2.2, Theorem 3.1, Remark 3.1, Theorem 4.1, Examples 5.1–5.4, and Theorem 6.1 — hold and are formalized and proved in full inside `namespace Papers.arxiv_2105_00179` (making Theorem 6.1's implicit $n \ge 1$ dimension condition explicit, as noted below).
 
-One statement discrepancy occurs in the introductory summary of Fickett's historical theorem in Section 1:
+One statement discrepancy occurs in the introductory summary of Fickett's historical theorem in Section 1, and one implicit dimension condition in Section 6 is made explicit:
 
 ### 1. Omitted Diameter and Distortion Normalization in Theorem 1.1 (`main.tex:196`)
 
@@ -62,3 +61,8 @@ One statement discrepancy occurs in the introductory summary of Fickett's histor
   * `Papers.arxiv_2105_00179.fickett_isometry_approx_of_diam_le_one`: proves Fickett's bound $\|f(x) - U(x)\| \le 27 \varepsilon^{1/2^n}$ under standard Lean axioms for all $n \in \mathbb{N}$, all bounded $D \subseteq \mathbb{R}^n$ with $\mathrm{diam}(D) \le 1$, and all $0 \le \varepsilon \le 1$.
   * `Papers.arxiv_2105_00179.fickett_isometry_approx_of_isBounded`: proves the scale-covariant bound $\|f(x) - U(x)\| \le 27 R (\varepsilon / R)^{1/2^n}$ for all $D \subseteq \mathbb{R}^n$ of pairwise distance at most $R > 0$ and all $0 \le \varepsilon \le R$.
   * `Papers.arxiv_2105_00179.fickett_global_isometryEquiv_approx_of_diam_le_one`: extends the approximating subtype isometry to a global Euclidean isometry equivalence `EuclideanSpace ℝ (Fin n) ≃ᵢ EuclideanSpace ℝ (Fin n)` via `PaperLib.Geometry.Euclidean.IsometricApproximation`.
+
+### 2. Explicit Positive-Dimension Condition and Uniform Bound in Theorem 6.1 (`main.tex:1967`)
+
+* **Compiled source location (`arXiv:2105.00179v1`)**: Section 6, Theorem 6.1 (`main.tex:1967`–`main.tex:1984`), citing J. Väisälä, *"Isometric approximation property in Euclidean spaces"*, *Israel J. Math.* **128** (2002), 1–27.
+* **Well-definedness and quantifier strengthening**: Condition `(ii)` in Theorem 6.1 ($D \setminus \{ u_1, \ldots, u_n \} \subset B_{K h_n}(u_0)$) refers to the final step distance $h_n = d(u_n, A_{n-1})$, which implicitly requires $n \ge 1$ so that $h_n$ is defined. In `Papers/arxiv_2105_00179/Vaisala.lean`, `Papers.arxiv_2105_00179.vaisala_hyers_ulam_stability` makes `1 ≤ n` explicit and proves the stronger uniform Hyers–Ulam stability statement (where $K^\ast > 0$ depends only on $n$, $D$, $u$, and $K$, independent of $\varepsilon$ and $f$), while `Papers.arxiv_2105_00179.exists_isometry_approx_of_isMaximalSequenceIn` provides the exact pointwise quantifier order stated in `main.tex:1977`–`main.tex:1983`.

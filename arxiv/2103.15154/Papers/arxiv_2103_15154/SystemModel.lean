@@ -270,17 +270,17 @@ structure ActiveRISSystem where
   /-- Active RIS dynamic thermal noise variance `σ_v^2 > 0` per element. -/
   σvsq : ℝ
   /-- Maximum BS transmit power budget `P_BS^max > 0`. -/
-  P_bs_max : ℝ
+  pBsMax : ℝ
   /-- Maximum active RIS reflect power budget `P_A^max > 0`. -/
-  P_a_max : ℝ
+  pAMax : ℝ
   /-- Positivity of receiver AWGN variance `σ^2`. -/
   hσsq : 0 < σsq
   /-- Positivity of active RIS dynamic noise variance `σ_v^2`. -/
   hσvsq : 0 < σvsq
   /-- Positivity of BS transmit power budget `P_BS^max`. -/
-  hP_bs : 0 < P_bs_max
+  hP_bs : 0 < pBsMax
   /-- Positivity of active RIS reflect power budget `P_A^max`. -/
-  hP_a : 0 < P_a_max
+  hP_a : 0 < pAMax
 
 /-- Equivalent channel column vector `h̄_k = h_k + Gᴴ Ψᴴ f_k` so
 `h̄_kᴴ w = h_kᴴ w + f_kᴴ Ψ G w`. -/
@@ -419,21 +419,21 @@ lemma risPower_def (sys : ActiveRISSystem) :
       ∑ k, vecNormSq (Ψ *ᵥ (sys.G *ᵥ w k)) + frobNormSq Ψ * sys.σvsq := by rfl
 
 /-- Power-budget feasibility predicate `(C₁)–(C₂)` combining the BS transmit power constraint
-(`bsPower ≤ P_bs_max`) and the active RIS reflect power constraint (`risPower ≤ P_a_max`). It
+(`bsPower ≤ pBsMax`) and the active RIS reflect power constraint (`risPower ≤ pAMax`). It
 applies both to ideal diagonal active RIS reflection matrices (`Ψ.IsDiag` / `diag(ψᴴ)` in
 `(P_o)–(P_3)`) and to non-diagonal steady-state matrices `(I_N - Φ H)⁻¹ Φ` under self-interference
 in Section V. -/
 def IsFeasible (sys : ActiveRISSystem) (Ψ : Matrix (Fin sys.N) (Fin sys.N) ℂ)
     (w : Fin sys.K → Fin sys.M → ℂ) : Prop :=
-  bsPower sys w ≤ sys.P_bs_max ∧ risPower sys Ψ w ≤ sys.P_a_max
+  bsPower sys w ≤ sys.pBsMax ∧ risPower sys Ψ w ≤ sys.pAMax
 
 lemma isFeasible_def (sys : ActiveRISSystem) :
     IsFeasible sys =
-      fun Ψ w ↦ bsPower sys w ≤ sys.P_bs_max ∧ risPower sys Ψ w ≤ sys.P_a_max := by rfl
+      fun Ψ w ↦ bsPower sys w ≤ sys.pBsMax ∧ risPower sys Ψ w ≤ sys.pAMax := by rfl
 
 lemma isFeasible_iff (sys : ActiveRISSystem) (Ψ : Matrix (Fin sys.N) (Fin sys.N) ℂ)
     (w : Fin sys.K → Fin sys.M → ℂ) :
-    IsFeasible sys Ψ w ↔ bsPower sys w ≤ sys.P_bs_max ∧ risPower sys Ψ w ≤ sys.P_a_max := by
+    IsFeasible sys Ψ w ↔ bsPower sys w ≤ sys.pBsMax ∧ risPower sys Ψ w ≤ sys.pAMax := by
   rfl
 
 /-- Non-vacuous feasible witness instantiating `ActiveRISSystem` on `M = N = K = 2`. -/
@@ -450,8 +450,8 @@ theorem exists_feasible_activeRISSystem_witness :
       f := fun k ↦ if k = 0 then ![1, 0] else ![0, 1]
       σsq := 1
       σvsq := 1
-      P_bs_max := 2
-      P_a_max := 4
+      pBsMax := 2
+      pAMax := 4
       hσsq := one_pos
       hσvsq := one_pos
       hP_bs := two_pos

@@ -23,21 +23,20 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Reaction–Diffusion Blow-Up, Allen–Cahn Control, TT Compression, and LQR CARE Benchmarks
 
-Formalizes Section 7 (`\label{eq:num_cost}`, Test 1, Remark 8, and Test 2
-`\label{subsec:burgers}`) of Oster, Sallandt, and Schneider (`arXiv:2104.06108`) under standard
-Lean axioms:
+Formalizes Section 8 (Eq. (35), Test 1, Remark 9, and Test 2 in Section 8.2) of Oster,
+Sallandt, and Schneider (`arXiv:2104.06108`) under standard Lean axioms:
 * Discrete 1D finite-difference Neumann Laplacian `neumannLaplacianScaled`, actuator control
-  operator `actuatorControlOp`, and Section 7 quadratic cost components `benchmarkControlWeight`,
+  operator `actuatorControlOp`, and Section 8 quadratic cost components `benchmarkControlWeight`,
   `benchmarkStateCost`, and `benchmarkTerminalCost`.
 * Test 1 (`main.tex:1055–1140`): finite-time blow-up
   `reactionDiffusion_uncontrolled_blowup_on_Icc` for uncontrolled uniform initial data on `[0, T]`
   with `1 ≤ 2 * T * x₀ ^ 2` (and Test 1 parameters `T = 3 / 10`, `σ = 1`, `x₀ = 8 / 5`), plus
-  Remark 8 tensor-train parameter compression `ttParameterCount 32 5 test1InternalRanks = 5395`,
+  Remark 9 tensor-train parameter compression `ttParameterCount 32 5 test1InternalRanks = 5395`,
   `6 * 5395 = 32370 < 5 ^ 32`.
 * Test 2 (`main.tex:1142–1209`): dissipative drift bound and global Carathéodory trajectory
   existence `exists_admissibleControlTrajOn_allenCahn` for the discretized 1D Allen–Cahn equation,
   and the `d = 32` joint Bellman DPP, terminal HJB viscosity, equidistant backward error
-  propagation, and Remark 8 TT compression theorem.
+  propagation, and Remark 9 TT compression theorem.
 * LQR linearization around `0` (`main.tex:1043–1044`): exact Fréchet derivative
   `hasFDerivAt_allenCahnDrift_zero`, stabilizing CARE uniqueness and stage-cost completion of
   squares `lqr_care_uniqueness_and_cost`, and concrete `d = 1` and nontrivial `d = 2, m = 2`
@@ -45,24 +44,24 @@ Lean axioms:
 
 ## Source correspondence (`main.tex`)
 
-* `\label{eq:num_cost}` (lines 1027–1029): `benchmarkControlWeight`, `benchmarkStateCost`,
+* Eq. (35) (lines 1027–1029): `benchmarkControlWeight`, `benchmarkStateCost`,
   `benchmarkTerminalCost`.
 * LQR linearization baseline (lines 1043–1044): `allenCahnLinearMatrix`,
   `hasFDerivAt_allenCahnDrift_zero`, `lqr_care_uniqueness_and_cost`,
   `exists_allenCahn_lqr_stabilizingCARE_fin_one`, `exists_allenCahn_lqr_stabilizingCARE_fin_two`.
-* Test 1 and Remark 8 (lines 1055–1116): `neumannLaplacianScaled`, `actuatorControlOp`,
+* Test 1 and Remark 9 (lines 1055–1116): `neumannLaplacianScaled`, `actuatorControlOp`,
   `reactionDiffusionDrift`, `reactionDiffusion_uncontrolled_blowup_on_Icc`,
   `reactionDiffusion_uncontrolled_blowup_test1`, `test1InternalRanks`,
   `ttParameterCount_test1InternalRanks`, `six_mul_ttParameterCount_test1InternalRanks_lt`.
-* Test 2 (`\label{subsec:burgers}`, lines 1142–1152): `allenCahnDrift`,
+* Test 2 (Section 8.2, lines 1142–1152): `allenCahnDrift`,
   `dissipative_allenCahnDrift`, `exists_admissibleControlTrajOn_allenCahn`,
   `allenCahn_d32_joint_bellman_viscosity_error_instantiation`.
 
 ## Formalization notes
 
-None mathematically substantive in this module (in Eq. `\eqref{eq:num_cost}` at line 1028, the
+None mathematically substantive in this module (in Eq. (35) at line 1028, the
 terminal penalty `c \|y(T)\|^2` is printed inside the integral before `dt`, which is formalized as
-the Bolza terminal cost `benchmarkTerminalCost` matching Eq. `\eqref{eq:cost}` and Test 1).
+the Bolza terminal cost `benchmarkTerminalCost` matching Eq. (1) and Test 1).
 -/
 
 public section

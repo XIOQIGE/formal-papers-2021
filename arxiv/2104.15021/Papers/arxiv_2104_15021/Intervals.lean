@@ -67,12 +67,12 @@ theorem slice_def (e : LRel R n) (F : Polyhedron R n) : slice e F = F ⊓ hp e :
 
 /-- The sliced polyhedron `slice e F` is contained in `F`. -/
 theorem slice_le (e : LRel R n) (F : Polyhedron R n) : slice e F ≤ F := by
-  rw [slice_def]
+  rw [slice_def e F]
   exact inf_le_left
 
 /-- The sliced polyhedron `slice e F` is contained in `hp e`. -/
 theorem slice_le_hp (e : LRel R n) (F : Polyhedron R n) : slice e F ≤ hp e := by
-  rw [slice_def]
+  rw [slice_def e F]
   exact inf_le_right
 
 /-- Monotonicity of `slice e` with respect to polyhedron inclusion. -/
@@ -91,7 +91,7 @@ variable {R : Type*} [Ring R] [PartialOrder R] [IsOrderedAddMonoid R] {n : ℕ}
 @[simp]
 theorem coe_slice (e : LRel R n) (F : Polyhedron R n) :
     (slice e F : Set (Fin n → R)) = (F : Set (Fin n → R)) ∩ {x | e.1 ⬝ᵥ x = e.2} := by
-  rw [slice_def, coe_inf_polyhedron, coe_hp]
+  rw [slice_def e F, coe_inf_polyhedron, coe_hp]
 
 /-- Membership characterization for `slice e F`. -/
 @[simp, grind =]

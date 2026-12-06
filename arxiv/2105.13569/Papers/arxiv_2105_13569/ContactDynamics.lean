@@ -46,7 +46,7 @@ Sea Ice Floes* (`arXiv:2105.13569`).
   `Papers.arxiv_2105_13569.sampleSmallFloe`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_13569
 
@@ -59,7 +59,7 @@ open scoped BigOperators RealInnerProductSpace
 noncomputable def floeDistance (x₁ x₂ : EuclideanSpace ℝ (Fin 2)) : ℝ := dist x₁ x₂
 
 theorem floeDistance_def (x₁ x₂ : EuclideanSpace ℝ (Fin 2)) :
-    floeDistance x₁ x₂ = dist x₁ x₂ := rfl
+    floeDistance x₁ x₂ = dist x₁ x₂ := by rfl
 
 @[simp, grind =]
 theorem floeDistance_self (x : EuclideanSpace ℝ (Fin 2)) : floeDistance x x = 0 := dist_self x
@@ -72,7 +72,7 @@ noncomputable def normalOverlap (r₁ r₂ : ℝ) (x₁ x₂ : EuclideanSpace �
   dist x₁ x₂ - (r₁ + r₂)
 
 theorem normalOverlap_def (r₁ r₂ : ℝ) (x₁ x₂ : EuclideanSpace ℝ (Fin 2)) :
-    normalOverlap r₁ r₂ x₁ x₂ = dist x₁ x₂ - (r₁ + r₂) := rfl
+    normalOverlap r₁ r₂ x₁ x₂ = dist x₁ x₂ - (r₁ + r₂) := by rfl
 
 theorem normalOverlap_comm (r₁ r₂ : ℝ) (x₁ x₂ : EuclideanSpace ℝ (Fin 2)) :
     normalOverlap r₁ r₂ x₁ x₂ = normalOverlap r₂ r₁ x₂ x₁ := by
@@ -96,7 +96,7 @@ noncomputable def contactNormal (x₁ x₂ : EuclideanSpace ℝ (Fin 2)) :
   (dist x₁ x₂)⁻¹ • (x₂ - x₁)
 
 theorem contactNormal_def (x₁ x₂ : EuclideanSpace ℝ (Fin 2)) :
-    contactNormal x₁ x₂ = (dist x₁ x₂)⁻¹ • (x₂ - x₁) := rfl
+    contactNormal x₁ x₂ = (dist x₁ x₂)⁻¹ • (x₂ - x₁) := by rfl
 
 @[simp, grind =]
 theorem contactNormal_self (x : EuclideanSpace ℝ (Fin 2)) : contactNormal x x = 0 := by
@@ -119,7 +119,7 @@ noncomputable def contactTangent (x₁ x₂ : EuclideanSpace ℝ (Fin 2)) :
   EuclideanGeometry.rot90 (contactNormal x₁ x₂)
 
 theorem contactTangent_def (x₁ x₂ : EuclideanSpace ℝ (Fin 2)) :
-    contactTangent x₁ x₂ = EuclideanGeometry.rot90 (contactNormal x₁ x₂) := rfl
+    contactTangent x₁ x₂ = EuclideanGeometry.rot90 (contactNormal x₁ x₂) := by rfl
 
 @[simp, grind =]
 theorem contactTangent_self (x : EuclideanSpace ℝ (Fin 2)) : contactTangent x x = 0 := by
@@ -163,7 +163,7 @@ theorem overlapChordLength_def (r₁ r₂ d : ℝ) :
     overlapChordLength r₁ r₂ d =
       if r₁ + r₂ ≤ d then 0
       else if d ≤ |r₁ - r₂| then 2 * min r₁ r₂
-      else 2 * Real.sqrt (max 0 (r₁ ^ 2 - ((d ^ 2 + r₁ ^ 2 - r₂ ^ 2) / (2 * d)) ^ 2)) := rfl
+      else 2 * Real.sqrt (max 0 (r₁ ^ 2 - ((d ^ 2 + r₁ ^ 2 - r₂ ^ 2) / (2 * d)) ^ 2)) := by rfl
 
 theorem overlapChordLength_nonneg {r₁ r₂ d : ℝ} (hr₁ : 0 ≤ r₁) (hr₂ : 0 ≤ r₂) :
     0 ≤ overlapChordLength r₁ r₂ d := by
@@ -246,7 +246,7 @@ theorem tangentialSlipVel_def (r₁ r₂ : ℝ) (s₁ s₂ : FloeState) :
       inner ℝ
         ((s₂.vel + s₂.angVel • EuclideanGeometry.rot90 ((-r₂) • contactNormal s₁.pos s₂.pos)) -
           (s₁.vel + s₁.angVel • EuclideanGeometry.rot90 (r₁ • contactNormal s₁.pos s₂.pos)))
-        (contactTangent s₁.pos s₂.pos) := rfl
+        (contactTangent s₁.pos s₂.pos) := by rfl
 
 @[simp, grind =]
 theorem tangentialSlipVel_of_pos_eq {r₁ r₂ : ℝ} {s₁ s₂ : FloeState} (h : s₁.pos = s₂.pos) :
@@ -290,7 +290,7 @@ theorem normalContactForceScalar_def (E r₁ r₂ : ℝ) (x₁ x₂ : EuclideanS
     normalContactForceScalar E r₁ r₂ x₁ x₂ =
       if x₁ ≠ x₂ ∧ normalOverlap r₁ r₂ x₁ x₂ < 0 then
         overlapChordLength r₁ r₂ (dist x₁ x₂) * E * normalOverlap r₁ r₂ x₁ x₂
-      else 0 := rfl
+      else 0 := by rfl
 
 @[simp, grind =]
 theorem normalContactForceScalar_self (E r₁ r₂ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -320,7 +320,7 @@ noncomputable def normalContactForce (E r₁ r₂ : ℝ)
 
 theorem normalContactForce_def (E r₁ r₂ : ℝ) (x₁ x₂ : EuclideanSpace ℝ (Fin 2)) :
     normalContactForce E r₁ r₂ x₁ x₂ =
-      normalContactForceScalar E r₁ r₂ x₁ x₂ • contactNormal x₁ x₂ := rfl
+      normalContactForceScalar E r₁ r₂ x₁ x₂ • contactNormal x₁ x₂ := by rfl
 
 theorem normalContactForce_swap (E r₁ r₂ : ℝ) (x₁ x₂ : EuclideanSpace ℝ (Fin 2)) :
     normalContactForce E r₂ r₁ x₂ x₁ = -normalContactForce E r₁ r₂ x₁ x₂ := by
@@ -338,7 +338,7 @@ theorem rawTangentialContactForceScalar_def (G r₁ r₂ : ℝ) (s₁ s₂ : Flo
     rawTangentialContactForceScalar G r₁ r₂ s₁ s₂ =
       if s₁.pos ≠ s₂.pos ∧ normalOverlap r₁ r₂ s₁.pos s₂.pos < 0 then
         overlapChordLength r₁ r₂ (dist s₁.pos s₂.pos) * G * tangentialSlipVel r₁ r₂ s₁ s₂
-      else 0 := rfl
+      else 0 := by rfl
 
 theorem rawTangentialContactForceScalar_swap (G r₁ r₂ : ℝ) (s₁ s₂ : FloeState) :
     rawTangentialContactForceScalar G r₂ r₁ s₂ s₁ =
@@ -354,7 +354,7 @@ $|f_{\mathbf{t}}^{lj}| \le \mu^{lj} |f_{\mathbf{n}}^{lj}|$. -/
 def coulombCap (μ fN fT : ℝ) : ℝ := max (-(μ * |fN|)) (min (μ * |fN|) fT)
 
 theorem coulombCap_def (μ fN fT : ℝ) :
-    coulombCap μ fN fT = max (-(μ * |fN|)) (min (μ * |fN|) fT) := rfl
+    coulombCap μ fN fT = max (-(μ * |fN|)) (min (μ * |fN|) fT) := by rfl
 
 theorem abs_coulombCap_le {μ : ℝ} (hμ : 0 ≤ μ) (fN fT : ℝ) :
     |coulombCap μ fN fT| ≤ μ * |fN| := by
@@ -389,13 +389,13 @@ theorem tangentialContactForceScalar_def (p : FloeContactParams) (r₁ r₂ : �
     tangentialContactForceScalar p r₁ r₂ s₁ s₂ =
       coulombCap p.frictionCoeff
         (normalContactForceScalar p.youngModulus r₁ r₂ s₁.pos s₂.pos)
-        (rawTangentialContactForceScalar p.shearModulus r₁ r₂ s₁ s₂) := rfl
+        (rawTangentialContactForceScalar p.shearModulus r₁ r₂ s₁ s₂) := by rfl
 
 theorem tangentialContactForceScalar_swap (p : FloeContactParams) (r₁ r₂ : ℝ)
     (s₁ s₂ : FloeState) :
     tangentialContactForceScalar p r₂ r₁ s₂ s₁ =
       tangentialContactForceScalar p r₁ r₂ s₁ s₂ := by
-  rw [tangentialContactForceScalar_def, tangentialContactForceScalar_def,
+  rw [tangentialContactForceScalar_def p, tangentialContactForceScalar_def p,
     normalContactForceScalar_swap, rawTangentialContactForceScalar_swap]
 
 /-- Tangential contact force vector
@@ -407,11 +407,11 @@ noncomputable def tangentialContactForce (p : FloeContactParams) (r₁ r₂ : �
 
 theorem tangentialContactForce_def (p : FloeContactParams) (r₁ r₂ : ℝ) (s₁ s₂ : FloeState) :
     tangentialContactForce p r₁ r₂ s₁ s₂ =
-      tangentialContactForceScalar p r₁ r₂ s₁ s₂ • contactTangent s₁.pos s₂.pos := rfl
+      tangentialContactForceScalar p r₁ r₂ s₁ s₂ • contactTangent s₁.pos s₂.pos := by rfl
 
 theorem tangentialContactForce_swap (p : FloeContactParams) (r₁ r₂ : ℝ) (s₁ s₂ : FloeState) :
     tangentialContactForce p r₂ r₁ s₂ s₁ = -tangentialContactForce p r₁ r₂ s₁ s₂ := by
-  rw [tangentialContactForce_def, tangentialContactForce_def, tangentialContactForceScalar_swap,
+  rw [tangentialContactForce_def p, tangentialContactForce_def p, tangentialContactForceScalar_swap,
     contactTangent_swap, smul_neg]
 
 /-- Unconditional Coulomb friction bound $\|\mathbf{f}_{\mathbf{t}}^{lj}\| \le \mu^{lj}
@@ -437,17 +437,17 @@ noncomputable def pairwiseContactForce (p : FloeContactParams) (r₁ r₂ : ℝ)
 theorem pairwiseContactForce_def (p : FloeContactParams) (r₁ r₂ : ℝ) (s₁ s₂ : FloeState) :
     pairwiseContactForce p r₁ r₂ s₁ s₂ =
       normalContactForce p.youngModulus r₁ r₂ s₁.pos s₂.pos +
-        tangentialContactForce p r₁ r₂ s₁ s₂ := rfl
+        tangentialContactForce p r₁ r₂ s₁ s₂ := by rfl
 
 @[simp, grind =]
 theorem pairwiseContactForce_self (p : FloeContactParams) (r : ℝ) (s : FloeState) :
     pairwiseContactForce p r r s s = 0 := by
-  simp [pairwiseContactForce_def, normalContactForce_def, tangentialContactForce_def]
+  simp [pairwiseContactForce_def p r r s s, normalContactForce_def, tangentialContactForce_def]
 
 /-- **Newton's Third Law for pairwise floe collisions**: $\mathbf{f}^{jl} = -\mathbf{f}^{lj}$. -/
 theorem pairwiseContactForce_swap (p : FloeContactParams) (r₁ r₂ : ℝ) (s₁ s₂ : FloeState) :
     pairwiseContactForce p r₂ r₁ s₂ s₁ = -pairwiseContactForce p r₁ r₂ s₁ s₂ := by
-  rw [pairwiseContactForce_def, pairwiseContactForce_def, normalContactForce_swap,
+  rw [pairwiseContactForce_def p, pairwiseContactForce_def p, normalContactForce_swap,
     tangentialContactForce_swap, neg_add]
 
 /-- Contact torque $(r^l \mathbf{n}^{lj} \times \mathbf{f}^{lj}) \cdot \hat{\mathbf{z}}$
@@ -460,12 +460,12 @@ noncomputable def pairwiseContactTorque (p : FloeContactParams) (r₁ r₂ : ℝ
 theorem pairwiseContactTorque_def (p : FloeContactParams) (r₁ r₂ : ℝ) (s₁ s₂ : FloeState) :
     pairwiseContactTorque p r₁ r₂ s₁ s₂ =
       EuclideanGeometry.planarCross (r₁ • contactNormal s₁.pos s₂.pos)
-        (pairwiseContactForce p r₁ r₂ s₁ s₂) := rfl
+        (pairwiseContactForce p r₁ r₂ s₁ s₂) := by rfl
 
 @[simp, grind =]
 theorem pairwiseContactTorque_self (p : FloeContactParams) (r : ℝ) (s : FloeState) :
     pairwiseContactTorque p r r s s = 0 := by
-  simp [pairwiseContactTorque_def]
+  simp [pairwiseContactTorque_def p r r s s]
 
 /-- Normal contact forces are purely central and contribute zero spin torque; only the tangential
 component produces `r₁ * f_t`. -/
@@ -473,7 +473,7 @@ theorem pairwiseContactTorque_eq (p : FloeContactParams) {r₁ r₂ : ℝ} {s₁
     (hne : s₁.pos ≠ s₂.pos) :
     pairwiseContactTorque p r₁ r₂ s₁ s₂ =
       r₁ * tangentialContactForceScalar p r₁ r₂ s₁ s₂ := by
-  rw [pairwiseContactTorque_def, pairwiseContactForce_def, normalContactForce_def,
+  rw [pairwiseContactTorque_def p, pairwiseContactForce_def p, normalContactForce_def,
     tangentialContactForce_def, EuclideanGeometry.planarCross_add_right,
     EuclideanGeometry.planarCross_smul_left, EuclideanGeometry.planarCross_smul_right,
     EuclideanGeometry.planarCross_self, EuclideanGeometry.planarCross_smul_left,
@@ -506,7 +506,6 @@ theorem pairwiseContactForce_galilean (p : FloeContactParams) (r₁ r₂ : ℝ)
     tangentialContactForceScalar_def, normalContactForceScalar_def,
     rawTangentialContactForceScalar_def, contactTangent_def, ne_eq, add_right_cancel_iff,
     normalOverlap_def, dist_add_right, contactNormal_add_right, tangentialSlipVel_galilean]
-  by_cases h : ¬s₁.pos = s₂.pos ∧ dist s₁.pos s₂.pos - (r₁ + r₂) < 0 <;> simp [h]
 
 /-- **Galilean boost invariance of pairwise contact torque** (Section 2.1, line 229): shifting
 both floe positions by `dx` and both floe velocities by `dv` leaves
@@ -577,7 +576,7 @@ noncomputable def sampleCollidingState : Fin 2 → FloeState
 theorem sampleCollidingState_def (j : Fin 2) :
     sampleCollidingState j = match j with
       | 0 => ⟨!₂[0, 0], 0, !₂[1 / 10, 0], 1 / 100000⟩
-      | 1 => ⟨!₂[5000, 0], 0, !₂[0, 1 / 10], -(1 / 100000)⟩ := rfl
+      | 1 => ⟨!₂[5000, 0], 0, !₂[0, 1 / 10], -(1 / 100000)⟩ := by rfl
 
 /-- Concrete verification that `Papers.arxiv_2105_13569.sampleLargeFloe` and
 `Papers.arxiv_2105_13569.sampleSmallFloe` at `Papers.arxiv_2105_13569.sampleCollidingState`

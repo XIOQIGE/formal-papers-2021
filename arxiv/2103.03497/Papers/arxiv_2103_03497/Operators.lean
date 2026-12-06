@@ -36,12 +36,12 @@ contract rotation neighborhoods around the incumbent best solution `best`.
   preservation under fixed-rate maps and averaging, and pushforward of centered uniform
   distributions.
 * `Papers.«arxiv-2103.03497».convexCombStep`, `convexCombStep_mem_convexHull`, and
-  `norm_convexCombStep_sub_le`: three-point convex combination update (`eq_convex_combination`),
+  `norm_convexCombStep_sub_le`: three-point convex combination update (Eq. (16)),
   hull membership, and contraction radius bounds.
 * `Papers.«arxiv-2103.03497».elementwiseLinearStep`, `elementwiseLinearSeq`,
   `tendsto_elementwiseLinearSeq`, `norm_elementwiseLinearStep_sub_le`, and
   `elementwiseConvexStep`: coordinatewise linear and convex MASTA operators
-  (`eq_linear_elementwise`, `eq_elementwise_convex`).
+  (Eq. (17), Remark 1 / Eq. (18)).
 * `Papers.«arxiv-2103.03497».rotationStep`, `norm_rotationStep_unit_matrix`,
   `norm_rotationStep_sub_le`, `rotationSeq`, and `tendsto_rotationSeq_of_lt_one`: normalized
   matrix rotation transformation around `best`, closed-ball contraction, and convergence.
@@ -49,8 +49,8 @@ contract rotation neighborhoods around the incumbent best solution `best`.
 ## Source correspondence
 
 * `MASTA.tex` (`arXiv:2103.03497v1`, Section III.B lines 736–891):
-  symmetry operation (Eq. (15)), convex combination (`eq_convex_combination`), elementwise linear
-  and convex operations (`eq_linear_elementwise`, `eq_elementwise_convex`), and rotation
+  symmetry operation (Eq. (15)), convex combination (Eq. (16)), elementwise linear
+  and convex operations (Eq. (17), Remark 1 / Eq. (18)), and rotation
   transformation (Eqs. (19)–(20)).
 -/
 
@@ -311,7 +311,7 @@ section Algebraic
 
 variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 
-/-- Three-point convex combination update (`eq_convex_combination`):
+/-- Three-point convex combination update (Eq. (16), `MASTA.tex:800–803`):
 `x_{k+1} = η • x + ζ • y + (1 - η - ζ) • best`. -/
 def convexCombStep (η ζ : ℝ) (x y best : E) : E :=
   η • x + ζ • y + (1 - η - ζ) • best
@@ -381,7 +381,7 @@ end ConvexCombination
 
 section ElementwiseOperations
 
-/-- Elementwise linear MASTA step (`eq_linear_elementwise`):
+/-- Elementwise linear MASTA step (Eq. (17), `MASTA.tex:846–849`):
 `x'_{d} = best_d + η_d (x_d - best_d)`. -/
 def elementwiseLinearStep {n : ℕ} (η : Fin n → ℝ)
     (x best : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
@@ -478,7 +478,7 @@ theorem norm_elementwiseLinearStep_sub_le {n : ℕ} {η : Fin n → ℝ} {c : �
     exact mul_le_mul_of_nonneg_right hη_sq (sq_nonneg _)
   exact abs_le_of_sq_le_sq' hsq (mul_nonneg hc (norm_nonneg _)) |>.2
 
-/-- Elementwise convex combination MASTA step (`eq_elementwise_convex`, Remark 1):
+/-- Elementwise convex combination MASTA step (Remark 1, Eq. (18), `MASTA.tex:863–869`):
 `x'_{d} = best_d + η_d (x_d - best_d) + ζ_d (y_d - best_d)`. -/
 def elementwiseConvexStep {n : ℕ} (η ζ : Fin n → ℝ)
     (x y best : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=

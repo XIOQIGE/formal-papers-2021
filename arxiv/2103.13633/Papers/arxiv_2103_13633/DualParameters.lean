@@ -10,12 +10,18 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2103_13633.WeightDistribution
+public import PaperLib.InformationTheory.Coding.ResidualGriesmer
+public import Papers.arxiv_2103_13633.Defs
+
+import PaperLib.InformationTheory.Coding.PlessMoments
+import Papers.arxiv_2103_13633.CharacterSums
+import Papers.arxiv_2103_13633.CodeWeights
+import Papers.arxiv_2103_13633.WeightDistribution
 
 /-!
-# Parameters and Projectivity of the Dual Code `\mathcal{C}_D^{\perp}` (Theorem 2)
+# Parameters and Projectivity of the Dual Code `\mathcal{C}_D^{\perp}` (Theorem 8)
 
-Formalizes Theorem 2 of Heng, Li, Du, and Chen (`arXiv:2103.13633v1`, Section 3), determining the
+Formalizes Theorem 8 of Heng, Li, Du, and Chen (`arXiv:2103.13633v1`, Section 3), determining the
 length, dimension, minimum Hamming distance, and projectivity of `(traceCode K E s c).euclideanDual`
 in all four parameter regimes via the second and third $q$-ary Pless power moments
 (`card_sq_mul_sum_sq_mul_weightDistribution` and
@@ -42,8 +48,8 @@ in all four parameter regimes via the second and third $q$-ary Pless power momen
 ## Source correspondence
 
 * `main.tex` (`arXiv:2103.13633v1`):
-  * Equations `(\ref{eqn-pless-1})`, `(\ref{eqn-pless-2})`, `(\ref{eqn-pless-3})` and
-    Theorem 2 (``): all declarations in this module.
+  * Pless second/third moment equations (Eqs. (5)–(7), `main.tex:562, 569, 575`) and
+    Theorem 8 (`main.tex:557-559`): all declarations in this module.
 -/
 
 public section
@@ -185,7 +191,7 @@ private lemma pless_third_moment_twoWeight_of_dual_eq_zero {K ι : Type*} [Field
 
 end DualHelpers
 
-/-! ### Theorem 2: Dimension, Projectivity, and Dual Minimum Distance -/
+/-! ### Theorem 8: Dimension, Projectivity, and Dual Minimum Distance -/
 
 section TheoremTwo
 
@@ -232,7 +238,7 @@ private lemma alg_case1_B2 {Q a b c d B2 : ℤ}
   subst hd hc hb
   linear_combination -hpl
 
-/-- **Theorem 2 (Case 1 formula for `B₂`)**: for `c = 0` and `1 < s`,
+/-- **Theorem 8 (Case 1 formula for `B₂`)**: for `c = 0` and `1 < s`,
 `2 * B₂ = (q - 1)(q - 2)(q^s + 1)(q^{s-1} - 1)`. -/
 private lemma two_mul_dual_weightDistribution_two_of_zero {K E : Type*} [Field K] [Fintype K]
     [DecidableEq K] [Field E] [Finite E] [Algebra K E] {s : ℕ}
@@ -318,7 +324,7 @@ private lemma alg_case1_B3_q2 {a s1 s0 sp1 c23 c22 d20 t34 B3 : ℤ}
   refine mul_left_cancel₀ (by norm_num : (16 : ℤ) ≠ 0) ?_
   linear_combination hpl
 
-/-- **Theorem 2 (Case 1 projectivity, `q = 2`, `s ≥ 3`, `c = 0`)**:
+/-- **Theorem 8 (Case 1 projectivity, `q = 2`, `s ≥ 3`, `c = 0`)**:
 `traceCode K E s 0` is projective when `Fintype.card K = 2` and `3 ≤ s`. -/
 theorem isProjective_traceCode_of_zero_of_card_eq_two {K E : Type*} [Field K] [Fintype K]
     [Field E] [Finite E] [Algebra K E] {s : ℕ}
@@ -334,7 +340,7 @@ theorem isProjective_traceCode_of_zero_of_card_eq_two {K E : Type*} [Field K] [F
   rw [hq2] at hB2
   omega
 
-/-- **Theorem 2 (Case 1 dual minimum distance, `q = 2`, `s ≥ 3`, `c = 0`)**:
+/-- **Theorem 8 (Case 1 dual minimum distance, `q = 2`, `s ≥ 3`, `c = 0`)**:
 `(traceCode K E s 0).euclideanDual` has minimum Hamming distance `3`. -/
 theorem hammingMinDist_euclideanDual_traceCode_of_zero_of_card_eq_two {K E : Type*} [Field K]
     [Fintype K] [DecidableEq K] [Field E] [Finite E] [Algebra K E] {s : ℕ}
@@ -455,7 +461,7 @@ theorem hammingMinDist_euclideanDual_traceCode_of_zero_of_card_eq_two {K E : Typ
     omega
   exact hammingMinDist_euclideanDual_eq_three_of_dual_le_two_eq_zero hB1 hB2 hB3_pos
 
-/-- **Theorem 2 (Case 2 dual minimum distance, `q > 2`, `s > 1`, `c = 0`)**:
+/-- **Theorem 8 (Case 2 dual minimum distance, `q > 2`, `s > 1`, `c = 0`)**:
 `(traceCode K E s 0).euclideanDual` has minimum Hamming distance `2`. -/
 theorem hammingMinDist_euclideanDual_traceCode_of_zero_of_two_lt_card {K E : Type*} [Field K]
     [Fintype K] [DecidableEq K] [Field E] [Finite E] [Algebra K E] {s : ℕ}
@@ -542,7 +548,7 @@ private lemma alg_case4_B2 {Q a b c d e B2 : ℤ}
   subst he hd hc hb
   linear_combination -hpl
 
-/-- **Theorem 2 (Case 3 formula for `B₂`)**: for `c ≠ 0`, even `q`, and `0 < s`, `B₂ = 0`. -/
+/-- **Theorem 8 (Case 3 formula for `B₂`)**: for `c ≠ 0`, even `q`, and `0 < s`, `B₂ = 0`. -/
 private lemma dual_weightDistribution_two_eq_zero_of_ne_zero_of_charTwo {K E : Type*} [Field K]
     [Finite K] [DecidableEq K] [Field E] [Finite E] [Algebra K E] {s : ℕ}
     (hm : Module.finrank K E = 2 * s) (hs : 0 < s) (hchar2 : ringChar K = 2)
@@ -598,7 +604,7 @@ private lemma dual_weightDistribution_two_eq_zero_of_ne_zero_of_charTwo {K E : T
     omega
   exact Nat.cast_injective hB2z
 
-/-- **Theorem 2 (Case 3 projectivity, `c ≠ 0`, even `q`, `0 < s`)**:
+/-- **Theorem 8 (Case 3 projectivity, `c ≠ 0`, even `q`, `0 < s`)**:
 `traceCode K E s c` is projective whenever `c ≠ 0`, `ringChar K = 2`, and `0 < s`. -/
 theorem isProjective_traceCode_of_ne_zero_of_charTwo {K E : Type*} [Field K] [Finite K]
     [Field E] [Finite E] [Algebra K E] {s : ℕ}
@@ -613,7 +619,7 @@ theorem isProjective_traceCode_of_ne_zero_of_charTwo {K E : Type*} [Field K] [Fi
       (isFullLength_traceCode s c),
     dual_weightDistribution_two_eq_zero_of_ne_zero_of_charTwo hm hs hchar2 hc⟩
 
-/-- **Theorem 2 (Case 3 dual minimum distance, `c ≠ 0`, even `q`, `0 < s`)**:
+/-- **Theorem 8 (Case 3 dual minimum distance, `c ≠ 0`, even `q`, `0 < s`)**:
 `(traceCode K E s c).euclideanDual` has minimum Hamming distance `3`. -/
 theorem hammingMinDist_euclideanDual_traceCode_of_ne_zero_of_charTwo {K E : Type*} [Field K]
     [Finite K] [DecidableEq K] [Field E] [Finite E] [Algebra K E] {s : ℕ}
@@ -688,7 +694,7 @@ theorem hammingMinDist_euclideanDual_traceCode_of_ne_zero_of_charTwo {K E : Type
     omega
   exact hammingMinDist_euclideanDual_eq_three_of_dual_le_two_eq_zero hB1 hB2 hB3_pos
 
-/-- **Theorem 2 (Case 4 dual minimum distance, `c ≠ 0`, odd `q`, `0 < s`)**:
+/-- **Theorem 8 (Case 4 dual minimum distance, `c ≠ 0`, odd `q`, `0 < s`)**:
 `(traceCode K E s c).euclideanDual` has minimum Hamming distance `2`. -/
 theorem hammingMinDist_euclideanDual_traceCode_of_ne_zero_of_odd {K E : Type*} [Field K]
     [Finite K] [DecidableEq K] [Field E] [Finite E] [Algebra K E] {s : ℕ}

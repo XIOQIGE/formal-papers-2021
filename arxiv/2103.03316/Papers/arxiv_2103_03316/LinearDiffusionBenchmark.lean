@@ -45,12 +45,27 @@ for uncertainty quantification*, `arXiv:2103.03316`, 2021-03-04):
 ## Source correspondence
 
 - `main.tex`, Section 5.1 (lines 276–321):
-  ``, ``, Figure 1 four-subdomain
-  partition, lognormal parameters, steady-state contraction.
+  Eq. (26), Eq. (27), Figure 1 four-subdomain partition, lognormal parameters, steady-state
+  contraction.
 
 ## Formalization Notes
 
-None.
+- **Section 5.1 (`main.tex` line 296) — Exponential correlation kernel on the Gaussian log-field**:
+  Section 5.1 specifies $a(x, \omega) = \exp[g(x, \omega)]$ with mean $a_0 = 0.5$, standard
+  deviation $\sigma_a = 0.25$, and correlation length $0.2$ without naming the kernel family or
+  whether $0.2$ parametrizes $C_g$ or $C_a$. Matching Section 5.2 (`main.tex` line 403), we model
+  the Gaussian log-field $g$ with the exponential covariance kernel
+  $C_g(x_1, x_2) = \log(5/4) \exp(-|x_1 - x_2| / 0.2)$ (`linearBenchmarkExpCorr`), which yields
+  exact marginal mean $a_0 = 0.5$ and standard deviation $\sigma_a = 0.25$
+  (`exists_linearBenchmark_lognormal_process`) and induces the exact log-normal covariance
+  $\mathrm{Cov}[a(x_1), a(x_2)] = 0.25 (\exp(C_g(x_1, x_2)) - 1)$
+  (`linearBenchmark_lognormal_cov`).
+- **Section 5.1 (`main.tex` lines 277, 293) — Four-subdomain partition of $(0, 1)$ vs. $(0, 1]$**:
+  `linearBenchmarkFourSubdomains` uses uniform half-open intervals $(s/4, (s+1)/4]$ for exact
+  pairwise disjointness over $(0, 1]$, while `linearBenchmarkFourSubdomainsOpen` replaces the last
+  piece by $(3/4, 1)$ for an exact pairwise-disjoint partition of the open domain $(0, 1)$
+  (`iUnion_linearBenchmarkFourSubdomainsOpen`), agreeing with `linearBenchmarkFourSubdomains` under
+  restricted Lebesgue measure (`volume_restrict_linearBenchmarkFourSubdomainsOpen_eq`).
 -/
 
 public section
@@ -258,21 +273,21 @@ end EnergyDissipation
 section LinearBenchmark
 
 /-- Left Dirichlet boundary value `u(t, 0) = 2` for the Section 5.1 linear diffusion test
-(equation `(25)`). -/
+(equation `(26)`). -/
 def linearBenchmarkLeftBC : ℝ := 2
 
 theorem linearBenchmarkLeftBC_def : linearBenchmarkLeftBC = 2 := by
   rfl
 
 /-- Right Dirichlet boundary value `u(t, 1) = 1` for the Section 5.1 linear diffusion test
-(equation `(25)`). -/
+(equation `(26)`). -/
 def linearBenchmarkRightBC : ℝ := 1
 
 theorem linearBenchmarkRightBC_def : linearBenchmarkRightBC = 1 := by
   rfl
 
 /-- Piecewise-constant initial condition for the Section 5.1 linear diffusion test
-(equation `(26)`): `2` if `0.375 ≤ x ≤ 0.625`, and `1` otherwise. -/
+(equation `(27)`): `2` if `0.375 ≤ x ≤ 0.625`, and `1` otherwise. -/
 noncomputable def linearBenchmarkInit (x : ℝ) : ℝ :=
   if (3 / 8 : ℝ) ≤ x ∧ x ≤ (5 / 8 : ℝ) then 2 else 1
 
@@ -386,6 +401,22 @@ theorem exists_linearBenchmark_lognormal_process :
   rw [hv x] at hg
   exact linearBenchmark_lognormal_moments hg
 
+/-- Exact induced two-point covariance of the Section 5.1 log-normal diffusivity field
+`a(x, ω) = exp(g(x, ω))` when `g` is a Gaussian process with `E[a(x)] = linearBenchmarkMeanA = 0.5`
+and exponential covariance kernel `linearBenchmarkExpCorr (√(log (5/4))) 0.2`:
+`cov[a(x₁), a(x₂); P] = 0.25 * (exp(log(5/4) * exp(-|x₁ - x₂| / 0.2)) - 1)`. -/
+theorem linearBenchmark_lognormal_cov {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {g : ℝ → Ω → ℝ} (hg : IsGaussianProcess g P)
+    (hMean : ∀ x, ∫ ω, lognormalField g x ω ∂P = linearBenchmarkMeanA)
+    (hCov : ∀ x₁ x₂, cov[g x₁, g x₂; P] =
+      linearBenchmarkExpCorr (√(Real.log (5 / 4))) linearBenchmarkCorrLen x₁ x₂)
+    (x₁ x₂ : ℝ) :
+    cov[lognormalField g x₁, lognormalField g x₂; P] =
+      0.25 * (Real.exp (linearBenchmarkExpCorr (√(Real.log (5 / 4))) linearBenchmarkCorrLen
+        x₁ x₂) - 1) := by
+  rw [covariance_lognormalField_of_isGaussianProcess hg x₁ x₂, hMean x₁, hMean x₂, hCov x₁ x₂]
+  norm_num [linearBenchmarkMeanA]
+
 /-- Uniform four-subdomain partition of `(0, 1]` corresponding to Figure 1 of Section 5.1:
 `D_s = (s/4, (s+1)/4]` for `s ∈ {0, 1, 2, 3}`. -/
 noncomputable def linearBenchmarkFourSubdomains (s : Fin 4) : Set ℝ :=
@@ -421,6 +452,86 @@ theorem pairwise_disjoint_linearBenchmarkFourSubdomains :
   intro x hx₁ hx₂
   simp only [linearBenchmarkFourSubdomains, Set.mem_Ioc] at hx₁ hx₂
   fin_cases s₁ <;> fin_cases s₂ <;> simp_all <;> linarith
+
+/-- Exact pairwise-disjoint four-subdomain partition of the open domain `(0, 1)` (`main.tex`
+line 277): `(0, 1/4]`, `(1/4, 1/2]`, `(1/2, 3/4]`, and `(3/4, 1)`. -/
+noncomputable def linearBenchmarkFourSubdomainsOpen (s : Fin 4) : Set ℝ :=
+  if s.val < 3 then Ioc ((s.val : ℝ) / 4) (((s.val : ℝ) + 1) / 4) else Ioo (3 / 4 : ℝ) 1
+
+theorem linearBenchmarkFourSubdomainsOpen_def (s : Fin 4) :
+    linearBenchmarkFourSubdomainsOpen s =
+      if s.val < 3 then Ioc ((s.val : ℝ) / 4) (((s.val : ℝ) + 1) / 4) else Ioo (3 / 4 : ℝ) 1 := by
+  rfl
+
+/-- The union of `linearBenchmarkFourSubdomainsOpen` equals the open spatial domain `(0, 1)`. -/
+theorem iUnion_linearBenchmarkFourSubdomainsOpen :
+    (⋃ s : Fin 4, linearBenchmarkFourSubdomainsOpen s) = Ioo (0 : ℝ) 1 := by
+  ext x
+  simp only [Set.mem_iUnion]
+  constructor
+  · rintro ⟨s, hs⟩
+    dsimp only [linearBenchmarkFourSubdomainsOpen] at hs
+    split_ifs at hs with hlt
+    · rcases hs with ⟨ha, hb⟩
+      have hs0 : (0 : ℝ) ≤ (s.val : ℝ) / 4 := by positivity
+      have hs3 : (s.val : ℝ) + 1 ≤ 3 := by exact_mod_cast (hlt : s.val + 1 ≤ 3)
+      exact ⟨by linarith, by linarith⟩
+    · exact ⟨by linarith [hs.1], hs.2⟩
+  · rintro ⟨h0, h1⟩
+    by_cases h14 : x ≤ (1 / 4 : ℝ)
+    · refine ⟨0, ?_⟩
+      dsimp only [linearBenchmarkFourSubdomainsOpen]
+      split_ifs with hlt
+      · norm_num; exact ⟨h0, h14⟩
+      · exfalso; exact hlt (by decide)
+    · by_cases h24 : x ≤ (1 / 2 : ℝ)
+      · refine ⟨1, ?_⟩
+        dsimp only [linearBenchmarkFourSubdomainsOpen]
+        split_ifs with hlt
+        · norm_num; exact ⟨by linarith, h24⟩
+        · exfalso; exact hlt (by decide)
+      · by_cases h34 : x ≤ (3 / 4 : ℝ)
+        · refine ⟨2, ?_⟩
+          dsimp only [linearBenchmarkFourSubdomainsOpen]
+          split_ifs with hlt
+          · norm_num; exact ⟨by linarith, h34⟩
+          · exfalso; exact hlt (by decide)
+        · refine ⟨3, ?_⟩
+          dsimp only [linearBenchmarkFourSubdomainsOpen]
+          split_ifs with hlt
+          · exfalso; exact Nat.not_lt_of_ge le_rfl hlt
+          · exact ⟨by linarith, h1⟩
+
+/-- Pairwise disjointness of `linearBenchmarkFourSubdomainsOpen`. -/
+theorem pairwise_disjoint_linearBenchmarkFourSubdomainsOpen :
+    Pairwise fun s₁ s₂ : Fin 4 ↦
+      Disjoint (linearBenchmarkFourSubdomainsOpen s₁) (linearBenchmarkFourSubdomainsOpen s₂) := by
+  have hsub : ∀ s : Fin 4,
+      linearBenchmarkFourSubdomainsOpen s ⊆ linearBenchmarkFourSubdomains s := by
+    intro s x hx
+    dsimp only [linearBenchmarkFourSubdomainsOpen] at hx
+    dsimp only [linearBenchmarkFourSubdomains]
+    split_ifs at hx with hlt
+    · exact hx
+    · have hs3 : s.val = 3 := by omega
+      rw [show (s.val : ℝ) / 4 = 3 / 4 by rw [hs3]; norm_num,
+        show ((s.val : ℝ) + 1) / 4 = 1 by rw [hs3]; norm_num]
+      exact Ioo_subset_Ioc_self hx
+  exact fun s₁ s₂ hne ↦
+    (pairwise_disjoint_linearBenchmarkFourSubdomains hne).mono (hsub s₁) (hsub s₂)
+
+/-- Restricted Lebesgue measure on each piece of `linearBenchmarkFourSubdomainsOpen` coincides
+with `volume.restrict (linearBenchmarkFourSubdomains s)`. -/
+theorem volume_restrict_linearBenchmarkFourSubdomainsOpen_eq (s : Fin 4) :
+    volume.restrict (linearBenchmarkFourSubdomainsOpen s) =
+      volume.restrict (linearBenchmarkFourSubdomains s) := by
+  dsimp only [linearBenchmarkFourSubdomainsOpen, linearBenchmarkFourSubdomains]
+  split_ifs with hlt
+  · rfl
+  · have hs3 : s.val = 3 := by omega
+    rw [show (s.val : ℝ) / 4 = 3 / 4 by rw [hs3]; norm_num,
+      show ((s.val : ℝ) + 1) / 4 = 1 by rw [hs3]; norm_num]
+    exact Measure.restrict_congr_set Ioo_ae_eq_Ioc
 
 /-- Uniform Figure 1 interface nodes `x_k = k / 4` (`k ∈ {0, 1, 2, 3, 4}`) on `[0, 1]`. -/
 noncomputable def linearBenchmarkNodes (k : Fin 5) : ℝ :=

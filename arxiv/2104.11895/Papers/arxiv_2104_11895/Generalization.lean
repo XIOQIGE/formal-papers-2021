@@ -111,6 +111,7 @@ theorem sum_mul_log_inv_le {n : ℕ} (hn : 0 < n) {B : ℝ} (hB : 0 ≤ B)
     linarith [mul_le_mul_of_nonneg_right hsum hlogn, negMulLog_le_exp_neg_one S hS_pos.le]
 
 /-- Second-layer gradient component `∂_{a_j} L_n(θ; λ)` of `empiricalLoss ℓ φ x y lam θ`. -/
+@[nolint defsWithUnderscore]
 def gradA {d n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ) (lam : Fin m → ℝ)
     (θ : NetParams d m) (j : Fin m) : ℝ :=
@@ -262,6 +263,7 @@ theorem normSq_a_le_of_dual_bound {d r n m : ℕ} {ℓ : ℝ → ℝ} {a_loss : 
 /-! ### 2. Rademacher Complexity and PAC Generalization on `ℱ_c` -/
 
 /-- Norm-constrained two-layer ReLU function class `ℱ_c` (`text.tex:1055`). -/
+@[nolint defsWithUnderscore]
 def fcSet (d : ℕ) (φ : ℕ → Fin d → ℝ) (c : ℝ) :
     Set (EuclideanSpace ℝ (Fin d) → ℝ) :=
   {f | ∃ (m : ℕ) (θ : NetParams d m),
@@ -306,6 +308,7 @@ lemma abs_le_of_mem_fcSet {d : ℕ} {φ : ℕ → Fin d → ℝ} (hφ : ∀ j k,
 
 /-- Unit-ball clamping map `x ↦ if ‖x‖ ≤ 1 then x else 0` ensuring uniform boundedness
 everywhere on `EuclideanSpace ℝ (Fin d)`. -/
+@[nolint defsWithUnderscore]
 def clampUnit {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   if ‖x‖ ≤ 1 then x else 0
 
@@ -331,6 +334,7 @@ lemma measurable_clampUnit {d : ℕ} : Measurable (clampUnit (d := d)) := by
     measurable_id measurable_const
 
 /-- Binary-label clamping map `y ↦ if y = 1 ∨ y = -1 then y else 0`. -/
+@[nolint defsWithUnderscore]
 def signY (y : ℝ) : ℝ := if y = 1 ∨ y = -1 then y else 0
 
 lemma signY_def (y : ℝ) : signY y = if y = 1 ∨ y = -1 then y else 0 := by
@@ -356,6 +360,7 @@ lemma measurable_signY : Measurable signY := by
   exact Measurable.ite hset measurable_id measurable_const
 
 /-- Centered loss-derivative function class `𝒢_c` over `EuclideanSpace ℝ (Fin d) × ℝ`. -/
+@[nolint defsWithUnderscore]
 def lossDerivCenteredClass {d : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ) (c : ℝ) :
     Set (EuclideanSpace ℝ (Fin d) × ℝ → ℝ) :=
   {fun xy ↦ (deriv ℓ (-(signY xy.2 * f (clampUnit xy.1))) - deriv ℓ 0) / deriv ℓ 0 |

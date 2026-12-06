@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xia Jiang, Xianlin Zeng, Jian Sun, Jie
    Chen, "Distributed synchronous and asynchronous algorithms for semi-definite programming with
-   diagonal constraints", arXiv:2104.00360, https://arxiv.org/abs/2104.00360. Original paper
+   diagonal constraints", arXiv:2104.00360v1, https://arxiv.org/abs/2104.00360. Original paper
    copyright (c) 2021 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,13 +17,14 @@ public import TauCeti.Probability.Distributions.Uniform.Sphere.Basic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Measure.OpenPos
 import Mathlib.MeasureTheory.Measure.Support
+import Mathlib.Tactic.Linter.Style
 import TauCeti.MeasureTheory.Measure.Support
 
 /-!
-# Counterexample Trap, Uniform Measure, and Case-2 Refutation of `Theorem \ref{syn_theo}`
+# Counterexample Trap, Uniform Measure, and Refutation of `Theorem 3.1`
 
-Gauss–Seidel PL contraction trap, uniform sphere-product probability measure, and formal Case-2
-refutation of `Theorem \ref{syn_theo}` (`bare_jrnl.tex:820-822`) on the `m = 4, n = 10, p = 5`
+Gauss–Seidel PL contraction trap, uniform sphere-product probability measure, and formal
+refutation of `Theorem 3.1` (`bare_jrnl.tex:820-822`) on the `m = 4, n = 10, p = 5`
 instance from `Papers.arxiv_2104_00360.SyncCounterexampleModel`, under standard Lean axioms only.
 
 ## Main declarations
@@ -39,11 +40,11 @@ instance from `Papers.arxiv_2104_00360.SyncCounterexampleModel`, under standard 
 ## Source correspondence
 
 - `bare_jrnl.tex`:
-  `Theorem \ref{syn_theo}` (`bare_jrnl.tex:820-822`), `Algorithm \ref{algo_sum}` (`DSA`).
+  `Theorem 3.1` (`bare_jrnl.tex:820-822`), `Algorithm 1` (`DSA`).
 
 ## Formalization Notes
 
-- Formally refutes `Theorem \ref{syn_theo}` (`bare_jrnl.tex:820-822`) under all standing and
+- Formally refutes `Theorem 3.1` (`bare_jrnl.tex:820-822`) under all standing and
   local hypotheses (`syn_theo_disproof`, `syn_theo_disproof_open_ball`,
   `syn_theo_literal_init_disproof`) under standard Lean axioms only; see
   `README.md#formalization-notes`.
@@ -548,6 +549,7 @@ section UniformConfigMeasure
 
 /-- Product uniform probability measure on `SphereConfig (p' + 1) n = Fin n → SphereVec (p' + 1)`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformSphereConfigMeasure (p' n : ℕ) : Measure (SphereConfig (p' + 1) n) :=
   Measure.pi fun _ ↦ TauCeti.Probability.uniformSphereMeasure (EuclideanSpace ℝ (Fin (p' + 1)))
 
@@ -559,11 +561,12 @@ instance isProbabilityMeasure_uniformSphereConfigMeasure (p' n : ℕ) :
     IsProbabilityMeasure (uniformSphereConfigMeasure p' n) := by
   rw [uniformSphereConfigMeasure_def]; infer_instance
 
+open TauCeti.Probability in
 @[simp]
 theorem support_uniformSphereConfigMeasure (p' n : ℕ) :
     (uniformSphereConfigMeasure p' n).support = Set.univ := by
   rw [uniformSphereConfigMeasure_def, Measure.support_pi]
-  simp only [TauCeti.Probability.support_uniformSphereMeasure, Set.pi_univ]
+  simp only [support_uniformSphereMeasure, Set.pi_univ]
 
 instance isOpenPosMeasure_uniformSphereConfigMeasure (p' n : ℕ) :
     IsOpenPosMeasure (uniformSphereConfigMeasure p' n) where
@@ -641,7 +644,7 @@ private lemma dsa_no_global_conv {θ : Fin 10 → ℝ} (hθ : ValidSyncStepSize 
       (Filter.Eventually.of_forall hlb)
     linarith only [hlim, hopt_le]
 
-/-- **Open-ball failure of `Theorem \ref{syn_theo}`**: for ANY valid step size `θ` and ANY
+/-- **Open-ball failure of `Theorem 3.1`**: for ANY valid step size `θ` and ANY
 `[IsOpenPosMeasure μ]`, the ball `Metric.ball V_star_ce δ₀` has positive `μ`-measure and traps
 all DSA iterates inside `Metric.ball V_star_ce (1 / 2000)` with objective `≥ -17 > -2163 / 125`,
 preventing almost-sure convergence to global optimal solutions. -/
@@ -694,7 +697,7 @@ theorem syn_theo_disproof_open_ball {θ : Fin 10 → ℝ} (hθ : ValidSyncStepSi
       fun t ↦ ((htrap V₀ hV₀).1 t).2.1).2 Vopt hopt
     exact hor.elim hfail.2 hfail.1
 
-/-- **Case-2 formal negation of `Theorem \ref{syn_theo}` (`bare_jrnl.tex:820-822`)**:
+/-- **Formal negation of `Theorem 3.1` (`bare_jrnl.tex:820-822`)**:
 retaining ALL standing and local hypotheses (`AgentDecomposition`, `AssumptionPro`,
 `UniqueParentTree`, `SRIndice`, `TwoShare`, `∀ i j, d.Mbar i j j = 0`, `ValidSyncStepSize`,
 `[IsProbabilityMeasure μ]`, `[IsOpenPosMeasure μ]`), almost-sure convergence to global

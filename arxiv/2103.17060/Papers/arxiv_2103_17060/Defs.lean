@@ -95,6 +95,7 @@ variable {X : Type*} [MeasurableSpace X]
 /-- Real-valued Bochner integral $\int_{\mathcal{X}} p(x) \log(p(x) / q(x)) \, d\mu(x)$
 representing the Kullback–Leibler divergence when integrable; aliases
 `InformationTheory.densityKLDiv`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev klIntegral (μ : Measure X) (p q : X → ℝ) : ℝ :=
   InformationTheory.densityKLDiv μ p q
 

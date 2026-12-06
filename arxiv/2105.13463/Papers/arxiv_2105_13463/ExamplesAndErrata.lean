@@ -16,35 +16,38 @@ public import Papers.arxiv_2105_13463.Defs
 # Numerical Examples, Practical Ball-PATA, and Complexity Bound Illustrations
 
 Formalization of the numerical illustrations, incremental averaging and unit-ball closed forms,
-practical unit-ball PATA implementation, skew-symmetric anti-diagonal matrix operators, a
-proof-bound illustration for `th:ftermination`, and a compiling counterexample to the
-uncorrected complexity bound in `th:ftermination easy` from Lampariello, Priori, and Sagratella,
-*On the solution of monotone nested variational inequalities* (`arXiv:2105.13463`).
+practical 0-indexed infinite unit-ball PATA implementation (`sec: numerical`), skew-symmetric
+anti-diagonal matrix operators, a proof-bound illustration for `th:ftermination`, and a compiling
+counterexample to the uncorrected complexity bound in `th:ftermination easy` from Lampariello,
+Priori, and Sagratella, *On the solution of monotone nested variational inequalities*
+(`arXiv:2105.13463`). (Literal 1-indexed finite-loop Algorithm 2 `al:algoexample` is formalized in
+`Papers/arxiv_2105_13463/Algorithm2.lean`.)
 
 ## Main declarations
 
-- `Papers.«arxiv-2105.13463».incremental_weighted_average`: incremental recurrence for the
+- `Papers.arxiv_2105_13463.incremental_weighted_average`: incremental recurrence for the
   weighted average iterate $z^{k+1}$.
-- `Papers.«arxiv-2105.13463».hilbertProjection_closedBall_unit` and
-  `Papers.«arxiv-2105.13463».closedBall_unit_linear_min`: closed-form metric projection and linear
+- `Papers.arxiv_2105_13463.hilbertProjection_closedBall_unit` and
+  `Papers.arxiv_2105_13463.closedBall_unit_linear_min`: closed-form metric projection and linear
   minimization over the closed unit ball $\mathbb{B}(0, 1)$.
-- `Papers.«arxiv-2105.13463».PracticalPataBallState`,
-  `Papers.«arxiv-2105.13463».practicalPataBallStep`,
-  `Papers.«arxiv-2105.13463».practicalPataBallRun`, and
-  `Papers.«arxiv-2105.13463».practicalPataBallRun_equiv_pataSeq`: practical unit-ball PATA
-  implementation and exact equivalence to `pataSeq` on $\mathbb{B}(0, 1)$.
-- `Papers.«arxiv-2105.13463».Y₂`, `Papers.«arxiv-2105.13463».F₂`,
-  `Papers.«arxiv-2105.13463».G₂`, `Papers.«arxiv-2105.13463».example2D_not_isMonotonePlusOn_G`,
-  and `Papers.«arxiv-2105.13463».example2D_y_norm_eq_one`: planar skew-symmetric nested VI
+- `Papers.arxiv_2105_13463.PracticalPataBallState`,
+  `Papers.arxiv_2105_13463.practicalPataBallStep`,
+  `Papers.arxiv_2105_13463.practicalPataBallRun`, and
+  `Papers.arxiv_2105_13463.practicalPataBallRun_equiv_pataSeq`: 0-indexed infinite practical
+  unit-ball realization of Algorithm `al:algo` and exact equivalence to `pataSeq` on
+  $\mathbb{B}(0, 1)$.
+- `Papers.arxiv_2105_13463.Y₂`, `Papers.arxiv_2105_13463.F₂`,
+  `Papers.arxiv_2105_13463.G₂`, `Papers.arxiv_2105_13463.example2D_not_isMonotonePlusOn_G`,
+  and `Papers.arxiv_2105_13463.example2D_y_norm_eq_one`: planar skew-symmetric nested VI
   example where $G$ is monotone but not monotone plus and $\Vert y^k \Vert_2 = 1$ for all $k$.
-- `Papers.«arxiv-2105.13463».antiDiagSkewMatrix`,
-  `Papers.«arxiv-2105.13463».antiDiagRankOneMatrix`,
-  `Papers.«arxiv-2105.13463».matrixEuclideanOp`, and
-  `Papers.«arxiv-2105.13463».isMonotoneOperatorOn_matrixEuclideanOp_antiDiagRankOneMatrix_zero`:
+- `Papers.arxiv_2105_13463.antiDiagSkewMatrix`,
+  `Papers.arxiv_2105_13463.antiDiagRankOneMatrix`,
+  `Papers.arxiv_2105_13463.matrixEuclideanOp`, and
+  `Papers.arxiv_2105_13463.isMonotoneOperatorOn_matrixEuclideanOp_antiDiagRankOneMatrix_zero`:
   high-dimensional anti-diagonal skew-symmetric matrix family and rank-one perturbations.
-- `Papers.«arxiv-2105.13463».counterexample_theorem2_paper_bound`: 1D proof-bound illustration
+- `Papers.arxiv_2105_13463.counterexample_theorem2_paper_bound`: 1D proof-bound illustration
   for `th:ftermination` showing $i_k < I_{\max}$ for $k < \sigma_{\mathrm{paper}} = 2$.
-- `Papers.«arxiv-2105.13463».counterexample_theorem3_paper_bound`: compiling counterexample on
+- `Papers.arxiv_2105_13463.counterexample_theorem3_paper_bound`: compiling counterexample on
   `EuclideanSpace ℝ (Fin 1)` refuting the uncorrected iteration bound in `th:ftermination easy`.
 
 ## Source correspondence
@@ -52,23 +55,22 @@ uncorrected complexity bound in `th:ftermination easy` from Lampariello, Priori,
 - `sec: numerical` (lines 602–624): `Y₂`, `F₂`, `G₂`, `example2D_F_monotone_lip`,
   `example2D_G_monotone_lip`, `example2D_Y_props`, `example2D_not_isMonotonePlusOn_G`,
   `example2D_solSet_eq`, `example2D_isNestedVISol_iff`, `example2D_y_norm_eq_one`.
-- `sec: numerical` (lines 636–656) & `al:algoexample` (lines 666–698):
-  `incremental_weighted_average`, `hilbertProjection_closedBall_unit`, `closedBall_unit_linear_min`,
-  `PracticalPataBallState`, `practicalPataBallInit`, `practicalPataBallStep`,
-  `practicalPataBallRun`, `practicalPataBallStep_equiv`, `practicalPataBallRun_equiv_pataSeq`.
+- `sec: numerical` (lines 636–656) & `al:algo`: `incremental_weighted_average`,
+  `hilbertProjection_closedBall_unit`, `closedBall_unit_linear_min`, `PracticalPataBallState`,
+  `practicalPataBallInit`, `practicalPataBallStep`, `practicalPataBallRun`,
+  `practicalPataBallStep_equiv`, `practicalPataBallRun_equiv_pataSeq`.
 - `sec: numerical` (lines 741–746): `antiDiagSkewMatrix`, `antiDiagRankOneMatrix`,
   `matrixEuclideanOp`, `antiDiagSkewMatrix_transpose`,
   `inner_matrixEuclideanOp_antiDiagSkewMatrix_self`,
   `isMonotoneOperatorOn_matrixEuclideanOp_antiDiagRankOneMatrix_zero`.
 - `th:ftermination` and `th:ftermination easy`: `counterexample_theorem2_paper_bound` and
-  `counterexample_theorem3_paper_bound` (see `Papers/arxiv-2105.13463/README.md`).
+  `counterexample_theorem3_paper_bound` (see `README.md`).
 
 ## Formalization notes
 
 Documents the proof-bound illustration `counterexample_theorem2_paper_bound` for
 `th:ftermination` and the counterexample `counterexample_theorem3_paper_bound` refuting the
-uncorrected bound in `th:ftermination easy`; see `Papers/arxiv-2105.13463/README.md`
-(`## Formalization Notes`).
+uncorrected bound in `th:ftermination easy`; see `README.md` (`## Formalization Notes`).
 -/
 
 namespace Papers.arxiv_2105_13463
@@ -80,13 +82,9 @@ public section
 section PataAccessors
 
 private lemma pataInit_y {E : Type*} (y₀ : E) : (pataInit y₀).y = y₀ := rfl
-
 private lemma pataInit_z {E : Type*} (y₀ : E) : (pataInit y₀).z = y₀ := rfl
-
 private lemma pataInit_outerIdx {E : Type*} (y₀ : E) : (pataInit y₀).outerIdx = 0 := rfl
-
 private lemma pataInit_restartIdx {E : Type*} (y₀ : E) : (pataInit y₀).restartIdx = 0 := rfl
-
 private lemma pataInit_yHist {E : Type*} (y₀ : E) : (pataInit y₀).yHist = fun _ ↦ y₀ := rfl
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -126,7 +124,8 @@ private lemma pataNext_outerIdx_of_pos (Y : Set E) (hne : Y.Nonempty) (hcomp : I
   rw [pataNext_z, pataNext_y] at h
   change PataIterate.outerIdx (if IsApproxVISol Y (tikhonovOp F G (barTau s.outerIdx))
       (barEps s.outerIdx) _ then _ else _) = _
-  split_ifs; rfl
+  split_ifs
+  rfl
 
 private lemma pataNext_outerIdx_of_neg (Y : Set E) (hne : Y.Nonempty) (hcomp : IsComplete Y)
     (hconv : Convex ℝ Y) (F G : E → E) (barEps barTau gamma : ℕ → ℝ)
@@ -138,7 +137,8 @@ private lemma pataNext_outerIdx_of_neg (Y : Set E) (hne : Y.Nonempty) (hcomp : I
   rw [pataNext_z, pataNext_y] at h
   change PataIterate.outerIdx (if IsApproxVISol Y (tikhonovOp F G (barTau s.outerIdx))
       (barEps s.outerIdx) _ then _ else _) = _
-  split_ifs; rfl
+  split_ifs
+  rfl
 
 private lemma pataNext_restartIdx_of_pos (Y : Set E) (hne : Y.Nonempty) (hcomp : IsComplete Y)
     (hconv : Convex ℝ Y) (F G : E → E) (barEps barTau gamma : ℕ → ℝ)
@@ -150,7 +150,8 @@ private lemma pataNext_restartIdx_of_pos (Y : Set E) (hne : Y.Nonempty) (hcomp :
   rw [pataNext_z, pataNext_y] at h
   change PataIterate.restartIdx (if IsApproxVISol Y (tikhonovOp F G (barTau s.outerIdx))
       (barEps s.outerIdx) _ then _ else _) = _
-  split_ifs; rfl
+  split_ifs
+  rfl
 
 private lemma pataNext_restartIdx_of_neg (Y : Set E) (hne : Y.Nonempty) (hcomp : IsComplete Y)
     (hconv : Convex ℝ Y) (F G : E → E) (barEps barTau gamma : ℕ → ℝ)
@@ -162,7 +163,8 @@ private lemma pataNext_restartIdx_of_neg (Y : Set E) (hne : Y.Nonempty) (hcomp :
   rw [pataNext_z, pataNext_y] at h
   change PataIterate.restartIdx (if IsApproxVISol Y (tikhonovOp F G (barTau s.outerIdx))
       (barEps s.outerIdx) _ then _ else _) = _
-  split_ifs; rfl
+  split_ifs
+  rfl
 
 private lemma pataNext_yHist (Y : Set E) (hne : Y.Nonempty) (hcomp : IsComplete Y)
     (hconv : Convex ℝ Y) (F G : E → E) (barEps barTau gamma : ℕ → ℝ)
@@ -284,9 +286,10 @@ theorem closedBall_unit_isApproxVISol_iff {E : Type*} [NormedAddCommGroup E]
     exact ⟨fun ⟨_, hall⟩ ↦ hall _ hu_mem,
       fun hmin ↦ ⟨hz, fun y hy ↦ hmin.trans (hu_min y hy)⟩⟩
 
-/-- State record of the practical unit-ball PATA implementation (`al:algoexample`), storing the
-current point $y^k$, current weighted average $z^k$, active-cycle running average `cycleAvg`,
-outer counter $i_k$, restart index $l_k$, and accumulated stepsize sum
+/-- State record of the 0-indexed infinite incremental unit-ball realization of Algorithm 1
+(`al:algo`, using the formulas in `sec: numerical`), storing the current point $y^k$, current
+weighted average $z^k$, active-cycle running average `cycleAvg`, outer counter $i_k$, restart index
+$l_k$, and accumulated stepsize sum
 $\gamma^{\mathrm{sum}, l_k, k} = \sum_{j=l_k}^k \gamma^{j-l_k}$. -/
 @[ext]
 structure PracticalPataBallState (E : Type*) where
@@ -303,7 +306,7 @@ structure PracticalPataBallState (E : Type*) where
   /-- Running sum $\sum_{j=l_k}^k \gamma^{j-l_k}$ of stepsizes in the current cycle. -/
   gammaSum : ℝ
 
-/-- Initial state $k = 0$ of the practical unit-ball PATA implementation starting at
+/-- Initial state $k = 0$ of the incremental unit-ball PATA realization starting at
 $z^0 = y^0 \in \mathbb{B}(0, 1)$ with $i_0 = l_0 = 0$ and
 $\gamma^{\mathrm{sum}, 0, 0} = \gamma^0$. -/
 @[expose] def practicalPataBallInit {E : Type*} (gamma : ℕ → ℝ) (y₀ : E) :
@@ -322,10 +325,11 @@ lemma practicalPataBallInit_def {E : Type*} (gamma : ℕ → ℝ) (y₀ : E) :
         gammaSum := gamma 0 } :=
   rfl
 
-/-- One iteration $k \mapsto k + 1$ of the practical unit-ball PATA implementation
-(`al:algoexample`), using explicit unit-ball normalization for projection, incremental weighted
+/-- One iteration $k \mapsto k + 1$ of the incremental unit-ball PATA realization (`sec: numerical`
+and `al:algo`), using explicit unit-ball normalization for projection, incremental weighted
 averaging for $z^{k+1}$, and the closed-form unit-ball linear minimizer for the outer test. -/
-noncomputable def practicalPataBallStep {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+@[expose] noncomputable def practicalPataBallStep {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E]
     (F G : E → E) (barEps barTau gamma : ℕ → ℝ) (k : ℕ)
     (s : PracticalPataBallState E) : PracticalPataBallState E := by
   classical
@@ -355,7 +359,7 @@ noncomputable def practicalPataBallStep {E : Type*} [NormedAddCommGroup E] [Inne
 
 /-- Full trajectory
 $k \mapsto (y^k, z^k, \mathrm{cycleAvg}^k, i_k, l_k, \gamma^{\mathrm{sum}, l_k, k})$
-of the practical unit-ball PATA implementation (`al:algoexample`). -/
+of the incremental unit-ball PATA realization (`sec: numerical` and `al:algo`). -/
 @[expose] noncomputable def practicalPataBallRun {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E]
     (F G : E → E) (barEps barTau gamma : ℕ → ℝ) (y₀ : E) : ℕ → PracticalPataBallState E
@@ -624,32 +628,44 @@ example (`sec: numerical`). -/
 private lemma Y₂_def : Y₂ = Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1 :=
   rfl
 
-/-- Lower-level operator $F_2(y) = (-y_1, y_0)$ on $\mathbb{R}^2$ (`sec: numerical`). -/
-@[expose] def F₂ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
-  GameTheory.planarSkew
+/-- Lower-level operator $F_2(y) = (y_1, -y_0)$ on $\mathbb{R}^2$ (`sec: numerical`). -/
+@[expose] def F₂ (y : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+  WithLp.toLp 2 ![y 1, -y 0]
 
-/-- Definitional unfolding of `F₂`. -/
-private lemma F₂_def : F₂ = GameTheory.planarSkew :=
-  rfl
-
-/-- Pointwise evaluation of `F₂`. -/
+/-- Coordinate evaluation of `F₂` at index `0`. -/
 @[simp, grind =]
-lemma F₂_apply (y : EuclideanSpace ℝ (Fin 2)) : F₂ y = GameTheory.planarSkew y :=
+lemma F₂_apply_zero (y : EuclideanSpace ℝ (Fin 2)) : F₂ y 0 = y 1 :=
   rfl
 
-/-- Upper-level operator $G_2(y) = -\frac{1}{2} F_2(y)$ on $\mathbb{R}^2$ (`sec: numerical`). -/
+/-- Coordinate evaluation of `F₂` at index `1`. -/
+@[simp, grind =]
+lemma F₂_apply_one (y : EuclideanSpace ℝ (Fin 2)) : F₂ y 1 = -y 0 :=
+  rfl
+
+private lemma F₂_eq_neg_planarSkew (y : EuclideanSpace ℝ (Fin 2)) :
+    F₂ y = -GameTheory.planarSkew y := by
+  ext i
+  fin_cases i <;> simp
+
+/-- Upper-level operator $G_2(y) = (-y_1 / 2, y_0 / 2) = -\frac{1}{2} F_2(y)$ on $\mathbb{R}^2$
+(`sec: numerical`). -/
 @[expose] noncomputable def G₂ (y : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
-  (-((1 : ℝ) / 2)) • GameTheory.planarSkew y
+  WithLp.toLp 2 ![-(1 / 2 : ℝ) * y 1, (1 / 2 : ℝ) * y 0]
 
-/-- Definitional unfolding of `G₂`. -/
-private lemma G₂_def : G₂ = fun y ↦ (-((1 : ℝ) / 2)) • GameTheory.planarSkew y :=
-  rfl
-
-/-- Pointwise evaluation of `G₂`. -/
+/-- Coordinate evaluation of `G₂` at index `0`. -/
 @[simp, grind =]
-lemma G₂_apply (y : EuclideanSpace ℝ (Fin 2)) :
-    G₂ y = (-((1 : ℝ) / 2)) • GameTheory.planarSkew y :=
+lemma G₂_apply_zero (y : EuclideanSpace ℝ (Fin 2)) : G₂ y 0 = -(1 / 2 : ℝ) * y 1 :=
   rfl
+
+/-- Coordinate evaluation of `G₂` at index `1`. -/
+@[simp, grind =]
+lemma G₂_apply_one (y : EuclideanSpace ℝ (Fin 2)) : G₂ y 1 = (1 / 2 : ℝ) * y 0 :=
+  rfl
+
+private lemma G₂_eq_smul_planarSkew (y : EuclideanSpace ℝ (Fin 2)) :
+    G₂ y = ((1 : ℝ) / 2) • GameTheory.planarSkew y := by
+  ext i
+  fin_cases i <;> simp
 
 private lemma inner_planarSkew_self_zero (x : EuclideanSpace ℝ (Fin 2)) :
     inner ℝ (GameTheory.planarSkew x) x = 0 := by
@@ -669,23 +685,32 @@ private lemma planarSkew_sub_eq (x y : EuclideanSpace ℝ (Fin 2)) :
 
 /-- The lower-level operator $F_2$ is monotone and $1$-Lipschitz on $Y_2$. -/
 theorem example2D_F_monotone_lip :
-    GameTheory.IsMonotoneOperatorOn Y₂ F₂ ∧ LipschitzOnWith 1 F₂ Y₂ :=
-  ⟨GameTheory.isMonotoneOperatorOn_planarSkew Y₂, GameTheory.lipschitzOnWith_one_planarSkew Y₂⟩
+    GameTheory.IsMonotoneOperatorOn Y₂ F₂ ∧ LipschitzOnWith 1 F₂ Y₂ := by
+  refine ⟨fun x _ y _ ↦ ?_, ?_⟩
+  · have hsub : F₂ x - F₂ y = -GameTheory.planarSkew (x - y) := by
+      simp only [F₂_eq_neg_planarSkew, neg_sub_neg, ← planarSkew_sub_eq]
+      abel
+    rw [hsub, inner_neg_left, inner_planarSkew_self_zero, neg_zero]
+  · rw [lipschitzOnWith_iff_dist_le_mul]
+    intro x hx y hy
+    have hF := (GameTheory.lipschitzOnWith_one_planarSkew Y₂).dist_le_mul x hx y hy
+    simpa only [dist_eq_norm, F₂_eq_neg_planarSkew, neg_sub_neg, norm_neg, norm_sub_rev] using hF
 
 /-- The upper-level operator $G_2$ is monotone and $(1/2)$-Lipschitz on $Y_2$. -/
 theorem example2D_G_monotone_lip :
     GameTheory.IsMonotoneOperatorOn Y₂ G₂ ∧ LipschitzOnWith (1 / 2) G₂ Y₂ := by
   refine ⟨fun x _ y _ ↦ ?_, ?_⟩
-  · have hsub : G₂ x - G₂ y = (-((1 : ℝ) / 2)) • GameTheory.planarSkew (x - y) := by
-      simp only [G₂_apply, ← smul_sub, planarSkew_sub_eq]
+  · have hsub : G₂ x - G₂ y = ((1 : ℝ) / 2) • GameTheory.planarSkew (x - y) := by
+      simp only [G₂_eq_smul_planarSkew, ← smul_sub, planarSkew_sub_eq]
     rw [hsub, real_inner_smul_left, inner_planarSkew_self_zero, mul_zero]
   · rw [lipschitzOnWith_iff_dist_le_mul]
     intro x hx y hy
-    have hsub : G₂ x - G₂ y = (-((1 : ℝ) / 2)) • (F₂ x - F₂ y) := by
-      simp only [G₂_apply, F₂_apply, ← smul_sub]
+    have hsub : G₂ x - G₂ y = ((1 : ℝ) / 2) •
+        (GameTheory.planarSkew x - GameTheory.planarSkew y) := by
+      simp only [G₂_eq_smul_planarSkew, ← smul_sub]
     have hF := (GameTheory.lipschitzOnWith_one_planarSkew Y₂).dist_le_mul x hx y hy
     simp only [NNReal.coe_one, one_mul, dist_eq_norm] at hF
-    rw [dist_eq_norm, hsub, norm_smul, Real.norm_eq_abs, abs_neg,
+    rw [dist_eq_norm, hsub, norm_smul, Real.norm_eq_abs,
       abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
     have hcoe : (((1 / 2 : NNReal) : ℝ)) = 1 / 2 := by norm_num
     rw [hcoe]
@@ -712,13 +737,12 @@ theorem example2D_not_isMonotonePlusOn_G : ¬ IsMonotonePlusOn Y₂ G₂ := by
   have h0_mem : (0 : EuclideanSpace ℝ (Fin 2)) ∈ Y₂ :=
     Metric.mem_closedBall_self zero_le_one
   have hinner0 : inner ℝ (G₂ x - G₂ 0) (x - 0) = 0 := by
-    have hsub : G₂ x - G₂ 0 = (-((1 : ℝ) / 2)) • GameTheory.planarSkew (x - 0) := by
-      simp only [G₂_apply, ← smul_sub, planarSkew_sub_eq]
+    have hsub : G₂ x - G₂ 0 = ((1 : ℝ) / 2) • GameTheory.planarSkew (x - 0) := by
+      simp only [G₂_eq_smul_planarSkew, ← smul_sub, planarSkew_sub_eq]
     rw [hsub, real_inner_smul_left, inner_planarSkew_self_zero, mul_zero]
   have hGeq : G₂ x = G₂ 0 := hplus x hx_mem 0 h0_mem hinner0
   have hcoord : G₂ x 1 = G₂ 0 1 := congrArg (fun v ↦ v 1) hGeq
-  simp only [G₂_apply, PiLp.smul_apply, smul_eq_mul, GameTheory.planarSkew_apply_one,
-    PiLp.zero_apply] at hcoord
+  simp only [G₂_apply_one, PiLp.zero_apply] at hcoord
   have hx0 : x 0 = 1 := rfl
   rw [hx0] at hcoord
   norm_num at hcoord
@@ -726,15 +750,41 @@ theorem example2D_not_isMonotonePlusOn_G : ¬ IsMonotonePlusOn Y₂ G₂ := by
 /-- The lower-level solution set $\mathrm{SOL}(F_2, Y_2)$ is the singleton $\{0\}$. -/
 theorem example2D_solSet_eq : solSet Y₂ F₂ = {0} := by
   ext x
-  rw [mem_solSet_iff, Set.mem_singleton_iff, Y₂_def, F₂_def]
-  exact GameTheory.isVariationalInequalitySol_closedBall_planarSkew_iff x
+  rw [mem_solSet_iff, Set.mem_singleton_iff, GameTheory.isVariationalInequalitySol_iff, Y₂_def]
+  constructor
+  · rintro ⟨_, hx⟩
+    by_contra hne
+    have hx_pos : 0 < ‖x‖ := norm_pos_iff.mpr hne
+    have hFx_norm : ‖F₂ x‖ = ‖x‖ := by
+      rw [F₂_eq_neg_planarSkew, norm_neg, GameTheory.norm_planarSkew]
+    let y : EuclideanSpace ℝ (Fin 2) := -(‖x‖⁻¹ • F₂ x)
+    have hy_mem : y ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1 := by
+      rw [Metric.mem_closedBall, dist_zero_right]
+      dsimp only [y]
+      rw [norm_neg, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hx_pos.le), hFx_norm,
+        inv_mul_cancel₀ hx_pos.ne']
+    have hinner_Fx : inner ℝ (F₂ x) x = 0 := by
+      rw [F₂_eq_neg_planarSkew, inner_neg_left, inner_planarSkew_self_zero, neg_zero]
+    have hneg : inner ℝ (F₂ x) (y - x) = -‖x‖ := by
+      dsimp only [y]
+      rw [inner_sub_right, inner_neg_right, real_inner_smul_right, real_inner_self_eq_norm_sq,
+        hFx_norm, hinner_Fx]
+      field_simp [hx_pos.ne']
+      ring
+    linarith [hx y hy_mem]
+  · rintro rfl
+    refine ⟨Metric.mem_closedBall_self zero_le_one, fun y _ ↦ ?_⟩
+    have hF0 : F₂ 0 = 0 := by
+      ext i
+      fin_cases i <;> simp
+    rw [hF0, inner_zero_left]
 
 /-- The origin $0$ is the unique solution of the nested variational inequality
 $\mathrm{VI}(G_2, \mathrm{SOL}(F_2, Y_2))$. -/
 theorem example2D_isNestedVISol_iff (x : EuclideanSpace ℝ (Fin 2)) :
     IsNestedVISol Y₂ F₂ G₂ x ↔ x = 0 := by
   rw [isNestedVISol_iff, example2D_solSet_eq, GameTheory.isVariationalInequalitySol_iff]
-  simp [real_inner_smul_left, inner_planarSkew_self_zero]
+  simp [G₂_eq_smul_planarSkew, real_inner_smul_left, inner_planarSkew_self_zero]
 
 /-- For constant $\tau \ge 1$, constant $\gamma > 0$, and initial point $y^0 \in Y_2$ with
 $\Vert y^0 \Vert_2 = 1$, every PATA iterate $y^k$ stays on the unit sphere $\Vert y^k \Vert_2 = 1$
@@ -753,16 +803,16 @@ theorem example2D_y_norm_eq_one (hne : Y₂.Nonempty) (hcomp : IsComplete Y₂)
     set y := (pataSeq Y₂ hne hcomp hconv F₂ G₂ (fun _ ↦ 0) (fun _ ↦ τ) (fun _ ↦ γ) y₀ k).y
     set c : ℝ := γ * (1 - τ⁻¹ / 2)
     have hc_pos : 0 < c := mul_pos hγ (by linarith)
-    have htik : γ • tikhonovOp F₂ G₂ τ y = c • GameTheory.planarSkew y := by
-      simp only [tikhonovOp_apply, F₂_apply, G₂_apply, c]
+    have htik : γ • tikhonovOp F₂ G₂ τ y = -(c • GameTheory.planarSkew y) := by
+      simp only [tikhonovOp_apply, F₂_eq_neg_planarSkew, G₂_eq_smul_planarSkew, c]
       ext i
       fin_cases i <;> simp <;> ring
     set w := y - γ • tikhonovOp F₂ G₂ τ y
-    have hw_eq : w = y - c • GameTheory.planarSkew y := by
+    have hw_eq : w = y + c • GameTheory.planarSkew y := by
       dsimp only [w]
-      rw [htik]
+      rw [htik, sub_neg_eq_add]
     have hw_sq : ‖w‖ ^ 2 = 1 + c ^ 2 := by
-      rw [hw_eq, norm_sub_sq_real, real_inner_smul_right,
+      rw [hw_eq, norm_add_sq_real, real_inner_smul_right,
         real_inner_comm (GameTheory.planarSkew y) y, inner_planarSkew_self_zero, norm_smul,
         Real.norm_of_nonneg hc_pos.le, GameTheory.norm_planarSkew, ih]
       ring
@@ -942,15 +992,13 @@ private lemma convex_Icc_fin1 (a b : EuclideanSpace ℝ (Fin 1)) :
   · have h1 : u * a.ofLp i ≤ u * x.ofLp i := mul_le_mul_of_nonneg_left (hx.1 i) hu
     have h2 : v * a.ofLp i ≤ v * y.ofLp i := mul_le_mul_of_nonneg_left (hy.1 i) hv
     have h3 : u * a.ofLp i + v * a.ofLp i = a.ofLp i := by
-      calc u * a.ofLp i + v * a.ofLp i = (u + v) * a.ofLp i := (add_mul u v _).symm
-        _ = a.ofLp i := by rw [huv, one_mul]
+      rw [← add_mul, huv, one_mul]
     change a.ofLp i ≤ u * x.ofLp i + v * y.ofLp i
     linarith
   · have h1 : u * x.ofLp i ≤ u * b.ofLp i := mul_le_mul_of_nonneg_left (hx.2 i) hu
     have h2 : v * y.ofLp i ≤ v * b.ofLp i := mul_le_mul_of_nonneg_left (hy.2 i) hv
     have h3 : u * b.ofLp i + v * b.ofLp i = b.ofLp i := by
-      calc u * b.ofLp i + v * b.ofLp i = (u + v) * b.ofLp i := (add_mul u v _).symm
-        _ = b.ofLp i := by rw [huv, one_mul]
+      rw [← add_mul, huv, one_mul]
     change u * x.ofLp i + v * y.ofLp i ≤ b.ofLp i
     linarith
 
@@ -960,11 +1008,9 @@ private lemma isCompact_Icc_fin1 (a b : EuclideanSpace ℝ (Fin 1)) :
   refine ⟨?_, ?_⟩
   · have heq : Set.Icc a b = {x : EuclideanSpace ℝ (Fin 1) | a 0 ≤ x 0} ∩
         {x : EuclideanSpace ℝ (Fin 1) | x 0 ≤ b 0} := by
-      ext x
-      simp only [Set.mem_Icc, Set.mem_inter_iff, Set.mem_ofPred_eq]
-      refine ⟨fun ⟨h1, h2⟩ ↦ ⟨h1 0, h2 0⟩, fun ⟨h1, h2⟩ ↦ ⟨fun i ↦ ?_, fun i ↦ ?_⟩⟩
-      · fin_cases i; exact h1
-      · fin_cases i; exact h2
+      ext x; simp only [Set.mem_Icc, Set.mem_inter_iff, Set.mem_ofPred_eq]
+      exact ⟨fun ⟨h1, h2⟩ ↦ ⟨h1 0, h2 0⟩, fun ⟨h1, h2⟩ ↦
+        ⟨fun i ↦ by fin_cases i; exact h1, fun i ↦ by fin_cases i; exact h2⟩⟩
     rw [heq]
     exact (isClosed_le continuous_const (PiLp.continuous_apply 2 _ 0)).inter
       (isClosed_le (PiLp.continuous_apply 2 _ 0) continuous_const)
@@ -972,18 +1018,13 @@ private lemma isCompact_Icc_fin1 (a b : EuclideanSpace ℝ (Fin 1)) :
     refine ⟨|a 0| + |b 0|, fun x hx ↦ ?_⟩
     rw [Set.mem_Icc] at hx
     have hx0 : a 0 ≤ x 0 ∧ x 0 ≤ b 0 := ⟨hx.1 0, hx.2 0⟩
-    have habs : |x 0| ≤ |a 0| + |b 0| := by
-      rw [abs_le]
-      constructor
-      · linarith [neg_abs_le (a 0), abs_nonneg (b 0)]
-      · linarith [le_abs_self (b 0), abs_nonneg (a 0)]
+    have habs : |x 0| ≤ |a 0| + |b 0| := abs_le.mpr
+      ⟨by linarith [neg_abs_le (a 0), abs_nonneg (b 0)],
+       by linarith [le_abs_self (b 0), abs_nonneg (a 0)]⟩
     have hnorm : ‖x‖ = |x 0| := by
-      have hsq : ‖x‖ ^ 2 = |x 0| ^ 2 := by
-        rw [EuclideanSpace.norm_sq_eq]
-        simp
+      have hsq : ‖x‖ ^ 2 = |x 0| ^ 2 := by rw [EuclideanSpace.norm_sq_eq]; simp
       nlinarith [norm_nonneg x, abs_nonneg (x 0)]
-    rw [hnorm]
-    exact habs
+    rwa [hnorm]
 
 /-- Proof-bound illustration for `th:ftermination`: on
 $Y = [0, 10^{-6}] \subseteq \mathbb{R}^1$ with $F \equiv 0$, $G \equiv 9/10$,
@@ -1150,7 +1191,7 @@ $Y = [0, 10] \subseteq \mathbb{R}^1$ with $F \equiv 1/4$, $G \equiv -1$, $\delta
 $y^0 = 10$, all standing assumptions hold, $\bar{I}_{\max} = 4$, setting $\bar{\tau}^0 = 4$ and
 $\bar{\varepsilon}^0 = 0$ makes $\Phi_4 \equiv 0$, so PATA stays at $z^{k+1} = y^0 = 10$ for
 every $k \in \mathbb{N}$ and never satisfies the lower-level approximate dual VI condition
-\eqref{eq: problem inexact feasibility dual}. -/
+(25). -/
 theorem counterexample_theorem3_paper_bound :
     let Y : Set (EuclideanSpace ℝ (Fin 1)) :=
       Set.Icc (WithLp.toLp 2 ![0]) (WithLp.toLp 2 ![10])

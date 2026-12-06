@@ -69,7 +69,7 @@ Definition 1 (``) and constitutive relations (`(2.3)`–`(2.8)`) of
   numerator yields an exact identity (`generalBHat_powerStoredEnergy_eq`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_11131
 
@@ -131,12 +131,11 @@ def IsIntervalInPoissonRange (V : Set ℝ) : Prop :=
 
 theorem isIntervalInPoissonRange_def (V : Set ℝ) :
     IsIntervalInPoissonRange V =
-      (V.Nontrivial ∧ Set.OrdConnected V ∧ V ⊆ Set.Ioc (-1 : ℝ) (1 / 2)) := rfl
+      (V.Nontrivial ∧ Set.OrdConnected V ∧ V ⊆ Set.Ioc (-1 : ℝ) (1 / 2)) := by rfl
 
-@[simp]
 theorem isIntervalInPoissonRange_iff {V : Set ℝ} :
     IsIntervalInPoissonRange V ↔
-      V.Nontrivial ∧ Set.OrdConnected V ∧ V ⊆ Set.Ioc (-1 : ℝ) (1 / 2) := Iff.rfl
+      V.Nontrivial ∧ Set.OrdConnected V ∧ V ⊆ Set.Ioc (-1 : ℝ) (1 / 2) := by exact Iff.rfl
 
 /-- Every non-degenerate Poisson-ratio interval contains two distinct points and the open interval
 between them. -/
@@ -173,14 +172,13 @@ theorem isAdmissiblePowerLaw_def (e : PowerLawExponents) :
     IsAdmissiblePowerLaw e =
       (∃ V : Set ℝ, IsIntervalInPoissonRange V ∧
         ∀ ν ∈ V, ∃ α : (j : Fin e.m) → Fin (e.n j) → ℝ,
-          (∀ j i, α j i ≠ 0) ∧ PowerLawLinearSystem e ν α) := rfl
+          (∀ j i, α j i ≠ 0) ∧ PowerLawLinearSystem e ν α) := by rfl
 
-@[simp]
 theorem isAdmissiblePowerLaw_iff {e : PowerLawExponents} :
     IsAdmissiblePowerLaw e ↔
       ∃ V : Set ℝ, IsIntervalInPoissonRange V ∧
         ∀ ν ∈ V, ∃ α : (j : Fin e.m) → Fin (e.n j) → ℝ,
-          (∀ j i, α j i ≠ 0) ∧ PowerLawLinearSystem e ν α := Iff.rfl
+          (∀ j i, α j i ≠ 0) ∧ PowerLawLinearSystem e ν α := by exact Iff.rfl
 
 /-- Explicit witness predicate certifying admissibility of `e` with coefficient family `α` on
 a Poisson-ratio interval `V`. -/
@@ -192,7 +190,7 @@ theorem isAdmissiblePowerLawOn_def (e : PowerLawExponents) (V : Set ℝ)
     (α : ℝ → (j : Fin e.m) → Fin (e.n j) → ℝ) :
     IsAdmissiblePowerLawOn e V α =
       (IsIntervalInPoissonRange V ∧
-        ∀ ν ∈ V, (∀ j i, α ν j i ≠ 0) ∧ PowerLawLinearSystem e ν (α ν)) := rfl
+        ∀ ν ∈ V, (∀ j i, α ν j i ≠ 0) ∧ PowerLawLinearSystem e ν (α ν)) := by rfl
 
 theorem IsAdmissiblePowerLawOn.isAdmissible {e : PowerLawExponents} {V : Set ℝ}
     {α : ℝ → (j : Fin e.m) → Fin (e.n j) → ℝ} (h : IsAdmissiblePowerLawOn e V α) :
@@ -207,7 +205,7 @@ noncomputable def generalPrad (w : ℝ → ℝ → ℝ) (δ η : ℝ) : ℝ :=
   δ ^ 2 * deriv (fun x ↦ w x η) δ
 
 theorem generalPrad_def (w : ℝ → ℝ → ℝ) (δ η : ℝ) :
-    generalPrad w δ η = δ ^ 2 * deriv (fun x ↦ w x η) δ := rfl
+    generalPrad w δ η = δ ^ 2 * deriv (fun x ↦ w x η) δ := by rfl
 
 /-- General tangential pressure constitutive function $\widehat{p}_{\mathrm{tan}}(\delta,\eta) =
 \widehat{p}_{\mathrm{rad}}(\delta,\eta) + \frac{3}{2}\delta\eta\,\partial_\eta
@@ -217,7 +215,7 @@ noncomputable def generalPtan (w : ℝ → ℝ → ℝ) (δ η : ℝ) : ℝ :=
 
 theorem generalPtan_def (w : ℝ → ℝ → ℝ) (δ η : ℝ) :
     generalPtan w δ η =
-      generalPrad w δ η + (3 / 2 : ℝ) * δ * η * deriv (fun y ↦ w δ y) η := rfl
+      generalPrad w δ η + (3 / 2 : ℝ) * δ * η * deriv (fun y ↦ w δ y) η := by rfl
 
 /-- General coefficient $\widehat{a}(\delta,\eta) = \partial_\delta
 \widehat{p}_{\mathrm{rad}}(\delta,\eta)$ from `(1.3b)`. -/
@@ -225,7 +223,7 @@ noncomputable def generalAHat (pRad : ℝ → ℝ → ℝ) (δ η : ℝ) : ℝ :
   deriv (fun x ↦ pRad x η) δ
 
 theorem generalAHat_def (pRad : ℝ → ℝ → ℝ) (δ η : ℝ) :
-    generalAHat pRad δ η = deriv (fun x ↦ pRad x η) δ := rfl
+    generalAHat pRad δ η = deriv (fun x ↦ pRad x η) δ := by rfl
 
 /-- General coefficient $\widehat{b}(\delta,\eta) =
 2\frac{\widehat{p}_{\mathrm{tan}} - \widehat{p}_{\mathrm{rad}}}{\eta - \delta} +
@@ -235,16 +233,15 @@ noncomputable def generalBHat (pRad pTan : ℝ → ℝ → ℝ) (δ η : ℝ) : 
 
 theorem generalBHat_def (pRad pTan : ℝ → ℝ → ℝ) (δ η : ℝ) :
     generalBHat pRad pTan δ η =
-      2 * (pTan δ η - pRad δ η) / (η - δ) + 3 * deriv (fun y ↦ pRad δ y) η := rfl
+      2 * (pTan δ η - pRad δ η) / (η - δ) + 3 * deriv (fun y ↦ pRad δ y) η := by rfl
 
 /-- Active inner index set $I_j = \{i : \beta_{ij} \ne -1 \land \beta_{ij} \ne 0\}$ from `(2.5)`. -/
 noncomputable def activeInner (e : PowerLawExponents) (j : Fin e.m) : Finset (Fin (e.n j)) :=
   Finset.univ.filter fun i ↦ e.β j i ≠ -1 ∧ e.β j i ≠ 0
 
 theorem activeInner_def (e : PowerLawExponents) (j : Fin e.m) :
-    activeInner e j = Finset.univ.filter fun i ↦ e.β j i ≠ -1 ∧ e.β j i ≠ 0 := rfl
+    activeInner e j = Finset.univ.filter fun i ↦ e.β j i ≠ -1 ∧ e.β j i ≠ 0 := by rfl
 
-@[simp]
 theorem mem_activeInner_iff {e : PowerLawExponents} {j : Fin e.m} {i : Fin (e.n j)} :
     i ∈ activeInner e j ↔ e.β j i ≠ -1 ∧ e.β j i ≠ 0 := by
   simp [activeInner_def]
@@ -254,7 +251,7 @@ noncomputable def activeOuter (e : PowerLawExponents) : Finset (Fin e.m) :=
   Finset.univ.filter fun j ↦ (activeInner e j).Nonempty
 
 theorem activeOuter_def (e : PowerLawExponents) :
-    activeOuter e = Finset.univ.filter fun j ↦ (activeInner e j).Nonempty := rfl
+    activeOuter e = Finset.univ.filter fun j ↦ (activeInner e j).Nonempty := by rfl
 
 @[simp]
 theorem mem_activeOuter_iff {e : PowerLawExponents} {j : Fin e.m} :
@@ -277,7 +274,7 @@ theorem powerStoredEnergy_def (e : PowerLawExponents) (κ : ℝ)
     (α : (j : Fin e.m) → Fin (e.n j) → ℝ) (δ η : ℝ) :
     powerStoredEnergy e κ α δ η =
       κ * (∑ j : Fin e.m, η ^ (e.θ j) * ∑ i : Fin (e.n j), α j i * (δ / η) ^ (e.β j i) -
-        ∑ j : Fin e.m, ∑ i : Fin (e.n j), α j i) := rfl
+        ∑ j : Fin e.m, ∑ i : Fin (e.n j), α j i) := by rfl
 
 /-- Normalization at the reference configuration: $\widehat{w}(1, 1) = 0$. -/
 @[simp]
@@ -296,7 +293,7 @@ theorem powerPrad_def (e : PowerLawExponents) (κ : ℝ)
     (α : (j : Fin e.m) → Fin (e.n j) → ℝ) (δ η : ℝ) :
     powerPrad e κ α δ η =
       κ * ∑ j : Fin e.m, η ^ (1 + e.θ j) *
-        ∑ i : Fin (e.n j), α j i * e.β j i * (δ / η) ^ (1 + e.β j i) := rfl
+        ∑ i : Fin (e.n j), α j i * e.β j i * (δ / η) ^ (1 + e.β j i) := by rfl
 
 /-- Power-law tangential pressure $\widehat{p}_{\mathrm{tan}}(\delta,\eta)$ from `(2.4)`. -/
 noncomputable def powerPtan (e : PowerLawExponents) (κ : ℝ)
@@ -308,7 +305,7 @@ theorem powerPtan_def (e : PowerLawExponents) (κ : ℝ)
     (α : (j : Fin e.m) → Fin (e.n j) → ℝ) (δ η : ℝ) :
     powerPtan e κ α δ η =
       κ / 2 * ∑ j : Fin e.m, η ^ (1 + e.θ j) *
-        ∑ i : Fin (e.n j), α j i * (3 * e.θ j - e.β j i) * (δ / η) ^ (1 + e.β j i) := rfl
+        ∑ i : Fin (e.n j), α j i * (3 * e.θ j - e.β j i) * (δ / η) ^ (1 + e.β j i) := by rfl
 
 /-- Power-law coefficient $\widehat{a}(\delta,\eta)$ from `(2.5a)`. -/
 noncomputable def powerAHat (e : PowerLawExponents) (κ : ℝ)
@@ -320,7 +317,7 @@ theorem powerAHat_def (e : PowerLawExponents) (κ : ℝ)
     (α : (j : Fin e.m) → Fin (e.n j) → ℝ) (δ η : ℝ) :
     powerAHat e κ α δ η =
       κ * ∑ j ∈ activeOuter e, η ^ (e.θ j) *
-        ∑ i ∈ activeInner e j, α j i * e.β j i * (1 + e.β j i) * (δ / η) ^ (e.β j i) := rfl
+        ∑ i ∈ activeInner e j, α j i * e.β j i * (1 + e.β j i) * (δ / η) ^ (e.β j i) := by rfl
 
 /-- Corrected power-law coefficient $\widehat{b}(\delta,\eta)$ matching `(1.3b)` for all
 $\delta, \eta > 0$ with $\delta \ne \eta$ (and vanishing at $\delta = \eta$), obtained from `(2.5b)`
@@ -342,7 +339,7 @@ theorem powerBHat_def (e : PowerLawExponents) (κ : ℝ)
         3 * κ * ∑ j ∈ activeOuter e, η ^ (e.θ j) *
           ∑ i ∈ activeInner e j, α j i * (e.θ j - e.β j i) *
             (((δ / η) ^ (1 + e.β j i) - δ / η) / (1 - δ / η) +
-              e.β j i * (δ / η) ^ (1 + e.β j i)) := rfl
+              e.β j i * (δ / η) ^ (1 + e.β j i)) := by rfl
 
 /-- The formula written in `(2.5b)` of `arXiv:2104.11131v1`, which restricts to $j \in J, i \in I_j$
 while subtracting $1$ instead of $\delta/\eta$. -/
@@ -358,7 +355,7 @@ theorem paperPowerBHat_def (e : PowerLawExponents) (κ : ℝ)
       3 * κ * ∑ j ∈ activeOuter e, η ^ (e.θ j) *
         ∑ i ∈ activeInner e j, α j i * (e.θ j - e.β j i) *
           (((δ / η) ^ (1 + e.β j i) - 1) / (1 - δ / η) +
-            e.β j i * (δ / η) ^ (1 + e.β j i)) := rfl
+            e.β j i * (δ / η) ^ (1 + e.β j i)) := by rfl
 
 @[simp]
 theorem powerBHat_diag (e : PowerLawExponents) (κ : ℝ)
@@ -995,7 +992,7 @@ theorem satisfiesLinearCompatibility_def (e : PowerLawExponents) (κ ν : ℝ)
       deriv (fun x ↦ powerPrad e κ α x 1) 1 = κ * (3 * (1 - ν) / (1 + ν)) ∧
       deriv (fun y ↦ powerPrad e κ α 1 y) 1 = κ * (-(2 * (1 - 2 * ν) / (1 + ν))) ∧
       deriv (fun x ↦ powerPtan e κ α x 1) 1 = κ * (3 * ν / (1 + ν)) ∧
-      deriv (fun y ↦ powerPtan e κ α 1 y) 1 = κ * ((1 - 2 * ν) / (1 + ν))) := rfl
+      deriv (fun y ↦ powerPtan e κ α 1 y) 1 = κ * ((1 - 2 * ν) / (1 + ν))) := by rfl
 
 private lemma hasDerivAt_powerPtan_fst (e : PowerLawExponents) (κ : ℝ)
     (α : (j : Fin e.m) → Fin (e.n j) → ℝ) {δ η : ℝ} (hδ : 0 < δ) (hη : 0 < η) :

@@ -3,27 +3,27 @@
 Lean 4 formalization of Ayush Kumar Tewari, *Fundamental Theorem of Projective Geometry over
 Semirings* (`arXiv:2108.01918`, submitted 2021-08-04).
 
-All definitions, lemmas, propositions, theorems, corollaries, examples, and formalization notes counterexamples
+All definitions, lemmas, propositions, theorems, corollaries, examples, and counterexamples
 are proved with zero `sorry` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), with zero additional axioms or megatheorems.
 
 ## Formalization Context
 
 Every compiled definition, lemma, theorem, corollary, and example across Sections 2–5 of
-`fund_thm_trop_proj.tex` is formalized faithfully on canonical
-shared carriers (`Mathlib`, `PaperLib.Algebra.Tropical.Semiring`,
-`PaperLib.Algebra.Semimodule.Boolean`, `PaperLib.LinearAlgebra.Projectivization.*`, and the
-new reusable carrier `PaperLib.LinearAlgebra.Projectivization.Semifield`).
+`fund_thm_trop_proj.tex` is formalized on canonical shared carriers (`Mathlib`,
+`PaperLib.Algebra.Tropical.Semiring`, `PaperLib.Algebra.Semimodule.Boolean`,
+`PaperLib.LinearAlgebra.Projectivization.*`, and
+`PaperLib.LinearAlgebra.Projectivization.Semifield`).
 
 Four mathematical discrepancies in the compiled preprint (`thm:rank` over principal ideal
 semidomains, non-semifield linear semirings in `thm:tropicalfund`, the kernel description in
 `thm:alternatefund_trop`, and the claim that $\operatorname{Aut}(\mathbb{TP}^2)$ consists only of
-coordinate permutations) are documented with formal counterexamples and adjusted formulations in
+coordinate permutations), together with explicit non-degeneracy and scope hypotheses in
+Sections 3–4, are documented with formal counterexamples and adjusted formulations in
 [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
-- `Papers/arxiv_2108_01918.lean`: Umbrella export module re-exporting all seven paper modules.
 - `Papers/arxiv_2108_01918/SemiringLinearAlgebra.lean`: Section 2 semiring linear algebra
   (`IsSemidomain`, `IsSemimoduleLinIndep`, `IsSemimoduleBasis`, `IsFreeSet`, `IsFreeBasis`,
   `IsSemiLinearSemiring`, `IsPrincipalIdealSemidomain`, `IsLinearSemiring`), Tan (2014) Theorem 4.3
@@ -31,19 +31,21 @@ coordinate permutations) are documented with formal counterexamples and adjusted
   (`thm_rank_pid_of_basis`, `thm_rank_pid`) and tropical counterexamples
   (`counterexample_thm_rank_not_fg`, `counterexample_thm_rank_basis_four`) for `thm:rank`, tropical
   lines and coaxiality (`TropicalLine`, `CoaxialPoints`, `CoaxialLines`, `IsStableTropicalLine`,
-  `tropical_incidence_dichotomy`), and semiring semi-linear maps and collineations.
+  `tropical_incidence_dichotomy`), and semiring semi-linear maps and collineations
+  (`SemiringSemilinearEquiv`, `IsSemiringCollineation`).
 - `Papers/arxiv_2108_01918/ClassicalFTPG.lean`: Section 3 classical Fundamental Theorem of Projective
   Geometry (`thm_classfund`, `thm_classfund_unique`, `thm_classfund_smul`) and its projective group
-  formulation (`thm_alternatefund`).
+  formulation (`thmAlternatefund`).
 - `Papers/arxiv_2108_01918/SemifieldFTPG.lean`: Section 3 extreme-point characterization,
-  subtraction-free 10-lemma proof chain (`lem1_span_image` through `lem10_semilinearEquiv_induces`),
+  subtraction-free 10-lemma proof chain (`lem1_span_image`, `lem1_span_image_iff`,
+  `lem1_span_image_iff_of_basis` through `lem10_semilinearEquiv_induces`),
   the Fundamental Theorem of Projective Geometry over commutative semifields (`thm_tropicalfund`,
   `thm_tropicalfund_smul`, `thm_tropicalfund_unique`, instantiated on $\mathbb{TP}^2$ in
   `thm_tropicalfund_tropical_plane`), and the group isomorphism
-  $\operatorname{Aut}(\mathbb{P}(R^n)) \simeq^* \pi'(R^n) / R^\times$ (`thm_alternatefund_trop`).
+  $\operatorname{Aut}(\mathbb{P}(R^n)) \simeq^* \pi'(R^n) / R^\times$ (`thmAlternatefundTrop`).
 - `Papers/arxiv_2108_01918/SemifieldFTPGExamples.lean`: Section 3 Example $\mathbb{TP}^2$ and
   componentwise $-\log$ bijection (`negLogPiEquiv`, `negLogProjectivizationEquiv`), plus the formal
-  counterexample witnesses for Section 3 formalization notes 1–3 (`erratum1_twoLocalizedInt_witness`,
+  counterexample witnesses for Section 3 formalization notes 2–4 (`erratum1_twoLocalizedInt_witness`,
   `erratum2_maxTropicalScaleTwoAut_ne_one`, `diagFirstCollineation_injective`,
   `erratum3_fixes_basis_ne_one`).
 - `Papers/arxiv_2108_01918/TropicalConvexity.lean`: Section 3 tropical convexity over
@@ -55,18 +57,20 @@ coordinate permutations) are documented with formal counterexamples and adjusted
   projectivities in $\mathbb{P}(K^3)$ (`thm_axiom_ax1`, `thm_uniq_proj`), and tropical pencils,
   reduced pencils, compatibility, tropical perspectivities and projectivities, verification of
   Figures 5 and 6 (`fig_trop_perspec_isTropicalPerspectivity`,
-  `fig_perspectivity_isTropicalProjectivity`), and uniqueness up to coaxial equivalence
-  (`thm_uniq_proj_trop_reduced`, `thm_uniq_proj_trop`).
+  `fig_perspectivity_isTropicalProjectivity`), uniqueness up to coaxial equivalence
+  (`thm_uniq_proj_trop_reduced`, `thm_uniq_proj_trop`, `thm_uniq_proj_trop_sameRay`), and the
+  non-vacuity witness `nonvacuity_thm_uniq_proj_trop`.
 - `Papers/arxiv_2108_01918/CrossRatios.lean`: Section 5 classical cross-ratios and invariance under
-  scaling, $\mathrm{GL}_2$, and perspectivities (`classicalCrossRatio_scale_invariant`,
-  `classicalCrossRatio_matrix_invariant`, `classicalCrossRatio_perspectivity_invariant`), tropical
-  determinants and candidate tropical cross-ratio (`tropDet`, `tropCrossRatio`,
-  `tropCrossRatio_scale_invariant`, `tropBracket_tropMulVec`,
-  `tropCrossRatio_not_matrix_invariant`), ordered blueprints and bluefields (`OrderedSemiring`,
-  `OrderedBlueprint`, `OrderedBluefield`), and valuation lattices (`TropicalLatticePoint`,
-  `IsValuationLattice`, `ValuationLatticeAdjacent`, `exists_adjacent_not_equiv_lattices`).
+  scaling, $\mathrm{GL}_2$, and perspectivities (`detFinTwo_eq_det_cols`, `classicalCrossRatio`,
+  `classicalCrossRatio_scale_invariant`, `classicalCrossRatio_matrix_invariant`,
+  `classicalCrossRatio_perspectivity_invariant`), tropical determinants and candidate tropical
+  cross-ratio (`tropDet`, `tropCrossRatio`, `tropCrossRatio_scale_invariant`,
+  `tropBracket_tropMulVec`, `tropCrossRatio_not_matrix_invariant`), ordered blueprints and
+  bluefields (`OrderedSemiring`, `OrderedBlueprint`, `OrderedBluefield`), and valuation lattices
+  (`TropicalLatticePoint`, `IsValuationLattice`, `ValuationLatticeAdjacent`,
+  `exists_adjacent_not_equiv_lattices`).
 
-### Shared Library Addition
+### Shared Library Foundation
 
 - `PaperLib/LinearAlgebra/Projectivization/Semifield.lean`: Paper-independent projectivization
   `Projectivization.SemifieldProjectivization R M` for semimodules over commutative semifields, the
@@ -157,7 +161,7 @@ counterexample and an adjusted formulation proved under standard Lean axioms in 
     `Papers/arxiv_2108_01918/SemifieldFTPGExamples.lean`).
 - **Formalization**: `Papers.arxiv_2108_01918.ker_toSemifieldCollineationAut` proves
   $\ker(\pi'(V) \to \operatorname{Aut}(\mathbb{P}(V))) = R^\times$ for rank $n \ge 2$, and
-  `Papers.arxiv_2108_01918.thm_alternatefund_trop` establishes
+  `Papers.arxiv_2108_01918.thmAlternatefundTrop` establishes
   $\operatorname{Aut}(\mathbb{P}(R^n)) \simeq^* \pi'(R^n) / R^\times$ for every commutative
   semifield $R$ and $n \ge 3$.
 
@@ -179,9 +183,30 @@ counterexample and an adjusted formulation proved under standard Lean axioms in 
   - `Papers.arxiv_2108_01918.erratum3_fixes_basis_ne_one`
     (in `Papers/arxiv_2108_01918/SemifieldFTPGExamples.lean`).
 - **Formalization**: The full automorphism group of $\mathbb{TP}^2$ is given by
-  `Papers.arxiv_2108_01918.thm_alternatefund_trop` applied to $R = \mathrm{MaxTropical}
+  `Papers.arxiv_2108_01918.thmAlternatefundTrop` applied to $R = \mathrm{MaxTropical}
   (\mathrm{WithBot}\,\mathbb{R})$ and $n = 3$, namely $P\pi'(\mathbb{T}^3) = \pi'(\mathbb{T}^3) /
   \mathbb{T}^\times$.
+
+### 5. Explicit non-degeneracy and scope hypotheses
+
+- **Classical FTPG (`thm:classfund`, `thm:alternatefund`)** (`fund_thm_trop_proj.tex:746-748`,
+  `972-974`): Formalized over commutative fields (`[Field k] [Field k']`) and finite equal
+  dimension (`[FiniteDimensional k V]`), matching the standing commutativity convention at
+  `fund_thm_trop_proj.tex:388` and `PaperLib.LinearAlgebra.Projectivization.Collineation`.
+- **Tan's basis cardinality theorem (`thm:fingenbas`) and `thm:finite_trop`**
+  (`fund_thm_trop_proj.tex:428-436`, `997-1003`): Stated with the explicit non-degeneracy
+  typeclasses `[Nontrivial R]` (so $\{1\}$ spans a nontrivial rank-1 module) and `[NeZero n]`
+  ($n \ge 1$ for projective $n$-polytopes in $\mathbb{FT}^n$).
+- **Tropical projectivity uniqueness (`thm:uniq_proj_trop`)** (`fund_thm_trop_proj.tex:1251-1253`,
+  proof at lines `1256-1284`): Formalizing a three-point reduced tropical pencil
+  $l(\overline{A}, \overline{B}, \overline{C})$ requires one representative on each of the three
+  open half-rays (`P₁.ptsDiag.Nonempty`, `P₁.ptsNegX.Nonempty`, `P₁.ptsNegY.Nonempty`, i.e.,
+  $p, q, r \ge 1$). Lifting the unique reduced-pencil ray permutation $\sigma$ to a bijection
+  `P₁.allPoints ≃ P₂.allPoints` mapping each ray $r$ onto $\sigma(r)$ and extending
+  $R_1(r) \mapsto R_2(\sigma(r))$ requires matching ray cardinalities
+  `(P₁.ptsOnRay r).card = (P₂.ptsOnRay (σ r)).card`, which holds automatically from
+  `CompatibleTropicalPencils` in the same-ray case $\sigma = 1$ constructed in the proof
+  (`fund_thm_trop_proj.tex:1283`; `Papers.arxiv_2108_01918.thm_uniq_proj_trop_sameRay`).
 
 ## Source & Attribution
 

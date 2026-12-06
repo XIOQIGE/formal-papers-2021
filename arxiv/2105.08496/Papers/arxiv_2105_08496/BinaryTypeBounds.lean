@@ -23,14 +23,14 @@ This module formalizes the preparatory lemmas and individual Type-1, Type-2, and
 minimal absent word (MAW) bounds of Section 4 of Akagi et al., *Combinatorics of minimal absent
 words for a sliding window* (`arXiv:2105.08496`), under standard Lean axioms:
 
-1. **Short binary windows (`\label{lem:case_d=1}`, `\label{lem:case_d=2}`)**: exact MAW symmetric
+1. **Short binary windows (Lemma 10, Lemma 11)**: exact MAW symmetric
    differences and `≤ 3` bounds for lengths `1` and `2`, attaining `3` on `[1]` and `[1, 1]`.
-2. **Unary strings and `0`-reduction (`\label{lem:at_least_a_zero}`)**: cardinality `2` for
+2. **Unary strings and `0`-reduction (Lemma 12)**: cardinality `2` for
    `a^d → a^{d+1}` and `0^d → 0^{d+1}`, added-MAW set `{[0, 0], [0, 1]}` and cardinality `3` for
    `1^d → 1^d 0` (`d ≥ 1`), and `S = 0 1^{d-1}` attaining cardinality `≥ d` (`d ≥ 3`).
-3. **Binary Type-1, Type-2, and Type-3 bounds (`\label{lem:bi_type3}`,
-   `\label{MAW1and2_binary_collide}`, `\label{lem:bi_newupper}`)**: `1 ≤ addedType3EndPos`, Type-3
-   bound `d - 2`, Type-1 + Type-2 bound `2` (`a ∈ S`), and slice character-count bounds.
+3. **Binary Type-1, Type-2, and Type-3 bounds (Lemma 13, Corollary 3, Lemma 14)**:
+   `1 ≤ addedType3EndPos`, Type-3 bound `d - 2`, Type-1 + Type-2 bound `2` (`a ∈ S`), and slice
+   character-count bounds.
 
 ## Main declarations
 
@@ -50,9 +50,9 @@ words for a sliding window* (`arXiv:2105.08496`), under standard Lean axioms:
 ## Source correspondence
 
 Corresponds to `binary_maw.tex` (§4, lines 19–263):
-`\label{lem:case_d=1}` (lines 23–38), `\label{lem:case_d=2}` (lines 40–56), unary `0^d` and
-`\label{lem:at_least_a_zero}` (lines 61–91), `\label{lem:bi_type3}` (lines 114–152),
-`\label{MAW1and2_binary_collide}` (lines 172–175), and `\label{lem:bi_newupper}` (lines 201–263,
+Lemma 10 (lines 23–38), Lemma 11 (lines 40–56), unary `0^d` and
+Lemma 12 (lines 61–91), Lemma 13 (lines 114–152),
+Corollary 3 (lines 172–175), and Lemma 14 (lines 201–263,
 incorporating the section's standing occurrence hypothesis `(0 : Fin 2) ∈ S` from lines 93–98
 for Type 2 while proving Type 3 unconditionally).
 -/
@@ -234,7 +234,7 @@ theorem card_symmDiff_binary_one :
     (([1] : List (Fin 2)).minimalAbsentWords ∆ ([1, 0] : List (Fin 2)).minimalAbsentWords).card =
       3 := by rw [symmDiff_binary_one]; decide
 
-/-- Lemma 10 (`\label{lem:case_d=1}`): for any binary word `S` of length `1`, appending `0` changes
+/-- Lemma 10 (`binary_maw.tex:23–26`): for any binary word `S` of length `1`, appending `0` changes
 at most `3` minimal absent words. -/
 theorem card_symmDiff_binary_length_one {S : List (Fin 2)} (hS : S.length = 1) :
     (S.minimalAbsentWords ∆ (S ++ [0]).minimalAbsentWords).card ≤ 3 := by
@@ -270,7 +270,7 @@ theorem card_symmDiff_binary_one_one :
       ([1, 1, 0] : List (Fin 2)).minimalAbsentWords).card = 3 := by
   rw [symmDiff_binary_one_one]; decide
 
-/-- Lemma 11 (`\label{lem:case_d=2}`): for any binary word `S` of length `2`, appending `0` changes
+/-- Lemma 11 (`binary_maw.tex:40–43`): for any binary word `S` of length `2`, appending `0` changes
 at most `3` minimal absent words. -/
 theorem card_symmDiff_binary_length_two {S : List (Fin 2)} (hS : S.length = 2) :
     (S.minimalAbsentWords ∆ (S ++ [0]).minimalAbsentWords).card ≤ 3 := by
@@ -288,7 +288,7 @@ end SmallBinaryLengths
 
 section UnaryAndZeroReduction
 
-/-! ### Unary strings and Lemma 12 (`\label{lem:at_least_a_zero}`) -/
+/-! ### Unary strings and Lemma 12 (`binary_maw.tex:65–70`) -/
 
 /-- Extending any unary string `a^d` by `a` over a finite alphabet `α` changes `2` MAWs. -/
 theorem card_symmDiff_replicate_self {α : Type*} [Fintype α] [DecidableEq α] (d : ℕ) (a : α) :
@@ -384,7 +384,7 @@ theorem card_symmDiff_binary_replicate_one {d : ℕ} (hd : 1 ≤ d) :
       (List.replicate d (1 : Fin 2) ++ [0]).minimalAbsentWords).card = 3 := by
   rw [card_symmDiff_append_eq, card_deletedMaws_eq_one, addedMaws_binary_replicate_one hd]; decide
 
-/-- Explicit witness for `\label{lem:at_least_a_zero}`: for every `d ≥ 3`, appending `0` to
+/-- Explicit witness for Lemma 12 (`binary_maw.tex:65–70`): for every `d ≥ 3`, appending `0` to
 `0 :: List.replicate (d - 1) 1` changes at least `d` minimal absent words. -/
 theorem card_symmDiff_zero_cons_replicate_one_ge {d : ℕ} (hd : 3 ≤ d) :
     d ≤ (((0 : Fin 2) :: List.replicate (d - 1) 1).minimalAbsentWords ∆
@@ -450,7 +450,7 @@ theorem card_symmDiff_zero_cons_replicate_one_ge {d : ℕ} (hd : 3 ≤ d) :
   have hdel := card_deletedMaws_eq_one S 0
   dsimp only [S] at htot hsum hdel hcard_t2 hcard_t3; omega
 
-/-- Lemma 12 (`\label{lem:at_least_a_zero}`): for any `d ≥ 3`, letting `V = List.replicate d 1`,
+/-- Lemma 12 (`binary_maw.tex:65–70`): for any `d ≥ 3`, letting `V = List.replicate d 1`,
 there exists a binary string `S` of length `d` containing `0` (`S[k..k] = [0]` for some
 `1 ≤ k ≤ d`) such that `#(MAW(V) ∆ MAW(V ++ [0])) ≤ #(MAW(S) ∆ MAW(S ++ [0]))`. -/
 theorem exists_binary_mem_zero_ge_replicate_one {d : ℕ} (hd : 3 ≤ d) :
@@ -511,7 +511,7 @@ theorem one_le_addedType3EndPos_binary (S : List (Fin 2)) {w : List (Fin 2)}
         h0_in, h0_in⟩
     · exact hmaw.1.not_infix (one_zero_infix_one_cons_append_zero xs)
 
-/-- Lemma 13 (`\label{lem:bi_type3}`): for any binary word `S : List (Fin 2)`, appending `0` adds
+/-- Lemma 13 (`binary_maw.tex:114–117`): for any binary word `S : List (Fin 2)`, appending `0` adds
 at most `S.length - 2` Type-3 minimal absent words. -/
 theorem card_addedType3_binary_le (S : List (Fin 2)) :
     (addedType3 S 0).card ≤ S.length - 2 := by
@@ -523,14 +523,14 @@ theorem card_addedType3_binary_le (S : List (Fin 2)) :
     (injOn_addedType3EndPos S 0)
   rw [Nat.card_Ico] at hcard; omega
 
-/-- Corollary 3 (`\label{MAW1and2_binary_collide}`): on any binary string `S : List (Fin 2)`, when
+/-- Corollary 3 (`binary_maw.tex:172–175`): on any binary string `S : List (Fin 2)`, when
 `a ∈ S`, the combined number of Type-1 and Type-2 added MAWs is at most `2`. -/
 theorem card_addedType1_add_addedType2_binary_le {S : List (Fin 2)} {a : Fin 2} (ha : a ∈ S) :
     (addedType1 S a).card + (addedType2 S a).card ≤ 2 :=
   (card_addedType1_add_addedType2_le_of_mem ha).trans
     ((Finset.card_le_univ _).trans_eq (Fintype.card_fin 2))
 
-/-- Type-2 half of Lemma 14 (`\label{lem:bi_newupper}`): under the section's standing occurrence
+/-- Type-2 half of Lemma 14: under the section's standing occurrence
 hypothesis `(0 : Fin 2) ∈ S` (`binary_maw.tex:93–98`),
 `#(addedType2 S 0) ≤ (S.take (S.length - 1)).count 0`. -/
 theorem card_addedType2_binary_le_count_zero {S : List (Fin 2)} (h0 : (0 : Fin 2) ∈ S) :
@@ -585,7 +585,7 @@ theorem card_addedType2_binary_le_count_zero {S : List (Fin 2)} (h0 : (0 : Fin 2
   rw [← card_filter_range_getElem?_eq_count_take S (S.length - 1) 0]
   exact Finset.card_le_card_of_injOn idx hmaps hinj
 
-/-- Unconditional Type-3 half of Lemma 14 (`\label{lem:bi_newupper}`): for every binary string
+/-- Unconditional Type-3 half of Lemma 14: for every binary string
 `S : List (Fin 2)`, `#(addedType3 S 0) ≤ (S.drop 2).count 1`. -/
 theorem card_addedType3_binary_le_count_one (S : List (Fin 2)) :
     (addedType3 S 0).card ≤ (S.drop 2).count 1 := by
@@ -624,7 +624,7 @@ theorem card_addedType3_binary_le_count_one (S : List (Fin 2)) :
     rw [card_filter_range_getElem?_eq_count_take (S.drop 2) (S.drop 2).length 1, List.take_length]
   exact hcount ▸ Finset.card_le_card_of_injOn f hmaps hinj
 
-/-- Slice formulation of Lemma 14 (`\label{lem:bi_newupper}`): for `3 ≤ S.length` under the
+/-- Slice formulation of Lemma 14: for `3 ≤ S.length` under the
 section's standing occurrence hypothesis `(0 : Fin 2) ∈ S` (`binary_maw.tex:93–98`),
 `#(addedType2 S 0) ≤ (subword S 1 (S.length - 1)).count 0` and
 `#(addedType3 S 0) ≤ (subword S 3 S.length).count 1`. -/

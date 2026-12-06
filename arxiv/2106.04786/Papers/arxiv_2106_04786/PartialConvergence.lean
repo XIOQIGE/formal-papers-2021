@@ -27,8 +27,8 @@ standard Lean axioms:
   $0 \le \delta_{k+1} [f(x^k) + \nu_k - f(x^{k+1})] \le
   (f(x^k) + \nu_k) - (f(x^{k+1}) + \nu_{k+1})$
   and antitonicity of $(f(x^k) + \nu_k)_{k \in \mathbb{N}}$.
-- Partial convergence (`pr:statArm`): when $\nu_k \to 0$, an execution of Algorithm
-  `\ref{Alg:GeneralSeach}` either stops in finitely many iterations at a stationary point or
+- Partial convergence (`pr:statArm`): when $\nu_k \to 0$, an execution of Algorithm 2
+  either stops in finitely many iterations at a stationary point or
   generates an infinite sequence $(x^k)_{k \in \mathbb{N}}$ whose cluster points are all
   stationary for minimizing $f$ over $C$ (without requiring bounded sublevel sets).
 - Summability and vanishing of $\nu_k$ (`cr:fkvk`): when $\delta_{\min} > 0$ and $f$ is bounded
@@ -49,11 +49,13 @@ standard Lean axioms:
 ## Source correspondence
 
 - `SGPMNonMon4Junho2021.tex` (`arXiv:2106.04786v1`), Section 4:
-  - `` (line 500): `InexProjSGPTrajectory.IsAlgRun.delta_mul_sub_le_sub_add_nu`,
+  - Lemma 10 (`SGPMNonMon4Junho2021.tex:500–503`):
+    `InexProjSGPTrajectory.IsAlgRun.delta_mul_sub_le_sub_add_nu`,
     `InexProjSGPTrajectory.IsAlgRun.antitone_obj_add_nu`.
-  - `` (line 520): `isStationaryPoint_of_mapClusterPt_of_tendsto_nu_zero`,
+  - Proposition 11 (`SGPMNonMon4Junho2021.tex:520–522`):
+    `isStationaryPoint_of_mapClusterPt_of_tendsto_nu_zero`,
     `partial_convergence_of_tendsto_nu_zero`, `partial_convergence_finite_or_infinite`.
-  - `` (line 561): `summable_nu_of_deltaMin_pos`,
+  - Corollary 12 (`SGPMNonMon4Junho2021.tex:561–563`): `summable_nu_of_deltaMin_pos`,
     `tendsto_nu_zero_of_deltaMin_pos`, `summable_and_tendsto_nu_of_solutionSet_nonempty`.
 
 ## Formalization Notes
@@ -503,7 +505,7 @@ private lemma mem_inexactProjP_of_subseq_tendsto
         (𝓝 (zetaBar * Matrix.weightedNorm DBar (exactProj C DBar zBar - zBar) ^ 2 +
           (1 - zetaBar) * Matrix.weightedNorm DBar (xBar - zBar) ^ 2)) :=
     (hψ_zeta.mul hp_sq).add ((tendsto_const_nhds.sub hψ_zeta).mul hx_sq)
-  exact ⟨hwBar_mem, le_of_tendsto_of_tendsto hw_sq hrhs
+  exact mem_inexactProjP_iff.mpr ⟨hwBar_mem, le_of_tendsto_of_tendsto hw_sq hrhs
     (Eventually.of_forall fun m ↦ (mem_inexactProjP_iff.mp (h.w_mem_inexactProjP (ψ m))).2)⟩
 
 end SubseqHelpers

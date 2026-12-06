@@ -15,11 +15,11 @@ public import PaperLib.Geometry.SpherePacking.ComplexEquiangular
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-public import Mathlib.Analysis.InnerProductSpace.Trace
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.Trace
-public import Mathlib.RingTheory.MvPolynomial.Basic
 
+import Mathlib.Analysis.InnerProductSpace.Trace
+import Mathlib.RingTheory.MvPolynomial.Basic
 import Mathlib.Tactic
 
 /-!
@@ -57,7 +57,7 @@ Core definitions and foundational API for Sections 1 and 2 of Iverson–King–M
 - `main.tex` (`arXiv:2101.11756v1`):
   - Section 1 (`L60-L102`): $\mathrm{Hom}_d(t)$, $\Pi_d^{(t)}$, projective $t$-design,
     equiangularity, tight projective $2$-design.
-  - Section 2 (`L139-L194`, `L239`): entanglement breaking maps, \eqref{eq.ebd},
+  - Section 2 (`L139-L194`, `L239`): entanglement breaking maps, Equation (1),
     $\mathrm{ebr}(\Phi)$, Choi matrix $C_\Phi$, $\mathfrak{Z}_d$, weighted projective
     $t$-design, transposition operator $T$.
 
@@ -66,7 +66,7 @@ Core definitions and foundational API for Sections 1 and 2 of Iverson–King–M
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,7 +90,7 @@ def stdBasisVec (d : ℕ) (i : Fin d) : CSpace d :=
   WithLp.toLp 2 (Pi.single i (1 : ℂ))
 
 theorem stdBasisVec_def (d : ℕ) (i : Fin d) :
-    stdBasisVec d i = WithLp.toLp 2 (Pi.single i (1 : ℂ)) := rfl
+    stdBasisVec d i = WithLp.toLp 2 (Pi.single i (1 : ℂ)) := by rfl
 
 @[simp, grind =]
 theorem stdBasisVec_apply (d : ℕ) (i j : Fin d) :
@@ -102,7 +102,7 @@ def tensorBasisVec (d t : ℕ) (f : Fin t → Fin d) : CTensor d t :=
   WithLp.toLp 2 (Pi.single f (1 : ℂ))
 
 theorem tensorBasisVec_def (d t : ℕ) (f : Fin t → Fin d) :
-    tensorBasisVec d t f = WithLp.toLp 2 (Pi.single f (1 : ℂ)) := rfl
+    tensorBasisVec d t f = WithLp.toLp 2 (Pi.single f (1 : ℂ)) := by rfl
 
 @[simp, grind =]
 theorem tensorBasisVec_apply (d t : ℕ) (f g : Fin t → Fin d) :
@@ -127,11 +127,11 @@ def tensorPower {d : ℕ} (x : CSpace d) (t : ℕ) : CTensor d t :=
   WithLp.toLp 2 fun f : Fin t → Fin d ↦ ∏ r : Fin t, x (f r)
 
 theorem tensorPower_def {d : ℕ} (x : CSpace d) (t : ℕ) :
-    tensorPower x t = WithLp.toLp 2 fun f : Fin t → Fin d ↦ ∏ r : Fin t, x (f r) := rfl
+    tensorPower x t = WithLp.toLp 2 fun f : Fin t → Fin d ↦ ∏ r : Fin t, x (f r) := by rfl
 
 @[simp, grind =]
 theorem tensorPower_apply {d : ℕ} (x : CSpace d) (t : ℕ) (f : Fin t → Fin d) :
-    tensorPower x t f = ∏ r : Fin t, x (f r) := rfl
+    tensorPower x t f = ∏ r : Fin t, x (f r) := by rfl
 
 /-- Pure tensor inner product formula $\langle x^{\otimes t}, y^{\otimes t} \rangle =
 \langle x, y \rangle^t$. -/
@@ -169,25 +169,25 @@ def rankOneProj {d t : ℕ} (u : CTensor d t) : CTensor d t →L[ℂ] CTensor d 
   InnerProductSpace.rankOne ℂ u u
 
 theorem rankOneProj_def {d t : ℕ} (u : CTensor d t) :
-    rankOneProj u = InnerProductSpace.rankOne ℂ u u := rfl
+    rankOneProj u = InnerProductSpace.rankOne ℂ u u := by rfl
 
 @[simp, grind =]
 theorem rankOneProj_apply {d t : ℕ} (u v : CTensor d t) :
-    rankOneProj u v = inner ℂ u v • u := rfl
+    rankOneProj u v = inner ℂ u v • u := by rfl
 
 /-- Matrix representation of a linear operator $L \colon (\mathbb{C}^d)^{\otimes t} \to
 (\mathbb{C}^d)^{\otimes t}$ in the standard tensor basis. -/
-def tensorOpMatrix {d t : ℕ} (L : CTensor d t →L[ℂ] CTensor d t) :
+@[expose] def tensorOpMatrix {d t : ℕ} (L : CTensor d t →L[ℂ] CTensor d t) :
     Matrix (Fin t → Fin d) (Fin t → Fin d) ℂ :=
   Matrix.of fun f g ↦ L (tensorBasisVec d t g) f
 
 theorem tensorOpMatrix_def {d t : ℕ} (L : CTensor d t →L[ℂ] CTensor d t) :
-    tensorOpMatrix L = Matrix.of fun f g ↦ L (tensorBasisVec d t g) f := rfl
+    tensorOpMatrix L = Matrix.of fun f g ↦ L (tensorBasisVec d t g) f := by rfl
 
 @[simp, grind =]
 theorem tensorOpMatrix_apply {d t : ℕ} (L : CTensor d t →L[ℂ] CTensor d t)
     (f g : Fin t → Fin d) :
-    tensorOpMatrix L f g = L (tensorBasisVec d t g) f := rfl
+    tensorOpMatrix L f g = L (tensorBasisVec d t g) f := by rfl
 
 theorem tensorOpMatrix_rankOneProj {d t : ℕ} (u : CTensor d t) (f g : Fin t → Fin d) :
     tensorOpMatrix (rankOneProj u) f g = u f * star (u g) := by
@@ -210,11 +210,11 @@ def homMonomial {d : ℕ} (α β : Fin d → ℕ) (z : CSpace d) : ℂ :=
   (∏ j : Fin d, z j ^ α j) * (∏ j : Fin d, star (z j) ^ β j)
 
 theorem homMonomial_def {d : ℕ} (α β : Fin d → ℕ) (z : CSpace d) :
-    homMonomial α β z = (∏ j : Fin d, z j ^ α j) * (∏ j : Fin d, star (z j) ^ β j) := rfl
+    homMonomial α β z = (∏ j : Fin d, z j ^ α j) * (∏ j : Fin d, star (z j) ^ β j) := by rfl
 
 @[simp, grind =]
 theorem homMonomial_apply {d : ℕ} (α β : Fin d → ℕ) (z : CSpace d) :
-    homMonomial α β z = (∏ j : Fin d, z j ^ α j) * (∏ j : Fin d, star (z j) ^ β j) := rfl
+    homMonomial α β z = (∏ j : Fin d, z j ^ α j) * (∏ j : Fin d, star (z j) ^ β j) := by rfl
 
 /-- The complex vector space $\mathrm{Hom}_d(t)$ spanned by monomials
 $z^\alpha \overline{z}^\beta$ with $\sum_j \alpha_j = \sum_j \beta_j = t$. -/
@@ -225,7 +225,7 @@ def homComplexSubspace (d t : ℕ) : Submodule ℂ (CSpace d → ℂ) :=
 theorem homComplexSubspace_def (d t : ℕ) :
     homComplexSubspace d t = Submodule.span ℂ
       {p : CSpace d → ℂ |
-        ∃ α β : Fin d → ℕ, (∑ j, α j = t) ∧ (∑ j, β j = t) ∧ p = homMonomial α β} := rfl
+        ∃ α β : Fin d → ℕ, (∑ j, α j = t) ∧ (∑ j, β j = t) ∧ p = homMonomial α β} := by rfl
 
 theorem homMonomial_mem_homComplexSubspace {d t : ℕ} {α β : Fin d → ℕ}
     (hα : ∑ j, α j = t) (hβ : ∑ j, β j = t) :
@@ -234,7 +234,7 @@ theorem homMonomial_mem_homComplexSubspace {d t : ℕ} {α β : Fin d → ℕ}
 
 /-- Symmetric subspace $(\mathbb{C}^d)^{\otimes t}_{\mathrm{sym}}$ of tensors invariant under
 all coordinate permutations `Equiv.Perm (Fin t)`. -/
-def symTensorSubspace (d t : ℕ) : Subspace ℂ (CTensor d t) where
+@[expose] def symTensorSubspace (d t : ℕ) : Subspace ℂ (CTensor d t) where
   carrier := {T : CTensor d t | ∀ (σ : Equiv.Perm (Fin t)) (f : Fin t → Fin d), T (f ∘ σ) = T f}
   zero_mem' _ _ := rfl
   add_mem' hx hy σ f := by simp [hx σ f, hy σ f]
@@ -242,8 +242,8 @@ def symTensorSubspace (d t : ℕ) : Subspace ℂ (CTensor d t) where
 
 theorem mem_symTensorSubspace_iff {d t : ℕ} {T : CTensor d t} :
     T ∈ symTensorSubspace d t ↔
-      ∀ (σ : Equiv.Perm (Fin t)) (f : Fin t → Fin d), T (f ∘ σ) = T f :=
-  Iff.rfl
+      ∀ (σ : Equiv.Perm (Fin t)) (f : Fin t → Fin d), T (f ∘ σ) = T f := by
+  rfl
 
 /-- Every pure tensor power $x^{\otimes t}$ belongs to $(\mathbb{C}^d)^{\otimes t}_{\mathrm{sym}}$.
 -/
@@ -255,15 +255,15 @@ theorem tensorPower_mem_symTensorSubspace {d : ℕ} (x : CSpace d) (t : ℕ) :
 
 /-- Orthogonal projection $\Pi_d^{(t)} \colon (\mathbb{C}^d)^{\otimes t} \to
 (\mathbb{C}^d)^{\otimes t}$ onto $(\mathbb{C}^d)^{\otimes t}_{\mathrm{sym}}$. -/
-def symProjComplex (d t : ℕ) : CTensor d t →L[ℂ] CTensor d t :=
+@[expose] def symProjComplex (d t : ℕ) : CTensor d t →L[ℂ] CTensor d t :=
   (symTensorSubspace d t).starProjection
 
 theorem symProjComplex_def (d t : ℕ) :
-    symProjComplex d t = (symTensorSubspace d t).starProjection := rfl
+    symProjComplex d t = (symTensorSubspace d t).starProjection := by rfl
 
 @[simp, grind =]
 theorem symProjComplex_apply {d t : ℕ} (T : CTensor d t) :
-    symProjComplex d t T = (symTensorSubspace d t).starProjection T := rfl
+    symProjComplex d t T = (symTensorSubspace d t).starProjection T := by rfl
 
 /-- Explicit symmetrization average `(1 / t!) ∑_{σ : Perm (Fin t)} T (f ∘ σ)` agrees with
 `symProjComplex d t T`. -/
@@ -273,7 +273,7 @@ def symmetrizeTensor {d t : ℕ} (T : CTensor d t) : CTensor d t :=
 
 theorem symmetrizeTensor_apply {d t : ℕ} (T : CTensor d t) (f : Fin t → Fin d) :
     symmetrizeTensor T f =
-      ((t.factorial : ℂ)⁻¹) * ∑ σ : Equiv.Perm (Fin t), T (f ∘ σ) := rfl
+      ((t.factorial : ℂ)⁻¹) * ∑ σ : Equiv.Perm (Fin t), T (f ∘ σ) := by rfl
 
 theorem symmetrizeTensor_mem_symTensorSubspace {d t : ℕ} (T : CTensor d t) :
     symmetrizeTensor T ∈ symTensorSubspace d t := by
@@ -337,7 +337,7 @@ def symProjMatrix (d t : ℕ) : Matrix (Fin t → Fin d) (Fin t → Fin d) ℂ :
   tensorOpMatrix (symProjComplex d t)
 
 theorem symProjMatrix_def (d t : ℕ) :
-    symProjMatrix d t = tensorOpMatrix (symProjComplex d t) := rfl
+    symProjMatrix d t = tensorOpMatrix (symProjComplex d t) := by rfl
 
 /-- Explicit entry formula for $\Pi_d^{(t)}$ in the tensor basis:
 $(\Pi_d^{(t)})_{f,g} = \frac{1}{t!} \#\{\sigma \in S_t \mid f \circ \sigma = g\}$. -/
@@ -361,7 +361,7 @@ section ComplexDesigns
 $\{x_k\}_{k \in [n]}$ ($0 < n$, $\|x_k\| = 1$) satisfying the symmetric-projection identity
 $\frac{1}{n} \sum_{k \in [n]} (x_k^{\otimes t})(x_k^{\otimes t})^* =
 \binom{d+t-1}{t}^{-1} \Pi_d^{(t)}$. -/
-def IsComplexProjectiveTDesign {d n : ℕ} (x : Fin n → CSpace d) (t : ℕ) : Prop :=
+@[expose] def IsComplexProjectiveTDesign {d n : ℕ} (x : Fin n → CSpace d) (t : ℕ) : Prop :=
   0 < n ∧ (∀ k, ‖x k‖ = 1) ∧
     ((n : ℂ)⁻¹) • ∑ k : Fin n, rankOneProj (tensorPower (x k) t) =
       (((Nat.choose (d + t - 1) t : ℂ)⁻¹) • symProjComplex d t)
@@ -370,19 +370,18 @@ theorem isComplexProjectiveTDesign_def {d n : ℕ} (x : Fin n → CSpace d) (t :
     IsComplexProjectiveTDesign x t =
       (0 < n ∧ (∀ k, ‖x k‖ = 1) ∧
         ((n : ℂ)⁻¹) • ∑ k : Fin n, rankOneProj (tensorPower (x k) t) =
-          (((Nat.choose (d + t - 1) t : ℂ)⁻¹) • symProjComplex d t)) := rfl
+          (((Nat.choose (d + t - 1) t : ℂ)⁻¹) • symProjComplex d t)) := by rfl
 
-@[simp, grind =]
 theorem isComplexProjectiveTDesign_iff {d n : ℕ} (x : Fin n → CSpace d) (t : ℕ) :
     IsComplexProjectiveTDesign x t ↔
       0 < n ∧ (∀ k, ‖x k‖ = 1) ∧
         ((n : ℂ)⁻¹) • ∑ k : Fin n, rankOneProj (tensorPower (x k) t) =
-          (((Nat.choose (d + t - 1) t : ℂ)⁻¹) • symProjComplex d t) := Iff.rfl
+          (((Nat.choose (d + t - 1) t : ℂ)⁻¹) • symProjComplex d t) := by rfl
 
 /-- Weighted projective $t$-design for $\mathbb{C}^d$: unit vectors $\{x_k\}_{k \in [n]}$ with
 weights $w_k \ge 0$, $\sum_k w_k = 1$, and
 $\sum_k w_k (x_k^{\otimes t})(x_k^{\otimes t})^* = \binom{d+t-1}{t}^{-1} \Pi_d^{(t)}$. -/
-def IsWeightedComplexProjectiveTDesign {d n : ℕ} (x : Fin n → CSpace d) (w : Fin n → ℝ)
+@[expose] def IsWeightedComplexProjectiveTDesign {d n : ℕ} (x : Fin n → CSpace d) (w : Fin n → ℝ)
     (t : ℕ) : Prop :=
   (∀ k, ‖x k‖ = 1) ∧ (∀ k, 0 ≤ w k) ∧ (∑ k : Fin n, w k = 1) ∧
     ∑ k : Fin n, (w k : ℂ) • rankOneProj (tensorPower (x k) t) =
@@ -393,15 +392,14 @@ theorem isWeightedComplexProjectiveTDesign_def {d n : ℕ} (x : Fin n → CSpace
     IsWeightedComplexProjectiveTDesign x w t =
       ((∀ k, ‖x k‖ = 1) ∧ (∀ k, 0 ≤ w k) ∧ (∑ k : Fin n, w k = 1) ∧
         ∑ k : Fin n, (w k : ℂ) • rankOneProj (tensorPower (x k) t) =
-          (((Nat.choose (d + t - 1) t : ℂ)⁻¹) • symProjComplex d t)) := rfl
+          (((Nat.choose (d + t - 1) t : ℂ)⁻¹) • symProjComplex d t)) := by rfl
 
-@[simp, grind =]
 theorem isWeightedComplexProjectiveTDesign_iff {d n : ℕ} (x : Fin n → CSpace d)
     (w : Fin n → ℝ) (t : ℕ) :
     IsWeightedComplexProjectiveTDesign x w t ↔
       (∀ k, ‖x k‖ = 1) ∧ (∀ k, 0 ≤ w k) ∧ (∑ k : Fin n, w k = 1) ∧
         ∑ k : Fin n, (w k : ℂ) • rankOneProj (tensorPower (x k) t) =
-          (((Nat.choose (d + t - 1) t : ℂ)⁻¹) • symProjComplex d t) := Iff.rfl
+          (((Nat.choose (d + t - 1) t : ℂ)⁻¹) • symProjComplex d t) := by rfl
 
 /-- Every unweighted projective $t$-design is a weighted projective $t$-design with uniform weights
 $w_k = 1/n$. -/
@@ -416,29 +414,27 @@ theorem IsComplexProjectiveTDesign.toWeighted {d n : ℕ} {x : Fin n → CSpace 
 /-- Equiangular unit-vector family in $\mathbb{C}^d$: all vectors have norm $1$, and there exists
 a common off-diagonal squared overlap $c < 1$ (equivalently distinct projective lines with constant
 off-diagonal angle $|\langle x_k, x_\ell \rangle|^2 = c$ for $k \neq \ell$). -/
-def IsComplexEquiangularVectors {d n : ℕ} (x : Fin n → CSpace d) : Prop :=
+@[expose] def IsComplexEquiangularVectors {d n : ℕ} (x : Fin n → CSpace d) : Prop :=
   ∃ c : ℝ, c < 1 ∧ Projectivization.IsComplexEquiangularConfiguration d n c x
 
 theorem isComplexEquiangularVectors_def {d n : ℕ} (x : Fin n → CSpace d) :
     IsComplexEquiangularVectors x =
-      (∃ c : ℝ, c < 1 ∧ Projectivization.IsComplexEquiangularConfiguration d n c x) := rfl
+      (∃ c : ℝ, c < 1 ∧ Projectivization.IsComplexEquiangularConfiguration d n c x) := by rfl
 
-@[simp, grind =]
 theorem isComplexEquiangularVectors_iff {d n : ℕ} (x : Fin n → CSpace d) :
     IsComplexEquiangularVectors x ↔
-      ∃ c : ℝ, c < 1 ∧ Projectivization.IsComplexEquiangularConfiguration d n c x := Iff.rfl
+      ∃ c : ℝ, c < 1 ∧ Projectivization.IsComplexEquiangularConfiguration d n c x := by rfl
 
 /-- Tight projective $2$-design for $\mathbb{C}^d$: a projective $2$-design of size $n = d^2$
 (equivalently, equiangular projective $2$-design). -/
-def IsTightComplexProjectiveTwoDesign {d n : ℕ} (x : Fin n → CSpace d) : Prop :=
+@[expose] def IsTightComplexProjectiveTwoDesign {d n : ℕ} (x : Fin n → CSpace d) : Prop :=
   IsComplexProjectiveTDesign x 2 ∧ n = d ^ 2
 
 theorem isTightComplexProjectiveTwoDesign_def {d n : ℕ} (x : Fin n → CSpace d) :
-    IsTightComplexProjectiveTwoDesign x = (IsComplexProjectiveTDesign x 2 ∧ n = d ^ 2) := rfl
+    IsTightComplexProjectiveTwoDesign x = (IsComplexProjectiveTDesign x 2 ∧ n = d ^ 2) := by rfl
 
-@[simp, grind =]
 theorem isTightComplexProjectiveTwoDesign_iff {d n : ℕ} (x : Fin n → CSpace d) :
-    IsTightComplexProjectiveTwoDesign x ↔ IsComplexProjectiveTDesign x 2 ∧ n = d ^ 2 := Iff.rfl
+    IsTightComplexProjectiveTwoDesign x ↔ IsComplexProjectiveTDesign x 2 ∧ n = d ^ 2 := by rfl
 
 end ComplexDesigns
 
@@ -450,7 +446,7 @@ section EntanglementBreaking
 $\Phi \colon \mathbb{C}^{d \times d} \to \mathbb{C}^{m \times m}$:
 $\Phi(X) = \sum_{k \in [n]} R_k X R_k^*$, $\sum_{k \in [n]} R_k^* R_k = I_d$, and
 $\mathrm{rank}\, R_k = 1$ for every $k \in [n]$. -/
-def IsEntanglementBreakingDecomp {d m n : ℕ}
+@[expose] def IsEntanglementBreakingDecomp {d m n : ℕ}
     (Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin m) (Fin m) ℂ)
     (R : Fin n → Matrix (Fin m) (Fin d) ℂ) : Prop :=
   (∀ X, Φ X = ∑ k : Fin n, R k * X * (R k)ᴴ) ∧
@@ -463,33 +459,33 @@ theorem isEntanglementBreakingDecomp_def {d m n : ℕ}
     IsEntanglementBreakingDecomp Φ R =
       ((∀ X, Φ X = ∑ k : Fin n, R k * X * (R k)ᴴ) ∧
         (∑ k : Fin n, (R k)ᴴ * R k = 1) ∧
-        (∀ k : Fin n, (R k).rank = 1)) := rfl
+        (∀ k : Fin n, (R k).rank = 1)) := by rfl
 
-@[simp, grind =]
 theorem isEntanglementBreakingDecomp_iff {d m n : ℕ}
     (Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin m) (Fin m) ℂ)
     (R : Fin n → Matrix (Fin m) (Fin d) ℂ) :
     IsEntanglementBreakingDecomp Φ R ↔
       (∀ X, Φ X = ∑ k : Fin n, R k * X * (R k)ᴴ) ∧
         (∑ k : Fin n, (R k)ᴴ * R k = 1) ∧
-        (∀ k : Fin n, (R k).rank = 1) := Iff.rfl
+        (∀ k : Fin n, (R k).rank = 1) := by rfl
 
 /-- A linear map $\Phi \colon \mathbb{C}^{d \times d} \to \mathbb{C}^{m \times m}$ is
 *entanglement breaking* if it admits an entanglement breaking decomposition of finite size `n`. -/
-def IsEntanglementBreaking {d m : ℕ}
+@[expose] def IsEntanglementBreaking {d m : ℕ}
     (Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin m) (Fin m) ℂ) : Prop :=
   ∃ n : ℕ, ∃ R : Fin n → Matrix (Fin m) (Fin d) ℂ, IsEntanglementBreakingDecomp Φ R
 
 theorem isEntanglementBreaking_def {d m : ℕ}
     (Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin m) (Fin m) ℂ) :
     IsEntanglementBreaking Φ =
-      (∃ n : ℕ, ∃ R : Fin n → Matrix (Fin m) (Fin d) ℂ, IsEntanglementBreakingDecomp Φ R) := rfl
+      (∃ n : ℕ, ∃ R : Fin n → Matrix (Fin m) (Fin d) ℂ, IsEntanglementBreakingDecomp Φ R) := by
+  rfl
 
-@[simp, grind =]
 theorem isEntanglementBreaking_iff {d m : ℕ}
     (Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin m) (Fin m) ℂ) :
     IsEntanglementBreaking Φ ↔
-      ∃ n : ℕ, ∃ R : Fin n → Matrix (Fin m) (Fin d) ℂ, IsEntanglementBreakingDecomp Φ R := Iff.rfl
+      ∃ n : ℕ, ∃ R : Fin n → Matrix (Fin m) (Fin d) ℂ,
+        IsEntanglementBreakingDecomp Φ R := by rfl
 
 /-- Entanglement breaking rank $\mathrm{ebr}(\Phi)$: the least `n : ℕ` for which `Φ` admits
 an entanglement breaking decomposition of size `n` (`0` if `Φ` is not entanglement breaking). -/
@@ -500,7 +496,7 @@ def ebr {d m : ℕ}
 theorem ebr_def {d m : ℕ}
     (Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin m) (Fin m) ℂ) :
     ebr Φ = sInf
-      {n : ℕ | ∃ R : Fin n → Matrix (Fin m) (Fin d) ℂ, IsEntanglementBreakingDecomp Φ R} := rfl
+      {n : ℕ | ∃ R : Fin n → Matrix (Fin m) (Fin d) ℂ, IsEntanglementBreakingDecomp Φ R} := by rfl
 
 theorem ebr_le_of_isEntanglementBreakingDecomp {d m n : ℕ}
     {Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin m) (Fin m) ℂ}
@@ -519,20 +515,20 @@ theorem IsEntanglementBreaking.exists_decomp_ebr {d m : ℕ}
 /-- The Choi matrix $C_\Phi \in M_{d \times m}(\mathbb{C})$ viewed as a block-flattened matrix
 with `(i, a), (j, b)` entry $\Phi(e_i e_j^*)_{a,b}$, equal to
 `CStarMatrix.blockNonUnitalStarAlgEquiv` applied to `CStarMatrix.choiMatrix`. -/
-def choiMatrix {d m : ℕ}
+@[expose] def choiMatrix {d m : ℕ}
     (Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin m) (Fin m) ℂ) :
     Matrix (Fin d × Fin m) (Fin d × Fin m) ℂ :=
   Matrix.of fun p q ↦ Φ (Matrix.single p.1 q.1 1) p.2 q.2
 
 theorem choiMatrix_def {d m : ℕ}
     (Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin m) (Fin m) ℂ) :
-    choiMatrix Φ = Matrix.of fun p q ↦ Φ (Matrix.single p.1 q.1 1) p.2 q.2 := rfl
+    choiMatrix Φ = Matrix.of fun p q ↦ Φ (Matrix.single p.1 q.1 1) p.2 q.2 := by rfl
 
 @[simp, grind =]
 theorem choiMatrix_apply {d m : ℕ}
     (Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin m) (Fin m) ℂ)
     (p q : Fin d × Fin m) :
-    choiMatrix Φ p q = Φ (Matrix.single p.1 q.1 1) p.2 q.2 := rfl
+    choiMatrix Φ p q = Φ (Matrix.single p.1 q.1 1) p.2 q.2 := by rfl
 
 /-- Bridge identifying `choiMatrix Φ` with `CStarMatrix.choiMatrix` under `CStarMatrix.ofMatrix` and
 `CStarMatrix.blockNonUnitalStarAlgEquiv`. -/
@@ -560,11 +556,11 @@ def transposeOp (d : ℕ) : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d
   map_smul' _ _ := Matrix.transpose_smul _ _
 
 theorem transposeOp_def (d : ℕ) (X : Matrix (Fin d) (Fin d) ℂ) :
-    transposeOp d X = Xᵀ := rfl
+    transposeOp d X = Xᵀ := by rfl
 
 @[simp, grind =]
 theorem transposeOp_apply (d : ℕ) (X : Matrix (Fin d) (Fin d) ℂ) :
-    transposeOp d X = Xᵀ := rfl
+    transposeOp d X = Xᵀ := by rfl
 
 /-- Quantum depolarizing channel $\mathfrak{Z}_d(X) = \frac{1}{d + 1}(X + \mathrm{tr}(X) I_d)$
 on $\mathbb{C}^{d \times d}$. -/
@@ -578,12 +574,12 @@ def depolarizingZ (d : ℕ) : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin
     module
 
 theorem depolarizingZ_def (d : ℕ) (X : Matrix (Fin d) (Fin d) ℂ) :
-    depolarizingZ d X = (((d : ℂ) + 1)⁻¹) • (X + X.trace • (1 : Matrix (Fin d) (Fin d) ℂ)) :=
+    depolarizingZ d X = (((d : ℂ) + 1)⁻¹) • (X + X.trace • (1 : Matrix (Fin d) (Fin d) ℂ)) := by
   rfl
 
 @[simp, grind =]
 theorem depolarizingZ_apply (d : ℕ) (X : Matrix (Fin d) (Fin d) ℂ) :
-    depolarizingZ d X = (((d : ℂ) + 1)⁻¹) • (X + X.trace • (1 : Matrix (Fin d) (Fin d) ℂ)) :=
+    depolarizingZ d X = (((d : ℂ) + 1)⁻¹) • (X + X.trace • (1 : Matrix (Fin d) (Fin d) ℂ)) := by
   rfl
 
 end EntanglementBreaking

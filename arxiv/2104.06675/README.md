@@ -95,6 +95,22 @@ convex continuously differentiable — in fact $L$-smooth quadratic — objectiv
   exact quadratic minimization (`isMinOn_smooth_quad_rationalShortstepSharp`), and one-step primal
   descent (`apply_le_of_rationalShortstepSharp`, `apply_le_of_rationalShortstepHalfClamped`).
 
+---
+
+### 4. Implicit Non-Degeneracy Preconditions and $\ell_p$ Duality Pairing
+
+- **Source location (`arXiv:2104.06675v1`)**: Section 3.1 (`main.tex` lines 296–308), Section 4.1
+  (`main.tex` line 381), and Section 4.2 (`main.tex` lines 418–421).
+- **Note**: To avoid degenerate zero-dimensional or zero-radius edge cases in Lean 4,
+  extreme-point, $1$-sparse, and rank-$1$ LMO characterizations (`PolytopeLMO.lean`,
+  `NuclearNormLMO.lean`) take the standard non-degeneracy preconditions implicit in the text:
+  nonempty finite dimensions (`[NeZero d]`, `[NeZero m]`, `[NeZero n]`) and strictly positive
+  radii (`0 < r`, `0 < τ`, matching $\tau > 0$ on `main.tex` line 421). Additionally, because
+  $\ell_p$ spaces (`PiLp p (fun _ : Fin d ↦ ℝ)`) for $p \ne 2$ are normed spaces without an inner
+  product structure, linear minimization over `lpBall` (`1 < p < \infty` and $p = \infty$ in
+  `lpBallLMO_isMin`, `linfBallLMO_isMin`) uses the canonical coordinate-sum dual pairing
+  $\sum_{i=1}^d c_i x_i$.
+
 ## Source & Attribution
 
 - **Title**: *FrankWolfe.jl: A high-performance and flexible toolbox for Frank-Wolfe algorithms and
@@ -114,18 +130,18 @@ convex continuously differentiable — in fact $L$-smooth quadratic — objectiv
   conditions of any kind, as set forth in Section 5 (*Disclaimer of Warranties and Limitation of
   Liability*) of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2104_06675/`,
-  `Papers/arxiv_2104_06675.lean`, `Papers/arxiv_2104_06675/README.md`, and
-  `## Formalization Notes` constitute an AI-generated mathematical formalization adapted
-  from the `arXiv:2104.06675v1` preprint. Mathematical definitions, oracle specifications,
-  invariants, and application formulations have been translated into Lean 4 and accompanied by
-  machine-checked proofs and statement-discrepancy analyses. No endorsement by, or affiliation with,
-  the original authors or copyright holders is implied.
+  `README.md` (including `## Formalization Notes`), and `formalization.yaml` constitute an
+  AI-generated mathematical formalization adapted from the `arXiv:2104.06675v1` preprint.
+  Mathematical definitions, oracle specifications, invariants, and application formulations have
+  been translated into Lean 4 and accompanied by machine-checked proofs and statement-discrepancy
+  analyses. No endorsement by, or affiliation with, the original authors or copyright holders is
+  implied.
 
 ---
 
 ## Scope
 
-Every declaration in `Papers/arxiv_2104_06675.lean` is proved in **standard Lean axioms**
+Every declaration under `Papers/arxiv_2104_06675/` is proved in **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms and no open conjecture
 hypotheses. All declarations reside in `namespace Papers.arxiv_2104_06675`.
 

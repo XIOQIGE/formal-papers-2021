@@ -11,19 +11,25 @@ module
 -/
 
 public import PaperLib.InformationTheory.Coding.AssmusMattsonExt
-public import PaperLib.InformationTheory.Coding.PlotkinGriesmer
 public import PaperLib.InformationTheory.Coding.ResidualGriesmer
-public import PaperLib.InformationTheory.Coding.SubspaceComplement
+public import PaperLib.InformationTheory.Coding.TwoWeightGraph
 public import PaperLib.InformationTheory.Cryptography.SecretSharing.AccessStructure
-public import Papers.arxiv_2103_13633.Applications
+public import Papers.arxiv_2103_13633.Defs
 
 import Mathlib.LinearAlgebra.Projectivization.Cardinality
+import PaperLib.InformationTheory.Coding.PlotkinGriesmer
+import PaperLib.InformationTheory.Coding.SubspaceComplement
+import Papers.arxiv_2103_13633.CharacterSums
+import Papers.arxiv_2103_13633.CodeWeights
+import Papers.arxiv_2103_13633.WeightDistribution
+import Papers.arxiv_2103_13633.DualParameters
+import Papers.arxiv_2103_13633.Applications
 
 /-!
 # Combinatorial `1`-Designs, Secret-Sharing Access Structures, and Table 1 Optimality
 
 Completes the applications in Section 5 (`main.tex`, line 608) and the distance-optimality /
-almost-optimality column of Table 1 (``) for Heng, Li, Du, and Chen
+almost-optimality column of Table 1 (`main.tex:536-552`) for Heng, Li, Du, and Chen
 (`arXiv:2103.13633v1`):
 
 1. **Assmus–Mattson `1`-designs from even-characteristic projective two-weight codes (Section 5)**:
@@ -36,7 +42,7 @@ almost-optimality column of Table 1 (``) for Heng, Li, Du, and Chen
      `1`-design for every `0 < s` (with `w₂ = q` when `s = 1`);
    * `isOneDesign_supportDesign_traceCode_w₁`: `supportDesign (traceCode K E s c) w₁` is a
      `1`-design for every `1 < s`.
-2. **Massey secret-sharing minimal access structures for `s ≥ 3` (Section 5, `\cite{YD}`)**:
+2. **Massey secret-sharing minimal access structures for `s ≥ 3` (Section 5, Yuan–Ding 2006)**:
    for `3 ≤ s`, `traceCode K E s c` is minimal (`IsMinimalCode C 1`) and full-length, so
    `TauCeti.LinearCode.IsMinimalCode.card_minimalDualAccessSets`,
    `TauCeti.LinearCode.IsMinimalCode.card_minimalDualAccessSets_containing_of_not_col_multiple`,
@@ -46,7 +52,7 @@ almost-optimality column of Table 1 (``) for Heng, Li, Du, and Chen
    determine the exact number `q^{2s - 1}` of minimal access sets of
    `(traceCode K E s c).euclideanDual` as well as the dictator-coalition counts in both the
    non-projective (`d^⊥ = 2`) and projective (`d^⊥ = 3`) regimes.
-3. **Table 1 Optimality and Almost-Optimality Bounds (``)**:
+3. **Table 1 Optimality and Almost-Optimality Bounds (`main.tex:536-552`)**:
    establishes nonexistence of higher-distance codes via the Griesmer bound
    (`CodingTheory.not_hasLinearCodeParams_of_lt_griesmerBound`) and constructive existence via
    Solomon–Stiffler subspace-complement codes (`TauCeti.solomonStifflerMultiset`) and puncturing
@@ -267,7 +273,7 @@ private lemma exists_mem_traceCode_eval_ne_zero {K E : Type*} [Field K] [Finite 
   have hfull := isFullLength_traceCode (K := K) (E := E) s c
   exact isFullLength_iff.mp hfull i₀
 
-/-- **Section 5 (Secret-sharing access-set count, `\cite{YD}`)**: for `3 ≤ s`,
+/-- **Section 5 (Secret-sharing access-set count, Yuan–Ding 2006)**: for `3 ≤ s`,
 `Module.finrank K E = 2 * s`, and any `c : K`, every participant `i₀ : DefiningCoord K E s c`
 is active and the Massey secret-sharing scheme on `(traceCode K E s c).euclideanDual` has
 `q^{2s - 1}` minimal access sets. -/
@@ -288,7 +294,7 @@ theorem card_minimalDualAccessSets_traceCode {K E : Type*} [Field K] [Fintype K]
     · exact finrank_traceCode_of_ne_zero hm (by omega) hc
   rw [LinearCode.IsMinimalCode.card_minimalDualAccessSets hmin hex, hdim]
 
-/-- **Section 5 (Secret-sharing non-multiple participant count, `\cite{YD}`)**: for `3 ≤ s`,
+/-- **Section 5 (Secret-sharing non-multiple participant count, Yuan–Ding 2006)**: for `3 ≤ s`,
 `Module.finrank K E = 2 * s`, and any `c : K`, every participant `p ≠ i₀` whose coordinate
 functional is not a scalar multiple of `i₀` belongs to `(q - 1) * q^{2s - 2}` minimal access
 sets of `(traceCode K E s c).euclideanDual`. -/
@@ -325,7 +331,7 @@ theorem card_minimalDualAccessSets_containing_traceCode_of_not_col_multiple
   rw [LinearCode.IsMinimalCode.card_minimalDualAccessSets_containing_of_not_col_multiple
     hmin hd2 hnot_mult, hdim]
 
-/-- **Section 5 (Secret-sharing dictator participant property, `\cite{YD}`)**: for `3 ≤ s`,
+/-- **Section 5 (Secret-sharing dictator participant property, Yuan–Ding 2006)**: for `3 ≤ s`,
 `Module.finrank K E = 2 * s`, and any `c : K`, every participant `p ≠ i₀` whose coordinate
 functional is a scalar multiple of `i₀` on `traceCode K E s c` belongs to every minimal access set
 of `(traceCode K E s c).euclideanDual`. -/
@@ -356,7 +362,7 @@ theorem mem_every_minimalDualAccessSet_traceCode_of_col_multiple
       · rw [hammingMinDist_euclideanDual_traceCode_of_ne_zero_of_odd hm (by omega) hchar2 hc]
   exact mem_every_minimalDualAccessSet_of_col_multiple hd2 hmult hP
 
-/-- **Section 5 (Secret-sharing democratic property for projective cases, `\cite{YD}`)**: when
+/-- **Section 5 (Secret-sharing democratic property for projective cases, Yuan–Ding 2006)**: when
 `3 ≤ s` and `d((traceCode K E s c)^⊥) = 3` (which holds both for `c ≠ 0` with even `q` and for
 `c = 0` with `q = 2`), every single participant (`t = 1 ≤ min(2s - 1, 3 - 2)`) belongs to
 `(q - 1) * q^{2s - 2}` minimal access sets of `(traceCode K E s c).euclideanDual`. -/
@@ -392,7 +398,7 @@ theorem card_minimalDualAccessSets_containing_subset_traceCode
 
 end SecretSharing
 
-/-! ### 3. Table 1 Distance-Optimality and Almost-Optimality Bounds (``) -/
+/-! ### 3. Table 1 Distance-Optimality and Almost-Optimality Bounds (`main.tex:536-552`) -/
 
 section TableOneOptimality
 

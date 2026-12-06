@@ -37,7 +37,7 @@ Sallandt, and Schneider (`arXiv:2104.06108`) under standard Lean axioms, publicl
 * Section 6 mixed-$H^2$ $W^{1,\infty}$ control error bounds (line 867):
   `norm_sub_fttEval_le_of_mixedH2NormSq`, `norm_gradient_fttValueAnsatz_sub_le_of_mixedH2NormSq`,
   `norm_optimalSpatialFeedback_ftt_sub_le_mixedH2`, `norm_optimalFeedbackLaw_ftt_sub_le_mixedH2`.
-* Section 6.1 and Appendix B (`\label{TT:algo:gradient}`,
+* Section 6.1 and Appendix B (Algorithm 5,
   lines 871–897, 1286–1324): `fttFastOptimalFeedback`,
   `fttFastOptimalFeedback_eq_optimalFeedbackLaw`, `ftt_gradient_complexity_improvement`,
   `exists_fttFastFeedback_parseval_als_witness_fin_two`.
@@ -197,7 +197,7 @@ end MixedSobolevFeedbackBounds
 section FastGradientOptimalFeedback
 
 /-- Fast optimal feedback control law evaluated via bidirectional-sweep gradient contraction
-(`TensorTrain.fttFastGrad`, Algorithm `\label{TT:algo:gradient}`). -/
+(`TensorTrain.fttFastGrad`, Appendix B Algorithm 5). -/
 noncomputable def fttFastOptimalFeedback {d m : ℕ} {U : Type*} [NormedAddCommGroup U]
     [InnerProductSpace ℝ U] [CompleteSpace U] {r : Fin (d + 1) → ℕ}
     [NeZero (r 0)] [NeZero (r (Fin.last d))]

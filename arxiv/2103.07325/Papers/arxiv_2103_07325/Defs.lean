@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lyuben Lichev, "The giant component after
-   percolation of product graphs", arXiv:2103.07325v1, https://arxiv.org/abs/2103.07325, DOI:
+   percolation of product graphs", arXiv:2103.07325v2, https://arxiv.org/abs/2103.07325, DOI:
    https://doi.org/10.1002/jgt.22758. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import PaperLib.Probability.Percolation.ThinningSprinkling
 Foundational graph neighborhoods, probability clamping, Cartesian box-product degree and order
 invariants, edge-isoperimetric and balanced-cut preliminaries, sharp vertex-degree Lipschitz bounds,
 connected subset trimming, greedy vertex-disjoint edge matching, and concrete factor families for
-Lyuben Lichev, *The giant component after percolation of product graphs* (`arXiv:2103.07325v1`,
+Lyuben Lichev, *The giant component after percolation of product graphs* (`arXiv:2103.07325v2`,
 `main.tex`), proved under standard Lean axioms.
 
 ## Main declarations
@@ -48,13 +48,12 @@ Lyuben Lichev, *The giant component after percolation of product graphs* (`arXiv
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2103.07325v1`):
-  - Section 1.2 (lines 124–155), Equation (1) (``): `extNeighborSet`,
+- `main.tex` (`arXiv:2103.07325v2`):
+  - Section 1.2 (lines 124–155), Equation (1): `extNeighborSet`,
     `averageDegree_piBoxProd_of_connected`.
-  - Section 2.2 (lines 245–270): Theorem 2.5 (``), Corollary 2.6
-    (``), Observation 2.7 (``).
-  - Section 4 (lines 318–332, 391, 415, 532): Observation 4.1 (``),
-    Corollary 4.2 (``), connected cell trimming, and greedy boundary matching.
+  - Section 2.2 (lines 245–270): Theorem 2.5, Corollary 2.6, Observation 2.7.
+  - Section 4 (lines 318–332, 391, 415, 532): Observation 4.1,
+    Corollary 4.2, connected cell trimming, and greedy boundary matching.
 
 ## Formalization Notes
 
@@ -76,6 +75,7 @@ variable {V : Type*}
 
 /-- Exterior vertex neighborhood $N_G(S)$ of `S : Set V`, consisting of vertices outside `S`
 adjacent to at least one vertex in `S`. -/
+@[nolint defsWithUnderscore]
 def extNeighborSet (G : SimpleGraph V) (S : Set V) : Set V :=
   {v : V | v ∉ S ∧ ∃ u ∈ S, G.Adj u v}
 
@@ -160,6 +160,7 @@ end SetNeighborhoods
 section ProbabilityClamping
 
 /-- Canonical projection clamping `r : ℝ` into `unitInterval` ($[0, 1]$) via `Set.projIcc`. -/
+@[nolint defsWithUnderscore]
 noncomputable def clampedUnitProb (r : ℝ) : unitInterval := Set.projIcc 0 1 zero_le_one r
 
 theorem clampedUnitProb_def (r : ℝ) : clampedUnitProb r = Set.projIcc 0 1 zero_le_one r := by rfl
@@ -805,6 +806,7 @@ section FactorFamilies
 
 /-- Uniform binary hypercube factor family `Fin n → SimpleGraph (Fin 2)` for $Q_n = K_2^{\Box n}$.
 -/
+@[nolint defsWithUnderscore]
 def hypercubeFactors (n : ℕ) : Fin n → SimpleGraph (Fin 2) := fun _ ↦ ⊤
 
 theorem hypercubeFactors_def (n : ℕ) :
@@ -833,6 +835,7 @@ theorem edgeIsoperimetricConst_hypercubeFactors (n : ℕ) (j : Fin n) :
     (hypercubeFactors n j).edgeIsoperimetricConst = 1 := edgeIsoperimetricConst_top_fin_two
 
 /-- Heterogeneous path-graph factor family of sizes `m j + 2`. -/
+@[nolint defsWithUnderscore]
 def heterogeneousFactors {n : ℕ} (m : Fin n → ℕ) (j : Fin n) : SimpleGraph (Fin (m j + 2)) :=
   pathGraph (m j + 2)
 

@@ -10,6 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2104_04791.CurvatureConditions
 public import Papers.arxiv_2104_04791.Defs
 public import Papers.arxiv_2104_04791.RicciParallel
 public import TauCeti.Geometry.Manifold.Riemannian.Prod.Basic
@@ -510,6 +511,7 @@ private theorem contMDiff_s2rPhi_apply {X : Π q : S2R, TangentSpace IS2R q}
 
 /-- The standard cosymplectic (`α = 0, β = 0`) almost contact metric structure on the product
 Riemannian `3`-manifold `S² × ℝ`. -/
+@[nolint defsWithUnderscore]
 def sphereProdRealCosymplectic :
     TauCeti.Manifold.AlmostContactMetricStructure ((𝓡 2).prod 𝓘(ℝ))
       (Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 × ℝ) where
@@ -897,6 +899,36 @@ theorem not_isExpandingSoliton_and_not_isEinstein_sphereProdRealCosymplectic :
   simp only [ricciTensor_sphereProdRealCosymplectic_eq, sphereProdRealCosymplectic.inner_ξ_ξ,
     sphereProdRealCosymplectic.η_ξ, hη, hu] at h1 h2
   linarith
+
+/-- Cosymplectic `S² × ℝ` (`α = 0, β = 0`) is Einstein semi-symmetric (`R · E = 0`), also
+confirming the necessity of `a² ≠ b²` in Theorem 6.2 (`theorem_6_1`). -/
+theorem isEinsteinSemiSymmetric_sphereProdRealCosymplectic :
+    IsEinsteinSemiSymmetric ((𝓡 2).prod 𝓘(ℝ))
+      (Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 × ℝ) := by
+  intro q u v p w
+  have hmc := isMetricCompatible_leviCivitaConnection (I := IS2R) (M := S2R)
+  have hdim : Module.finrank ℝ (EuclideanSpace ℝ (Fin 2) × ℝ) = 3 := by
+    simp [Module.finrank_prod]
+  have hRξ (z : TangentSpace IS2R q) :
+      sphereProdRealCosymplectic.η q
+        ((leviCivitaConnection IS2R S2R).curvatureTensor q u v z) = 0 := by
+    rw [← sphereProdRealCosymplectic.inner_ξ_right,
+      ← (leviCivitaConnection IS2R S2R).riemannCurvatureTensor_apply q u v z
+        (sphereProdRealCosymplectic.ξ q),
+      IsMetricCompatible.riemannCurvatureTensor_antisymm_last (leviCivitaConnection IS2R S2R) hmc,
+      (leviCivitaConnection IS2R S2R).riemannCurvatureTensor_apply,
+      isCosymplectic_sphereProdRealCosymplectic.curvatureTensor_ξ_const hdim q u v]
+    simp
+  have hskew : inner ℝ ((leviCivitaConnection IS2R S2R).curvatureTensor q u v p) w +
+      inner ℝ p ((leviCivitaConnection IS2R S2R).curvatureTensor q u v w) = 0 := by
+    have h1 := IsMetricCompatible.riemannCurvatureTensor_antisymm_last
+      (leviCivitaConnection IS2R S2R) hmc q u v p w
+    simp only [(leviCivitaConnection IS2R S2R).riemannCurvatureTensor_apply] at h1
+    rw [h1, real_inner_comm]
+    ring
+  simp only [einsteinTensor_apply, ricciTensor_sphereProdRealCosymplectic_eq,
+    scalarCurvature_sphereProdRealCosymplectic, hRξ]
+  linear_combination (1 - 2 / 3 : ℝ) * hskew
 
 end SphereProdRealCounterexample
 

@@ -287,11 +287,11 @@ theorem thm_deltasucc_of_s1_ne_zero
   have hs₁_sq_pos : 0 < ‖R.s₁ k‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hs₁)
   set D : ℝ := φ 0 (R.x k) + (ψ 0 (R.x k)).toReal -
     (φ (R.s k) (R.x k) + (ψ (R.s k) (R.x k)).toReal)
-  have hD_ge : P.κ_mdc * ((1 / 2) * P.α⁻¹ * (R.Δ k)⁻¹ * ‖R.s₁ k‖ ^ 2) ≤ D := by
+  have hD_ge : P.κmdc * ((1 / 2) * P.α⁻¹ * (R.Δ k)⁻¹ * ‖R.s₁ k‖ ^ 2) ≤ D := by
     have := mul_le_mul_of_nonneg_right hinv (le_of_lt hs₁_sq_pos)
     exact le_trans (mul_le_mul_of_nonneg_left (by linarith) (le_of_lt P.hκmdc_pos))
       ((TRRun.hasRepairedDecrease_iff.mp hrep) k)
-  have hD_lb_pos : 0 < P.κ_mdc * ((1 / 2) * P.α⁻¹ * (R.Δ k)⁻¹ * ‖R.s₁ k‖ ^ 2) := by
+  have hD_lb_pos : 0 < P.κmdc * ((1 / 2) * P.α⁻¹ * (R.Δ k)⁻¹ * ‖R.s₁ k‖ ^ 2) := by
     have := P.hκmdc_pos; have := P.hα_pos; have := R.Δ_pos k; positivity
   have hD_pos : 0 < D := lt_of_lt_of_le hD_lb_pos hD_ge
   set err : ℝ := (f (R.x k + R.s k) + (h (R.x k + R.s k)).toReal) -
@@ -301,22 +301,22 @@ theorem thm_deltasucc_of_s1_ne_zero
     congr 1; dsimp only [D, err]; rw [hm.φ_zero (R.x k), hm.ψ_zero (R.x k)]; ring
   have habs_rho : |R.rho k - 1| ≤ 1 - P.η₂ := by
     rw [hrho_sub, abs_div, abs_neg, abs_of_pos hD_pos]
-    have hnum : |err| ≤ P.κ_m * P.β ^ 2 * ‖R.s₁ k‖ ^ 2 := by
+    have hnum : |err| ≤ P.κm * P.β ^ 2 * ‖R.s₁ k‖ ^ 2 := by
       have hβ0 : 0 ≤ P.β := le_trans zero_le_one P.hβ_ge
       have h2 : ‖R.s k‖ ^ 2 ≤ (P.β * ‖R.s₁ k‖) ^ 2 := by
         nlinarith [R.s_norm_le k, norm_nonneg (R.s k), norm_nonneg (R.s₁ k)]
-      calc |err| ≤ P.κ_m * ‖R.s k‖ ^ 2 := R.model_adeq k
-        _ ≤ P.κ_m * (P.β * ‖R.s₁ k‖) ^ 2 := mul_le_mul_of_nonneg_left h2 (le_of_lt P.hκm_pos)
-        _ = P.κ_m * P.β ^ 2 * ‖R.s₁ k‖ ^ 2 := by ring
+      calc |err| ≤ P.κm * ‖R.s k‖ ^ 2 := R.model_adeq k
+        _ ≤ P.κm * (P.β * ‖R.s₁ k‖) ^ 2 := mul_le_mul_of_nonneg_left h2 (le_of_lt P.hκm_pos)
+        _ = P.κm * P.β ^ 2 * ‖R.s₁ k‖ ^ 2 := by ring
     have hdiv1 := div_le_div₀ (by have := P.hκm_pos; positivity) hnum hD_lb_pos hD_ge
-    rw [show (P.κ_m * P.β ^ 2 * ‖R.s₁ k‖ ^ 2) /
-        (P.κ_mdc * ((1 / 2) * P.α⁻¹ * (R.Δ k)⁻¹ * ‖R.s₁ k‖ ^ 2)) =
-        (2 * P.κ_m * P.α * P.β ^ 2 / P.κ_mdc) * R.Δ k by
+    rw [show (P.κm * P.β ^ 2 * ‖R.s₁ k‖ ^ 2) /
+        (P.κmdc * ((1 / 2) * P.α⁻¹ * (R.Δ k)⁻¹ * ‖R.s₁ k‖ ^ 2)) =
+        (2 * P.κm * P.α * P.β ^ 2 / P.κmdc) * R.Δ k by
       field_simp [ne_of_gt P.hα_pos, ne_of_gt (R.Δ_pos k), ne_of_gt P.hκmdc_pos,
         ne_of_gt hs₁_sq_pos]] at hdiv1
-    have hfac_pos : 0 ≤ 2 * P.κ_m * P.α * P.β ^ 2 / P.κ_mdc := by
+    have hfac_pos : 0 ≤ 2 * P.κm * P.α * P.β ^ 2 / P.κmdc := by
       have := P.hκm_pos; have := P.hα_pos; have := P.hκmdc_pos; positivity
-    have heq_rhs : (2 * P.κ_m * P.α * P.β ^ 2 / P.κ_mdc) * deltaSucc P = 1 - P.η₂ := by
+    have heq_rhs : (2 * P.κm * P.α * P.β ^ 2 / P.κmdc) * deltaSucc P = 1 - P.η₂ := by
       rw [deltaSucc_def]; field_simp [ne_of_gt P.hα_pos, ne_of_gt P.hκm_pos,
         ne_of_gt P.hκmdc_pos, ne_of_gt (lt_of_lt_of_le zero_lt_one P.hβ_ge)]
     exact le_trans hdiv1 (heq_rhs ▸ mul_le_mul_of_nonneg_left hΔ hfac_pos)
@@ -449,6 +449,7 @@ theorem delta_and_xi_ge_deltaMin_of_nonstat [FiniteDimensional ℝ E]
 
 /-- First iteration index $k(\epsilon)$ achieving $\nu_k^{-1} \xi(\Delta_{\min}; x_k, \nu_k)^{1/2}
 \le \epsilon$ (`eq:tr-stop`). -/
+@[nolint defsWithUnderscore]
 noncomputable def TRRun.stopIter (R : TRRun nTR f h φ ψ L P) (ε : ℝ) : ℕ :=
   sInf {k : ℕ | R.critMeasure k ≤ ε}
 
@@ -457,13 +458,14 @@ theorem TRRun.stopIter_def (R : TRRun nTR f h φ ψ L P) (ε : ℝ) :
 
 /-- Successful iterations before $k(\epsilon)$: $\mathcal{S}(\epsilon) = \{k \in \mathcal{S} \mid
 k < k(\epsilon)\}$ (`eq:S-U-sets`). -/
+@[nolint defsWithUnderscore]
 noncomputable def TRRun.succBefore (R : TRRun nTR f h φ ψ L P) (ε : ℝ) : Finset ℕ :=
   @Finset.filter ℕ (· ∈ R.succSet) (Classical.decPred _) (Finset.range (R.stopIter ε))
 
 theorem TRRun.succBefore_def (R : TRRun nTR f h φ ψ L P) (ε : ℝ) :
     R.succBefore ε =
-      @Finset.filter ℕ (· ∈ R.succSet) (Classical.decPred _) (Finset.range (R.stopIter ε)) := by
-  rfl
+      @Finset.filter ℕ (· ∈ R.succSet) (Classical.decPred _) (Finset.range (R.stopIter ε)) :=
+  by rfl
 
 @[simp]
 theorem TRRun.mem_succBefore_iff {R : TRRun nTR f h φ ψ L P} {ε : ℝ} {k : ℕ} :
@@ -473,13 +475,14 @@ theorem TRRun.mem_succBefore_iff {R : TRRun nTR f h φ ψ L P} {ε : ℝ} {k : �
 
 /-- Unsuccessful iterations before $k(\epsilon)$: $\mathcal{U}(\epsilon) = \{k \notin \mathcal{S}
 \mid k < k(\epsilon)\}$ (`eq:S-U-sets`). -/
+@[nolint defsWithUnderscore]
 noncomputable def TRRun.unsuccBefore (R : TRRun nTR f h φ ψ L P) (ε : ℝ) : Finset ℕ :=
   @Finset.filter ℕ (· ∉ R.succSet) (Classical.decPred _) (Finset.range (R.stopIter ε))
 
 theorem TRRun.unsuccBefore_def (R : TRRun nTR f h φ ψ L P) (ε : ℝ) :
     R.unsuccBefore ε =
-      @Finset.filter ℕ (· ∉ R.succSet) (Classical.decPred _) (Finset.range (R.stopIter ε)) := by
-  rfl
+      @Finset.filter ℕ (· ∉ R.succSet) (Classical.decPred _) (Finset.range (R.stopIter ε)) :=
+  by rfl
 
 @[simp]
 theorem TRRun.mem_unsuccBefore_iff {R : TRRun nTR f h φ ψ L P} {ε : ℝ} {k : ℕ} :
@@ -526,7 +529,7 @@ private theorem succ_step_decrease [FiniteDimensional ℝ E]
     (hrep : R.HasRepairedDecrease) (hLip : LipschitzBounded R) {k : ℕ} {ε : ℝ}
     (hε : 0 < ε) (hsucc : k ∈ R.succSet) (hΔ : deltaMin P (R.Δ 0) ≤ R.Δ k)
     (hcrit : ε ≤ R.critMeasure k) :
-    P.η₁ * P.κ_mdc * hLip.ν_min ^ 2 * ε ^ 2 ≤
+    P.η₁ * P.κmdc * hLip.νMin ^ 2 * ε ^ 2 ≤
       (f (R.x k) + (h (R.x k)).toReal) - (f (R.x (k + 1)) + (h (R.x (k + 1))).toReal) := by
   have hxi_min_nn : 0 ≤ optimMeasure nTR f h ψ (deltaMin P (R.Δ 0)) (R.x k) (R.ν k) :=
     optimMeasure_nonneg hn (hm.ψ_proper (R.x k)) (hm.ψ_lsc (R.x k)) (hm.ψ_zero (R.x k))
@@ -547,7 +550,7 @@ private theorem succ_step_decrease [FiniteDimensional ℝ E]
     (R.hasLiteralDecrease_of_hasRepairedDecrease hm hrep)) k
   set D : ℝ := φ 0 (R.x k) + (ψ 0 (R.x k)).toReal -
     (φ (R.s k) (R.x k) + (ψ (R.s k) (R.x k)).toReal)
-  have hD_ge : P.κ_mdc * ((R.ν k) ^ 2 * ε ^ 2) ≤ D :=
+  have hD_ge : P.κmdc * ((R.ν k) ^ 2 * ε ^ 2) ≤ D :=
     le_trans (mul_le_mul_of_nonneg_left hxi_k_ge (le_of_lt P.hκmdc_pos)) hlit
   have hD_pos : 0 < D :=
     lt_of_lt_of_le (by have := P.hκmdc_pos; have := R.ν_pos k; positivity) hD_ge
@@ -555,12 +558,12 @@ private theorem succ_step_decrease [FiniteDimensional ℝ E]
   have hux := R.update_x k; dsimp only at hux
   rw [← R.rho_def k, ite_eq_left_iff.mpr fun hn ↦ absurd hrho hn] at hux
   rw [R.rho_def, le_div_iff₀ hD_pos] at hrho; rw [hux]
-  have hν_sq : hLip.ν_min ^ 2 ≤ (R.ν k) ^ 2 := by nlinarith [hLip.ν_ge k, hLip.ν_min_pos]
-  have hcoeff : 0 ≤ P.η₁ * P.κ_mdc * ε ^ 2 := by have := P.hη₁_pos; have := P.hκmdc_pos; positivity
-  calc P.η₁ * P.κ_mdc * hLip.ν_min ^ 2 * ε ^ 2
-      = (P.η₁ * P.κ_mdc * ε ^ 2) * hLip.ν_min ^ 2 := by ring
-    _ ≤ (P.η₁ * P.κ_mdc * ε ^ 2) * (R.ν k) ^ 2 := mul_le_mul_of_nonneg_left hν_sq hcoeff
-    _ = P.η₁ * (P.κ_mdc * ((R.ν k) ^ 2 * ε ^ 2)) := by ring
+  have hν_sq : hLip.νMin ^ 2 ≤ (R.ν k) ^ 2 := by nlinarith [hLip.ν_ge k, hLip.ν_min_pos]
+  have hcoeff : 0 ≤ P.η₁ * P.κmdc * ε ^ 2 := by have := P.hη₁_pos; have := P.hκmdc_pos; positivity
+  calc P.η₁ * P.κmdc * hLip.νMin ^ 2 * ε ^ 2
+      = (P.η₁ * P.κmdc * ε ^ 2) * hLip.νMin ^ 2 := by ring
+    _ ≤ (P.η₁ * P.κmdc * ε ^ 2) * (R.ν k) ^ 2 := mul_le_mul_of_nonneg_left hν_sq hcoeff
+    _ = P.η₁ * (P.κmdc * ((R.ν k) ^ 2 * ε ^ 2)) := by ring
     _ ≤ P.η₁ * D := mul_le_mul_of_nonneg_left hD_ge (le_of_lt P.hη₁_pos)
     _ ≤ (f (R.x k) + (h (R.x k)).toReal) - (f (R.x k + R.s k) + (h (R.x k + R.s k)).toReal) := hrho
 
@@ -571,12 +574,12 @@ private theorem sum_range_succ_card_bound [FiniteDimensional ℝ E]
     (hΔ : ∀ k < N, deltaMin P (R.Δ 0) ≤ R.Δ k)
     (hcrit : ∀ k < N, ε ≤ R.critMeasure k) :
     ((@Finset.filter ℕ (· ∈ R.succSet) (Classical.decPred _) (Finset.range N)).card : ℝ) ≤
-      (f (R.x 0) + (h (R.x 0)).toReal - low) / (P.η₁ * P.κ_mdc * hLip.ν_min ^ 2 * ε ^ 2) := by
+      (f (R.x 0) + (h (R.x 0)).toReal - low) / (P.η₁ * P.κmdc * hLip.νMin ^ 2 * ε ^ 2) := by
   classical
   rw [Finset.filter_congr_decidable]
   set S : Finset ℕ := (Finset.range N).filter (· ∈ R.succSet)
   set u : ℕ → ℝ := fun k ↦ f (R.x k) + (h (R.x k)).toReal
-  set c : ℝ := P.η₁ * P.κ_mdc * hLip.ν_min ^ 2 * ε ^ 2
+  set c : ℝ := P.η₁ * P.κmdc * hLip.νMin ^ 2 * ε ^ 2
   have hc_pos : 0 < c := by
     have := P.hη₁_pos; have := P.hκmdc_pos; have := hLip.ν_min_pos; positivity
   refine (le_div_iff₀ hc_pos).mpr ?_
@@ -602,7 +605,7 @@ theorem exists_tr_stopping_iter [FiniteDimensional ℝ E]
   by_contra hnot; push Not at hnot
   have hΔ_all := fun k ↦ delta_ge_deltaMin_of_crit_gt hn hm R hrep hε (fun j _ ↦ hnot j) k le_rfl
   obtain ⟨m, hm_gt⟩ := exists_nat_gt
-    ((f (R.x 0) + (h (R.x 0)).toReal - low) / (P.η₁ * P.κ_mdc * hLip.ν_min ^ 2 * ε ^ 2))
+    ((f (R.x 0) + (h (R.x 0)).toReal - low) / (P.η₁ * P.κmdc * hLip.νMin ^ 2 * ε ^ 2))
   obtain ⟨F, hF_sub, hF_card⟩ := hInf.exists_subset_card_eq m
   let N : ℕ := F.sup id + 1
   have hcard_ge : (m : ℝ) ≤ (((Finset.range N).filter (· ∈ R.succSet)).card : ℝ) := by
@@ -623,7 +626,7 @@ theorem lem_cmplx_successful [FiniteDimensional ℝ E]
     {ε : ℝ} (hε : ε ∈ Set.Ioo (0 : ℝ) 1) :
     R.critMeasure (R.stopIter ε) ≤ ε ∧
       ((R.succBefore ε).card : ℝ) ≤
-        (f (R.x 0) + (h (R.x 0)).toReal - low) / (P.η₁ * P.κ_mdc * hLip.ν_min ^ 2 * ε ^ 2) := by
+        (f (R.x 0) + (h (R.x 0)).toReal - low) / (P.η₁ * P.κmdc * hLip.νMin ^ 2 * ε ^ 2) := by
   have hex := exists_tr_stopping_iter hn hm R hrep hLip hInf hLow hε.1
   have hgt : ∀ k < R.stopIter ε, ε < R.critMeasure k := fun k hk ↦
     lt_of_not_ge fun hle ↦ not_le_of_gt hk (Nat.sInf_le hle)
@@ -726,7 +729,7 @@ theorem thm_complexity_bound [FiniteDimensional ℝ E]
     ∃ C > (0 : ℝ), ∀ ε ∈ Set.Ioo (0 : ℝ) 1,
       R.critMeasure (R.stopIter ε) ≤ ε ∧
         (((R.succBefore ε).card + (R.unsuccBefore ε).card : ℕ) : ℝ) ≤ C * ε ^ (-2 : ℤ) := by
-  set A : ℝ := (f (R.x 0) + (h (R.x 0)).toReal - low) / (P.η₁ * P.κ_mdc * hLip.ν_min ^ 2)
+  set A : ℝ := (f (R.x 0) + (h (R.x 0)).toReal - low) / (P.η₁ * P.κmdc * hLip.νMin ^ 2)
   set B : ℝ := Real.logb P.γ₂ (deltaMin P (R.Δ 0) / R.Δ 0)
   set M : ℝ := |Real.logb P.γ₂ P.γ₄|
   have hA_nn : 0 ≤ A := div_nonneg (sub_nonneg.mpr (hLow 0))
@@ -768,7 +771,7 @@ private theorem succ_crit_ge_finite [FiniteDimensional ℝ E]
   by_contra hinf
   have hInfBad : {k ∈ R.succSet | ε ≤ R.critMeasure k}.Infinite := hinf
   set u : ℕ → ℝ := fun k ↦ f (R.x k) + (h (R.x k)).toReal
-  set c : ℝ := P.η₁ * P.κ_mdc * hLip.ν_min ^ 2 * ε ^ 2
+  set c : ℝ := P.η₁ * P.κmdc * hLip.νMin ^ 2 * ε ^ 2
   have hc_pos : 0 < c := by
     have := P.hη₁_pos; have := P.hκmdc_pos; have := hLip.ν_min_pos; positivity
   obtain ⟨m, hm_gt⟩ := exists_nat_gt ((u 0 - low) / c)
@@ -998,7 +1001,7 @@ private theorem ex1HReal_contDiff : ContDiff ℝ 1 ex1HReal := by
 
 private noncomputable def ex1Params : TRParams :=
   { η₁ := 1 / 4, η₂ := 1 / 2, γ₁ := 1 / 4, γ₂ := 1 / 2, γ₃ := 2, γ₄ := 3,
-    α := 1, β := 1, κ_m := 1, κ_mdc := 1 / 2, hη₁_pos := by norm_num, hη₁_le := by norm_num,
+    α := 1, β := 1, κm := 1, κmdc := 1 / 2, hη₁_pos := by norm_num, hη₁_le := by norm_num,
     hη₂_lt := by norm_num, hγ₁_pos := by norm_num, hγ₁_le := by norm_num, hγ₂_lt := by norm_num,
     hγ₃_gt := by norm_num, hγ₃_le := by norm_num, hα_pos := by norm_num, hβ_ge := by norm_num,
     hκm_pos := by norm_num, hκmdc_pos := by norm_num, hκmdc_lt := by norm_num }
@@ -1158,7 +1161,7 @@ theorem thm_deltasucc_literal_counterexample :
         rw [optimMeasure_def, hν0]
         change f 0 + (h 0).toReal - (pgVal nTR f ψ (1 / 8) 0 (1 / 9)).toReal = 1 / 800
         rw [ex1_pgVal_zero]; simp only [f, h, EReal.toReal_coe]; unfold ex1HReal; norm_num
-      rw [hxi]; change P.κ_mdc * (1 / 800) ≤
+      rw [hxi]; change P.κmdc * (1 / 800) ≤
         φ 0 0 + (ψ 0 0).toReal - (φ (-(1 / 8)) 0 + (ψ (-(1 / 8)) 0).toReal)
       simp only [φ, ψ, EReal.toReal_coe]; unfold ex1HReal P ex1Params; norm_num
     | succ k =>
@@ -1166,7 +1169,7 @@ theorem thm_deltasucc_literal_counterexample :
       have hxi_nn := optimMeasure_nonneg_of_mem_pgArgmin (le_of_lt (R.Δ_pos (k + 1)))
         (hMod.ψ_zero (R.x (k + 1))) (R.h_finite (k + 1)) (R.s₁_mem (k + 1))
       rw [show R.s (k + 1) = R.s₁ (k + 1) by simp [R, sSeq, s1Seq]]
-      have hκ_le : P.κ_mdc ≤ 1 := le_of_lt P.hκmdc_lt; nlinarith
+      have hκ_le : P.κmdc ≤ 1 := le_of_lt P.hκmdc_lt; nlinarith
   have hnotstat : ¬ IsFirstOrderStationary f h (R.x 0) := by
     have hd : deriv (fun y : ℝ ↦ f y + ex1HReal y) 0 ≠ 0 := by
       have hf0 : HasDerivAt f 0 0 := by simpa [f] using hasDerivAt_pow 2 (0 : ℝ)
@@ -1224,7 +1227,7 @@ private theorem ex2H_lsc : LowerSemicontinuous ex2H := by
 
 private noncomputable def ex2Params : TRParams :=
   { η₁ := 3 / 4, η₂ := 5 / 6, γ₁ := 1 / 4, γ₂ := 1 / 2, γ₃ := 2, γ₄ := 2,
-    α := 1, β := 1, κ_m := 1, κ_mdc := 1 / 2, hη₁_pos := by norm_num, hη₁_le := by norm_num,
+    α := 1, β := 1, κm := 1, κmdc := 1 / 2, hη₁_pos := by norm_num, hη₁_le := by norm_num,
     hη₂_lt := by norm_num, hγ₁_pos := by norm_num, hγ₁_le := by norm_num, hγ₂_lt := by norm_num,
     hγ₃_gt := by norm_num, hγ₃_le := by norm_num, hα_pos := by norm_num, hβ_ge := by norm_num,
     hκm_pos := by norm_num, hκmdc_pos := by norm_num, hκmdc_lt := by norm_num }
@@ -1422,12 +1425,12 @@ theorem thm_conv_lim_literal_counterexample :
     have hstep := pg1_decrease_ge_optimMeasure hMod R k
     have hxi_nn := optimMeasure_nonneg_of_mem_pgArgmin (le_of_lt (R.Δ_pos k))
       (hMod.ψ_zero (R.x k)) (R.h_finite k) (R.s₁_mem k)
-    change P.κ_mdc * (φ 0 (R.x k) + (ψ 0 (R.x k)).toReal -
+    change P.κmdc * (φ 0 (R.x k) + (ψ 0 (R.x k)).toReal -
         (φ (R.s₁ k) (R.x k) + (ψ (R.s₁ k) (R.x k)).toReal)) ≤
       φ 0 (R.x k) + (ψ 0 (R.x k)).toReal - (φ (R.s₁ k) (R.x k) + (ψ (R.s₁ k) (R.x k)).toReal)
-    have hκ : P.κ_mdc ≤ 1 := le_of_lt P.hκmdc_lt; nlinarith
+    have hκ : P.κmdc ≤ 1 := le_of_lt P.hκmdc_lt; nlinarith
   have hLip : LipschitzBounded R :=
-    { L_max := 2, ν_min := 1 / 3, L_max_pos := by norm_num, ν_min_pos := by norm_num,
+    { LMax := 2, νMin := 1 / 3, L_max_pos := by norm_num, ν_min_pos := by norm_num,
       L_pos := fun _ ↦ by norm_num [L], L_le := fun _ ↦ by norm_num [L],
       ν_ge := fun k ↦ by change 1 / 3 ≤ νSeq k; dsimp [νSeq]; split_ifs <;> norm_num }
   have hInf : R.succSet.Infinite := by

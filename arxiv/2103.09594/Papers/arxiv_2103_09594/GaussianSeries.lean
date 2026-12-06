@@ -45,10 +45,11 @@ under standard Lean axioms.
   for partial sums of independent centered real and complex Gaussian variables.
 - `Papers.«arxiv-2103.09594».gaussian_maximal_abs_le_real` and
   `Papers.«arxiv-2103.09594».gaussian_maximal_norm_le_complex`: maximal expectation bounds
-  corresponding to equation (4).
+  corresponding to Eq. (5) (`main.tex:315-316`, label: `smewqweq234`).
 - `Papers.«arxiv-2103.09594».theorem2_gaussian_ae_convergent_real` and
-  `Papers.«arxiv-2103.09594».theorem2_gaussian_ae_convergent_complex`: Theorem 2 establishing
-  almost sure convergence of real and complex Gaussian random series `∑_{n=1}^∞ a_n X_n`.
+  `Papers.«arxiv-2103.09594».theorem2_gaussian_ae_convergent_complex`: **Theorem 2**
+  (`main.tex:307-312`, Eq. (4), label: `Kaziba_enyanya`) establishing almost sure convergence of
+  real and complex Gaussian random series `∑_{n=1}^∞ a_n X_n`.
 - `Papers.«arxiv-2103.09594».counterexample_theorem2_missing_coeff`: counterexample showing that
   omitting the coefficients `a_n` in the conclusion of Theorem 2 fails for i.i.d. standard
   Gaussian variables with `a_n = 0`.
@@ -301,19 +302,20 @@ private theorem levy_maximal_prob_le
     _ ≤ 2 * P B := by
           gcongr; exact Set.iUnion_subset fun _ ↦ Set.inter_subset_right
 
-private theorem levy_maximal_integral_le_of_prob
+private theorem levy_maximal_sq_le_of_prob
     {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [OpensMeasurableSpace E]
-    {P : Measure Ω} [IsProbabilityMeasure P] {N : ℕ} (hN : 0 < N)
+    {P : Measure Ω} {N : ℕ} (hN : 0 < N)
     (S : Fin N → Ω → E) (φ : Fin N → Ω → Ω)
-    (hS_meas : ∀ k, Measurable (S k))
-    (hφ_mp : ∀ k, MeasurePreserving (φ k) P P)
+    (hS_meas : ∀ k, Measurable (S k)) (hφ_mp : ∀ k, MeasurePreserving (φ k) P P)
     (hφ_past : ∀ k j, j ≤ k → ∀ ω, S j (φ k ω) = S j ω)
     (hφ_symm : ∀ k ω, S ⟨N - 1, by omega⟩ ω + S ⟨N - 1, by omega⟩ (φ k ω) = S k ω + S k ω)
-    (hInt_sq : Integrable (fun ω ↦ ‖S ⟨N - 1, by omega⟩ ω‖ ^ 2) P)
-    (hInt : Integrable (fun ω ↦ ‖S ⟨N - 1, by omega⟩ ω‖) P) :
-    ∫ ω, Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hN⟩⟩) (fun k ↦ ‖S k ω‖) ∂P ≤
-      2 * Real.sqrt (∫ ω, ‖S ⟨N - 1, by omega⟩ ω‖ ^ 2 ∂P) := by
+    (hInt_sq : Integrable (fun ω ↦ ‖S ⟨N - 1, by omega⟩ ω‖ ^ 2) P) :
+    Integrable (fun ω ↦ (Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hN⟩⟩)
+        (fun k ↦ ‖S k ω‖)) ^ 2) P ∧
+      ∫ ω, (Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hN⟩⟩)
+          (fun k ↦ ‖S k ω‖)) ^ 2 ∂P ≤
+        2 * ∫ ω, ‖S ⟨N - 1, by omega⟩ ω‖ ^ 2 ∂P := by
   have : Nonempty (Fin N) := ⟨⟨0, hN⟩⟩
   let m : Fin N := ⟨N - 1, by omega⟩
   let M : Ω → ℝ := fun ω ↦ Finset.univ.sup' Finset.univ_nonempty (fun k ↦ ‖S k ω‖)
@@ -321,52 +323,50 @@ private theorem levy_maximal_integral_le_of_prob
   have hM_nn : ∀ ω, 0 ≤ M ω := fun ω ↦
     le_trans (norm_nonneg _) (Finset.le_sup' (fun k ↦ ‖S k ω‖) (Finset.mem_univ m))
   have hM_meas : Measurable M := by
-    have hM_eq : M = Finset.univ.sup' Finset.univ_nonempty (fun k ω ↦ ‖S k ω‖) := by
-      ext ω; exact (Finset.sup'_apply Finset.univ_nonempty (fun k ω ↦ ‖S k ω‖) ω).symm
-    rw [hM_eq]
+    rw [show M = Finset.univ.sup' Finset.univ_nonempty (fun k ω ↦ ‖S k ω‖) from
+      funext fun ω ↦ (Finset.sup'_apply Finset.univ_nonempty (fun k ω ↦ ‖S k ω‖) ω).symm]
     exact Finset.sup'_induction Finset.univ_nonempty (fun k ω ↦ ‖S k ω‖)
       (p := fun f : Ω → ℝ ↦ Measurable f) (fun _ hf _ hg ↦ hf.sup hg) fun k _ ↦ (hS_meas k).norm
-  have hF_meas : Measurable F := (hS_meas m).norm
-  have hlint : ∫⁻ ω, ENNReal.ofReal (M ω) ∂P ≤ 2 * ∫⁻ ω, ENNReal.ofReal (F ω) ∂P := by
-    rw [lintegral_eq_lintegral_meas_lt P (Eventually.of_forall hM_nn) hM_meas.aemeasurable,
-      lintegral_eq_lintegral_meas_lt P (Eventually.of_forall fun _ ↦ norm_nonneg _)
-        hF_meas.aemeasurable, ← lintegral_const_mul 2]
-    · exact lintegral_mono fun t ↦ levy_maximal_prob_le hN S φ hS_meas hφ_mp hφ_past hφ_symm t
+  have hprob_sq : ∀ t : ℝ, P {ω | t < M ω ^ 2} ≤ 2 * P {ω | t < F ω ^ 2} := fun t ↦ by
+    rcases lt_or_ge t 0 with ht | ht
+    · have h1 : {ω | t < M ω ^ 2} = Set.univ :=
+        Set.eq_univ_iff_forall.mpr fun _ ↦ ht.trans_le (sq_nonneg _)
+      have h2 : {ω | t < F ω ^ 2} = Set.univ :=
+        Set.eq_univ_iff_forall.mpr fun _ ↦ ht.trans_le (sq_nonneg _)
+      rw [h1, h2]; exact le_mul_of_one_le_left zero_le (by norm_num)
+    · have hiff : ∀ {x : ℝ}, 0 ≤ x → (t < x ^ 2 ↔ Real.sqrt t < x) := fun hx ↦
+        ⟨fun h ↦ (Real.sqrt_lt_sqrt ht h).trans_eq (Real.sqrt_sq hx),
+          fun h ↦ (Real.sq_sqrt ht).symm.trans_lt
+            (pow_lt_pow_left₀ h (Real.sqrt_nonneg t) two_ne_zero)⟩
+      rw [show {ω | t < M ω ^ 2} = {ω | √t < M ω} from Set.ext fun ω ↦ hiff (hM_nn ω),
+        show {ω | t < F ω ^ 2} = {ω | √t < F ω} from Set.ext fun _ ↦ hiff (norm_nonneg _)]
+      exact levy_maximal_prob_le hN S φ hS_meas hφ_mp hφ_past hφ_symm (Real.sqrt t)
+  have hlint : ∫⁻ ω, ENNReal.ofReal (M ω ^ 2) ∂P ≤ 2 * ∫⁻ ω, ENNReal.ofReal (F ω ^ 2) ∂P := by
+    rw [lintegral_eq_lintegral_meas_lt P (Eventually.of_forall fun _ ↦ sq_nonneg _)
+        (hM_meas.pow_const 2).aemeasurable,
+      lintegral_eq_lintegral_meas_lt P (Eventually.of_forall fun _ ↦ sq_nonneg _)
+        ((hS_meas m).norm.pow_const 2).aemeasurable, ← lintegral_const_mul 2]
+    · exact lintegral_mono hprob_sq
     · exact Antitone.measurable fun _ _ hst ↦ measure_mono fun _ h ↦ lt_of_le_of_lt hst h
-  have hF_fin : ∫⁻ ω, ENNReal.ofReal (F ω) ∂P < ⊤ := by
-    rw [← ofReal_integral_eq_lintegral_ofReal hInt (Eventually.of_forall fun _ ↦ norm_nonneg _)]
+  have hF_fin : ∫⁻ ω, ENNReal.ofReal (F ω ^ 2) ∂P < ⊤ := by
+    rw [← ofReal_integral_eq_lintegral_ofReal hInt_sq (Eventually.of_forall fun _ ↦ sq_nonneg _)]
     exact ENNReal.ofReal_lt_top
-  have hM_int : Integrable M P := by
-    refine ⟨hM_meas.aestronglyMeasurable, ?_⟩
+  have hM_int : Integrable (fun ω ↦ M ω ^ 2) P := by
+    refine ⟨(hM_meas.pow_const 2).aestronglyMeasurable, ?_⟩
     rw [HasFiniteIntegral]
-    calc ∫⁻ ω, ‖M ω‖ₑ ∂P
-        = ∫⁻ ω, ENNReal.ofReal (M ω) ∂P := by
-            congr 1; ext ω; rw [Real.eNorm_eq_ofReal (hM_nn ω)]
-      _ ≤ 2 * ∫⁻ ω, ENNReal.ofReal (F ω) ∂P := hlint
+    calc ∫⁻ ω, ‖M ω ^ 2‖ₑ ∂P
+        = ∫⁻ ω, ENNReal.ofReal (M ω ^ 2) ∂P := by
+            congr 1; ext ω; rw [Real.eNorm_eq_ofReal (sq_nonneg _)]
+      _ ≤ 2 * ∫⁻ ω, ENNReal.ofReal (F ω ^ 2) ∂P := hlint
       _ < ⊤ := ENNReal.mul_lt_top ENNReal.ofNat_lt_top hF_fin
-  have hM_le_2F : ∫ ω, M ω ∂P ≤ 2 * ∫ ω, F ω ∂P := by
-    have h1 := ofReal_integral_eq_lintegral_ofReal hM_int (Eventually.of_forall hM_nn)
-    have h2 := ofReal_integral_eq_lintegral_ofReal hInt (Eventually.of_forall fun _ ↦ norm_nonneg _)
-    have hle : ENNReal.ofReal (∫ ω, M ω ∂P) ≤ ENNReal.ofReal (2 * ∫ ω, F ω ∂P) := by
-      rw [h1, ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat, h2]
-      exact hlint
-    exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg (by norm_num)
-      (integral_nonneg fun _ ↦ norm_nonneg _))).mp hle
-  have hCS : ∫ ω, F ω ∂P ≤ Real.sqrt (∫ ω, F ω ^ 2 ∂P) := by
-    let c := ∫ ω, F ω ∂P
-    have hsq : c ^ 2 ≤ ∫ ω, F ω ^ 2 ∂P := by
-      have hnn : 0 ≤ ∫ ω, (F ω - c) ^ 2 ∂P := integral_nonneg fun _ ↦ sq_nonneg _
-      have hexp : (fun ω ↦ (F ω - c) ^ 2) = fun ω ↦ F ω ^ 2 - 2 * c * F ω + c ^ 2 := by
-        ext ω; ring
-      have hInt1 : Integrable (fun ω ↦ F ω ^ 2 - 2 * c * F ω) P :=
-        hInt_sq.sub (hInt.const_mul (2 * c))
-      rw [hexp, integral_add hInt1 (integrable_const _),
-        integral_sub hInt_sq (hInt.const_mul (2 * c)), integral_const_mul,
-        integral_const, probReal_univ, one_smul] at hnn
-      dsimp only [c] at hnn ⊢
-      linarith
-    exact Real.le_sqrt_of_sq_le hsq
-  linarith
+  refine ⟨hM_int, ?_⟩
+  have hle : ENNReal.ofReal (∫ ω, M ω ^ 2 ∂P) ≤ ENNReal.ofReal (2 * ∫ ω, F ω ^ 2 ∂P) := by
+    rw [ofReal_integral_eq_lintegral_ofReal hM_int (Eventually.of_forall fun _ ↦ sq_nonneg _),
+      ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat,
+      ofReal_integral_eq_lintegral_ofReal hInt_sq (Eventually.of_forall fun _ ↦ sq_nonneg _)]
+    exact hlint
+  exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg (by norm_num)
+    (integral_nonneg fun _ ↦ sq_nonneg _))).mp hle
 
 private theorem measurePreserving_flip_pi_gaussianReal {ι : Type*} [Fintype ι] (p : ι → Prop)
     [DecidablePred p] :
@@ -443,6 +443,20 @@ private theorem fin_filter_le_last {N : ℕ} (hN : 0 < N) :
   ext j; simp only [Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
   exact Nat.le_sub_one_of_lt j.2
 
+private theorem sq_integral_le_integral_sq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {f : Ω → ℝ} (hf : Integrable f P)
+    (hf2 : Integrable (fun ω ↦ f ω ^ 2) P) :
+    (∫ ω, f ω ∂P) ^ 2 ≤ ∫ ω, f ω ^ 2 ∂P := by
+  let c := ∫ ω, f ω ∂P
+  have hnn : 0 ≤ ∫ ω, (f ω - c) ^ 2 ∂P := integral_nonneg fun _ ↦ sq_nonneg _
+  have hexp : (fun ω ↦ (f ω - c) ^ 2) = fun ω ↦ f ω ^ 2 - 2 * c * f ω + c ^ 2 :=
+    funext fun _ ↦ by ring
+  have h1 := integral_add (hf2.sub (hf.const_mul (2 * c))) (integrable_const (c ^ 2))
+  simp only [Pi.sub_apply] at h1
+  rw [integral_sub hf2 (hf.const_mul (2 * c)), integral_const_mul, integral_const,
+    probReal_univ, one_smul] at h1
+  rw [hexp, h1] at hnn; dsimp only [c] at hnn ⊢; linarith
+
 /-- **Lévy's maximal expectation inequality** for independent centered real Gaussian variables. -/
 theorem levy_maximal_integral_real {N : ℕ} (hN : 0 < N) (σ : Fin N → ℝ) :
     ∫ g, (Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hN⟩⟩)
@@ -452,12 +466,7 @@ theorem levy_maximal_integral_real {N : ℕ} (hN : 0 < N) (σ : Fin N → ℝ) :
   let μ : Measure (Fin N → ℝ) := Measure.pi fun _ : Fin N ↦ gaussianReal 0 1
   let S : Fin N → (Fin N → ℝ) → ℝ := fun k g ↦ ∑ j ∈ Finset.univ.filter (· ≤ k), σ j * g j
   let φ : Fin N → (Fin N → ℝ) → (Fin N → ℝ) := fun k g j ↦ if j ≤ k then g j else -g j
-  have hS_meas : ∀ k, Measurable (S k) := fun k ↦
-    Finset.measurable_sum _ fun j _ ↦ measurable_const.mul (measurable_pi_apply j)
-  have hφ_mp : ∀ k, MeasurePreserving (φ k) μ μ := fun k ↦
-    measurePreserving_flip_pi_gaussianReal (· ≤ k)
-  have hφ_past : ∀ k j, j ≤ k → ∀ g, S j (φ k g) = S j g := fun k j hjk g ↦
-    Finset.sum_congr rfl fun l hl ↦ by simp [φ, le_trans (Finset.mem_filter.mp hl).2 hjk]
+  have hne : (Finset.univ : Finset (Fin N)).Nonempty := Finset.univ_nonempty_iff.mpr ⟨⟨0, hN⟩⟩
   have hS_last : ∀ g, S ⟨N - 1, by omega⟩ g = ∑ j : Fin N, σ j * g j := fun g ↦ by
     dsimp only [S]; rw [fin_filter_le_last hN]
   have hφ_symm : ∀ k g, S ⟨N - 1, by omega⟩ g + S ⟨N - 1, by omega⟩ (φ k g) = S k g + S k g := by
@@ -476,14 +485,28 @@ theorem levy_maximal_integral_real {N : ℕ} (hN : 0 < N) (σ : Fin N → ℝ) :
     exact memLp_finsetSum Finset.univ fun j _ ↦
       ((memLp_id_gaussianReal 2).comp_measurePreserving
         (measurePreserving_eval (fun _ : Fin N ↦ gaussianReal 0 1) j)).const_mul (σ j)
-  have hle := levy_maximal_integral_le_of_prob hN S φ hS_meas hφ_mp hφ_past hφ_symm
-    (hS_mem.integrable_norm_pow (by norm_num)) (hS_mem.integrable one_le_two).norm
+  obtain ⟨hM_sq_int, hM_sq_le⟩ := levy_maximal_sq_le_of_prob hN S φ
+    (fun k ↦ Finset.measurable_sum _ fun j _ ↦ measurable_const.mul (measurable_pi_apply j))
+    (fun _ ↦ measurePreserving_flip_pi_gaussianReal _)
+    (fun k j hjk g ↦ Finset.sum_congr rfl fun l hl ↦ by
+      simp [φ, le_trans (Finset.mem_filter.mp hl).2 hjk])
+    hφ_symm (hS_mem.integrable_norm_pow (by norm_num))
   have hsq_eq : ∫ g, ‖S ⟨N - 1, by omega⟩ g‖ ^ 2 ∂μ = ∑ j : Fin N, σ j ^ 2 := by
     have : (fun g ↦ ‖S ⟨N - 1, by omega⟩ g‖ ^ 2) = fun g ↦ (∑ j : Fin N, σ j * g j) ^ 2 := by
       ext g; rw [hS_last g, Real.norm_eq_abs, sq_abs]
     rw [this]; exact integral_linear_sq_pi_gaussianReal σ
-  rw [hsq_eq] at hle
-  simpa only [S, μ, Real.norm_eq_abs] using hle
+  let M : (Fin N → ℝ) → ℝ := fun g ↦ Finset.univ.sup' hne fun k : Fin N ↦ |S k g|
+  have hM_int : Integrable M μ := integrable_finset_sup' hne fun k _ ↦
+    (integrable_finsetSum _ fun j _ ↦ (((memLp_id_gaussianReal 2).comp_measurePreserving
+      (measurePreserving_eval _ j)).integrable one_le_two).const_mul (σ j)).abs
+  have hM' : (fun g ↦ M g ^ 2) = fun g ↦ (Finset.univ.sup' hne fun k ↦ ‖S k g‖) ^ 2 :=
+    funext fun _ ↦ by simp only [M, Real.norm_eq_abs]
+  have h1 : ∫ g, M g ^ 2 ∂μ ≤ 2 * ∑ j : Fin N, σ j ^ 2 := by rw [hM', ← hsq_eq]; exact hM_sq_le
+  have hc_sq := (sq_integral_le_integral_sq hM_int (hM'.symm ▸ hM_sq_int)).trans
+    (by linarith [Fintype.sum_nonneg fun j ↦ sq_nonneg (σ j)] :
+      ∫ g, M g ^ 2 ∂μ ≤ 4 * ∑ j : Fin N, σ j ^ 2)
+  have hs4 : √4 = 2 := by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  simpa [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4), hs4] using Real.le_sqrt_of_sq_le hc_sq
 
 /-- **Lévy's maximal expectation inequality** for independent centered complex Gaussian variables
 `σ_j (G_j + i H_j)` with i.i.d. real standard normal components `G_j, H_j`. -/
@@ -492,145 +515,139 @@ theorem levy_maximal_integral_complex {N : ℕ} (hN : 0 < N) (σ : Fin N → ℝ
         fun k : Fin N ↦ ‖∑ j ∈ Finset.univ.filter (· ≤ k),
           (σ j : ℂ) * ((g (j, 0) : ℂ) + Complex.I * (g (j, 1) : ℂ))‖)
         ∂(Measure.pi fun _ : Fin N × Fin 2 ↦ gaussianReal 0 1) ≤
-      2 * Real.sqrt 2 * Real.sqrt (∑ j : Fin N, σ j ^ 2) := by
+      2 * Real.sqrt (∑ j : Fin N, σ j ^ 2) := by
   let μ : Measure (Fin N × Fin 2 → ℝ) := Measure.pi fun _ : Fin N × Fin 2 ↦ gaussianReal 0 1
-  let S : Fin N → (Fin N × Fin 2 → ℝ) → ℂ := fun k g ↦
-    ∑ j ∈ Finset.univ.filter (· ≤ k),
-      (σ j : ℂ) * ((g (j, 0) : ℂ) + Complex.I * (g (j, 1) : ℂ))
+  let S : Fin 2 → Fin N → (Fin N × Fin 2 → ℝ) → ℝ := fun idx k g ↦
+    ∑ j ∈ Finset.univ.filter (· ≤ k), σ j * g (j, idx)
   let φ : Fin N → (Fin N × Fin 2 → ℝ) → (Fin N × Fin 2 → ℝ) :=
     fun k g p ↦ if p.1 ≤ k then g p else -g p
-  have hS_meas : ∀ k, Measurable (S k) := fun k ↦
-    Finset.measurable_sum _ fun j _ ↦ measurable_const.mul
-      ((Complex.continuous_ofReal.measurable.comp (measurable_pi_apply (j, 0))).add
-        (measurable_const.mul
-          (Complex.continuous_ofReal.measurable.comp (measurable_pi_apply (j, 1)))))
-  have hφ_mp : ∀ k, MeasurePreserving (φ k) μ μ := fun k ↦
-    measurePreserving_flip_pi_gaussianReal (fun p : Fin N × Fin 2 ↦ p.1 ≤ k)
-  have hφ_past : ∀ k j, j ≤ k → ∀ g, S j (φ k g) = S j g := fun k j hjk g ↦
-    Finset.sum_congr rfl fun l hl ↦ by simp [φ, le_trans (Finset.mem_filter.mp hl).2 hjk]
-  have hS_last : ∀ g, S ⟨N - 1, by omega⟩ g =
-      ∑ j : Fin N, (σ j : ℂ) * ((g (j, 0) : ℂ) + Complex.I * (g (j, 1) : ℂ)) := fun g ↦ by
-    dsimp only [S]; rw [fin_filter_le_last hN]
-  have hφ_symm : ∀ k g, S ⟨N - 1, by omega⟩ g + S ⟨N - 1, by omega⟩ (φ k g) = S k g + S k g := by
-    intro k g
-    rw [hS_last g, hS_last (φ k g), ← Finset.sum_add_distrib]
-    dsimp only [S]
-    rw [← Finset.sum_add_distrib, ← Finset.sum_filter_add_sum_filter_not Finset.univ (· ≤ k)]
-    have h1 : ∑ j with j ≤ k,
-        ((σ j : ℂ) * ((g (j, 0) : ℂ) + Complex.I * (g (j, 1) : ℂ)) +
-          (σ j : ℂ) * ((φ k g (j, 0) : ℂ) + Complex.I * (φ k g (j, 1) : ℂ))) =
-        ∑ j with j ≤ k,
-          ((σ j : ℂ) * ((g (j, 0) : ℂ) + Complex.I * (g (j, 1) : ℂ)) +
-            (σ j : ℂ) * ((g (j, 0) : ℂ) + Complex.I * (g (j, 1) : ℂ))) :=
-      Finset.sum_congr rfl fun x hx ↦ by simp [φ, (Finset.mem_filter.mp hx).2]
-    have h2 : ∑ j with ¬j ≤ k,
-        ((σ j : ℂ) * ((g (j, 0) : ℂ) + Complex.I * (g (j, 1) : ℂ)) +
-          (σ j : ℂ) * ((φ k g (j, 0) : ℂ) + Complex.I * (φ k g (j, 1) : ℂ))) = 0 :=
-      Finset.sum_eq_zero fun x hx ↦ by simp [φ, (Finset.mem_filter.mp hx).2]; ring
-    rw [h1, h2, add_zero]
-  have hmem_coord : ∀ p : Fin N × Fin 2, MemLp (fun g : Fin N × Fin 2 → ℝ ↦ (g p : ℂ)) 2 μ :=
-    fun p ↦ Complex.ofRealCLM.comp_memLp'
-      ((memLp_id_gaussianReal 2).comp_measurePreserving
-        (measurePreserving_eval (fun _ : Fin N × Fin 2 ↦ gaussianReal 0 1) p))
-  have hS_mem : MemLp (S ⟨N - 1, by omega⟩) 2 μ := by
-    rw [show S ⟨N - 1, by omega⟩ = fun g ↦
-        ∑ j : Fin N, (σ j : ℂ) * ((g (j, 0) : ℂ) + Complex.I * (g (j, 1) : ℂ)) from
-      funext hS_last]
-    exact memLp_finsetSum Finset.univ fun j _ ↦
-      ((hmem_coord (j, 0)).add ((hmem_coord (j, 1)).const_mul Complex.I)).const_mul (σ j : ℂ)
-  have hle := levy_maximal_integral_le_of_prob hN S φ hS_meas hφ_mp hφ_past hφ_symm
-    (hS_mem.integrable_norm_pow (by norm_num)) (hS_mem.integrable one_le_two).norm
-  have hsq_eq : ∫ g, ‖S ⟨N - 1, by omega⟩ g‖ ^ 2 ∂μ = 2 * ∑ j : Fin N, σ j ^ 2 := by
-    let c₀ : Fin N × Fin 2 → ℝ := fun p ↦ if p.2 = 0 then σ p.1 else 0
-    let c₁ : Fin N × Fin 2 → ℝ := fun p ↦ if p.2 = 1 then σ p.1 else 0
-    have hnorm_sq : ∀ g, ‖S ⟨N - 1, by omega⟩ g‖ ^ 2 =
-        (∑ p : Fin N × Fin 2, c₀ p * g p) ^ 2 + (∑ p : Fin N × Fin 2, c₁ p * g p) ^ 2 := by
-      intro g
-      rw [hS_last g, Complex.sq_norm, Complex.normSq_apply]
-      have hre : (∑ j : Fin N, (σ j : ℂ) * ((g (j, 0) : ℂ) + Complex.I * (g (j, 1) : ℂ))).re =
-          ∑ p : Fin N × Fin 2, c₀ p * g p := by
-        rw [Complex.re_sum, Fintype.sum_prod_type]
-        exact Finset.sum_congr rfl fun j _ ↦ by simp [c₀]
-      have him : (∑ j : Fin N, (σ j : ℂ) * ((g (j, 0) : ℂ) + Complex.I * (g (j, 1) : ℂ))).im =
-          ∑ p : Fin N × Fin 2, c₁ p * g p := by
-        rw [Complex.im_sum, Fintype.sum_prod_type]
-        exact Finset.sum_congr rfl fun j _ ↦ by simp [c₁]
-      rw [hre, him, sq, sq]
-    simp_rw [hnorm_sq]
-    have hInt_lin : ∀ c : Fin N × Fin 2 → ℝ,
-        Integrable (fun g ↦ (∑ p : Fin N × Fin 2, c p * g p) ^ 2) μ := fun c ↦
-      (memLp_finsetSum Finset.univ fun p _ ↦
+  have hne : (Finset.univ : Finset (Fin N)).Nonempty := Finset.univ_nonempty_iff.mpr ⟨⟨0, hN⟩⟩
+  let m : Fin N := ⟨N - 1, by omega⟩
+  have hS_last : ∀ idx g, S idx m g = ∑ j : Fin N, σ j * g (j, idx) := fun idx g ↦ by
+    dsimp only [S, m]; rw [fin_filter_le_last hN]
+  have hM_sq : ∀ idx : Fin 2,
+      Integrable (fun g ↦ (Finset.univ.sup' hne fun k : Fin N ↦ |S idx k g|) ^ 2) μ ∧
+        ∫ g, (Finset.univ.sup' hne fun k : Fin N ↦ |S idx k g|) ^ 2 ∂μ ≤
+          2 * ∑ j : Fin N, σ j ^ 2 := by
+    intro idx
+    have hφ_symm : ∀ k g, S idx m g + S idx m (φ k g) = S idx k g + S idx k g := fun k g ↦ by
+      rw [hS_last idx g, hS_last idx (φ k g), ← Finset.sum_add_distrib]
+      dsimp only [S]
+      rw [← Finset.sum_add_distrib, ← Finset.sum_filter_add_sum_filter_not Finset.univ (· ≤ k)]
+      have h1 : ∑ j with j ≤ k, (σ j * g (j, idx) + σ j * φ k g (j, idx)) =
+          ∑ j with j ≤ k, (σ j * g (j, idx) + σ j * g (j, idx)) :=
+        Finset.sum_congr rfl fun x hx ↦ by simp [φ, (Finset.mem_filter.mp hx).2]
+      have h2 : ∑ j with ¬j ≤ k, (σ j * g (j, idx) + σ j * φ k g (j, idx)) = 0 :=
+        Finset.sum_eq_zero fun x hx ↦ by simp [φ, (Finset.mem_filter.mp hx).2]
+      rw [h1, h2, add_zero]
+    have hS_mem : MemLp (S idx m) 2 μ := by
+      rw [show S idx m = fun g ↦ ∑ j : Fin N, σ j * g (j, idx) from funext (hS_last idx)]
+      exact memLp_finsetSum Finset.univ fun j _ ↦
         ((memLp_id_gaussianReal 2).comp_measurePreserving
-          (measurePreserving_eval (fun _ : Fin N × Fin 2 ↦ gaussianReal 0 1) p)).const_mul
-          (c p)).integrable_sq
-    rw [integral_add (hInt_lin c₀) (hInt_lin c₁), integral_linear_sq_pi_gaussianReal c₀,
-      integral_linear_sq_pi_gaussianReal c₁]
-    have hs0 : ∑ p : Fin N × Fin 2, c₀ p ^ 2 = ∑ j : Fin N, σ j ^ 2 := by
-      rw [Fintype.sum_prod_type]; exact Finset.sum_congr rfl fun j _ ↦ by simp [c₀]
-    have hs1 : ∑ p : Fin N × Fin 2, c₁ p ^ 2 = ∑ j : Fin N, σ j ^ 2 := by
-      rw [Fintype.sum_prod_type]; exact Finset.sum_congr rfl fun j _ ↦ by simp [c₁]
-    rw [hs0, hs1, two_mul]
-  rw [hsq_eq, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2), ← mul_assoc] at hle
-  exact hle
+          (measurePreserving_eval _ (j, idx))).const_mul _
+    have hle := levy_maximal_sq_le_of_prob hN (S idx) φ
+      (fun k ↦ Finset.measurable_sum _ fun j _ ↦
+        measurable_const.mul (measurable_pi_apply (j, idx)))
+      (fun k ↦ measurePreserving_flip_pi_gaussianReal (fun p : Fin N × Fin 2 ↦ p.1 ≤ k))
+      (fun k j hjk g ↦ Finset.sum_congr rfl fun l hl ↦ by
+        simp [φ, le_trans (Finset.mem_filter.mp hl).2 hjk])
+      hφ_symm (hS_mem.integrable_norm_pow (by norm_num))
+    let c : Fin N × Fin 2 → ℝ := fun p ↦ if p.2 = idx then σ p.1 else 0
+    have hsq_eq : ∫ g, ‖S idx m g‖ ^ 2 ∂μ = ∑ j : Fin N, σ j ^ 2 := by
+      have hexp : (fun g ↦ ‖S idx m g‖ ^ 2) = fun g ↦ (∑ p : Fin N × Fin 2, c p * g p) ^ 2 := by
+        ext g; rw [Real.norm_eq_abs, sq_abs, hS_last idx g, Fintype.sum_prod_type]
+        congr 1; exact Finset.sum_congr rfl fun j _ ↦ by fin_cases idx <;> simp [c]
+      rw [hexp, integral_linear_sq_pi_gaussianReal c, Fintype.sum_prod_type]
+      exact Finset.sum_congr rfl fun j _ ↦ by fin_cases idx <;> simp [c]
+    exact ⟨by simpa only [Real.norm_eq_abs] using hle.1,
+      by rw [← hsq_eq]; simpa only [Real.norm_eq_abs] using hle.2⟩
+  let M : Fin 2 → (Fin N × Fin 2 → ℝ) → ℝ := fun idx g ↦
+    Finset.univ.sup' hne fun k : Fin N ↦ |S idx k g|
+  let supC : (Fin N × Fin 2 → ℝ) → ℝ := fun g ↦
+    Finset.univ.sup' hne fun k : Fin N ↦
+      ‖∑ j ∈ Finset.univ.filter (· ≤ k),
+        (σ j : ℂ) * ((g (j, 0) : ℂ) + Complex.I * (g (j, 1) : ℂ))‖
+  have hpt_sq : ∀ g, supC g ^ 2 ≤ M 0 g ^ 2 + M 1 g ^ 2 := fun g ↦ by
+    obtain ⟨k, _, hk⟩ := Finset.exists_mem_eq_sup' hne fun k : Fin N ↦
+      ‖∑ j ∈ Finset.univ.filter (· ≤ k),
+        (σ j : ℂ) * ((g (j, 0) : ℂ) + Complex.I * (g (j, 1) : ℂ))‖
+    have hre : (∑ j ∈ Finset.univ.filter (· ≤ k),
+        (σ j : ℂ) * ((g (j, 0) : ℂ) + Complex.I * (g (j, 1) : ℂ))).re = S 0 k g := by
+      rw [Complex.re_sum]; exact Finset.sum_congr rfl fun j _ ↦ by simp
+    have him : (∑ j ∈ Finset.univ.filter (· ≤ k),
+        (σ j : ℂ) * ((g (j, 0) : ℂ) + Complex.I * (g (j, 1) : ℂ))).im = S 1 k g := by
+      rw [Complex.im_sum]; exact Finset.sum_congr rfl fun j _ ↦ by simp
+    have h0 : |S 0 k g| ≤ M 0 g := Finset.le_sup' (fun i ↦ |S 0 i g|) (Finset.mem_univ k)
+    have h1 : |S 1 k g| ≤ M 1 g := Finset.le_sup' (fun i ↦ |S 1 i g|) (Finset.mem_univ k)
+    rw [show supC g = _ from hk, Complex.sq_norm, Complex.normSq_apply, hre, him]
+    nlinarith [abs_nonneg (S 0 k g), abs_nonneg (S 1 k g), sq_abs (S 0 k g), sq_abs (S 1 k g)]
+  have hcoord_int : ∀ p : Fin N × Fin 2, Integrable (fun g : Fin N × Fin 2 → ℝ ↦ g p) μ :=
+    fun p ↦ ((memLp_id_gaussianReal 2).comp_measurePreserving
+      (measurePreserving_eval (fun _ : Fin N × Fin 2 ↦ gaussianReal 0 1) p)).integrable one_le_two
+  have hsup_int : Integrable supC μ := integrable_finset_sup' hne fun k _ ↦
+    (integrable_finsetSum _ fun j _ ↦
+      ((Complex.ofRealCLM.integrable_comp (hcoord_int (j, 0))).add
+        ((Complex.ofRealCLM.integrable_comp (hcoord_int (j, 1))).const_mul Complex.I)).const_mul
+        (σ j : ℂ)).norm
+  have hsup_sq_int : Integrable (fun g ↦ supC g ^ 2) μ :=
+    ((hM_sq 0).1.add (hM_sq 1).1).mono' (hsup_int.aestronglyMeasurable.pow 2)
+      (Eventually.of_forall fun g ↦ by rw [Real.norm_of_nonneg (sq_nonneg _)]; exact hpt_sq g)
+  have hint_le : ∫ g, supC g ^ 2 ∂μ ≤ 4 * ∑ j : Fin N, σ j ^ 2 := by
+    have hsum : Integrable (fun g ↦ M 0 g ^ 2 + M 1 g ^ 2) μ := (hM_sq 0).1.add (hM_sq 1).1
+    have h1 := integral_mono hsup_sq_int hsum hpt_sq
+    rw [integral_add (hM_sq 0).1 (hM_sq 1).1] at h1
+    linarith [(hM_sq 0).2, (hM_sq 1).2]
+  have hs4 : √4 = 2 := by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  simpa [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4), hs4] using
+    Real.le_sqrt_of_sq_le ((sq_integral_le_integral_sq hsup_int hsup_sq_int).trans hint_le)
 
-/-! ### 3. Maximal expectation bounds (equation (4)) -/
+/-! ### 3. Maximal expectation bounds (`main.tex:315-316`, Eq. (5)) -/
 
 private theorem am_gm_gram_bound {N : ℕ} (c : Fin N → ℝ) (W : Fin N → Fin N → ℝ)
     (hW_nn : ∀ i j, 0 ≤ W i j) (hW_symm : ∀ i j, W i j = W j i) :
     ∑ i : Fin N, ∑ j : Fin N, |c i| * |c j| * W i j ≤
       ∑ i : Fin N, c i ^ 2 * (∑ j : Fin N, W i j) := by
-  have h1 : ∀ i j : Fin N, |c i| * |c j| * W i j ≤
-      (c i ^ 2 + c j ^ 2) / 2 * W i j := fun i j ↦ by
-    refine mul_le_mul_of_nonneg_right ?_ (hW_nn i j)
-    have hsq : 0 ≤ (|c i| - |c j|) ^ 2 := sq_nonneg _
-    have : |c i| ^ 2 = c i ^ 2 := sq_abs _
-    have : |c j| ^ 2 = c j ^ 2 := sq_abs _
-    nlinarith
+  have h1 : ∀ i j : Fin N, |c i| * |c j| * W i j ≤ (c i ^ 2 + c j ^ 2) / 2 * W i j :=
+    fun i j ↦ mul_le_mul_of_nonneg_right (by
+      nlinarith [sq_nonneg (|c i| - |c j|), sq_abs (c i), sq_abs (c j)]) (hW_nn i j)
   calc ∑ i : Fin N, ∑ j : Fin N, |c i| * |c j| * W i j
       ≤ ∑ i : Fin N, ∑ j : Fin N, (c i ^ 2 + c j ^ 2) / 2 * W i j :=
           Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ h1 i j
     _ = (∑ i : Fin N, ∑ j : Fin N, c i ^ 2 / 2 * W i j) +
-          (∑ i : Fin N, ∑ j : Fin N, c j ^ 2 / 2 * W i j) := by
-          simp_rw [← Finset.sum_add_distrib]
-          refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
-    _ = (∑ i : Fin N, ∑ j : Fin N, c i ^ 2 / 2 * W i j) +
           (∑ i : Fin N, ∑ j : Fin N, c i ^ 2 / 2 * W i j) := by
-          congr 1
-          rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by
+          simp_rw [add_div, add_mul, Finset.sum_add_distrib]
+          congr 1; rw [Finset.sum_comm]
+          exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by
             rw [hW_symm j i]
     _ = ∑ i : Fin N, c i ^ 2 * (∑ j : Fin N, W i j) := by
           rw [← Finset.sum_add_distrib]
-          refine Finset.sum_congr rfl fun i _ ↦ ?_
-          rw [← Finset.sum_add_distrib, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun j _ ↦ by ring
+          exact Finset.sum_congr rfl fun i _ ↦ by
+            rw [← Finset.sum_add_distrib, Finset.mul_sum]
+            exact Finset.sum_congr rfl fun j _ ↦ by ring
 
 private theorem finset_sum_Icc_eq_fin {α : Type*} [AddCommMonoid α] (N : ℕ) (f : ℕ → α) :
-    ∑ n ∈ Finset.Icc 1 N, f n = ∑ k : Fin N, f (k.1 + 1) := by
-  symm
-  refine Finset.sum_nbij (fun k : Fin N ↦ k.1 + 1) ?_ ?_ ?_ ?_
-  · intro k _; simp only [Finset.mem_Icc]; omega
-  · intro k₁ _ k₂ _ h; ext; dsimp only at h; omega
-  · intro n hn
-    simp only [Finset.mem_coe, Finset.mem_Icc] at hn
-    exact ⟨⟨n - 1, by omega⟩, Finset.mem_coe.mpr (Finset.mem_univ _), by dsimp; omega⟩
-  · intro _ _; rfl
+    ∑ n ∈ Finset.Icc 1 N, f n = ∑ k : Fin N, f (k.1 + 1) :=
+  (Finset.sum_nbij (fun k : Fin N ↦ k.1 + 1)
+    (fun k _ ↦ Finset.mem_Icc.mpr ⟨by omega, by omega⟩)
+    (fun _ _ _ _ h ↦ Fin.ext (by dsimp at h; omega))
+    (fun n hn ↦ ⟨⟨n - 1, by simp only [Finset.mem_coe, Finset.mem_Icc] at hn; omega⟩,
+      Finset.mem_coe.mpr (Finset.mem_univ _),
+      by simp only [Finset.mem_coe, Finset.mem_Icc] at hn; dsimp; omega⟩)
+    (fun _ _ ↦ rfl)).symm
 
 private theorem finset_sum_Icc_eq_fin_filter {α : Type*} [AddCommMonoid α] {N : ℕ}
     (k : Fin N) (f : ℕ → α) :
-    ∑ n ∈ Finset.Icc 1 (k.1 + 1), f n = ∑ j ∈ Finset.univ.filter (· ≤ k), f (j.1 + 1) := by
-  symm
-  refine Finset.sum_nbij (fun j : Fin N ↦ j.1 + 1) ?_ ?_ ?_ ?_
-  · intro j hj
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fin.le_def] at hj
-    simp only [Finset.mem_Icc]; omega
-  · intro j₁ _ j₂ _ h; ext; dsimp only at h; omega
-  · intro n hn
-    simp only [Finset.mem_coe, Finset.mem_Icc] at hn
-    refine ⟨⟨n - 1, by omega⟩, ?_, by dsimp; omega⟩
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and, Fin.le_def]
-    omega
-  · intro _ _; rfl
+    ∑ n ∈ Finset.Icc 1 (k.1 + 1), f n = ∑ j ∈ Finset.univ.filter (· ≤ k), f (j.1 + 1) :=
+  (Finset.sum_nbij (fun j : Fin N ↦ j.1 + 1)
+    (fun j hj ↦ Finset.mem_Icc.mpr
+      ⟨by omega, by have := (Finset.mem_filter.mp hj).2; rw [Fin.le_def] at this; omega⟩)
+    (fun _ _ _ _ h ↦ Fin.ext (by dsimp at h; omega))
+    (fun n hn ↦ by
+      simp only [Finset.mem_coe, Finset.mem_Icc] at hn
+      exact ⟨⟨n - 1, by omega⟩, by
+        simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and, Fin.le_def]; omega,
+        by dsimp; omega⟩)
+    (fun _ _ ↦ rfl)).symm
 
 private theorem partialSum_eq_sum_ite {Ω 𝕜 : Type*} [RCLike 𝕜] (a : ℕ → 𝕜) (X : ℕ → Ω → 𝕜)
     {N : ℕ} (k : Fin N) (ω : Ω) :
@@ -640,8 +657,8 @@ private theorem partialSum_eq_sum_ite {Ω 𝕜 : Type*} [RCLike 𝕜] (a : ℕ �
   simp_rw [ite_mul, one_mul, zero_mul]
   rw [← Finset.sum_filter]
 
-/-- Real maximal expectation bound (`main.tex:316`, eq. (4)) for a centered real Gaussian
-process. -/
+/-- Real maximal expectation bound (`main.tex:315-316`, Eq. (5), label: `smewqweq234`) for a
+centered real Gaussian process. -/
 theorem gaussian_maximal_abs_le_real
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {a : ℕ → ℝ} {X : ℕ → Ω → ℝ} (hX : IsGaussianProcess X P)
@@ -850,14 +867,14 @@ private theorem exists_angle_grid_cos_mul_norm_le {M : ℕ} (hM : 0 < M) (z : �
     exact Real.strictAntiOn_cos.antitoneOn
       ⟨abs_nonneg _, le_trans hdiff hpiM_le⟩ ⟨by positivity, hpiM_le⟩ hdiff
 
-/-- Complex maximal expectation bound (`main.tex:316`, eq. (4)) for a centered complex Gaussian
-process. -/
+/-- Complex maximal expectation bound (`main.tex:315-316`, Eq. (5), label: `smewqweq234`) for a
+centered complex Gaussian process. -/
 theorem gaussian_maximal_norm_le_complex
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {a : ℕ → ℂ} {X : ℕ → Ω → ℂ} (hX : IsGaussianProcess X P)
     (hmean : ∀ n : ℕ+, ∫ ω, X n ω ∂P = 0) {N : ℕ} (hN : 1 ≤ N) :
     ∫ ω, ((Finset.Icc 1 N).sup' (Finset.nonempty_Icc.mpr hN) fun n ↦ ‖partialSum a X n ω‖) ∂P ≤
-      2 * Real.sqrt 2 * Real.sqrt (∑ n ∈ Finset.Icc 1 N, ∑ m ∈ Finset.Icc 1 N,
+      2 * Real.sqrt (∑ n ∈ Finset.Icc 1 N, ∑ m ∈ Finset.Icc 1 N,
         ‖a n‖ * ‖a m‖ * ‖gramEntry P X n m‖) := by
   have : IsProbabilityMeasure P := hX.isProbabilityMeasure
   have hN0 : 0 < N := by omega
@@ -875,7 +892,7 @@ theorem gaussian_maximal_norm_le_complex
       exact hps.norm
   have hM_bound : ∀ M : ℕ, 0 < M →
       Real.cos (Real.pi / M) * ∫ ω, supNorm ω ∂P ≤
-        2 * Real.sqrt 2 * Real.sqrt (∑ n ∈ Finset.Icc 1 N, ∑ m ∈ Finset.Icc 1 N,
+        2 * Real.sqrt (∑ n ∈ Finset.Icc 1 N, ∑ m ∈ Finset.Icc 1 N,
           ‖a n‖ * ‖a m‖ * ‖gramEntry P X n m‖) := by
     intro M hM
     have : Nonempty (Fin M) := ⟨⟨0, hM⟩⟩
@@ -1291,8 +1308,9 @@ private theorem partialSum_shift {Ω 𝕜 : Type*} [RCLike 𝕜] (a : ℕ → �
   rw [partialSum_sub_partialSum a X (Nat.le_add_right m j), partialSum_def]
   exact sum_Icc_add_left m j fun k ↦ a k * X k ω
 
-/-- **Theorem 2 (real case)** (`main.tex:307-342`): if `(X_n)` is a centered real Gaussian process
-and `∑_{n,m=1}^∞ |a_n| |a_m| |𝔼[X_n X_m]| < ∞`, then `∑_{n=1}^∞ a_n X_n` converges almost surely. -/
+/-- **Theorem 2 (real case)** (`main.tex:307-312`, Eq. (4), label: `Kaziba_enyanya`): if
+`(X_n)` is a centered real Gaussian process and `∑_{n,m=1}^∞ |a_n| |a_m| |𝔼[X_n X_m]| < ∞`, then
+`∑_{n=1}^∞ a_n X_n` converges almost surely. -/
 theorem theorem2_gaussian_ae_convergent_real
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {a : ℕ → ℝ} {X : ℕ → Ω → ℝ} (hX : IsGaussianProcess X P)
@@ -1316,16 +1334,16 @@ theorem theorem2_gaussian_ae_convergent_real
   have hbound := gaussian_maximal_abs_le_real (a := a') hX' hmean' hN
   simpa only [a', X', partialSum_shift, hsum_shift, Real.norm_eq_abs] using hbound
 
-/-- **Theorem 2 (complex case)** (`main.tex:307-342`): if `(X_n)` is a centered complex Gaussian
-process and `∑_{n,m=1}^∞ ‖a_n‖ ‖a_m‖ ‖𝔼[X_n \overline{X_m}]‖ < ∞`, then `∑_{n=1}^∞ a_n X_n`
-converges almost surely. -/
+/-- **Theorem 2 (complex case)** (`main.tex:307-312`, Eq. (4), label: `Kaziba_enyanya`): if `(X_n)`
+is a centered complex Gaussian process and `∑_{n,m=1}^∞ ‖a_n‖ ‖a_m‖ ‖𝔼[X_n \overline{X_m}]‖ < ∞`,
+then `∑_{n=1}^∞ a_n X_n` converges almost surely. -/
 theorem theorem2_gaussian_ae_convergent_complex
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {a : ℕ → ℂ} {X : ℕ → Ω → ℂ} (hX : IsGaussianProcess X P)
     (hmean : ∀ n : ℕ+, ∫ ω, X n ω ∂P = 0)
     (hsum : Summable fun p : ℕ+ × ℕ+ ↦ ‖a p.1‖ * ‖a p.2‖ * ‖gramEntry P X p.1 p.2‖) :
     ∀ᵐ ω ∂P, ∃ s : ℂ, Tendsto (fun N ↦ partialSum a X N ω) atTop (𝓝 s) := by
-  refine ae_convergent_of_shifted_maximal_bound (C := 2 * Real.sqrt 2) (by positivity)
+  refine ae_convergent_of_shifted_maximal_bound (C := 2) (by norm_num)
     (fun n ↦ (hX.hasGaussianLaw_eval n).integrable) hsum fun m N hN ↦ ?_
   let a' : ℕ → ℂ := fun k ↦ a (m + k)
   let X' : ℕ → Ω → ℂ := fun k ω ↦ X (m + k) ω

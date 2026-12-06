@@ -22,9 +22,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Theta Plane-Graph Switching Class Example
 
-This module completes the Section 4 example and Figure `\label{cycle}` (`main.tex:601-689`) of
-Monu Kadyan and Bikash Bhattacharjya, *Switching equivalence of Hermitian adjacency matrices of
-mixed graphs* (`arXiv:2103.13632`), under standard Lean axioms:
+This module completes the Section 4 example and Figure 3 (`main.tex:601-689`) of Monu Kadyan and
+Bikash Bhattacharjya, *Switching equivalence of Hermitian adjacency matrices of mixed graphs*
+(`arXiv:2103.13632`), under standard Lean axioms:
 
 - **Plane graph on $\Theta(n_{11}, n_{12}, n_{22})$**: packages `thetaSurfaceEmbedding` as a
   canonical `PlaneGraph` (`thetaPlaneGraph`) with outer face `0`, inner faces `thetaFace1` ($C_1$)
@@ -43,19 +43,19 @@ mixed graphs* (`arXiv:2103.13632`), under standard Lean axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.13632».thetaPlaneGraph`, `Papers.«arxiv-2103.13632».thetaFace1`,
-  `Papers.«arxiv-2103.13632».thetaFace2`,
-  `Papers.«arxiv-2103.13632».innerEdgeCard_thetaPlaneGraph`.
-- `Papers.«arxiv-2103.13632».thetaGainMatrix`,
-  `Papers.«arxiv-2103.13632».planeGainMatricesThetaEquiv`,
-  `Papers.«arxiv-2103.13632».mem_planeGainMatrices_one_one_iff`,
-  `Papers.«arxiv-2103.13632».mem_planeGainMatrices_one_neg_one_iff`.
-- `Papers.«arxiv-2103.13632».card_switchingClass_thetaGraph_one_one`,
-  `Papers.«arxiv-2103.13632».card_switchingClass_thetaGraph_one_neg_one`,
-  `Papers.«arxiv-2103.13632».card_switchingClasses_thetaGraph`.
-- `Papers.«arxiv-2103.13632».thetaMixedOneOne`, `Papers.«arxiv-2103.13632».thetaMixedOneNegOne`,
-  `Papers.«arxiv-2103.13632».planeGraphs_witness_theta222_one_one`,
-  `Papers.«arxiv-2103.13632».planeGraphs_witness_theta222_one_neg_one`.
+- `Papers.arxiv_2103_13632.thetaPlaneGraph`, `Papers.arxiv_2103_13632.thetaFace1`,
+  `Papers.arxiv_2103_13632.thetaFace2`,
+  `Papers.arxiv_2103_13632.innerEdgeCard_thetaPlaneGraph`.
+- `Papers.arxiv_2103_13632.thetaGainMatrix`,
+  `Papers.arxiv_2103_13632.planeGainMatricesThetaEquiv`,
+  `Papers.arxiv_2103_13632.mem_planeGainMatrices_one_one_iff`,
+  `Papers.arxiv_2103_13632.mem_planeGainMatrices_one_neg_one_iff`.
+- `Papers.arxiv_2103_13632.card_switchingClass_thetaGraph_one_one`,
+  `Papers.arxiv_2103_13632.card_switchingClass_thetaGraph_one_neg_one`,
+  `Papers.arxiv_2103_13632.card_switchingClasses_thetaGraph`.
+- `Papers.arxiv_2103_13632.thetaMixedOneOne`, `Papers.arxiv_2103_13632.thetaMixedOneNegOne`,
+  `Papers.arxiv_2103_13632.planeGraphs_witness_theta222_one_one`,
+  `Papers.arxiv_2103_13632.planeGraphs_witness_theta222_one_neg_one`.
 
 ## Source correspondence
 
@@ -876,11 +876,11 @@ theorem faceGainVec_thetaMixedOneOne {n₁₁ n₁₂ n₂₂ : ℕ}
 along the right outer path forward (`top → right 0 → ...`) and keeping all other edges undirected,
 realizing `y = (1, -1)`. -/
 def thetaMixedOneNegOne (n₁₁ n₁₂ n₂₂ : ℕ) : MixedGraph (thetaGraph n₁₁ n₁₂ n₂₂) where
-  rel u v := (thetaGraph n₁₁ n₁₂ n₂₂).Adj u v ∧
+  edgeSet := Set.ofPred fun (u, v) ↦ (thetaGraph n₁₁ n₁₂ n₂₂).Adj u v ∧
     ¬ (∃ i : Fin n₂₂, i.1 < 2 ∧
       v = thetaRightPt n₁₁ n₁₂ n₂₂ i.castSucc ∧
       u = thetaRightPt n₁₁ n₁₂ n₂₂ i.succ)
-  underlying_iff u v := by
+  underlying_iff' u v := by
     constructor
     · rintro (⟨h, _⟩ | ⟨h, _⟩)
       · exact h
@@ -1043,7 +1043,7 @@ theorem faceGainVec_thetaMixedOneNegOne {n₁₁ n₁₂ n₂₂ : ℕ}
       finset_univ_thetaInnerFace hn₁₁ hn₁₂ hn₂₂,
       Finset.prod_pair (thetaFace1_ne_thetaFace2 hn₁₁ hn₁₂ hn₂₂), h21, h22, one_mul]
 
-/-- Non-vacuity witness instantiating Theorem `\label{sw31}` and Case (1) (`main.tex:670-677`) on
+/-- Non-vacuity witness instantiating Theorem 4.8 and Case (1) (`main.tex:670-677`) on
 `thetaGraph 2 2 2` with `thetaMixedOneOne`, yielding switching class cardinality `51`. -/
 theorem planeGraphs_witness_theta222_one_one :
     let P := thetaPlaneGraph (n₁₁ := 2) (n₁₂ := 2) (n₂₂ := 2) le_rfl le_rfl le_rfl
@@ -1102,5 +1102,8 @@ theorem planeGraphs_witness_theta222_one_neg_one :
   rw [card_switchingClass_thetaGraph_one_neg_one le_rfl le_rfl le_rfl M₁ hy1 hy2, h1, hm1, hI, hnI]
 
 end NonVacuityWitnesses
+
+attribute [nolint defsWithUnderscore] planeGainMatricesThetaEquiv thetaCrossRoot thetaFace1
+  thetaFace2 thetaGainMatrix thetaMixedOneNegOne thetaMixedOneOne thetaPlaneGraph
 
 end Papers.arxiv_2103_13632

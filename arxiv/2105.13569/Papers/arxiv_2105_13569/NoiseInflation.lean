@@ -12,12 +12,11 @@ authors is implied. See README.md. -/
 public import PaperLib.Probability.Concentration.EmpiricalBernstein
 public import PaperLib.Statistics.Nonparametric.PairedSeparation
 public import Papers.arxiv_2105_13569.CoupledDEM
-public import Papers.arxiv_2105_13569.SuperfloeParameterization
 
 /-!
 # Superfloe-Based Lag-$M$ Noise Inflation and Partial Observation Operator
 
-Formalizes the superfloe-based lag-$M$ noise inflation algorithm (``), noise-inflated
+Formalizes the superfloe-based lag-$M$ noise inflation algorithm (Algorithm 2), noise-inflated
 Euler–Maruyama forecast stepping, augmented floe–ocean state vector flattening, and satellite
 trajectory partial observation operator from Section 5.1 and Appendix A Table 2 of Chen, Deng, and
 Stechmann, *Superfloe Parameterization with Physics Constraints for Uncertainty Quantification of
@@ -43,8 +42,8 @@ Sea Ice Floes* (`arXiv:2105.13569`).
   `Papers.arxiv_2105_13569.laggedNoiseInflationBessel_add_const`,
   `Papers.arxiv_2105_13569.laggedNoiseInflationBessel_const_mul`,
   `Papers.arxiv_2105_13569.laggedNoiseInflationBessel_eq_mul`,
-  `Papers.arxiv_2105_13569.laggedNoiseInflation_le_laggedNoiseInflationBessel`: Algorithm
-  `\ref{alg:da}` lag-$M$ difference series $\mathbf{F}_2 - \mathbf{F}_1$, population-normalized
+  `Papers.arxiv_2105_13569.laggedNoiseInflation_le_laggedNoiseInflationBessel`: Algorithm 2
+  lag-$M$ difference series $\mathbf{F}_2 - \mathbf{F}_1$, population-normalized
   and Bessel-corrected sample standard deviation inflation operators, invariance/homogeneity APIs,
   Bessel-factor bridge, and paired-separation bounds.
 * `Papers.arxiv_2105_13569.computeTorqueInflation`,
@@ -78,12 +77,12 @@ Sea Ice Floes* (`arXiv:2105.13569`).
 ## Source correspondence
 
 In `superfloe_arXiv.tex`:
-* Section 5.1 (``, Algorithm `\ref{alg:da}`, lines 617–656): `obsStepLag`,
+* Section 5.1 (Algorithm 2, lines 617–656): `obsStepLag`,
   `laggedDiffSeries`, `laggedNoiseInflation`, `computeTorqueInflation`, `computeForceInflation`,
   `exists_physical_collision_forceInflation_pos`, `exists_physical_collision_torqueInflation_pos`,
   `stepInflatedFloeEuler`, `flattenDEMState`, `unflattenDEMState`, `partialFloeObsOp`,
   `partialObsPosXVec`, `partialObsPosYVec`, `partialObsAngleVec`.
-* Appendix A Table 2 (``, lines 836, 840–841): `table2_obsStep_discrepancy`.
+* Appendix A Table 2 (lines 836, 840–841): `table2_obsStep_discrepancy`.
 
 ## Formalization notes
 
@@ -93,20 +92,20 @@ In `superfloe_arXiv.tex`:
   formalized in `Papers.arxiv_2105_13569.table2_obsStep_discrepancy`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_13569
 
 open ProbabilityTheory Real
 open scoped BigOperators Matrix
 
-/-! ### 1. Superfloe-Based Lag-$M$ Noise Inflation (``, Section 5.1) -/
+/-! ### 1. Superfloe-Based Lag-$M$ Noise Inflation (Algorithm 2, Section 5.1) -/
 
 /-- Number of numerical integration steps per observation window
 $M = \lfloor \Delta t^{\mathrm{obs}} / \Delta t \rfloor$. -/
 noncomputable def obsStepLag (dtObs dt : ℝ) : ℕ := ⌊dtObs / dt⌋₊
 
-theorem obsStepLag_def (dtObs dt : ℝ) : obsStepLag dtObs dt = ⌊dtObs / dt⌋₊ := rfl
+theorem obsStepLag_def (dtObs dt : ℝ) : obsStepLag dtObs dt = ⌊dtObs / dt⌋₊ := by rfl
 
 /-- **Observational step-size conversion discrepancy**: at $\Delta t = 25\,\mathrm{s}$,
 $100 \Delta t = 2500\,\mathrm{s} = 25 / 36\,\mathrm{h} \ne 1.4\,\mathrm{h} = 5040\,\mathrm{s}$,
@@ -130,14 +129,14 @@ def laggedDiffSeries (N M : ℕ) (f : Fin N → ℝ) (k : Fin (N - M)) : ℝ :=
   f ⟨k.1 + M, by omega⟩ - f ⟨k.1, by omega⟩
 
 theorem laggedDiffSeries_def (N M : ℕ) (f : Fin N → ℝ) (k : Fin (N - M)) :
-    laggedDiffSeries N M f k = f ⟨k.1 + M, by omega⟩ - f ⟨k.1, by omega⟩ := rfl
+    laggedDiffSeries N M f k = f ⟨k.1 + M, by omega⟩ - f ⟨k.1, by omega⟩ := by rfl
 
 /-- Lag-$M$ noise inflation standard deviation $\mathrm{StdDev}(\mathbf{F}_2 - \mathbf{F}_1)$. -/
 noncomputable def laggedNoiseInflation (N M : ℕ) (f : Fin N → ℝ) : ℝ :=
   sampleStdDev (laggedDiffSeries N M f)
 
 theorem laggedNoiseInflation_def (N M : ℕ) (f : Fin N → ℝ) :
-    laggedNoiseInflation N M f = sampleStdDev (laggedDiffSeries N M f) := rfl
+    laggedNoiseInflation N M f = sampleStdDev (laggedDiffSeries N M f) := by rfl
 
 theorem laggedNoiseInflation_nonneg (N M : ℕ) (f : Fin N → ℝ) :
     0 ≤ laggedNoiseInflation N M f :=
@@ -179,7 +178,7 @@ noncomputable def laggedNoiseInflationBessel (N M : ℕ) (f : Fin N → ℝ) : �
   unbiasedSampleStdDev (laggedDiffSeries N M f)
 
 theorem laggedNoiseInflationBessel_def (N M : ℕ) (f : Fin N → ℝ) :
-    laggedNoiseInflationBessel N M f = unbiasedSampleStdDev (laggedDiffSeries N M f) := rfl
+    laggedNoiseInflationBessel N M f = unbiasedSampleStdDev (laggedDiffSeries N M f) := by rfl
 
 theorem laggedNoiseInflationBessel_nonneg (N M : ℕ) (f : Fin N → ℝ) :
     0 ≤ laggedNoiseInflationBessel N M f :=
@@ -247,7 +246,7 @@ theorem computeTorqueInflation_def {ι : Type*} (p : ι → ι → FloeContactPa
     (superSet : Finset ι) (geom : ι → CylindricalFloe) (N M : ℕ)
     (stSeq : Fin N → ι → FloeState) (l : ι) :
     computeTorqueInflation p superSet geom N M stSeq l =
-      laggedNoiseInflation N M (fun j ↦ subgridContactTorque p superSet geom (stSeq j) l) := rfl
+      laggedNoiseInflation N M (fun j ↦ subgridContactTorque p superSet geom (stSeq j) l) := by rfl
 
 /-- Nonnegativity of the rotational torque noise inflation coefficient. -/
 theorem computeTorqueInflation_nonneg {ι : Type*} (p : ι → ι → FloeContactParams)
@@ -277,7 +276,7 @@ theorem computeForceInflation_def {ι : Type*} (p : ι → ι → FloeContactPar
     (superSet : Finset ι) (geom : ι → CylindricalFloe) (N M : ℕ)
     (stSeq : Fin N → ι → FloeState) (l : ι) (c : Fin 2) :
     computeForceInflation p superSet geom N M stSeq l c =
-      laggedNoiseInflation N M (fun j ↦ subgridContactForce p superSet geom (stSeq j) l c) := rfl
+      laggedNoiseInflation N M (fun j ↦ subgridContactForce p superSet geom (stSeq j) l c) := by rfl
 
 /-- Coordinatewise nonnegativity of the translational contact-force noise inflation vector. -/
 theorem computeForceInflation_coord_nonneg {ι : Type*} (p : ι → ι → FloeContactParams)
@@ -372,7 +371,7 @@ theorem exists_physical_collision_forceInflation_pos :
     rw [subgridContactForce_def, totalContactForce_def, Finset.sum_singleton,
       pairwiseContactForce_def, PiLp.add_apply, normalContactForce_def, tangentialContactForce_def,
       PiLp.smul_apply, PiLp.smul_apply, htan_vec0, smul_zero, add_zero, hnorm_vec]
-    have hn0 : (!₂[(1 : ℝ), 0] : EuclideanSpace ℝ (Fin 2)) 0 = 1 := rfl
+    have hn0 : (!₂[(1 : ℝ), 0] : EuclideanSpace ℝ (Fin 2)) 0 = 1 := by rfl
     rw [hn0, smul_eq_mul, mul_one, normalContactForceScalar_def,
       ite_eq_left_iff.mpr fun hnot ↦ absurd ⟨hcol_ne, hcol_ov⟩ hnot]
     have hE : table2ContactParams.youngModulus = 125000000 := by rw [table2ContactParams_def]
@@ -468,7 +467,7 @@ theorem stepInflatedFloeEuler_def (floe : CylindricalFloe) (st : FloeState)
     (dWv : EuclideanSpace ℝ (Fin 2)) (dWω : ℝ) :
     stepInflatedFloeEuler floe st fContact τContact d₀ ρo uO vortZ dt σForce σTorque dWv dWω =
       stepFloeStateEuler floe st fContact τContact d₀ ρo uO vortZ dt
-        (WithLp.toLp 2 fun c : Fin 2 ↦ σForce c * dWv c) (σTorque * dWω) := rfl
+        (WithLp.toLp 2 fun c : Fin 2 ↦ σForce c * dWv c) (σTorque * dWω) := by rfl
 
 /-- When both force and torque inflation coefficients vanish, `stepInflatedFloeEuler` reduces
 identically to the uninflated step `stepFloeStateEuler ... 0 0`. -/
@@ -480,7 +479,7 @@ theorem stepInflatedFloeEuler_zero_inflation (floe : CylindricalFloe) (st : Floe
       stepFloeStateEuler floe st fContact τContact d₀ ρo uO vortZ dt 0 0 := by
   have hz : (WithLp.toLp 2 fun c : Fin 2 ↦ (0 : EuclideanSpace ℝ (Fin 2)) c * dWv c) = 0 := by
     ext c; simp
-  rw [stepInflatedFloeEuler_def, hz, zero_mul]
+  rw [stepInflatedFloeEuler_def floe st, hz, zero_mul]
 
 /-! ### 2. Augmented State Vector & Partial Observation Operator (Section 5.1, lines 646–656) -/
 
@@ -517,7 +516,7 @@ theorem flattenDEMState_def (Lt Ko : ℕ) (s : DEMSystemState Lt Ko)
           have hdim : idx.1 < 6 * Lt + 2 * Ko := by simpa [demStateDim_def] using idx.2
           omega
         if mIdx % 2 = 0 then (s.oceanModes ⟨mIdx / 2, by omega⟩).re
-        else (s.oceanModes ⟨mIdx / 2, by omega⟩).im := rfl
+        else (s.oceanModes ⟨mIdx / 2, by omega⟩).im := by rfl
 
 /-- Inverse unflattening map reconstructing `DEMSystemState Lt Ko` from a flattened vector. -/
 noncomputable def unflattenDEMState (Lt Ko : ℕ) (v : Fin (demStateDim Lt (2 * Ko)) → ℝ) :
@@ -540,7 +539,7 @@ theorem unflattenDEMState_def (Lt Ko : ℕ) (v : Fin (demStateDim Lt (2 * Ko)) �
           v ⟨4 * Lt + l.1, by rw [demStateDim_def]; omega⟩],
         v ⟨5 * Lt + l.1, by rw [demStateDim_def]; omega⟩⟩,
        fun k ↦ ⟨v ⟨6 * Lt + 2 * k.1, by rw [demStateDim_def]; omega⟩,
-        v ⟨6 * Lt + 2 * k.1 + 1, by rw [demStateDim_def]; omega⟩⟩⟩ := rfl
+        v ⟨6 * Lt + 2 * k.1 + 1, by rw [demStateDim_def]; omega⟩⟩⟩ := by rfl
 
 /-- Left inversion: `unflattenDEMState` recovers every `DEMSystemState` from `flattenDEMState`. -/
 theorem unflattenDEMState_flattenDEMState (Lt Ko : ℕ) (s : DEMSystemState Lt Ko) :
@@ -556,8 +555,8 @@ theorem unflattenDEMState_flattenDEMState (Lt Ko : ℕ) (s : DEMSystemState Lt K
     have h5 : ¬ 5 * Lt + l.1 < Lt ∧ ¬ 5 * Lt + l.1 < 2 * Lt ∧ ¬ 5 * Lt + l.1 < 3 * Lt ∧
         ¬ 5 * Lt + l.1 < 4 * Lt ∧ ¬ 5 * Lt + l.1 < 5 * Lt ∧ 5 * Lt + l.1 < 6 * Lt := by omega
     refine FloeState.ext ?_ ?_ ?_ ?_ <;> (try (ext i; fin_cases i)) <;>
-      simp only [unflattenDEMState_def, flattenDEMState_def, hl, h1, h2, h3, h4, h5, ↓reduceDIte,
-        Nat.add_sub_cancel_left] <;> rfl
+      simp only [unflattenDEMState_def, flattenDEMState_def Lt Ko s, hl, h1, h2, h3, h4, h5,
+        ↓reduceDIte, Nat.add_sub_cancel_left] <;> rfl
   · have h6 : ∀ n, ¬ 6 * Lt + n < Lt ∧ ¬ 6 * Lt + n < 2 * Lt ∧ ¬ 6 * Lt + n < 3 * Lt ∧
         ¬ 6 * Lt + n < 4 * Lt ∧ ¬ 6 * Lt + n < 5 * Lt ∧ ¬ 6 * Lt + n < 6 * Lt := fun n ↦ by omega
     refine Complex.ext ?_ ?_ <;> simp only [unflattenDEMState_def, flattenDEMState_def,
@@ -600,10 +599,10 @@ noncomputable def demStateEquiv (Lt Ko : ℕ) :
   right_inv := flattenDEMState_unflattenDEMState Lt Ko
 
 @[simp] theorem demStateEquiv_apply (Lt Ko : ℕ) (s : DEMSystemState Lt Ko) :
-    demStateEquiv Lt Ko s = flattenDEMState Lt Ko s := rfl
+    demStateEquiv Lt Ko s = flattenDEMState Lt Ko s := by rfl
 
 @[simp] theorem demStateEquiv_symm_apply (Lt Ko : ℕ) (v : Fin (demStateDim Lt (2 * Ko)) → ℝ) :
-    (demStateEquiv Lt Ko).symm v = unflattenDEMState Lt Ko v := rfl
+    (demStateEquiv Lt Ko).symm v = unflattenDEMState Lt Ko v := by rfl
 
 /-- Partial observation projection extracting the positions and angles of the first `L₀` large
 floes while leaving velocities, angular velocities, small floes, and ocean modes unobserved. -/
@@ -615,7 +614,7 @@ def partialFloeObsOp {L₀ Lt Ko : ℕ} (hle : L₀ ≤ Lt) (s : DEMSystemState 
 theorem partialFloeObsOp_def {L₀ Lt Ko : ℕ} (hle : L₀ ≤ Lt) (s : DEMSystemState Lt Ko) :
     partialFloeObsOp hle s =
       ⟨fun l ↦ (s.floes ⟨l.1, lt_of_lt_of_le l.2 hle⟩).pos,
-       fun l ↦ (s.floes ⟨l.1, lt_of_lt_of_le l.2 hle⟩).angle⟩ := rfl
+       fun l ↦ (s.floes ⟨l.1, lt_of_lt_of_le l.2 hle⟩).angle⟩ := by rfl
 
 /-- `partialFloeObsOp` is invariant to all floe velocities, angular velocities, and ocean Fourier
 modes (confirming that ocean recovery in EAKF relies entirely on forecast cross-covariances). -/
@@ -641,7 +640,7 @@ def partialObsPosXVec (Lt Ko : ℕ) {L₀ : ℕ} (l : Fin L₀)
 
 theorem partialObsPosXVec_def (Lt Ko : ℕ) {L₀ : ℕ} (l : Fin L₀)
     (idx : Fin (demStateDim Lt (2 * Ko))) :
-    partialObsPosXVec Lt Ko l idx = if idx.1 = l.1 then 1 else 0 := rfl
+    partialObsPosXVec Lt Ko l idx = if idx.1 = l.1 then 1 else 0 := by rfl
 
 /-- Exact bridge between the linear functional `partialObsPosXVec` on `flattenDEMState` and the
 structured trajectory observation operator `partialFloeObsOp` on the $x$-position of floe `l`. -/
@@ -666,7 +665,7 @@ def partialObsPosYVec (Lt Ko : ℕ) {L₀ : ℕ} (l : Fin L₀)
     (idx : Fin (demStateDim Lt (2 * Ko))) : ℝ := if idx.1 = Lt + l.1 then 1 else 0
 theorem partialObsPosYVec_def (Lt Ko : ℕ) {L₀ : ℕ} (l : Fin L₀)
     (idx : Fin (demStateDim Lt (2 * Ko))) :
-    partialObsPosYVec Lt Ko l idx = if idx.1 = Lt + l.1 then 1 else 0 := rfl
+    partialObsPosYVec Lt Ko l idx = if idx.1 = Lt + l.1 then 1 else 0 := by rfl
 
 /-- Bridge from `partialObsPosYVec` on `flattenDEMState` to `(partialFloeObsOp hle s).pos l 1`. -/
 theorem dotProduct_partialObsPosYVec_flattenDEMState {L₀ Lt Ko : ℕ} (hle : L₀ ≤ Lt)
@@ -685,7 +684,7 @@ def partialObsAngleVec (Lt Ko : ℕ) {L₀ : ℕ} (l : Fin L₀)
     (idx : Fin (demStateDim Lt (2 * Ko))) : ℝ := if idx.1 = 2 * Lt + l.1 then 1 else 0
 theorem partialObsAngleVec_def (Lt Ko : ℕ) {L₀ : ℕ} (l : Fin L₀)
     (idx : Fin (demStateDim Lt (2 * Ko))) :
-    partialObsAngleVec Lt Ko l idx = if idx.1 = 2 * Lt + l.1 then 1 else 0 := rfl
+    partialObsAngleVec Lt Ko l idx = if idx.1 = 2 * Lt + l.1 then 1 else 0 := by rfl
 
 /-- Bridge from `partialObsAngleVec` on `flattenDEMState` to `(partialFloeObsOp hle s).angle l`. -/
 theorem dotProduct_partialObsAngleVec_flattenDEMState {L₀ Lt Ko : ℕ} (hle : L₀ ≤ Lt)

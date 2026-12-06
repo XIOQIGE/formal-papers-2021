@@ -43,9 +43,8 @@ From `main.tex` (`arXiv:2105.05341v1`), Section 3.4:
 
 ## Formalization notes
 
-See `Papers/arxiv_2105_05341/README.md` (`## Formalization Notes`) for the Case-1 note on
-Theorem 2 and `MultiChangeConsistency.lean` for the repaired theorem
-`multi_change_point_consistency`.
+See `README.md` (`## Formalization Notes`) for the mathematical note on Theorem 2 and
+`MultiChangeConsistency.lean` for the repaired theorem `multi_change_point_consistency`.
 -/
 
 public section

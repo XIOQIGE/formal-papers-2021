@@ -3,20 +3,23 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frederik Geth and James Foster,
    "Improving Optimal Power Flow Relaxations Using 3-Cycle Second-Order Cone Constraints",
-   arXiv:2104.06695 (UnbalancedSDPSOC.tex), https://arxiv.org/abs/2104.06695.
+   arXiv:2104.06695v1 (UnbalancedSDPSOC.tex), https://arxiv.org/abs/2104.06695.
    Original paper copyright (c) 2021 Frederik Geth and James Foster, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
    and proofs translated and formalized in Lean 4; no endorsement by the original authors or
    copyright holders is implied. See README.md. -/
 
-public import Papers.arxiv_2104_06695.KimKojima
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import PaperLib.Optimization.Conic.SecondOrderCone
+public import Papers.arxiv_2104_06695.Defs
+
+import Papers.arxiv_2104_06695.KimKojima
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
 # Three-Bus Voltage Matrix, Principal-Minor SOCs, and Parameterized Kim–Kojima 3-Cycle SOCs
 
-This module formalizes Section 3 of Geth and Foster (`arXiv:2104.06695`, `UnbalancedSDPSOC.tex`)
+This module formalizes Section 3 of Geth and Foster (`arXiv:2104.06695v1`, `UnbalancedSDPSOC.tex`)
 inside `namespace Papers.arxiv_2104_06695`, applying the complex Kim–Kojima–Yamashita relaxation
 (`Papers.arxiv_2104_06695.KimKojima`) to a $3 \times 3$ Hermitian positive semidefinite lifted
 voltage matrix
@@ -37,34 +40,31 @@ on `Matrix (Fin 3) (Fin 3) ℂ` (using the shared definitions `voltageOuter3`, `
    positive semidefinite (`posSemidef_voltageOuter3`), matching the paper's `W`-variable
    parameterization `M 0 1 = W₁₂`, `M 0 2 = W₁₃`, `M 1 2 = W₂₃`, and real diagonal entries
    `W₁₁, W₂₂, W₃₃`.
-2. **2×2 principal-minor SOC constraints** (Section 3.1,
-   `\eqref{eq_pm_aabb_leq}`–`\eqref{eq_pm_ccbb_leq}`): derived directly by specializing
-   `kimKojima_ineq_diag` to one-hot vectors `c = [1, 0]ᵀ` and `[0, 1]ᵀ`, yielding the three
-   principal-minor rotated SOC inequalities
+2. **2×2 principal-minor SOC constraints** (Section 3.1, `UnbalancedSDPSOC.tex`, lines 438–445):
+   derived directly by specializing `kimKojima_ineq_diag` to one-hot vectors `c = [1, 0]ᵀ` and
+   `[0, 1]ᵀ`, yielding the three principal-minor rotated SOC inequalities
    $(W_{ij}^{\mathrm{re}})^2 + (W_{ij}^{\mathrm{im}})^2
      \le W_{ii}^{\mathrm{re}} W_{jj}^{\mathrm{re}}$.
-3. **Parameterized Kim–Kojima 3-cycle SOC families** (Section 3.2,
-   `\eqref{eq_kk_aa_relax}`–`\eqref{eq_kk_cc_relax}` and
-   `\eqref{eq_kk_aa_frob}`–`\eqref{eq_kk_cc_frob}`): using the normalized complex direction vector
-   `polarDirVec r θ = [1, r e^{iθ}]ᵀ` for each of the three diagonal pivots `0, 1, 2`, we prove
-   all three linear Frobenius nonnegativity inequalities `\eqref{eq_kk_aa_frob}`–
-   `\eqref{eq_kk_cc_frob}` (`frobFormPivot0_nonneg`–`frobFormPivot2_nonneg`) together with all
-   three parameterized SOC inequalities `\eqref{eq_kk_aa_relax}`–`\eqref{eq_kk_cc_relax}`
-   (`kimSocPivot0_of_posSemidef`–`kimSocPivot2_of_posSemidef`) for every positive semidefinite
-   `M : Matrix (Fin 3) (Fin 3) ℂ` and arbitrary `r θ : ℝ` (as well as every 3-bus principal
-   submatrix of an arbitrary $N$-bus PSD matrix in `kimSoc_submatrix3_of_posSemidef`).
+3. **Parameterized Kim–Kojima 3-cycle SOC families** (Section 3.2, `UnbalancedSDPSOC.tex`,
+   lines 479–506): using the normalized complex direction vector `polarDirVec r θ = [1, r e^{iθ}]ᵀ`
+   for each of the three diagonal pivots `0, 1, 2`, we prove all three linear Frobenius
+   nonnegativity inequalities (`frobFormPivot0_nonneg`–`frobFormPivot2_nonneg`, lines 503–505)
+   together with all three parameterized SOC inequalities
+   (`kimSocPivot0_of_posSemidef`–`kimSocPivot2_of_posSemidef`, lines 479–500) for every positive
+   semidefinite `M : Matrix (Fin 3) (Fin 3) ℂ` and arbitrary `r θ : ℝ` (as well as every 3-bus
+   principal submatrix of an arbitrary $N$-bus PSD matrix in `kimSoc_submatrix3_of_posSemidef`).
 4. **Conic membership and $r = 0$ reduction**: we verify that each of the three parameterized
    inequalities defines membership in `ProperCone.rotatedSecondOrderCone (EuclideanSpace ℝ (Fin 2))`
    via `kimSocPivot0Vec`–`kimSocPivot2Vec`, and that setting `r = 0` recovers the $2 \times 2$
-   principal minor SOC constraints `\eqref{eq_pm_aabb_leq}`–`\eqref{eq_pm_ccbb_leq}` both for the
-   first-element-normalized parameterization (`kimSocPivot0_zero_iff_pmSoc01`–
-   `kimSocPivot2_zero_iff_pmSoc02`) and for the second-element-normalized parameterization
-   (`kimSoc_second_scaled_zero_iff_pmSoc`, `kimSoc_second_scaled_of_posSemidef`).
+   principal minor SOC constraints (lines 438–445) both for the first-element-normalized
+   parameterization (`kimSocPivot0_zero_iff_pmSoc01`–`kimSocPivot2_zero_iff_pmSoc02`) and for the
+   second-element-normalized parameterization (`kimSoc_second_scaled_zero_iff_pmSoc`,
+   `kimSoc_second_scaled_of_posSemidef`).
 5. **Strict tightening over PM SOC**: `exists_hermitian_pmSoc_not_kimSoc` proves that the
    Kim–Kojima 3-cycle SOC family strictly tightens the $2 \times 2$ PM SOC relaxation by
-   exhibiting a concrete $3 \times 3$ Hermitian matrix `M` satisfying all three PM SOCs
-   `\eqref{eq_pm_aabb_leq}`–`\eqref{eq_pm_ccbb_leq}` (with equality, positive diagonals, and
-   nonnegative linear Frobenius forms) while violating `\eqref{eq_kk_aa_relax}` at `r = 1, θ = 0`.
+   exhibiting a concrete $3 \times 3$ Hermitian matrix `M` satisfying all three PM SOCs (with
+   equality, positive diagonals, and nonnegative linear Frobenius forms) while violating
+   `kimSocPivot0` (`UnbalancedSDPSOC.tex`, line 485) at `r = 1, θ = 0`.
 
 ## Main declarations
 
@@ -90,13 +90,12 @@ on `Matrix (Fin 3) (Fin 3) ℂ` (using the shared definitions `voltageOuter3`, `
 - `UnbalancedSDPSOC.tex`, Section 3:
   - Voltage outer product (lines 402–418): `posSemidef_voltageOuter3`, `voltageOuter3_diag_re`,
     `voltageOuter3_diag_im`.
-  - Section 3.1, `\eqref{eq_pm_aabb_leq}`, `\eqref{eq_pm_ccaa_leq}`, `\eqref{eq_pm_ccbb_leq}`
-    (lines 438–445): `pmSoc01_of_posSemidef`, `pmSoc02_of_posSemidef`, `pmSoc12_of_posSemidef`.
-  - Section 3.2, `\eqref{eq_kk_aa_relax}`, `\eqref{eq_kk_bb_relax}`, `\eqref{eq_kk_cc_relax}`
-    (lines 479–500): `kimSocPivot0_of_posSemidef`, `kimSocPivot1_of_posSemidef`,
-    `kimSocPivot2_of_posSemidef`.
-  - Section 3.2, `\eqref{eq_kk_aa_frob}`, `\eqref{eq_kk_bb_frob}`, `\eqref{eq_kk_cc_frob}`
-    (lines 502–506): `frobFormPivot0_nonneg`, `frobFormPivot1_nonneg`, `frobFormPivot2_nonneg`.
+  - Section 3.1, 2×2 PM SOCs (lines 438–445): `pmSoc01_of_posSemidef`, `pmSoc02_of_posSemidef`,
+    `pmSoc12_of_posSemidef`.
+  - Section 3.2, Kim–Kojima 3-cycle SOCs (lines 479–500): `kimSocPivot0_of_posSemidef`,
+    `kimSocPivot1_of_posSemidef`, `kimSocPivot2_of_posSemidef`.
+  - Section 3.2, Frobenius linear inequalities (lines 502–506): `frobFormPivot0_nonneg`,
+    `frobFormPivot1_nonneg`, `frobFormPivot2_nonneg`.
   - Section 3.2, $r = 0$ recovery remark (line 510): `kimSocPivot0_zero_iff_pmSoc01`,
     `kimSocPivot1_zero_iff_pmSoc01`, `kimSocPivot2_zero_iff_pmSoc02`,
     `kimSoc_second_scaled_zero_iff_pmSoc`, `kimSoc_second_scaled_of_posSemidef`.
@@ -105,12 +104,10 @@ on `Matrix (Fin 3) (Fin 3) ℂ` (using the shared definitions `voltageOuter3`, `
 
 ## Source notes
 
-None. Note that in `\eqref{eq_kk_bb_relax}` and `\eqref{eq_kk_cc_relax}`, the paper's off-diagonal
+None. Note that in `UnbalancedSDPSOC.tex`, lines 488–500, the paper's off-diagonal
 parameterization uses $\mathbf{c} = [1, r e^{i\theta}]^{\mathrm{T}}$ on the ordered complementary
-pair $(1, 3)$ and $(1, 2)$ respectively; every sign in
-`\eqref{eq_kk_aa_relax}`–`\eqref{eq_kk_cc_relax}` and
-`\eqref{eq_kk_aa_frob}`–`\eqref{eq_kk_cc_frob}` matches the complex Hermitian matrix convention
-$M_{ij} = W_{ij}^{\mathrm{re}} + i W_{ij}^{\mathrm{im}}$ for $i < j$ identically.
+pair $(1, 3)$ and $(1, 2)$ respectively; every sign in lines 479–506 matches the complex Hermitian
+matrix convention $M_{ij} = W_{ij}^{\mathrm{re}} + i W_{ij}^{\mathrm{im}}$ for $i < j$ identically.
 -/
 
 public section

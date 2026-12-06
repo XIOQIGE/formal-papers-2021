@@ -59,8 +59,8 @@ convergence hypotheses of Sections 3–5, proved under standard Lean axioms:
 ## Source correspondence
 
 - `SGPMNonMon4Junho2021.tex` (`arXiv:2106.04786v1`), Section 6
-  (lines 898–930, `\eqref{spg}`) and Sections 3–5 (``,
-  `\eqref{eq:TolArm}`).
+  (`SGPMNonMon4Junho2021.tex:898–930`, spectral BB rule at lines 917–923) and Sections 3–5
+  (Algorithm 2 at lines 406–480, Eq. (17) at line 412).
 
 ## Formalization Notes
 
@@ -81,6 +81,7 @@ section SvecPullback
 /-- Linear isometric equivalence identifying the symmetric matrix submodule
 `selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℝ)` equipped with the Frobenius inner product
 with `EuclideanSpace ℝ (Fin (n * (n + 1) / 2))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def svecEuclideanEquiv (n : ℕ) :
     selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℝ) ≃ₗᵢ[ℝ]
       EuclideanSpace ℝ (Fin (n * (n + 1) / 2)) :=
@@ -108,10 +109,11 @@ theorem spectralBBAlpha_svecEuclideanEquiv (n : ℕ) (p : InexProjSGPParameters)
     (S Y : selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℝ)) :
     spectralBBAlpha p (svecEuclideanEquiv n S) (svecEuclideanEquiv n Y) =
       spectralBBAlpha p S Y := by
-  simp only [spectralBBAlpha_def, svecEuclideanEquiv_inner_map]
+  simp only [spectralBBAlpha_def p, svecEuclideanEquiv_inner_map]
 
 /-- Pulled-back least-squares plus Rosenbrock matrix objective on
 `EuclideanSpace ℝ (Fin (n * (n + 1) / 2))` via `(svecEuclideanEquiv n).symm`. -/
+@[nolint defsWithUnderscore]
 noncomputable def expObjFunVec {m n : ℕ} (A B : Matrix (Fin m) (Fin n) ℝ) (c : ℝ)
     (v : EuclideanSpace ℝ (Fin (n * (n + 1) / 2))) : ℝ :=
   expObjFun A B c ((svecEuclideanEquiv n).symm v : Matrix (Fin n) (Fin n) ℝ)
@@ -130,6 +132,7 @@ theorem expObjFunVec_apply {m n : ℕ} (A B : Matrix (Fin m) (Fin n) ℝ) (c : �
 
 /-- Pulled-back box-constrained symmetric diagonally dominant feasible set in
 `EuclideanSpace ℝ (Fin (n * (n + 1) / 2))`. -/
+@[nolint defsWithUnderscore]
 def problemISetVec {n : ℕ} (L U : Matrix (Fin n) (Fin n) ℝ) :
     Set (EuclideanSpace ℝ (Fin (n * (n + 1) / 2))) :=
   {v | ((svecEuclideanEquiv n).symm v : Matrix (Fin n) (Fin n) ℝ) ∈ problemISet L U}
@@ -143,6 +146,7 @@ theorem mem_problemISetVec_iff {n : ℕ} {L U : Matrix (Fin n) (Fin n) ℝ}
 
 /-- Pulled-back unit-trace spectrahedron feasible set in
 `EuclideanSpace ℝ (Fin (n * (n + 1) / 2))`. -/
+@[nolint defsWithUnderscore]
 def unitTraceSpectrahedronVec (n : ℕ) :
     Set (EuclideanSpace ℝ (Fin (n * (n + 1) / 2))) :=
   {v | ((svecEuclideanEquiv n).symm v : Matrix (Fin n) (Fin n) ℝ) ∈ unitTraceSpectrahedron n}
@@ -242,7 +246,8 @@ theorem unitTraceSpectrahedronVec_nonempty (n : ℕ) [NeZero n] :
     ⟨((1 : ℝ) / n) • (1 : Matrix (Fin n) (Fin n) ℝ),
       Matrix.isHermitian_iff_isSelfAdjoint.mp hsymm⟩
   refine ⟨svecEuclideanEquiv n X0, ?_⟩
-  rw [mem_unitTraceSpectrahedronVec_iff, (svecEuclideanEquiv n).symm_apply_apply]
+  rw [mem_unitTraceSpectrahedronVec_iff, (svecEuclideanEquiv n).symm_apply_apply,
+    mem_unitTraceSpectrahedron_iff]
   refine ⟨Matrix.PosSemidef.one.smul (div_nonneg zero_le_one (Nat.cast_nonneg n)), ?_⟩
   rw [Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul]
   have hn : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne n)
@@ -265,10 +270,11 @@ theorem exists_problemII_fin2_witness :
   have hX0_eq : X0 = (1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
     ext i j; fin_cases i <;> fin_cases j <;> simp [X0]
   have hX0_spec : X0 ∈ unitTraceSpectrahedron 2 := by
-    rw [hX0_eq]
+    rw [hX0_eq, mem_unitTraceSpectrahedron_iff]
     refine ⟨Matrix.PosSemidef.one.smul (by norm_num), ?_⟩
     rw [Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin]; norm_num
   have hX0_probI : X0 ∈ problemISet (0 : Matrix (Fin 2) (Fin 2) ℝ) 1 := by
+    rw [mem_problemISet_iff, mem_sddPlusSet_iff]
     refine ⟨⟨by rw [Matrix.IsSymm]; ext i j; fin_cases i <;> fin_cases j <;> simp [X0],
       fun i ↦ by fin_cases i <;> simp [X0]⟩, fun i j ↦ ?_⟩
     fin_cases i <;> fin_cases j <;> simp [X0] <;> norm_num
@@ -373,7 +379,7 @@ private lemma witnessQuadObj_props :
       ring
     dsimp only [witnessQuadObj]; linarith [sq_nonneg ‖y - x‖]
   have hx0 : (0 : EuclideanSpace ℝ (Fin 2)) ∈ solutionSet witnessQuadObj witnessBoxSet := by
-    refine ⟨fun i ↦ by fin_cases i <;> simp, isMinOn_iff.mpr fun y _ ↦ ?_⟩
+    refine mem_solutionSet_iff.mpr ⟨fun i ↦ by fin_cases i <;> simp, isMinOn_iff.mpr fun y _ ↦ ?_⟩
     simp only [witnessQuadObj, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
       mul_zero]
     positivity
@@ -451,7 +457,7 @@ private lemma witnessTraj_mem_inexactProjR (k : ℕ) :
   have hx0_val : ∀ m, witnessTraj.x m 0 = (1 / 2 : ℝ) ^ m := fun _ ↦ rfl
   have hx1_val : ∀ m, witnessTraj.x m 1 = (1 / 2 : ℝ) ^ m := fun _ ↦ rfl
   have hw_eq : witnessTraj.w k = witnessTraj.x (k + 1) := rfl
-  refine ⟨hw_eq ▸ witnessTraj_x_mem (k + 1), fun y hy ↦ ?_⟩
+  refine mem_inexactProjR_iff.mpr ⟨hw_eq ▸ witnessTraj_x_mem (k + 1), fun y hy ↦ ?_⟩
   change ⟪(witnessScalingMat k).toEuclideanLin
       ((witnessTraj.x k - (1 : ℝ) • (witnessScalingMat k)⁻¹.toEuclideanLin
         (gradient witnessQuadObj (witnessTraj.x k))) - witnessTraj.w k),
@@ -547,6 +553,7 @@ private lemma witnessTraj_isAlgRun :
   have hx0_val : ∀ k, witnessTraj.x k 0 = (1 / 2 : ℝ) ^ k := fun _ ↦ rfl
   have hx1_val : ∀ k, witnessTraj.x k 1 = (1 / 2 : ℝ) ^ k := fun _ ↦ rfl
   have hw_eq : ∀ k, witnessTraj.w k = witnessTraj.x (k + 1) := fun _ ↦ rfl
+  rw [InexProjSGPTrajectory.isAlgRun_iff]
   refine ⟨hp, witnessTraj_x_mem 0, by norm_num [witnessTraj], fun k ↦ ?_⟩
   have hgrad_inner : ⟪gradient witnessQuadObj (witnessTraj.x k),
       witnessTraj.w k - witnessTraj.x k⟫_ℝ = -(1 / 2 : ℝ) ^ (2 * k) := by
@@ -567,6 +574,7 @@ private lemma witnessTraj_isAlgRun :
     have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) heq
     rw [hw_eq, hx0_val, hx0_val, pow_succ] at h0
     linarith [pow_pos (by norm_num : (0 : ℝ) < 1 / 2) k]
+  rw [InexProjSGPTrajectory.isStep_iff, InexProjSGPTrajectory.isStep1_iff]
   refine ⟨⟨by norm_num [witnessParams, witnessTraj], by norm_num [witnessParams, witnessTraj],
     by norm_num [witnessParams, witnessTraj], by norm_num [witnessParams, witnessTraj],
     hD_mem k, ?_⟩, hw_ne, by norm_num [witnessTraj], by norm_num [witnessTraj],
@@ -632,7 +640,7 @@ theorem exists_nondegenerate_algRun_witness :
         hf_diff hf_grad_cont hf_conv witnessTraj_mem_inexactProjR hnu_sum (fun _ ↦ le_rfl)
         summable_zero (fun k ↦ by simp only [add_zero, one_smul]; exact hD_anti k) ⟨0, hxStar_mem⟩
     have hxBar_eq : xBar = 0 := by
-      have hle := hxBar_sol.2 hxStar_mem.1
+      have hle := (mem_solutionSet_iff.mp hxBar_sol).2 (mem_solutionSet_iff.mp hxStar_mem).1
       have hf_zero : witnessQuadObj 0 = 0 := by simp [witnessQuadObj]
       have hf_xBar : witnessQuadObj xBar = 0 := le_antisymm (hle.trans_eq hf_zero)
         (mul_nonneg (by norm_num) (sq_nonneg _))

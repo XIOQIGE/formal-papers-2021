@@ -71,11 +71,11 @@ Lambert's Problem") under standard Lean axioms (`propext`, `Classical.choice`, `
 ## Source correspondence
 
 From `main.tex` (`arXiv:2105.11577v1`):
-- Section 3 (`main.tex:571-612`, Algorithm Steps 1–4, Eq. (17), Figure 6 ``):
+- Section 3 (`main.tex:571-612`, Algorithm Steps 1–4, Eq. (17), Figure 6 `main.tex:603-611`):
   `conicAngularMomentum`, `transferAngularMomentum`, `conicTravelTime`, `transferTime`,
   `conicTravelTime_shift_omega`, and Kepler ODE integration `kepler_travelTime_laws` /
   `kepler_travelTime_eq_transferTime`.
-- Sections 3–4 (`main.tex:590-593, 616-731`, Figures 7–9 ``):
+- Sections 3–4 (`main.tex:590-593, 616-731`, Figures 7–9 `main.tex:636-731`):
   `parabolicTransferTime`, `continuousOn_transferTime`, `tendsto_transferTime_atTop`,
   `lambert_elliptic_solution_exists`, `lambert_elliptic_trajectory_exists`, and Mars 2020
   trajectory data `mars2020_witness`.
@@ -103,7 +103,7 @@ section TravelTimeDefs
 
 /-- Specific conic angular momentum `σ = √(μ P)` for gravitational parameter `μ` and semi-latus
 rectum `P`. -/
-noncomputable def conicAngularMomentum (μ P : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def conicAngularMomentum (μ P : ℝ) : ℝ :=
   Real.sqrt (μ * P)
 
 /-- Definitional formula for `conicAngularMomentum`. -/
@@ -127,7 +127,7 @@ lemma conicAngularMomentum_sq {μ P : ℝ} (hμ : 0 ≤ μ) (hP : 0 ≤ P) :
 
 /-- Transfer angular momentum `σ = √(μ R p)` for radius scale `R` and transfer scale parameter
 `p = transferParam γ Δν ν₁`. -/
-noncomputable def transferAngularMomentum (μ R γ Δν ν₁ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def transferAngularMomentum (μ R γ Δν ν₁ : ℝ) : ℝ :=
   conicAngularMomentum μ (R * transferParam γ Δν ν₁)
 
 /-- Definitional formula for `transferAngularMomentum`. -/
@@ -137,7 +137,7 @@ lemma transferAngularMomentum_def (μ R γ Δν ν₁ : ℝ) :
 
 /-- Standard conic travel time `T = σ⁻¹ P^2 ∫ θ in θ₁..θ₂, (1 + e cos θ)^(-2)` between true
 anomalies `θ₁` and `θ₂`. -/
-noncomputable def conicTravelTime (μ P e θ₁ θ₂ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def conicTravelTime (μ P e θ₁ θ₂ : ℝ) : ℝ :=
   (conicAngularMomentum μ P)⁻¹ * P ^ 2 * ∫ θ in θ₁..θ₂, (1 + e * Real.cos θ) ^ (-2 : ℝ)
 
 /-- Definitional formula for `conicTravelTime`. -/
@@ -165,7 +165,7 @@ theorem conicTravelTime_eq_sqrt_mul_integral {μ P : ℝ} (hμ : 0 < μ) (hP : 0
 
 /-- Transfer travel time for gravitational parameter `μ`, initial radius `R`, radius ratio `γ`,
 transfer angle `Δν`, and inside angle `ν₁`. -/
-noncomputable def transferTime (μ R γ Δν ν₁ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def transferTime (μ R γ Δν ν₁ : ℝ) : ℝ :=
   conicTravelTime μ (R * transferParam γ Δν ν₁) (transferEcc γ Δν ν₁) ν₁ (ν₁ + Δν)
 
 /-- Definitional formula for `transferTime`. -/
@@ -858,17 +858,25 @@ theorem conic_kepler_trajectory_exists {μ P : ℝ} (hμ : 0 < μ) (hP : 0 < P)
 /-- **Converse Kepler trajectory realization (transfer parameters)**: given `0 < μ`, `0 < R`,
 `1 < γ`, `0 < Δν`, and `(α, ν₁)` with `admissibleDenom γ Δν ν₁ ≠ 0`, `0 < transferParam γ Δν ν₁`,
 and `0 < 1 + e cos θ` on `[ν₁, ν₁ + Δν]`, constructs an unperturbed Kepler trajectory `(q, v)` on
-`[0, transferTime μ R γ Δν ν₁]` connecting `polarPoint R α` to `polarPoint (γ * R) (α + Δν)`. -/
+`[0, transferTime μ R γ Δν ν₁]` connecting `polarPoint R α` to `polarPoint (γ * R) (α + Δν)` with
+exact angular momentum, semi-latus rectum, and eccentricity vector. -/
 theorem transfer_kepler_trajectory_exists {μ R γ Δν α ν₁ : ℝ}
     (hμ : 0 < μ) (hR : 0 < R) (hγ : 1 < γ) (hΔν : 0 < Δν)
     (hden : admissibleDenom γ Δν ν₁ ≠ 0) (hp : 0 < transferParam γ Δν ν₁)
     (hpos : ∀ θ ∈ Set.Icc ν₁ (ν₁ + Δν), 0 < 1 + transferEcc γ Δν ν₁ * Real.cos θ) :
     let T := transferTime μ R γ Δν ν₁
+    let P := R * transferParam γ Δν ν₁
+    let e := transferEcc γ Δν ν₁
+    let ω := α - ν₁
     0 < T ∧ ∃ q v : ℝ → EuclideanSpace ℝ (Fin 2),
       Dynamics.IsPerturbedKeplerSol μ q v (fun _ ↦ 0) (Set.Icc 0 T) ∧
-        q 0 = polarPoint R α ∧ q T = polarPoint (γ * R) (α + Δν) := by
+        q 0 = polarPoint R α ∧ q T = polarPoint (γ * R) (α + Δν) ∧
+        ∀ t ∈ Set.Icc 0 T,
+          Dynamics.specificAngMom (q t) (v t) = conicAngularMomentum μ P ∧
+          Dynamics.orbitalParameter μ (q t) (v t) = P ∧
+          Dynamics.eccentricityVec μ (q t) (v t) = e • !₂[Real.cos ω, Real.sin ω] := by
   have hP_pos : 0 < R * transferParam γ Δν ν₁ := mul_pos hR hp
-  obtain ⟨hT_pos, q, v, hsol, hq0, hqT, -⟩ := conic_kepler_trajectory_exists hμ hP_pos
+  obtain ⟨hT_pos, q, v, hsol, hq0, hqT, hinv⟩ := conic_kepler_trajectory_exists hμ hP_pos
     (transferEcc γ Δν ν₁) (α - ν₁) ν₁ (ν₁ + Δν) (by linarith) hpos
   have hr₁ : conicRadius (transferParam γ Δν ν₁) (transferEcc γ Δν ν₁) 0 ν₁ = 1 := by
     rw [conicRadius_zero_omega, add_comm (1 : ℝ), ← transferParam_def, div_self hp.ne']
@@ -882,24 +890,45 @@ theorem transfer_kepler_trajectory_exists {μ R γ Δν α ν₁ : ℝ}
     rw [conicRadius_zero_omega, hd₂]; field_simp [hp.ne', (by linarith : γ ≠ 0)]
   obtain ⟨hc₁, hc₂⟩ := conicPoint_eq_both_of_std hr₁ hr₂ R α
   rw [mul_comm R γ] at hc₂
-  refine ⟨hT_pos, q, v, hsol, ?_, ?_⟩
+  refine ⟨hT_pos, q, v, hsol, ?_, ?_, ?_⟩
   · rw [hq0, show α - ν₁ + ν₁ = α by ring, hc₁]
   · rw [transferTime_def, hqT, show α - ν₁ + (ν₁ + Δν) = α + Δν by ring, hc₂]
+  · intro t ht
+    exact hinv t ht
 
 /-- Elliptic specialization of `transfer_kepler_trajectory_exists`: any elliptic-admissible
 inside angle `IsAdmissibleEllipticAngle γ Δν ν₁` yields an unperturbed Kepler ellipse on
-`[0, transferTime μ R γ Δν ν₁]` connecting `polarPoint R α` and `polarPoint (γ * R) (α + Δν)`. -/
+`[0, transferTime μ R γ Δν ν₁]` connecting `polarPoint R α` and `polarPoint (γ * R) (α + Δν)` with
+`0 < e < 1`, `0 < P`, and exact conserved orbital elements. -/
 theorem elliptic_kepler_trajectory_exists {μ R γ Δν α ν₁ : ℝ}
     (hμ : 0 < μ) (hR : 0 < R) (hγ : 1 < γ) (hΔν : 0 < Δν)
     (hadm : IsAdmissibleEllipticAngle γ Δν ν₁) :
     let T := transferTime μ R γ Δν ν₁
-    0 < T ∧ ∃ q v : ℝ → EuclideanSpace ℝ (Fin 2),
-      Dynamics.IsPerturbedKeplerSol μ q v (fun _ ↦ 0) (Set.Icc 0 T) ∧
-        q 0 = polarPoint R α ∧ q T = polarPoint (γ * R) (α + Δν) :=
-  transfer_kepler_trajectory_exists hμ hR hγ hΔν
-    (isAdmissibleConicAngle_iff.mp (hadm.toConic hγ)).1.ne'
-    (transferParam_pos_of_admissible hγ hadm)
-    fun θ _ ↦ one_add_transferEcc_mul_cos_pos_of_admissible hγ hadm θ
+    let P := R * transferParam γ Δν ν₁
+    let e := transferEcc γ Δν ν₁
+    let ω := α - ν₁
+    0 < T ∧ 0 < e ∧ e < 1 ∧ 0 < P ∧
+      ∃ q v : ℝ → EuclideanSpace ℝ (Fin 2),
+        Dynamics.IsPerturbedKeplerSol μ q v (fun _ ↦ 0) (Set.Icc 0 T) ∧
+          q 0 = polarPoint R α ∧ q T = polarPoint (γ * R) (α + Δν) ∧
+          ∀ t ∈ Set.Icc 0 T,
+            Dynamics.specificAngMom (q t) (v t) = conicAngularMomentum μ P ∧
+            Dynamics.orbitalParameter μ (q t) (v t) = P ∧
+            Dynamics.eccentricityVec μ (q t) (v t) = e • !₂[Real.cos ω, Real.sin ω] ∧
+            Dynamics.eccentricity μ (q t) (v t) = e := by
+  have hden_pos : 0 < admissibleDenom γ Δν ν₁ :=
+    (isAdmissibleConicAngle_iff.mp (hadm.toConic hγ)).1
+  have he_pos : 0 < transferEcc γ Δν ν₁ := transferEcc_pos_of_denom_pos hγ hden_pos
+  have he_lt : transferEcc γ Δν ν₁ < 1 := transferEcc_lt_one_of_admissible hγ hadm
+  have hp_pos : 0 < transferParam γ Δν ν₁ := transferParam_pos_of_admissible hγ hadm
+  obtain ⟨hT_pos, q, v, hsol, hq0, hqT, hinv⟩ :=
+    transfer_kepler_trajectory_exists hμ hR hγ hΔν hden_pos.ne' hp_pos (α := α)
+      fun θ _ ↦ one_add_transferEcc_mul_cos_pos_of_admissible hγ hadm θ
+  refine ⟨hT_pos, he_pos, he_lt, mul_pos hR hp_pos, q, v, hsol, hq0, hqT, fun t ht ↦ ?_⟩
+  obtain ⟨hσ, hP, hevec⟩ := hinv t ht
+  refine ⟨hσ, hP, hevec, ?_⟩
+  rw [Dynamics.eccentricity_def, hevec, norm_smul, Real.norm_of_nonneg he_pos.le,
+    norm_unitCosSin, mul_one]
 
 end ConverseKepler
 
@@ -909,7 +938,7 @@ section LambertExistence
 
 /-- Parabolic threshold travel time `transferTime μ R γ Δν (admissibleLowerAngle γ Δν)` at the
 lower endpoint `e = 1` of the admissible inside-angle interval. -/
-noncomputable def parabolicTransferTime (μ R γ Δν : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def parabolicTransferTime (μ R γ Δν : ℝ) : ℝ :=
   transferTime μ R γ Δν (admissibleLowerAngle γ Δν)
 
 /-- Definitional formula for `parabolicTransferTime`. -/
@@ -1286,23 +1315,33 @@ theorem lambert_elliptic_solution_exists {μ R γ Δν τ : ℝ}
 /-- **Full physical elliptic Lambert trajectory theorem**: given `0 < μ`, `0 < R₁ < R₂`,
 `Δν ∈ (0, 2π)`, launch polar angle `α`, and target flight time `τ` strictly exceeding the
 parabolic transfer time, there exists an unperturbed elliptic Kepler trajectory `(q, v)` on
-`[0, τ]` connecting `polarPoint R₁ α` to `polarPoint R₂ (α + Δν)` with `0 < e < 1`. -/
+`[0, τ]` connecting `polarPoint R₁ α` to `polarPoint R₂ (α + Δν)` with `0 < e < 1`, `0 < P`, and
+exact conserved orbital elements. -/
 theorem lambert_elliptic_trajectory_exists {μ R₁ R₂ Δν α τ : ℝ}
     (hμ : 0 < μ) (hR₁ : 0 < R₁) (hR : R₁ < R₂) (hΔν : Δν ∈ Set.Ioo 0 (2 * Real.pi))
     (hτ : parabolicTransferTime μ R₁ (R₂ / R₁) Δν < τ) :
     ∃ ν₁ ∈ Set.Ioo (admissibleLowerAngle (R₂ / R₁) Δν) (admissibleUpperAngle (R₂ / R₁) Δν),
       IsAdmissibleEllipticAngle (R₂ / R₁) Δν ν₁ ∧
       transferTime μ R₁ (R₂ / R₁) Δν ν₁ = τ ∧
+      let P := R₁ * transferParam (R₂ / R₁) Δν ν₁
+      let e := transferEcc (R₂ / R₁) Δν ν₁
+      let ω := α - ν₁
+      0 < e ∧ e < 1 ∧ 0 < P ∧
       ∃ q v : ℝ → EuclideanSpace ℝ (Fin 2),
         Dynamics.IsPerturbedKeplerSol μ q v (fun _ ↦ 0) (Set.Icc 0 τ) ∧
-        q 0 = polarPoint R₁ α ∧ q τ = polarPoint R₂ (α + Δν) := by
+        q 0 = polarPoint R₁ α ∧ q τ = polarPoint R₂ (α + Δν) ∧
+        ∀ t ∈ Set.Icc 0 τ,
+          Dynamics.specificAngMom (q t) (v t) = conicAngularMomentum μ P ∧
+          Dynamics.orbitalParameter μ (q t) (v t) = P ∧
+          Dynamics.eccentricityVec μ (q t) (v t) = e • !₂[Real.cos ω, Real.sin ω] ∧
+          Dynamics.eccentricity μ (q t) (v t) = e := by
   have hγ : 1 < R₂ / R₁ := (one_lt_div hR₁).mpr hR
   obtain ⟨ν₁, hν₁_ioo, hadm, htime⟩ := lambert_elliptic_solution_exists hμ hR₁ hγ hΔν hτ
-  obtain ⟨_, q, v, hsol, hq0, hqT⟩ :=
+  obtain ⟨_, he_pos, he_lt, hP_pos, q, v, hsol, hq0, hqT, hinv⟩ :=
     elliptic_kepler_trajectory_exists hμ hR₁ hγ hΔν.1 (α := α) hadm
-  rw [htime] at hsol hqT
+  rw [htime] at hsol hqT hinv
   rw [div_mul_cancel₀ R₂ hR₁.ne'] at hqT
-  exact ⟨ν₁, hν₁_ioo, hadm, htime, q, v, hsol, hq0, hqT⟩
+  exact ⟨ν₁, hν₁_ioo, hadm, htime, he_pos, he_lt, hP_pos, q, v, hsol, hq0, hqT, hinv⟩
 
 end LambertExistence
 
@@ -1321,26 +1360,17 @@ private lemma abs_cos_sub_cosTaylor6_le {x : ℝ} (hx : |x| ≤ 1) :
   let eNeg := Complex.exp (-z * Complex.I) -
     ∑ m ∈ Finset.range 12, (-z * Complex.I) ^ m / m.factorial
   have hsum_eq : (∑ m ∈ Finset.range 12, (-z * Complex.I) ^ m / m.factorial +
-      ∑ m ∈ Finset.range 12, (z * Complex.I) ^ m / m.factorial) / 2 =
-      (cosTaylor6 x : ℂ) := by
-    have hI2 : Complex.I ^ 2 = -1 := Complex.I_sq
-    have hI4 : Complex.I ^ 4 = 1 := by simp
-    have hI6 : Complex.I ^ 6 = -1 := by simp
-    have hI8 : Complex.I ^ 8 = 1 := by simp
-    have hI10 : Complex.I ^ 10 = -1 := by simp
+      ∑ m ∈ Finset.range 12, (z * Complex.I) ^ m / m.factorial) / 2 = (cosTaylor6 x : ℂ) := by
     simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
       Nat.factorial, cosTaylor6, z]
-    push_cast; ring_nf; simp only [hI2, hI4, hI6, hI8, hI10]; ring
+    push_cast; ring_nf
+    simp only [Complex.I_sq, show Complex.I ^ 4 = 1 by simp, show Complex.I ^ 6 = -1 by simp,
+      show Complex.I ^ 8 = 1 by simp, show Complex.I ^ 10 = -1 by simp]; ring
   have hcos_sub : (Real.cos x - cosTaylor6 x : ℝ) = ((eNeg + ePos) / 2).re := by
     have hdiff : ((Real.cos x - cosTaylor6 x : ℝ) : ℂ) = (eNeg + ePos) / 2 := by
       rw [Complex.ofReal_sub, Complex.ofReal_cos x, Complex.cos, ← hsum_eq]
       dsimp only [eNeg, ePos]; ring
     exact_mod_cast congrArg Complex.re hdiff
-  have hre_le : |((eNeg + ePos) / 2).re| ≤ ‖(eNeg + ePos) / 2‖ := Complex.abs_re_le_norm _
-  have hnorm_le : ‖(eNeg + ePos) / 2‖ ≤ ‖eNeg‖ / 2 + ‖ePos‖ / 2 := by
-    calc ‖(eNeg + ePos) / 2‖ = ‖eNeg + ePos‖ / 2 := by simp
-      _ ≤ (‖eNeg‖ + ‖ePos‖) / 2 := by grw [norm_add_le]
-      _ = ‖eNeg‖ / 2 + ‖ePos‖ / 2 := add_div _ _ _
   have hz_norm : ‖z * Complex.I‖ = |x| := by simp [z, Complex.norm_real]
   have hnz_norm : ‖-z * Complex.I‖ = |x| := by simp [z, Complex.norm_real]
   have hb1 : ‖ePos‖ ≤ |x| ^ 12 * (13 / (479001600 * 12)) := by
@@ -1351,8 +1381,9 @@ private lemma abs_cos_sub_cosTaylor6_le {x : ℝ} (hx : |x| ≤ 1) :
     rw [hnz_norm] at h; convert h using 2; norm_num [Nat.factorial]
   calc |Real.cos x - cosTaylor6 x|
       = |((eNeg + ePos) / 2).re| := by rw [hcos_sub]
-    _ ≤ ‖(eNeg + ePos) / 2‖ := hre_le
-    _ ≤ ‖eNeg‖ / 2 + ‖ePos‖ / 2 := hnorm_le
+    _ ≤ ‖(eNeg + ePos) / 2‖ := Complex.abs_re_le_norm _
+    _ = ‖eNeg + ePos‖ / 2 := by simp
+    _ ≤ (‖eNeg‖ + ‖ePos‖) / 2 := by grw [norm_add_le]
     _ ≤ |x| ^ 12 * (13 / (479001600 * 12)) := by linarith
 
 /-- **Mars 2020 transfer parameter witness**: for `γ = 1.524`, `Δν = 143.2 * π / 180`, and
@@ -1395,8 +1426,7 @@ theorem mars2020_witness :
     linarith [abs_sub_le (Real.cos y₀) (cosTaylor6 y₀) (0.9427766443537514 : ℝ)]
   have hcos2_bnd : |Real.cos (ν₁ + Δν) - (-0.9427766443537514 : ℝ)| < (2e-14 : ℝ) := by
     have hcos_y : Real.cos (ν₁ + Δν) = -Real.cos y := by
-      have hadd : ν₁ + Δν = Real.pi - y := by dsimp only [y]; ring
-      rw [hadd, Real.cos_pi_sub]
+      rw [show ν₁ + Δν = Real.pi - y by dsimp only [y]; ring, Real.cos_pi_sub]
     rw [hcos_y, show -Real.cos y - (-0.9427766443537514 : ℝ) =
       -(Real.cos y - (0.9427766443537514 : ℝ)) by ring, abs_neg]
     calc |Real.cos y - (0.9427766443537514 : ℝ)|
@@ -1404,18 +1434,15 @@ theorem mars2020_witness :
           abs_sub_le _ _ _
       _ ≤ |y - y₀| + |Real.cos y₀ - (0.9427766443537514 : ℝ)| :=
           add_le_add (Real.abs_cos_sub_cos_le y y₀) le_rfl
-      _ < (1e-15 : ℝ) + (1.5e-14 : ℝ) := add_lt_add hy_close hcosy0_bnd
-      _ < (2e-14 : ℝ) := by norm_num
+      _ < (2e-14 : ℝ) := by linarith
   obtain ⟨hc1_lo, hc1_hi⟩ := abs_lt.mp hcos1_bnd
   obtain ⟨hc2_lo, hc2_hi⟩ := abs_lt.mp hcos2_bnd
   have hden_pos : 0 < admissibleDenom γ Δν ν₁ := by
     rw [admissibleDenom_def]; dsimp only [γ]; linarith
   have hadm : IsAdmissibleEllipticAngle γ Δν ν₁ := by
-    rw [isAdmissibleEllipticAngle_iff, admissibleDenom_def]
-    dsimp only [γ]; linarith
+    rw [isAdmissibleEllipticAngle_iff, admissibleDenom_def]; dsimp only [γ]; linarith
   have he_bnd : |transferEcc γ Δν ν₁ - 0.21911558915832| < (1e-12 : ℝ) := by
-    rw [transferEcc_def, admissibleDenom_def]
-    rw [abs_lt]
+    rw [transferEcc_def, admissibleDenom_def, abs_lt]
     have hlo_den : (2.3914318557287 : ℝ) < Real.cos ν₁ - γ * Real.cos (ν₁ + Δν) := by
       dsimp only [γ]; linarith
     have hhi_den : Real.cos ν₁ - γ * Real.cos (ν₁ + Δν) < (2.3914318557290 : ℝ) := by
@@ -1426,10 +1453,8 @@ theorem mars2020_witness :
     · rw [sub_lt_iff_lt_add, div_lt_iff₀ (by rw [← admissibleDenom_def]; exact hden_pos)]
       dsimp only [γ]; nlinarith
   have hp_bnd : |transferParam γ Δν ν₁ - 1.20917656075465| < (1e-12 : ℝ) := by
-    rw [transferParam_def]
-    obtain ⟨he_lo, he_hi⟩ := abs_lt.mp he_bnd
-    rw [abs_lt]
-    constructor <;> nlinarith
+    rw [transferParam_def]; obtain ⟨he_lo, he_hi⟩ := abs_lt.mp he_bnd
+    rw [abs_lt]; constructor <;> nlinarith
   exact ⟨hγ, hΔν, hadm, transferCurve_mem_ellipticParamInterior_of_admissible hγ hadm,
     he_bnd, hp_bnd⟩
 
@@ -1447,20 +1472,16 @@ theorem spiral_conicTravelTime_scaling {μ R γ p₀ : ℝ}
   rcases eq_or_lt_of_le hp₀ with rfl | hp₀_pos
   · simp
   rcases eq_or_lt_of_le hγ with rfl | hγ_pos
-  · cases k with
-    | zero => simp
-    | succ k' => simp [Real.sqrt_zero, pow_succ]
+  · cases k <;> simp [Real.sqrt_zero, pow_succ]
   have hP0_pos : 0 < R * p₀ := mul_pos hR_pos hp₀_pos
   have hPk_pos : 0 < γ ^ k * R * p₀ := mul_pos (mul_pos (pow_pos hγ_pos k) hR_pos) hp₀_pos
   rw [conicAngularMomentum_inv_mul_sq hμ_pos hPk_pos,
-    conicAngularMomentum_inv_mul_sq hμ_pos hP0_pos,
-    ← mul_assoc (Real.sqrt γ ^ (3 * k))]
+    conicAngularMomentum_inv_mul_sq hμ_pos hP0_pos, ← mul_assoc (Real.sqrt γ ^ (3 * k))]
   congr 1
   have hpow : (Real.sqrt γ ^ (3 * k)) ^ 2 = γ ^ (3 * k) := by
     rw [← pow_mul, mul_comm (3 * k) 2, pow_mul, Real.sq_sqrt hγ_pos.le]
   have hrad : (γ ^ k * R * p₀) ^ 3 / μ = (Real.sqrt γ ^ (3 * k)) ^ 2 * ((R * p₀) ^ 3 / μ) := by
-    rw [hpow]
-    ring
+    rw [hpow]; ring
   rw [hrad, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (pow_nonneg (Real.sqrt_nonneg γ) _)]
 
 end WitnessesAndScaling

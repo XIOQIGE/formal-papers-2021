@@ -10,8 +10,10 @@ module
    the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2103_09751.StrictJensen
+public import PaperLib.Geometry.Convex.DifferenceBody
+public import PaperLib.Geometry.Convex.DualCurvature.Aleksandrov
 
+import Papers.arxiv_2103_09751.StrictJensen
 import Mathlib.Analysis.Convex.Continuous
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.Convex.SpecificFunctions.Deriv
@@ -68,7 +70,7 @@ This module formalizes Section 1 and Section 2.1 of *Orlicz version of the mixed
   $i + 1 < n$ (`ithMixedWidthIntegral_pow_eq_iff`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Bornology Filter MeasureTheory Metric Real Set
@@ -105,6 +107,7 @@ theorem supportFun_lpMinkowskiSum_top {n : ℕ} {K L : Set (EuclideanSpace ℝ (
 
 /-- The directional half-width $b(K, x) = \frac{1}{2}(h(K, x) + h(K, -x))$ of a subset
 $K \subseteq \mathbb{R}^n$ in direction $x \in \mathbb{R}^n$. -/
+@[expose, nolint defsWithUnderscore]
 def halfWidth {n : ℕ} (K : Set (EuclideanSpace ℝ (Fin n)))
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (Convex.supportFun K x + Convex.supportFun K (-x)) / 2
@@ -259,6 +262,7 @@ theorem abs_halfWidth_sub_le_hausdorffDist {n : ℕ} {K L : Set (EuclideanSpace 
     (Convex.supportFun K (-u.1) - Convex.supportFun L (-u.1))]
 
 /-- The central symmetral $\frac{1}{2}(K - K)$ of a subset $K \subseteq \mathbb{R}^n$. -/
+@[expose, nolint defsWithUnderscore]
 def centralSymmetral {n : ℕ} (K : Set (EuclideanSpace ℝ (Fin n))) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   (1 / 2 : ℝ) • (K - K)
@@ -402,10 +406,12 @@ theorem isOriginConvexBody_image_linearEquiv {n : ℕ} {K : Set (EuclideanSpace 
   exact hmem
 
 /-- Maximum directional half-width $R_K = \sup_{u \in S^{n-1}} b(K, u)$ on the unit sphere. -/
+@[expose, nolint defsWithUnderscore]
 def maxHalfWidth {n : ℕ} (K : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
   sSup ((fun u : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 ↦ halfWidth K u.1) '' univ)
 
 /-- Minimum directional half-width $r_K = \inf_{u \in S^{n-1}} b(K, u)$ on the unit sphere. -/
+@[expose, nolint defsWithUnderscore]
 def minHalfWidth {n : ℕ} (K : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
   sInf ((fun u : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 ↦ halfWidth K u.1) '' univ)
 
@@ -506,6 +512,7 @@ theorem minHalfWidth_closedBall_eq_maxHalfWidth {n : ℕ} (hn : 0 < n) :
 
 /-- Two subsets $K, L \subseteq \mathbb{R}^n$ have *similar width* if there exists $c > 0$ such
 that $b(K, u) = c \, b(L, u)$ for all $u \in S^{n-1}$. -/
+@[expose, nolint defsWithUnderscore]
 def HaveSimilarWidth {n : ℕ} (K L : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ u : sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
     halfWidth K u.1 = c * halfWidth L u.1
@@ -556,6 +563,7 @@ theorem haveSimilarWidth_vadd_left {n : ℕ} {K : Set (EuclideanSpace ℝ (Fin n
 
 /-- Spherical $(n - i)$-th profile width integral $\frac{1}{n} \int_{S^{n-1}} f(u)^{n - i} \,
 dS(u)$ of a spherical profile $f : S^{n-1} \to \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 def profileWidthIntegral {n : ℕ} (i : ℕ)
     (f : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ) : ℝ :=
   (n : ℝ)⁻¹ * ∫ u, f u ^ (n - i) ∂(volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere
@@ -568,6 +576,7 @@ theorem profileWidthIntegral_def {n : ℕ} (i : ℕ)
 
 /-- Lutwak's mixed width integral $A(K_1, \dots, K_n) = \frac{1}{n} \int_{S^{n-1}} b(K_1, u) \cdots
 b(K_n, u) \, dS(u)$ of $n$ subsets of $\mathbb{R}^n$. -/
+@[expose, nolint defsWithUnderscore]
 def mixedWidthIntegral {n : ℕ} (K : Fin n → Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
   (n : ℝ)⁻¹ * ∫ u : sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
     (∏ j : Fin n, halfWidth (K j) u.1) ∂(volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere
@@ -580,6 +589,7 @@ theorem mixedWidthIntegral_def {n : ℕ} (K : Fin n → Set (EuclideanSpace ℝ 
 
 /-- Lutwak's $i$-th width integral $A_i(K) = \frac{1}{n} \int_{S^{n-1}} b(K, u)^{n - i} \, dS(u)$.
 -/
+@[expose, nolint defsWithUnderscore]
 def widthIntegral {n : ℕ} (i : ℕ) (K : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
   (n : ℝ)⁻¹ * ∫ u : sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
     halfWidth K u.1 ^ (n - i) ∂(volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere
@@ -703,6 +713,7 @@ theorem widthIntegral_image_linearIsometryEquiv {n : ℕ} (i : ℕ)
 
 /-- Lutwak's $i$-th mixed width integral
 $A_i(K, L) = \frac{1}{n} \int_{S^{n-1}} b(K, u)^{n - i - 1} b(L, u) \, dS(u)$. -/
+@[expose, nolint defsWithUnderscore]
 def ithMixedWidthIntegral {n : ℕ} (i : ℕ) (K L : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
   (n : ℝ)⁻¹ * ∫ u : sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
     halfWidth K u.1 ^ (n - i - 1) * halfWidth L u.1
@@ -773,6 +784,7 @@ theorem ithMixedWidthIntegral_pred_eq_widthIntegral {n : ℕ} (hn : 0 < n)
 
 /-- Spherical density $u \mapsto \mathrm{ofReal}(b(K, u)^{n - i} / (n A_i(K)))$ of the normalized
 width measure of $K$ on $S^{n - 1}$. -/
+@[expose, nolint defsWithUnderscore]
 def widthProbDensity {n : ℕ} (i : ℕ) (K : Set (EuclideanSpace ℝ (Fin n)))
     (u : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) : ℝ≥0∞ :=
   ENNReal.ofReal (halfWidth K u.1 ^ (n - i) / (n * widthIntegral i K))
@@ -786,6 +798,7 @@ theorem widthProbDensity_def {n : ℕ} (i : ℕ) (K : Set (EuclideanSpace ℝ (F
 
 /-- Normalized Borel width measure $dA_{n, i}(K, u) = \frac{b(K, u)^{n - i}}{n A_i(K)} \, dS(u)$
 on the unit sphere $S^{n - 1}$. -/
+@[expose, nolint defsWithUnderscore]
 def widthProbMeasure {n : ℕ} (i : ℕ) (K : Set (EuclideanSpace ℝ (Fin n))) :
     Measure (sphere (0 : EuclideanSpace ℝ (Fin n)) 1) :=
   (volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere.withDensity (widthProbDensity i K)

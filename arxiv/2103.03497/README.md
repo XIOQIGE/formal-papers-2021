@@ -48,10 +48,11 @@ identified during formalization, each verified by compiling Lean 4 theorems and 
        `Papers.arxiv_2103_03497.tendsto_multiStochasticRateSeq_truncatedNormal_ae` and
        `tendstoInMeasure_multiStochasticRateSeq_truncatedNormal` prove almost-sure and
        in-probability convergence to $\mathrm{Best}$.
-     - For centered untruncated Gaussians `ProbabilityTheory.gaussianReal 0 v` with $0 < v < e$
+     - For centered untruncated Gaussians `ProbabilityTheory.gaussianReal 0 v` with $0 \le v < e$
        and $L \ge 1$, `tendsto_multiStochasticRateSeq_gaussianReal_ae` and
        `tendstoInMeasure_multiStochasticRateSeq_gaussianReal` prove almost-sure and in-probability
-       convergence to $\mathrm{Best}$.
+       convergence to $\mathrm{Best}$ ($v < e$ is a sufficient variance bound; the exact
+       log-moment threshold is $2 e^\gamma \approx 3.562$).
      - `exists_truncatedNormal_noncentered_not_tendsto` constructs an i.i.d. process with marginal
        `truncatedNormalMeasure (3 / 2) (1 / 100) (Set.Ioo (-2) 2)` ($L = 1$) for which
        $\mathbb{E}[\log |\hat{\eta}|] > 0$ and $\|x_k - \mathrm{Best}\| \to \infty$ almost surely;
@@ -131,11 +132,42 @@ entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
 - **`Papers.arxiv_2103_03497.Algorithm`**:
   - Incumbent leader selection `bestAgentIndex`, `bestAgent`, and `bestFitness`, greedy $SE$-sample
     candidate selection (`greedySelectCandidate`, `greedyStaRotationPopStep`,
-    `greedyMastaRotationPopStep`), $CF$-fold communication loop `mastaCommLoop`, exponential
-    parameter decay `expDecayParam`, stagnation stopping criterion `hasNoImprovementAfter`,
-    full multiagent generation trajectory `mastaTrajectory`, unconditional monotone non-increasing
-    best-fitness theorem `antitone_bestFitness_mastaTrajectory`, and concrete strict-improvement
-    witness `mastaTrajectory_examNonOptimalPop_strict_improve`.
+    `greedyMastaRotationPopStep`), $CF$-fold communication loop `mastaCommLoop`, and dynamic-leader
+    population convergence theorems for Examples 1–2 (`tendsto_mastaCommLoop_exam_fixed`,
+    `tendsto_mastaCommLoop_exam_varying`).
+  - Exponential parameter decay `expDecayParam`, stagnation counter `stagnantCount`, stagnation
+    stopping criterion `hasNoImprovementAfter`, full multiagent generation trajectory
+    `mastaTrajectory`, and stagnation-triggered parameter decay trajectory
+    `mastaStagnationTrajectory` (`MASTAState`, `mastaStagnationStep`) faithfully modeling
+    Section III.C.1, together with unconditional monotone best-fitness convergence
+    (`antitone_bestFitness_mastaTrajectory`, `antitone_bestFitness_mastaStagnationTrajectory`,
+    `tendsto_bestFitness_mastaTrajectory`, `tendsto_bestFitness_mastaStagnationTrajectory`),
+    stagnation-triggered step-size convergence
+    (`tendsto_alpha_mastaStagnationTrajectory_zero_of_no_improvement`), and concrete
+    strict-improvement witnesses on `examNonOptimalPop`
+    (`mastaTrajectory_examNonOptimalPop_strict_improve`,
+    `mastaStagnationTrajectory_examNonOptimalPop_strict_improve`).
+
+## TeX-to-Lean Correspondence
+
+| `MASTA.tex` item | Location (`arXiv:2103.03497v1`) | Lean 4 declaration(s) (`Papers.arxiv_2103_03497.*`) |
+|---|---|---|
+| Basic STA & operators (Eqs. (2)–(3)) | `MASTA.tex:557–570` | `staStateStep`, `staRotationOp`, `staTranslationOp`, `staExpansionOp`, `staAxesionOp` (`Basic.lean`) |
+| Linear convergence rate (Eq. (4)) | `MASTA.tex:579–582` | `linearConvergenceRatio`, `linearConvergenceRatio_fixedRateSeq` (`Basic.lean`) |
+| Fixed-rate MASTA (Eqs. (6)–(8)) | `MASTA.tex:612–625` | `fixedRateSeq`, `fixedRateSeq_eq`, `tendsto_fixedRateSeq_of_abs_lt_one` (`Basic.lean`) |
+| Example 1 | `MASTA.tex:628–647` | `examObjective`, `examBest`, `tendsto_fixedRateSeq_exam` (`Basic.lean`); `tendsto_mastaCommLoop_exam_fixed` (`Algorithm.lean`) |
+| Varying-rate MASTA (Eqs. (9)–(11)) | `MASTA.tex:651–662` | `varyingRateSeq`, `antitone_abs_prod_of_abs_le_one`, `strictAnti_abs_prod_of_pos_of_abs_lt_one`, `tendsto_varyingRateSeq_of_tendsto_prod`, `tendsto_varyingRateSeq_of_abs_le`, `exists_varyingRate_abs_lt_one_not_strictAnti`, `exists_varyingRate_abs_lt_one_not_tendsto` (`Basic.lean`) |
+| Example 2 | `MASTA.tex:664–678` | `linearVaryingSchedule`, `tendsto_varyingRateSeq_exam` (`Basic.lean`); `tendsto_mastaCommLoop_exam_varying` (`Algorithm.lean`) |
+| Stochastic rate in $(-1, 1)$ (Eq. (12)) | `MASTA.tex:682–688` | `stochasticRateSeq`, `tendsto_stochasticRateSeq_ae_of_abs_lt_one`, `tendstoInMeasure_stochasticRateSeq_of_abs_lt_one` (`StochasticConvergence.lean`) |
+| Proposition 1 | `MASTA.tex:690–692` | `tendsto_stochasticRateSeq_uniform_ae`, `tendstoInMeasure_stochasticRateSeq_uniform` (`StochasticConvergence.lean`) |
+| Proposition 2 (Eq. (13)) | `MASTA.tex:695–702` | `multiStochasticRateSeq`, `tendsto_multiStochasticRateSeq_uniform_ae`, `tendstoInMeasure_multiStochasticRateSeq_uniform`, `tendsto_multiStochasticRateSeq_uniform_of_iIndepFun_ae` (`StochasticConvergence.lean`) |
+| Example 3 (Eq. (14)) | `MASTA.tex:704–720` | `tendsto_stochasticRateSeq_exam_ae`, `tendstoInMeasure_stochasticRateSeq_exam` (`StochasticConvergence.lean`) |
+| Proposition 3 | `MASTA.tex:722–724` | `tendsto_multiStochasticRateSeq_truncatedNormal_ae`, `tendstoInMeasure_multiStochasticRateSeq_truncatedNormal`, `tendsto_multiStochasticRateSeq_gaussianReal_ae`, `tendstoInMeasure_multiStochasticRateSeq_gaussianReal`, `exists_truncatedNormal_noncentered_not_tendsto`, `exists_gaussianReal_large_var_not_tendsto` (`StochasticConvergence.lean`) |
+| Symmetry operation (Eq. (15)) | `MASTA.tex:737–796` | `symmetryOp`, `fixedRateStep_mem_openSegment_pos`, `fixedRateStep_mem_openSegment_neg`, `symmetricAugment`, `centroid_symmetricAugment`, `IsSymmetricAround`, `isSymmetricAround_fixedRate_map`, `map_fixedRate_uniformMeasure` (`Operators.lean`) |
+| Convex combination (Eq. (16)) | `MASTA.tex:797–832` | `convexCombStep`, `convexCombStep_mem_convexHull`, `norm_convexCombStep_sub_le_mul` (`Operators.lean`) |
+| Elementwise operations (Eq. (17), Remark 1 / Eq. (18)) | `MASTA.tex:844–869` | `elementwiseLinearStep`, `elementwiseLinearSeq`, `tendsto_elementwiseLinearSeq`, `elementwiseConvexStep`, `elementwiseConvexStep_apply_mem_convexHull` (`Operators.lean`) |
+| Rotation transformation (Eqs. (19)–(20)) | `MASTA.tex:871–890` | `rotationStep`, `norm_rotationStep_unit_matrix`, `norm_rotationStep_sub_le`, `rotationStep_mem_closedBall`, `rotationSeq`, `tendsto_rotationSeq_of_lt_one` (`Operators.lean`) |
+| Premature convergence, stopping criterion & MASTA algorithm | `MASTA.tex:896–913, 1421` | `bestAgentIndex`, `bestAgent`, `bestFitness`, `greedySelectCandidate`, `greedyMastaRotationPopStep`, `mastaCommLoop`, `expDecayParam`, `stagnantCount`, `hasNoImprovementAfter`, `mastaTrajectory`, `mastaStagnationTrajectory`, `antitone_bestFitness_mastaTrajectory`, `antitone_bestFitness_mastaStagnationTrajectory`, `tendsto_alpha_mastaStagnationTrajectory_zero_of_no_improvement`, `mastaTrajectory_examNonOptimalPop_strict_improve`, `mastaStagnationTrajectory_examNonOptimalPop_strict_improve` (`Algorithm.lean`) |
 
 Section IV (`MASTA.tex:915-1445`) consists of empirical MATLAB simulation tables comparing MASTA
 against RCGA, CLPSO, and SaDE on eight benchmark functions and lies outside deductive theorem

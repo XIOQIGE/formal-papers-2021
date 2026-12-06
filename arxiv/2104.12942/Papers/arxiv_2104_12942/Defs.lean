@@ -10,14 +10,16 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.FieldTheory.Finite.PowerGcd
-public import Mathlib.Data.Finset.Lattice.Fold
-public import Mathlib.Data.Set.Lattice.Order
+public import Mathlib.Algebra.CharP.Defs
+public import Mathlib.Data.Int.ModEq
+public import Mathlib.Data.Nat.PadicValNat
+public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
 
+import PaperLib.FieldTheory.Finite.PowerGcd
 import PaperLib.FieldTheory.Finite.PowerWaring
-import Mathlib.Algebra.CharP.Defs
-import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.Data.Finset.Lattice.Fold
+import Mathlib.Data.Set.Lattice.Order
 import Mathlib.FieldTheory.Perfect
 
 /-!
@@ -64,21 +66,21 @@ $c$-differential uniformity over finite fields $K$:
 ## Source correspondence
 
 - `main.tex` (Sections 1 & 2):
-  - `\label{definition}`: `cDeriv`, `cDiffCount`, `cDiffUniformity`, `IsCDiffUniform`,
+  - Section 1, Definition 1: `cDeriv`, `cDiffCount`, `cDiffUniformity`, `IsCDiffUniform`,
     `IsPcN`, `IsAPcN`.
-  - `\label{lemma1}`: `cDiffCount_pow_eq_one_div`, `cDiffCount_pow_zero_eq_zero`,
+  - Section 2, Lemma 2: `cDiffCount_pow_eq_one_div`, `cDiffCount_pow_zero_eq_zero`,
     `cDiffCount_pow_zero_of_ne_zero`, `cDiffUniformity_pow_of_ne_one`,
     `cDiffUniformity_pow_of_ne_one_sSup`, `cDiffUniformity_pow_one`.
-  - `\label{definition1}`: `cDiffFreq`, `cDiffSpectrum`.
-  - `\label{lemma5}`: `gcd_pow_add_one_pow_sub_one`, `gcd_two_pow_add_one_two_pow_sub_one`.
-  - `\label{lem-05}`: `exists_mul_modEq_iff_gcd_dvd`, `exists_mul_modEq_one_iff_isCoprime`.
+  - Section 2, Definition 4: `cDiffFreq`, `cDiffSpectrum`.
+  - Section 2, Lemma 6: `gcd_pow_add_one_pow_sub_one`, `gcd_two_pow_add_one_two_pow_sub_one`.
+  - Section 2, Lemma 7: `exists_mul_modEq_iff_gcd_dvd`, `exists_mul_modEq_one_iff_isCoprime`.
 
 ## Formalization Notes
 
 None in this module (see `Papers/arxiv_2104_12942/Errata.lean` for paper-level errata items).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_12942
 
@@ -96,6 +98,7 @@ private lemma subsingleton_of_natCard_le_one {α : Type*} [Finite α] (h : Nat.c
 
 /-- The multiplicative $c$-derivative ${}_c D_a F(x) = F(x + a) - c F(x)$ of a function
 $F : K \to K$ with respect to $a \in K$. -/
+@[expose, nolint defsWithUnderscore]
 def cDeriv (K : Type*) [Field K] (c : K) (F : K → K) (a x : K) : K :=
   F (x + a) - c * F x
 
@@ -111,6 +114,7 @@ theorem cDeriv_apply (K : Type*) [Field K] (c : K) (F : K → K) (a x : K) :
   rfl
 
 /-- The $c$-differential count ${}_c\Delta_F(a, b) = \#\{x \in K : F(x + a) - c F(x) = b\}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cDiffCount (K : Type*) [Field K] (c : K) (F : K → K)
     (a b : K) : ℕ :=
   Nat.card { x : K // cDeriv K c F a x = b }
@@ -176,6 +180,7 @@ theorem sum_cDiffCount {K : Type*} [Field K] [Fintype K] (c : K) (F : K → K) (
 
 /-- The $c$-differential uniformity ${}_c\Delta_F$ of $F : K \to K$, defined as
 $\max \{ {}_c\Delta_F(a, b) : a, b \in K,\; a \neq 0 \text{ if } c = 1 \}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def cDiffUniformity (K : Type*) [Field K] [Finite K] (c : K) (F : K → K) : ℕ := by
   classical
   let _ : Fintype K := Fintype.ofFinite K
@@ -183,6 +188,7 @@ noncomputable def cDiffUniformity (K : Type*) [Field K] [Finite K] (c : K) (F : 
     fun p ↦ cDiffCount K c F p.1 p.2
 
 /-- $F : K \to K$ is differentially $(c, \delta)$-uniform if ${}_c\Delta_F = \delta$. -/
+@[expose, nolint defsWithUnderscore]
 def IsCDiffUniform (K : Type*) [Field K] [Finite K] (c : K) (δ : ℕ) (F : K → K) : Prop :=
   cDiffUniformity K c F = δ
 
@@ -192,6 +198,7 @@ theorem isCDiffUniform_def (K : Type*) [Field K] [Finite K] (c : K) (δ : ℕ) (
   rfl
 
 /-- $F : K \to K$ is perfect $c$-nonlinear ($\mathrm{PcN}$) if ${}_c\Delta_F = 1$. -/
+@[expose, nolint defsWithUnderscore]
 def IsPcN (K : Type*) [Field K] [Finite K] (c : K) (F : K → K) : Prop :=
   IsCDiffUniform K c 1 F
 
@@ -201,6 +208,7 @@ theorem isPcN_def (K : Type*) [Field K] [Finite K] (c : K) (F : K → K) :
   rfl
 
 /-- $F : K \to K$ is almost perfect $c$-nonlinear ($\mathrm{APcN}$) if ${}_c\Delta_F = 2$. -/
+@[expose, nolint defsWithUnderscore]
 def IsAPcN (K : Type*) [Field K] [Finite K] (c : K) (F : K → K) : Prop :=
   IsCDiffUniform K c 2 F
 
@@ -347,6 +355,7 @@ section CDiffSpectrum
 
 /-- The frequency $\omega_i = \#\{b \in K : {}_c\Delta_F(a, b) = i\}$ of output differences $b$
 occurring with multiplicity $i$ at input difference $a \in K$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cDiffFreq (K : Type*) [Field K] (c : K) (F : K → K)
     (a : K) (i : ℕ) : ℕ :=
   Nat.card { b : K // cDiffCount K c F a b = i }
@@ -364,6 +373,7 @@ theorem cDiffFreq_eq_card_filter (K : Type*) [Field K] [Fintype K]
 
 /-- The $c$-differential spectrum $\mathbb{S} = \{\omega_i : 0 \le i \le {}_c\Delta_F,\;
 \omega_i > 0\}$ of $F$ at input difference $a \in K$. -/
+@[expose, nolint defsWithUnderscore]
 def cDiffSpectrum (K : Type*) [Field K] [Finite K] (c : K) (F : K → K) (a : K) : Set ℕ :=
   { w : ℕ | ∃ i ≤ cDiffUniformity K c F, w = cDiffFreq K c F a i ∧ 0 < w }
 

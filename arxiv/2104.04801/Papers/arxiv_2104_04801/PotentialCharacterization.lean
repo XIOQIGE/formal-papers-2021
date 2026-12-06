@@ -38,7 +38,7 @@ Formalization of Section 3, Theorem 3.1 (Equations 3.1–3.9) of `arXiv:2104.048
   Section 3, Theorem 3.1 (lines 181–244, Equations 3.1, 3.6, and 3.9).
 
 ## Formalization notes
-- See `Papers/arxiv-2104.04801/README.md` (`## Formalization Notes`) for Theorem 3.1
+- See `README.md` (`## Formalization Notes`) for Theorem 3.1
   (`λ = p / 2` vacuity vs. sharp threshold `λ = p / 2 + 2n + 1 / (2n + 1)` and dimensional
   restriction `1 ≤ n`).
 -/

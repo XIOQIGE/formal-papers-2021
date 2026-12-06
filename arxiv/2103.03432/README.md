@@ -15,50 +15,67 @@ with Privacy: A Secret Sharing Method"* (`arXiv:2103.03432v1`), proved under sta
 
 ## Scope & Overview
 
-All declarations in `Papers/arxiv_2103_03432.lean` and `Papers/arxiv_2103_03432/*.lean` live inside
-`namespace Papers.arxiv_2103_03432` and depend exclusively on standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`), with zero custom axioms, megatheorems, or conjecture hypotheses.
+All declarations in `Papers/arxiv_2103_03432/*.lean` live inside `namespace Papers.arxiv_2103_03432`
+and depend exclusively on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with
+zero custom axioms, megatheorems, or conjecture hypotheses.
 
 The formalization covers Sections II–VI and Appendices A–B of `arXiv:2103.03432v1`:
 
 - **Section II.A & Appendix A (`StochasticInvariance.lean`, `StochasticInvarianceCounterexamples.lean`)**:
-  Discrete-time stochastic trajectories (Equation (1)), radial unboundedness, properness on closed
-  subsets, asymptotic zero sets $\mathcal{M}$, the repaired stochastic invariance principle
-  (`lemma_invariance_sto_system`, `lemma_invariance_sto_system_const`), simultaneous subspace
+  Discrete-time stochastic trajectories (Equation (1), `stochTrajectory`), radial unboundedness
+  (`IsRadiallyUnbounded`), properness on closed subsets, asymptotic zero sets $\mathcal{M}$
+  (`lyapunovTargetSet`), the repaired stochastic invariance principle (Lemma 1,
+  `lemma_invariance_sto_system`, `lemma_invariance_sto_system_const`), simultaneous subspace
   quadratic contraction, an unconditional witness on $\mathbb{R}^2$, and three counterexamples on
   $\mathbb{R}^1$ documented under `## Formalization Notes`.
 - **Sections II.B, III & IV.A/C (`VandermondeProjection.lean`, `PrivacyDegree.lean`)**: Polynomial
-  secret-sharing encoding (Equations (5)–(6)), rectangular Vandermonde matrices $\Phi_i$ of rank
-  $p_i + 1$ (Equation (10)), positive-definite Gram matrices, least-squares projection operators
-  $T_i$ and $\overline{T}_i$, Lagrange interpolation recovery at $\theta = 0$ (Equation (11)),
-  Shamir information-theoretic fiber bijections, privacy degree (Definition 2, Remark 1), exact
-  privacy degree (Definition 3), Problem 1 (Equation (4)), and Lemma 5.
+  secret-sharing encoding (Equations (5)–(6), `encodingPoly`, `encodeState`), rectangular
+  Vandermonde matrices $\Phi_i$ of rank $p_i + 1$ (Equation (10), `vandermondeRect`),
+  positive-definite Gram matrices, least-squares projection operators $T_i$ and $\overline{T}_i$
+  (`projCoeffMatrix`, `projEncodedMatrix`), Lagrange interpolation recovery at $\theta = 0$
+  (Equation (11), `reconstructState_encodeState`), Shamir information-theoretic fiber bijections
+  (`shamir_secret_sharing_scheme`), privacy degree (Definition 2, `HasPrivacyDegree`; Remark 1),
+  exact privacy degree (Definition 3, `HasExactPrivacyDegree`), Problem 1 (Equation (4),
+  `SolvesPrivacyPreservingConsensus`, `SolvesPrivacyPreservingAverageConsensus`), and Lemma 5
+  (`hasExactPrivacyDegree_encodeState`).
 - **Section IV.B & Section V.A (`HandshakeSelection.lean`)**: Decentralized handshake channel
   selection (Algorithm 1), mutual-ping progress without deadlock, Remark 2, $\mathcal{O}(N^2)$ edge
-  bounds, proper edge-coloring guarantees for $M \ge 2 d_{\max} - 1$ (Lemma 4, Equation (8)),
-  permutation-invariant uniform $1 / M$ single-edge marginals (Lemma 8 proof, line 938), and the
-  infinite-horizon product probability space `HandshakeSampleSpace` / `handshakeSampleMeasure`.
+  bounds, proper edge-coloring guarantees for $M \ge 2 d_{\max} - 1$ (Lemma 4, Equation (8),
+  `isProperEdgeColoring_handshakeEdgeColoring`), permutation-invariant uniform $1 / M$ single-edge
+  marginals (Lemma 8 proof, `privacy.tex:938`, `handshakeChannelDist_edge_marginal`,
+  `isUniformProperChannelDist_handshakeSample`), and the infinite-horizon product probability space
+  `HandshakeSampleSpace` / `handshakeSampleMeasure`.
 - **Sections IV.C & V (`ChannelLaplacian.lean`, `SyncUpdate.lean`, `CommonDegreeConsensus.lean`,
-  `DifferentDegreeConsensus.lean`)**: Update law (9a)–(9c), single-channel neighbor access
-  (Remark 3), trajectory privacy, stacked channel Laplacians $L^k(t)$ and $\overline{L}(t)$
-  (Equations (14a)–(15), (18), (19a)–(19b)), doubly-stochastic update matrices $I_N - \gamma L^k(t)$
-  (see `## Formalization Notes`), matching-Laplacian identity $(L^k(t))^2 = 2 L^k(t)$, Lemma 8
-  expectations (Equations (16a)–(16b)), algebraic-connectivity and Gershgorin contraction bounds
-  $\overline{c} \in [\frac{d_{\max}-1}{2 d_{\max}-1}, 1)$, Proposition 9 and Theorem 6 (Equation
-  (12), Remark 4: almost-sure privacy-preserving average consensus under common privacy degree
-  $p = p_0 \mathbf{1}_N$), floor/ceiling permutation $\pi$ and orthogonal matrix $G$ (Equation
-  (25), Example 10), heterogeneous block projection $G^T \Pi G$ (Equations (26)–(28)), Lemma 11,
-  orthogonal decomposition $\overline{\mathcal{S}} = \mathcal{S} \oplus \mathcal{S}_c$, and
-  Proposition 12 and Theorem 7 (Equation (13), Remark 5, Equations (29)–(35): almost-sure
-  privacy-preserving consensus on $x_\infty$ under arbitrary $p \in \mathbb{N}^N$).
+  `DifferentDegreeConsensus.lean`)**: Update law (9a)–(9c) (`syncState`, `syncEncoded`),
+  single-channel neighbor access (Remark 3), trajectory privacy
+  (`hasExactPrivacyDegree_syncEdgeEncoding`, `reconstructState_syncEncoded`), stacked channel
+  Laplacians $L^k(t)$ and $\overline{L}(t)$ (Equations (14a)–(15), (18), (19a)–(19b),
+  `channelLapMatrix`, `blockChannelLapMatrix`), doubly-stochastic update matrices
+  $I_N - \gamma L^k(t)$ (`one_sub_smul_channelLapMatrix_mem_doublyStochastic`; see
+  `## Formalization Notes`), matching-Laplacian identity $(L^k(t))^2 = 2 L^k(t)$, Lemma 8
+  expectations (Equations (16a)–(16b), `expectation_channelLapMatrix`,
+  `expectation_channelLapMatrix_matrix`, `expectation_channelLapMatrix_sq`,
+  `expectation_channelLapMatrix_sq_matrix`), algebraic-connectivity and Gershgorin contraction bounds
+  $\overline{c} \in [\frac{d_{\max}-1}{2 d_{\max}-1}, 1)$, Proposition 9
+  (`prop_r_converge_to_average`) and Theorem 6 (Equation (12), Remark 4, `thm_common_degree`:
+  almost-sure privacy-preserving average consensus under common privacy degree $p = p_0 \mathbf{1}_N$),
+  floor/ceiling permutation $\pi$ and orthogonal matrix $G$ (Equation (25), Example 10),
+  heterogeneous block projection $G^T \Pi G$ (Equations (26)–(28)), Lemma 11
+  (`channelAgentProjMatrix_mulVec_vandermondeCol_kronecker_one`,
+  `channelAgentProjMatrix_mul_minProjEncodedMatrix_kronecker_one`), orthogonal decomposition
+  $\overline{\mathcal{S}} = \mathcal{S} \oplus \mathcal{S}_c$, and Proposition 12
+  (`prop_r_converge_diff`) and Theorem 7 (Equation (13), Remark 5, Equations (29)–(35),
+  `thm_dif_degree`: almost-sure privacy-preserving consensus on $x_\infty$ under arbitrary
+  $p \in \mathbb{N}^N$).
 - **Appendix B, Remark 7 & Section VI (`SteadyStateAnalysis.lean`)**: Invariant low-degree
-  Vandermonde moment conservation and unique steady-state derivation under Assumption 1 (Remark 6,
-  Equations (37)–(38)), concrete non-average steady-state witness ($N = 2, M = 3$),
-  coordinate-wise $\mathbb{R}^d$ vector state extension (Remark 7), conventional undirected
-  neighbor-Laplacian consensus baseline with $C_6$ counterexample to the literal all-vertex sum in
-  Footnote 5 (Equation (36)), and the six-node benchmark network topology and parameter
-  configurations of Figure 1 (`fig_graph.png`; empirical trajectory plots in Figures 2–5 are
-  numerical simulation illustrations).
+  Vandermonde moment conservation and unique steady-state derivation under Assumption 1
+  (`IsConsensusPoint`, Remark 6, Equations (37)–(38), `eq_steadyState_of_consensus_fixed_and_moment`),
+  concrete non-average steady-state witness ($N = 2, M = 3$), coordinate-wise $\mathbb{R}^d$ vector
+  state extension (Remark 7), conventional undirected neighbor-Laplacian consensus baseline with
+  $C_6$ counterexample to the literal all-vertex sum in Footnote 5 (Equation (36),
+  `tendsto_conventionalConsensusRun`, `literalAllVertexConsensusRun_cycleGraph_six_diverges`), and
+  the six-node benchmark network topology and parameter configurations of Figure 1 (`fig_graph.png`;
+  empirical trajectory plots in Figures 2–5 are numerical simulation illustrations).
 
 ## Formalization Notes
 
@@ -71,9 +88,11 @@ repairs made explicit in the Section V convergence theorems:
 1. **Lemma 1 (`privacy.tex:331-368`, Appendix A `privacy.tex:1450-1472`)**:
    As printed, Lemma 1 assumes only pairwise independence of $(w_t)_{t \in \mathbb{N}}$ and
    pointwise-in-$t$ radial unboundedness of measurable functions $\{V_t\}_{t \ge 0}$ on
-   $\mathcal{S}$. Three standard hypotheses (matching Proposition 3.1 of W. Zhang, X. Lin, and
-   B. Chen, *IEEE Transactions on Automatic Control* 62(1) (2016), 250–261) are needed for the
-   conclusion to hold, each witnessed necessary on $\mathcal{S} = \mathbb{R}^1$ over a complete
+   $\mathcal{S}$. Three standard mathematical hypotheses (matching Proposition 3.1 of W. Zhang,
+   X. Lin, and B. Chen, *IEEE Transactions on Automatic Control* 62(1) (2016), 250–261) plus
+   Bochner step integrability `Integrable (fun ω ↦ V (t + 1) (F x (w t ω))) μ` (guarding
+   Mathlib's totalized Bochner integral) are needed for the conclusion to hold, with the three
+   structural hypotheses each witnessed necessary on $\mathcal{S} = \mathbb{R}^1$ over a complete
    probability space in `StochasticInvarianceCounterexamples.lean`:
    - *Uniform lower dominance in $t$:* `Papers.arxiv_2103_03432.lemma1_counterexample_time_varying_decay`
      (with $F(x, u) = x$, $V_t(x) = (1/2)^t x_0^2$, $c = 1/2$ over $\delta_{()}$).
@@ -85,10 +104,11 @@ repairs made explicit in the Section V convergence theorems:
      returning to $x(3k) = 1$).
    - *Repaired formulation and downstream impact:* `Papers.arxiv_2103_03432.lemma_invariance_sto_system`
      and `Papers.arxiv_2103_03432.lemma_invariance_sto_system_const` prove Lemma 1 under mutual
-     independence `ProbabilityTheory.iIndepFun w μ` and uniform lower dominance by a continuous
-     radially unbounded $W_0$ with matching zero set. Both applications in Section V (Propositions 9
-     and 12, `privacy.tex:1063,1313`) use $V(z) = z^T z$ and mutually independent channel selections
-     (`Papers.arxiv_2103_03432.iIndepFun_handshakeSample`), satisfying all repaired hypotheses.
+     independence `ProbabilityTheory.iIndepFun w μ`, Bochner step integrability, and uniform lower
+     dominance by a continuous radially unbounded $W_0$ with matching zero set. Both applications in
+     Section V (Propositions 9 and 12, `privacy.tex:1063,1313`) use $V(z) = z^T z$ and mutually
+     independent channel selections (`Papers.arxiv_2103_03432.iIndepFun_handshakeSample`),
+     satisfying all repaired hypotheses.
 2. **Doubly-stochastic claim for $L^k(t)$ (`privacy.tex:921`, Eq. (15))**:
    Line 921 states that $L^k(t)$ is doubly stochastic, whereas $L^k(t)$ is a symmetric graph
    Laplacian with zero row and column sums and off-diagonal entries $-1$ on channel-$k$ edges.

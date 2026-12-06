@@ -9,8 +9,10 @@ module
    README.md.
 -/
 
-public import Papers.arxiv_2101_04298.WeightedSums
+public import PaperLib.NumberTheory.NumericalSemigroup.AperyInvariants
 
+import Papers.arxiv_2101_04298.Basic
+import Papers.arxiv_2101_04298.WeightedSums
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -31,24 +33,24 @@ weighted Sylvester sum `s^{(lam)}(a, b, c)` in all root-of-unity regimes (`lam^b
 
 ## Main declarations
 
-- `Papers.«arxiv-2101.04298».gcd_mul_gcd_eq_of_dvd_lcm`,
-  `Papers.«arxiv-2101.04298».sum_aperyMin_three_var`,
-  `Papers.«arxiv-2101.04298».sup_aperyMin_three_var`,
-  `Papers.«arxiv-2101.04298».sup_aperyMin_three_var_eq`:
+- `Papers.arxiv_2101_04298.gcd_mul_gcd_eq_of_dvd_lcm`,
+  `Papers.arxiv_2101_04298.sum_aperyMin_three_var`,
+  `Papers.arxiv_2101_04298.sup_aperyMin_three_var`,
+  `Papers.arxiv_2101_04298.sup_aperyMin_three_var_eq`:
   structural decomposition of `a = gcd(a, b) * gcd(a, c)` and the Apéry set of `⟨a, b, c⟩`
   modulo `a`.
-- `Papers.«arxiv-2101.04298».lem2_frobenius`,
-  `Papers.«arxiv-2101.04298».lem2_genus`,
-  `Papers.«arxiv-2101.04298».lem2_sylvester_sum`:
+- `Papers.arxiv_2101_04298.lem2_frobenius`,
+  `Papers.arxiv_2101_04298.lem2_genus`,
+  `Papers.arxiv_2101_04298.lem2_sylvester_sum`:
   closed-form Frobenius number, genus, and linear Sylvester sum under `a ∣ lcm(b, c)`.
-- `Papers.«arxiv-2101.04298».th3`:
+- `Papers.arxiv_2101_04298.th3`:
   linear weighted Sylvester sum when `lam^a ≠ 1`, `lam^b ≠ 1`, and `lam^c ≠ 1`.
-- `Papers.«arxiv-2101.04298».th4`,
-  `Papers.«arxiv-2101.04298».th4_pow_b_eq_one`:
+- `Papers.arxiv_2101_04298.th4`,
+  `Papers.arxiv_2101_04298.th4_pow_b_eq_one`:
   linear weighted Sylvester sum in characteristic zero when `lam^a ≠ 1` and exactly one of
   `lam^b = 1`, `lam^c = 1` holds.
-- `Papers.«arxiv-2101.04298».exists_pow_ne_one_pow_b_eq_one_pow_c_eq_one`,
-  `Papers.«arxiv-2101.04298».weightedSylvesterSum_three_var_of_pow_b_eq_one_of_pow_c_eq_one`:
+- `Papers.arxiv_2101_04298.exists_pow_ne_one_pow_b_eq_one_pow_c_eq_one`,
+  `Papers.arxiv_2101_04298.weightedSylvesterSum_three_var_of_pow_b_eq_one_of_pow_c_eq_one`:
   explicit minimal-generator counterexample `(a, b, c, lam) = (15, 6, 10, -1)` to the impossibility
   claim in Section 4, together with the repaired formula for `lam^a ≠ 1`, `lam^b = 1`, `lam^c = 1`.
 
@@ -75,7 +77,7 @@ Source file: `main.tex` (`arXiv:2101.04298v3`), Section 1 and Section 4.
   `weightedSylvesterSum_three_var_of_pow_b_eq_one_of_pow_c_eq_one`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2101_04298
 
@@ -595,12 +597,11 @@ private lemma sum_range_natCast_field {K : Type*} [Field K] [CharZero K] (n : �
   linear_combination hsum
 
 /-- **Three-variable weighted Sylvester sum (generic root regime)**: for `0 < a`,
-`gcd(a, b, c) = 1`, `a ∣ lcm(b, c)`, and any nonzero `lam : K` satisfying `lam^a ≠ 1`,
-`lam^b ≠ 1`, and `lam^c ≠ 1` (forcing `0 < b, 0 < c`), gives the closed form for
-`G_1(⟨a, b, c⟩; lam)`. -/
+`gcd(a, b, c) = 1`, `a ∣ lcm(b, c)`, and any `lam : K` satisfying `lam^a ≠ 1`, `lam^b ≠ 1`, and
+`lam^c ≠ 1` (forcing `0 < b, 0 < c`), gives the closed form for `G_1(⟨a, b, c⟩; lam)`. -/
 theorem th3 {K : Type*} [Field K] {a b c : ℕ} (ha : 0 < a)
     (hgcd : Nat.setGcd ({a, b, c} : Set ℕ) = 1) (hdvd : a ∣ Nat.lcm b c) {lam : K}
-    (hlam0 : lam ≠ 0) (hlama : lam ^ a ≠ 1) (hlamb : lam ^ b ≠ 1) (hlamc : lam ^ c ≠ 1) :
+    (hlama : lam ^ a ≠ 1) (hlamb : lam ^ b ≠ 1) (hlamc : lam ^ c ≠ 1) :
     (AddSubmonoid.closure ({a, b, c} : Set ℕ)).gapWeightedPowerSum 1 lam =
       ((Nat.lcm a b : K) * (lam ^ Nat.lcm a c - 1) +
           (Nat.lcm a c : K) * (lam ^ Nat.lcm a b - 1) +
@@ -690,7 +691,7 @@ theorem th3 {K : Type*} [Field K] {a b c : ℕ} (ha : 0 < a)
     rw [hsplit, sum_range_geom_eq s hlamb, sum_range_geom_eq r hlamc,
       sum_range_mul_geom_eq s hlamb, sum_range_mul_geom_eq r hlamc,
       hpow_l1, hpow_l2, hpow_b1, hpow_c1]
-  have h1 := gapWeightedPowerSum_one_of_isNumericalSemigroup hS ha_mem ha hlam0 hlama
+  have h1 := gapWeightedPowerSum_one_of_isNumericalSemigroup hS ha_mem ha hlama
   rw [h1, hsum_lin, hsum_const]
   have hl1_k : (Nat.lcm a b : K) = (b : K) * (s : K) := by rw [← hl1, Nat.cast_mul]
   have hl2_k : (Nat.lcm a c : K) = (c : K) * (r : K) := by rw [← hl2, Nat.cast_mul]
@@ -699,13 +700,12 @@ theorem th3 {K : Type*} [Field K] {a b c : ℕ} (ha : 0 < a)
   ring
 
 /-- **Three-variable weighted Sylvester sum (`lam^c = 1` case)**: in characteristic zero, for
-`0 < a`, `0 < c`, `gcd(a, b, c) = 1`, `a ∣ lcm(b, c)`, and any nonzero `lam : K` satisfying
+`0 < a`, `0 < c`, `gcd(a, b, c) = 1`, `a ∣ lcm(b, c)`, and any `lam : K` satisfying
 `lam^a ≠ 1`, `lam^b ≠ 1` (forcing `0 < b`), and `lam^c = 1`, gives the closed form for
 `G_1(⟨a, b, c⟩; lam)`. -/
 theorem th4 {K : Type*} [Field K] [CharZero K] {a b c : ℕ} (ha : 0 < a)
     (hc : 0 < c) (hgcd : Nat.setGcd ({a, b, c} : Set ℕ) = 1) (hdvd : a ∣ Nat.lcm b c)
-    {lam : K} (hlam0 : lam ≠ 0) (hlama : lam ^ a ≠ 1) (hlamb : lam ^ b ≠ 1)
-    (hlamc : lam ^ c = 1) :
+    {lam : K} (hlama : lam ^ a ≠ 1) (hlamb : lam ^ b ≠ 1) (hlamc : lam ^ c = 1) :
     (AddSubmonoid.closure ({a, b, c} : Set ℕ)).gapWeightedPowerSum 1 lam =
       ((Nat.lcm a c : K) * (lam ^ Nat.lcm a b - 1) /
         ((c : K) * (lam ^ a - 1) * (lam ^ b - 1))) *
@@ -791,7 +791,7 @@ theorem th4 {K : Type*} [Field K] [CharZero K] {a b c : ℕ} (ha : 0 < a)
             rw [← Finset.mul_sum, ← Finset.sum_mul, ← Finset.mul_sum]
     rw [hsplit, sum_range_geom_eq s hlamb, sum_range_mul_geom_eq s hlamb,
       sum_range_natCast_field r, hpow_l1, hpow_b1]
-  have h1 := gapWeightedPowerSum_one_of_isNumericalSemigroup hS ha_mem ha hlam0 hlama
+  have h1 := gapWeightedPowerSum_one_of_isNumericalSemigroup hS ha_mem ha hlama
   rw [h1, hsum_lin, hsum_const]
   have hl1_k : (Nat.lcm a b : K) = (b : K) * (s : K) := by rw [← hl1, Nat.cast_mul]
   have hl2_k : (Nat.lcm a c : K) = (c : K) * (r : K) := by rw [← hl2, Nat.cast_mul]
@@ -802,7 +802,7 @@ theorem th4 {K : Type*} [Field K] [CharZero K] {a b c : ℕ} (ha : 0 < a)
 /-- Symmetric variant of `th4` when `lam^b = 1` and `lam^c ≠ 1`. -/
 theorem th4_pow_b_eq_one {K : Type*} [Field K] [CharZero K] {a b c : ℕ} (ha : 0 < a)
     (hb : 0 < b) (hgcd : Nat.setGcd ({a, b, c} : Set ℕ) = 1)
-    (hdvd : a ∣ Nat.lcm b c) {lam : K} (hlam0 : lam ≠ 0) (hlama : lam ^ a ≠ 1)
+    (hdvd : a ∣ Nat.lcm b c) {lam : K} (hlama : lam ^ a ≠ 1)
     (hlamb : lam ^ b = 1) (hlamc : lam ^ c ≠ 1) :
     (AddSubmonoid.closure ({a, b, c} : Set ℕ)).gapWeightedPowerSum 1 lam =
       ((Nat.lcm a b : K) * (lam ^ Nat.lcm a c - 1) /
@@ -819,7 +819,7 @@ theorem th4_pow_b_eq_one {K : Type*} [Field K] [CharZero K] {a b c : ℕ} (ha : 
   rw [hset]
   rw [hset] at hgcd
   rw [Nat.lcm_comm b c] at hdvd
-  exact th4 ha hb hgcd hdvd hlam0 hlama hlamc hlamb
+  exact th4 ha hb hgcd hdvd hlama hlamc hlamb
 
 end WeightedThreeVariables
 
@@ -868,14 +868,14 @@ theorem minimal_generators_15_6_10 :
     omega
 
 /-- **Missing three-variable weighted Sylvester sum (`lam^b = lam^c = 1` case)**: in characteristic
-zero, for `0 < a`, `gcd(a, b, c) = 1`, `a ∣ lcm(b, c)`, and any nonzero `lam : K`
-satisfying `lam^a ≠ 1`, `lam^b = 1`, and `lam^c = 1`, gives the closed form
+zero, for `0 < a`, `gcd(a, b, c) = 1`, `a ∣ lcm(b, c)`, and any `lam : K` satisfying `lam^a ≠ 1`,
+`lam^b = 1`, and `lam^c = 1`, gives the closed form
 `a * (l₁ + l₂ - b - c) / (2 * (lam^a - 1)) - a^2 * lam^a / (lam^a - 1)^2 +`
 `lam / (lam - 1)^2`. -/
 theorem weightedSylvesterSum_three_var_of_pow_b_eq_one_of_pow_c_eq_one
     {K : Type*} [Field K] [CharZero K] {a b c : ℕ} (ha : 0 < a)
     (hgcd : Nat.setGcd ({a, b, c} : Set ℕ) = 1) (hdvd : a ∣ Nat.lcm b c) {lam : K}
-    (hlam0 : lam ≠ 0) (hlama : lam ^ a ≠ 1) (hlamb : lam ^ b = 1) (hlamc : lam ^ c = 1) :
+    (hlama : lam ^ a ≠ 1) (hlamb : lam ^ b = 1) (hlamc : lam ^ c = 1) :
     (AddSubmonoid.closure ({a, b, c} : Set ℕ)).gapWeightedPowerSum 1 lam =
       (a : K) * ((Nat.lcm a b : K) + (Nat.lcm a c : K) - b - c) / (2 * (lam ^ a - 1)) -
         (a : K) ^ 2 * lam ^ a / (lam ^ a - 1) ^ 2 + lam / (lam - 1) ^ 2 := by
@@ -939,7 +939,7 @@ theorem weightedSylvesterSum_three_var_of_pow_b_eq_one_of_pow_c_eq_one
     have hl2_k : (c : K) * (r : K) = (Nat.lcm a c : K) := by rw [← hl2, Nat.cast_mul]
     rw [← ha_k, ← hl1_k, ← hl2_k]
     ring
-  have h1 := gapWeightedPowerSum_one_of_isNumericalSemigroup hS ha_mem ha hlam0 hlama
+  have h1 := gapWeightedPowerSum_one_of_isNumericalSemigroup hS ha_mem ha hlama
   rw [h1, hsum_lin, hsum_const]
   field_simp [h2, hlam_sub, hlama_sub]
 
@@ -1022,7 +1022,7 @@ example :
     norm_num [show Nat.lcm 6 9 = 18 by decide, show Nat.lcm 6 10 = 30 by decide]
   have hth3 := th3 (K := ℚ) (a := 6) (b := 9) (c := 10)
     (by decide) hgcd (by decide) (lam := (2 : ℚ))
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
   norm_num [show Nat.lcm 6 9 = 18 by decide, show Nat.lcm 6 10 = 30 by decide] at hth3
   have hg : hS.finite_numericalGaps.toFinset =
       ([1, 2, 3, 4, 5, 7, 8, 11, 13, 14, 17, 23] : List ℕ).toFinset :=
@@ -1062,7 +1062,7 @@ example :
     norm_num [show Nat.lcm 5 15 = 15 by decide, show Nat.lcm 5 6 = 30 by decide]
   have hth4 := th4 (K := ℚ) (a := 5) (b := 15) (c := 6)
     (by decide) (by decide) hgcd (by decide) (lam := (-1 : ℚ))
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
   norm_num [show Nat.lcm 5 15 = 15 by decide, show Nat.lcm 5 6 = 30 by decide] at hth4
   have hg : hS.finite_numericalGaps.toFinset =
       ([1, 2, 3, 4, 7, 8, 9, 13, 14, 19] : List ℕ).toFinset :=
@@ -1104,7 +1104,7 @@ example :
   have hmiss := weightedSylvesterSum_three_var_of_pow_b_eq_one_of_pow_c_eq_one
     (K := ℚ) (a := 15) (b := 6) (c := 10)
     (by decide) hgcd (by decide) (lam := (-1 : ℚ))
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
   norm_num [show Nat.lcm 15 6 = 30 by decide, show Nat.lcm 15 10 = 30 by decide] at hmiss
   have hg : hS.finite_numericalGaps.toFinset =
       ([1, 2, 3, 4, 5, 7, 8, 9, 11, 13, 14, 17, 19, 23, 29] : List ℕ).toFinset :=
@@ -1115,6 +1115,14 @@ example :
           (-1 : ℚ) ^ g * (g : ℚ) ^ 1 = -109 := by
     norm_num [List.toFinset_cons]
   exact ⟨hfrob, hgen, hsyl, hmiss, hg, hdirect⟩
+
+/-- Degenerate `lam = 0` non-vacuity witness for `th3` on `(6, 9, 10)`. -/
+example :
+    (AddSubmonoid.closure ({6, 9, 10} : Set ℕ)).gapWeightedPowerSum 1 (0 : ℚ) = 0 := by
+  have hgcd : Nat.setGcd ({6, 9, 10} : Set ℕ) = 1 := setGcd_triple_dvd_one (by decide)
+  rw [th3 (K := ℚ) (a := 6) (b := 9) (c := 10) (by decide) hgcd (by decide)
+    (by norm_num) (by norm_num) (by norm_num)]
+  norm_num [show Nat.lcm 6 9 = 18 by decide, show Nat.lcm 6 10 = 30 by decide]
 
 end Witnesses
 

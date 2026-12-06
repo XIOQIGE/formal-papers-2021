@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Federico Milano, "Complex Frequency",
-   arXiv:2105.07769 (v1), https://arxiv.org/abs/2105.07769, DOI:
+   arXiv:2105.07769 (v2), https://arxiv.org/abs/2105.07769, DOI:
    https://doi.org/10.1109/TPWRS.2021.3107501. Original paper copyright (c) 2021 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -34,10 +34,13 @@ decompositions ($\mathbf{B}', \mathbf{B}'', \mathbf{G}', \mathbf{G}''$).
   $-\bar{s}_{ho} \bar{\eta}_h = \sum_{k=1}^n \bar{s}_{hk} \bar{\eta}_k^*$.
 * `Papers.arxiv_2105_07769.constAdmittance_power`,
   `Papers.arxiv_2105_07769.constAdmittance_complexFreq_eq`,
-  `Papers.arxiv_2105_07769.constAdmittance_of_angle_mag`, and
-  `Papers.arxiv_2105_07769.constAdmittance_divider`: constant admittance load equations and the
-  generalized complex frequency divider
-  $-(\bar{Y}_{h,\mathrm{tot}})^* v_h^2 \bar{\eta}_h^* =
+  `Papers.arxiv_2105_07769.constAdmittance_of_angle_mag`,
+  `Papers.arxiv_2105_07769.constAdmittance_power_hasDerivAt`,
+  `Papers.arxiv_2105_07769.counterexample_eq_yconst4_yconst5`, and
+  `Papers.arxiv_2105_07769.constAdmittance_divider`: constant admittance load equations, exact
+  total power-rate identity $\dot{\bar{s}}_h = -2 \bar{Y}_{ho}^* v_h^2 \varrho_h$, three-bus
+  counterexample to the decoupled equations `(48)`–`(51)`, and the generalized complex frequency
+  divider $-(\bar{Y}_{h,\mathrm{tot}})^* v_h^2 \bar{\eta}_h^* =
   \sum_{k \neq h} \bar{s}_{hk} \bar{\eta}_k^*$.
 * `Papers.arxiv_2105_07769.hasDerivAt_polarCurrent` and
   `Papers.arxiv_2105_07769.constPowerFactor_current_complexFreq`: current injection complex
@@ -59,11 +62,24 @@ decompositions ($\mathbf{B}', \mathbf{B}'', \mathbf{G}', \mathbf{G}''$).
 Formalizes Section III-B (`sub:special`, equations `(42)`–`(57)` / `eq:pconst2`–`eq:iconst5`),
 Section III-C (`sub:simple`, equations `(58)`–`(66)` / `eq:shk:app`–`eq:s1`), and Appendix B
 (`app:idot`, equations `(84)`–`(85)` / `eq:ihdot`–`eq:psidot`) of Federico Milano,
-*Complex Frequency*, `arXiv:2105.07769v1` (`freqcomplex.tex`, lines 1020–1369, 2098–2147).
+*Complex Frequency*, `arXiv:2105.07769v2` (`freqcomplex.tex`, lines 1020–1369, 2098–2147).
 
 ## Formalization Notes
 
-1. In `freqcomplex.tex` (Section III-B, equations `(56)` / `eq:iconst4` and `(57)` / `eq:iconst5`,
+1. In `freqcomplex.tex` (Section III-B-2, `sub:yconst`, equations `(48)` / `eq:yconst4`, `(49)` /
+   `eq:yconst4b`, and `(51)` / `eq:yconst5`, lines 1098–1129), the algebraic boundary condition
+   $\bar{s}_h = -\bar{Y}_{ho}^* v_h^2$ (`eq:yconst3`) fixes only the total power rate
+   $\dot{\bar{s}}_h = -2\bar{Y}_{ho}^* v_h^2 \varrho_h$ (`constAdmittance_power_hasDerivAt`), not
+   the partial angle-variation component $\dot{\bar{s}}_h' = 0$; moreover, because the branch
+   power flows $\bar{s}_{hk}$ are complex in general, `eq:yconst2`
+   (`constAdmittance_complexFreq_eq`) does not separate into
+   $-\bar{Y}_{ho}^* v_h^2 \omega_h = \sum_k \bar{s}_{hk} \omega_k$ and
+   $-\bar{Y}_{ho}^* v_h^2 \varrho_h = \sum_k \bar{s}_{hk} \varrho_k$.
+   `counterexample_eq_yconst4_yconst5` exhibits a three-bus resistive-network trajectory
+   satisfying all standing assumptions where $\dot{\bar{s}}_3' \neq 0$ and all three equations
+   `(48)`, `(49)`, and `(51)` fail, while `constAdmittance_of_angle_mag` formalizes only the
+   converse recombination `(48) ∧ (51) → (46)`.
+2. In `freqcomplex.tex` (Section III-B, equations `(56)` / `eq:iconst4` and `(57)` / `eq:iconst5`,
    lines 1212–1233), separating $\dot{\bar{\imath}}_h = \sum_{k=1}^n \bar{\imath}_{hk} (\varrho_k +
    \jmath \omega_k)$ into $\dot{\bar{\imath}}_h = \jmath \sum_k \bar{\imath}_{hk} \omega_k$ and
    $0 = \sum_k \bar{\imath}_{hk} \varrho_k$ treats the branch currents $\bar{\imath}_{hk}$ as real
@@ -71,7 +87,7 @@ Section III-C (`sub:simple`, equations `(58)`–`(66)` / `eq:shk:app`–`eq:s1`)
    two-bus trajectory satisfying all standing assumptions where both `(56)` and `(57)` fail, while
    `constMagPowerFactor_current_eq` proves the exact identity
    $\jmath \omega_h \bar{\imath}_h = \sum_{k=1}^n \bar{\imath}_{hk} \bar{\eta}_k$.
-2. In `freqcomplex.tex` (Section III-C, equations `(65)` / `eq:pdot:app2` and `(66)` / `eq:s1`,
+3. In `freqcomplex.tex` (Section III-C, equations `(65)` / `eq:pdot:app2` and `(66)` / `eq:s1`,
    lines 1337–1368), under the flat-start approximation $\bar{s}_{hk} = \bar{Y}_{hk}^* = G_{hk} -
    \jmath B_{hk}$ and $\bar{s}_h = \bar{Y}_{hh}^*$ with $G''_{hh} = -2G_{hh}$ and $G''_{hk} =
    -G_{hk}$ ($k \neq h$), the active radial power-rate component is $\dot{p}_h'' = 2G_{hh}\varrho_h
@@ -160,8 +176,10 @@ theorem constAdmittance_complexFreq_eq {n : ℕ} (Yho : ℂ) (vh θh : ℝ)
   rw [← hp]
   ring
 
-/-- Recombination of the separate angular-frequency and radial-rate balances of a constant
-admittance load into the conjugate complex-frequency balance. -/
+/-- Converse recombination of the separate angular-frequency and radial-rate balances (48) and
+(51) into the conjugate complex-frequency balance (46). Note that the forward implications
+`(46) → (48)` and `(46) → (51)` fail in general for `n ≥ 3` networks; see
+`counterexample_eq_yconst4_yconst5`. -/
 theorem constAdmittance_of_angle_mag {n : ℕ} (Yho : ℂ) (vh : ℝ)
     {S : Matrix (Fin n) (Fin n) ℂ} {ρ ω : Fin n → ℝ} (h : Fin n)
     (hang : -star Yho * ((vh ^ 2 : ℝ) : ℂ) * (ω h : ℂ) = ∑ k : Fin n, S h k * (ω k : ℂ))
@@ -178,6 +196,250 @@ theorem constAdmittance_of_angle_mag {n : ℕ} (Yho : ℂ) (vh : ℝ)
     ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   ring
+
+/-- Time derivative of the constant admittance power consumption
+$\bar{s}_h(t) = -\bar{Y}_{ho}^* v_h(t)^2$: for $v_h(t) \neq 0$,
+$\dot{\bar{s}}_h = -2\bar{Y}_{ho}^* v_h \dot{v}_h = -2\bar{Y}_{ho}^* v_h^2 \varrho_h$.
+This fixes only the total rate $\dot{\bar{s}}_h = \dot{\bar{s}}_h' + \dot{\bar{s}}_h''$, not
+$\dot{\bar{s}}_h' = 0$. -/
+theorem constAdmittance_power_hasDerivAt (Yho : ℂ) {v : ℝ → ℝ} {v' t : ℝ}
+    (hv : HasDerivAt v v' t) (hv0 : v t ≠ 0) :
+    HasDerivAt (fun s ↦ -star Yho * ((v s ^ 2 : ℝ) : ℂ))
+      (-2 * star Yho * ((v t ^ 2 : ℝ) : ℂ) * ((v' / v t : ℝ) : ℂ)) t := by
+  have hsq : HasDerivAt (fun s ↦ v s ^ 2) (2 * v t ^ (2 - 1) * v') t := hv.pow 2
+  have hmul := (hsq.ofReal_comp).const_mul (-star Yho)
+  convert hmul using 1
+  push_cast
+  have hv0c : (v t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hv0
+  field_simp [hv0c]
+
+/-- Three-bus resistive-network counterexample showing that a constant admittance load
+$\bar{\imath}_3 = -\bar{Y}_{3o} \bar{v}_3$ (`eq:yconst1`) does not satisfy $\dot{\bar{s}}_3' = 0$
+or the decoupled equations `(48)` (`eq:yconst4`), `(49)` (`eq:yconst4b`), or `(51)`
+(`eq:yconst5`) in general: with symmetric resistive admittance matrix
+$\bar{\mathbf{Y}} = \begin{bmatrix} 1 & 0 & -1 \\ 0 & 1 & -1 \\ -1 & -1 & 2 \end{bmatrix}$,
+load admittance $\bar{Y}_{3o} = 1$, $\bar{v}_1(t) = e^{\jmath t}$, $\bar{v}_2(t) = \jmath$, and
+$\bar{v}_3(t) = \frac{1}{3}(e^{\jmath t} + \jmath)$, all standing assumptions hold identically
+in $t$, yet at $t = 0$ we have $\dot{\bar{s}}_3' = -\frac{1}{3} \neq 0$,
+$-\bar{Y}_{3o}^* v_3^2 \omega_3 = -\frac{1}{9} \neq -\frac{1}{9} - \frac{\jmath}{3}$,
+$-2\bar{Y}_{3o}^* v_3 \dot{v}_3 = -\frac{2}{9} \neq \frac{1}{9}$, and
+$-\bar{Y}_{3o}^* v_3^2 \varrho_3 = -\frac{1}{9} \neq \frac{2}{9}$. -/
+theorem counterexample_eq_yconst4_yconst5 :
+    let Y : Matrix (Fin 3) (Fin 3) ℂ :=
+      ![![1, 0, -1], ![0, 1, -1], ![-1, -1, 2]]
+    let Y3o : ℂ := 1
+    let v : Fin 3 → ℝ → ℝ := fun i t ↦
+      match i with
+      | ⟨0, _⟩ => 1
+      | ⟨1, _⟩ => 1
+      | ⟨2, _⟩ => (Real.sqrt 2 / 3) * (Real.cos (t / 2) + Real.sin (t / 2))
+    let θ : Fin 3 → ℝ → ℝ := fun i t ↦
+      match i with
+      | ⟨0, _⟩ => t
+      | ⟨1, _⟩ => Real.pi / 2
+      | ⟨2, _⟩ => Real.pi / 4 + t / 2
+    let v' : Fin 3 → ℝ := fun i ↦
+      match i with
+      | ⟨0, _⟩ => 0
+      | ⟨1, _⟩ => 0
+      | ⟨2, _⟩ => Real.sqrt 2 / 6
+    let θ' : Fin 3 → ℝ := fun i ↦
+      match i with
+      | ⟨0, _⟩ => 1
+      | ⟨1, _⟩ => 0
+      | ⟨2, _⟩ => 1 / 2
+    let ρ : Fin 3 → ℝ := fun i ↦ v' i / v i 0
+    let ω : Fin 3 → ℝ := θ'
+    let s : Fin 3 → ℂ := busComplexPower Y (fun i ↦ v i 0) (fun i ↦ θ i 0)
+    let S : Matrix (Fin 3) (Fin 3) ℂ := branchPowerMatrix Y (fun i ↦ v i 0) (fun i ↦ θ i 0)
+    (∀ i, 0 < v i 0) ∧
+    (∀ i, HasDerivAt (v i) (v' i) 0) ∧
+    (∀ i, HasDerivAt (θ i) (θ' i) 0) ∧
+    (∀ t, (Y *ᵥ busVoltage (fun i ↦ v i t) (fun i ↦ θ i t)) 2 =
+      -(Y3o * busVoltage (fun i ↦ v i t) (fun i ↦ θ i t) 2)) ∧
+    s 2 = -star Y3o * ((v 2 0 ^ 2 : ℝ) : ℂ) ∧
+    anglePowerRate s S ω 2 ≠ 0 ∧
+    -star Y3o * ((v 2 0 ^ 2 : ℝ) : ℂ) * (ω 2 : ℂ) ≠ ∑ k : Fin 3, S 2 k * (ω k : ℂ) ∧
+    -2 * star Y3o * (v 2 0 : ℂ) * (v' 2 : ℂ) ≠
+      -star Y3o * ((v 2 0 ^ 2 : ℝ) : ℂ) * (ρ 2 : ℂ) + ∑ k : Fin 3, S 2 k * (ρ k : ℂ) ∧
+    -star Y3o * ((v 2 0 ^ 2 : ℝ) : ℂ) * (ρ 2 : ℂ) ≠ ∑ k : Fin 3, S 2 k * (ρ k : ℂ) := by
+  intro Y Y3o v θ v' θ' ρ ω s S
+  have hsq2_pos : 0 < Real.sqrt 2 := by positivity
+  have hv0 : ∀ t, v 0 t = 1 := fun _ ↦ rfl
+  have hv1 : ∀ t, v 1 t = 1 := fun _ ↦ rfl
+  have hv2_0 : v 2 0 = Real.sqrt 2 / 3 := by simp [v]
+  have hθ0 : ∀ t, θ 0 t = t := fun _ ↦ rfl
+  have hθ1 : ∀ t, θ 1 t = Real.pi / 2 := fun _ ↦ rfl
+  have hθ2_0 : θ 2 0 = Real.pi / 4 := by simp [θ]
+  have hv_pos : ∀ i, 0 < v i 0 := by
+    intro i
+    fin_cases i
+    · change 0 < (1 : ℝ); norm_num
+    · change 0 < (1 : ℝ); norm_num
+    · change 0 < v 2 0; rw [hv2_0]; positivity
+  have hderiv_v : ∀ i, HasDerivAt (v i) (v' i) 0 := by
+    intro i
+    fin_cases i
+    · exact hasDerivAt_const 0 1
+    · exact hasDerivAt_const 0 1
+    · change HasDerivAt (fun t ↦ (Real.sqrt 2 / 3) * (Real.cos (t / 2) + Real.sin (t / 2)))
+        (Real.sqrt 2 / 6) 0
+      have hhalf : HasDerivAt (fun t : ℝ ↦ t / 2) (1 / 2) 0 := by
+        simpa using (hasDerivAt_id (0 : ℝ)).div_const 2
+      have hval : (Real.sqrt 2 / 3) *
+          (-Real.sin (0 / 2) * (1 / 2) + Real.cos (0 / 2) * (1 / 2)) = Real.sqrt 2 / 6 := by
+        simp [Real.sin_zero, Real.cos_zero]
+        ring
+      convert ((hhalf.cos).add (hhalf.sin)).const_mul (Real.sqrt 2 / 3) using 1
+      exact hval.symm
+  have hderiv_θ : ∀ i, HasDerivAt (θ i) (θ' i) 0 := by
+    intro i
+    fin_cases i
+    · exact hasDerivAt_id 0
+    · exact hasDerivAt_const 0 (Real.pi / 2)
+    · change HasDerivAt (fun t ↦ Real.pi / 4 + t / 2) (1 / 2) 0
+      have hhalf : HasDerivAt (fun t : ℝ ↦ t / 2) (1 / 2) 0 := by
+        simpa using (hasDerivAt_id (0 : ℝ)).div_const 2
+      convert (hasDerivAt_const 0 (Real.pi / 4)).add hhalf using 1
+      norm_num
+  have hkcl : ∀ t, (Y *ᵥ busVoltage (fun i ↦ v i t) (fun i ↦ θ i t)) 2 =
+      -(Y3o * busVoltage (fun i ↦ v i t) (fun i ↦ θ i t) 2) := by
+    intro t
+    have h2 : polarVoltage (v 2 t) (θ 2 t) =
+        (1 / 3 : ℂ) * (polarVoltage (v 0 t) (θ 0 t) + polarVoltage (v 1 t) (θ 1 t)) := by
+      have hcos_add : Real.cos (Real.pi / 4 + t / 2) =
+          (Real.sqrt 2 / 2) * (Real.cos (t / 2) - Real.sin (t / 2)) := by
+        rw [Real.cos_add, Real.cos_pi_div_four, Real.sin_pi_div_four]
+        ring
+      have hsin_add : Real.sin (Real.pi / 4 + t / 2) =
+          (Real.sqrt 2 / 2) * (Real.cos (t / 2) + Real.sin (t / 2)) := by
+        rw [Real.sin_add, Real.sin_pi_div_four, Real.cos_pi_div_four]
+        ring
+      have hcos_t : Real.cos t = Real.cos (t / 2) ^ 2 - Real.sin (t / 2) ^ 2 := by
+        have h := Real.cos_add (t / 2) (t / 2)
+        rw [show t / 2 + t / 2 = t by ring, ← sq, ← sq] at h
+        exact h
+      have hsin_t : Real.sin t = 2 * Real.sin (t / 2) * Real.cos (t / 2) := by
+        have h := Real.sin_two_mul (t / 2)
+        rw [show 2 * (t / 2) = t by ring] at h
+        exact h
+      have hsq2 : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
+      have h01 : (1 / 3 : ℂ) * (polarVoltage (v 0 t) (θ 0 t) + polarVoltage (v 1 t) (θ 1 t)) =
+          ((Real.cos t / 3 : ℝ) : ℂ) + (((Real.sin t + 1) / 3 : ℝ) : ℂ) * Complex.I := by
+        change (1 / 3 : ℂ) * (polarVoltage 1 t + polarVoltage 1 (Real.pi / 2)) = _
+        rw [polarVoltage_def, polarVoltage_def, Real.cos_pi_div_two, Real.sin_pi_div_two]
+        push_cast
+        ring
+      rw [h01, polarVoltage_def]
+      apply Complex.ext
+      · simp only [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+          Complex.I_re, Complex.I_im, mul_zero, zero_mul, sub_zero, add_zero]
+        change v 2 t * Real.cos (Real.pi / 4 + t / 2) = Real.cos t / 3
+        simp only [v, hcos_add, hcos_t]
+        calc (Real.sqrt 2 / 3) * (Real.cos (t / 2) + Real.sin (t / 2)) *
+              ((Real.sqrt 2 / 2) * (Real.cos (t / 2) - Real.sin (t / 2)))
+            = ((Real.sqrt 2 * Real.sqrt 2) / 6) *
+                (Real.cos (t / 2) ^ 2 - Real.sin (t / 2) ^ 2) := by ring
+          _ = (Real.cos (t / 2) ^ 2 - Real.sin (t / 2) ^ 2) / 3 := by
+                rw [hsq2]; ring
+      · simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+          Complex.I_re, Complex.I_im, mul_one, zero_mul, add_zero, zero_add]
+        change v 2 t * Real.sin (Real.pi / 4 + t / 2) = (Real.sin t + 1) / 3
+        simp only [v, hsin_add, hsin_t]
+        have hid := Real.cos_sq_add_sin_sq (t / 2)
+        calc (Real.sqrt 2 / 3) * (Real.cos (t / 2) + Real.sin (t / 2)) *
+              ((Real.sqrt 2 / 2) * (Real.cos (t / 2) + Real.sin (t / 2)))
+            = ((Real.sqrt 2 * Real.sqrt 2) / 6) *
+                (2 * Real.sin (t / 2) * Real.cos (t / 2) +
+                  (Real.cos (t / 2) ^ 2 + Real.sin (t / 2) ^ 2)) := by ring
+          _ = (2 * Real.sin (t / 2) * Real.cos (t / 2) + 1) / 3 := by
+                rw [hsq2, hid]; ring
+    simp only [Y, Y3o, Matrix.mulVec, dotProduct, Fin.sum_univ_three,
+      Matrix.cons_val_two, Matrix.tail_cons, busVoltage_apply]
+    rw [h2]
+    norm_num [Matrix.head_cons, Matrix.cons_val_zero, Matrix.cons_val_one]
+    ring
+  have hpv0 : polarVoltage (v 0 0) (θ 0 0) = 1 := by
+    simp [hv0, hθ0, polarVoltage_def]
+  have hpv1 : polarVoltage (v 1 0) (θ 1 0) = Complex.I := by
+    simp [hv1, hθ1, polarVoltage_def, Real.cos_pi_div_two, Real.sin_pi_div_two]
+  have hpv2 : polarVoltage (v 2 0) (θ 2 0) = (1 / 3 : ℂ) + (1 / 3 : ℂ) * Complex.I := by
+    have hsq2 : (Real.sqrt 2 : ℂ) * Real.sqrt 2 = 2 := by
+      exact_mod_cast Real.mul_self_sqrt (by norm_num)
+    simp only [polarVoltage_def, hv2_0, hθ2_0, Real.cos_pi_div_four, Real.sin_pi_div_four]
+    push_cast
+    calc ((Real.sqrt 2 : ℂ) / 3) * ((Real.sqrt 2 : ℂ) / 2 + ((Real.sqrt 2 : ℂ) / 2) * Complex.I)
+        = (((Real.sqrt 2 : ℂ) * Real.sqrt 2) / 6) * (1 + Complex.I) := by ring
+      _ = (2 / 6) * (1 + Complex.I) := by rw [hsq2]
+      _ = (1 / 3 : ℂ) + (1 / 3 : ℂ) * Complex.I := by ring
+  have hY20 : Y 2 0 = -1 := by norm_num [Y]
+  have hY21 : Y 2 1 = -1 := by norm_num [Y]
+  have hY22 : Y 2 2 = 2 := by norm_num [Y]
+  have hS20 : S 2 0 = -(1 / 3 : ℂ) - (1 / 3 : ℂ) * Complex.I := by
+    dsimp only [S]
+    rw [branchPowerMatrix_apply, branchPower_def, busVoltage_apply, busVoltage_apply,
+      hY20, hpv0, hpv2]
+    apply Complex.ext <;> simp
+  have hS21 : S 2 1 = -(1 / 3 : ℂ) + (1 / 3 : ℂ) * Complex.I := by
+    dsimp only [S]
+    rw [branchPowerMatrix_apply, branchPower_def, busVoltage_apply, busVoltage_apply,
+      hY21, hpv1, hpv2]
+    apply Complex.ext <;> simp
+  have hS22 : S 2 2 = (4 / 9 : ℂ) := by
+    dsimp only [S]
+    rw [branchPowerMatrix_apply, branchPower_def, busVoltage_apply, hY22, hpv2]
+    apply Complex.ext <;> simp
+    norm_num
+  have hs2 : s 2 = -(2 / 9 : ℂ) := by
+    dsimp only [s]
+    rw [busComplexPower_eq_sum_branchPower, Fin.sum_univ_three]
+    change S 2 0 + S 2 1 + S 2 2 = -(2 / 9 : ℂ)
+    rw [hS20, hS21, hS22]
+    ring
+  have hv2sq : ((v 2 0 ^ 2 : ℝ) : ℂ) = (2 / 9 : ℂ) := by
+    have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+    rw [hv2_0]
+    norm_num [div_pow, hsq2]
+  have hρ0 : ρ 0 = 0 := by simp [ρ, v']
+  have hρ2 : ρ 2 = 1 / 2 := by
+    dsimp only [ρ, v']
+    rw [hv2_0]
+    field_simp [hsq2_pos.ne']
+    norm_num
+  have hω0 : ω 0 = 1 := rfl
+  have hω1 : ω 1 = 0 := rfl
+  have hω2 : ω 2 = 1 / 2 := rfl
+  refine ⟨hv_pos, hderiv_v, hderiv_θ, hkcl, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [hs2, hv2sq]
+    simp [Y3o]
+  · change Complex.I * s 2 * (ω 2 : ℂ) - Complex.I * (S *ᵥ fun k ↦ (ω k : ℂ)) 2 ≠ 0
+    rw [hs2, Matrix.mulVec, dotProduct, Fin.sum_univ_three, hS20, hS21, hS22, hω0, hω1, hω2]
+    intro hcontra
+    have hre := congr_arg Complex.re hcontra
+    norm_num [Complex.I_sq] at hre
+  · rw [Fin.sum_univ_three, hv2sq, hS20, hS21, hS22, hω0, hω1, hω2]
+    intro hcontra
+    have him := congr_arg Complex.im hcontra
+    simp [Y3o] at him
+  · rw [Fin.sum_univ_three, hv2sq, hS20, hS21, hS22, hρ0, hρ2, hv2_0]
+    dsimp only [v']
+    intro hcontra
+    have hre := congr_arg Complex.re hcontra
+    have hsq2 : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
+    simp only [Y3o, star_one, Complex.mul_re, Complex.neg_re, Complex.neg_im, Complex.re_ofNat,
+      Complex.im_ofNat, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero,
+      neg_zero, zero_mul, add_zero, Complex.add_re, Complex.sub_re, Complex.I_re, Complex.I_im,
+      Complex.div_ofNat_re, Complex.one_re, Complex.one_im] at hre
+    linarith [hsq2]
+  · rw [Fin.sum_univ_three, hv2sq, hS20, hS21, hS22, hρ0, hρ2]
+    intro hcontra
+    have hre := congr_arg Complex.re hcontra
+    simp only [Y3o, star_one, Complex.mul_re, Complex.neg_re, Complex.neg_im, Complex.re_ofNat,
+      Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero, neg_zero, zero_mul, add_zero,
+      Complex.add_re, Complex.sub_re, Complex.I_re, Complex.I_im, Complex.div_ofNat_re,
+      Complex.one_re, Complex.one_im] at hre
+    linarith
+
 
 /-- Generalized complex frequency divider formula
 $-(\bar{Y}_{h,\mathrm{tot}})^* v_h^2 \bar{\eta}_h^* =

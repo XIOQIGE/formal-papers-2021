@@ -17,7 +17,7 @@ import Mathlib.Tactic.NoncommRing
 /-!
 # Comparison with Modules over a Ring
 
-This module formalizes Section 5 (`\label{sec:modules}`) of Fatelo and Martins-Ferreira,
+This module formalizes Section 5 of Fatelo and Martins-Ferreira,
 *Mobility spaces and geodesics for the n-sphere* (`arXiv:2102.02692v1`), establishing the mutual
 equivalence between unitary rings containing `(1 + 1)⁻¹` (respectively modules over such rings)
 and mobi algebras containing `2` with `p(0, 1/2, 2) = 1` (respectively pointed affine mobi
@@ -26,31 +26,36 @@ spaces over such mobi algebras), together with the projectile module isomorphism
 ## Main declarations
 
 - `Papers.arxiv_2102_02692.MobiAlgebra.ofRing`: a unitary ring `A` containing `half` with
-  `(1 + 1) * half = 1` is a mobi algebra under `p(a, b, c) = a + b * c - b * a`
-  (`\label{module2mobi}`).
-- `Papers.arxiv_2102_02692.AffineMobiSpace.ofModule`: Theorem 5.1 (`\label{module2mobi}`),
+  `(1 + 1) * half = 1` is a mobi algebra under `p(a, b, c) = a + b * c - b * a`.
+- `Papers.arxiv_2102_02692.AffineMobiSpace.ofModule`: Theorem 5.1,
   a left `A`-module `X` is an affine mobi space under `q(x, a, y) = (1 - a) • x + a • y`.
-- `Papers.arxiv_2102_02692.ringOfMobiAlgebra`: Theorem 5.2 (`\label{mobi2module}`), ring
+- `Papers.arxiv_2102_02692.ringOfMobiAlgebra`: Theorem 5.2, ring
   structure on a mobi algebra `A` containing `two` with `p(0, half, two) = 1`.
 - `Papers.arxiv_2102_02692.addCommGroupOfAffineMobiSpace`,
-  `Papers.arxiv_2102_02692.moduleOfAffineMobiSpace`: Theorem 5.2 (`\label{mobi2module}`),
+  `Papers.arxiv_2102_02692.moduleOfAffineMobiSpace`: Theorem 5.2,
   abelian group and left `A`-module structures on a pointed affine `A`-mobi space `(X, q, e)`.
-- `Papers.arxiv_2102_02692.module_to_mobi_to_module`: Proposition 5.3 (`\label{module2module}`).
-- `Papers.arxiv_2102_02692.mobi_to_module_to_mobi`: Proposition 5.4 (`\label{mobi2mobi}`).
-- `Papers.arxiv_2102_02692.projectileEquiv`: bijection `f(x, s) = (x + (s² - s) • k, s)`
-  intertwining the projectile module operations on `EuclideanSpace ℝ (Fin n) × ℝ` with the
-  standard product module (`\label{sec:modules}`).
+- `Papers.arxiv_2102_02692.module_to_mobi_to_module`: Proposition 5.3.
+- `Papers.arxiv_2102_02692.mobi_to_module_to_mobi`: Proposition 5.4.
+- `Papers.arxiv_2102_02692.affineMobiSpaceProjectileReal`,
+  `Papers.arxiv_2102_02692.projectileAddGroup`, `Papers.arxiv_2102_02692.projectileModule`,
+  `Papers.arxiv_2102_02692.projectileAddGroup_add_eq`,
+  `Papers.arxiv_2102_02692.projectileModule_smul_eq`,
+  `Papers.arxiv_2102_02692.projectile_module_to_mobi`,
+  `Papers.arxiv_2102_02692.projectileEquiv`,
+  `Papers.arxiv_2102_02692.projectileEquiv_intertwines_derived`: derivation of the projectile
+  module from Theorem 5.2 on the `ℝ`-extended projectile affine mobi space, Theorem 5.1 roundtrip,
+  and isomorphism `f(x, s) = (x + (s² - s) • k, s)` to `EuclideanSpace ℝ (Fin n) × ℝ`.
 
 ## Source correspondence
 
-- Theorem 5.1 (`\label{module2mobi}`, `\label{q}`)
-- Theorem 5.2 (`\label{mobi2module}`)
-- Proposition 5.3 (`\label{module2module}`)
-- Proposition 5.4 (`\label{mobi2mobi}`)
-- Projectile module example (Section 5, following Proposition 5.4, `\label{mobi2mobi}`)
+- Theorem 5.1
+- Theorem 5.2
+- Proposition 5.3
+- Proposition 5.4
+- Projectile module example (Section 5, following Proposition 5.4)
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2102_02692
 
@@ -87,9 +92,9 @@ private lemma one_sub_half_comm_ring {half : A} (hhalf : (1 + 1) * half = 1) (x 
     _ = x - x * half := by rw [half_comm_ring hhalf x]
     _ = x * (1 - half) := by noncomm_ring
 
-/-- Theorem 5.1 (`\label{module2mobi}`), algebra part: any unitary ring `A` containing
+/-- Theorem 5.1, algebra part: any unitary ring `A` containing
 `half` with `(1 + 1) * half = 1` forms a mobi algebra under `p(a, b, c) = a + b * c - b * a`. -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def MobiAlgebra.ofRing (half : A) (hhalf : (1 + 1) * half = 1) : MobiAlgebra A where
   p a b c := a + b * c - b * a
   zero := 0
@@ -132,10 +137,10 @@ def MobiAlgebra.ofRing (half : A) (hhalf : (1 + 1) * half = 1) : MobiAlgebra A w
           rw [hc1, hc2, hc3, hc4]
           noncomm_ring
 
-/-- Theorem 5.1 (`\label{module2mobi}`): any left `A`-module `X` over a unitary ring `A`
+/-- Theorem 5.1: any left `A`-module `X` over a unitary ring `A`
 containing `half` with `(1 + 1) * half = 1` is an affine mobi space over
-`MobiAlgebra.ofRing half hhalf` with `q(x, a, y) = (1 - a) • x + a • y` (`\label{q}`). -/
-@[instance_reducible]
+`MobiAlgebra.ofRing half hhalf` with `q(x, a, y) = (1 - a) • x + a • y`. -/
+@[instance_reducible, nolint defsWithUnderscore]
 def AffineMobiSpace.ofModule (half : A) (hhalf : (1 + 1) * half = 1)
     (X : Type*) [AddCommGroup X] [Module A X] :
     @AffineMobiSpace A (MobiAlgebra.ofRing half hhalf) X :=
@@ -173,10 +178,10 @@ def AffineMobiSpace.ofModule (half : A) (hhalf : (1 + 1) * half = 1)
       simp only [smul_add, ← mul_smul, hcomm, hcomm1, ← hcomm2, hcomm3]
       abel }
 
-/-- Ring-homomorphism formulation of Theorem 5.1 (`\label{module2mobi}`): given a ring
+/-- Ring-homomorphism formulation of Theorem 5.1: given a ring
 homomorphism `φ : A →+* AddMonoid.End X`, `q(x, a, y) = φ (1 - a) x + φ a y` defines an affine
 mobi space structure on `X`. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def AffineMobiSpace.ofRingHom (half : A) (hhalf : (1 + 1) * half = 1)
     {X : Type*} [AddCommGroup X] (φ : A →+* AddMonoid.End X) :
     @AffineMobiSpace A (MobiAlgebra.ofRing half hhalf) X :=
@@ -190,24 +195,29 @@ section MobiToModule
 variable {A : Type*} [MobiAlgebra A]
 
 /-- Addition `a + b = p(0, 2, p(a, half, b))` induced on a mobi algebra `A` by an element `two`
-with `p(0, half, two) = 1` (`\label{mobi2module}`). -/
+with `p(0, half, two) = 1`. -/
+@[nolint defsWithUnderscore]
 def mobiAdd (two : A) (a b : A) : A :=
   p zero two (p a half b)
 
 /-- Negation `-a = p(0, p(1, 2, 0), a)` induced on a mobi algebra `A`. -/
+@[nolint defsWithUnderscore]
 def mobiNeg (two : A) (a : A) : A :=
   p zero (p one two zero) a
 
 /-- Vector addition `x + y = q(e, 2, q(x, half, y))` on a pointed affine `A`-mobi space
-(`Theorem 5.2`, `\label{mobi2module}`). -/
+(Theorem 5.2). -/
+@[nolint defsWithUnderscore]
 def affineMobiAdd {X : Type*} [MobiSpace A X] (two : A) (e : X) (x y : X) : X :=
   MobiSpace.q (A := A) e two (MobiSpace.q (A := A) x half y)
 
 /-- Negation `-x = q(e, p(1, 2, 0), x)` on a pointed affine `A`-mobi space. -/
+@[nolint defsWithUnderscore]
 def affineMobiNeg {X : Type*} [MobiSpace A X] (two : A) (e : X) (x : X) : X :=
   MobiSpace.q (A := A) e (p one two zero) x
 
 /-- Scalar action `φ_a(x) = q(e, a, x)` on a pointed affine `A`-mobi space. -/
+@[nolint defsWithUnderscore]
 def affineMobiSmul {X : Type*} [MobiSpace A X] (e : X) (a : A) (x : X) : X :=
   MobiSpace.q (A := A) e a x
 
@@ -338,8 +348,8 @@ lemma affineMobiSmul_zero {X : Type*} [MobiSpace A X] (e : X) (a : A) :
     affineMobiSmul e a e = e :=
   space_idem (A := A) e a
 
-/-- Theorem 5.2 (`\label{mobi2module}`), abelian group structure on `(X, q, e)`. -/
-@[instance_reducible]
+/-- Theorem 5.2, abelian group structure on `(X, q, e)`. -/
+@[instance_reducible, nolint defsWithUnderscore]
 def addCommGroupOfAffineMobiSpace (two : A) (htwo : p zero half two = one)
     {X : Type*} [AffineMobiSpace A X] (e : X) : AddCommGroup X :=
   let instZero : Zero X := ⟨e⟩
@@ -356,9 +366,9 @@ def addCommGroupOfAffineMobiSpace (two : A) (htwo : p zero half two = one)
     nsmul := nsmulRec
     zsmul := zsmulRec }
 
-/-- Theorem 5.2 (`\label{mobi2module}`), ring structure on a mobi algebra `A` containing `two`
+/-- Theorem 5.2, ring structure on a mobi algebra `A` containing `two`
 with `p(0, half, two) = 1`. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def ringOfMobiAlgebra (two : A) (htwo : p zero half two = one) : Ring A :=
   let _ : AddCommGroup A := addCommGroupOfAffineMobiSpace two htwo (zero : A)
   { toAddCommGroup := inferInstance
@@ -381,9 +391,9 @@ def ringOfMobiAlgebra (two : A) (htwo : p zero half two = one) : Ring A :=
       exact zero_affineMobiSmul (zero : A) a
     mul_zero := fun a ↦ affineMobiSmul_zero (zero : A) a }
 
-/-- Theorem 5.2 (`\label{mobi2module}`): left `A`-module structure on a pointed affine
+/-- Theorem 5.2: left `A`-module structure on a pointed affine
 `A`-mobi space `(X, q, e)` over `ringOfMobiAlgebra two htwo`. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def moduleOfAffineMobiSpace (two : A) (htwo : p zero half two = one)
     {X : Type*} [AffineMobiSpace A X] (e : X) :
     @Module A X (ringOfMobiAlgebra two htwo).toSemiring
@@ -404,7 +414,7 @@ end MobiToModule
 
 section RoundTrip
 
-/-- Proposition 5.3 (`\label{module2module}`): converting a left `A`-module `X` (where
+/-- Proposition 5.3: converting a left `A`-module `X` (where
 `(1 + 1) * half = 1`) into an affine mobi space via Theorem 5.1 and back into a module via
 Theorem 5.2 with `two = 1 + 1` and `e = 0` recovers the original ring and module operations. -/
 theorem module_to_mobi_to_module {A : Type*} [Ring A] (half : A) (hhalf : (1 + 1) * half = 1)
@@ -512,7 +522,7 @@ private lemma mobi_to_module_to_mobi_aux {A : Type*} [MobiAlgebra A]
           _ = MobiSpace.q (A := A) f half (MobiSpace.q (A := A) x a y) := by
               rw [space_idem (A := A)]
 
-/-- Proposition 5.4 (`\label{mobi2mobi}`): converting a pointed affine `A`-mobi space `(X, q, e)`
+/-- Proposition 5.4: converting a pointed affine `A`-mobi space `(X, q, e)`
 (where `p(0, half, two) = 1`) into a module via Theorem 5.2 and back into an affine mobi space via
 Theorem 5.1 recovers the original mobi algebra operation `p` and mobi space operation `q`. -/
 theorem mobi_to_module_to_mobi {A : Type*} [MobiAlgebra A]
@@ -547,20 +557,255 @@ end RoundTrip
 
 section ProjectileModule
 
+lemma half_real_spec : (1 + 1 : ℝ) * (1 / 2 : ℝ) = 1 := by norm_num
+
+/-- Extension of the projectile affine mobi space from `[0, 1]` to the
+mobi algebra `(ℝ, p, 0, 1/2, 1)`. -/
+@[instance_reducible, nolint defsWithUnderscore]
+noncomputable def affineMobiSpaceProjectileReal {n : ℕ} (k : EuclideanSpace ℝ (Fin n)) :
+    @AffineMobiSpace ℝ (MobiAlgebra.ofRing (1 / 2 : ℝ) half_real_spec)
+      (EuclideanSpace ℝ (Fin n) × ℝ) :=
+  let _ : MobiAlgebra ℝ := MobiAlgebra.ofRing (1 / 2 : ℝ) half_real_spec
+  { q := fun p₁ a p₂ ↦
+      (p₁.1 + a • (p₂.1 - p₁.1) + (a * (1 - a) * (p₂.2 - p₁.2) ^ 2) • k,
+        p₁.2 + a * (p₂.2 - p₁.2))
+    space_0 := fun p₁ p₂ ↦ by
+      apply Prod.ext
+      · change p₁.1 + (0 : ℝ) • (p₂.1 - p₁.1) +
+            ((0 : ℝ) * (1 - 0) * (p₂.2 - p₁.2) ^ 2) • k = p₁.1
+        simp
+      · change p₁.2 + (0 : ℝ) * (p₂.2 - p₁.2) = p₁.2
+        simp
+    space_1 := fun p₁ p₂ ↦ by
+      apply Prod.ext
+      · change p₁.1 + (1 : ℝ) • (p₂.1 - p₁.1) +
+            ((1 : ℝ) * (1 - 1) * (p₂.2 - p₁.2) ^ 2) • k = p₂.1
+        simp
+      · change p₁.2 + (1 : ℝ) * (p₂.2 - p₁.2) = p₂.2
+        simp
+    space_idem := fun p₁ a ↦ by
+      apply Prod.ext <;> { dsimp; simp }
+    space_cancel := fun {p₁ p₂ p₂'} heq ↦ by
+      have hs : p₂.2 = p₂'.2 := by
+        have h2 := congrArg Prod.snd heq
+        change p₁.2 + (1 / 2 : ℝ) * (p₂.2 - p₁.2) = p₁.2 + (1 / 2 : ℝ) * (p₂'.2 - p₁.2) at h2
+        linarith
+      have hx := congrArg Prod.fst heq
+      dsimp at hx
+      rw [hs] at hx
+      have h1 : (1 / 2 : ℝ) • (p₂.1 - p₁.1) = (1 / 2 : ℝ) • (p₂'.1 - p₁.1) :=
+        add_left_cancel (add_right_cancel hx)
+      have h2 : (2 : ℝ) • ((1 / 2 : ℝ) • (p₂.1 - p₁.1)) =
+          (2 : ℝ) • ((1 / 2 : ℝ) • (p₂'.1 - p₁.1)) := congrArg ((2 : ℝ) • ·) h1
+      simp only [smul_smul] at h2
+      norm_num at h2
+      exact Prod.ext h2 hs
+    space_homo := fun p₁ p₂ a b c ↦ by
+      apply Prod.ext
+      · change p₁.1 + a • (p₂.1 - p₁.1) + (a * (1 - a) * (p₂.2 - p₁.2) ^ 2) • k +
+            b • (p₁.1 + c • (p₂.1 - p₁.1) + (c * (1 - c) * (p₂.2 - p₁.2) ^ 2) • k -
+              (p₁.1 + a • (p₂.1 - p₁.1) + (a * (1 - a) * (p₂.2 - p₁.2) ^ 2) • k)) +
+            (b * (1 - b) * (p₁.2 + c * (p₂.2 - p₁.2) - (p₁.2 + a * (p₂.2 - p₁.2))) ^ 2) • k =
+          p₁.1 + (a + b * c - b * a) • (p₂.1 - p₁.1) +
+            ((a + b * c - b * a) * (1 - (a + b * c - b * a)) * (p₂.2 - p₁.2) ^ 2) • k
+        have hring : (a + b * c - b * a) * (1 - (a + b * c - b * a)) * (p₂.2 - p₁.2) ^ 2 =
+            (1 - b) * (a * (1 - a) * (p₂.2 - p₁.2) ^ 2) +
+            b * (c * (1 - c) * (p₂.2 - p₁.2) ^ 2) +
+            b * (1 - b) * (p₁.2 + c * (p₂.2 - p₁.2) - (p₁.2 + a * (p₂.2 - p₁.2))) ^ 2 := by
+          ring
+        rw [hring]
+        module
+      · change p₁.2 + a * (p₂.2 - p₁.2) +
+            b * (p₁.2 + c * (p₂.2 - p₁.2) - (p₁.2 + a * (p₂.2 - p₁.2))) =
+          p₁.2 + (a + b * c - b * a) * (p₂.2 - p₁.2)
+        ring
+    space_affine := fun p₁ p₂ r₁ r₂ a ↦ by
+      apply Prod.ext
+      · change p₁.1 + a • (r₁.1 - p₁.1) + (a * (1 - a) * (r₁.2 - p₁.2) ^ 2) • k +
+            (1 / 2 : ℝ) • (p₂.1 + a • (r₂.1 - p₂.1) + (a * (1 - a) * (r₂.2 - p₂.2) ^ 2) • k -
+              (p₁.1 + a • (r₁.1 - p₁.1) + (a * (1 - a) * (r₁.2 - p₁.2) ^ 2) • k)) +
+            ((1 / 2 : ℝ) * (1 - (1 / 2 : ℝ)) *
+              ((p₂.2 + a * (r₂.2 - p₂.2)) - (p₁.2 + a * (r₁.2 - p₁.2))) ^ 2) • k =
+          p₁.1 + (1 / 2 : ℝ) • (p₂.1 - p₁.1) +
+            ((1 / 2 : ℝ) * (1 - (1 / 2 : ℝ)) * (p₂.2 - p₁.2) ^ 2) • k +
+            a • (r₁.1 + (1 / 2 : ℝ) • (r₂.1 - r₁.1) +
+              ((1 / 2 : ℝ) * (1 - (1 / 2 : ℝ)) * (r₂.2 - r₁.2) ^ 2) • k -
+              (p₁.1 + (1 / 2 : ℝ) • (p₂.1 - p₁.1) +
+                ((1 / 2 : ℝ) * (1 - (1 / 2 : ℝ)) * (p₂.2 - p₁.2) ^ 2) • k)) +
+            (a * (1 - a) * ((r₁.2 + (1 / 2 : ℝ) * (r₂.2 - r₁.2)) -
+              (p₁.2 + (1 / 2 : ℝ) * (p₂.2 - p₁.2))) ^ 2) • k
+        have hk : ((1 - (1 / 2 : ℝ)) * (a * (1 - a) * (r₁.2 - p₁.2) ^ 2) +
+            (1 / 2 : ℝ) * (a * (1 - a) * (r₂.2 - p₂.2) ^ 2) +
+            (1 / 2 : ℝ) * (1 - (1 / 2 : ℝ)) *
+              ((p₂.2 + a * (r₂.2 - p₂.2)) - (p₁.2 + a * (r₁.2 - p₁.2))) ^ 2) • k =
+          ((1 - a) * ((1 / 2 : ℝ) * (1 - (1 / 2 : ℝ)) * (p₂.2 - p₁.2) ^ 2) +
+          a * ((1 / 2 : ℝ) * (1 - (1 / 2 : ℝ)) * (r₂.2 - r₁.2) ^ 2) +
+          a * (1 - a) * ((r₁.2 + (1 / 2 : ℝ) * (r₂.2 - r₁.2)) -
+            (p₁.2 + (1 / 2 : ℝ) * (p₂.2 - p₁.2))) ^ 2) • k := by
+          congr 1
+          ring
+        calc
+          p₁.1 + a • (r₁.1 - p₁.1) + (a * (1 - a) * (r₁.2 - p₁.2) ^ 2) • k +
+                (1 / 2 : ℝ) • (p₂.1 + a • (r₂.1 - p₂.1) + (a * (1 - a) * (r₂.2 - p₂.2) ^ 2) • k -
+                  (p₁.1 + a • (r₁.1 - p₁.1) + (a * (1 - a) * (r₁.2 - p₁.2) ^ 2) • k)) +
+                ((1 / 2 : ℝ) * (1 - (1 / 2 : ℝ)) *
+                  ((p₂.2 + a * (r₂.2 - p₂.2)) - (p₁.2 + a * (r₁.2 - p₁.2))) ^ 2) • k
+            = (p₁.1 + a • (r₁.1 - p₁.1) +
+                (1 / 2 : ℝ) • ((p₂.1 + a • (r₂.1 - p₂.1)) - (p₁.1 + a • (r₁.1 - p₁.1)))) +
+              ((1 - (1 / 2 : ℝ)) * (a * (1 - a) * (r₁.2 - p₁.2) ^ 2) +
+                (1 / 2 : ℝ) * (a * (1 - a) * (r₂.2 - p₂.2) ^ 2) +
+                (1 / 2 : ℝ) * (1 - (1 / 2 : ℝ)) *
+                  ((p₂.2 + a * (r₂.2 - p₂.2)) - (p₁.2 + a * (r₁.2 - p₁.2))) ^ 2) • k := by
+              module
+          _ = (p₁.1 + (1 / 2 : ℝ) • (p₂.1 - p₁.1) +
+                a • ((r₁.1 + (1 / 2 : ℝ) • (r₂.1 - r₁.1)) -
+                  (p₁.1 + (1 / 2 : ℝ) • (p₂.1 - p₁.1)))) +
+              ((1 - a) * ((1 / 2 : ℝ) * (1 - (1 / 2 : ℝ)) * (p₂.2 - p₁.2) ^ 2) +
+                a * ((1 / 2 : ℝ) * (1 - (1 / 2 : ℝ)) * (r₂.2 - r₁.2) ^ 2) +
+                a * (1 - a) * ((r₁.2 + (1 / 2 : ℝ) * (r₂.2 - r₁.2)) -
+                  (p₁.2 + (1 / 2 : ℝ) * (p₂.2 - p₁.2))) ^ 2) • k := by
+              rw [hk]
+              module
+          _ = p₁.1 + (1 / 2 : ℝ) • (p₂.1 - p₁.1) +
+                ((1 / 2 : ℝ) * (1 - (1 / 2 : ℝ)) * (p₂.2 - p₁.2) ^ 2) • k +
+                a • (r₁.1 + (1 / 2 : ℝ) • (r₂.1 - r₁.1) +
+                  ((1 / 2 : ℝ) * (1 - (1 / 2 : ℝ)) * (r₂.2 - r₁.2) ^ 2) • k -
+                  (p₁.1 + (1 / 2 : ℝ) • (p₂.1 - p₁.1) +
+                    ((1 / 2 : ℝ) * (1 - (1 / 2 : ℝ)) * (p₂.2 - p₁.2) ^ 2) • k)) +
+                (a * (1 - a) * ((r₁.2 + (1 / 2 : ℝ) * (r₂.2 - r₁.2)) -
+                  (p₁.2 + (1 / 2 : ℝ) * (p₂.2 - p₁.2))) ^ 2) • k := by
+              module
+      · change p₁.2 + a * (r₁.2 - p₁.2) +
+            (1 / 2 : ℝ) * (p₂.2 + a * (r₂.2 - p₂.2) - (p₁.2 + a * (r₁.2 - p₁.2))) =
+          p₁.2 + (1 / 2 : ℝ) * (p₂.2 - p₁.2) +
+            a * (r₁.2 + (1 / 2 : ℝ) * (r₂.2 - r₁.2) - (p₁.2 + (1 / 2 : ℝ) * (p₂.2 - p₁.2)))
+        ring }
+
+lemma two_real_spec :
+    @MobiAlgebra.p ℝ (MobiAlgebra.ofRing (1 / 2 : ℝ) half_real_spec) 0 (1 / 2 : ℝ) 2 = 1 := by
+  change (0 : ℝ) + (1 / 2 : ℝ) * 2 - (1 / 2 : ℝ) * 0 = 1
+  norm_num
+
+/-- Abelian group structure on `EuclideanSpace ℝ (Fin n) × ℝ` obtained by applying Theorem 5.2
+(`addCommGroupOfAffineMobiSpace`) to `affineMobiSpaceProjectileReal k` at origin `(0, 0)`. -/
+@[instance_reducible, nolint defsWithUnderscore]
+noncomputable def projectileAddGroup {n : ℕ} (k : EuclideanSpace ℝ (Fin n)) :
+    AddCommGroup (EuclideanSpace ℝ (Fin n) × ℝ) :=
+  let _ : MobiAlgebra ℝ := MobiAlgebra.ofRing (1 / 2 : ℝ) half_real_spec
+  let _ : AffineMobiSpace ℝ (EuclideanSpace ℝ (Fin n) × ℝ) := affineMobiSpaceProjectileReal k
+  addCommGroupOfAffineMobiSpace (2 : ℝ) two_real_spec (0, 0)
+
+/-- Left module structure on `EuclideanSpace ℝ (Fin n) × ℝ` obtained by applying Theorem 5.2
+(`moduleOfAffineMobiSpace`) to `affineMobiSpaceProjectileReal k` at origin `(0, 0)`. -/
+@[instance_reducible, nolint defsWithUnderscore]
+noncomputable def projectileModule {n : ℕ} (k : EuclideanSpace ℝ (Fin n)) :
+    @Module ℝ (EuclideanSpace ℝ (Fin n) × ℝ)
+      (@ringOfMobiAlgebra ℝ (MobiAlgebra.ofRing (1 / 2 : ℝ) half_real_spec)
+        (2 : ℝ) two_real_spec).toSemiring
+      (projectileAddGroup k).toAddCommMonoid :=
+  let _ : MobiAlgebra ℝ := MobiAlgebra.ofRing (1 / 2 : ℝ) half_real_spec
+  let _ : AffineMobiSpace ℝ (EuclideanSpace ℝ (Fin n) × ℝ) := affineMobiSpaceProjectileReal k
+  moduleOfAffineMobiSpace (2 : ℝ) two_real_spec (0, 0)
+
+/-- The ring induced by Theorem 5.2 (`ringOfMobiAlgebra`) on `(ℝ, p, 0, 1/2, 1)` coincides with
+the standard real field operations `(+, *)` (via Proposition 5.3). -/
+theorem projectileRing_eq_real :
+    let _ : MobiAlgebra ℝ := MobiAlgebra.ofRing (1 / 2 : ℝ) half_real_spec
+    (∀ a b : ℝ, (ringOfMobiAlgebra (2 : ℝ) two_real_spec).add a b = a + b) ∧
+    (∀ a b : ℝ, (ringOfMobiAlgebra (2 : ℝ) two_real_spec).mul a b = a * b) := by
+  refine ⟨fun a b ↦ ?_, fun a b ↦ ?_⟩
+  · change (0 : ℝ) + 2 * (a + (1 / 2 : ℝ) * b - (1 / 2 : ℝ) * a) - 2 * 0 = a + b
+    ring
+  · change (0 : ℝ) + a * b - a * 0 = a * b
+    ring
+
 /-- Projectile addition `(x, s) + (y, t) = (x + y - 2 s t • k, s + t)` on
-`EuclideanSpace ℝ (Fin n) × ℝ` (`\label{sec:modules}`). -/
+`EuclideanSpace ℝ (Fin n) × ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def projectileAdd {n : ℕ} (k : EuclideanSpace ℝ (Fin n))
     (p₁ p₂ : EuclideanSpace ℝ (Fin n) × ℝ) : EuclideanSpace ℝ (Fin n) × ℝ :=
   (p₁.1 + p₂.1 - (2 * p₁.2 * p₂.2) • k, p₁.2 + p₂.2)
 
 /-- Projectile scalar multiplication `a • (x, s) = (a • x + a (1 - a) s² • k, a * s)` on
-`EuclideanSpace ℝ (Fin n) × ℝ` (`\label{sec:modules}`). -/
+`EuclideanSpace ℝ (Fin n) × ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def projectileSmul {n : ℕ} (k : EuclideanSpace ℝ (Fin n)) (a : ℝ)
     (p₁ : EuclideanSpace ℝ (Fin n) × ℝ) : EuclideanSpace ℝ (Fin n) × ℝ :=
   (a • p₁.1 + (a * (1 - a) * p₁.2 ^ 2) • k, a * p₁.2)
 
+/-- Theorem 5.2 applied to `affineMobiSpaceProjectileReal k` produces `projectileAdd k`
+(`(x, s) + (y, t) = (x + y - 2 k s t, s + t)`). -/
+theorem projectileAddGroup_add_eq {n : ℕ} (k : EuclideanSpace ℝ (Fin n))
+    (p₁ p₂ : EuclideanSpace ℝ (Fin n) × ℝ) :
+    (projectileAddGroup k).add p₁ p₂ = projectileAdd k p₁ p₂ := by
+  apply Prod.ext
+  · change (0 : EuclideanSpace ℝ (Fin n)) +
+        (2 : ℝ) • ((p₁.1 + (1 / 2 : ℝ) • (p₂.1 - p₁.1) +
+            ((1 / 2 : ℝ) * (1 - 1 / 2) * (p₂.2 - p₁.2) ^ 2) • k) - 0) +
+        ((2 : ℝ) * (1 - 2) * ((p₁.2 + (1 / 2 : ℝ) * (p₂.2 - p₁.2)) - 0) ^ 2) • k =
+      p₁.1 + p₂.1 - (2 * p₁.2 * p₂.2) • k
+    have hk : ((2 : ℝ) * (1 - 2) * ((p₁.2 + (1 / 2 : ℝ) * (p₂.2 - p₁.2)) - 0) ^ 2 +
+        (2 : ℝ) * ((1 / 2 : ℝ) * (1 - 1 / 2) * (p₂.2 - p₁.2) ^ 2)) • k =
+        (-(2 * p₁.2 * p₂.2)) • k := by
+      congr 1
+      ring
+    calc
+      (0 : EuclideanSpace ℝ (Fin n)) +
+            (2 : ℝ) • ((p₁.1 + (1 / 2 : ℝ) • (p₂.1 - p₁.1) +
+                ((1 / 2 : ℝ) * (1 - 1 / 2) * (p₂.2 - p₁.2) ^ 2) • k) - 0) +
+            ((2 : ℝ) * (1 - 2) * ((p₁.2 + (1 / 2 : ℝ) * (p₂.2 - p₁.2)) - 0) ^ 2) • k
+        = (2 : ℝ) • (p₁.1 + (1 / 2 : ℝ) • (p₂.1 - p₁.1)) +
+            ((2 : ℝ) * (1 - 2) * ((p₁.2 + (1 / 2 : ℝ) * (p₂.2 - p₁.2)) - 0) ^ 2 +
+              (2 : ℝ) * ((1 / 2 : ℝ) * (1 - 1 / 2) * (p₂.2 - p₁.2) ^ 2)) • k := by
+          module
+      _ = (p₁.1 + p₂.1) + (-(2 * p₁.2 * p₂.2)) • k := by
+          rw [hk]
+          module
+      _ = p₁.1 + p₂.1 - (2 * p₁.2 * p₂.2) • k := by
+          rw [neg_smul, sub_eq_add_neg]
+  · change (0 : ℝ) + (2 : ℝ) * ((p₁.2 + (1 / 2 : ℝ) * (p₂.2 - p₁.2)) - 0) = p₁.2 + p₂.2
+    ring
+
+/-- Theorem 5.2 applied to `affineMobiSpaceProjectileReal k` produces `projectileSmul k`
+(`φ_a(x, s) = (a x + k a (1 - a) s², a s)`). -/
+theorem projectileModule_smul_eq {n : ℕ} (k : EuclideanSpace ℝ (Fin n)) (a : ℝ)
+    (p₁ : EuclideanSpace ℝ (Fin n) × ℝ) :
+    (projectileModule k).smul a p₁ = projectileSmul k a p₁ := by
+  apply Prod.ext
+  · change (0 : EuclideanSpace ℝ (Fin n)) + a • (p₁.1 - 0) +
+        (a * (1 - a) * (p₁.2 - 0) ^ 2) • k =
+      a • p₁.1 + (a * (1 - a) * p₁.2 ^ 2) • k
+    simp
+  · change (0 : ℝ) + a * (p₁.2 - 0) = a * p₁.2
+    ring
+
+/-- Theorem 5.1 applied to the Theorem 5.2 module `(projectileAddGroup k, projectileModule k)`
+recovers `affineMobiSpaceProjectileReal k` (via Proposition 5.4). -/
+theorem projectile_module_to_mobi {n : ℕ} (k : EuclideanSpace ℝ (Fin n)) :
+    ∀ p₁ a p₂,
+      (@AffineMobiSpace.ofModule ℝ
+        (@ringOfMobiAlgebra ℝ (MobiAlgebra.ofRing (1 / 2 : ℝ) half_real_spec)
+          (2 : ℝ) two_real_spec)
+        (1 / 2 : ℝ)
+        (by
+          let _ : MobiAlgebra ℝ := MobiAlgebra.ofRing (1 / 2 : ℝ) half_real_spec
+          have hring := projectileRing_eq_real
+          change (ringOfMobiAlgebra (2 : ℝ) two_real_spec).mul
+            ((ringOfMobiAlgebra (2 : ℝ) two_real_spec).add 1 1) (1 / 2 : ℝ) = 1
+          rw [hring.1, hring.2]
+          norm_num)
+        (EuclideanSpace ℝ (Fin n) × ℝ)
+        (projectileAddGroup k) (projectileModule k)).q p₁ a p₂ =
+      (affineMobiSpaceProjectileReal k).q p₁ a p₂ := by
+  intro p₁ a p₂
+  let _ : MobiAlgebra ℝ := MobiAlgebra.ofRing (1 / 2 : ℝ) half_real_spec
+  let _ : AffineMobiSpace ℝ (EuclideanSpace ℝ (Fin n) × ℝ) := affineMobiSpaceProjectileReal k
+  exact (mobi_to_module_to_mobi (A := ℝ) (X := EuclideanSpace ℝ (Fin n) × ℝ)
+    (2 : ℝ) two_real_spec (0, 0)).2 p₁ p₂ a
+
 /-- Bijection `f(x, s) = (x + (s² - s) • k, s)` on `EuclideanSpace ℝ (Fin n) × ℝ`
-(Section 5, L779). -/
+(Section 5). -/
+@[nolint defsWithUnderscore]
 noncomputable def projectileEquiv {n : ℕ} (k : EuclideanSpace ℝ (Fin n)) :
     (EuclideanSpace ℝ (Fin n) × ℝ) ≃ (EuclideanSpace ℝ (Fin n) × ℝ) where
   toFun p₁ := (p₁.1 + (p₁.2 ^ 2 - p₁.2) • k, p₁.2)
@@ -571,7 +816,7 @@ noncomputable def projectileEquiv {n : ℕ} (k : EuclideanSpace ℝ (Fin n)) :
     apply Prod.ext <;> simp
 
 /-- `projectileEquiv` intertwines `projectileAdd` with standard addition and
-`projectileSmul` with standard scalar multiplication (`\label{sec:modules}`). -/
+`projectileSmul` with standard scalar multiplication. -/
 theorem projectileEquiv_intertwines {n : ℕ} (k : EuclideanSpace ℝ (Fin n)) :
     (∀ p₁ p₂, projectileEquiv k (projectileAdd k p₁ p₂) =
       projectileEquiv k p₁ + projectileEquiv k p₂) ∧
@@ -592,6 +837,20 @@ theorem projectileEquiv_intertwines {n : ℕ} (k : EuclideanSpace ℝ (Fin n)) :
       rw [hring, sub_smul, mul_smul a, smul_add]
       abel
     · rfl
+
+/-- `projectileEquiv` is a module isomorphism from the Theorem 5.2 module
+`(projectileAddGroup k, projectileModule k)` to the standard product module
+`EuclideanSpace ℝ (Fin n) × ℝ`. -/
+theorem projectileEquiv_intertwines_derived {n : ℕ} (k : EuclideanSpace ℝ (Fin n)) :
+    (∀ p₁ p₂, projectileEquiv k ((projectileAddGroup k).add p₁ p₂) =
+      projectileEquiv k p₁ + projectileEquiv k p₂) ∧
+    (∀ (a : ℝ) p₁, projectileEquiv k ((projectileModule k).smul a p₁) =
+      a • projectileEquiv k p₁) := by
+  refine ⟨fun p₁ p₂ ↦ ?_, fun a p₁ ↦ ?_⟩
+  · rw [projectileAddGroup_add_eq]
+    exact (projectileEquiv_intertwines k).1 p₁ p₂
+  · rw [projectileModule_smul_eq]
+    exact (projectileEquiv_intertwines k).2 a p₁
 
 end ProjectileModule
 

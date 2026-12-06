@@ -43,37 +43,55 @@ statements and full proofs of the repaired theorems.
   repaired Corollary 4, counterexample for `b < 0`, compact-support convergence,
   and Sobolev `H^p(𝕋)` convergence (`TauCeti.CircleSobolev p ℂ`) under `|μ̂(n)| ≤ K |n|^{-a}`
   (Section 5, part 1).
+- `Papers/arxiv_2103_09594/CarlesonEndpoint.lean`: `p = 0` Carleson endpoint
+  (`sobolev_ae_convergent_zero`) proving `μ ≪ haarAddCircle` and `μ`-a.e. convergence for
+  `H⁰(𝕋) = L²(𝕋)` series whenever `∑ |μ̂(n)|^2 < ∞` (in particular `|μ̂(n)|^2 ≤ K |n|^{-β}`
+  with `β > 1`).
 - `Papers/arxiv_2103_09594/FourierDimension.lean`: Poisson and Riesz energy kernels,
-  Beurling–Salem–Zygmund maximal inequality, `H^p(𝕋)` convergence under the sharper squared
-  decay `|μ̂(n)|^2 ≤ K |n|^{-β}` (`β > 1 - 2p`), and Fourier-dimension non-divergence
-  theorems (Section 5, part 2).
+  Beurling–Salem–Zygmund maximal inequality, `H^p(𝕋)` convergence (`0 ≤ p`) under the
+  sharper squared decay `|μ̂(n)|^2 ≤ K |n|^{-β}` (`β > 1 - 2p`), and Fourier-dimension
+  non-divergence theorems (Section 5, part 2).
 - `Papers/arxiv_2103_09594/GaussianSeries.lean`: finite-index Sudakov–Fernique comparison
   for general centered Gaussian vectors, Lévy maximal inequalities (real and complex),
-  maximal expectation bounds (Eq. (5)), Theorem 2 for real and complex centered
-  Gaussian processes (`IsGaussianProcess`), literal-typo counterexample, and non-vacuity
-  witness (Section 6).
+  maximal expectation bounds with exact constant `2` (Eq. (5)), Theorem 2 for real and complex
+  centered Gaussian processes (`IsGaussianProcess`), literal-typo counterexample, and
+  non-vacuity witness (Section 6).
 
 ## Main Result Map
 
 | Paper Result (`main.tex`) | Lean Declaration (`Papers.arxiv_2103_09594.*`) |
 |---|---|
-| Lemma 1 (`main.tex:115-119`) | `lemma1_maximal_sq_le`, `maximal_sq_le_pow_two`, `maximal_sq_le_pow_two_sub_one` |
-| Theorem 1 (`main.tex:106-111`) | `theorem1_unit_second_moment`, `theorem1_ae_convergent_and_maximal_bound`, `theorem1_lintegral_maximal_sq_le` |
-| Corollary 1 (`main.tex:221-224`) | `corollary1_negatively_correlated` |
-| Corollary 2 (`main.tex:238-250`, Eq. (2)) | `corollary2_bounded_weighted_gram`, `corollary2_bounded_gram`, `corollary2_circle_L2` |
+| Lemma 1 (`main.tex:115-119`, unlabeled) | `lemma1_maximal_sq_le`, `maximal_sq_le_pow_two`, `maximal_sq_le_pow_two_sub_one` |
+| Theorem 1 (`main.tex:106-111`, label: `Nderhe`) | `theorem1_unit_second_moment`, `theorem1_ae_convergent_and_maximal_bound`, `theorem1_lintegral_maximal_sq_le` |
+| Corollary 1 (`main.tex:221-224`, label: `th02`) | `corollary1_negatively_correlated` |
+| Corollary 2 (`main.tex:238-250`, Eq. (2), label: `VK1`) | `corollary2_bounded_weighted_gram`, `corollary2_bounded_gram`, `corollary2_circle_L2` |
 | Schur test (`main.tex:270`) | `schur_test_bounded_operator` |
-| Corollary 3 (`main.tex:267-269`) | `corollary3_power_decay_gram`, `corollary3_unit_second_moment`, `counterexample_corollary3_neg_b` |
+| Corollary 3 (`main.tex:267-269`, label: `Ferdinand`) | `corollary3_power_decay_gram`, `corollary3_unit_second_moment`, `counterexample_corollary3_neg_b` |
 | Two-sided trig. criterion (`main.tex:282-284`) | `trig_series_ae_convergent_of_weighted_fourier` |
-| Corollary 4 (`main.tex:286-292`, Eq. (3)) | `corollary4_trig_series_ae_convergent`, `counterexample_corollary4_neg_b` |
+| Corollary 4 (`main.tex:286-292`, Eq. (3), label: `kaziba_enyanya`) | `corollary4_trig_series_ae_convergent`, `counterexample_corollary4_neg_b` |
 | Support & `H^p(𝕋)` decay (`main.tex:293-294`) | `fourier_series_ae_convergent_on_support`, `sobolev_fourier_series_ae_convergent_of_decay`, `circleSobolev_fourier_series_ae_convergent_of_decay` |
-| Fourier dimension & `|μ̂(n)|^2 ≤ K |n|^{-β}` (`main.tex:297-303`) | `sobolev_maximal_lintegral_le`, `sobolev_fourier_series_ae_convergent_of_sq_decay`, `circleSobolev_fourier_series_ae_convergent_of_sq_decay`, `fourier_series_ae_convergent_of_fourierDim_gt`, `not_everywhere_divergent_of_fourierDim_gt`, `not_summable_of_everywhere_divergent_on_pos_fourierDim`, `sobolev_fourier_series_ae_convergent_of_fourierDim_gt` |
-| Eq. (5) Gaussian maximal bound (`main.tex:315-330`) | `sudakov_fernique_hasGaussianLaw`, `levy_maximal_integral_real`, `levy_maximal_integral_complex`, `gaussian_maximal_abs_le_real`, `gaussian_maximal_norm_le_complex` |
-| Theorem 2 (`main.tex:307-312`, Eq. (4)) | `theorem2_gaussian_ae_convergent_real`, `theorem2_gaussian_ae_convergent_complex`, `counterexample_theorem2_missing_coeff` |
+| Fourier dimension & `|μ̂(n)|^2 ≤ K |n|^{-β}` (`main.tex:297-303`) | `sobolev_ae_convergent_zero`, `sobolev_maximal_lintegral_le`, `sobolev_fourier_series_ae_convergent_of_sq_decay`, `circleSobolev_fourier_series_ae_convergent_of_sq_decay`, `fourier_series_ae_convergent_of_fourierDim_gt`, `not_everywhere_divergent_of_fourierDim_gt`, `not_summable_of_everywhere_divergent_on_pos_fourierDim`, `sobolev_fourier_series_ae_convergent_of_fourierDim_gt` |
+| Eq. (5) Gaussian maximal bound (`main.tex:315-316`, label: `smewqweq234`) | `sudakov_fernique_hasGaussianLaw`, `levy_maximal_integral_real`, `levy_maximal_integral_complex`, `gaussian_maximal_abs_le_real`, `gaussian_maximal_norm_le_complex` |
+| Theorem 2 (`main.tex:307-312`, Eq. (4), label: `Kaziba_enyanya`) | `theorem2_gaussian_ae_convergent_real`, `theorem2_gaussian_ae_convergent_complex`, `counterexample_theorem2_missing_coeff` |
 
 ## Formalization Notes
 
 Source: Safari Mukeru, *Some applications of the Menshov–Rademacher theorem*,
 `arXiv:2103.09594v1` (DOI: `10.5802/crmath.225`, *Comptes Rendus. Mathématique*, 2021-09-17).
+
+- **Beurling–Salem–Zygmund `p = 0` endpoint (`main.tex:302-303`)**: Both
+  `sobolev_fourier_series_ae_convergent_of_sq_decay` and
+  `circleSobolev_fourier_series_ae_convergent_of_sq_decay` hold for all `0 ≤ p` (`main.tex:93`
+  states `0 ≤ p ≤ 1/2`): `0 < p < 1/2` uses the Riesz-energy maximal inequality
+  (`sobolev_maximal_lintegral_le`), `p ≥ 1/2` reduces to `0 < p < 1/2` or absolute summability,
+  and the `p = 0` Carleson endpoint (`β > 1`) is proved via `μ ≪ haarAddCircle` and
+  Carleson's `L²` theorem in `Papers/arxiv_2103_09594/CarlesonEndpoint.lean` under standard
+  Lean axioms.
+- **Exact constant `2` for Eq. (5) (`main.tex:315-316`, label: `smewqweq234`)**: Both
+  `gaussian_maximal_abs_le_real` and `gaussian_maximal_norm_le_complex` achieve the exact
+  source constant `2` (for general, not necessarily circular, centered complex Gaussian
+  processes as well as real ones), obtained by bounding `𝔼[max_k |Re S_k|² + max_k |Im S_k|²]`
+  via the `L²` Lévy maximal inequality (`levy_maximal_sq_le_of_prob`).
 
 The following discrepancies were identified in the compiled LaTeX source
 (`main.tex`). Each is a minor, locally repairable
@@ -123,8 +141,9 @@ Lean axioms and a complete proof of the sharp repaired statement.
   contrast, the sharper squared-decay (`|μ̂(n)|^2 ≤ K |n|^{-β}`, `β > 1 - 2p`) and
   Fourier-dimension theorems (`main.tex:297-303`) cannot be obtained at the sharp exponent
   from Corollary 4 alone; they are proved independently via Beurling–Salem–Zygmund
-  Riesz-energy and weighted Dirichlet kernels in
-  `Papers/arxiv_2103_09594/FourierDimension.lean`.
+  Riesz-energy and weighted Dirichlet kernels (`0 < p`) and Carleson's `L²` theorem (`p = 0`)
+  in `Papers/arxiv_2103_09594/FourierDimension.lean` and
+  `Papers/arxiv_2103_09594/CarlesonEndpoint.lean`.
 
 ### 3. Omitted coefficients `a_n` in the conclusion of Theorem 2 (`main.tex:307-312`)
 

@@ -34,7 +34,7 @@ Parameterization with Physics Constraints for Uncertainty Quantification of Sea 
   `Papers.arxiv_2105_13569.totalContactForce_disjUnion`,
   `Papers.arxiv_2105_13569.totalContactTorque_disjUnion`,
   `Papers.arxiv_2105_13569.sum_totalContactForce_eq_zero`: finite-collection contact force and
-  torque aggregation, disjoint subgrid force splitting (`\eqref{eq:cf}`), and instantaneous
+  torque aggregation, disjoint subgrid force splitting (Eq. (4.1)), and instantaneous
   Newton third-law cancellation.
 * `Papers.arxiv_2105_13569.oceanDragForce`, `Papers.arxiv_2105_13569.oceanDragTorque`,
   `Papers.arxiv_2105_13569.oceanDragForce_galilean`,
@@ -47,10 +47,10 @@ Parameterization with Physics Constraints for Uncertainty Quantification of Sea 
   `Papers.arxiv_2105_13569.stepDEMSystemEuler`,
   `Papers.arxiv_2105_13569.stepDEMSystemEuler_floe_zero_drag_momentum`,
   `Papers.arxiv_2105_13569.stepDEMSystemEuler_oceanMode_re_im`: quadratic ocean
-  drag (`\eqref{eq:vo}`) and torque (`\eqref{eq:otk}`), Galilean boost invariance, coupled
-  continuous-time DEM equations of motion (`\eqref{eq:pde}`), continuous-time and discrete-time
-  momentum conservation under vanishing ocean drag, and explicit coupled Euler–Maruyama
-  discretization.
+  drag (Eq. (2.4)) and torque (Eq. (2.8)), Galilean boost invariance, coupled
+  continuous-time DEM equations of motion (Eqs. (2.12a)–(2.12e)), continuous-time and
+  discrete-time momentum conservation under vanishing ocean drag, and explicit coupled
+  Euler–Maruyama discretization.
 * `Papers.arxiv_2105_13569.exists_comoving_dem_trajectory_witness`,
   `Papers.arxiv_2105_13569.exists_nonzero_comoving_dem_trajectory_witness`,
   `Papers.arxiv_2105_13569.exists_colliding_dem_trajectory_witness`: concrete physical
@@ -62,22 +62,21 @@ Parameterization with Physics Constraints for Uncertainty Quantification of Sea 
 
 Anchored to `superfloe_arXiv.tex`:
 * Section 2.1 (line 229): Galilean transformation eliminating a homogeneous background velocity.
-* Section 2.3 (`\eqref{eq:vo}`, `\eqref{eq:otk}`, lines 265–296): quadratic ocean drag force and
+* Section 2.3 (Eqs. (2.4), (2.8), lines 265–296): quadratic ocean drag force and
   rotational vorticity torque.
-* Section 2.4 (`\eqref{eq:pde}`, `\eqref{pde_x}`, `\eqref{pde_Omega}`, `\eqref{pde_v}`,
-  `\eqref{pde_omega}`, lines 318–332): coupled DEM equations of motion.
-* Section 4.2(b) (`\eqref{eq:cf}`, lines 580–585): subgrid contact force and torque on large floes.
+* Section 2.4 (Eqs. (2.12a)–(2.12e), lines 318–332): coupled DEM equations of motion.
+* Section 4.2(b) (Eq. (4.1), lines 580–585): subgrid contact force and torque on large floes.
 
 ## Formalization notes
 
-* Line 324 (`\eqref{pde_omega}`) writes a scalar LHS `I^l d\omega^l / dt` and scalar first RHS
+* Line 324 (Eq. (2.12d)) writes a scalar LHS `I^l d\omega^l / dt` and scalar first RHS
   term `(r^l n^{lj} × f_t^{lj}) · \hat{z}` alongside an un-projected vector ocean torque term
   `\widetilde{\beta}^l (\nabla × u_o / 2 - \omega^l \hat{z}) |...|` without `· \hat{z}`;
   `Papers.arxiv_2105_13569.IsFloeOceanTrajectoryOn` uses the scalar `\hat{z}`-component
   `Papers.arxiv_2105_13569.oceanDragTorque`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_13569
 
@@ -98,7 +97,7 @@ noncomputable def totalContactForce (p : ι → ι → FloeContactParams) (s : F
 theorem totalContactForce_def (p : ι → ι → FloeContactParams) (s : Finset ι)
     (geom : ι → CylindricalFloe) (st : ι → FloeState) (l : ι) :
     totalContactForce p s geom st l =
-      ∑ j ∈ s, pairwiseContactForce (p l j) (geom l).radius (geom j).radius (st l) (st j) := rfl
+      ∑ j ∈ s, pairwiseContactForce (p l j) (geom l).radius (geom j).radius (st l) (st j) := by rfl
 
 /-- Total contact torque $\sum_{j \in s} (r^l \mathbf{n}^{lj} \times \mathbf{f}^{lj}) \cdot
 \hat{\mathbf{z}}$ acting on floe `l` from floes in `s`. -/
@@ -109,7 +108,7 @@ noncomputable def totalContactTorque (p : ι → ι → FloeContactParams) (s : 
 theorem totalContactTorque_def (p : ι → ι → FloeContactParams) (s : Finset ι)
     (geom : ι → CylindricalFloe) (st : ι → FloeState) (l : ι) :
     totalContactTorque p s geom st l =
-      ∑ j ∈ s, pairwiseContactTorque (p l j) (geom l).radius (geom j).radius (st l) (st j) := rfl
+      ∑ j ∈ s, pairwiseContactTorque (p l j) (geom l).radius (geom j).radius (st l) (st j) := by rfl
 
 /-- Subgrid contact force acting on floe `l` from a subgrid or superfloe subset `sub`. -/
 noncomputable def subgridContactForce (p : ι → ι → FloeContactParams) (sub : Finset ι)
@@ -118,7 +117,7 @@ noncomputable def subgridContactForce (p : ι → ι → FloeContactParams) (sub
 
 theorem subgridContactForce_def (p : ι → ι → FloeContactParams) (sub : Finset ι)
     (geom : ι → CylindricalFloe) (st : ι → FloeState) (l : ι) :
-    subgridContactForce p sub geom st l = totalContactForce p sub geom st l := rfl
+    subgridContactForce p sub geom st l = totalContactForce p sub geom st l := by rfl
 
 /-- Subgrid contact torque acting on floe `l` from a subgrid or superfloe subset `sub`. -/
 noncomputable def subgridContactTorque (p : ι → ι → FloeContactParams) (sub : Finset ι)
@@ -127,7 +126,7 @@ noncomputable def subgridContactTorque (p : ι → ι → FloeContactParams) (su
 
 theorem subgridContactTorque_def (p : ι → ι → FloeContactParams) (sub : Finset ι)
     (geom : ι → CylindricalFloe) (st : ι → FloeState) (l : ι) :
-    subgridContactTorque p sub geom st l = totalContactTorque p sub geom st l := rfl
+    subgridContactTorque p sub geom st l = totalContactTorque p sub geom st l := by rfl
 
 /-- Exact additive split of total contact force into large-floe and subgrid contributions. -/
 theorem totalContactForce_disjUnion (p : ι → ι → FloeContactParams) {s₁ s₂ : Finset ι}
@@ -169,7 +168,7 @@ theorem sum_totalContactForce_eq_zero {p : ι → ι → FloeContactParams}
 
 end CollectionContactForces
 
-/-! ### 2. Quadratic Ocean Drag/Torque & Coupled DEM Equations of Motion (`\eqref{eq:pde}`) -/
+/-! ### 2. Quadratic Ocean Drag/Torque & Coupled DEM Equations (Eqs. (2.12a)–(2.12e)) -/
 
 /-- Quadratic ocean drag force $\mathbf{f}_o^l = \widetilde{\alpha}^l (\mathbf{u}_o - \mathbf{v}^l)
 |\mathbf{u}_o - \mathbf{v}^l|$. -/
@@ -178,7 +177,7 @@ noncomputable def oceanDragForce (d₀ ρo r : ℝ) (uO v : EuclideanSpace ℝ (
   oceanDragCoeff d₀ ρo r • (‖uO - v‖ • (uO - v))
 
 theorem oceanDragForce_def (d₀ ρo r : ℝ) (uO v : EuclideanSpace ℝ (Fin 2)) :
-    oceanDragForce d₀ ρo r uO v = oceanDragCoeff d₀ ρo r • (‖uO - v‖ • (uO - v)) := rfl
+    oceanDragForce d₀ ρo r uO v = oceanDragCoeff d₀ ρo r • (‖uO - v‖ • (uO - v)) := by rfl
 
 @[simp, grind =]
 theorem oceanDragForce_self (d₀ ρo r : ℝ) (v : EuclideanSpace ℝ (Fin 2)) :
@@ -204,7 +203,7 @@ noncomputable def oceanDragTorque (d₀ ρo r vortZ ω : ℝ) : ℝ :=
 
 theorem oceanDragTorque_def (d₀ ρo r vortZ ω : ℝ) :
     oceanDragTorque d₀ ρo r vortZ ω =
-      oceanTorqueCoeff d₀ ρo r * (vortZ / 2 - ω) * |vortZ / 2 - ω| := rfl
+      oceanTorqueCoeff d₀ ρo r * (vortZ / 2 - ω) * |vortZ / 2 - ω| := by rfl
 
 @[simp, grind =]
 theorem oceanDragTorque_zero_coeff (ρo r vortZ ω : ℝ) :
@@ -250,8 +249,8 @@ theorem isFloeOceanTrajectoryOn_def {ι κ : Type*} (s : Finset ι) (geom : ι �
               (traj t l).angVel) t := Iff.rfl
 
 /-- **Galilean boost invariance of coupled DEM trajectories** (Section 2.1, line 229; Section 2.4,
-`\eqref{eq:pde}`): boosting floe positions by `t • dv`, floe velocities by `dv`, and the ocean
-velocity field by `dv` (while preserving vorticity at shifted positions) maps any solution of
+Eqs. (2.12a)–(2.12e)): boosting floe positions by `t • dv`, floe velocities by `dv`, and the
+ocean velocity field by `dv` (while preserving vorticity at shifted positions) maps any solution of
 `IsFloeOceanTrajectoryOn` to a solution. -/
 theorem isFloeOceanTrajectoryOn_galilean {ι κ : Type*} {s : Finset ι}
     {geom : ι → CylindricalFloe} {p : ι → ι → FloeContactParams} {d₀ ρo domainLen : ℝ}
@@ -370,7 +369,7 @@ theorem stepFloeStateEuler_def (floe : CylindricalFloe) (st : FloeState)
         angVel := st.angVel +
           (dt / floe.momentOfInertia) *
             (τContact + oceanDragTorque d₀ ρo floe.radius vortZ st.angVel) +
-          floe.momentOfInertia⁻¹ * noiseAngVel } := rfl
+          floe.momentOfInertia⁻¹ * noiseAngVel } := by rfl
 
 /-- Exact discrete-time momentum balance for one Euler–Maruyama step across a closed floe system
 when ocean drag and stochastic increments vanish (`d₀ = 0`, `noise = 0`). -/
@@ -397,7 +396,7 @@ theorem totalLinearMomentum_stepFloeStateEuler_zero_drag {ι : Type*}
     smul_zero, add_zero]
 
 /-- Single coupled explicit Euler–Maruyama time step (`dt`) updating the full
-`Papers.arxiv_2105_13569.DEMSystemState` (`\eqref{eq:pde}` and `\eqref{eq:ofm}`): each floe
+`Papers.arxiv_2105_13569.DEMSystemState` (Eqs. (2.12a)–(2.12e) and Eq. (2.9)): each floe
 advances via `stepFloeStateEuler` under contact forces/torques and the Fourier ocean field, while
 each ocean Fourier mode advances via `modeEulerMaruyamaFactor` plus forcing and noise. -/
 noncomputable def stepDEMSystemEuler {Lt Ko : ℕ} (geom : Fin Lt → CylindricalFloe)
@@ -429,7 +428,7 @@ theorem stepDEMSystemEuler_def {Lt Ko : ℕ} (geom : Fin Lt → CylindricalFloe)
             dt (noiseVel l) (noiseAngVel l)
         oceanModes := fun k ↦
           modeEulerMaruyamaFactor (modes k) dt * s.oceanModes k + (dt : ℂ) * forcing k +
-            (modes k).noiseAmp * noiseOcean k } := rfl
+            (modes k).noiseAmp * noiseOcean k } := by rfl
 
 /-- Exact discrete-time floe linear momentum conservation under `stepDEMSystemEuler` when ocean
 drag and floe stochastic increments vanish (`d₀ = 0`, `noiseVel = 0`, `noiseAngVel = 0`). -/
@@ -462,7 +461,7 @@ theorem stepDEMSystemEuler_oceanMode_re_im {Lt Ko : ℕ} (geom : Fin Lt → Cyli
           ((dt : ℂ) * forcing k + (modes k).noiseAmp * noiseOcean k).im] := by
   ext i
   fin_cases i <;>
-    simp [stepDEMSystemEuler_def, modeEulerMaruyamaMatrix_def, modeEulerMaruyamaFactor_def,
+    simp [stepDEMSystemEuler_def (s := s), modeEulerMaruyamaMatrix_def, modeEulerMaruyamaFactor_def,
       Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;>
     ring
 
@@ -473,7 +472,7 @@ for two separated physical floes (`sampleTwoFloeGeom`) comoving with a uniform o
 theorem exists_comoving_dem_trajectory_witness :
     ∃ traj : ℝ → Fin 2 → FloeState,
       IsFloeOceanTrajectoryOn Finset.univ sampleTwoFloeGeom
-        (fun _ _ ↦ table2ContactParams) table2OceanDragCoeff table2SeawaterDensity 50
+        (fun _ _ ↦ table2ContactParams) table2OceanDragCoeff table2SeawaterDensity 50000
         (∅ : Finset (ℤ × ℤ)) section4GBModes (fun _ _ ↦ 0) Set.univ traj := by
   let traj : ℝ → Fin 2 → FloeState := fun _ j ↦
     match j with
@@ -485,9 +484,9 @@ theorem exists_comoving_dem_trajectory_witness :
   have hrl : sampleLargeFloe.radius = 4220 := by rw [sampleLargeFloe_def]
   have hrs : sampleSmallFloe.radius = 1510 := by rw [sampleSmallFloe_def]
   have hr0 : (sampleTwoFloeGeom 0).radius = 4220 := by
-    change sampleLargeFloe.radius = 4220; exact hrl
+    rw [sampleTwoFloeGeom_def]; exact hrl
   have hr1 : (sampleTwoFloeGeom 1).radius = 1510 := by
-    change sampleSmallFloe.radius = 1510; exact hrs
+    rw [sampleTwoFloeGeom_def]; exact hrs
   have hno01 : ¬ normalOverlap (sampleTwoFloeGeom 0).radius (sampleTwoFloeGeom 1).radius
       (traj t 0).pos (traj t 1).pos < 0 := by
     rw [normalOverlap_def, hdist, hr0, hr1]; norm_num
@@ -509,9 +508,9 @@ theorem exists_comoving_dem_trajectory_witness :
       hno01, hno10]
   have hzero_vec : (!₂[(0 : ℝ), 0] : EuclideanSpace ℝ (Fin 2)) = 0 := by
     ext i; fin_cases i <;> rfl
-  have hov : ∀ x, oceanVelocityField 50 (∅ : Finset (ℤ × ℤ)) section4GBModes
-      ((fun _ _ ↦ (0 : ℂ)) t) x = 0 := fun x ↦ oceanVelocityField_empty 50 section4GBModes 0 x
-  have hovort : ∀ x, fourierVorticity 50 (∅ : Finset (ℤ × ℤ)) section4GBModes
+  have hov : ∀ x, oceanVelocityField 50000 (∅ : Finset (ℤ × ℤ)) section4GBModes
+      ((fun _ _ ↦ (0 : ℂ)) t) x = 0 := fun x ↦ oceanVelocityField_empty 50000 section4GBModes 0 x
+  have hovort : ∀ x, fourierVorticity 50000 (∅ : Finset (ℤ × ℤ)) section4GBModes
       ((fun _ _ ↦ (0 : ℂ)) t) x = 0 := fun x ↦ by
     simp [fourierVorticity_def]
   fin_cases l
@@ -541,11 +540,11 @@ theorem exists_nonzero_comoving_dem_trajectory_witness :
       oceanSet.Nonempty ∧
       (∀ m ∈ oceanSet, IsDampedOceanMode (modes m)) ∧
       (∀ t : ℝ, ∀ l : Fin 2,
-        oceanVelocityField 50 oceanSet modes (uHat t) (traj t l).pos ≠ 0) ∧
+        oceanVelocityField 50000 oceanSet modes (uHat t) (traj t l).pos ≠ 0) ∧
       (traj 1 0).pos ≠ (traj 0 0).pos ∧
       (traj 0 0).vel ≠ 0 ∧
       IsFloeOceanTrajectoryOn Finset.univ sampleTwoFloeGeom
-        (fun _ _ ↦ table2ContactParams) table2OceanDragCoeff table2SeawaterDensity 50
+        (fun _ _ ↦ table2ContactParams) table2OceanDragCoeff table2SeawaterDensity 50000
         oceanSet modes uHat Set.univ traj := by
   let oceanSet : Finset (Fin 1) := {0}
   let modes : Fin 1 → OceanModeSpec :=
@@ -560,7 +559,7 @@ theorem exists_nonzero_comoving_dem_trajectory_witness :
     { traj0 t l with pos := (traj0 t l).pos + t • dv, vel := (traj0 t l).vel + dv }
   have hdem0 :
       IsFloeOceanTrajectoryOn Finset.univ sampleTwoFloeGeom
-        (fun _ _ ↦ table2ContactParams) table2OceanDragCoeff table2SeawaterDensity 50
+        (fun _ _ ↦ table2ContactParams) table2OceanDragCoeff table2SeawaterDensity 50000
         oceanSet modes (fun _ _ ↦ 0) Set.univ traj0 := by
     intro t _ l _
     have hdist : dist (traj0 t 0).pos (traj0 t 1).pos = 10000 := by
@@ -568,9 +567,9 @@ theorem exists_nonzero_comoving_dem_trajectory_witness :
     have hrl : sampleLargeFloe.radius = 4220 := by rw [sampleLargeFloe_def]
     have hrs : sampleSmallFloe.radius = 1510 := by rw [sampleSmallFloe_def]
     have hr0 : (sampleTwoFloeGeom 0).radius = 4220 := by
-      change sampleLargeFloe.radius = 4220; exact hrl
+      rw [sampleTwoFloeGeom_def]; exact hrl
     have hr1 : (sampleTwoFloeGeom 1).radius = 1510 := by
-      change sampleSmallFloe.radius = 1510; exact hrs
+      rw [sampleTwoFloeGeom_def]; exact hrs
     have hno01 : ¬ normalOverlap (sampleTwoFloeGeom 0).radius (sampleTwoFloeGeom 1).radius
         (traj0 t 0).pos (traj0 t 1).pos < 0 := by
       rw [normalOverlap_def, hdist, hr0, hr1]; norm_num
@@ -592,10 +591,10 @@ theorem exists_nonzero_comoving_dem_trajectory_witness :
         hno01, hno10]
     have hzero_vec : (!₂[(0 : ℝ), 0] : EuclideanSpace ℝ (Fin 2)) = 0 := by
       ext i; fin_cases i <;> rfl
-    have hov : ∀ x, oceanVelocityField 50 oceanSet modes ((fun _ _ ↦ (0 : ℂ)) t) x = 0 :=
-      fun x ↦ oceanVelocityField_zero 50 oceanSet modes x
-    have hovort : ∀ x, fourierVorticity 50 oceanSet modes ((fun _ _ ↦ (0 : ℂ)) t) x = 0 :=
-      fun x ↦ fourierVorticity_eq_zero_of_wavenumber_zero 50 oceanSet modes
+    have hov : ∀ x, oceanVelocityField 50000 oceanSet modes ((fun _ _ ↦ (0 : ℂ)) t) x = 0 :=
+      fun x ↦ oceanVelocityField_zero 50000 oceanSet modes x
+    have hovort : ∀ x, fourierVorticity 50000 oceanSet modes ((fun _ _ ↦ (0 : ℂ)) t) x = 0 :=
+      fun x ↦ fourierVorticity_eq_zero_of_wavenumber_zero 50000 oceanSet modes
         (fun _ _ ↦ rfl) 0 x
     fin_cases l
     · refine ⟨?_, ?_, ?_, ?_⟩
@@ -614,8 +613,8 @@ theorem exists_nonzero_comoving_dem_trajectory_witness :
         simp [traj0, hzero_vec]
       · rw [hct, hovort, zero_add]
         simpa [traj0, oceanDragTorque_def] using hasDerivAt_const t (0 : ℝ)
-  have hvel : ∀ t x, oceanVelocityField 50 oceanSet modes (uHat t) x = dv := fun t x ↦ by
-    rw [oceanVelocityField_const_of_wavenumber_zero 50 oceanSet modes (fun _ _ ↦ rfl) (uHat t) x]
+  have hvel : ∀ t x, oceanVelocityField 50000 oceanSet modes (uHat t) x = dv := fun t x ↦ by
+    rw [oceanVelocityField_const_of_wavenumber_zero 50000 oceanSet modes (fun _ _ ↦ rfl) (uHat t) x]
     ext j
     simp only [oceanVelocityField_apply, oceanSet, Finset.sum_singleton, modes, uHat,
       oceanFourierPhase_zero, mul_one, dv]
@@ -641,8 +640,8 @@ theorem exists_nonzero_comoving_dem_trajectory_witness :
       rw [hvel t, show (fun _ : Fin 1 ↦ (0 : ℂ)) = 0 from rfl, oceanVelocityField_zero,
         zero_add]
     · intro t _ l _
-      rw [fourierVorticity_eq_zero_of_wavenumber_zero 50 oceanSet modes (fun _ _ ↦ rfl),
-        fourierVorticity_eq_zero_of_wavenumber_zero 50 oceanSet modes (fun _ _ ↦ rfl)]
+      rw [fourierVorticity_eq_zero_of_wavenumber_zero 50000 oceanSet modes (fun _ _ ↦ rfl),
+        fourierVorticity_eq_zero_of_wavenumber_zero 50000 oceanSet modes (fun _ _ ↦ rfl)]
 
 /-- Colliding physical two-floe continuous-time DEM trajectory witness satisfying
 `IsFloeOceanTrajectoryOn` over `Set.univ` with nonzero contact forces (`totalContactForce ≠ 0`)
@@ -667,8 +666,8 @@ theorem exists_colliding_dem_trajectory_witness :
   let traj : ℝ → Fin 2 → FloeState := fun _ j ↦ match j with
     | 0 => ⟨!₂[0, 0], 0, !₂[0, 0], 0⟩ | 1 => ⟨!₂[5000, 0], 0, !₂[0, 0], 0⟩
   let r₀ := (sampleTwoFloeGeom 0).radius; let r₁ := (sampleTwoFloeGeom 1).radius
-  have hr₀ : r₀ = 4220 := by change sampleLargeFloe.radius = 4220; rw [sampleLargeFloe_def]
-  have hr₁ : r₁ = 1510 := by change sampleSmallFloe.radius = 1510; rw [sampleSmallFloe_def]
+  have hr₀ : r₀ = 4220 := by dsimp [r₀]; rw [sampleTwoFloeGeom_def, sampleLargeFloe_def]
+  have hr₁ : r₁ = 1510 := by dsimp [r₁]; rw [sampleTwoFloeGeom_def, sampleSmallFloe_def]
   have hdist : dist (!₂[(0 : ℝ), 0] : EuclideanSpace ℝ (Fin 2)) !₂[5000, 0] = 5000 := by
     rw [EuclideanSpace.dist_eq]; simp only [Fin.sum_univ_two, Real.dist_eq]; norm_num
     rw [show (25000000 : ℝ) = 5000 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]

@@ -32,13 +32,13 @@ Formalizes Section 2.2 of Ok & Weaver, *Lipschitz Bernoulli utility functions*
 
 1. Carrier `KRSpace X` of finite signed Borel measures $\mu$ with $\mu(X) = 0$ and finite first
    moment of $|\mu|$, `krIntegral`, `krNorm`, and `NormedAddCommGroup` / `NormedSpace ℝ`.
-2. Proposition 2.2 (`\label{krprop}`, `main.tex:359-428`): `pDiffKR`, `krNorm_pDiffKR_eq_w1Dist`,
+2. Proposition 2.2 (`main.tex:359-428`): `pDiffKR`, `krNorm_pDiffKR_eq_w1Dist`,
    `krNorm_smul_pDiffKR`, `mem_krSpace_iff_exists_nonneg_smul_pDiffKR`,
    `mem_krSpace_iff_eq_zero_or_exists_nonneg_smul_pDiffKR`, `zeroMassToKR`,
    `dense_finSupp_krSpace`.
 3. Separability of `OptimalTransport.ArensEellsSpace X` (`separableSpace_arensEellsSpace` as a
    `theorem`) and canonical dense isometric embedding `krToArensEells`.
-4. Theorem 2.3 (`\label{duality}`, `main.tex:447-453`): isometric linear duality
+4. Theorem 2.3 (`main.tex:447-453`): isometric linear duality
    `krDualEquiv e : StrongDual ℝ (KRSpace X) ≃ₗᵢ[ℝ] OptimalTransport.LipZero X e`.
 5. Bounded weak* vs pointwise convergence on `OptimalTransport.LipZero X e`, uniform convergence
    for compact `X`, weak* compactness of closed balls, and metrizability/separability of
@@ -210,7 +210,8 @@ private theorem krIntegral_eq_vectorIntegral (μ : KRSpace X) {f : X → ℝ}
     rwa [VectorMeasure.Integrable, ← SignedMeasure.totalVariation_eq_variation]
   rw [krIntegral_def, VectorMeasure.integral_mul_eq_integral_posPart_sub_integral_negPart _ hvi]
 @[simp] theorem krIntegral_zero_left (f : X → ℝ) : krIntegral (0 : KRSpace X) f = 0 := by
-  simp [krIntegral_def, SignedMeasure.toJordanDecomposition_zero]
+  rw [krIntegral_def, toSignedMeasure_zero, SignedMeasure.toJordanDecomposition_zero]
+  simp
 @[simp] theorem krIntegral_zero_right (μ : KRSpace X) : krIntegral μ (fun _ ↦ 0) = 0 := by
   simp [krIntegral_def]
 theorem krIntegral_const (μ : KRSpace X) (c : ℝ) : krIntegral μ (fun _ ↦ c) = 0 := by
@@ -1392,4 +1393,10 @@ theorem isSeqCompact_closedBall_lipZero [SecondCountableTopology X] (e : X) (f�
   exact WeakDual.isSeqCompact_closedBall ℝ (ArensEellsSpace X) _ _
 
 end WeakStarPointwise
+attribute [nolint defsWithUnderscore]
+  KRSpace.instAdd KRSpace.instAddCommGroup KRSpace.instModule KRSpace.instNeg
+  KRSpace.instNormedAddCommGroup KRSpace.instNormedSpace KRSpace.instSMul KRSpace.instSub
+  KRSpace.instZero KRSpace.toSignedMeasure dualEquivArensEells krDualEquiv krIntegral krNorm
+  krToArensEells lipZeroToWeakDual metricSpaceOfWeakStarCompact pDiffKR zeroMassToKR
+
 end Papers.arxiv_2104_11205

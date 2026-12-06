@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vojtech Dvorak, Ohad Klein, "Probability
-   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005,
+   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005v2,
    https://arxiv.org/abs/2104.10005, DOI: https://doi.org/10.1137/21m1428212. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,12 +27,12 @@ This module assembles the certified row-`40` Prawitz base bound and the kernel-c
 post-fixed-point inequalities (`DPCheck1`–`DPCheck4`) into the universal dynamic-programming tail
 bound `dpBound_le_cubeProb_gt` (`D α β ≤ Pr[X > β]` whenever `w₀ ≤ α`), together with the eight
 pointwise `stash_*` bounds and the three three-class sum bounds `threeClasses_A1`–`threeClasses_A3`
-for `arXiv:2104.10005` under standard Lean axioms.
+for `arXiv:2104.10005v2` under standard Lean axioms.
 
 ## Source correspondence
 
 - `editedarxivjune.tex`:
-  - Section 3.4 (`\label{elimination}`, DP lower bound `D(α, β)`): `tableRowAntitone`,
+  - Section 3.4 (DP lower bound `D(α, β)`): `tableRowAntitone`,
     `tableColAntitone`, `dpNat_le_cubeProb_gt`, `dpBound_le_cubeProb_gt`.
   - Section 4.1.4 & Appendix (`DPAssumptions` stash and three-class bounds): `stash_035_035`,
     `stash_03_1`, `stash_03_sqrt051`, `stash_04_1`, `stash_05_05`, `stash_034_142`,
@@ -212,7 +212,7 @@ private theorem dpNat_le_cubeProb_gt_aux :
             omega
           linarith
         by_cases hk200 : 200 ≤ k
-        · have hzero : dpNat 200 k = 0 := by unfold dpNat; split_ifs <;> omega
+        · have hzero : dpNat 200 k = 0 := dpNat_200_eq_zero hk200
           rw [hzero, Nat.cast_zero, zero_div]
           exact cubeProb_nonneg _
         · have hk199 : k ≤ 199 := by omega

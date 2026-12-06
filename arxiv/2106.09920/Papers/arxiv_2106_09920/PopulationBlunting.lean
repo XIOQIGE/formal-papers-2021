@@ -26,7 +26,7 @@ import Papers.arxiv_2106_09920.CPELosses
 
 Defines population cross-entropy, averaged binary entropy, and population KL divergence for
 Sypherd, Nock, and Sankar, *Being Properly Improper* (`arXiv:2106.09920v1`), establishes
-uniform derivative and slope bounds under Bayes blunting twists, and proves Theorem 11, its
+uniform derivative and slope bounds under Bayes blunting twists, and proves Theorem 9, its
 interior and SLN corollaries, and the `p = 1 / 2` SLN
 counterexample, under standard Lean axioms.
 
@@ -40,14 +40,14 @@ counterexample, under standard Lean axioms.
 * `αStarPointwise`, `one_lt_αStarPointwise`, `pointwiseCE_αStarPointwise_le`,
   `exists_fixed_and_map_popKLDiv_lt`, `exists_fixed_and_map_popKLDiv_lt_of_interior`,
   `exists_fixed_and_map_popKLDiv_lt_sln`, `counterexample_thmALPHABLUNTING_sln_half`:
-  pointwise `α⋆ > 1`, Theorem 11, and counterexample.
+  pointwise `α⋆ > 1`, Theorem 9, and counterexample.
 
 ## Source correspondence
 
-* Section 4 (`\label{defCE}`,
-  `main.tex:513–532`): `pointwiseCE`, `popCrossEntropy`, `popBinEntropy`, `popKLDiv`.
-* Section 4 & Appendix A.4 (`\label{thmALPHABLUNTING}`,
-  `main.tex:551–562, 1276–1413`): `exists_fixed_and_map_popKLDiv_lt` and corollaries.
+* Section 4 (Equations (7)–(9), `main.tex:513–532`):
+  `pointwiseCE`, `popCrossEntropy`, `popBinEntropy`, `popKLDiv`.
+* Section 4 & Appendix A.5 (Theorem 9, `main.tex:551–562, 1254–1413`):
+  `exists_fixed_and_map_popKLDiv_lt` and corollaries.
 -/
 
 public section

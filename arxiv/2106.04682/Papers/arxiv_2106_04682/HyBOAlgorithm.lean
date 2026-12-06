@@ -31,10 +31,11 @@ Hybrid Spaces* (`arXiv:2106.04682v1`), proved under standard Lean axioms:
    (`gpGramMatrix_posDef_of_isStrictlyPosDef`), posterior mean `gpPosteriorMean`, posterior
    variance `gpPosteriorVar` and its nonnegativity (`gpPosteriorVar_nonneg`), and marginalized
    acquisition function `marginalizedAF` (`marginalizedAF_const`).
-2. **HyBO alternating acquisition loop (Algorithm 1, ``)**:
+2. **HyBO alternating acquisition loop (Algorithm 1, `files/related_work.tex:17-43`)**:
    alternating continuous-then-discrete acquisition step `hyboAlternatingStep`, dataset trajectory
-   `hyboRun`, incumbent value `hyboBestValue` with monotonicity `hyboBestValue_mono`, and
-   incumbent maximizer `hyboBestPair` / `hyboBestPoint` with membership and optimality theorems.
+   `hyboRun` (allowing an arbitrary per-iteration discrete initialization `seedDisc : ℕ → Xd`),
+   incumbent value `hyboBestValue` with monotonicity `hyboBestValue_mono`, and incumbent
+   maximizer `hyboBestPair` / `hyboBestPoint` with membership and optimality theorems.
 3. **Real-world benchmark domains and objectives (Appendix B.1)**:
    pressure vessel, welded beam, speed reducer, robot pushing, environmental calibration, and
    hyper-parameter optimization domains, analytical objectives, and nonemptiness witnesses.
@@ -59,19 +60,19 @@ Hybrid Spaces* (`arXiv:2106.04682v1`), proved under standard Lean axioms:
 ## Source correspondence
 
 * `files/related_work.tex`:
-  - §2 and Algorithm 1 (``): `gpGramMatrix`, `gpGramMatrix_posDef`,
+  - §2 and Algorithm 1 (`lines 17–43`): `gpGramMatrix`, `gpGramMatrix_posDef`,
     `gpGramMatrix_posDef_of_isStrictlyPosDef`, `gpPosteriorMean`, `gpPosteriorVar`,
     `gpPosteriorVar_nonneg`, `hyboAlternatingStep`, `hyboRun`, `hyboBestValue`, `hyboBestPair`,
     `hyboBestPoint`.
 * `files/technical_section.tex`:
-  - Eq. (4.12) (``): `marginalizedAF`, `marginalizedAF_const`.
+  - Eq. (4.12) (`line 103`): `marginalizedAF`, `marginalizedAF_const`.
 * `files/appendix.tex`:
   - §B.1 real-world benchmarks: `pressureVesselDomain`, `pressureVesselObj`, `weldedBeamDomain`,
     `weldedBeamObj`, `speedReducerDomain`, `speedReducerObj`, `robotPushingDomain`,
     `environmentalCalibrationDomain`, `hpoDomain`, and their nonemptiness theorems.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2106_04682
 
@@ -91,7 +92,8 @@ noncomputable def gpGramMatrix {X : Type*} (K : X → X → ℝ) {N : ℕ} (xs :
 theorem gpGramMatrix_def {X : Type*} (K : X → X → ℝ) {N : ℕ} (xs : Fin N → X)
     (noiseSq : ℝ) :
     gpGramMatrix K xs noiseSq =
-      (Matrix.of fun i j ↦ K (xs i) (xs j)) + noiseSq • (1 : Matrix (Fin N) (Fin N) ℝ) :=
+      (Matrix.of fun i j ↦ K (xs i) (xs j)) + noiseSq • (1 : Matrix (Fin N) (Fin N) ℝ) := by
+  unfold gpGramMatrix
   rfl
 
 /-- Whenever `K` is positive semidefinite and observation noise variance `noiseSq > 0`, the
@@ -127,7 +129,8 @@ noncomputable def gpPosteriorMean {X : Type*} (K : X → X → ℝ) {N : ℕ} (x
 theorem gpPosteriorMean_def {X : Type*} (K : X → X → ℝ) {N : ℕ} (xs : Fin N → X)
     (ys : Fin N → ℝ) (noiseSq : ℝ) (x : X) :
     gpPosteriorMean K xs ys noiseSq x =
-      (fun i ↦ K x (xs i)) ⬝ᵥ ((gpGramMatrix K xs noiseSq)⁻¹ *ᵥ ys) :=
+      (fun i ↦ K x (xs i)) ⬝ᵥ ((gpGramMatrix K xs noiseSq)⁻¹ *ᵥ ys) := by
+  unfold gpPosteriorMean
   rfl
 
 /-- GP posterior variance `σ²(x_*) = k(x_*, x_*) - k_*ᵀ (K_XX + λ I)⁻¹ k_*`. -/
@@ -140,7 +143,8 @@ noncomputable def gpPosteriorVar {X : Type*} (K : X → X → ℝ) {N : ℕ} (xs
 theorem gpPosteriorVar_def {X : Type*} (K : X → X → ℝ) {N : ℕ} (xs : Fin N → X)
     (noiseSq : ℝ) (x : X) :
     gpPosteriorVar K xs noiseSq x =
-      K x x - (fun i ↦ K x (xs i)) ⬝ᵥ ((gpGramMatrix K xs noiseSq)⁻¹ *ᵥ fun i ↦ K x (xs i)) :=
+      K x x - (fun i ↦ K x (xs i)) ⬝ᵥ ((gpGramMatrix K xs noiseSq)⁻¹ *ᵥ fun i ↦ K x (xs i)) := by
+  unfold gpPosteriorVar
   rfl
 
 /-- For any positive semidefinite kernel `K` and positive noise variance `noiseSq > 0`, the GP
@@ -211,7 +215,8 @@ noncomputable def marginalizedAF {X Θ : Type*} [MeasurableSpace Θ] (pPost : Me
 /-- Definitional expansion of `marginalizedAF`. -/
 theorem marginalizedAF_def {X Θ : Type*} [MeasurableSpace Θ] (pPost : Measure Θ)
     (af : X → Θ → ℝ) (x : X) :
-    marginalizedAF pPost af x = ∫ θ : Θ, af x θ ∂pPost :=
+    marginalizedAF pPost af x = ∫ θ : Θ, af x θ ∂pPost := by
+  unfold marginalizedAF
   rfl
 
 /-- Marginalizing a constant acquisition function against any probability posterior returns the
@@ -236,20 +241,21 @@ theorem hyboAlternatingStep_def {Xd Xc : Type*}
     (af : Xd × Xc → ℝ) (seedDisc : Xd) :
     hyboAlternatingStep optCont optDisc af seedDisc =
       (optDisc fun xd ↦ af (xd, optCont fun xc ↦ af (seedDisc, xc)),
-        optCont fun xc ↦ af (seedDisc, xc)) :=
+        optCont fun xc ↦ af (seedDisc, xc)) := by
+  unfold hyboAlternatingStep
   rfl
 
 /-- Aggregate dataset trajectory of `T` iterations of HyBO: at step `t`, learns model/acquisition
-from `D_t`, runs alternating subspace optimization to pick `x_{t+1}`, evaluates `F x_{t+1}`, and
-appends `(x_{t+1}, F x_{t+1})`. -/
+from `D_t`, runs alternating subspace optimization from the per-iteration discrete seed
+`seedDisc t` to pick `x_{t+1}`, evaluates `F x_{t+1}`, and appends `(x_{t+1}, F x_{t+1})`. -/
 def hyboRun {Xd Xc M : Type*} (F : Xd × Xc → ℝ) (gpLearn : List ((Xd × Xc) × ℝ) → M)
     (acq : M → Xd × Xc → ℝ) (optCont : (Xc → ℝ) → Xc) (optDisc : (Xd → ℝ) → Xd)
-    (seedDisc : Xd) : ℕ → List ((Xd × Xc) × ℝ) → List ((Xd × Xc) × ℝ)
+    (seedDisc : ℕ → Xd) : ℕ → List ((Xd × Xc) × ℝ) → List ((Xd × Xc) × ℝ)
   | 0, D => D
   | t + 1, D =>
     let D' := hyboRun F gpLearn acq optCont optDisc seedDisc t D
     let model := gpLearn D'
-    let xNext := hyboAlternatingStep optCont optDisc (acq model) seedDisc
+    let xNext := hyboAlternatingStep optCont optDisc (acq model) (seedDisc t)
     (xNext, F xNext) :: D'
 
 /-- Base case of `hyboRun`. -/
@@ -257,21 +263,37 @@ def hyboRun {Xd Xc M : Type*} (F : Xd × Xc → ℝ) (gpLearn : List ((Xd × Xc)
 theorem hyboRun_zero {Xd Xc M : Type*} (F : Xd × Xc → ℝ)
     (gpLearn : List ((Xd × Xc) × ℝ) → M) (acq : M → Xd × Xc → ℝ)
     (optCont : (Xc → ℝ) → Xc) (optDisc : (Xd → ℝ) → Xd)
-    (seedDisc : Xd) (D : List ((Xd × Xc) × ℝ)) :
-    hyboRun F gpLearn acq optCont optDisc seedDisc 0 D = D :=
-  rfl
+    (seedDisc : ℕ → Xd) (D : List ((Xd × Xc) × ℝ)) :
+    hyboRun F gpLearn acq optCont optDisc seedDisc 0 D = D := by
+  simp [hyboRun]
 
 /-- Recursive step of `hyboRun`. -/
 @[simp]
 theorem hyboRun_succ {Xd Xc M : Type*} (F : Xd × Xc → ℝ)
     (gpLearn : List ((Xd × Xc) × ℝ) → M) (acq : M → Xd × Xc → ℝ)
     (optCont : (Xc → ℝ) → Xc) (optDisc : (Xd → ℝ) → Xd)
-    (seedDisc : Xd) (t : ℕ) (D : List ((Xd × Xc) × ℝ)) :
+    (seedDisc : ℕ → Xd) (t : ℕ) (D : List ((Xd × Xc) × ℝ)) :
     hyboRun F gpLearn acq optCont optDisc seedDisc (t + 1) D =
       let D' := hyboRun F gpLearn acq optCont optDisc seedDisc t D
-      let xNext := hyboAlternatingStep optCont optDisc (acq (gpLearn D')) seedDisc
-      (xNext, F xNext) :: D' :=
-  rfl
+      let xNext := hyboAlternatingStep optCont optDisc (acq (gpLearn D')) (seedDisc t)
+      (xNext, F xNext) :: D' := by
+  rw [hyboRun]
+
+/-- Definitional characterization of `hyboRun`. -/
+theorem hyboRun_def {Xd Xc M : Type*} (F : Xd × Xc → ℝ)
+    (gpLearn : List ((Xd × Xc) × ℝ) → M) (acq : M → Xd × Xc → ℝ)
+    (optCont : (Xc → ℝ) → Xc) (optDisc : (Xd → ℝ) → Xd)
+    (seedDisc : ℕ → Xd) (T : ℕ) (D : List ((Xd × Xc) × ℝ)) :
+    hyboRun F gpLearn acq optCont optDisc seedDisc T D =
+      match T with
+      | 0 => D
+      | t + 1 =>
+        let D' := hyboRun F gpLearn acq optCont optDisc seedDisc t D
+        let xNext := hyboAlternatingStep optCont optDisc (acq (gpLearn D')) (seedDisc t)
+        (xNext, F xNext) :: D' := by
+  cases T with
+  | zero => exact hyboRun_zero F gpLearn acq optCont optDisc seedDisc D
+  | succ t => exact hyboRun_succ F gpLearn acq optCont optDisc seedDisc t D
 
 /-- Best observed objective value over a nonempty dataset `D` (returning `0` on `[]`). -/
 def hyboBestValue {X : Type*} : List (X × ℝ) → ℝ
@@ -279,12 +301,26 @@ def hyboBestValue {X : Type*} : List (X × ℝ) → ℝ
   | (_, y) :: [] => y
   | (_, y) :: t => max y (hyboBestValue t)
 
+/-- Definitional characterization of `hyboBestValue`. -/
+theorem hyboBestValue_def {X : Type*} (D : List (X × ℝ)) :
+    hyboBestValue D =
+      match D with
+      | [] => 0
+      | [(_, y)] => y
+      | (_, y) :: q :: qs => max y (hyboBestValue (q :: qs)) := by
+  cases D with
+  | nil => simp [hyboBestValue]
+  | cons p ps =>
+    cases ps with
+    | nil => simp [hyboBestValue]
+    | cons q qs => simp [hyboBestValue]
+
 /-- Along `hyboRun`, the best observed objective value is nondecreasing across iterations when the
 initial dataset is nonempty. -/
 theorem hyboBestValue_mono {Xd Xc M : Type*} (F : Xd × Xc → ℝ)
     (gpLearn : List ((Xd × Xc) × ℝ) → M) (acq : M → Xd × Xc → ℝ)
     (optCont : (Xc → ℝ) → Xc) (optDisc : (Xd → ℝ) → Xd)
-    (seedDisc : Xd) {D₀ : List ((Xd × Xc) × ℝ)} (hD₀ : D₀ ≠ []) (t : ℕ) :
+    (seedDisc : ℕ → Xd) {D₀ : List ((Xd × Xc) × ℝ)} (hD₀ : D₀ ≠ []) (t : ℕ) :
     hyboBestValue (hyboRun F gpLearn acq optCont optDisc seedDisc t D₀) ≤
       hyboBestValue (hyboRun F gpLearn acq optCont optDisc seedDisc (t + 1) D₀) := by
   have hne : ∀ k, hyboRun F gpLearn acq optCont optDisc seedDisc k D₀ ≠ [] := by
@@ -309,13 +345,30 @@ noncomputable def hyboBestPair {X : Type*} (x₀ : X) : List (X × ℝ) → X ×
     let best := hyboBestPair x₀ (q :: qs)
     if best.2 ≤ p.2 then p else best
 
+/-- Definitional characterization of `hyboBestPair`. -/
+theorem hyboBestPair_def {X : Type*} (x₀ : X) (D : List (X × ℝ)) :
+    hyboBestPair x₀ D =
+      match D with
+      | [] => (x₀, 0)
+      | [p] => p
+      | p :: q :: qs =>
+        let best := hyboBestPair x₀ (q :: qs)
+        if best.2 ≤ p.2 then p else best := by
+  cases D with
+  | nil => simp [hyboBestPair]
+  | cons p ps =>
+    cases ps with
+    | nil => simp [hyboBestPair]
+    | cons q qs => simp [hyboBestPair]
+
 /-- Incumbent design point `x_best = arg max_{(x_t, y_t) ∈ D} y_t`, defaulting to `x₀` on `[]`. -/
 noncomputable def hyboBestPoint {X : Type*} (x₀ : X) (D : List (X × ℝ)) : X :=
   (hyboBestPair x₀ D).1
 
 /-- Definitional expansion of `hyboBestPoint`. -/
 theorem hyboBestPoint_def {X : Type*} (x₀ : X) (D : List (X × ℝ)) :
-    hyboBestPoint x₀ D = (hyboBestPair x₀ D).1 :=
+    hyboBestPoint x₀ D = (hyboBestPair x₀ D).1 := by
+  unfold hyboBestPoint
   rfl
 
 /-- On any nonempty dataset `D`, the objective value of `hyboBestPair` coincides with
@@ -382,16 +435,40 @@ def pressureVesselDomain : Set ((ℕ × ℕ) × (ℝ × ℝ)) :=
   {x | x.1.1 ∈ Set.Icc 1 100 ∧ x.1.2 ∈ Set.Icc 1 100 ∧
     x.2.1 ∈ Set.Icc 10 200 ∧ x.2.2 ∈ Set.Icc 10 240}
 
+/-- Definitional characterization of `pressureVesselDomain`. -/
+theorem pressureVesselDomain_def :
+    pressureVesselDomain =
+      {x : (ℕ × ℕ) × (ℝ × ℝ) | x.1.1 ∈ Set.Icc 1 100 ∧ x.1.2 ∈ Set.Icc 1 100 ∧
+        x.2.1 ∈ Set.Icc 10 200 ∧ x.2.2 ∈ Set.Icc 10 240} := by
+  unfold pressureVesselDomain
+  rfl
+
 /-- Pressure vessel cost objective function. -/
 noncomputable def pressureVesselObj (x : (ℕ × ℕ) × (ℝ × ℝ)) : ℝ :=
   0.6224 * (x.1.1 : ℝ) * x.2.1 * x.2.2 + 1.7781 * (x.1.2 : ℝ) * x.2.1 ^ 2 +
     3.1661 * (x.1.1 : ℝ) ^ 2 * x.2.2 + 19.84 * (x.1.1 : ℝ) ^ 2 * x.2.1
+
+/-- Definitional expansion of `pressureVesselObj`. -/
+theorem pressureVesselObj_def (x : (ℕ × ℕ) × (ℝ × ℝ)) :
+    pressureVesselObj x =
+      0.6224 * (x.1.1 : ℝ) * x.2.1 * x.2.2 + 1.7781 * (x.1.2 : ℝ) * x.2.1 ^ 2 +
+        3.1661 * (x.1.1 : ℝ) ^ 2 * x.2.2 + 19.84 * (x.1.1 : ℝ) ^ 2 * x.2.1 := by
+  unfold pressureVesselObj
+  rfl
 
 /-- Welded beam design domain: `(x₁ ∈ {0, 1}, x₂ ∈ Fin 4)` discrete and
 `(x₃ ∈ [0.0625, 2], x₄ ∈ [0, 20], x₅ ∈ [2, 20], x₆ ∈ [0.0625, 2])` continuous. -/
 def weldedBeamDomain : Set ((Fin 2 × Fin 4) × (ℝ × ℝ × ℝ × ℝ)) :=
   {x | x.2.1 ∈ Set.Icc 0.0625 2 ∧ x.2.2.1 ∈ Set.Icc 0 20 ∧
     x.2.2.2.1 ∈ Set.Icc 2 20 ∧ x.2.2.2.2 ∈ Set.Icc 0.0625 2}
+
+/-- Definitional characterization of `weldedBeamDomain`. -/
+theorem weldedBeamDomain_def :
+    weldedBeamDomain =
+      {x : (Fin 2 × Fin 4) × (ℝ × ℝ × ℝ × ℝ) | x.2.1 ∈ Set.Icc 0.0625 2 ∧
+        x.2.2.1 ∈ Set.Icc 0 20 ∧ x.2.2.2.1 ∈ Set.Icc 2 20 ∧ x.2.2.2.2 ∈ Set.Icc 0.0625 2} := by
+  unfold weldedBeamDomain
+  rfl
 
 /-- Welded beam fabrication cost objective parametrized by material constants
 `G₁ G₂ L : Fin 4 → ℝ`. -/
@@ -400,12 +477,31 @@ noncomputable def weldedBeamObj (G₁ G₂ L : Fin 4 → ℝ)
   (1 + G₁ x.1.2) * ((x.1.1 : ℝ) * x.2.2.2.1 + x.2.2.1) * x.2.1 ^ 2 +
     G₂ x.1.2 * x.2.2.2.1 * x.2.2.2.2 * (L x.1.2 + x.2.2.1)
 
+/-- Definitional expansion of `weldedBeamObj`. -/
+theorem weldedBeamObj_def (G₁ G₂ L : Fin 4 → ℝ)
+    (x : (Fin 2 × Fin 4) × (ℝ × ℝ × ℝ × ℝ)) :
+    weldedBeamObj G₁ G₂ L x =
+      (1 + G₁ x.1.2) * ((x.1.1 : ℝ) * x.2.2.2.1 + x.2.2.1) * x.2.1 ^ 2 +
+        G₂ x.1.2 * x.2.2.2.1 * x.2.2.2.2 * (L x.1.2 + x.2.2.1) := by
+  unfold weldedBeamObj
+  rfl
+
 /-- Speed reducer design domain: pinion teeth `x₁ ∈ {17, ..., 28}` and six
 continuous geometry variables. -/
 def speedReducerDomain : Set (ℕ × (ℝ × ℝ × ℝ × ℝ × ℝ × ℝ)) :=
   {x | x.1 ∈ Set.Icc 17 28 ∧ x.2.1 ∈ Set.Icc 2.6 3.6 ∧ x.2.2.1 ∈ Set.Icc 0.7 0.8 ∧
     x.2.2.2.1 ∈ Set.Icc 7.3 8.3 ∧ x.2.2.2.2.1 ∈ Set.Icc 0.7 0.8 ∧
     x.2.2.2.2.2.1 ∈ Set.Icc 2.9 3.9 ∧ x.2.2.2.2.2.2 ∈ Set.Icc 5 5.5}
+
+/-- Definitional characterization of `speedReducerDomain`. -/
+theorem speedReducerDomain_def :
+    speedReducerDomain =
+      {x : ℕ × (ℝ × ℝ × ℝ × ℝ × ℝ × ℝ) | x.1 ∈ Set.Icc 17 28 ∧ x.2.1 ∈ Set.Icc 2.6 3.6 ∧
+        x.2.2.1 ∈ Set.Icc 0.7 0.8 ∧ x.2.2.2.1 ∈ Set.Icc 7.3 8.3 ∧
+        x.2.2.2.2.1 ∈ Set.Icc 0.7 0.8 ∧ x.2.2.2.2.2.1 ∈ Set.Icc 2.9 3.9 ∧
+        x.2.2.2.2.2.2 ∈ Set.Icc 5 5.5} := by
+  unfold speedReducerDomain
+  rfl
 
 /-- Speed reducer weight objective function. -/
 noncomputable def speedReducerObj (x : ℕ × (ℝ × ℝ × ℝ × ℝ × ℝ × ℝ)) : ℝ :=
@@ -420,22 +516,57 @@ noncomputable def speedReducerObj (x : ℕ × (ℝ × ℝ × ℝ × ℝ × ℝ �
     1.51 * x₂ * (x₆ ^ 2 + x₇ ^ 2) + 7.48 * (x₆ ^ 3 + x₇ ^ 3) +
     0.79 * (x₄ * x₆ ^ 2 + x₅ * x₇ ^ 2)
 
+/-- Definitional expansion of `speedReducerObj`. -/
+theorem speedReducerObj_def (x : ℕ × (ℝ × ℝ × ℝ × ℝ × ℝ × ℝ)) :
+    speedReducerObj x =
+      0.79 * x.2.1 * x.2.2.1 ^ 2 * (3.33 * (x.1 : ℝ) ^ 3 + 14.93 * (x.1 : ℝ) - 43.09) -
+        1.51 * x.2.1 * (x.2.2.2.2.2.1 ^ 2 + x.2.2.2.2.2.2 ^ 2) +
+        7.48 * (x.2.2.2.2.2.1 ^ 3 + x.2.2.2.2.2.2 ^ 3) +
+        0.79 * (x.2.2.2.1 * x.2.2.2.2.2.1 ^ 2 + x.2.2.2.2.1 * x.2.2.2.2.2.2 ^ 2) := by
+  unfold speedReducerObj
+  rfl
+
 /-- Hybrid robot pushing domain (10 discrete + continuous orientation parameters in
 `[0, 2π]`). -/
 def robotPushingDomain : Set ((Fin 4 → ℤ) × (Fin 4 → ℤ) × (Fin 2 → ℕ) × (Fin 2 → ℝ)) :=
   {x | (∀ i, x.1 i ∈ Set.Icc (-5) 5) ∧ (∀ i, x.2.1 i ∈ Set.Icc (-10) 10) ∧
     (∀ i, x.2.2.1 i ∈ Set.Icc 2 30) ∧ (∀ i, x.2.2.2 i ∈ Set.Icc 0 (2 * Real.pi))}
 
+/-- Definitional characterization of `robotPushingDomain`. -/
+theorem robotPushingDomain_def :
+    robotPushingDomain =
+      {x : (Fin 4 → ℤ) × (Fin 4 → ℤ) × (Fin 2 → ℕ) × (Fin 2 → ℝ) |
+        (∀ i, x.1 i ∈ Set.Icc (-5) 5) ∧ (∀ i, x.2.1 i ∈ Set.Icc (-10) 10) ∧
+        (∀ i, x.2.2.1 i ∈ Set.Icc 2 30) ∧ (∀ i, x.2.2.2 i ∈ Set.Icc 0 (2 * Real.pi))} := by
+  unfold robotPushingDomain
+  rfl
+
 /-- Calibration of environmental model domain: `Fin 284` discrete parameter and
 three continuous parameters in `[7, 13] × [0.02, 0.12] × [0.01, 3]`. -/
 def environmentalCalibrationDomain : Set (Fin 284 × (ℝ × ℝ × ℝ)) :=
   {x | x.2.1 ∈ Set.Icc 7 13 ∧ x.2.2.1 ∈ Set.Icc 0.02 0.12 ∧ x.2.2.2 ∈ Set.Icc 0.01 3}
+
+/-- Definitional characterization of `environmentalCalibrationDomain`. -/
+theorem environmentalCalibrationDomain_def :
+    environmentalCalibrationDomain =
+      {x : Fin 284 × (ℝ × ℝ × ℝ) |
+        x.2.1 ∈ Set.Icc 7 13 ∧ x.2.2.1 ∈ Set.Icc 0.02 0.12 ∧ x.2.2.2 ∈ Set.Icc 0.01 3} := by
+  unfold environmentalCalibrationDomain
+  rfl
 
 /-- Neural network hyper-parameter optimization domain: five discrete
 hyperparameters (`14` hidden layer sizes, `4` activation functions, `9` batch sizes, `3` learning
 rate schedules, `Bool` early stopping) and three continuous hyperparameters. -/
 def hpoDomain : Set ((Fin 14 × Fin 4 × Fin 9 × Fin 3 × Bool) × (ℝ × ℝ × ℝ)) :=
   {x | x.2.1 ∈ Set.Icc 0.001 1 ∧ x.2.2.1 ∈ Set.Icc 0.5 1 ∧ x.2.2.2 ∈ Set.Icc 0.0001 1}
+
+/-- Definitional characterization of `hpoDomain`. -/
+theorem hpoDomain_def :
+    hpoDomain =
+      {x : (Fin 14 × Fin 4 × Fin 9 × Fin 3 × Bool) × (ℝ × ℝ × ℝ) |
+        x.2.1 ∈ Set.Icc 0.001 1 ∧ x.2.2.1 ∈ Set.Icc 0.5 1 ∧ x.2.2.2 ∈ Set.Icc 0.0001 1} := by
+  unfold hpoDomain
+  rfl
 
 /-- The pressure vessel design domain is nonempty. -/
 theorem pressureVesselDomain_nonempty : pressureVesselDomain.Nonempty :=

@@ -73,17 +73,17 @@ $\sigma_k$ between $0$ and $1$ (`arXiv:2105.07731v1`).
 
 ## Source correspondence (`1d.tex`, `arXiv:2105.07731v1`)
 
-- Section 3.1 (`\label{sec:1drgg}`, lines 300--306) & Section 4.1.1 (`\label{e:width}`,
-  lines 536--546): `pppUnitInterval`, `intervalCount`, `prob_intervalCount_eq`,
-  `indepFun_intervalCount_of_disjoint`, `lensCount`, `hasLaw_lensCount`, `iIndepFun_lensCount`.
-- Lines 231, 553, 623: `prob_pppUnitInterval_oneHopCount`, `hasLaw_twoHopCount`,
-  `prob_pppUnitInterval_twoHopCount_eq`, `cond_twoHopCount_eq`,
+- Section 3.1 (`1d.tex:300-306`) & Section 4.1.1, Eq. (4.2) (`1d.tex:533-546`):
+  `pppUnitInterval`, `intervalCount`, `prob_intervalCount_eq`, `indepFun_intervalCount_of_disjoint`,
+  `lensCount`, `hasLaw_lensCount`, `iIndepFun_lensCount`.
+- Section 2.2 & Proofs (`1d.tex:231, 553, 623`): `prob_pppUnitInterval_oneHopCount`,
+  `hasLaw_twoHopCount`, `prob_pppUnitInterval_twoHopCount_eq`, `cond_twoHopCount_eq`,
   `integral_pppUnitInterval_pow_twoHopCount`.
-- `\label{t:p1-2}`, `\label{e:eq1}`, `\label{t:p1-4}`, `\label{e:final}`, `\label{e:3hopsprop}`,
-  `\label{e:threepgf}`, `\label{sec:example}`: `thm1_cond_kHopCount_pmf`,
-  `thm1_uncond_kHopCount_pmf`, `thm2_cond_kHopCount_pgf`, `thm2_uncond_kHopCount_pgf`,
-  `cor1_cond_threeHop_pmf`, `cor1_uncond_threeHop_pmf`, `cor2_cond_threeHop_pgf`,
-  `cor2_uncond_threeHop_pgf`, `nonvacuity_fourHop_benchmark`.
+- Theorem 1, Eq. (2.6) (`1d.tex:232-238`), Theorem 2, Eq. (2.7) (`1d.tex:242-251`),
+  Corollaries 1--2, Eqs. (2.8)--(2.9) (`1d.tex:256-268`), Section 3.4 (`1d.tex:471-485`):
+  `thm1_cond_kHopCount_pmf`, `thm1_uncond_kHopCount_pmf`, `thm2_cond_kHopCount_pgf`,
+  `thm2_uncond_kHopCount_pgf`, `cor1_cond_threeHop_pmf`, `cor1_uncond_threeHop_pmf`,
+  `cor2_cond_threeHop_pgf`, `cor2_uncond_threeHop_pgf`, `nonvacuity_fourHop_benchmark`.
 
 ## Formalization Notes
 
@@ -92,10 +92,10 @@ $\sigma_k$ between $0$ and $1$ (`arXiv:2105.07731v1`).
   surely at $r_0 = 1$ (`oneHopCount_discrepancy_at_one`), and $\sigma_2$ is written
   $\mathrm{Poisson}(2 r_0 - 1)$ omitting $\lambda$ (`twoHopCount_missing_lambda_counterexample`;
   sharp law `hasLaw_twoHopCount`).
-- In `\label{t:p1-4}` (`1d.tex` lines 242--250), `\label{e:final}` is stated for $k \ge 2$ rather
-  than $k \ge 3$; for $k = 2$ and $m_1 \ge 1$, the conditional PGF on `pppUnitInterval lam` equals
-  $q^{m_1}$ and is strictly smaller than the extracted negative-binomial product on $q \in (0, 1)$
-  when $S_0 = 0$ (`cond_twoHopPGF_ne_coeffExtract_formula`), while $k \ge 3$ holds sharply
+- In Theorem 2 (`1d.tex:242-250`), Eq. (2.7) is stated for $k \ge 2$ rather than $k \ge 3$; for
+  $k = 2$ and $m_1 \ge 1$, the conditional PGF on `pppUnitInterval lam` equals $q^{m_1}$ and is
+  strictly smaller than the extracted negative-binomial product on $q \in (0, 1)$ when $S_0 = 0$
+  (`cond_twoHopPGF_ne_coeffExtract_formula`), while $k \ge 3$ holds sharply
   (`thm2_cond_kHopCount_pgf`, `thm2_uncond_kHopCount_pgf`).
 -/
 

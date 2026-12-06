@@ -19,6 +19,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.ODE.Basic
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 
@@ -64,7 +65,9 @@ Core definitions for Ali Taghavi, *"A Dynamical Approach to Quasi-Analytic type 
   `Papers.arxiv_2103_16343.hasDerivAt_comp_integralCurve`:
   derivational operator `X.f` and differentiation along integral curves.
 * `Papers.arxiv_2103_16343.IsLyapunovFunction`: strict Lyapunov functions around a singularity.
-* `Papers.arxiv_2103_16343.IsGSOperatorAt`: `G.S.` differential operators at a point.
+* `Papers.arxiv_2103_16343.IsGSOperatorAt`,
+  `Papers.arxiv_2103_16343.isGSOperatorAt_modelSpace_iff`:
+  `G.S.` differential operators on smooth manifolds and model-space specialization.
 * `Papers.arxiv_2103_16343.isFlatAt_iff_tendsto_div_pow`,
   `Papers.arxiv_2103_16343.isFlatAt_iff_coordinateDeriv_eq_zero`,
   `Papers.arxiv_2103_16343.forall_coordinateDeriv_eq_zero_iff_tendsto_div_pow`:
@@ -82,7 +85,7 @@ Core definitions for Ali Taghavi, *"A Dynamical Approach to Quasi-Analytic type 
     `IsHyperbolicSource`, `derivationalOp`, `IsLyapunovFunction`.
   * Proof of Theorem 1 / Theorem 2 (lines 89, 107): `IsRightIsolatedZero`.
   * Section "Discussions and further Researches" (lines 126, 143): `IsGSOperatorAt`,
-    `flatSmoothIcc`.
+    `isGSOperatorAt_modelSpace_iff`, `flatSmoothIcc`.
 
 ## Formalization notes
 
@@ -97,7 +100,7 @@ noncomputable section
 public section
 
 open Filter Metric Set Topology
-open scoped ContDiff RealInnerProductSpace TensorProduct
+open scoped ContDiff Manifold RealInnerProductSpace TensorProduct
 
 namespace Papers.arxiv_2103_16343
 
@@ -106,7 +109,8 @@ namespace Papers.arxiv_2103_16343
 /-- The class `C({m_n})` of `C^∞` functions on `[a, b]` whose `n`-th derivatives within `[a, b]`
 satisfy `‖iteratedDerivWithin n f (Icc a b) x‖ ≤ B ^ n * m n` on `[a, b]` for some constant `B > 0`
 depending on `f`. -/
-@[expose] def quasianalyticClass (a b : ℝ) (m : ℕ → ℝ) : Set (ℝ → ℝ) :=
+@[expose, nolint defsWithUnderscore]
+def quasianalyticClass (a b : ℝ) (m : ℕ → ℝ) : Set (ℝ → ℝ) :=
   {f : ℝ → ℝ | ContDiffOn ℝ ∞ f (Icc a b) ∧
     ∃ B > 0, ∀ (n : ℕ) (x : ℝ), x ∈ Icc a b →
       ‖iteratedDerivWithin n f (Icc a b) x‖ ≤ B ^ n * m n}
@@ -122,7 +126,8 @@ lemma mem_quasianalyticClass_iff {a b : ℝ} {m : ℕ → ℝ} {f : ℝ → ℝ}
 /-- A weight sequence `m : ℕ → ℝ` defines a **quasi-analytic class** on `[a, b]` if every
 function `f ∈ C({m_n})` with `iteratedDerivWithin n f (Icc a b) x₀ = 0` for all `n : ℕ` at some
 `x₀ ∈ [a, b]` vanishes identically on `[a, b]`. -/
-@[expose] def IsQuasianalyticClass (a b : ℝ) (m : ℕ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsQuasianalyticClass (a b : ℝ) (m : ℕ → ℝ) : Prop :=
   ∀ f ∈ quasianalyticClass a b m, ∀ x₀ ∈ Icc a b,
     (∀ n : ℕ, iteratedDerivWithin n f (Icc a b) x₀ = 0) → EqOn f 0 (Icc a b)
 
@@ -134,7 +139,8 @@ lemma isQuasianalyticClass_def (a b : ℝ) (m : ℕ → ℝ) :
 
 /-- A point `t₀` is a **right-isolated zero** of `u : ℝ → ℝ` on `I` if `t₀ ∈ I`, `u t₀ = 0`, and
 there exists `δ > 0` such that `(t₀, t₀ + δ] ⊆ I` and `u t ≠ 0` for all `t ∈ (t₀, t₀ + δ]`. -/
-@[expose] def IsRightIsolatedZero (u : ℝ → ℝ) (I : Set ℝ) (t₀ : ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsRightIsolatedZero (u : ℝ → ℝ) (I : Set ℝ) (t₀ : ℝ) : Prop :=
   t₀ ∈ I ∧ u t₀ = 0 ∧ ∃ δ > 0, Ioc t₀ (t₀ + δ) ⊆ I ∧ ∀ t ∈ Ioc t₀ (t₀ + δ), u t ≠ 0
 
 lemma isRightIsolatedZero_def (u : ℝ → ℝ) (I : Set ℝ) (t₀ : ℝ) :
@@ -149,7 +155,8 @@ section Singularity
 variable {E : Type*}
 
 /-- A point `a : E` is a **singularity** (equilibrium) of `X : E → E` if `X a = 0`. -/
-@[expose] def IsSingularity [Zero E] (X : E → E) (a : E) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsSingularity [Zero E] (X : E → E) (a : E) : Prop :=
   X a = 0
 
 @[simp, grind =]
@@ -157,7 +164,8 @@ lemma isSingularity_iff [Zero E] (X : E → E) (a : E) : IsSingularity X a ↔ X
   Iff.rfl
 
 /-- The **orbit** of a trajectory `γ` over a time domain `I`. -/
-@[expose] def orbit (γ : ℝ → E) (I : Set ℝ) : Set E :=
+@[expose, nolint defsWithUnderscore]
+def orbit (γ : ℝ → E) (I : Set ℝ) : Set E :=
   γ '' I
 
 @[simp]
@@ -166,7 +174,8 @@ lemma mem_orbit_iff {γ : ℝ → E} {I : Set ℝ} {x : E} :
   Iff.rfl
 
 /-- The **positive semi-orbit** `{γ t | t ∈ I ∧ 0 ≤ t}` of a trajectory `γ` over `I`. -/
-@[expose] def forwardSemiOrbit (γ : ℝ → E) (I : Set ℝ) : Set E :=
+@[expose, nolint defsWithUnderscore]
+def forwardSemiOrbit (γ : ℝ → E) (I : Set ℝ) : Set E :=
   γ '' (I ∩ Ici 0)
 
 @[simp]
@@ -175,7 +184,8 @@ lemma mem_forwardSemiOrbit_iff {γ : ℝ → E} {I : Set ℝ} {x : E} :
   simp [forwardSemiOrbit, and_assoc]
 
 /-- The **negative semi-orbit** `{γ t | t ∈ I ∧ t ≤ 0}` of a trajectory `γ` over `I`. -/
-@[expose] def negativeSemiOrbit (γ : ℝ → E) (I : Set ℝ) : Set E :=
+@[expose, nolint defsWithUnderscore]
+def negativeSemiOrbit (γ : ℝ → E) (I : Set ℝ) : Set E :=
   γ '' (I ∩ Iic 0)
 
 @[simp]
@@ -203,14 +213,16 @@ theorem isIntegralCurveOn_neg_field {X : E → E} {γ : ℝ → E} {I : Set ℝ}
 /-- A singularity `a : E` of `X : E → E` is a **hyperbolic sink** if `X` is differentiable at `a`,
 `X a = 0`, and every complex eigenvalue `μ` of the complexified Fréchet derivative
 `(fderiv ℝ X a).toLinearMap.baseChange ℂ` satisfies `μ.re < 0`. -/
-@[expose] def IsHyperbolicSink (X : E → E) (a : E) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsHyperbolicSink (X : E → E) (a : E) : Prop :=
   DifferentiableAt ℝ X a ∧ IsSingularity X a ∧
     ∀ μ : ℂ, Module.End.HasEigenvalue ((fderiv ℝ X a).toLinearMap.baseChange ℂ) μ → μ.re < 0
 
 /-- A singularity `a : E` of `X : E → E` is a **hyperbolic source** if `X` is differentiable at `a`,
 `X a = 0`, and every complex eigenvalue `μ` of the complexified Fréchet derivative
 `(fderiv ℝ X a).toLinearMap.baseChange ℂ` satisfies `0 < μ.re`. -/
-@[expose] def IsHyperbolicSource (X : E → E) (a : E) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsHyperbolicSource (X : E → E) (a : E) : Prop :=
   DifferentiableAt ℝ X a ∧ IsSingularity X a ∧
     ∀ μ : ℂ, Module.End.HasEigenvalue ((fderiv ℝ X a).toLinearMap.baseChange ℂ) μ → 0 < μ.re
 
@@ -284,7 +296,8 @@ variable {n : ℕ}
 
 /-- The Jacobian matrix `Jh(a) : Matrix (Fin n) (Fin n) ℝ` of `h : EuclideanSpace ℝ (Fin n) →
 EuclideanSpace ℝ (Fin n)` at `a`, represented in the standard orthonormal basis. -/
-@[expose] def jacobianMatrix (h : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+@[expose, nolint defsWithUnderscore]
+def jacobianMatrix (h : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (a : EuclideanSpace ℝ (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=
   LinearMap.toMatrix (EuclideanSpace.basisFun (Fin n) ℝ).toBasis
     (EuclideanSpace.basisFun (Fin n) ℝ).toBasis (fderiv ℝ h a).toLinearMap
@@ -397,7 +410,8 @@ theorem hasEigenvalue_jacobianMatrix_iff
 /-- The **derivational operator** `(X.f)(x) = ∑ i : Fin n, X x i * ∂ᵢ f(x)` associated to a
 vector field `X : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)` acting on
 `f : EuclideanSpace ℝ (Fin n) → ℝ`. -/
-@[expose] def derivationalOp (X : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+@[expose, nolint defsWithUnderscore]
+def derivationalOp (X : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ i : Fin n, X x i * fderiv ℝ f x (EuclideanSpace.single i 1)
 
@@ -465,7 +479,8 @@ theorem derivationalOp_norm_sq
 /-- A function `V : EuclideanSpace ℝ (Fin n) → ℝ` is a **strict Lyapunov function** for `X` on
 an open neighborhood `U` of a singularity `a ∈ U` if `X a = 0`, `V` is `C^1` on `U`, `V` attains
 a strict minimum at `a` on `U`, and `(X.V)(x) < 0` for all `x ∈ U \ {a}`. -/
-@[expose] def IsLyapunovFunction (X : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+@[expose, nolint defsWithUnderscore]
+def IsLyapunovFunction (X : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (V : EuclideanSpace ℝ (Fin n) → ℝ) (U : Set (EuclideanSpace ℝ (Fin n)))
     (a : EuclideanSpace ℝ (Fin n)) : Prop :=
   IsOpen U ∧ a ∈ U ∧ IsSingularity X a ∧ ContDiffOn ℝ 1 V U ∧
@@ -479,23 +494,44 @@ lemma isLyapunovFunction_def (X : EuclideanSpace ℝ (Fin n) → EuclideanSpace 
         (∀ x ∈ U, x ≠ a → V a < V x) ∧ (∀ x ∈ U, x ≠ a → derivationalOp X V x < 0) :=
   Iff.rfl
 
-/-- A differential operator `D` on `EuclideanSpace ℝ (Fin n) → ℝ` is a **`G.S.` operator at `p`**
-if every smooth function `f` flat at `p` (`ContDiff.IsFlatAt f p`) satisfying
-`∀ᶠ x in 𝓝 p, |D f x| ≤ c * |f x|` for some `c : ℝ` vanishes identically on a neighborhood of
-`p`. -/
-@[expose] def IsGSOperatorAt
-    (D : (EuclideanSpace ℝ (Fin n) → ℝ) → (EuclideanSpace ℝ (Fin n) → ℝ))
-    (p : EuclideanSpace ℝ (Fin n)) : Prop :=
-  ∀ (f : EuclideanSpace ℝ (Fin n) → ℝ) (c : ℝ),
-    ContDiff.IsFlatAt f p → (∀ᶠ x in 𝓝 p, |D f x| ≤ c * |f x|) → f =ᶠ[𝓝 p] 0
+/-- A differential operator `D` on real-valued functions on a manifold `M` (modeled on a normed
+space `E` via `I : ModelWithCorners ℝ E H` and `[ChartedSpace H M]`) is a **`G.S.` operator at
+`p : M`** if every function `f : M → ℝ` that is smooth and flat at `p` in the local chart
+`extChartAt I p` and satisfies `∀ᶠ x in 𝓝 p, |D f x| ≤ c * |f x|` for some `c : ℝ` vanishes
+identically on a neighborhood of `p`. -/
+@[expose, nolint defsWithUnderscore]
+def IsGSOperatorAt
+    {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
+    [TopologicalSpace M] [ChartedSpace H M]
+    (D : (M → ℝ) → (M → ℝ)) (p : M) : Prop :=
+  ∀ (f : M → ℝ) (c : ℝ),
+    ContDiff.IsFlatAt (f ∘ (extChartAt I p).symm) (extChartAt I p p) →
+    (∀ᶠ x in 𝓝 p, |D f x| ≤ c * |f x|) →
+    f =ᶠ[𝓝 p] 0
 
 lemma isGSOperatorAt_def
-    (D : (EuclideanSpace ℝ (Fin n) → ℝ) → (EuclideanSpace ℝ (Fin n) → ℝ))
-    (p : EuclideanSpace ℝ (Fin n)) :
-    IsGSOperatorAt D p ↔
-      ∀ (f : EuclideanSpace ℝ (Fin n) → ℝ) (c : ℝ),
-        ContDiff.IsFlatAt f p → (∀ᶠ x in 𝓝 p, |D f x| ≤ c * |f x|) → f =ᶠ[𝓝 p] 0 :=
+    {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
+    [TopologicalSpace M] [ChartedSpace H M]
+    (D : (M → ℝ) → (M → ℝ)) (p : M) :
+    IsGSOperatorAt I D p ↔
+      ∀ (f : M → ℝ) (c : ℝ),
+        ContDiff.IsFlatAt (f ∘ (extChartAt I p).symm) (extChartAt I p p) →
+        (∀ᶠ x in 𝓝 p, |D f x| ≤ c * |f x|) →
+        f =ᶠ[𝓝 p] 0 :=
   Iff.rfl
+
+/-- On a normed space `E` (such as `EuclideanSpace ℝ (Fin n)`) with its canonical manifold
+structure `𝓘(ℝ, E)`, `IsGSOperatorAt 𝓘(ℝ, E) D p` reduces to Euclidean flatness
+`ContDiff.IsFlatAt f p`. -/
+theorem isGSOperatorAt_modelSpace_iff
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (D : (E → ℝ) → (E → ℝ)) (p : E) :
+    IsGSOperatorAt 𝓘(ℝ, E) D p ↔
+      ∀ (f : E → ℝ) (c : ℝ),
+        ContDiff.IsFlatAt f p → (∀ᶠ x in 𝓝 p, |D f x| ≤ c * |f x|) → f =ᶠ[𝓝 p] 0 := by
+  simp [IsGSOperatorAt]
 
 /-! ### 4. Flatness Equivalences (Eq. (1), `main.tex`, line 61) -/
 
@@ -541,7 +577,8 @@ end Euclidean
 
 /-- The space `V = {f ∈ C^∞([0, 1]) | f is flat at 0}` considered in Remark 2 of
 `arXiv:2103.16343v2` (line 143). -/
-@[expose] def flatSmoothIcc : Set (ℝ → ℝ) :=
+@[expose, nolint defsWithUnderscore]
+def flatSmoothIcc : Set (ℝ → ℝ) :=
   {f : ℝ → ℝ | ContDiffOn ℝ ∞ f (Icc 0 1) ∧
     ∀ n : ℕ, iteratedDerivWithin n f (Icc 0 1) 0 = 0}
 

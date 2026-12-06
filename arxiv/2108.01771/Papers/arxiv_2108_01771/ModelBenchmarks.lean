@@ -3,19 +3,18 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin M. Smith and Margaret P. Chapman,
    "On Exponential Utility and Conditional Value-at-Risk as Risk-Averse Performance Criteria",
-   arXiv:2108.01771 (v1, 2021), https://arxiv.org/abs/2108.01771.
+   arXiv:2108.01771 (v2, 2023), https://arxiv.org/abs/2108.01771.
    Original paper copyright (c) 2021 Kevin M. Smith and Margaret P. Chapman, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors or copyright holders is implied. See README.md. -/
 
-public import Mathlib.Probability.Distributions.Uniform
+import Mathlib.Probability.Distributions.Uniform
 public import Papers.arxiv_2108_01771.CVaRVerification
 public import Papers.arxiv_2108_01771.SystemModels
 
 import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Topology.MetricSpace.Polish
 
 /-!
 # Compact-Action Benchmark Instantiations and EU Mean-Variance Counterexample
@@ -26,16 +25,20 @@ Section V and Conclusions of Smith and Chapman (`arXiv:2108.01771`):
 
 1. **Section IV-A & IV-B Compact-Action Benchmark Instantiations**:
    * `thermostaticCompactModel`: compact-control (`A = [0, 1]`) instantiation of the thermostatic
-     regulator from Section IV-A and Table II (`root.tex` lines 675–724), verifying `Assumption2`,
-     continuity of costs, Algorithm 1 EU-optimal Markov policy existence (`exists_euOptimalPolicy`),
-     and Algorithm 2 / Remark 4 CVaR-optimal augmented policy existence (`cvarTheorem1` and
-     `exists_cvarThresholdMinimizer_and_remark4_optimal`).
-   * `stormwaterCompactModel`: compact-control (`A = [-1, 1]`) instantiation of the two-tank
-     stormwater system from Section IV-B and Table III (`root.tex` lines 726–847), verifying
-     `Assumption2` with `dBar = P.maxStormwaterCost`, continuity of costs, EU-optimal policy
-     existence, and CVaR-optimal policy existence with a.s. `S_t \in \mathcal{Z}` invariance.
+     regulator from Section IV-A and Table II (`main.tex` lines 428–469), verifying `Assumption2`,
+     continuity of costs, Algorithm 1 EU-optimal Markov policy existence, and Algorithm 2 /
+     Remark 4 CVaR-optimal augmented policy existence (`thermostaticUnclampedModel` and
+     `not_hasUpperCostBound_thermostaticUnclampedModel` witness why clamping outside
+     `[xMin, xMax]` is required on `S = ℝ`).
+   * `stormwaterBoxCompactModel` and `stormwaterCompactModel`: compact-control (`A = [-1, 1]`)
+     instantiations of the two-tank stormwater system from Section IV-B and Table III (`main.tex`
+     lines 471–562), both on the exact physical state box `S = [0, \overline{k}_1] × [0,
+     \overline{k}_2]` with unclamped `stormwaterCost` (`stormwaterBoxCompactModel`) and on `ℝ × ℝ`
+     (`stormwaterCompactModel`), verifying `Assumption2` with `dBar = P.maxStormwaterCost`,
+     EU-optimal policy existence, and CVaR-optimal policy existence with a.s. `S_t \in \mathcal{Z}`
+     invariance.
 2. **Section V & Conclusions: EU Mean-Variance Non-Monotonicity on Non-Negative Costs**
-   (`root.tex` lines 937–946, 991, 1040–1058, 1189):
+   (`main.tex` lines 639–650, 710–741):
    constructs a finite-horizon control model `euCounterexampleModel` satisfying `Assumption2` with
    continuous, non-negative, bounded costs (`0 \le c, c_N \le 4`, `costLowerBound = 0`), where
    making the risk-aversion parameter strictly more negative from `\theta_1 = -1/4` to
@@ -46,14 +49,19 @@ Section V and Conclusions of Smith and Chapman (`arXiv:2108.01771`):
 
 * `Papers.arxiv_2108_01771.thermostaticCompactModel`,
   `Papers.arxiv_2108_01771.thermostaticCompactModel_assumption2`,
-  `Papers.arxiv_2108_01771.thermostaticCompactModel_optimal_policies`: Section IV-A
-  compact-control thermostatic regulator satisfying Assumption 2, Algorithm 1 EU optimality, and
-  Algorithm 2 / Remark 4 CVaR optimality.
-* `Papers.arxiv_2108_01771.stormwaterCompactModel`,
+  `Papers.arxiv_2108_01771.thermostaticCompactModel_optimal_policies`,
+  `Papers.arxiv_2108_01771.thermostaticUnclampedModel`,
+  `Papers.arxiv_2108_01771.not_hasUpperCostBound_thermostaticUnclampedModel`: Section IV-A
+  compact-control thermostatic regulator and unboundedness witness for unclamped cost on `ℝ`.
+* `Papers.arxiv_2108_01771.stormwaterBoxCompactModel`,
+  `Papers.arxiv_2108_01771.stormwaterBoxCompactModel_assumption2`,
+  `Papers.arxiv_2108_01771.stormwaterBoxCompactModel_optimal_policies`,
+  `Papers.arxiv_2108_01771.stormwaterCompactModel`,
   `Papers.arxiv_2108_01771.stormwaterCompactModel_assumption2`,
   `Papers.arxiv_2108_01771.stormwaterCompactModel_optimal_policies`: Section IV-B compact-control
-  two-tank stormwater model satisfying Assumption 2, Algorithm 1 EU optimality, and Algorithm 2 /
-  Remark 4 CVaR optimality.
+  two-tank stormwater models (unclamped on `[0, \overline{k}_1] × [0, \overline{k}_2]` and clamped
+  on `ℝ²`) satisfying Assumption 2, Algorithm 1 EU optimality, and Algorithm 2 / Remark 4 CVaR
+  optimality.
 * `Papers.arxiv_2108_01771.euCounterexampleModel`,
   `Papers.arxiv_2108_01771.euCounterexampleModel_assumption2`,
   `Papers.arxiv_2108_01771.euCounterexampleModel_mean_and_var_strictly_increase`: concrete
@@ -61,7 +69,7 @@ Section V and Conclusions of Smith and Chapman (`arXiv:2108.01771`):
   optimal expected cost and optimal cost variance.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set Topology
 open scoped ENNReal NNReal BigOperators
@@ -77,7 +85,7 @@ local instance instNonemptyIccNegOneOne : Nonempty (Set.Icc (-1 : ℝ) 1) :=
 
 /-- Compact-control (`A = [0, 1]`) `ControlSystemModel` instantiation for the thermostatic
 regulator with i.i.d. disturbance distribution `\mu_W` and cost clamped outside `[xMin, xMax]`
-(Section IV-A, Table II, `root.tex` lines 675–724). -/
+(Section IV-A, Table II, `main.tex` lines 428–469). -/
 noncomputable def thermostaticCompactModel (P : ThermostaticParams) (xMin xMax : ℝ)
     (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] :
     ControlSystemModel ℝ (Set.Icc (0 : ℝ) 1) ℝ where
@@ -99,28 +107,24 @@ noncomputable def thermostaticCompactModel (P : ThermostaticParams) (xMin xMax :
 @[simp, grind =]
 theorem thermostaticCompactModel_horizon (P : ThermostaticParams) (xMin xMax : ℝ)
     (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] :
-    (thermostaticCompactModel P xMin xMax μ_W).horizon = P.N :=
-  rfl
+    (thermostaticCompactModel P xMin xMax μ_W).horizon = P.N := by rfl
 
 @[simp, grind =]
 theorem thermostaticCompactModel_stageCost (P : ThermostaticParams) (xMin xMax : ℝ)
     (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] (x : ℝ) (u : Set.Icc (0 : ℝ) 1) :
     (thermostaticCompactModel P xMin xMax μ_W).stageCost x u =
-      thermostaticClampedCost xMin xMax x :=
-  rfl
+      thermostaticClampedCost xMin xMax x := by rfl
 
 @[simp, grind =]
 theorem thermostaticCompactModel_terminalCost (P : ThermostaticParams) (xMin xMax : ℝ)
     (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] (x : ℝ) :
     (thermostaticCompactModel P xMin xMax μ_W).terminalCost x =
-      thermostaticClampedCost xMin xMax x :=
-  rfl
+      thermostaticClampedCost xMin xMax x := by rfl
 
 @[simp, grind =]
 theorem thermostaticCompactModel_costLowerBound (P : ThermostaticParams) (xMin xMax : ℝ)
     (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] :
-    (thermostaticCompactModel P xMin xMax μ_W).costLowerBound = -1 / 2 :=
-  rfl
+    (thermostaticCompactModel P xMin xMax μ_W).costLowerBound = -1 / 2 := by rfl
 
 /-- Whenever `xMin \le xMax`, `thermostaticCompactModel` satisfies `HasUpperCostBound` with
 `\bar{d} = \max\{c(xMin), c(xMax)\}`. -/
@@ -128,11 +132,12 @@ theorem thermostaticCompactModel_hasUpperCostBound (P : ThermostaticParams)
     {xMin xMax : ℝ} (h : xMin ≤ xMax) (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] :
     (thermostaticCompactModel P xMin xMax μ_W).HasUpperCostBound
       (max (thermostaticCost xMin) (thermostaticCost xMax)) :=
-  ⟨fun x _u ↦ thermostaticClampedCost_le_max_endpoints h x,
-    fun x ↦ thermostaticClampedCost_le_max_endpoints h x⟩
+  (ControlSystemModel.hasUpperCostBound_iff _ _).mpr
+    ⟨fun x _u ↦ thermostaticClampedCost_le_max_endpoints h x,
+      fun x ↦ thermostaticClampedCost_le_max_endpoints h x⟩
 
 /-- Whenever `xMin \le xMax`, `thermostaticCompactModel` satisfies `Assumption2` with continuous
-stage and terminal costs (`root.tex` Section III-A & III-B2). -/
+stage and terminal costs (`main.tex` Section III-A & III-B2, lines 312–383). -/
 theorem thermostaticCompactModel_assumption2 (P : ThermostaticParams)
     {xMin xMax : ℝ} (h : xMin ≤ xMax) (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] :
     (thermostaticCompactModel P xMin xMax μ_W).Assumption2
@@ -177,7 +182,6 @@ theorem thermostaticCompactModel_optimal_policies (P : ThermostaticParams)
               (ω.1 t).2.1 ∈ M.cvarStateSet
                 (max (thermostaticCost xMin) (thermostaticCost xMax))) ∧
               ω.2.2 ∈ M.cvarStateSet (max (thermostaticCost xMin) (thermostaticCost xMax)))) := by
-  let _ : PolishSpace (Set.Icc (0 : ℝ) 1) := isClosed_Icc.polishSpace
   let _ : Nonempty (Set.Icc (0 : ℝ) 1) := ⟨⟨0, by norm_num⟩⟩
   obtain ⟨hAssump, hc_cont, hcN_cont⟩ := thermostaticCompactModel_assumption2 P h μ_W
   refine ⟨fun {θ} hθ ↦ ?_, ?_⟩
@@ -191,9 +195,38 @@ theorem thermostaticCompactModel_optimal_policies (P : ThermostaticParams)
     obtain ⟨sStar, hsStar, _, _, h_at, _, h_shift, h_inv⟩ := hRem hα x
     exact ⟨sStar, hsStar, h_at, h_shift, h_inv⟩
 
+/-- Unclamped thermostatic model on `S = ℝ`, `A = [0, 1]` using the literal cost formula
+`c(x, u) = c_N(x) = max (x - 21) (20 - x)` (`main.tex` lines 439–441). -/
+noncomputable def thermostaticUnclampedModel (P : ThermostaticParams)
+    (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] :
+    ControlSystemModel ℝ (Set.Icc (0 : ℝ) 1) ℝ where
+  horizon := P.N
+  dynamics := fun x u w ↦ thermostaticDynamics P x u.1 w
+  measurable_dynamics := (measurable_thermostaticDynamics P).comp
+    (measurable_fst.prodMk ((continuous_subtype_val.measurable.comp
+      (measurable_fst.comp measurable_snd)).prodMk (measurable_snd.comp measurable_snd)))
+  disturbanceKernel := Kernel.const (ℝ × Set.Icc (0 : ℝ) 1) μ_W
+  isMarkovKernel := inferInstance
+  stageCost := fun x _u ↦ thermostaticCost x
+  measurable_stageCost := measurable_thermostaticCost.comp measurable_fst
+  terminalCost := thermostaticCost
+  measurable_terminalCost := measurable_thermostaticCost
+  costLowerBound := -1 / 2
+  le_stageCost := fun x _u ↦ neg_half_le_thermostaticCost x
+  le_terminalCost := neg_half_le_thermostaticCost
+
+/-- The unclamped thermostatic model on `S = ℝ` violates `HasUpperCostBound` (and therefore
+`Assumption2`) for every `dBar : ℝ`, witnessing why clamping on a bounded domain `[xMin, xMax]`
+is mathematically required (`main.tex` lines 439–441 & Table II). -/
+theorem not_hasUpperCostBound_thermostaticUnclampedModel (P : ThermostaticParams)
+    (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] (dBar : ℝ) :
+    ¬ (thermostaticUnclampedModel P μ_W).HasUpperCostBound dBar := by
+  intro h
+  exact not_bddAbove_thermostaticCost ⟨dBar, by rintro _ ⟨x, rfl⟩; exact h.2 x⟩
+
 /-- Compact-control (`A = [-1, 1]`) `ControlSystemModel` instantiation for the two-tank
-stormwater system with i.i.d. runoff disturbance `\mu_W` (Section IV-B, Table III, `root.tex`
-lines 726–847). -/
+stormwater system with i.i.d. runoff disturbance `\mu_W` on `ℝ × ℝ` (Section IV-B, Table III,
+`main.tex` lines 471–562). -/
 noncomputable def stormwaterCompactModel (P : StormwaterParams)
     (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] :
     ControlSystemModel (ℝ × ℝ) (Set.Icc (-1 : ℝ) 1) ℝ where
@@ -215,32 +248,29 @@ noncomputable def stormwaterCompactModel (P : StormwaterParams)
 @[simp, grind =]
 theorem stormwaterCompactModel_horizon (P : StormwaterParams)
     (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] :
-    (stormwaterCompactModel P μ_W).horizon = P.N :=
-  rfl
+    (stormwaterCompactModel P μ_W).horizon = P.N := by rfl
 
 @[simp, grind =]
 theorem stormwaterCompactModel_stageCost (P : StormwaterParams)
     (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] (x : ℝ × ℝ) (u : Set.Icc (-1 : ℝ) 1) :
-    (stormwaterCompactModel P μ_W).stageCost x u = P.stormwaterClampedCost x :=
-  rfl
+    (stormwaterCompactModel P μ_W).stageCost x u = P.stormwaterClampedCost x := by rfl
 
 @[simp, grind =]
 theorem stormwaterCompactModel_terminalCost (P : StormwaterParams)
     (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] (x : ℝ × ℝ) :
-    (stormwaterCompactModel P μ_W).terminalCost x = P.stormwaterClampedCost x :=
-  rfl
+    (stormwaterCompactModel P μ_W).terminalCost x = P.stormwaterClampedCost x := by rfl
 
 @[simp, grind =]
 theorem stormwaterCompactModel_costLowerBound (P : StormwaterParams)
     (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] :
-    (stormwaterCompactModel P μ_W).costLowerBound = 0 :=
-  rfl
+    (stormwaterCompactModel P μ_W).costLowerBound = 0 := by rfl
 
 /-- `stormwaterCompactModel` satisfies `HasUpperCostBound P.maxStormwaterCost`. -/
 theorem stormwaterCompactModel_hasUpperCostBound (P : StormwaterParams)
     (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] :
     (stormwaterCompactModel P μ_W).HasUpperCostBound P.maxStormwaterCost :=
-  ⟨fun x _u ↦ P.stormwaterClampedCost_le_max x, fun x ↦ P.stormwaterClampedCost_le_max x⟩
+  (ControlSystemModel.hasUpperCostBound_iff _ _).mpr
+    ⟨fun x _u ↦ P.stormwaterClampedCost_le_max x, fun x ↦ P.stormwaterClampedCost_le_max x⟩
 
 /-- `stormwaterCompactModel` satisfies `Assumption2 P.maxStormwaterCost` with continuous stage
 and terminal CSO volume costs. -/
@@ -284,7 +314,6 @@ theorem stormwaterCompactModel_optimal_policies (P : StormwaterParams)
           (∀ᵐ ω ∂(augTrajMeasure M πStar hπStar x sStar),
             (∀ t : Fin M.horizon, (ω.1 t).2.1 ∈ M.cvarStateSet P.maxStormwaterCost) ∧
               ω.2.2 ∈ M.cvarStateSet P.maxStormwaterCost)) := by
-  let _ : PolishSpace (Set.Icc (-1 : ℝ) 1) := isClosed_Icc.polishSpace
   let _ : Nonempty (Set.Icc (-1 : ℝ) 1) := ⟨⟨0, by norm_num⟩⟩
   obtain ⟨hAssump, hc_cont, hcN_cont⟩ := stormwaterCompactModel_assumption2 P μ_W
   refine ⟨fun {θ} hθ ↦ ?_, ?_⟩
@@ -294,6 +323,126 @@ theorem stormwaterCompactModel_optimal_policies (P : StormwaterParams)
   · obtain ⟨κ, hκ, hRem⟩ :=
       exists_cvarThresholdMinimizer_and_remark4_optimal (stormwaterCompactModel P μ_W)
         hAssump hc_cont hcN_cont
+    refine ⟨κ, hκ, fun {α} hα x ↦ ?_⟩
+    obtain ⟨sStar, hsStar, _, _, h_at, _, h_shift, h_inv⟩ := hRem hα x
+    exact ⟨sStar, hsStar, h_at, h_shift, h_inv⟩
+
+/-- Physical state space `S = [0, \overline{k}_1] × [0, \overline{k}_2]` for the two-tank
+stormwater system (`main.tex` line 476). -/
+abbrev StormwaterBoxState (P : StormwaterParams) : Type :=
+  Set.Icc (0 : ℝ) P.kBar₁ × Set.Icc (0 : ℝ) P.kBar₂
+
+/-- State transition dynamics of the stormwater system restricted to its physical capacity box
+`[0, \overline{k}_1] × [0, \overline{k}_2]` (`main.tex` lines 475–476). -/
+noncomputable def stormwaterBoxDynamics (P : StormwaterParams) (hk₁ : 0 ≤ P.kBar₁)
+    (hk₂ : 0 ≤ P.kBar₂) (x : StormwaterBoxState P) (u : Set.Icc (-1 : ℝ) 1) (w : ℝ) :
+    StormwaterBoxState P :=
+  let y := P.stormwaterDynamics (x.1.1, x.2.1) u.1 w
+  let hy := P.stormwaterDynamics_mem_box hk₁ hk₂ (x.1.1, x.2.1) u.1 w
+  (⟨y.1, hy.1⟩, ⟨y.2, hy.2⟩)
+
+/-- Joint continuity of `stormwaterBoxDynamics` on `(StormwaterBoxState P) × [-1, 1] × ℝ`. -/
+theorem continuous_stormwaterBoxDynamics (P : StormwaterParams) (hk₁ : 0 ≤ P.kBar₁)
+    (hk₂ : 0 ≤ P.kBar₂) :
+    Continuous (fun p : StormwaterBoxState P × Set.Icc (-1 : ℝ) 1 × ℝ ↦
+      stormwaterBoxDynamics P hk₁ hk₂ p.1 p.2.1 p.2.2) := by
+  have h_raw : Continuous (fun p : StormwaterBoxState P × Set.Icc (-1 : ℝ) 1 × ℝ ↦
+      P.stormwaterDynamics (p.1.1.1, p.1.2.1) p.2.1.1 p.2.2) :=
+    P.continuous_stormwaterDynamics.comp
+      (((continuous_subtype_val.comp (continuous_fst.comp continuous_fst)).prodMk
+        (continuous_subtype_val.comp (continuous_snd.comp continuous_fst))).prodMk
+        ((continuous_subtype_val.comp (continuous_fst.comp continuous_snd)).prodMk
+          (continuous_snd.comp continuous_snd)))
+  exact ((continuous_fst.comp h_raw).subtype_mk _).prodMk ((continuous_snd.comp h_raw).subtype_mk _)
+
+/-- Exact two-tank stormwater `ControlSystemModel` on the physical state box
+`S = [0, \overline{k}_1] × [0, \overline{k}_2]` and compact action space `A = [-1, 1]` using the
+**unclamped** CSO volume cost `P.stormwaterCost` directly (`main.tex` lines 475–476, 558). -/
+noncomputable def stormwaterBoxCompactModel (P : StormwaterParams) (hk₁ : 0 ≤ P.kBar₁)
+    (hk₂ : 0 ≤ P.kBar₂) (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] :
+    ControlSystemModel (StormwaterBoxState P) (Set.Icc (-1 : ℝ) 1) ℝ where
+  horizon := P.N
+  dynamics := stormwaterBoxDynamics P hk₁ hk₂
+  measurable_dynamics := (continuous_stormwaterBoxDynamics P hk₁ hk₂).measurable
+  disturbanceKernel := Kernel.const (StormwaterBoxState P × Set.Icc (-1 : ℝ) 1) μ_W
+  isMarkovKernel := inferInstance
+  stageCost := fun x _u ↦ P.stormwaterCost (x.1.1, x.2.1)
+  measurable_stageCost := P.measurable_stormwaterCost.comp
+    ((continuous_subtype_val.measurable.comp (measurable_fst.comp measurable_fst)).prodMk
+      (continuous_subtype_val.measurable.comp (measurable_snd.comp measurable_fst)))
+  terminalCost := fun x ↦ P.stormwaterCost (x.1.1, x.2.1)
+  measurable_terminalCost := P.measurable_stormwaterCost.comp
+    ((continuous_subtype_val.measurable.comp measurable_fst).prodMk
+      (continuous_subtype_val.measurable.comp measurable_snd))
+  costLowerBound := 0
+  le_stageCost := fun x _u ↦ P.stormwaterCost_nonneg (x.1.1, x.2.1)
+  le_terminalCost := fun x ↦ P.stormwaterCost_nonneg (x.1.1, x.2.1)
+
+/-- The unclamped `stormwaterBoxCompactModel` satisfies `HasUpperCostBound P.maxStormwaterCost`
+directly on `[0, \overline{k}_1] × [0, \overline{k}_2]`. -/
+theorem stormwaterBoxCompactModel_hasUpperCostBound (P : StormwaterParams) (hk₁ : 0 ≤ P.kBar₁)
+    (hk₂ : 0 ≤ P.kBar₂) (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] :
+    (stormwaterBoxCompactModel P hk₁ hk₂ μ_W).HasUpperCostBound P.maxStormwaterCost :=
+  (ControlSystemModel.hasUpperCostBound_iff _ _).mpr
+    ⟨fun x _u ↦ by
+      rw [P.maxStormwaterCost_def]
+      exact P.stormwaterCost_le_max x.1.2.2 x.2.2.2,
+     fun x ↦ by
+      rw [P.maxStormwaterCost_def]
+      exact P.stormwaterCost_le_max x.1.2.2 x.2.2.2⟩
+
+/-- The unclamped `stormwaterBoxCompactModel` satisfies `Assumption2 P.maxStormwaterCost` with
+continuous stage and terminal CSO volume costs. -/
+theorem stormwaterBoxCompactModel_assumption2 (P : StormwaterParams) (hk₁ : 0 ≤ P.kBar₁)
+    (hk₂ : 0 ≤ P.kBar₂) (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] :
+    (stormwaterBoxCompactModel P hk₁ hk₂ μ_W).Assumption2 P.maxStormwaterCost ∧
+      Continuous (Function.uncurry (stormwaterBoxCompactModel P hk₁ hk₂ μ_W).stageCost) ∧
+      Continuous (stormwaterBoxCompactModel P hk₁ hk₂ μ_W).terminalCost := by
+  let _ : CompactSpace (Set.Icc (-1 : ℝ) 1) := isCompact_iff_compactSpace.mp isCompact_Icc
+  have h_dyn : Continuous (fun p : StormwaterBoxState P × Set.Icc (-1 : ℝ) 1 × ℝ ↦
+      (stormwaterBoxCompactModel P hk₁ hk₂ μ_W).dynamics p.1 p.2.1 p.2.2) :=
+    continuous_stormwaterBoxDynamics P hk₁ hk₂
+  have hcN_cont : Continuous (stormwaterBoxCompactModel P hk₁ hk₂ μ_W).terminalCost :=
+    P.continuous_stormwaterCost.comp
+      ((continuous_subtype_val.comp continuous_fst).prodMk
+        (continuous_subtype_val.comp continuous_snd))
+  have hc_cont : Continuous
+      (Function.uncurry (stormwaterBoxCompactModel P hk₁ hk₂ μ_W).stageCost) :=
+    hcN_cont.comp continuous_fst
+  exact ⟨ControlSystemModel.Assumption2.of_continuous (stormwaterBoxCompactModel P hk₁ hk₂ μ_W)
+      (isContinuousKernel_const μ_W) h_dyn hc_cont hcN_cont
+      (stormwaterBoxCompactModel_hasUpperCostBound P hk₁ hk₂ μ_W),
+    hc_cont, hcN_cont⟩
+
+/-- Existence of EU-optimal Markov policies (Algorithm 1) and CVaR-optimal augmented policies
+with attained threshold minimizers and a.s. `S_t \in \mathcal{Z}` invariance (Theorem 1 and
+Remark 4) for the unclamped `stormwaterBoxCompactModel`. -/
+theorem stormwaterBoxCompactModel_optimal_policies (P : StormwaterParams) (hk₁ : 0 ≤ P.kBar₁)
+    (hk₂ : 0 ≤ P.kBar₂) (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] :
+    (∀ {θ : ℝ}, θ < 0 →
+      ∃ (μ : MarkovPolicy (StormwaterBoxState P) (Set.Icc (-1 : ℝ) 1)),
+        (stormwaterBoxCompactModel P hk₁ hk₂ μ_W).IsOptimalForEU θ μ) ∧
+    (∃ (κ : ℕ → StormwaterBoxState P × ℝ → Set.Icc (-1 : ℝ) 1) (hκ : ∀ t : ℕ, Measurable (κ t)),
+      let M := stormwaterBoxCompactModel P hk₁ hk₂ μ_W
+      let πStar := augMarkovPolicy M κ (fun t _ ↦ hκ t)
+      let hπStar := isMeasurableAugPolicy_augMarkovPolicy M κ (fun t _ ↦ hκ t)
+      ∀ {α : ℝ}, α ∈ Set.Ioc 0 1 → ∀ x : StormwaterBoxState P,
+        ∃ sStar ∈ Set.Icc 0 (M.cumCostSpan P.maxStormwaterCost),
+          M.optimalCVaRValue α x = M.policyCVaRAt α πStar hπStar x sStar ∧
+          M.optimalCVaRValue α x = M.policyCVaR α (shiftAugPolicy (-sStar) πStar)
+            (isMeasurableAugPolicy_shiftAugPolicy (-sStar) hπStar) x ∧
+          (∀ᵐ ω ∂(augTrajMeasure M πStar hπStar x sStar),
+            (∀ t : Fin M.horizon, (ω.1 t).2.1 ∈ M.cvarStateSet P.maxStormwaterCost) ∧
+              ω.2.2 ∈ M.cvarStateSet P.maxStormwaterCost)) := by
+  let _ : Nonempty (Set.Icc (-1 : ℝ) 1) := ⟨⟨0, by norm_num⟩⟩
+  obtain ⟨hAssump, hc_cont, hcN_cont⟩ := stormwaterBoxCompactModel_assumption2 P hk₁ hk₂ μ_W
+  refine ⟨fun {θ} hθ ↦ ?_, ?_⟩
+  · obtain ⟨μ, _, _, hOpt, _, _⟩ :=
+      exists_euOptimalPolicy_of_assumption2 (stormwaterBoxCompactModel P hk₁ hk₂ μ_W) hθ hAssump
+    exact ⟨μ, hOpt⟩
+  · obtain ⟨κ, hκ, hRem⟩ :=
+      exists_cvarThresholdMinimizer_and_remark4_optimal
+        (stormwaterBoxCompactModel P hk₁ hk₂ μ_W) hAssump hc_cont hcN_cont
     refine ⟨κ, hκ, fun {α} hα x ↦ ?_⟩
     obtain ⟨sStar, hsStar, _, _, h_at, _, h_shift, h_inv⟩ := hRem hα x
     exact ⟨sStar, hsStar, h_at, h_shift, h_inv⟩
@@ -339,8 +488,8 @@ private lemma integral_euCounterexampleDist (g : Fin 16 → ℝ) :
 - control `true` yields cost `2` with probability `1/2` and `0` with probability `1/2`
   (mean `1`, variance `1`).
 
-This witnesses the phenomenon analyzed in Section V and Conclusions (`root.tex` lines 937–946,
-991, 1040–1058, 1189): making `\theta` more negative does not guarantee variance reduction, and
+This witnesses the phenomenon analyzed in Section V and Conclusions (`main.tex` lines 607–630,
+657–672, 711): making `\theta` more negative does not guarantee variance reduction, and
 can strictly increase **both** mean and variance of the EU-optimal cumulative cost distribution. -/
 noncomputable def euCounterexampleModel : ControlSystemModel ℝ Bool (Fin 16) where
   horizon := 1
@@ -362,18 +511,17 @@ noncomputable def euCounterexampleModel : ControlSystemModel ℝ Bool (Fin 16) w
   le_terminalCost := fun x ↦ le_min (le_max_right x 0) (by norm_num)
 
 @[simp, grind =]
-theorem euCounterexampleModel_horizon : euCounterexampleModel.horizon = 1 :=
-  rfl
+theorem euCounterexampleModel_horizon : euCounterexampleModel.horizon = 1 := by rfl
 
 @[simp, grind =]
-theorem euCounterexampleModel_costLowerBound : euCounterexampleModel.costLowerBound = 0 :=
-  rfl
+theorem euCounterexampleModel_costLowerBound : euCounterexampleModel.costLowerBound = 0 := by rfl
 
 /-- `euCounterexampleModel` satisfies `HasUpperCostBound 4` (`0 \le c, c_N \le 4`). -/
 theorem euCounterexampleModel_hasUpperCostBound :
     euCounterexampleModel.HasUpperCostBound 4 :=
-  ⟨fun _ _ ↦ by dsimp only [euCounterexampleModel]; norm_num,
-    fun x ↦ min_le_right _ _⟩
+  (ControlSystemModel.hasUpperCostBound_iff _ _).mpr
+    ⟨fun _ _ ↦ by dsimp only [euCounterexampleModel]; norm_num,
+      fun x ↦ min_le_right _ _⟩
 
 /-- `euCounterexampleModel` satisfies `Assumption2 4` with continuous non-negative stage and
 terminal costs. -/
@@ -398,12 +546,10 @@ private def euCounterexampleOutcome (u : Bool) (w : Fin 16) : ℝ :=
   if u then (if (w : ℕ) < 8 then 2 else 0) else (if (w : ℕ) = 0 then 4 else 0)
 
 private lemma euCounterexampleModel_disturbanceKernel (p : ℝ × Bool) :
-    euCounterexampleModel.disturbanceKernel p = euCounterexampleDist :=
-  rfl
+    euCounterexampleModel.disturbanceKernel p = euCounterexampleDist := by rfl
 
 private lemma euCounterexampleModel_stageCost_zero (x : ℝ) (u : Bool) :
-    euCounterexampleModel.stageCost x u = 0 :=
-  rfl
+    euCounterexampleModel.stageCost x u = 0 := by rfl
 
 private lemma euCounterexampleModel_terminal_dynamics (x : ℝ) (u : Bool) (w : Fin 16) :
     euCounterexampleModel.terminalCost (euCounterexampleModel.dynamics x u w) =
@@ -442,7 +588,7 @@ private lemma euCounterexampleModel_integral_comp
           ∂(markovTrajMeasure euCounterexampleModel μ hμ x) =
         ∫ ω : Trajectory ℝ Bool (0 + 1), h (euCounterexampleModel.cumulativeCost ω)
           ∂(markovTrajFromEndKernel euCounterexampleModel μ hμ (0 + 1)
-            (by rw [euCounterexampleModel_horizon]) x) := rfl
+            (by rw [euCounterexampleModel_horizon]) x) := by rfl
   rw [h_lhs, h_step]
   simp only [euCounterexampleModel_horizon, Nat.sub_self,
     euCounterexampleModel_disturbanceKernel]
@@ -707,8 +853,8 @@ theorem euCounterexampleModel_optimal_at_neg_four :
   simp only [hfalse, ↓reduceIte, Bool.false_eq_true] at heq
   linarith
 
-/-- **Section V & Conclusions EU Mean-Variance Non-Monotonicity Theorem** (`root.tex` lines
-937–946, 991, 1040–1058, 1189): on an `Assumption2` control system with continuous, bounded,
+/-- **Section V & Conclusions EU Mean-Variance Non-Monotonicity Theorem** (`main.tex` lines
+607–630, 657–672, 711): on an `Assumption2` control system with continuous, bounded,
 non-negative costs (`0 \le c, c_N \le 4`), lowering the risk-sensitivity parameter from
 `\theta_1 = -1/4` to `\theta_2 = -4 < \theta_1` causes **every** EU-optimal policy pair
 `\mu_1^*` (optimal for `V_{\theta_1}^*`) and `\mu_2^*` (optimal for `V_{\theta_2}^*`) to satisfy

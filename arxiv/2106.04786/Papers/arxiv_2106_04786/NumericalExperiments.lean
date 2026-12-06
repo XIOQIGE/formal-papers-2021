@@ -24,7 +24,7 @@ Barzilai–Borwein spectral stepsizes, and entrywise stopping criterion in Secti
 of O. P. Ferreira, M. V. Lemes, and L. F. Prudente, *"On the inexact scaled gradient projection
 method"* (`arXiv:2106.04786v1`), under standard Lean axioms:
 
-- **Matrix objective function `\eqref{objfun}` (`expObjFun`)**: smooth least-squares plus
+- **Matrix objective function (Eq. (42), `expObjFun`)**: smooth least-squares plus
   Rosenbrock-type matrix objective
   $$f(X) = \frac{1}{2} \|AX - B\|_F^2 +
     \sum_{i=1}^{n-1} \left[c (X_{i+1,i+1} - X_{i,i}^2)^2 + (1 - X_{i,i})^2\right],$$
@@ -38,8 +38,8 @@ method"* (`arXiv:2106.04786v1`), under standard Lean axioms:
   for $n \ge 1$.
 - **Safeguarded spectral SPG stepsizes and stopping test (`spectralInitialAlpha`,
   `spectralBBAlpha`, `entryMaxStop`)**: safeguarded initial step scaling $\alpha_0$, safeguarded
-  Barzilai–Borwein spectral step scaling $\alpha_k$ (`\eqref{spg}`), and entrywise maximum-norm
-  stopping predicate $\max_{i,j} |X_{i,j} - W_{i,j}| \le \varepsilon$.
+  Barzilai–Borwein spectral step scaling $\alpha_k$ (`SGPMNonMon4Junho2021.tex:917–923`), and
+  entrywise maximum-norm stopping predicate $\max_{i,j} |X_{i,j} - W_{i,j}| \le \varepsilon$.
 
 ## Main declarations
 
@@ -71,7 +71,7 @@ method"* (`arXiv:2106.04786v1`), under standard Lean axioms:
 ## Source correspondence
 
 - `SGPMNonMon4Junho2021.tex` (`arXiv:2106.04786v1`), Section 6:
-  - `\eqref{objfun}` (lines 859–864): `expObjFun`, `differentiable_expObjFun`,
+  - Eq. (42) (`SGPMNonMon4Junho2021.tex:859–864`): `expObjFun`, `differentiable_expObjFun`,
     `continuous_fderiv_expObjFun`.
   - Problem I (lines 873–906): `sddPlusRowSet`, `sddPlusSet`, `sddPlusSet_eq_iInter`,
     `posSemidef_of_mem_sddPlusSet`, `problemISet`, `isClosed_problemISet`, `convex_problemISet`,
@@ -79,7 +79,7 @@ method"* (`arXiv:2106.04786v1`), under standard Lean axioms:
   - Problem II (lines 886–900): `unitTraceSpectrahedron`, `isClosed_unitTraceSpectrahedron`,
     `convex_unitTraceSpectrahedron`, `isCompact_unitTraceSpectrahedron`,
     `unitTraceSpectrahedron_nonempty`.
-  - Safeguarded spectral SPG stepsizes `\eqref{spg}` (lines 916–923): `spectralInitialAlpha`,
+  - Safeguarded spectral SPG stepsizes (`SGPMNonMon4Junho2021.tex:917–923`): `spectralInitialAlpha`,
     `spectralInitialAlpha_bounds`, `spectralInitialAlpha_pos`, `spectralBBAlpha`,
     `spectralBBAlpha_of_pos`, `spectralBBAlpha_of_nonpos`, `spectralBBAlpha_bounds`,
     `spectralBBAlpha_pos`.
@@ -91,7 +91,7 @@ method"* (`arXiv:2106.04786v1`), under standard Lean axioms:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped BigOperators InnerProductSpace Matrix MatrixOrder RealInnerProductSpace
@@ -107,6 +107,7 @@ open scoped Matrix.Norms.Frobenius
 /-- Smooth matrix objective combining a Frobenius-norm least-squares residual
 $\frac{1}{2}\|AX - B\|_F^2$ with a diagonal Rosenbrock-type penalty
 $\sum_{i=1}^{n-1} [c (X_{i+1,i+1} - X_{i,i}^2)^2 + (1 - X_{i,i})^2]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def expObjFun {m n : ℕ} (A B : Matrix (Fin m) (Fin n) ℝ) (c : ℝ)
     (X : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   (1 / 2 : ℝ) * ‖A * X - B‖ ^ 2 +
@@ -122,7 +123,7 @@ theorem expObjFun_def {m n : ℕ} (A B : Matrix (Fin m) (Fin n) ℝ) (c : ℝ) :
         ∑ i : Fin (n - 1),
           let i0 : Fin n := ⟨i.1, by omega⟩
           let i1 : Fin n := ⟨i.1 + 1, by omega⟩
-          c * (X i1 i1 - X i0 i0 ^ 2) ^ 2 + (1 - X i0 i0) ^ 2 := rfl
+          c * (X i1 i1 - X i0 i0 ^ 2) ^ 2 + (1 - X i0 i0) ^ 2 := by rfl
 
 /-- Pointwise evaluation formula for `expObjFun`. -/
 @[simp, grind =]
@@ -133,7 +134,7 @@ theorem expObjFun_apply {m n : ℕ} (A B : Matrix (Fin m) (Fin n) ℝ) (c : ℝ)
         ∑ i : Fin (n - 1),
           let i0 : Fin n := ⟨i.1, by omega⟩
           let i1 : Fin n := ⟨i.1 + 1, by omega⟩
-          c * (X i1 i1 - X i0 i0 ^ 2) ^ 2 + (1 - X i0 i0) ^ 2 := rfl
+          c * (X i1 i1 - X i0 i0 ^ 2) ^ 2 + (1 - X i0 i0) ^ 2 := by rfl
 
 private lemma contDiff_matrix_mul_const {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
     ContDiff ℝ (⊤ : ℕ∞) (fun X : Matrix (Fin n) (Fin k) ℝ ↦ A * X) := by
@@ -198,35 +199,37 @@ section ProblemI
 
 /-- Single-row symmetric diagonally dominant cone slice
 $\{X \in \mathbb{R}^{n \times n} : X = X^\top,\ X_{i,i} \ge \sum_{j \neq i} |X_{i,j}|\}$. -/
+@[nolint defsWithUnderscore]
 def sddPlusRowSet (n : ℕ) (i : Fin n) : Set (Matrix (Fin n) (Fin n) ℝ) :=
   {X | X.IsSymm ∧ ∑ j ∈ Finset.univ.erase i, |X i j| ≤ X i i}
 
 /-- Definitional equality for `sddPlusRowSet`. -/
 theorem sddPlusRowSet_def (n : ℕ) (i : Fin n) :
-    sddPlusRowSet n i = {X | X.IsSymm ∧ ∑ j ∈ Finset.univ.erase i, |X i j| ≤ X i i} := rfl
+    sddPlusRowSet n i = {X | X.IsSymm ∧ ∑ j ∈ Finset.univ.erase i, |X i j| ≤ X i i} := by rfl
 
 /-- Membership characterization for `sddPlusRowSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_sddPlusRowSet_iff {n : ℕ} {i : Fin n} {X : Matrix (Fin n) (Fin n) ℝ} :
     X ∈ sddPlusRowSet n i ↔ X.IsSymm ∧ ∑ j ∈ Finset.univ.erase i, |X i j| ≤ X i i :=
-  Iff.rfl
+  by rfl
 
 /-- Cone of symmetric diagonally dominant real matrices with nonnegative diagonal
 $\{X \in \mathbb{R}^{n \times n} : X = X^\top,\
 \forall i,\, X_{i,i} \ge \sum_{j \neq i} |X_{i,j}|\}$. -/
+@[nolint defsWithUnderscore]
 def sddPlusSet (n : ℕ) : Set (Matrix (Fin n) (Fin n) ℝ) :=
   {X | X.IsSymm ∧ ∀ i : Fin n, ∑ j ∈ Finset.univ.erase i, |X i j| ≤ X i i}
 
 /-- Definitional equality for `sddPlusSet`. -/
 theorem sddPlusSet_def (n : ℕ) :
     sddPlusSet n =
-      {X | X.IsSymm ∧ ∀ i : Fin n, ∑ j ∈ Finset.univ.erase i, |X i j| ≤ X i i} := rfl
+      {X | X.IsSymm ∧ ∀ i : Fin n, ∑ j ∈ Finset.univ.erase i, |X i j| ≤ X i i} := by rfl
 
 /-- Membership characterization for `sddPlusSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_sddPlusSet_iff {n : ℕ} {X : Matrix (Fin n) (Fin n) ℝ} :
     X ∈ sddPlusSet n ↔ X.IsSymm ∧ ∀ i : Fin n, ∑ j ∈ Finset.univ.erase i, |X i j| ≤ X i i :=
-  Iff.rfl
+  by rfl
 
 /-- Decomposition of `sddPlusSet n` as the intersection of row slices `sddPlusRowSet n i`
 for nonempty index sets. -/
@@ -394,18 +397,19 @@ theorem posSemidef_of_mem_sddPlusSet {n : ℕ} {X : Matrix (Fin n) (Fin n) ℝ}
 /-- Box-constrained symmetric diagonally dominant feasible set
 $SDD^+ \cap \{X \in \mathbb{R}^{n \times n} : \forall i, j,\, L_{i,j} \le X_{i,j} \le U_{i,j}\}$.
 -/
+@[nolint defsWithUnderscore]
 def problemISet {n : ℕ} (L U : Matrix (Fin n) (Fin n) ℝ) : Set (Matrix (Fin n) (Fin n) ℝ) :=
   sddPlusSet n ∩ {X | ∀ i j, L i j ≤ X i j ∧ X i j ≤ U i j}
 
 /-- Definitional equality for `problemISet`. -/
 theorem problemISet_def {n : ℕ} (L U : Matrix (Fin n) (Fin n) ℝ) :
-    problemISet L U = sddPlusSet n ∩ {X | ∀ i j, L i j ≤ X i j ∧ X i j ≤ U i j} := rfl
+    problemISet L U = sddPlusSet n ∩ {X | ∀ i j, L i j ≤ X i j ∧ X i j ≤ U i j} := by rfl
 
 /-- Membership characterization for `problemISet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_problemISet_iff {n : ℕ} {L U X : Matrix (Fin n) (Fin n) ℝ} :
     X ∈ problemISet L U ↔ X ∈ sddPlusSet n ∧ ∀ i j, L i j ≤ X i j ∧ X i j ≤ U i j :=
-  Iff.rfl
+  by rfl
 
 /-- The box-constrained symmetric diagonally dominant set `problemISet L U` is closed. -/
 theorem isClosed_problemISet {n : ℕ} (L U : Matrix (Fin n) (Fin n) ℝ) :
@@ -453,18 +457,19 @@ section ProblemII
 
 /-- Unit-trace spectrahedron
 $\{X \in \mathbb{R}^{n \times n} : X \succeq 0,\ \mathrm{tr}(X) = 1\}$. -/
+@[nolint defsWithUnderscore]
 def unitTraceSpectrahedron (n : ℕ) : Set (Matrix (Fin n) (Fin n) ℝ) :=
   {X | X.PosSemidef ∧ X.trace = 1}
 
 /-- Definitional equality for `unitTraceSpectrahedron`. -/
 theorem unitTraceSpectrahedron_def (n : ℕ) :
-    unitTraceSpectrahedron n = {X | X.PosSemidef ∧ X.trace = 1} := rfl
+    unitTraceSpectrahedron n = {X | X.PosSemidef ∧ X.trace = 1} := by rfl
 
 /-- Membership characterization for `unitTraceSpectrahedron`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_unitTraceSpectrahedron_iff {n : ℕ} {X : Matrix (Fin n) (Fin n) ℝ} :
     X ∈ unitTraceSpectrahedron n ↔ X.PosSemidef ∧ X.trace = 1 :=
-  Iff.rfl
+  by rfl
 
 /-- The unit-trace spectrahedron `unitTraceSpectrahedron n` is closed. -/
 theorem isClosed_unitTraceSpectrahedron (n : ℕ) : IsClosed (unitTraceSpectrahedron n) := by
@@ -580,6 +585,7 @@ section SpectralSPG
 
 /-- Safeguarded initial spectral step scaling
 $\alpha_0 = \min(\alpha_{\max}, \max(\alpha_{\min}, 1 / \|g_0\|))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def spectralInitialAlpha {E : Type*} [NormedAddCommGroup E]
     (p : InexProjSGPParameters) (grad0 : E) : ℝ :=
   min p.alphaMax (max p.alphaMin (1 / ‖grad0‖))
@@ -588,33 +594,34 @@ noncomputable def spectralInitialAlpha {E : Type*} [NormedAddCommGroup E]
 theorem spectralInitialAlpha_def {E : Type*} [NormedAddCommGroup E]
     (p : InexProjSGPParameters) :
     spectralInitialAlpha (E := E) p =
-      fun grad0 ↦ min p.alphaMax (max p.alphaMin (1 / ‖grad0‖)) := rfl
+      fun grad0 ↦ min p.alphaMax (max p.alphaMin (1 / ‖grad0‖)) := by rfl
 
 /-- Pointwise evaluation formula for `spectralInitialAlpha`. -/
 @[simp, grind =]
 theorem spectralInitialAlpha_apply {E : Type*} [NormedAddCommGroup E]
     (p : InexProjSGPParameters) (grad0 : E) :
-    spectralInitialAlpha p grad0 = min p.alphaMax (max p.alphaMin (1 / ‖grad0‖)) := rfl
+    spectralInitialAlpha p grad0 = min p.alphaMax (max p.alphaMin (1 / ‖grad0‖)) := by rfl
 
 /-- When `p.alphaMin ≤ p.alphaMax`, `spectralInitialAlpha p grad0` lies in
 `[p.alphaMin, p.alphaMax]`. -/
 theorem spectralInitialAlpha_bounds {E : Type*} [NormedAddCommGroup E]
     {p : InexProjSGPParameters} (h : p.alphaMin ≤ p.alphaMax) (grad0 : E) :
     p.alphaMin ≤ spectralInitialAlpha p grad0 ∧
-      spectralInitialAlpha p grad0 ≤ p.alphaMax :=
-  ⟨le_min h (le_max_left _ _), min_le_left _ _⟩
+      spectralInitialAlpha p grad0 ≤ p.alphaMax := by
+  rw [spectralInitialAlpha_apply]
+  exact ⟨le_min h (le_max_left _ _), min_le_left _ _⟩
 
 /-- Under admissible algorithmic parameters, `spectralInitialAlpha p grad0` is strictly
 positive. -/
 theorem spectralInitialAlpha_pos {E : Type*} [NormedAddCommGroup E]
     {p : InexProjSGPParameters} (hp : p.IsAdmissible) (grad0 : E) :
-    0 < spectralInitialAlpha p grad0 := by
-  rcases hp with ⟨_, _, _, _, _, _, _, _, _, hmin_pos, hmin_le, _⟩
-  exact hmin_pos.trans_le (spectralInitialAlpha_bounds hmin_le grad0).1
+    0 < spectralInitialAlpha p grad0 :=
+  hp.alphaMin_pos.trans_le (spectralInitialAlpha_bounds hp.alphaMin_le_alphaMax grad0).1
 
 /-- Safeguarded Barzilai–Borwein spectral step scaling:
 $\min(\alpha_{\max}, \max(\alpha_{\min}, \langle s, s \rangle / \langle s, y \rangle))$ when
 $\langle s, y \rangle > 0$, and $\alpha_{\max}$ otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def spectralBBAlpha {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (p : InexProjSGPParameters) (s y : E) : ℝ :=
   if 0 < ⟪s, y⟫_ℝ then min p.alphaMax (max p.alphaMin (⟪s, s⟫_ℝ / ⟪s, y⟫_ℝ))
@@ -625,21 +632,21 @@ theorem spectralBBAlpha_def {E : Type*} [NormedAddCommGroup E] [InnerProductSpac
     (p : InexProjSGPParameters) (s y : E) :
     spectralBBAlpha p s y =
       if 0 < ⟪s, y⟫_ℝ then min p.alphaMax (max p.alphaMin (⟪s, s⟫_ℝ / ⟪s, y⟫_ℝ))
-      else p.alphaMax := rfl
+      else p.alphaMax := by rfl
 
 /-- Evaluation of `spectralBBAlpha` under positive secant curvature `0 < ⟪s, y⟫_ℝ`. -/
 @[simp]
 theorem spectralBBAlpha_of_pos {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (p : InexProjSGPParameters) {s y : E} (h : 0 < ⟪s, y⟫_ℝ) :
     spectralBBAlpha p s y = min p.alphaMax (max p.alphaMin (⟪s, s⟫_ℝ / ⟪s, y⟫_ℝ)) := by
-  rw [spectralBBAlpha_def, ite_eq_left_iff.mpr fun hnot ↦ absurd h hnot]
+  rw [spectralBBAlpha_def p s y, ite_eq_left_iff.mpr fun hnot ↦ absurd h hnot]
 
 /-- Evaluation of `spectralBBAlpha` under nonpositive secant curvature `⟪s, y⟫_ℝ ≤ 0`. -/
 @[simp]
 theorem spectralBBAlpha_of_nonpos {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (p : InexProjSGPParameters) {s y : E} (h : ⟪s, y⟫_ℝ ≤ 0) :
     spectralBBAlpha p s y = p.alphaMax := by
-  rw [spectralBBAlpha_def, ite_eq_right_iff.mpr fun hpos ↦ absurd hpos (not_lt.mpr h)]
+  rw [spectralBBAlpha_def p s y, ite_eq_right_iff.mpr fun hpos ↦ absurd hpos (not_lt.mpr h)]
 
 /-- When `p.alphaMin ≤ p.alphaMax`, `spectralBBAlpha p s y` lies in `[p.alphaMin, p.alphaMax]`. -/
 theorem spectralBBAlpha_bounds {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -653,22 +660,22 @@ theorem spectralBBAlpha_bounds {E : Type*} [NormedAddCommGroup E] [InnerProductS
 /-- Under admissible algorithmic parameters, `spectralBBAlpha p s y` is strictly positive. -/
 theorem spectralBBAlpha_pos {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {p : InexProjSGPParameters} (hp : p.IsAdmissible) (s y : E) :
-    0 < spectralBBAlpha p s y := by
-  rcases hp with ⟨_, _, _, _, _, _, _, _, _, hmin_pos, hmin_le, _⟩
-  exact hmin_pos.trans_le (spectralBBAlpha_bounds hmin_le s y).1
+    0 < spectralBBAlpha p s y :=
+  hp.alphaMin_pos.trans_le (spectralBBAlpha_bounds hp.alphaMin_le_alphaMax s y).1
 
 /-- Entrywise maximum-norm stopping predicate $\max_{i,j} |X_{i,j} - W_{i,j}| \le \mathrm{tol}$,
 expressed via the canonical elementwise supremum norm on `Matrix (Fin m) (Fin n) ℝ`. -/
+@[nolint defsWithUnderscore]
 def entryMaxStop {m n : ℕ} (tol : ℝ) (X W : Matrix (Fin m) (Fin n) ℝ) : Prop :=
   open scoped Matrix.Norms.Elementwise in ‖X - W‖ ≤ tol
 
 /-- Definitional equality for `entryMaxStop` in terms of the elementwise matrix norm. -/
 theorem entryMaxStop_def {m n : ℕ} (tol : ℝ) (X W : Matrix (Fin m) (Fin n) ℝ) :
-    entryMaxStop tol X W = (open scoped Matrix.Norms.Elementwise in ‖X - W‖ ≤ tol) := rfl
+    entryMaxStop tol X W = (open scoped Matrix.Norms.Elementwise in ‖X - W‖ ≤ tol) := by rfl
 
 /-- For nonnegative tolerance `0 ≤ tol`, `entryMaxStop tol X W` holds if and only if every
 entry difference satisfies `|X i j - W i j| ≤ tol`. -/
-@[simp, grind =]
+@[grind =]
 theorem entryMaxStop_iff {m n : ℕ} {tol : ℝ} (htol : 0 ≤ tol)
     {X W : Matrix (Fin m) (Fin n) ℝ} :
     entryMaxStop tol X W ↔ ∀ i j, |X i j - W i j| ≤ tol := by

@@ -113,6 +113,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Symmetric quadratic model (`eq:varphi-qn`):
 $\varphi(s) = f_0 + \langle g_0, s \rangle + \frac{1}{2} \langle s, B s \rangle$. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadModel (f₀ : ℝ) (g₀ : E) (B : E →L[ℝ] E) (s : E) : ℝ :=
   f₀ + ⟪g₀, s⟫ + (1 / 2) * ⟪s, B s⟫
 
@@ -190,6 +191,7 @@ theorem quadModel_taylor [CompleteSpace E] (f₀ : ℝ) (g₀ : E) {B : E →L[�
   ring
 
 /-- Smallest Rayleigh quotient $\lambda_{\min}(B) = \inf_{\|u\| = 1} \langle u, B u \rangle$. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaMin (B : E →L[ℝ] E) : ℝ :=
   sInf {r : ℝ | ∃ u : E, ‖u‖ = 1 ∧ ⟪u, B u⟫ = r}
 
@@ -478,6 +480,7 @@ theorem cor_step_bound (f₀ : ℝ) (g₀ : E) {B : E →L[ℝ] E}
 omit [CompleteSpace E] in
 /-- Lower step-size endpoint $\nu^{\min} = \frac{1 - \sqrt{1 - 4\theta\|B\|}}{2\|B\|}$
 from Corollary 4.4 (`cor:step_bound_G`). -/
+@[nolint defsWithUnderscore]
 noncomputable def nuMin (B : E →L[ℝ] E) (θ : ℝ) : ℝ :=
   (1 - Real.sqrt (1 - 4 * θ * ‖B‖)) / (2 * ‖B‖)
 
@@ -488,6 +491,7 @@ theorem nuMin_def (B : E →L[ℝ] E) (θ : ℝ) :
 omit [CompleteSpace E] in
 /-- Upper step-size endpoint $\nu^{\max} = \frac{1 + \sqrt{1 - 4\theta\|B\|}}{2\|B\|}$
 from Corollary 4.4 (`cor:step_bound_G`). -/
+@[nolint defsWithUnderscore]
 noncomputable def nuMax (B : E →L[ℝ] E) (θ : ℝ) : ℝ :=
   (1 + Real.sqrt (1 - 4 * θ * ‖B‖)) / (2 * ‖B‖)
 
@@ -693,7 +697,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- Theorem 4.5 (`thm:prox_grad_unconstrained`): sublinear convergence of the proximal-gradient
 subdifferential residual $v_{j+1} = (B - \nu^{-1} I)(s_{j+1} - s_j) \in \partial(\varphi+\psi)
 (s_{j+1})$ under the step-size rule of Corollary 4.3. -/
-theorem thm_prox_grad_unconstrained [FiniteDimensional ℝ E] [Nontrivial E]
+theorem thm_prox_grad_unconstrained [FiniteDimensional ℝ E]
     (f₀ : ℝ) (g₀ : E) {B : E →L[ℝ] E}
     (hB_symm : ∀ u v : E, ⟪B u, v⟫ = ⟪u, B v⟫) {ψ : E → EReal} {ν θ φψ_low : ℝ} {s : ℕ → E}
     (hν : 0 < ν)
@@ -707,82 +711,87 @@ theorem thm_prox_grad_unconstrained [FiniteDimensional ℝ E] [Nontrivial E]
         Real.sqrt (2 / ((N : ℝ) * θ) * (ν⁻¹ - lambdaMin B) *
           (φ (s 0) + (ψ (s 0)).toReal - φψ_low)) := by
   dsimp only
-  set φ := quadModel f₀ g₀ B
-  have hθ_pos : 0 < θ ∧ θ ≤ 1 := by
-    rcases hstep_cond with ⟨_, hθp, hθlt, _⟩ | ⟨_, rfl⟩
-    · exact ⟨hθp, hθlt.le⟩
-    · exact ⟨zero_lt_one, le_rfl⟩
-  have hB_le_inv : ‖B‖ ≤ ν⁻¹ := by
-    rcases hstep_cond with ⟨hB_ne, hθp, _, hν_le⟩ | ⟨rfl, _⟩
-    · have hB_pos : 0 < ‖B‖ := norm_pos_iff.mpr hB_ne
-      have h1 : ν * ‖B‖ ≤ 1 - θ := (le_div_iff₀ hB_pos).mp hν_le
-      have h2 : ν * ‖B‖ ≤ 1 := by linarith
-      have h3 := mul_le_mul_of_nonneg_right h2 (inv_nonneg.mpr hν.le)
-      have hcancel : ν * ‖B‖ * ν⁻¹ = ‖B‖ := by field_simp [hν.ne']
-      linarith
-    · simp [inv_nonneg.mpr hν.le]
-  have hB_quad_le : ∀ u : E, ⟪u, B u⟫ ≤ ν⁻¹ * ‖u‖ ^ 2 := fun u ↦
-    calc ⟪u, B u⟫ ≤ ‖u‖ * ‖B u‖ := real_inner_le_norm u (B u)
-      _ ≤ ‖u‖ * (‖B‖ * ‖u‖) := mul_le_mul_of_nonneg_left (B.le_opNorm u) (norm_nonneg u)
-      _ = ‖B‖ * ‖u‖ ^ 2 := by ring
-      _ ≤ ν⁻¹ * ‖u‖ ^ 2 := mul_le_mul_of_nonneg_right hB_le_inv (sq_nonneg ‖u‖)
-  have hgap_nonneg : 0 ≤ ν⁻¹ - lambdaMin B :=
-    sub_nonneg.mpr ((lambdaMin_le_opNorm B).trans hB_le_inv)
-  let F : ℕ → ℝ := fun j ↦ φ (s j) + (ψ (s j)).toReal
-  have hF_low : ∀ j, φψ_low ≤ F j := proxGradSeq_low_bound hψ0 hs hlow
-  have hstep_sq : ∀ j,
-      ‖(B - ν⁻¹ • ContinuousLinearMap.id ℝ E) (s (j + 1) - s j)‖ ^ 2 ≤
-        2 * (ν⁻¹ - lambdaMin B) * (F j - F (j + 1)) := by
-    intro j
-    have hdesc := lem_step_bound_descent f₀ g₀ hB_symm hν hψ0 hs j
-    set d : E := s (j + 1) - s j
-    have hneg_inner : ⟪d, (B - ν⁻¹ • ContinuousLinearMap.id ℝ E) d⟫ =
-        -⟪d, (ν⁻¹ • ContinuousLinearMap.id ℝ E - B) d⟫ := by
-      have h1 : (B - ν⁻¹ • ContinuousLinearMap.id ℝ E) d =
-          -((ν⁻¹ • ContinuousLinearMap.id ℝ E - B) d) := by
-        simp only [sub_apply, smul_apply, ContinuousLinearMap.id_apply]
-        abel
-      rw [h1, inner_neg_right]
-    have hquad_pos : ⟪d, (ν⁻¹ • ContinuousLinearMap.id ℝ E - B) d⟫ ≤ 2 * (F j - F (j + 1)) := by
-      dsimp only [F]
-      linarith
-    have hspec := norm_sub_inv_smul_sq_le hB_symm hB_quad_le d
-    calc ‖(B - ν⁻¹ • ContinuousLinearMap.id ℝ E) d‖ ^ 2
-        ≤ (ν⁻¹ - lambdaMin B) * ⟪d, (ν⁻¹ • ContinuousLinearMap.id ℝ E - B) d⟫ := hspec
-      _ ≤ (ν⁻¹ - lambdaMin B) * (2 * (F j - F (j + 1))) :=
-          mul_le_mul_of_nonneg_left hquad_pos hgap_nonneg
-      _ = 2 * (ν⁻¹ - lambdaMin B) * (F j - F (j + 1)) := by ring
-  have hsum : ∑ j ∈ Finset.range N,
-      ‖(B - ν⁻¹ • ContinuousLinearMap.id ℝ E) (s (j + 1) - s j)‖ ^ 2 ≤
-        2 * (ν⁻¹ - lambdaMin B) * (F 0 - φψ_low) := by
-    have htele : ∑ j ∈ Finset.range N, (F j - F (j + 1)) = F 0 - F N := by
-      have h := Finset.sum_range_sub' F N
-      linarith
-    calc ∑ j ∈ Finset.range N,
-          ‖(B - ν⁻¹ • ContinuousLinearMap.id ℝ E) (s (j + 1) - s j)‖ ^ 2
-        ≤ ∑ j ∈ Finset.range N, (2 * (ν⁻¹ - lambdaMin B) * (F j - F (j + 1))) :=
-          Finset.sum_le_sum fun j _ ↦ hstep_sq j
-      _ = 2 * (ν⁻¹ - lambdaMin B) * ∑ j ∈ Finset.range N, (F j - F (j + 1)) := by
-          rw [← Finset.mul_sum]
-      _ = 2 * (ν⁻¹ - lambdaMin B) * (F 0 - F N) := by rw [htele]
-      _ ≤ 2 * (ν⁻¹ - lambdaMin B) * (F 0 - φψ_low) := by
-          refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-          linarith [hF_low N]
-  obtain ⟨j, hj, hj_le⟩ := exists_le_sqrt_avg hN (fun _ _ ↦ norm_nonneg _) hsum
-  refine ⟨j, hj, hj_le.trans (Real.sqrt_le_sqrt ?_)⟩
-  have hN_pos : (0 : ℝ) < N := Nat.cast_pos.mpr (by omega)
-  have hF0_nonneg : 0 ≤ F 0 - φψ_low := sub_nonneg.mpr (hF_low 0)
-  have hfrac : 2 / (N : ℝ) ≤ 2 / ((N : ℝ) * θ) := by
-    have hle : (N : ℝ) * θ ≤ (N : ℝ) := by nlinarith [hθ_pos.2]
-    exact div_le_div_of_nonneg_left (by norm_num) (mul_pos hN_pos hθ_pos.1) hle
-  have hrew : 2 * (ν⁻¹ - lambdaMin B) * (F 0 - φψ_low) / (N : ℝ) =
-      (2 / (N : ℝ)) * (ν⁻¹ - lambdaMin B) * (F 0 - φψ_low) := by ring
-  rw [hrew]
-  refine mul_le_mul_of_nonneg_right ?_ hF0_nonneg
-  exact mul_le_mul_of_nonneg_right hfrac hgap_nonneg
+  by_cases hnt : Nontrivial E
+  · set φ := quadModel f₀ g₀ B
+    have hθ_pos : 0 < θ ∧ θ ≤ 1 := by
+      rcases hstep_cond with ⟨_, hθp, hθlt, _⟩ | ⟨_, rfl⟩
+      · exact ⟨hθp, hθlt.le⟩
+      · exact ⟨zero_lt_one, le_rfl⟩
+    have hB_le_inv : ‖B‖ ≤ ν⁻¹ := by
+      rcases hstep_cond with ⟨hB_ne, hθp, _, hν_le⟩ | ⟨rfl, _⟩
+      · have hB_pos : 0 < ‖B‖ := norm_pos_iff.mpr hB_ne
+        have h1 : ν * ‖B‖ ≤ 1 - θ := (le_div_iff₀ hB_pos).mp hν_le
+        have h2 : ν * ‖B‖ ≤ 1 := by linarith
+        have h3 := mul_le_mul_of_nonneg_right h2 (inv_nonneg.mpr hν.le)
+        have hcancel : ν * ‖B‖ * ν⁻¹ = ‖B‖ := by field_simp [hν.ne']
+        linarith
+      · simp [inv_nonneg.mpr hν.le]
+    have hB_quad_le : ∀ u : E, ⟪u, B u⟫ ≤ ν⁻¹ * ‖u‖ ^ 2 := fun u ↦
+      calc ⟪u, B u⟫ ≤ ‖u‖ * ‖B u‖ := real_inner_le_norm u (B u)
+        _ ≤ ‖u‖ * (‖B‖ * ‖u‖) := mul_le_mul_of_nonneg_left (B.le_opNorm u) (norm_nonneg u)
+        _ = ‖B‖ * ‖u‖ ^ 2 := by ring
+        _ ≤ ν⁻¹ * ‖u‖ ^ 2 := mul_le_mul_of_nonneg_right hB_le_inv (sq_nonneg ‖u‖)
+    have hgap_nonneg : 0 ≤ ν⁻¹ - lambdaMin B :=
+      sub_nonneg.mpr ((lambdaMin_le_opNorm B).trans hB_le_inv)
+    let F : ℕ → ℝ := fun j ↦ φ (s j) + (ψ (s j)).toReal
+    have hF_low : ∀ j, φψ_low ≤ F j := proxGradSeq_low_bound hψ0 hs hlow
+    have hstep_sq : ∀ j,
+        ‖(B - ν⁻¹ • ContinuousLinearMap.id ℝ E) (s (j + 1) - s j)‖ ^ 2 ≤
+          2 * (ν⁻¹ - lambdaMin B) * (F j - F (j + 1)) := by
+      intro j
+      have hdesc := lem_step_bound_descent f₀ g₀ hB_symm hν hψ0 hs j
+      set d : E := s (j + 1) - s j
+      have hneg_inner : ⟪d, (B - ν⁻¹ • ContinuousLinearMap.id ℝ E) d⟫ =
+          -⟪d, (ν⁻¹ • ContinuousLinearMap.id ℝ E - B) d⟫ := by
+        have h1 : (B - ν⁻¹ • ContinuousLinearMap.id ℝ E) d =
+            -((ν⁻¹ • ContinuousLinearMap.id ℝ E - B) d) := by
+          simp only [sub_apply, smul_apply, ContinuousLinearMap.id_apply]
+          abel
+        rw [h1, inner_neg_right]
+      have hquad_pos : ⟪d, (ν⁻¹ • ContinuousLinearMap.id ℝ E - B) d⟫ ≤ 2 * (F j - F (j + 1)) := by
+        dsimp only [F]
+        linarith
+      have hspec := norm_sub_inv_smul_sq_le hB_symm hB_quad_le d
+      calc ‖(B - ν⁻¹ • ContinuousLinearMap.id ℝ E) d‖ ^ 2
+          ≤ (ν⁻¹ - lambdaMin B) * ⟪d, (ν⁻¹ • ContinuousLinearMap.id ℝ E - B) d⟫ := hspec
+        _ ≤ (ν⁻¹ - lambdaMin B) * (2 * (F j - F (j + 1))) :=
+            mul_le_mul_of_nonneg_left hquad_pos hgap_nonneg
+        _ = 2 * (ν⁻¹ - lambdaMin B) * (F j - F (j + 1)) := by ring
+    have hsum : ∑ j ∈ Finset.range N,
+        ‖(B - ν⁻¹ • ContinuousLinearMap.id ℝ E) (s (j + 1) - s j)‖ ^ 2 ≤
+          2 * (ν⁻¹ - lambdaMin B) * (F 0 - φψ_low) := by
+      have htele : ∑ j ∈ Finset.range N, (F j - F (j + 1)) = F 0 - F N := by
+        have h := Finset.sum_range_sub' F N
+        linarith
+      calc ∑ j ∈ Finset.range N,
+            ‖(B - ν⁻¹ • ContinuousLinearMap.id ℝ E) (s (j + 1) - s j)‖ ^ 2
+          ≤ ∑ j ∈ Finset.range N, (2 * (ν⁻¹ - lambdaMin B) * (F j - F (j + 1))) :=
+            Finset.sum_le_sum fun j _ ↦ hstep_sq j
+        _ = 2 * (ν⁻¹ - lambdaMin B) * ∑ j ∈ Finset.range N, (F j - F (j + 1)) := by
+            rw [← Finset.mul_sum]
+        _ = 2 * (ν⁻¹ - lambdaMin B) * (F 0 - F N) := by rw [htele]
+        _ ≤ 2 * (ν⁻¹ - lambdaMin B) * (F 0 - φψ_low) := by
+            refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+            linarith [hF_low N]
+    obtain ⟨j, hj, hj_le⟩ := exists_le_sqrt_avg hN (fun _ _ ↦ norm_nonneg _) hsum
+    refine ⟨j, hj, hj_le.trans (Real.sqrt_le_sqrt ?_)⟩
+    have hN_pos : (0 : ℝ) < N := Nat.cast_pos.mpr (by omega)
+    have hF0_nonneg : 0 ≤ F 0 - φψ_low := sub_nonneg.mpr (hF_low 0)
+    have hfrac : 2 / (N : ℝ) ≤ 2 / ((N : ℝ) * θ) := by
+      have hle : (N : ℝ) * θ ≤ (N : ℝ) := by nlinarith [hθ_pos.2]
+      exact div_le_div_of_nonneg_left (by norm_num) (mul_pos hN_pos hθ_pos.1) hle
+    have hrew : 2 * (ν⁻¹ - lambdaMin B) * (F 0 - φψ_low) / (N : ℝ) =
+        (2 / (N : ℝ)) * (ν⁻¹ - lambdaMin B) * (F 0 - φψ_low) := by ring
+    rw [hrew]
+    refine mul_le_mul_of_nonneg_right ?_ hF0_nonneg
+    exact mul_le_mul_of_nonneg_right hfrac hgap_nonneg
+  · refine ⟨0, hN, ?_⟩
+    have hss : Subsingleton E := not_nontrivial_iff_subsingleton.mp hnt
+    rw [Subsingleton.elim (s (0 + 1)) (s 0), sub_self, map_zero, norm_zero]
+    exact Real.sqrt_nonneg _
 
 /-- Minimum form of Theorem 4.5 (`thm:prox_grad_unconstrained`). -/
-theorem thm_prox_grad_unconstrained_min [FiniteDimensional ℝ E] [Nontrivial E]
+theorem thm_prox_grad_unconstrained_min [FiniteDimensional ℝ E]
     (f₀ : ℝ) (g₀ : E) {B : E →L[ℝ] E}
     (hB_symm : ∀ u v : E, ⟪B u, v⟫ = ⟪u, B v⟫) {ψ : E → EReal} {ν θ φψ_low : ℝ} {s : ℕ → E}
     (hν : 0 < ν)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xia Jiang, Xianlin Zeng, Jian Sun, Jie
    Chen, "Distributed synchronous and asynchronous algorithms for semi-definite programming with
-   diagonal constraints", arXiv:2104.00360, https://arxiv.org/abs/2104.00360. Original paper
+   diagonal constraints", arXiv:2104.00360v1, https://arxiv.org/abs/2104.00360. Original paper
    copyright (c) 2021 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,6 +19,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Shared Definitions, Assumptions, and Burer–Monteiro Equivalence
@@ -26,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 Core carriers, problem formulations, graph/tree decompositions, standing assumptions,
 first-order criticality, and strict saddle definitions for
 *Distributed synchronous and asynchronous algorithms for semi-definite programming with diagonal
-constraints* (`arXiv:2104.00360`).
+constraints* (`arXiv:2104.00360v1`).
 
 ## Main declarations
 
@@ -37,23 +38,27 @@ constraints* (`arXiv:2104.00360`).
 - `Papers.arxiv_2104_00360.AgentDecomposition`, `Papers.arxiv_2104_00360.AssumptionPro`,
   `Papers.arxiv_2104_00360.UniqueParentTree`, `Papers.arxiv_2104_00360.SRIndice`,
   `Papers.arxiv_2104_00360.TwoShare`, `Papers.arxiv_2104_00360.AsynAssump`,
+  `Papers.arxiv_2104_00360.asynAssump_literal_prose_inconsistent`,
   `Papers.arxiv_2104_00360.PartialAsynch`.
 - `Papers.arxiv_2104_00360.IsCriticalPoint`, `Papers.arxiv_2104_00360.IsStrictSaddle`,
-  `Papers.arxiv_2104_00360.standing_hypotheses_inhabited`.
+  `Papers.arxiv_2104_00360.standing_hypotheses_inhabited`,
+  `Papers.arxiv_2104_00360.asynAssump_shared_nonzero_inhabited`.
 
 ## Source correspondence
 
 - `bare_jrnl.tex`:
-  `\eqref{sdp_pro}`, `\eqref{non-convex_pro}`, `Assumption \ref{pro_assump}`,
-  `Assumption \ref{total_asyn}`, `Assumption \ref{asyn_assump}`,
-  `Assumption \ref{SR_indice}`, `Assumption \ref{twoshare_assu}`,
-  `\label{preliminaries_sec}` (critical points and strict saddle points).
+  Eqs. (3)–(4), `Assumption 3.1`, `Assumption 3.2`, `Assumption 3.3`,
+  `Assumption 4.1`, `Assumption 4.2`, Section II (critical points and strict saddle points).
 
 ## Formalization Notes
 
-- `Assumption \ref{asyn_assump}` (`bare_jrnl.tex:951`) is formalized cleanly as exclusive entry
-  accessibility matching `bare_jrnl.tex:1277-1281` and `Example 1` (`bare_jrnl.tex:1374-1384`);
-  naive equality on all overlapping `J i × J i` blocks would vanish on shared non-diagonal entries.
+- `Assumption 3.3` (`bare_jrnl.tex:950-952`) states both exclusive entry accessibility and that
+  $M^i_{\{l,k\}} = M_{(l,k)}$ for all $(l,k) \in J_i \times J_i$; these two clauses are mutually
+  contradictory whenever overlapping agents share a nonzero entry
+  (`asynAssump_literal_prose_inconsistent`). `AsynAssump` resolves this into exact exclusive entry
+  ownership matching the proof of `Lemma 4.6` (`bare_jrnl.tex:1277-1281`) and `Example 1`
+  (`bare_jrnl.tex:1374-1384`), and is jointly satisfiable with nonzero shared entries
+  (`asynAssump_shared_nonzero_inhabited`).
 -/
 
 public section
@@ -66,14 +71,17 @@ namespace Papers.arxiv_2104_00360
 section SpheresAndMatrices
 
 /-- Unit sphere $S^{p-1} \subset \mathbb{R}^p$ represented via Euclidean `PiLp 2`. -/
+@[nolint defsWithUnderscore]
 abbrev SphereVec (p : ℕ) : Type :=
   Metric.sphere (0 : EuclideanSpace ℝ (Fin p)) 1
 
 /-- Global matrix of $n$ unit-sphere columns $V = [v_1, \dots, v_n] \in (S^{p-1})^n$. -/
+@[nolint defsWithUnderscore]
 abbrev SphereConfig (p n : ℕ) : Type :=
   Fin n → SphereVec p
 
 /-- Euclidean norm-one normalization `u / ‖u‖` (totalized to `0` at `u = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def normalizeVec {p : ℕ} (u : EuclideanSpace ℝ (Fin p)) :
     EuclideanSpace ℝ (Fin p) :=
   ‖u‖⁻¹ • u
@@ -88,6 +96,7 @@ theorem normalizeVec_apply {p : ℕ} (u : EuclideanSpace ℝ (Fin p)) (r : Fin p
   rfl
 
 /-- Normalization of a nonzero Euclidean vector as an element of `SphereVec p`. -/
+@[nolint defsWithUnderscore]
 noncomputable def normalizeSphere {p : ℕ} (u : EuclideanSpace ℝ (Fin p)) (hu : u ≠ 0) :
     SphereVec p :=
   ⟨normalizeVec u, by
@@ -108,6 +117,7 @@ theorem real_inner_self_sphereVec {p : ℕ} (v : SphereVec p) :
   rw [real_inner_self_eq_norm_sq, norm_coe_sphereVec, one_pow]
 
 /-- Assemble $n$ column vectors in $\mathbb{R}^p$ into a $p \times n$ matrix. -/
+@[nolint defsWithUnderscore]
 def colMatrix {p n : ℕ} (V : Fin n → EuclideanSpace ℝ (Fin p)) : Matrix (Fin p) (Fin n) ℝ :=
   Matrix.of fun r j ↦ V j r
 
@@ -121,6 +131,7 @@ theorem colMatrix_apply {p n : ℕ} (V : Fin n → EuclideanSpace ℝ (Fin p)) (
   rfl
 
 /-- Extract the ambient Euclidean vector columns of a `SphereConfig p n`. -/
+@[nolint defsWithUnderscore]
 def configVecs {p n : ℕ} (V : SphereConfig p n) : Fin n → EuclideanSpace ℝ (Fin p) :=
   fun j ↦ (V j : EuclideanSpace ℝ (Fin p))
 
@@ -144,6 +155,7 @@ section ProblemEquivalence
 
 /-- Diagonal unit constraint matrices $E_{k,k} \in \mathbb{R}^{n \times n}$ encoding
 $X_{k,k} = 1$ in `Optimization.sdpFeasible`. -/
+@[nolint defsWithUnderscore]
 def diagConstraint (n : ℕ) (k : Fin n) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ if i = k ∧ j = k then 1 else 0
 
@@ -179,6 +191,7 @@ theorem mem_sdpFeasible_diagConstraint_iff {n : ℕ} {X : Matrix (Fin n) (Fin n)
 
 /-- Quadratic objective $f(V) = \langle M, V^\top V \rangle = \sum_{j, l} M_{j, l} \langle v_j,
 v_l \rangle$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bmObjective {p n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
     (V : Fin n → EuclideanSpace ℝ (Fin p)) : ℝ :=
   ∑ j : Fin n, ∑ l : Fin n, M j l * ⟪V j, V l⟫_ℝ
@@ -293,7 +306,7 @@ theorem nonempty_sdpFeasible_diag (n : ℕ) :
   rw [mem_sdpFeasible_diagConstraint_iff]
   exact ⟨Matrix.PosSemidef.one, fun k ↦ Matrix.one_apply_eq k⟩
 
-/-- **SDP vs. Burer–Monteiro global equivalence (`\eqref{sdp_pro}` vs. `\eqref{non-convex_pro}`)**:
+/-- **SDP vs. Burer–Monteiro global equivalence (Problem (3) vs. Problem (4))**:
 when `M` is symmetric and `Real.sqrt (2 * n) < p` (so `1 ≤ p` and `2 * n ≤ p ^ 2`), the
 nonconvex sphere problem achieves the same global minimum as the diagonal-constrained SDP, and its
 minimizing Gram matrix `Y * Yᵀ` is an optimal extreme point of the SDP. -/
@@ -380,82 +393,81 @@ structure AgentDecomposition (m n : ℕ) where
   Mbar_support : ∀ (i : Fin m) (j k : Fin n), (j ∉ J i ∨ k ∉ J i) → Mbar i j k = 0
   cover : ∀ j : Fin n, ∃ i : Fin m, j ∈ J i
 
+attribute [nolint defsWithUnderscore]
+  AgentDecomposition.G AgentDecomposition.J AgentDecomposition.Mbar
+
 /-- Global matrix $M = \sum_{\tilde i = 1}^m \overline{M}^{\tilde i}$. -/
+@[nolint defsWithUnderscore]
 def AgentDecomposition.globalMatrix {m n : ℕ} (d : AgentDecomposition m n) :
     Matrix (Fin n) (Fin n) ℝ :=
   ∑ i : Fin m, d.Mbar i
 
 theorem AgentDecomposition.globalMatrix_def {m n : ℕ} (d : AgentDecomposition m n) :
-    d.globalMatrix = ∑ i : Fin m, d.Mbar i := by
-  rfl
+    d.globalMatrix = ∑ i : Fin m, d.Mbar i := by rfl
 
 theorem AgentDecomposition.globalMatrix_isSymm {m n : ℕ} (d : AgentDecomposition m n) :
     d.globalMatrix.IsSymm := by
-  rw [AgentDecomposition.globalMatrix_def, Matrix.IsSymm, Matrix.transpose_sum]
+  rw [d.globalMatrix_def, Matrix.IsSymm, Matrix.transpose_sum]
   exact Finset.sum_congr rfl fun i _ ↦ (d.Mbar_symm i).eq
 
 theorem AgentDecomposition.globalMatrix_apply {m n : ℕ} (d : AgentDecomposition m n) (j l : Fin n) :
     d.globalMatrix j l = ∑ i : Fin m, d.Mbar i j l := by
-  rw [AgentDecomposition.globalMatrix_def, Matrix.sum_apply]
+  rw [d.globalMatrix_def, Matrix.sum_apply]
 
 /-- Candidate parent indices $\{k < i : J_i \cap J_k \neq \emptyset\}$ of agent $i$. -/
+@[nolint defsWithUnderscore]
 def AgentDecomposition.parentSet {m n : ℕ} (d : AgentDecomposition m n) (i : Fin m) :
     Finset (Fin m) :=
   Finset.univ.filter fun k ↦ k < i ∧ (d.J i ∩ d.J k).Nonempty
 
 theorem AgentDecomposition.parentSet_def {m n : ℕ} (d : AgentDecomposition m n) (i : Fin m) :
-    d.parentSet i = Finset.univ.filter fun k ↦ k < i ∧ (d.J i ∩ d.J k).Nonempty := by
-  rfl
+    d.parentSet i = Finset.univ.filter fun k ↦ k < i ∧ (d.J i ∩ d.J k).Nonempty := by rfl
 
-@[simp]
 theorem AgentDecomposition.mem_parentSet_iff {m n : ℕ} (d : AgentDecomposition m n) (i k : Fin m) :
     k ∈ d.parentSet i ↔ k < i ∧ (d.J i ∩ d.J k).Nonempty := by
-  simp [AgentDecomposition.parentSet_def]
+  simp [d.parentSet_def]
 
 /-- Children set $\mathrm{ch}(i) = \{r > i : J_r \cap J_i \neq \emptyset\}$. -/
+@[nolint defsWithUnderscore]
 def AgentDecomposition.ch {m n : ℕ} (d : AgentDecomposition m n) (i : Fin m) : Finset (Fin m) :=
   Finset.univ.filter fun r ↦ i < r ∧ (d.J r ∩ d.J i).Nonempty
 
 theorem AgentDecomposition.ch_def {m n : ℕ} (d : AgentDecomposition m n) (i : Fin m) :
-    d.ch i = Finset.univ.filter fun r ↦ i < r ∧ (d.J r ∩ d.J i).Nonempty := by
-  rfl
+    d.ch i = Finset.univ.filter fun r ↦ i < r ∧ (d.J r ∩ d.J i).Nonempty := by rfl
 
-@[simp]
 theorem AgentDecomposition.mem_ch_iff {m n : ℕ} (d : AgentDecomposition m n) (i r : Fin m) :
     r ∈ d.ch i ↔ i < r ∧ (d.J r ∩ d.J i).Nonempty := by
-  simp [AgentDecomposition.ch_def]
+  simp [d.ch_def]
 
 /-- Coupling index set
 $\mathcal{S}_{i, \mathrm{par}(i)} = J_i \cap \bigcup_{k \in \mathrm{par}(i)} J_k$. -/
+@[nolint defsWithUnderscore]
 def AgentDecomposition.S_par {m n : ℕ} (d : AgentDecomposition m n) (i : Fin m) :
     Finset (Fin n) :=
   d.J i ∩ (d.parentSet i).biUnion d.J
 
 theorem AgentDecomposition.S_par_def {m n : ℕ} (d : AgentDecomposition m n) (i : Fin m) :
-    d.S_par i = d.J i ∩ (d.parentSet i).biUnion d.J := by
-  rfl
+    d.S_par i = d.J i ∩ (d.parentSet i).biUnion d.J := by rfl
 
-@[simp]
 theorem AgentDecomposition.mem_S_par_iff {m n : ℕ} (d : AgentDecomposition m n)
     (i : Fin m) (j : Fin n) :
     j ∈ d.S_par i ↔ j ∈ d.J i ∧ ∃ k ∈ d.parentSet i, j ∈ d.J k := by
-  simp [AgentDecomposition.S_par_def]
+  simp [d.S_par_def]
 
 /-- Uncoupling (owned) index set
 $\mathcal{R}_{i, \mathrm{par}(i)} = J_i \setminus \mathcal{S}_{i, \mathrm{par}(i)}$. -/
+@[nolint defsWithUnderscore]
 def AgentDecomposition.R_par {m n : ℕ} (d : AgentDecomposition m n) (i : Fin m) :
     Finset (Fin n) :=
   d.J i \ d.S_par i
 
 theorem AgentDecomposition.R_par_def {m n : ℕ} (d : AgentDecomposition m n) (i : Fin m) :
-    d.R_par i = d.J i \ d.S_par i := by
-  rfl
+    d.R_par i = d.J i \ d.S_par i := by rfl
 
-@[simp]
 theorem AgentDecomposition.mem_R_par_iff {m n : ℕ} (d : AgentDecomposition m n)
     (i : Fin m) (j : Fin n) :
     j ∈ d.R_par i ↔ j ∈ d.J i ∧ j ∉ d.S_par i := by
-  simp [AgentDecomposition.R_par_def]
+  simp [d.R_par_def]
 
 theorem AgentDecomposition.R_par_subset_J {m n : ℕ} (d : AgentDecomposition m n) (i : Fin m) :
     d.R_par i ⊆ d.J i := by
@@ -476,10 +488,11 @@ theorem AgentDecomposition.R_par_disjoint_S_par {m n : ℕ} (d : AgentDecomposit
 theorem AgentDecomposition.R_par_union_S_par {m n : ℕ} (d : AgentDecomposition m n) (i : Fin m) :
     d.R_par i ∪ d.S_par i = d.J i := by
   ext j
-  simp only [Finset.mem_union, AgentDecomposition.mem_R_par_iff, AgentDecomposition.mem_S_par_iff]
+  simp only [Finset.mem_union, d.mem_R_par_iff, d.mem_S_par_iff]
   tauto
 
 /-- Canonical owning agent $\min \{i : j \in J_i\}$ of column index $j$. -/
+@[nolint defsWithUnderscore]
 def AgentDecomposition.owner {m n : ℕ} (d : AgentDecomposition m n) (j : Fin n) : Fin m :=
   (Finset.univ.filter fun i ↦ j ∈ d.J i).min' <| by
     obtain ⟨i, hi⟩ := d.cover j
@@ -524,14 +537,14 @@ theorem AgentDecomposition.existsUnique_R_par {m n : ℕ} (d : AgentDecompositio
   intro i hi
   exact ((d.mem_R_par_iff_owner i j).mp hi).symm
 
-/-- Unique-parent tree condition (Remark after `syn_theo`): every agent has at most one parent
+/-- Unique-parent tree condition (`Remark 3.4`): every agent has at most one parent
 with smaller index sharing variables. -/
+@[nolint defsWithUnderscore]
 def UniqueParentTree {m n : ℕ} (d : AgentDecomposition m n) : Prop :=
   ∀ i : Fin m, (d.parentSet i).card ≤ 1
 
 theorem uniqueParentTree_def {m n : ℕ} (d : AgentDecomposition m n) :
-    UniqueParentTree d = ∀ i : Fin m, (d.parentSet i).card ≤ 1 := by
-  rfl
+    UniqueParentTree d = ∀ i : Fin m, (d.parentSet i).card ≤ 1 := by rfl
 
 theorem UniqueParentTree.parentSet_eq_singleton {m n : ℕ} {d : AgentDecomposition m n}
     (htree : UniqueParentTree d) {i r : Fin m} (hr : r ∈ d.ch i) :
@@ -541,7 +554,7 @@ theorem UniqueParentTree.parentSet_eq_singleton {m n : ℕ} {d : AgentDecomposit
   exact Finset.eq_singleton_iff_unique_mem.mpr
     ⟨hi_mem, fun k hk ↦ Finset.card_le_one.mp hle _ hk _ hi_mem⟩
 
-/-- `Assumption \ref{pro_assump}`: $M$ is entrywise nonnegative, zero on the diagonal, and
+/-- `Assumption 3.1`: $M$ is entrywise nonnegative, zero on the diagonal, and
 $p > \sqrt{2n}$. -/
 structure AssumptionPro {m n : ℕ} (d : AgentDecomposition m n) (p : ℕ) : Prop where
   M_nonneg : ∀ j l : Fin n, 0 ≤ d.globalMatrix j l
@@ -563,8 +576,9 @@ theorem AssumptionPro.p_pos {m n p : ℕ} {d : AgentDecomposition m n}
   rw [hpz] at hsq
   omega
 
-/-- `Assumption \ref{SR_indice}`: variable index ordering
+/-- `Assumption 4.1`: variable index ordering
 $R_{\mathrm{ch}(i), i} < R_{i, \mathrm{par}(i)} < S_{i, \mathrm{par}(i)}$. -/
+@[nolint defsWithUnderscore]
 def SRIndice {m n : ℕ} (d : AgentDecomposition m n) : Prop :=
   ∀ i : Fin m,
     (∀ r ∈ d.ch i, ∀ j ∈ d.R_par r, ∀ l ∈ d.R_par i, j < l) ∧
@@ -573,17 +587,16 @@ def SRIndice {m n : ℕ} (d : AgentDecomposition m n) : Prop :=
 theorem srIndice_def {m n : ℕ} (d : AgentDecomposition m n) :
     SRIndice d = ∀ i : Fin m,
       (∀ r ∈ d.ch i, ∀ j ∈ d.R_par r, ∀ l ∈ d.R_par i, j < l) ∧
-      (∀ l ∈ d.R_par i, ∀ q ∈ d.S_par i, l < q) := by
-  rfl
+      (∀ l ∈ d.R_par i, ∀ q ∈ d.S_par i, l < q) := by rfl
 
-/-- `Assumption \ref{twoshare_assu}`: no variable is shared simultaneously across parent, node, and
+/-- `Assumption 4.2`: no variable is shared simultaneously across parent, node, and
 child: $\mathcal{S}_{\mathrm{ch}(i), i} \subset \mathcal{R}_{i, \mathrm{par}(i)}$. -/
+@[nolint defsWithUnderscore]
 def TwoShare {m n : ℕ} (d : AgentDecomposition m n) : Prop :=
   ∀ i : Fin m, ∀ r ∈ d.ch i, d.J r ∩ d.J i ⊆ d.R_par i
 
 theorem twoShare_def {m n : ℕ} (d : AgentDecomposition m n) :
-    TwoShare d = ∀ i : Fin m, ∀ r ∈ d.ch i, d.J r ∩ d.J i ⊆ d.R_par i := by
-  rfl
+    TwoShare d = ∀ i : Fin m, ∀ r ∈ d.ch i, d.J r ∩ d.J i ⊆ d.R_par i := by rfl
 
 /-- Any `UniqueParentTree` automatically satisfies `TwoShare`. -/
 theorem twoShare_of_uniqueParent {m n : ℕ} {d : AgentDecomposition m n}
@@ -625,8 +638,9 @@ theorem UniqueParentTree.eq_owner_of_mem_J_pair {m n : ℕ} {d : AgentDecomposit
   rw [d.mem_ch_iff]
   exact ⟨hlt, ⟨j, Finset.mem_inter.mpr ⟨hjk, d.owner_mem_J j⟩⟩⟩
 
-/-- `Assumption \ref{asyn_assump}`: each element $(j, l)$ of $M$ is accessible to at most one agent,
+/-- `Assumption 3.3`: each element $(j, l)$ of $M$ is accessible to at most one agent,
 and each $(j, l) \in \mathcal{R}_i \times J_i$ is stored by agent $i$. -/
+@[nolint defsWithUnderscore]
 def AsynAssump {m n : ℕ} (d : AgentDecomposition m n) : Prop :=
   (∀ (i : Fin m) (j l : Fin n), j ∈ d.R_par i → l ∈ d.J i →
     d.Mbar i j l = d.globalMatrix j l) ∧
@@ -638,10 +652,26 @@ theorem asynAssump_def {m n : ℕ} (d : AgentDecomposition m n) :
       ((∀ (i : Fin m) (j l : Fin n), j ∈ d.R_par i → l ∈ d.J i →
         d.Mbar i j l = d.globalMatrix j l) ∧
       (∀ (i₁ i₂ : Fin m) (j l : Fin n), i₁ ≠ i₂ →
-        d.Mbar i₁ j l = 0 ∨ d.Mbar i₂ j l = 0)) := by
-  rfl
+        d.Mbar i₁ j l = 0 ∨ d.Mbar i₂ j l = 0)) := by rfl
 
-/-- `Assumption \ref{total_asyn}` (Partial Asynchronism): positive delay bound `B`, active
+/-- The two clauses in the literal prose of `Assumption 3.3` (`bare_jrnl.tex:950-952`) are
+mutually inconsistent whenever two distinct agents overlap on a pair `(j, l)` with
+`d.globalMatrix j l ≠ 0`: exclusive entry ownership forbids both agents from simultaneously
+storing `M_{j,l}`. -/
+theorem asynAssump_literal_prose_inconsistent {m n : ℕ} (d : AgentDecomposition m n)
+    {i₁ i₂ : Fin m} (hne : i₁ ≠ i₂) {j l : Fin n}
+    (hj₁ : j ∈ d.J i₁) (hl₁ : l ∈ d.J i₁)
+    (hj₂ : j ∈ d.J i₂) (hl₂ : l ∈ d.J i₂)
+    (hM : d.globalMatrix j l ≠ 0) :
+    ¬ ((∀ (a b : Fin m) (j' l' : Fin n), a ≠ b → d.Mbar a j' l' = 0 ∨ d.Mbar b j' l' = 0) ∧
+       (∀ (i : Fin m) (j' l' : Fin n), j' ∈ d.J i → l' ∈ d.J i →
+         d.Mbar i j' l' = d.globalMatrix j' l')) := by
+  rintro ⟨hexcl, hall⟩
+  rcases hexcl i₁ i₂ j l hne with h1 | h2
+  · exact hM ((hall i₁ j l hj₁ hl₁).symm.trans h1)
+  · exact hM ((hall i₂ j l hj₂ hl₂).symm.trans h2)
+
+/-- `Assumption 3.2` (Partial Asynchronism): positive delay bound `B`, active
 time sets `T i`, and delayed timestamps `τ i j t` satisfying `max(0, t - B + 1) ≤ τ i j t ≤ t` and
 `τ i j t = t` for owned variables `j ∈ R_par i`. -/
 structure PartialAsynch {m n : ℕ} (d : AgentDecomposition m n) where
@@ -657,19 +687,22 @@ structure PartialAsynch {m n : ℕ} (d : AgentDecomposition m n) where
   delay_ge : ∀ (i : Fin m) (j : Fin n) (t : ℕ), t + 1 ≤ τ i j t + B
   self_no_delay : ∀ (i : Fin m) (j : Fin n) (t : ℕ), j ∈ d.R_par i → τ i j t = t
 
+attribute [nolint defsWithUnderscore]
+  PartialAsynch.B PartialAsynch.T PartialAsynch.τ
+
 end DecompositionAndAssumptions
 
 section DistributedObjectiveAndCriticality
 
 /-- Local agent objective $\tilde f_i(V^i) = \langle M^i, (V^i)^\top V^i \rangle$. -/
+@[nolint defsWithUnderscore]
 noncomputable def localObjective {m n p : ℕ} (d : AgentDecomposition m n) (i : Fin m)
     (Vi : Fin n → EuclideanSpace ℝ (Fin p)) : ℝ :=
   ∑ j ∈ d.J i, ∑ l ∈ d.J i, d.Mbar i j l * ⟪Vi j, Vi l⟫_ℝ
 
 theorem localObjective_def {m n p : ℕ} (d : AgentDecomposition m n) (i : Fin m)
     (Vi : Fin n → EuclideanSpace ℝ (Fin p)) :
-    localObjective d i Vi = ∑ j ∈ d.J i, ∑ l ∈ d.J i, d.Mbar i j l * ⟪Vi j, Vi l⟫_ℝ := by
-  rfl
+    localObjective d i Vi = ∑ j ∈ d.J i, ∑ l ∈ d.J i, d.Mbar i j l * ⟪Vi j, Vi l⟫_ℝ := by rfl
 
 theorem localObjective_eq_all {m n p : ℕ} (d : AgentDecomposition m n) (i : Fin m)
     (Vi : Fin n → EuclideanSpace ℝ (Fin p)) :
@@ -688,8 +721,9 @@ theorem localObjective_eq_all {m n p : ℕ} (d : AgentDecomposition m n) (i : Fi
         refine Finset.sum_eq_zero fun l _ ↦ ?_
         rw [d.Mbar_support i j l (Or.inl hj), zero_mul]
 
-/-- Distributed feasible set for `\eqref{non-convex_pro}`: each agent's local vectors on `J i`
+/-- Distributed feasible set for Problem (4): each agent's local vectors on `J i`
 lie on `SphereVec p` and overlapping agents agree on `J i ∩ J k`. -/
+@[nolint defsWithUnderscore]
 def DistributedFeasible {m n p : ℕ} (d : AgentDecomposition m n)
     (Vloc : Fin m → Fin n → EuclideanSpace ℝ (Fin p)) : Prop :=
   (∀ i : Fin m, ∀ j ∈ d.J i, ‖Vloc i j‖ = 1) ∧
@@ -699,8 +733,7 @@ theorem distributedFeasible_def {m n p : ℕ} (d : AgentDecomposition m n)
     (Vloc : Fin m → Fin n → EuclideanSpace ℝ (Fin p)) :
     DistributedFeasible d Vloc =
       ((∀ i : Fin m, ∀ j ∈ d.J i, ‖Vloc i j‖ = 1) ∧
-       (∀ i k : Fin m, ∀ j ∈ d.J i ∩ d.J k, Vloc i j = Vloc k j)) := by
-  rfl
+       (∀ i k : Fin m, ∀ j ∈ d.J i ∩ d.J k, Vloc i j = Vloc k j)) := by rfl
 
 /-- Consensus distributed configurations evaluate to the global objective `bmObjective`. -/
 theorem sum_localObjective_eq_bmObjective {m n p : ℕ} (d : AgentDecomposition m n)
@@ -727,6 +760,7 @@ theorem sum_localObjective_eq_bmObjective {m n p : ℕ} (d : AgentDecomposition 
         refine Finset.sum_congr rfl fun l _ ↦ by rw [← Finset.sum_mul]
 
 /-- Euclidean column gradient vector $g_j(V) = \sum_l M_{j,l} v_l$. -/
+@[nolint defsWithUnderscore]
 def gradVec {p n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
     (V : Fin n → EuclideanSpace ℝ (Fin p)) (j : Fin n) : EuclideanSpace ℝ (Fin p) :=
   ∑ l : Fin n, M j l • V l
@@ -744,6 +778,7 @@ theorem gradVec_apply {p n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
 
 /-- Orthogonal tangent projection $P_{v^\perp}(u) = u - \langle v, u \rangle v$ onto
 $T_v S^{p-1}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def tangentProj {p : ℕ} (v u : EuclideanSpace ℝ (Fin p)) :
     EuclideanSpace ℝ (Fin p) :=
   u - ⟪v, u⟫_ℝ • v
@@ -764,6 +799,7 @@ theorem inner_tangentProj {p : ℕ} {v : SphereVec p} (u : EuclideanSpace ℝ (F
 
 /-- Riemannian gradient of $f(V) = \langle M, V^\top V \rangle$ on $(S^{p-1})^n$, with $j$-th
 column $2 P_{v_j^\perp}(g_j(V))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def riemannianGrad {p n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (V : SphereConfig p n)
     (j : Fin n) : EuclideanSpace ℝ (Fin p) :=
   (2 : ℝ) • tangentProj (V j : EuclideanSpace ℝ (Fin p)) (gradVec M (configVecs V) j)
@@ -776,6 +812,7 @@ theorem riemannianGrad_def {p n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (V : Sph
 
 /-- First-order critical point of `bmObjective M` on `SphereConfig p n`:
 $\mathrm{grad}\,f(V) = 0$. -/
+@[nolint defsWithUnderscore]
 def IsCriticalPoint {p n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (V : SphereConfig p n) : Prop :=
   ∀ j : Fin n, riemannianGrad M V j = 0
 
@@ -930,6 +967,7 @@ theorem isCriticalPoint_iff_bmFirstOrderCritical {p n : ℕ} {M : Matrix (Fin n)
     simpa [PiLp.smul_apply, smul_eq_mul] using hjr
 
 /-- Tangent vector predicate at $V \in (S^{p-1})^n$: $U_j \perp V_j$ for every $j$. -/
+@[nolint defsWithUnderscore]
 def IsTangentConfig {p n : ℕ} (V : SphereConfig p n) (U : Fin n → EuclideanSpace ℝ (Fin p)) :
     Prop :=
   ∀ j : Fin n, ⟪(V j : EuclideanSpace ℝ (Fin p)), U j⟫_ℝ = 0
@@ -941,6 +979,7 @@ theorem isTangentConfig_def {p n : ℕ} (V : SphereConfig p n)
 
 /-- Riemannian Hessian quadratic form $\frac{1}{2} \langle U, \nabla_R^2 f(V) U \rangle =
 \sum_{j,l} M_{j,l}\langle U_j, U_l\rangle - \sum_j \langle V_j, g_j(V)\rangle \|U_j\|^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hessianQuad {p n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (V : SphereConfig p n)
     (U : Fin n → EuclideanSpace ℝ (Fin p)) : ℝ :=
   ∑ j : Fin n, ∑ l : Fin n, M j l * ⟪U j, U l⟫_ℝ -
@@ -955,6 +994,7 @@ theorem hessianQuad_def {p n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (V : Sphere
 
 /-- Strict saddle point of `bmObjective M` on `SphereConfig p n`: a first-order critical point
 with a tangent direction of strictly negative Riemannian Hessian curvature. -/
+@[nolint defsWithUnderscore]
 def IsStrictSaddle {p n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (V : SphereConfig p n) : Prop :=
   IsCriticalPoint M V ∧ ∃ U : Fin n → EuclideanSpace ℝ (Fin p), IsTangentConfig V U ∧
     hessianQuad M V U < 0
@@ -1001,7 +1041,7 @@ theorem standing_hypotheses_inhabited :
       Mbar_support := fun i j k hjk ↦ by
         fin_cases i
         · simp [Mbar, M₀]
-        · fin_cases j <;> fin_cases k <;> simp_all [Mbar, M₁, J]
+        · fin_cases j <;> fin_cases k <;> simp [Mbar, M₁] <;> simp [J] at hjk
       cover := fun j ↦ by
         fin_cases j
         · exact ⟨1, by simp [J]⟩
@@ -1056,12 +1096,14 @@ theorem standing_hypotheses_inhabited :
           · rfl
         subst hr1
         rw [hR1] at hj; rw [hR0] at hl
-        fin_cases j <;> fin_cases l <;> simp_all
+        fin_cases j <;> fin_cases l <;>
+          first | exact absurd hj (by decide) | exact absurd hl (by decide) | decide
       · rw [hS0] at hq; simp at hq
     · refine ⟨fun r hr _ _ _ _ ↦ ?_, fun l hl q hq ↦ ?_⟩
       · fin_cases r <;> simp [AgentDecomposition.ch_def] at hr
       · rw [hR1] at hl; rw [hS1] at hq
-        fin_cases l <;> fin_cases q <;> simp_all
+        fin_cases l <;> fin_cases q <;>
+          first | exact absurd hl (by decide) | exact absurd hq (by decide) | decide
   have hMbar0 : d.Mbar 0 = M₀ := rfl
   have hMbar1 : d.Mbar 1 = M₁ := rfl
   have hJ0 : d.J 0 = {1, 2} := rfl
@@ -1074,7 +1116,8 @@ theorem standing_hypotheses_inhabited :
       · rw [hR0] at hj
         rw [hJ0] at hl
         rw [hMbar0, hglob]
-        fin_cases j <;> fin_cases l <;> simp_all [M₀, M₁]
+        fin_cases j <;> fin_cases l <;>
+          first | exact absurd hj (by decide) | exact absurd hl (by decide) | simp [M₀, M₁]
       · rw [hMbar1, hglob]
     · fin_cases i₁ <;> fin_cases i₂ <;> dsimp at hi
       · exact False.elim (hi rfl)
@@ -1082,6 +1125,131 @@ theorem standing_hypotheses_inhabited :
       · right; simp [hMbar0, M₀]
       · exact False.elim (hi rfl)
   exact ⟨d, asyn, hpro, htree, hSR, twoShare_of_uniqueParent htree, hasyn⟩
+
+/-- Concrete connected decomposition with overlapping agents and nonzero shared entries
+satisfying `AssumptionPro`, `UniqueParentTree`, `SRIndice`, `TwoShare`, and `AsynAssump`,
+whereas the literal second clause `∀ i, ∀ j l ∈ J i, Mbar i j l = M j l` fails. -/
+theorem asynAssump_shared_nonzero_inhabited :
+    ∃ (d : AgentDecomposition 2 4),
+      AssumptionPro d 3 ∧ UniqueParentTree d ∧ SRIndice d ∧ TwoShare d ∧ AsynAssump d ∧
+      (∃ (i₁ i₂ : Fin 2) (j l : Fin 4), i₁ ≠ i₂ ∧ j ∈ d.J i₁ ∧ l ∈ d.J i₁ ∧
+        j ∈ d.J i₂ ∧ l ∈ d.J i₂ ∧ d.globalMatrix j l ≠ 0) ∧
+      ¬ (∀ (i : Fin 2) (j l : Fin 4), j ∈ d.J i → l ∈ d.J i →
+          d.Mbar i j l = d.globalMatrix j l) := by
+  let G : SimpleGraph (Fin 2) := SimpleGraph.completeGraph (Fin 2)
+  let J : Fin 2 → Finset (Fin 4) := ![{1, 2, 3}, {0, 1, 2}]
+  let M₀ : Matrix (Fin 4) (Fin 4) ℝ :=
+    Matrix.of fun a b ↦
+      if (a = 1 ∧ b = 2) ∨ (a = 2 ∧ b = 1) ∨ (a = 2 ∧ b = 3) ∨ (a = 3 ∧ b = 2) then 1 else 0
+  let M₁ : Matrix (Fin 4) (Fin 4) ℝ :=
+    Matrix.of fun a b ↦ if (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 0) then 1 else 0
+  let Mbar : Fin 2 → Matrix (Fin 4) (Fin 4) ℝ := ![M₀, M₁]
+  have hconn : G.Connected := ⟨fun i j ↦ by
+    rcases eq_or_ne i j with rfl | hij
+    · exact SimpleGraph.Reachable.refl i
+    · exact SimpleGraph.Adj.reachable (by simp [G, hij])⟩
+  let d : AgentDecomposition 2 4 :=
+    { G := G
+      J := J
+      Mbar := Mbar
+      hm_lt_n := by norm_num
+      G_connected := hconn
+      overlap_adj := fun i j hij _ ↦ by simp [G, hij]
+      Mbar_symm := fun i ↦ by
+        fin_cases i <;> ext a b <;> fin_cases a <;> fin_cases b <;> simp [Mbar, M₀, M₁]
+      Mbar_support := fun i j k hjk ↦ by
+        fin_cases i <;> dsimp [Mbar, M₀, M₁] <;> split_ifs with h <;> simp only [J] at hjk
+        · exfalso; rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+            rcases hjk with h | h <;> simp at h
+        · rfl
+        · exfalso; rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+            rcases hjk with h | h <;> simp at h
+        · rfl
+      cover := fun j ↦ by
+        fin_cases j <;> [exact ⟨1, by simp [J]⟩; exact ⟨0, by simp [J]⟩;
+          exact ⟨0, by simp [J]⟩; exact ⟨0, by simp [J]⟩] }
+  have hJ0 : d.J 0 = {1, 2, 3} := rfl
+  have hJ1 : d.J 1 = {0, 1, 2} := rfl
+  have hpar0 : d.parentSet 0 = ∅ := by
+    ext k; fin_cases k <;> simp [AgentDecomposition.parentSet_def]
+  have hpar1 : d.parentSet 1 = {0} := by
+    ext k; fin_cases k <;> dsimp
+    · simp only [Finset.mem_singleton, AgentDecomposition.mem_parentSet_iff, iff_true]
+      exact ⟨by decide, ⟨1, by simp [hJ0, hJ1]⟩⟩
+    · simp [AgentDecomposition.parentSet_def]
+  have htree : UniqueParentTree d := fun i ↦ by
+    fin_cases i <;> dsimp <;> [rw [hpar0]; rw [hpar1]] <;> simp
+  have hglob : ∀ a b, d.globalMatrix a b = M₀ a b + M₁ a b := fun a b ↦ by
+    rw [AgentDecomposition.globalMatrix_apply, Fin.sum_univ_two]; rfl
+  have hpro : AssumptionPro d 3 :=
+    { M_nonneg := fun j l ↦ by
+        rw [hglob]; dsimp [M₀, M₁]; split_ifs <;> norm_num
+      M_diag_zero := fun j ↦ by
+        rw [hglob]; fin_cases j <;> simp [M₀, M₁]
+      p_gt_sqrt := by rw [Real.sqrt_lt' (by positivity)]; norm_num }
+  have hS0 : d.S_par 0 = ∅ := by rw [AgentDecomposition.S_par_def, hpar0]; simp
+  have hS1 : d.S_par 1 = {1, 2} := by
+    rw [AgentDecomposition.S_par_def, hpar1, Finset.singleton_biUnion, hJ0, hJ1]; decide
+  have hR0 : d.R_par 0 = {1, 2, 3} := by rw [AgentDecomposition.R_par_def, hS0, hJ0]; simp
+  have hR1 : d.R_par 1 = {0} := by rw [AgentDecomposition.R_par_def, hS1, hJ1]; decide
+  have hch0 : d.ch 0 = {1} := by
+    ext r; fin_cases r <;> dsimp
+    · simp [AgentDecomposition.ch_def]
+    · simp only [Finset.mem_singleton, AgentDecomposition.mem_ch_iff, iff_true]
+      exact ⟨by decide, ⟨1, by simp [hJ0, hJ1]⟩⟩
+  have hch1 : d.ch 1 = ∅ := by ext r; fin_cases r <;> simp [AgentDecomposition.ch_def]
+  have hSR : SRIndice d := fun i ↦ by
+    fin_cases i <;> dsimp
+    · refine ⟨fun r hr j hj l hl ↦ ?_, fun l hl q hq ↦ ?_⟩
+      · rw [hch0, Finset.mem_singleton] at hr; subst hr
+        rw [hR1] at hj; rw [hR0] at hl
+        fin_cases j <;> fin_cases l <;>
+          first | exact absurd hj (by decide) | exact absurd hl (by decide) | decide
+      · rw [hS0] at hq; simp at hq
+    · refine ⟨fun r hr _ _ _ _ ↦ ?_, fun l hl q hq ↦ ?_⟩
+      · rw [hch1] at hr; simp at hr
+      · rw [hR1] at hl; rw [hS1] at hq
+        fin_cases l <;> fin_cases q <;>
+          first | exact absurd hl (by decide) | exact absurd hq (by decide) | decide
+  have hasyn : AsynAssump d := by
+    refine ⟨fun i j l hj hl ↦ ?_, fun i₁ i₂ j l hi ↦ ?_⟩
+    · fin_cases i <;> dsimp at hj hl ⊢
+      · rw [hR0] at hj; rw [hJ0] at hl; rw [hglob]
+        change M₀ j l = M₀ j l + M₁ j l
+        rw [eq_comm, add_eq_left]
+        dsimp [M₁]; split_ifs with h
+        · exfalso; rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp at hj hl
+        · rfl
+      · rw [hR1] at hj; rw [hJ1] at hl; rw [hglob]
+        change M₁ j l = M₀ j l + M₁ j l
+        rw [eq_comm, add_eq_right]
+        dsimp [M₀]; split_ifs with h
+        · exfalso; rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp at hj
+        · rfl
+    · fin_cases i₁ <;> fin_cases i₂ <;> dsimp at hi ⊢
+      · exact False.elim (hi rfl)
+      · change M₀ j l = 0 ∨ M₁ j l = 0
+        dsimp [M₀, M₁]; split_ifs with h0 h1
+        · exfalso; rcases h0 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+            rcases h1 with ⟨h, _⟩ | ⟨h, _⟩ <;> contradiction
+        · right; rfl
+        · left; rfl
+        · left; rfl
+      · change M₁ j l = 0 ∨ M₀ j l = 0
+        dsimp [M₀, M₁]; split_ifs with h1 h0
+        · exfalso; rcases h0 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+            rcases h1 with ⟨h, _⟩ | ⟨h, _⟩ <;> contradiction
+        · right; rfl
+        · left; rfl
+        · left; rfl
+      · exact False.elim (hi rfl)
+  have hshared : d.globalMatrix 1 2 ≠ 0 := by rw [hglob]; simp [M₀, M₁]
+  refine ⟨d, hpro, htree, hSR, twoShare_of_uniqueParent htree, hasyn,
+    ⟨0, 1, 1, 2, by decide, by simp [hJ0], by simp [hJ0], by simp [hJ1], by simp [hJ1],
+      hshared⟩,
+    fun hall ↦ ?_⟩
+  have hneq : d.Mbar 1 1 2 = d.globalMatrix 1 2 := hall 1 1 2 (by simp [hJ1]) (by simp [hJ1])
+  rw [hglob] at hneq; change M₁ 1 2 = M₀ 1 2 + M₁ 1 2 at hneq; simp [M₀, M₁] at hneq
 
 end NonVacuity
 

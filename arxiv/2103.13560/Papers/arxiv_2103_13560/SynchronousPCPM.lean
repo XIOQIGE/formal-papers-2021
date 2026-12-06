@@ -22,56 +22,56 @@ terms in Equations (16)–(17) of `arXiv:2103.13560v1`, in Lean with standard Le
 ## Main declarations
 
 - **Synchronous $N$-block and $2$-block PCPM algorithms**:
-  - `Papers.«arxiv-2103.13560».PCPMState`, `Papers.«arxiv-2103.13560».pcpmPredictorGam`,
-    `Papers.«arxiv-2103.13560».pcpmPredictorNu`, `Papers.«arxiv-2103.13560».pcpmPrimalBlockObj`,
-    `Papers.«arxiv-2103.13560».pcpmPrimalStep`, `Papers.«arxiv-2103.13560».pcpmCorrectorLam`,
-    `Papers.«arxiv-2103.13560».pcpmCorrectorMu`, `Papers.«arxiv-2103.13560».pcpmStep`,
-    `Papers.«arxiv-2103.13560».pcpmIter`,
-    `Papers.«arxiv-2103.13560».twoBlock_eq_pcpm`,
-    `Papers.«arxiv-2103.13560».twoBlockProxAugLagrangian`,
-    `Papers.«arxiv-2103.13560».twoBlockPrimalObj`,
-    `Papers.«arxiv-2103.13560».twoBlockPrimalObj_eq_sum_pcpmPrimalBlockObj`,
-    `Papers.«arxiv-2103.13560».isMinOn_twoBlockPrimalObj_iff`.
+  - `Papers.arxiv_2103_13560.PCPMState`, `Papers.arxiv_2103_13560.pcpmPredictorGam`,
+    `Papers.arxiv_2103_13560.pcpmPredictorNu`, `Papers.arxiv_2103_13560.pcpmPrimalBlockObj`,
+    `Papers.arxiv_2103_13560.pcpmPrimalStep`, `Papers.arxiv_2103_13560.pcpmCorrectorLam`,
+    `Papers.arxiv_2103_13560.pcpmCorrectorMu`, `Papers.arxiv_2103_13560.pcpmStep`,
+    `Papers.arxiv_2103_13560.pcpmIter`,
+    `Papers.arxiv_2103_13560.twoBlock_eq_pcpm`,
+    `Papers.arxiv_2103_13560.twoBlockProxAugLagrangian`,
+    `Papers.arxiv_2103_13560.twoBlockPrimalObj`,
+    `Papers.arxiv_2103_13560.twoBlockPrimalObj_eq_sum_pcpmPrimalBlockObj`,
+    `Papers.arxiv_2103_13560.isMinOn_twoBlockPrimalObj_iff`.
 - **Dual proximal characterization, one-step distance estimates, and `b ≠ 0` counterexamples**:
-  - `Papers.«arxiv-2103.13560».dualProxObj`, `Papers.«arxiv-2103.13560».dualFeasibleSet`,
-    `Papers.«arxiv-2103.13560».isMinOn_dualProxObj_predictor_iff`,
-    `Papers.«arxiv-2103.13560».isMinOn_dualProxObj_corrector_iff`.
-  - `Papers.«arxiv-2103.13560».pcpm_primal_dist_le`,
-    `Papers.«arxiv-2103.13560».pcpm_dual_dist_le`,
-    `Papers.«arxiv-2103.13560».pcpm_combined_dist_le`,
-    `Papers.«arxiv-2103.13560».pcpm_primal_dist_le_of_b_eq_zero`,
-    `Papers.«arxiv-2103.13560».pcpm_dual_dist_le_of_b_eq_zero`.
-  - `Papers.«arxiv-2103.13560».exists_counterexample_printed_primal_dist`,
-    `Papers.«arxiv-2103.13560».exists_counterexample_printed_dual_dist`.
+  - `Papers.arxiv_2103_13560.dualProxObj`, `Papers.arxiv_2103_13560.dualFeasibleSet`,
+    `Papers.arxiv_2103_13560.isMinOn_dualProxObj_predictor_iff`,
+    `Papers.arxiv_2103_13560.isMinOn_dualProxObj_corrector_iff`.
+  - `Papers.arxiv_2103_13560.pcpm_primal_dist_le`,
+    `Papers.arxiv_2103_13560.pcpm_dual_dist_le`,
+    `Papers.arxiv_2103_13560.pcpm_combined_dist_le`,
+    `Papers.arxiv_2103_13560.pcpm_primal_dist_le_of_b_eq_zero`,
+    `Papers.arxiv_2103_13560.pcpm_dual_dist_le_of_b_eq_zero`.
+  - `Papers.arxiv_2103_13560.exists_counterexample_printed_primal_dist`,
+    `Papers.arxiv_2103_13560.exists_counterexample_printed_dual_dist`.
 
 ## Source correspondence
 
-- Two-block linearly constrained PCPM `\label{sec: 2-PCPM}` (`\label{eq: 2_block CP Problem Form}`,
-  `\label{eq: proximal point primal minimization}`, `\label{eq:PCPM_Predictor}`,
-  `\label{eq: PCPM primal minimization}`, `\label{eq:PCPM_Corrector}`):
+- Two-block linearly constrained PCPM `sec: 2-PCPM` (`eq: 2_block CP Problem Form`,
+  `eq: proximal point primal minimization`, `eq:PCPM_Predictor`,
+  `eq: PCPM primal minimization`, `eq:PCPM_Corrector`):
   `twoBlockLagrangian`, `twoBlockProxAugLagrangian`, `twoBlockPredictor`, `twoBlockPrimalObj`,
   `twoBlockCorrector`, `twoBlock_eq_pcpm`, `twoBlockPrimalObj_eq_sum_pcpmPrimalBlockObj`,
   `isMinOn_twoBlockPrimalObj_iff`.
-- Synchronous $N$-block PCPM `\label{alg: N-PCPM}` (`\label{eq: N-block PCPM predictor update}`,
-  `\label{eq: N-block PCPM primal minimization}`, `\label{eq: N-block PCPM corrector update}`):
+- Synchronous $N$-block PCPM `alg: N-PCPM` (`eq: N-block PCPM predictor update`,
+  `eq: N-block PCPM primal minimization`, `eq: N-block PCPM corrector update`):
   `PCPMState`, `pcpmPredictorGam`, `pcpmPredictorNu`, `pcpmPrimalBlockObj`,
   `existsUnique_isMinOn_pcpmPrimalBlockObj`, `pcpmPrimalStep`, `pcpmCorrectorLam`,
   `pcpmCorrectorMu`, `pcpmStep`, `pcpmIter`.
-- Dual proximal equivalence `\label{lem: Dual}`: `isMinOn_dualProxObj_predictor_iff`,
+- Dual proximal equivalence `lem: Dual`: `isMinOn_dualProxObj_predictor_iff`,
   `isMinOn_dualProxObj_corrector_iff`.
-- One-step distance estimates `\label{prop: distance}` (`\label{eq: N-PCPM Primal Distance}`,
-  `\label{eq: N-PCPM Dual Distance}`) and Appendix `\label{app: N-PCPM Proof_1}` / Equation (39)
-  (`\label{eq: substitution}`): `pcpm_primal_dist_le`, `pcpm_dual_dist_le`, `pcpm_combined_dist_le`.
+- One-step distance estimates `prop: distance` (`eq: N-PCPM Primal Distance`,
+  `eq: N-PCPM Dual Distance`) and Appendix `app: N-PCPM Proof_1` / Equation (39)
+  (`eq: substitution`): `pcpm_primal_dist_le`, `pcpm_dual_dist_le`, `pcpm_combined_dist_le`.
 
 ## Formalization Notes
 
-- In Proposition 2.3 (`\label{prop: distance}`, Equations (16) and (17) in `arXiv:2103.13560v1`),
+- In Proposition 2.3 (`prop: distance`, Equations (16) and (17) in `arXiv:2103.13560v1`),
   expanding the Lagrangian inner products from Appendix A.1 omits the inhomogeneous right-hand side
   $- \mathbf{b}$, writing $\sum_{i=1}^N A_i \mathbf{x}_i^{k+1}$ and
   $\sum_{i=1}^N A_i \mathbf{x}_i^k$ where $\sum_{i=1}^N A_i \mathbf{x}_i^{k+1} - \mathbf{b}$ and
   $\sum_{i=1}^N A_i \mathbf{x}_i^k - \mathbf{b}$ are required when $\mathbf{b} \neq \mathbf{0}$.
   When Equations (16) and (17) are summed in Appendix A.2 Equation (39)
-  (`\label{eq: substitution}`), the missing $- \mathbf{b}$ terms cancel identically, so Equation
+  (`eq: substitution`), the missing $- \mathbf{b}$ terms cancel identically, so Equation
   (39) and all downstream
   convergence results hold unchanged. We prove the repaired inequalities `pcpm_primal_dist_le` and
   `pcpm_dual_dist_le`, their `b = 0` specializations, the unconditional combined estimate
@@ -80,7 +80,7 @@ terms in Equations (16)–(17) of `arXiv:2103.13560v1`, in Lean with standard Le
   size).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Matrix Metric Set Topology
 open scoped InnerProductSpace Matrix.Norms.L2Operator NNReal
@@ -92,7 +92,7 @@ namespace Papers.arxiv_2103_13560
 section SynchronousPCPMAlgorithm
 
 /-- Primal-dual iterate state $(\mathbf{x}^k, \bm{\lambda}^k, \bm{\mu}^k)$ of synchronous
-$N$-block PCPM. -/
+$N$-block PCPM (Algorithm 1, `alg: N-PCPM`, `main.tex:226-240`). -/
 structure PCPMState (N m M : ℕ) (n : Fin N → ℕ) where
   /-- Block primal iterate $\mathbf{x}^k$. -/
   x : BlockVec n
@@ -101,6 +101,8 @@ structure PCPMState (N m M : ℕ) (n : Fin N → ℕ) where
   /-- Inequality multiplier iterate $\bm{\mu}^k \in \mathbb{R}^M$. -/
   mu : EuclideanSpace ℝ (Fin M)
 
+attribute [nolint defsWithUnderscore] PCPMState.x PCPMState.lam PCPMState.mu
+
 @[ext]
 theorem PCPMState.ext {N m M : ℕ} {n : Fin N → ℕ} {s₁ s₂ : PCPMState N m M n}
     (hx : s₁.x = s₂.x) (hlam : s₁.lam = s₂.lam) (hmu : s₁.mu = s₂.mu) : s₁ = s₂ := by
@@ -108,9 +110,10 @@ theorem PCPMState.ext {N m M : ℕ} {n : Fin N → ℕ} {s₁ s₂ : PCPMState N
 
 variable {N m M : ℕ} {n : Fin N → ℕ}
 
-/-- Equality multiplier predictor update $\bm{\gamma}^{k+1} = \bm{\lambda}^k +
+/-- Equality multiplier predictor update (`eq: N-block PCPM predictor update`,
+`main.tex:199-205`): $\bm{\gamma}^{k+1} = \bm{\lambda}^k +
 \rho(\sum_{i=1}^N A_i \mathbf{x}_i^k - \mathbf{b})$. -/
-noncomputable def pcpmPredictorGam (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ)
+@[expose] noncomputable def pcpmPredictorGam (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (ρ : ℝ) (x : BlockVec n)
     (lam : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin m) :=
   lam + ρ • (linearCoupling A x - b)
@@ -119,9 +122,10 @@ theorem pcpmPredictorGam_def (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (ρ : ℝ) (x : BlockVec n) (lam : EuclideanSpace ℝ (Fin m)) :
     pcpmPredictorGam A b ρ x lam = lam + ρ • (linearCoupling A x - b) := rfl
 
-/-- Inequality multiplier predictor update $\nu_j^{k+1} = \Pi_{\mathbb{R}_+}[\mu_j^k +
+/-- Inequality multiplier predictor update (`eq: N-block PCPM predictor update`,
+`main.tex:199-205`): $\nu_j^{k+1} = \Pi_{\mathbb{R}_+}[\mu_j^k +
 \rho \sum_{i=1}^N g_{ji}(\mathbf{x}_i^k)]$. -/
-noncomputable def pcpmPredictorNu
+@[expose] noncomputable def pcpmPredictorNu
     (g : Fin M → ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
     (ρ : ℝ) (x : BlockVec n) (mu : EuclideanSpace ℝ (Fin M)) : EuclideanSpace ℝ (Fin M) :=
   projNonnegVec (mu + ρ • WithLp.toLp 2 (fun j ↦ ∑ i : Fin N, g j i (x i)))
@@ -143,7 +147,7 @@ theorem pcpmPredictorNu_mem_nonnegOrthant
     pcpmPredictorNu g ρ x mu ∈ nonnegOrthant M := projNonnegVec_mem_nonnegOrthant _
 
 /-- Blockwise primal proximal objective for block $i$ in synchronous $N$-block PCPM. -/
-noncomputable def pcpmPrimalBlockObj
+@[expose] noncomputable def pcpmPrimalBlockObj
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
     (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ)
     (g : Fin M → ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
@@ -213,8 +217,9 @@ theorem existsUnique_isMinOn_pcpmPrimalBlockObj
     (hfi_cont.add (Continuous.continuousOn (by fun_prop))).add (hcont_sum Finset.univ)
   exact existsUnique_isMinOn_prox hXi_ne hXi_closed hconv hcont hρ (xk i)
 
-/-- Parallel primal minimization step $\mathbf{x}^{k+1}$ of synchronous $N$-block PCPM. -/
-noncomputable def pcpmPrimalStep
+/-- Parallel primal minimization step $\mathbf{x}^{k+1}$ of synchronous $N$-block PCPM
+(`eq: N-block PCPM primal minimization`, `main.tex:209-215`). -/
+@[expose] noncomputable def pcpmPrimalStep
     (X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i))))
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
     (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ)
@@ -282,7 +287,7 @@ theorem isMinOn_lagrangian_add_prox_of_forall_isMinOn
 
 /-- Equality multiplier corrector update $\bm{\lambda}^{k+1} = \bm{\lambda}^k +
 \rho(\sum_{i=1}^N A_i \mathbf{x}_i^{k+1} - \mathbf{b})$. -/
-noncomputable def pcpmCorrectorLam (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ)
+@[expose] noncomputable def pcpmCorrectorLam (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (ρ : ℝ) (xNext : BlockVec n)
     (lam : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin m) :=
   lam + ρ • (linearCoupling A xNext - b)
@@ -294,7 +299,7 @@ theorem pcpmCorrectorLam_def (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ)
 
 /-- Inequality multiplier corrector update $\mu_j^{k+1} = \Pi_{\mathbb{R}_+}[\mu_j^k +
 \rho \sum_{i=1}^N g_{ji}(\mathbf{x}_i^{k+1})]$. -/
-noncomputable def pcpmCorrectorMu
+@[expose] noncomputable def pcpmCorrectorMu
     (g : Fin M → ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
     (ρ : ℝ) (xNext : BlockVec n) (mu : EuclideanSpace ℝ (Fin M)) : EuclideanSpace ℝ (Fin M) :=
   projNonnegVec (mu + ρ • WithLp.toLp 2 (fun j ↦ ∑ i : Fin N, g j i (xNext i)))
@@ -315,8 +320,9 @@ theorem pcpmCorrectorMu_mem_nonnegOrthant
     (ρ : ℝ) (xNext : BlockVec n) (mu : EuclideanSpace ℝ (Fin M)) :
     pcpmCorrectorMu g ρ xNext mu ∈ nonnegOrthant M := projNonnegVec_mem_nonnegOrthant _
 
-/-- One full predictor-primal-corrector iteration of synchronous $N$-block PCPM. -/
-noncomputable def pcpmStep
+/-- One full predictor-primal-corrector iteration of synchronous $N$-block PCPM
+(Algorithm 1, `alg: N-PCPM`, `main.tex:226-240`). -/
+@[expose] noncomputable def pcpmStep
     (X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i))))
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
     (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ) (b : EuclideanSpace ℝ (Fin m))
@@ -344,8 +350,8 @@ theorem pcpmStep_def
         mu := pcpmCorrectorMu g ρ xNext s.mu } := rfl
 
 /-- Trajectory $\{\mathbf{x}^k, \bm{\lambda}^k, \bm{\mu}^k\}_{k \ge 0}$ generated by synchronous
-$N$-block PCPM. -/
-noncomputable def pcpmIter
+$N$-block PCPM (Algorithm 1, `alg: N-PCPM`, `main.tex:226-240`). -/
+@[expose] noncomputable def pcpmIter
     (X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i))))
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
     (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ) (b : EuclideanSpace ℝ (Fin m))
@@ -371,35 +377,38 @@ theorem pcpmIter_succ
     (ρ : ℝ) (s₀ : PCPMState N m M n) (k : ℕ) :
     pcpmIter X f A b g ρ s₀ (k + 1) = pcpmStep X f A b g ρ (pcpmIter X f A b g ρ s₀ k) := rfl
 
+attribute [nolint defsWithUnderscore] pcpmPredictorGam pcpmPredictorNu pcpmPrimalBlockObj
+  pcpmPrimalStep pcpmCorrectorLam pcpmCorrectorMu pcpmStep pcpmIter
+
 end SynchronousPCPMAlgorithm
 
 section TwoBlockPCPM
 
 /-- Block dimension map `![n₁, n₂]` for the $2$-block linearly constrained PCPM problem. -/
-def twoBlockDim (n₁ n₂ : ℕ) : Fin 2 → ℕ := ![n₁, n₂]
+@[expose, nolint defsWithUnderscore] def twoBlockDim (n₁ n₂ : ℕ) : Fin 2 → ℕ := ![n₁, n₂]
 
 @[simp] theorem twoBlockDim_zero (n₁ n₂ : ℕ) : twoBlockDim n₁ n₂ 0 = n₁ := rfl
 @[simp] theorem twoBlockDim_one (n₁ n₂ : ℕ) : twoBlockDim n₁ n₂ 1 = n₂ := rfl
 
 /-- Two-block coupling matrix family `(A₁, A₂)`. -/
-def twoBlockMatrices {m n₁ n₂ : ℕ} (A₁ : Matrix (Fin m) (Fin n₁) ℝ)
+@[expose] def twoBlockMatrices {m n₁ n₂ : ℕ} (A₁ : Matrix (Fin m) (Fin n₁) ℝ)
     (A₂ : Matrix (Fin m) (Fin n₂) ℝ) : ∀ i : Fin 2, Matrix (Fin m) (Fin (twoBlockDim n₁ n₂ i)) ℝ
   | 0 => A₁
   | 1 => A₂
 
 /-- Two-block objective functions `(f₁, f₂)`. -/
-def twoBlockObjs {n₁ n₂ : ℕ} (f₁ : EuclideanSpace ℝ (Fin n₁) → ℝ)
+@[expose] def twoBlockObjs {n₁ n₂ : ℕ} (f₁ : EuclideanSpace ℝ (Fin n₁) → ℝ)
     (f₂ : EuclideanSpace ℝ (Fin n₂) → ℝ) :
     ∀ i : Fin 2, EuclideanSpace ℝ (Fin (twoBlockDim n₁ n₂ i)) → ℝ
   | 0 => f₁
   | 1 => f₂
 
 /-- Empty inequality family $M = 0$ for purely linearly constrained problems. -/
-def emptyIneq {N : ℕ} (n : Fin N → ℕ) :
+@[expose, nolint defsWithUnderscore] def emptyIneq {N : ℕ} (n : Fin N → ℕ) :
     Fin 0 → ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ := fun j ↦ Fin.elim0 j
 
 /-- Lagrangian of the $2$-block linearly constrained optimization problem. -/
-noncomputable def twoBlockLagrangian {m n₁ n₂ : ℕ}
+@[expose] noncomputable def twoBlockLagrangian {m n₁ n₂ : ℕ}
     (f₁ : EuclideanSpace ℝ (Fin n₁) → ℝ) (f₂ : EuclideanSpace ℝ (Fin n₂) → ℝ)
     (A₁ : Matrix (Fin m) (Fin n₁) ℝ) (A₂ : Matrix (Fin m) (Fin n₂) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (x₁ : EuclideanSpace ℝ (Fin n₁))
@@ -407,14 +416,14 @@ noncomputable def twoBlockLagrangian {m n₁ n₂ : ℕ}
   f₁ x₁ + f₂ x₂ + ⟪lam, toEuclideanCLM A₁ x₁ + toEuclideanCLM A₂ x₂ - b⟫_ℝ
 
 /-- Two-block equality multiplier predictor update. -/
-noncomputable def twoBlockPredictor {m n₁ n₂ : ℕ}
+@[expose] noncomputable def twoBlockPredictor {m n₁ n₂ : ℕ}
     (A₁ : Matrix (Fin m) (Fin n₁) ℝ) (A₂ : Matrix (Fin m) (Fin n₂) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (ρ : ℝ) (x₁ : EuclideanSpace ℝ (Fin n₁))
     (x₂ : EuclideanSpace ℝ (Fin n₂)) (lam : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin m) :=
   lam + ρ • (toEuclideanCLM A₁ x₁ + toEuclideanCLM A₂ x₂ - b)
 
 /-- Two-block equality multiplier corrector update. -/
-noncomputable def twoBlockCorrector {m n₁ n₂ : ℕ}
+@[expose] noncomputable def twoBlockCorrector {m n₁ n₂ : ℕ}
     (A₁ : Matrix (Fin m) (Fin n₁) ℝ) (A₂ : Matrix (Fin m) (Fin n₂) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (ρ : ℝ) (x₁Next : EuclideanSpace ℝ (Fin n₁))
     (x₂Next : EuclideanSpace ℝ (Fin n₂)) (lam : EuclideanSpace ℝ (Fin m)) :
@@ -447,7 +456,7 @@ $\mathcal{L}_\rho(\mathbf{x}_1, \mathbf{x}_2, \bm{\lambda}^k) =
 \mathcal{L}(\mathbf{x}_1, \mathbf{x}_2, \bm{\lambda}^k) + \frac{\rho}{2}\lVert A_1 \mathbf{x}_1 +
 A_2 \mathbf{x}_2 - \mathbf{b}\rVert_2^2 + \frac{1}{2\rho}\lVert \mathbf{x}_1 - \mathbf{x}_1^k
 \rVert_2^2 + \frac{1}{2\rho}\lVert \mathbf{x}_2 - \mathbf{x}_2^k \rVert_2^2$. -/
-noncomputable def twoBlockProxAugLagrangian {m n₁ n₂ : ℕ}
+@[expose] noncomputable def twoBlockProxAugLagrangian {m n₁ n₂ : ℕ}
     (f₁ : EuclideanSpace ℝ (Fin n₁) → ℝ) (f₂ : EuclideanSpace ℝ (Fin n₂) → ℝ)
     (A₁ : Matrix (Fin m) (Fin n₁) ℝ) (A₂ : Matrix (Fin m) (Fin n₂) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (ρ : ℝ)
@@ -474,7 +483,7 @@ theorem twoBlockProxAugLagrangian_def {m n₁ n₂ : ℕ}
 $f_1(\mathbf{x}_1) + f_2(\mathbf{x}_2) + \langle \bm{\mu}^{k+1}, A_1 \mathbf{x}_1 +
 A_2 \mathbf{x}_2 - \mathbf{b} \rangle + \frac{1}{2\rho}\lVert \mathbf{x}_1 - \mathbf{x}_1^k
 \rVert_2^2 + \frac{1}{2\rho}\lVert \mathbf{x}_2 - \mathbf{x}_2^k \rVert_2^2$. -/
-noncomputable def twoBlockPrimalObj {m n₁ n₂ : ℕ}
+@[expose] noncomputable def twoBlockPrimalObj {m n₁ n₂ : ℕ}
     (f₁ : EuclideanSpace ℝ (Fin n₁) → ℝ) (f₂ : EuclideanSpace ℝ (Fin n₂) → ℝ)
     (A₁ : Matrix (Fin m) (Fin n₁) ℝ) (A₂ : Matrix (Fin m) (Fin n₂) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (ρ : ℝ)
@@ -592,6 +601,9 @@ theorem isMinOn_twoBlockPrimalObj_iff {m n₁ n₂ : ℕ}
     have hm1 : obj 1 (xStar 1) ≤ obj 1 p.2 := hmin 1 (Set.mem_univ p.2)
     linarith
 
+attribute [nolint defsWithUnderscore] twoBlockMatrices twoBlockObjs twoBlockLagrangian
+  twoBlockPredictor twoBlockCorrector twoBlockProxAugLagrangian twoBlockPrimalObj
+
 end TwoBlockPCPM
 
 /-! ### 2. Dual Proximal Equivalence, Distance Estimates, and `b ≠ 0` Counterexamples -/
@@ -601,6 +613,7 @@ section DualAndDistance
 variable {N m M : ℕ} {n : Fin N → ℕ}
 
 /-- Feasible dual domain $\mathbb{R}^m \times \mathbb{R}_+^M$. -/
+@[expose, nolint defsWithUnderscore]
 def dualFeasibleSet (m M : ℕ) : Set (EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin M)) :=
   {p | p.2 ∈ nonnegOrthant M}
 
@@ -614,6 +627,7 @@ theorem convex_dualFeasibleSet (m M : ℕ) : Convex ℝ (dualFeasibleSet m M) :=
 /-- Dual proximal objective $-\mathcal{L}(\mathbf{x}, \bm{\lambda}, \bm{\mu}) +
 \frac{1}{2\rho}\lVert \bm{\lambda} - \bm{\lambda}^k \rVert_2^2 +
 \frac{1}{2\rho}\lVert \bm{\mu} - \bm{\mu}^k \rVert_2^2$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def dualProxObj
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
     (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ) (b : EuclideanSpace ℝ (Fin m))
@@ -731,9 +745,9 @@ private lemma isMinOn_dualProxObj_iff
   · rintro rfl
     exact ⟨hTarget_mem, hTarget_min⟩
 
-/-- **Dual proximal characterization of the predictor step**: for $\rho > 0$,
-$(\bm{\gamma}^{k+1}, \bm{\nu}^{k+1})$ is the unique minimizer of
-$-\mathcal{L}(\mathbf{x}^k, \bm{\lambda}, \bm{\mu}) +
+/-- **Dual proximal characterization of the predictor step** (Lemma 2.2, `lem: Dual`,
+`main.tex:270-280`): for $\rho > 0$, $(\bm{\gamma}^{k+1}, \bm{\nu}^{k+1})$ is the unique minimizer
+of $-\mathcal{L}(\mathbf{x}^k, \bm{\lambda}, \bm{\mu}) +
 \frac{1}{2\rho}\lVert \bm{\lambda} - \bm{\lambda}^k \rVert_2^2 +
 \frac{1}{2\rho}\lVert \bm{\mu} - \bm{\mu}^k \rVert_2^2$ over
 $(\bm{\lambda}, \bm{\mu}) \in \mathbb{R}^m \times \mathbb{R}_+^M$. -/
@@ -749,9 +763,9 @@ theorem isMinOn_dualProxObj_predictor_iff
       pHat = (pcpmPredictorGam A b ρ xk lamk, pcpmPredictorNu g ρ xk muk) :=
   isMinOn_dualProxObj_iff f A b g hρ xk lamk muk pHat
 
-/-- **Dual proximal characterization of the corrector step**: for $\rho > 0$,
-$(\bm{\lambda}^{k+1}, \bm{\mu}^{k+1})$ is the unique minimizer of
-$-\mathcal{L}(\mathbf{x}^{k+1}, \bm{\lambda}, \bm{\mu}) +
+/-- **Dual proximal characterization of the corrector step** (Lemma 2.2, `lem: Dual`,
+`main.tex:270-280`): for $\rho > 0$, $(\bm{\lambda}^{k+1}, \bm{\mu}^{k+1})$ is the unique minimizer
+of $-\mathcal{L}(\mathbf{x}^{k+1}, \bm{\lambda}, \bm{\mu}) +
 \frac{1}{2\rho}\lVert \bm{\lambda} - \bm{\lambda}^k \rVert_2^2 +
 \frac{1}{2\rho}\lVert \bm{\mu} - \bm{\mu}^k \rVert_2^2$ over
 $(\bm{\lambda}, \bm{\mu}) \in \mathbb{R}^m \times \mathbb{R}_+^M$. -/
@@ -856,9 +870,10 @@ theorem dual_prox_three_point_le
   rw [hlag_diff]
   linarith
 
-/-- **Primal one-step distance inequality**: for any saddle point
-$(\mathbf{x}^*, \bm{\lambda}^*, \bm{\mu}^*)$, arbitrary $\mathbf{b} \in \mathbb{R}^m$, and
-$\rho > 0$,
+/-- **Primal one-step distance inequality** (Proposition 2.3, `prop: distance`,
+`eq: N-PCPM Primal Distance`, `main.tex:282-289`, with $-\mathbf{b}$ restored): for any
+saddle point $(\mathbf{x}^*, \bm{\lambda}^*, \bm{\mu}^*)$, arbitrary
+$\mathbf{b} \in \mathbb{R}^m$, and $\rho > 0$,
 $\sum_{i=1}^N \lVert \mathbf{x}_i^{k+1} - \mathbf{x}_i^* \rVert_2^2 \le
 \sum_{i=1}^N \lVert \mathbf{x}_i^k - \mathbf{x}_i^* \rVert_2^2 -
 \sum_{i=1}^N \lVert \mathbf{x}_i^{k+1} - \mathbf{x}_i^k \rVert_2^2 +
@@ -967,8 +982,10 @@ theorem pcpm_primal_dist_le_of_b_eq_zero
   simpa only [sub_zero] using pcpm_primal_dist_le hs hX_ne hX_closed hf_conv hf_cont
     hg_conv hg_cont hρ s
 
-/-- **Dual one-step distance inequality**: for $\rho > 0$, arbitrary $\mathbf{b} \in \mathbb{R}^m$,
-and any $\bm{\lambda}^* \in \mathbb{R}^m$, $\bm{\mu}^* \in \mathbb{R}_+^M$,
+/-- **Dual one-step distance inequality** (Proposition 2.3, `prop: distance`,
+`eq: N-PCPM Dual Distance`, `main.tex:291-299`, with $-\mathbf{b}$ restored): for
+$\rho > 0$, arbitrary $\mathbf{b} \in \mathbb{R}^m$, and any $\bm{\lambda}^* \in \mathbb{R}^m$,
+$\bm{\mu}^* \in \mathbb{R}_+^M$,
 $\lVert \bm{\lambda}^{k+1} - \bm{\lambda}^* \rVert_2^2 +
 \lVert \bm{\mu}^{k+1} - \bm{\mu}^* \rVert_2^2 \le
 \lVert \bm{\lambda}^k - \bm{\lambda}^* \rVert_2^2 +
@@ -1060,9 +1077,9 @@ theorem pcpm_dual_dist_le_of_b_eq_zero
           ∑ i : Fin N, g j i (sNext.x i)) := by
   simpa only [sub_zero] using pcpm_dual_dist_le X f A 0 g lamStar hmuStar hρ s
 
-/-- **Combined primal-dual one-step distance inequality**: summing `pcpm_primal_dist_le` and
-`pcpm_dual_dist_le` cancels the $-\mathbf{b}$ terms identically for every
-$\mathbf{b} \in \mathbb{R}^m$, showing that
+/-- **Combined primal-dual one-step distance inequality** (`eq: substitution`,
+`main.tex:772-777`): summing `pcpm_primal_dist_le` and `pcpm_dual_dist_le` cancels the
+$-\mathbf{b}$ terms identically for every $\mathbf{b} \in \mathbb{R}^m$, showing that
 $\sum_{i=1}^N \lVert \mathbf{x}_i^{k+1} - \mathbf{x}_i^* \rVert_2^2 +
 \lVert \bm{\lambda}^{k+1} - \bm{\lambda}^* \rVert_2^2 +
 \lVert \bm{\mu}^{k+1} - \bm{\mu}^* \rVert_2^2$ decreases up to the cross difference terms

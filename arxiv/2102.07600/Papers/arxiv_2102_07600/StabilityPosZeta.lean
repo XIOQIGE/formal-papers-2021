@@ -26,37 +26,37 @@ piecewise-constant stretched motions when `ζ > 0`, together with maximal existe
 `T(ζ) = (N₁ - τ) / ζ`, in both pointwise and `sSup` forms), finite-time inextensibility
 (`σ(t) → ∞`) and tension blow-up (`N(s, t) → ∞` as `t → T(ζ)⁻`), and a concrete witness with
 `0 < B < ε`. Counterexamples demonstrating each repair against the printed Theorem 4.3 live in
-`Papers/arxiv-2102.07600/StabilityPosZetaErrata.lean`.
+`Papers/arxiv_2102_07600/StabilityPosZetaErrata.lean`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2102.07600».posZeta_asymptotic_stability`,
-  `Papers.«arxiv-2102.07600».posZeta_asymptotic_stability_sSup`: repaired Theorem 4.3 establishing
+- `Papers.arxiv_2102_07600.posZeta_asymptotic_stability`,
+  `Papers.arxiv_2102_07600.posZeta_asymptotic_stability_sSup`: repaired Theorem 4.3 establishing
   `T_+ = T(ζ)`, asymptotic shock speed `σ₁_inf`, and sharp `(T(ζ) - t)` decay/growth bounds in
   pointwise and `sSup` forms.
-- `Papers.«arxiv-2102.07600».posZeta_shock_front_blowup`,
-  `Papers.«arxiv-2102.07600».posZeta_tension_blowup`: finite-time full inextensibility and
+- `Papers.arxiv_2102_07600.posZeta_shock_front_blowup`,
+  `Papers.arxiv_2102_07600.posZeta_tension_blowup`: finite-time full inextensibility and
   tension blow-up corollaries as `t → T(ζ)⁻`.
-- `Papers.«arxiv-2102.07600».posZeta_asymptotic_stability_nonvacuous`: concrete non-vacuity
+- `Papers.arxiv_2102_07600.posZeta_asymptotic_stability_nonvacuous`: concrete non-vacuity
   witness on `StringParams.examplePosZeta` with strictly positive perturbation `0 < B < ε`.
 
 ## Source correspondence
 
 - Repaired Theorem 4.3 and bootstrap proof:
   `LongMotionSLStrings2.tex`, Section 4.2, Theorem 4.3
-  (`\label{t:asymptotic_stability_poszeta}`, `\label{eq:pertubation_g02}`,
-  `\label{eq:asymptotic2}`, `\label{eq:data_pert}`–`\label{eq:chi_pert_Tzeta}`).
+  (`t:asymptotic_stability_poszeta`, `eq:pertubation_g02`,
+  `eq:asymptotic2`, `eq:data_pert`–`eq:chi_pert_Tzeta`).
 - Finite-time full inextensibility and tension blow-up: Abstract and Section 1.
 
 ## Formalization Notes
 
-- In Theorem 4.3 (`\label{t:asymptotic_stability_poszeta}`; see also
-  `Papers/arxiv-2102.07600/StabilityPosZetaErrata.lean`):
+- In Theorem 4.3 (`t:asymptotic_stability_poszeta`; see also
+  `Papers/arxiv_2102_07600/StabilityPosZetaErrata.lean`):
   (a) `ε₀` and `C` must depend on `r > 0`;
   (b) the perturbation norm `B` must subtract `ζ (s - σ₀) + σ₁ (N₁ - τ)` from `χ₁(s)` and `ζ`
   from `χ₁'(s)`, and require boundedness of the weighted pointwise expression on `[σ₀, ∞)`;
   (c) the inextensible-segment reference tension must include the leading `ζ t + τ` term
-  matching `\label{eq:solutions_g0}`;
+  matching `eq:solutions_g0`;
   (d) the mixed derivative bound must subtract `ζ` from `χ_{st}(s, t)`, since `χ_{st}(s, t) → ζ`
   as `s → ∞` and equals `ζ > 0` even on the unperturbed piecewise-constant solution (`B = 0`).
 -/
@@ -503,12 +503,13 @@ private theorem posZeta_stability_core (p : StringParams) (hζ : 0 < p.ζ)
         (hmax.isShockSolutionOnIco.on_Icc hT'0 hT'_plus) hBdd ⟨ht.1, ht_lt_T'.le⟩ ht.2 hs
         hσ₁_inf_gt hboot_t.2.2.1 hboot_t.2.2.2.1 hB_half hB_u1 hK4_le
 
-/-- Orbital asymptotic stability for `ζ > 0`: for any `(σ₀, σ₁) ∈ (0, ∞) × (1, ∞)` and `r > 0`,
-there exist `ε₀ > 0` and `C > 0` (depending on `p`, `σ₀`, `σ₁`, `r`) such that for every `ε < ε₀`
-and any classical shock front initial data with bounded centered weighted perturbation norm
-`B < ε`, the maximal classical shock solution exists on `[0, p.finalTime)` (`T_+ = T(ζ)`) and
-satisfies sharp `(T(ζ) - t)` decay/growth bounds toward a piecewise-constant stretched motion with
-asymptotic speed `σ₁_inf > 1`. -/
+/-- Theorem 4.3 (`t:asymptotic_stability_poszeta`, `LongMotionSLStrings2.tex:1388-1415`),
+repaired orbital asymptotic stability for `ζ > 0`: for any `(σ₀, σ₁) ∈ (0, ∞) × (1, ∞)` and
+`r > 0`, there exist `ε₀ > 0` and `C > 0` (depending on `p`, `σ₀`, `σ₁`, `r`) such that for every
+`ε < ε₀` and any classical shock front initial data with bounded centered weighted perturbation
+norm `B < ε`, the maximal classical shock solution exists on `[0, p.finalTime)` (`T_+ = T(ζ)`)
+and satisfies sharp `(T(ζ) - t)` decay/growth bounds toward a piecewise-constant stretched motion
+with asymptotic speed `σ₁_inf > 1`. -/
 theorem posZeta_asymptotic_stability (p : StringParams) (hζ : 0 < p.ζ)
     {σ₀ σ₁ r : ℝ} (hσ₀ : 0 < σ₀) (hσ₁ : 1 < σ₁) (hr : 0 < r) :
     ∃ ε₀ > 0, ∃ C > 0, ∀ ε : ℝ, ε < ε₀ →
@@ -550,8 +551,9 @@ theorem posZeta_asymptotic_stability (p : StringParams) (hζ : 0 < p.ζ)
     hcore ε hε χ₀ χ₁ N₀ hdata hBdd hB_lt T_plus χ N σ hmax
   exact ⟨hT_eq, σ₁_inf, hσ₁_inf_gt, hσ₁_est, fun t ht ↦ (hpts t ht).2⟩
 
-/-- `sSup`-form corollary of `posZeta_asymptotic_stability`, expressing the spatial and
-inextensible-segment estimates via `sSup` together with `BddAbove` guards for each supremum. -/
+/-- `sSup`-form corollary of `posZeta_asymptotic_stability` (Theorem 4.3,
+`t:asymptotic_stability_poszeta`, `LongMotionSLStrings2.tex:1388-1415`), expressing the
+spatial and inextensible-segment estimates via `sSup` together with `BddAbove` guards. -/
 theorem posZeta_asymptotic_stability_sSup (p : StringParams) (hζ : 0 < p.ζ)
     {σ₀ σ₁ r : ℝ} (hσ₀ : 0 < σ₀) (hσ₁ : 1 < σ₁) (hr : 0 < r) :
     ∃ ε₀ > 0, ∃ C > 0, ∀ ε : ℝ, ε < ε₀ →

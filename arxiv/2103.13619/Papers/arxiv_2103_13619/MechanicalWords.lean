@@ -108,7 +108,7 @@ the simultaneous mechanical realization of finite balanced words:
 None.
 -/
 
-@[expose] public section
+public section
 
 open List Finset Set Real
 
@@ -120,6 +120,7 @@ section WordsAndBalance
 
 /-- A finite binary word `u : List Bool` is a factor of a right-infinite binary word
 `w : ℕ → Bool` if `u` occurs as a contiguous slice `InfiniteWord.infSlice w i u.length`. -/
+@[expose, nolint defsWithUnderscore]
 def IsFactorOfNatWord (u : List Bool) (w : ℕ → Bool) : Prop :=
   ∃ i : ℕ, InfiniteWord.infSlice w i u.length = u
 
@@ -134,6 +135,7 @@ theorem isFactorOfNatWord_iff {u : List Bool} {w : ℕ → Bool} :
 
 /-- A finite binary word `u : List Bool` is a factor of a bi-infinite binary word
 `w : ℤ → Bool` if `u` occurs as a contiguous slice `InfiniteWord.biSlice w i u.length`. -/
+@[expose, nolint defsWithUnderscore]
 def IsFactorOfIntWord (u : List Bool) (w : ℤ → Bool) : Prop :=
   ∃ i : ℤ, InfiniteWord.biSlice w i u.length = u
 
@@ -148,6 +150,7 @@ theorem isFactorOfIntWord_iff {u : List Bool} {w : ℤ → Bool} :
 
 /-- A finite binary word `x : List Bool` is balanced if any two factors `u, v <:+: x` of equal
 length have `1`-counts differing by at most `1`. -/
+@[expose, nolint defsWithUnderscore]
 def IsBalancedWord (x : List Bool) : Prop :=
   ∀ u v : List Bool, u <:+: x → v <:+: x → u.length = v.length →
     |(u.countTrue : ℤ) - (v.countTrue : ℤ)| ≤ 1
@@ -186,6 +189,7 @@ theorem isBalancedWord_iff_slices {x : List Bool} :
     exact hs a.length c.length u.length hau hcv
 
 /-- Decidability of `Papers.arxiv_2103_13619.IsBalancedWord`. -/
+@[nolint defsWithUnderscore]
 instance instDecidablePredIsBalancedWord : DecidablePred IsBalancedWord := fun x ↦
   decidable_of_iff
     (((List.range (x.length + 1)).all fun i ↦
@@ -206,6 +210,7 @@ instance instDecidablePredIsBalancedWord : DecidablePred IsBalancedWord := fun x
 
 /-- A right-infinite binary word `w : ℕ → Bool` is balanced if any two factors of `w` of equal
 length have `1`-counts differing by at most `1`. -/
+@[expose, nolint defsWithUnderscore]
 def IsBalancedNatWord (w : ℕ → Bool) : Prop :=
   ∀ u v : List Bool, IsFactorOfNatWord u w → IsFactorOfNatWord v w → u.length = v.length →
     |(u.countTrue : ℤ) - (v.countTrue : ℤ)| ≤ 1
@@ -234,6 +239,7 @@ theorem isBalancedNatWord_iff {w : ℕ → Bool} :
 
 /-- A bi-infinite binary word `w : ℤ → Bool` is balanced if any two factors of `w` of equal
 length have `1`-counts differing by at most `1`. -/
+@[expose, nolint defsWithUnderscore]
 def IsBalancedIntWord (w : ℤ → Bool) : Prop :=
   ∀ u v : List Bool, IsFactorOfIntWord u w → IsFactorOfIntWord v w → u.length = v.length →
     |(u.countTrue : ℤ) - (v.countTrue : ℤ)| ≤ 1
@@ -258,6 +264,7 @@ theorem isBalancedIntWord_iff {w : ℤ → Bool} :
     exact hw i j v.length
 
 /-- The finite set $\mathcal{B}(n)$ of all balanced binary words of length `n`. -/
+@[expose, nolint defsWithUnderscore]
 def balancedWords (n : ℕ) : Finset (List Bool) :=
   (List.wordsOfLength Bool n).filter IsBalancedWord
 
@@ -273,6 +280,7 @@ theorem mem_balancedWords_iff {n : ℕ} {x : List Bool} :
 
 /-- A right-infinite binary word `w : ℕ → Bool` is Sturmian if it has exactly `n + 1` distinct
 factors of length `n` for every `n : ℕ`. -/
+@[expose, nolint defsWithUnderscore]
 def IsSturmianNatWord (w : ℕ → Bool) : Prop :=
   ∀ n : ℕ, (InfiniteWord.oneSidedLanguageOfLength w n).ncard = n + 1
 
@@ -294,6 +302,7 @@ section MechanicalWords
 
 /-- Integer-valued lower mechanical difference
 $\lfloor \alpha(n+1)+\rho \rfloor - \lfloor \alpha n+\rho \rfloor$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lowerMechInt (α ρ : ℝ) (n : ℕ) : ℤ :=
   ⌊α * ((n + 1 : ℕ) : ℝ) + ρ⌋ - ⌊α * (n : ℝ) + ρ⌋
 
@@ -303,6 +312,7 @@ theorem lowerMechInt_def (α ρ : ℝ) (n : ℕ) :
 
 /-- Lower mechanical sequence $s_n(\alpha, \rho)$ on `Bool` (`true` iff the floor difference is
 `1`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lowerMechSeq (α ρ : ℝ) (n : ℕ) : Bool :=
   decide (lowerMechInt α ρ n = 1)
 
@@ -317,6 +327,7 @@ theorem lowerMechSeq_apply (α ρ : ℝ) (n : ℕ) :
 
 /-- Integer-valued upper mechanical difference
 $\lceil \alpha(n+1)+\rho \rceil - \lceil \alpha n+\rho \rceil$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def upperMechInt (α ρ : ℝ) (n : ℕ) : ℤ :=
   ⌈α * ((n + 1 : ℕ) : ℝ) + ρ⌉ - ⌈α * (n : ℝ) + ρ⌉
 
@@ -326,6 +337,7 @@ theorem upperMechInt_def (α ρ : ℝ) (n : ℕ) :
 
 /-- Upper mechanical sequence $\hat{s}_n(\alpha, \rho)$ on `Bool` (`true` iff the ceiling
 difference is `1`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def upperMechSeq (α ρ : ℝ) (n : ℕ) : Bool :=
   decide (upperMechInt α ρ n = 1)
 
@@ -383,6 +395,7 @@ theorem upperMechInt_eq_ite {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) (ρ : 
   · simp only [Set.mem_singleton_iff] at h; simp [upperMechSeq_apply, h]
 
 /-- The 0-indexed finite lower mechanical word of length `n` with slope `α` and intercept `ρ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lowerMechWord (n : ℕ) (α ρ : ℝ) : List Bool :=
   List.ofFn (fun k : Fin n ↦ lowerMechSeq α ρ k)
 
@@ -401,6 +414,7 @@ theorem getElem_lowerMechWord (n : ℕ) (α ρ : ℝ) {k : ℕ} (hk : k < (lower
     (lowerMechWord n α ρ)[k] = lowerMechSeq α ρ k := by simp [lowerMechWord_def]
 
 /-- The 0-indexed finite upper mechanical word of length `n` with slope `α` and intercept `ρ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def upperMechWord (n : ℕ) (α ρ : ℝ) : List Bool :=
   List.ofFn (fun k : Fin n ↦ upperMechSeq α ρ k)
 
@@ -419,6 +433,7 @@ theorem getElem_upperMechWord (n : ℕ) (α ρ : ℝ) {k : ℕ} (hk : k < (upper
     (upperMechWord n α ρ)[k] = upperMechSeq α ρ k := by simp [upperMechWord_def]
 
 /-- The 1-indexed finite lower mechanical word of length `n` with slope `α` and intercept `ρ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lowerMechWordShift (n : ℕ) (α ρ : ℝ) : List Bool :=
   List.ofFn (fun k : Fin n ↦ lowerMechSeq α ρ (k + 1))
 
@@ -427,6 +442,7 @@ theorem lowerMechWordShift_def (n : ℕ) (α ρ : ℝ) :
     lowerMechWordShift n α ρ = List.ofFn (fun k : Fin n ↦ lowerMechSeq α ρ (k + 1)) := rfl
 
 /-- The 1-indexed finite upper mechanical word of length `n` with slope `α` and intercept `ρ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def upperMechWordShift (n : ℕ) (α ρ : ℝ) : List Bool :=
   List.ofFn (fun k : Fin n ↦ upperMechSeq α ρ (k + 1))
 

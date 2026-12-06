@@ -316,7 +316,7 @@ theorem sisoActiveSNR_eq_userSINR {N : ℕ} (f g : Fin N → ℂ) {σsq σvsq P_
     (w : ℂ) (p : ℝ) (θ : Fin N → ℝ) :
     let sys : ActiveRISSystem :=
       { M := 1, N := N, K := 1, G := Matrix.of (fun n (_ : Fin 1) ↦ g n), h := 0,
-        f := fun _ ↦ f, σsq := σsq, σvsq := σvsq, P_bs_max := P_bs_max, P_a_max := P_a_max,
+        f := fun _ ↦ f, σsq := σsq, σvsq := σvsq, pBsMax := P_bs_max, pAMax := P_a_max,
         hσsq := hσ, hσvsq := hσv, hP_bs := hP_bs, hP_a := hP_a }
     let Ψ : Matrix (Fin N) (Fin N) ℂ := (p : ℂ) • passiveReflectionMatrix θ
     let wVec : Fin 1 → Fin 1 → ℂ := fun _ _ ↦ w

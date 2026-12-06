@@ -29,16 +29,16 @@ under standard Lean axioms:
   `internalRankToTTRank` / `ttRankToInternalRank`, pointwise partial-order minimality
   `hasTTRank_iff_isLeast_internalRanks` (clarifying `main.tex:761` $\mathbb{N}^d$ as
   $\mathbb{N}^{d-1}$), and parameter storage counts `ttParameterCount` vs. $m^d$.
-* Functional Tensor Train ansatz (`\label{eq:V c}`, Figs. 1–2): `fttValueAnsatz`,
+* Functional Tensor Train ansatz (Eq. (24), Figures 1–2): `fttValueAnsatz`,
   `tensorProductBasisSubmodule`, the $L^2([a, b]^d) \to L^\infty([a, b]^d)$ backward-regression
   error bridge `ftt_l2_to_linfty_error_propagation`, and an explicit order-4 TT contraction
   witness `orderFourTTContraction_witness`.
 
 ## Source correspondence (`main.tex`)
 
-* `\label{def:tensor_train}` (lines 751–763): `internalRankToTTRank`, `ttRankToInternalRank`,
+* Definition 7 (lines 751–763): `internalRankToTTRank`, `ttRankToInternalRank`,
   `hasTTRank_iff_isLeast_internalRanks`, `ttParameterCount`, `ttParameterCount_const_lt_pow`.
-* `\label{eq:V c}`, `\label{fig:valuefun1}` (lines 696–814):
+* Eq. (24) and Figure 2 (lines 696–814):
   `fttValueAnsatz`, `fttValueAnsatz_eq_sum_eval`, `contDiff_fttValueAnsatz`,
   `tensorProductBasisSubmodule`, `ftt_l2_to_linfty_error_propagation`,
   `orderFourTTContraction_witness`.

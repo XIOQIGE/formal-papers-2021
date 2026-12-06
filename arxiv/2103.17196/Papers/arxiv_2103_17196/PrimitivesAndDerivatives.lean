@@ -31,38 +31,41 @@ Formalizes Section 1.1.1 ("Primitives") of Nail A. Gumerov and Ramani Duraiswami
 ## Main declarations
 
 * `Papers.arxiv_2103_17196.triangle_phase_bound`: triangle inequality phase bound
-  $k |r - r_0| \le k \|\mathbf{x} - \mathbf{x}_j\|$ of Eq. `(5)`.
+  $k |r - r_0| \le k \|\mathbf{x} - \mathbf{x}_j\|$ of Eq. `(12)`.
 * `Papers.arxiv_2103_17196.norm_cexp_phase_taylor_sub_le`: complex exponential Taylor
   expansion $e^{ikr} = e^{ikr_0} \sum_{m=0}^{p-1} \frac{(ik)^m}{m!}(r - r_0)^m + O(\dots)$
-  with explicit factorial remainder bound (Eq. `(6)`).
+  with explicit factorial remainder bound (Eq. `(13)`).
 * `Papers.arxiv_2103_17196.seriesCoeffA` &
   `Papers.arxiv_2103_17196.expTaylorSum_phase_sub_eq_sum_seriesCoeffA`: binomial
-  rearrangement coefficients $A_l^{(p)}$ and $a_l(\xi)$ of Eqs. `(H4.3)`–`(H4.4)`.
+  rearrangement coefficients $A_l^{(p)}$ and $a_l(\xi)$ of Eqs. `(14)`–`(15)`.
 * `Papers.arxiv_2103_17196.seriesH`, `Papers.arxiv_2103_17196.seriesDxH`,
   `Papers.arxiv_2103_17196.seriesDy'H`, `Papers.arxiv_2103_17196.seriesDz'H`,
   `Papers.arxiv_2103_17196.seriesDxy'H`, `Papers.arxiv_2103_17196.seriesDy'2H`,
   `Papers.arxiv_2103_17196.seriesDz'y'H`: all seven series primitives and partial derivatives
-  expressed via auxiliary functions $P, Q, R, S, T, U, V$ (Eqs. `(H4.6)`–`(H4.7)`).
+  expressed via auxiliary functions $P, Q, R, S, T, U, V$ (Eqs. `(17)`–`(18)`).
 * `Papers.arxiv_2103_17196.primitives_vanish_of_z_eq_zero`: in-plane vanishing at $z' = 0$
-  (Eq. `(H4.9)`).
+  (Eq. `(20)`).
 * `Papers.arxiv_2103_17196.tendsto_seriesH_zero` (and six derivative companions): $k \to 0$
-  Laplace equation limits of all seven primitives (Eq. `(H9)`).
-* `Papers.arxiv_2103_17196.erratum_H9_plus_sign_false`: counterexample proving that the printed
-  sign $+k_1$ in Eq. `(H9)` (`line 310`) is a typo for $-k_1$.
+  Laplace equation limits of all seven primitives (Eq. `(21)`).
+* `Papers.arxiv_2103_17196.erratum_H9_plus_sign_false` &
+  `Papers.arxiv_2103_17196.not_tendsto_seriesH_plus_sign`: counterexample and limit refutation
+  proving that the printed sign $+k_1$ in Eq. `(21)` (`BEM_Helmholtz_integrals.tex:310`) is a
+  sign typo for $-k_1$.
 
 ## Source correspondence
 
-* `BEM_Helmholtz_integrals.tex`: Eqs. `(5)`, `(6)`, `(H4.3)`,
-  `(H4.4)`, `(H4.5)`, `(H4.6)`, `(H4.7)`, `(H4.8)`, `(H4.9)`, and `(H9)`.
+* `BEM_Helmholtz_integrals.tex`: Eqs. `(12)`–`(21)` (`lines 204–323`).
 
 ## Formalization notes
 
-In Eq. `(H9)` (`line 310`), the printed formula $H = \frac{y' k_0 + k_1}{4\pi}$ has a sign typo
-before $k_1$: differentiating $H(x, y', z') = \frac{-z'}{4\pi i k}\int \frac{e^{ikr} - e^{iky'}}
-{x^2 + z'^2}\,dx$ as $k \to 0$ gives $\frac{e^{ikr} - e^{iky'}}{ik} \to r - y'$, hence
+In Eq. `(21)` (`BEM_Helmholtz_integrals.tex:310`), the printed formula
+$H = \frac{y' k_0 + k_1}{4\pi}$ has a sign typo before $k_1$: differentiating
+$H(x, y', z') = \frac{-z'}{4\pi i k}\int \frac{e^{ikr} - e^{iky'}}{x^2 + z'^2}\,dx$ as
+$k \to 0$ gives $\frac{e^{ikr} - e^{iky'}}{ik} \to r - y'$, hence
 $H \to \frac{-z'}{4\pi}\int \frac{r - y'}{x^2 + z'^2}\,dx = \frac{y' k_0 - k_1}{4\pi}$. We
-formalize the corrected limit in `laplaceH` / `tendsto_seriesH_zero` and disprove the printed
-$+k_1$ formula at $(x, y', z') = (1, 1, 1)$ in `erratum_H9_plus_sign_false`.
+formalize the corrected limit in `laplaceH` / `tendsto_seriesH_zero` and refute the printed
+$+k_1$ formula at $(x, y', z') = (1, 1, 1)$ in `erratum_H9_plus_sign_false` and
+`not_tendsto_seriesH_plus_sign`.
 -/
 
 public section
@@ -1069,9 +1072,9 @@ theorem tendsto_seriesH_zero {p : ℕ} (hp : 2 ≤ p) (x y' z' r₀ : ℝ) :
     ring
   rwa [hseries_eq]
 
-/-- Counterexample demonstrating the Eq. `(H9)` sign erratum (`line 310`): at
-$(x, y', z') = (1, 1, 1)$, the printed formula $\frac{y' k_0 + k_1}{4\pi}$ is strictly
-greater than the true Laplace limit $\frac{y' k_0 - k_1}{4\pi}$. -/
+/-- Counterexample for Eq. `(21)` (`BEM_Helmholtz_integrals.tex:310`): at $(x, y', z') = (1, 1, 1)$,
+the printed formula $\frac{y' k_0 + k_1}{4\pi}$ is strictly greater than the true Laplace limit
+$\frac{y' k_0 - k_1}{4\pi}$. -/
 theorem erratum_H9_plus_sign_false :
     (1 * integralK 0 1 1 1 + integralK 1 1 1 1) / (4 * Real.pi) ≠ laplaceH 1 1 1 := by
   rw [laplaceH, ne_eq, div_eq_div_iff (by positivity) (by positivity)]
@@ -1094,5 +1097,15 @@ theorem erratum_H9_plus_sign_false :
     simp only [sign_pos (zero_lt_one : (0 : ℝ) < 1), SignType.coe_one, one_mul]
     linarith
   nlinarith [Real.pi_pos]
+
+/-- Direct limit refutation of the printed $+k_1$ sign in Eq. `(21)`
+(`BEM_Helmholtz_integrals.tex:310`): for $p \ge 2$ and $(x, y', z') = (1, 1, 1)$,
+`seriesH p k 1 1 1 r₀` does not converge to $(y' k_0 + k_1)/(4\pi)$ as $k \to 0$. -/
+theorem not_tendsto_seriesH_plus_sign {p : ℕ} (hp : 2 ≤ p) (r₀ : ℝ) :
+    ¬ Tendsto (fun k : ℝ ↦ seriesH p k 1 1 1 r₀) (nhdsWithin 0 {0}ᶜ)
+      (nhds (((1 * integralK 0 1 1 1 + integralK 1 1 1 1) / (4 * Real.pi) : ℝ) : ℂ)) := by
+  intro h
+  have heq := tendsto_nhds_unique h (tendsto_seriesH_zero hp 1 1 1 r₀)
+  exact erratum_H9_plus_sign_false (Complex.ofReal_injective heq)
 
 end Papers.arxiv_2103_17196

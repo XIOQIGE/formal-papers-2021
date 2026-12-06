@@ -14,10 +14,11 @@ Source paper attribution (adapted work):
 - Non-endorsement: Neither the original author nor any attribution party endorses this adaptation.
 -/
 
-public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 public import Papers.arxiv_2101_11286.Defs
 public import Papers.arxiv_2101_11286.UpperBound
 public import Papers.arxiv_2101_11286.PeriodicSum
+
+import Mathlib.MeasureTheory.Function.LocallyIntegrable
 
 /-!
 # Theorem 2.3 and Corollary 3.1: Representation Lower Bound for GHHs and Shallow Neural Networks
@@ -58,26 +59,29 @@ This module formalizes the main theorems of Zhou Lu, *"A Note on the Representat
 
 ## Main declarations
 
-* `Papers.«arxiv-2101.11286».linfNorm`, `Papers.«arxiv-2101.11286».pyramidHat`,
-  `Papers.«arxiv-2101.11286».isCPWL_pyramidHat`,
-  `Papers.«arxiv-2101.11286».exists_polyhedral_cover_pyramidHat_card_le`,
-  `Papers.«arxiv-2101.11286».integrable_pyramidHat`,
-  `Papers.«arxiv-2101.11286».integral_pyramidHat_pos`:
+* `Papers.arxiv_2101_11286.linfNorm`, `Papers.arxiv_2101_11286.pyramidHat`,
+  `Papers.arxiv_2101_11286.isCPWL_pyramidHat`,
+  `Papers.arxiv_2101_11286.exists_polyhedral_cover_pyramidHat_card_le`,
+  `Papers.arxiv_2101_11286.integrable_pyramidHat`,
+  `Papers.arxiv_2101_11286.integral_pyramidHat_pos`:
   the CPWL witness $g(x) = \max\{0, 1 - \|x\|_\infty\}$ with at most $4n \le 2^{n+1}$ ($n \ge 2$)
   convex polyhedral affine regions, compact support, and strictly positive Lebesgue integral.
-* `Papers.«arxiv-2101.11286».not_isOrderHH_sub_two_pyramidHat`,
-  `Papers.«arxiv-2101.11286».exists_isCPWL_not_isOrderHH_sub_two`,
-  `Papers.«arxiv-2101.11286».sub_one_le_of_forall_isCPWL_isOrderHH`:
+* `Papers.arxiv_2101_11286.not_isOrderHH_sub_two_pyramidHat`,
+  `Papers.arxiv_2101_11286.exists_isCPWL_not_isOrderHH_sub_two`,
+  `Papers.arxiv_2101_11286.sub_one_le_of_forall_isCPWL_isOrderHH`:
   Theorem 2.3, proving that for $n \ge 2$ no $(n - 2)$-HH model represents
   all CPWL functions on $\mathbb{R}^n$.
-* `Papers.«arxiv-2101.11286».not_integrable_sub_or_integral_abs_sub_eq_of_mem_hypothesisSpace`,
-  `Papers.«arxiv-2101.11286».not_integrable_sub_or_integral_abs_sub_eq_of_shallowNetwork`,
-  `Papers.«arxiv-2101.11286».lintegral_sub_mem_hypothesisSpace_eq_top_or_eq_of_aemeasurable`,
-  `Papers.«arxiv-2101.11286».lintegral_sub_mem_hypothesisSpace_eq_top_or_eq`,
-  `Papers.«arxiv-2101.11286».lintegral_sub_shallowNetwork_eq_top_or_eq`,
-  `Papers.«arxiv-2101.11286».lintegral_sub_add_const_mem_hypothesisSpace_eq_top_or_eq`:
+* `Papers.arxiv_2101_11286.not_integrable_sub_or_integral_abs_sub_eq_of_mem_hypothesisSpace`,
+  `Papers.arxiv_2101_11286.not_integrable_sub_or_integral_abs_sub_eq_of_shallowNetwork`,
+  `Papers.arxiv_2101_11286.lintegral_sub_mem_hypothesisSpace_eq_top_or_eq_of_aemeasurable`,
+  `Papers.arxiv_2101_11286.lintegral_sub_mem_hypothesisSpace_eq_top_or_eq`,
+  `Papers.arxiv_2101_11286.lintegral_sub_shallowNetwork_eq_top_or_eq`,
+  `Papers.arxiv_2101_11286.lintegral_sub_add_const_mem_hypothesisSpace_eq_top_or_eq`,
+  `Papers.arxiv_2101_11286.exists_nonmeasurable_shallowNetwork_lintegral_sub_ne_top_ne`:
   Corollary 3.1, proving global $L^1(\mathbb{R}^n)$ approximation impossibility
-  for one-hidden-layer neural networks on $\mathbb{R}^n$ ($n \ge 2$).
+  for one-hidden-layer neural networks on $\mathbb{R}^n$ ($n \ge 2$), together with a
+  counterexample showing why measurability of $\sigma$ is strictly necessary in the extended-real
+  `lintegral` form.
 
 ## Source correspondence
 
@@ -95,7 +99,15 @@ This module formalizes the main theorems of Zhou Lu, *"A Note on the Representat
 
 ## Formalization notes
 
-None.
+In `main.tex:154-159` (Corollary 3.1), the Bochner-integrability forms
+(`not_integrable_sub_or_integral_abs_sub_eq_of_mem_hypothesisSpace`,
+`not_integrable_sub_or_integral_abs_sub_eq_of_shallowNetwork`) require no measurability hypothesis
+on $\sigma$ or $g$, whereas the extended-real lower Lebesgue integral (`lintegral`) forms
+(`lintegral_sub_mem_hypothesisSpace_eq_top_or_eq_of_aemeasurable`,
+`lintegral_sub_mem_hypothesisSpace_eq_top_or_eq`) assume `AEMeasurable g` / `Measurable σ`, which is
+strictly necessary (`exists_nonmeasurable_shallowNetwork_lintegral_sub_ne_top_ne` constructs a
+non-measurable Bernstein-set activation $\sigma = \mathbf{1}_B$ and integrable target
+$f = \mathbf{1}_{[0,1)^n}$ with $\int^- |f - g| = 0 \notin \{\infty, \int^- |f|\}$).
 -/
 
 public section
@@ -803,6 +815,106 @@ theorem exists_relu_shallowNetwork_lintegral_sub_eq_top_R2 :
   have hae := ae_eq_zero_of_integrable_sub_of_mem_hypothesisSpace (by decide)
     (integrable_pyramidHat 2) hg_mem hfg_int
   exact one_ne_zero (hgw.symm.trans (eq_zero_of_continuous_of_ae_eq_zero hg_cont hae w))
+
+/-- Counterexample showing why `Measurable σ` / `AEMeasurable g` is strictly necessary in the
+extended-real lower Lebesgue integral (`lintegral`) form of Corollary 3.1
+(`lintegral_sub_mem_hypothesisSpace_eq_top_or_eq`): using a 1-dimensional Bernstein set
+`B : Set ℝ` and non-measurable activation `σ = 1_B`, for every `n ≥ 2` there exist an
+integrable function `f = 1_{[0,1)^n}` and a single-neuron network
+`g(x) = σ(x₀) ∈ ShallowNetwork.hypothesisSpace n σ` such that
+`∫⁻ |f - g| = 0 ∉ {⊤, ∫⁻ |f| = 1}`. -/
+theorem exists_nonmeasurable_shallowNetwork_lintegral_sub_ne_top_ne {n : ℕ} (hn : 2 ≤ n) :
+    ∃ (f g : EuclideanSpace ℝ (Fin n) → ℝ) (σ : ℝ → ℝ),
+      Integrable f volume ∧
+      g ∈ ShallowNetwork.hypothesisSpace n σ ∧
+      (∫⁻ x, ENNReal.ofReal |f x - g x| ∂volume) ≠ ⊤ ∧
+      (∫⁻ x, ENNReal.ofReal |f x - g x| ∂volume) ≠ ∫⁻ x, ENNReal.ofReal |f x| ∂volume := by
+  classical
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+  obtain ⟨B, hB_null, hBc_null⟩ := exists_bernstein_set_real
+  let Q : Set (EuclideanSpace ℝ (Fin (m + 1))) :=
+    {x | ∀ i : Fin (m + 1), x.ofLp i ∈ Set.Ico 0 1}
+  have hQ_meas : MeasurableSet Q := by
+    have hQ_eq : Q = ⋂ i : Fin (m + 1), (fun x : EuclideanSpace ℝ (Fin (m + 1)) ↦ x.ofLp i) ⁻¹'
+        Set.Ico 0 1 := by
+      ext x
+      simp [Q]
+    rw [hQ_eq]
+    exact MeasurableSet.iInter fun i ↦
+      measurableSet_Ico.preimage (EuclideanSpace.proj i).continuous.measurable
+  have hQ_vol : volume Q = 1 := by
+    let e₁ : EuclideanSpace ℝ (Fin (m + 1)) ≃ᵐ (Fin (m + 1) → ℝ) :=
+      { toEquiv := WithLp.equiv 2 (Fin (m + 1) → ℝ)
+        measurable_toFun := (PiLp.continuous_ofLp 2 (fun _ : Fin (m + 1) ↦ ℝ)).measurable
+        measurable_invFun := (PiLp.continuous_toLp 2 (fun _ : Fin (m + 1) ↦ ℝ)).measurable }
+    have he₁ : MeasurePreserving e₁ volume volume :=
+      PiLp.volume_preserving_ofLp (Fin (m + 1))
+    have hpre : e₁.symm ⁻¹' Q = Set.univ.pi (fun _ : Fin (m + 1) ↦ Set.Ico (0 : ℝ) 1) := by
+      ext y
+      have he₁_symm (i : Fin (m + 1)) : (e₁.symm y).ofLp i = y i := rfl
+      simp only [Set.mem_preimage, Q, Set.mem_ofPred_eq, Set.mem_pi, Set.mem_univ, true_implies,
+        he₁_symm]
+    rw [← he₁.symm.measure_preimage hQ_meas.nullMeasurableSet, hpre, MeasureTheory.volume_pi_pi]
+    simp [Real.volume_Ico]
+  let f : EuclideanSpace ℝ (Fin (m + 1)) → ℝ := Q.indicator (fun _ ↦ (1 : ℝ))
+  have hf_int : Integrable f volume := by
+    rw [integrable_indicator_iff hQ_meas]
+    exact integrableOn_const (by rw [hQ_vol]; exact ENNReal.one_lt_top.ne)
+  have hf_lintegral : (∫⁻ x, ENNReal.ofReal |f x| ∂volume) = 1 := by
+    have h_ind : (fun x ↦ ENNReal.ofReal |f x|) = Q.indicator (fun _ ↦ (1 : ℝ≥0∞)) := by
+      ext x
+      by_cases hx : x ∈ Q <;> simp [f, hx]
+    rw [h_ind, lintegral_indicator hQ_meas, setLIntegral_one, hQ_vol]
+  let σ : ℝ → ℝ := fun t ↦ if t ∈ B then 1 else 0
+  let w : EuclideanSpace ℝ (Fin (m + 1)) := EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ)
+  let g : EuclideanSpace ℝ (Fin (m + 1)) → ℝ := ShallowNetwork.ridgeAtom σ w 0
+  have hg_mem : g ∈ ShallowNetwork.hypothesisSpace (m + 1) σ :=
+    ShallowNetwork.ridgeAtom_mem_hypothesisSpace σ w 0
+  have hg_eq (x : EuclideanSpace ℝ (Fin (m + 1))) : g x = if x.ofLp 0 ∈ B then 1 else 0 := by
+    have hw : ⟪w, x⟫_ℝ = x.ofLp 0 := by
+      simp [w, EuclideanSpace.inner_single_left]
+    simp [g, σ, ShallowNetwork.ridgeAtom_def, hw]
+  have hsub_lintegral : (∫⁻ x, ENNReal.ofReal |f x - g x| ∂volume) = 0 := by
+    obtain ⟨h, hh_meas, hh_le, hh_eq⟩ :=
+      exists_measurable_le_lintegral_eq volume (fun x ↦ ENNReal.ofReal |f x - g x|)
+    rw [hh_eq]
+    let E : Set (EuclideanSpace ℝ (Fin (m + 1))) := {x | h x ≠ 0}
+    have hE_meas : MeasurableSet E := measurableSet_support hh_meas
+    have hEQ_null : volume (E ∩ Q) = 0 := by
+      refine volume_eq_zero_of_subset_coord_zero (hE_meas.inter hQ_meas) hBc_null
+        fun x ⟨hxE, hxQ⟩ ↦ ?_
+      have hx_pos : 0 < ENNReal.ofReal |f x - g x| :=
+        (pos_iff_ne_zero.mpr hxE).trans_le (hh_le x)
+      intro hxB
+      have hfx : f x = 1 := Set.indicator_of_mem hxQ _
+      have hgx : g x = 1 := by simp [hg_eq x, hxB]
+      rw [hfx, hgx, sub_self, abs_zero, ENNReal.ofReal_zero] at hx_pos
+      exact lt_irrefl 0 hx_pos
+    have hEQc_null : volume (E ∩ Qᶜ) = 0 := by
+      refine volume_eq_zero_of_subset_coord_zero (hE_meas.inter hQ_meas.compl) hB_null
+        fun x ⟨hxE, hxQ⟩ ↦ ?_
+      have hx_pos : 0 < ENNReal.ofReal |f x - g x| :=
+        (pos_iff_ne_zero.mpr hxE).trans_le (hh_le x)
+      by_contra hxB
+      have hxB' : x.ofLp 0 ∉ B := hxB
+      have hfx : f x = 0 := Set.indicator_of_notMem hxQ _
+      have hgx : g x = 0 := by simp [hg_eq x, hxB']
+      rw [hfx, hgx, sub_self, abs_zero, ENNReal.ofReal_zero] at hx_pos
+      exact lt_irrefl 0 hx_pos
+    have hE_null : volume E = 0 := by
+      have hcov : E ⊆ (E ∩ Q) ∪ (E ∩ Qᶜ) := fun x hx ↦ by
+        by_cases hxQ : x ∈ Q
+        · exact Or.inl ⟨hx, hxQ⟩
+        · exact Or.inr ⟨hx, hxQ⟩
+      exact measure_mono_null hcov (measure_union_null hEQ_null hEQc_null)
+    refine lintegral_eq_zero_of_ae_eq_zero ?_
+    rw [Filter.EventuallyEq, ae_iff]
+    simpa [E] using hE_null
+  refine ⟨f, g, σ, hf_int, hg_mem, ?_, ?_⟩
+  · rw [hsub_lintegral]
+    exact ENNReal.zero_ne_top
+  · rw [hsub_lintegral, hf_lintegral]
+    exact zero_ne_one
 
 end ConcreteVerificationR2
 

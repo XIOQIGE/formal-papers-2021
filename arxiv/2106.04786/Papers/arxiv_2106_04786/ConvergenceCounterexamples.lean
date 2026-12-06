@@ -42,21 +42,22 @@ scaled gradient projection method"* (`arXiv:2106.04786v1`):
 
 - `SGPMNonMon4Junho2021.tex` (`arXiv:2106.04786v1`), Section 5.1
   (`SubSec:CAnalysisAF`, lines 682–716):
-  - `` (line 682), Theorem at line 697, and Theorem at line 711:
-    `counterexample_section5_unbounded_divergent`.
-  - Corollary at line 704 (together with `` and Theorem at line 711):
+  - Corollary 15 (`SGPMNonMon4Junho2021.tex:682`), Theorem 16 (line 697), and Theorem 18
+    (line 711): `counterexample_section5_unbounded_divergent`.
+  - Corollary 17 (`SGPMNonMon4Junho2021.tex:704`, together with Corollary 15 and Theorem 18):
     `counterexample_section5_bounded_nonconvergent`.
 
 ## Formalization Notes
 
-- Section 5.1 (`` at line 682, Theorem at line 697, Corollary at
-  line 704, and Theorem at line 711): Lemma `` bounds $\|x^{k+1} - x\|_{D_k}^2$
-  against $\|x^k - x\|_{D_k}^2$ in the same metric $D_k$, whereas variable-metric quasi-Fejér
-  convergence (``, line 131) compares $\|x^{k+1} - x\|_{D_{k+1}}^2$
-  against $\|x^k - x\|_{D_k}^2$. Without inter-iteration metric-growth control relating $D_{k+1}$
-  to $D_k$, trajectories with $D_k \in \mathcal{D}_\mu$ need not converge; see
-  `Papers/arxiv_2106_04786/FullConvergence.lean` for the repaired convergence theorems under
-  Combettes–Vũ summable metric growth and `README.md#formalization-notes` for details.
+- Section 5.1 (Corollary 15 at `SGPMNonMon4Junho2021.tex:682`, Theorem 16 at line 697, Corollary 17
+  at line 704, and Theorem 18 at line 711): Lemma 14 (`SGPMNonMon4Junho2021.tex:638`) bounds
+  $\|x^{k+1} - x\|_{D_k}^2$ against $\|x^k - x\|_{D_k}^2$ in the same metric $D_k$, whereas
+  variable-metric quasi-Fejér convergence (Definition 1, `SGPMNonMon4Junho2021.tex:130–132`)
+  compares $\|x^{k+1} - x\|_{D_{k+1}}^2$ against $\|x^k - x\|_{D_k}^2$. Without inter-iteration
+  metric-growth control relating $D_{k+1}$ to $D_k$, trajectories with $D_k \in \mathcal{D}_\mu$
+  need not converge; see `Papers/arxiv_2106_04786/FullConvergence.lean` for the repaired
+  convergence theorems under Combettes–Vũ summable metric growth and
+  `README.md#formalization-notes` for details.
 -/
 
 public section

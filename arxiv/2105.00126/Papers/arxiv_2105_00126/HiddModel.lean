@@ -23,22 +23,20 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# HIDD Toeplitz Model and Implicit Switching Pair (``–``)
+# HIDD Toeplitz Model and Implicit Switching Pair (Section II)
 
-Formalization of Section II (``) of Carvajal-Rubio,
-Sánchez-Torres, Defoort, Djemai, and Loukianov (`arXiv:2105.00126v1`,
-`conference_041818.tex`):
+Formalization of Section II (`conference_041818.tex:138–205`) of Carvajal-Rubio,
+Sánchez-Torres, Defoort, Djemai, and Loukianov (`arXiv:2105.00126v1`):
 
-1. **HIDD matrices and discrete-time state update (``, ``,
-   ``)**: upper-triangular Toeplitz transition and input matrices
-   `hiddPhi` and `hiddBStar` built directly from `Matrix.toeplitz`, inheriting
-   `Matrix.IsToeplitz`, `Matrix.IsBanded 0 n`, and `Matrix.BlockTriangular id`, together
-   with `hiddPsi` and `hiddNextState`.
-2. **Switching coefficients, auxiliary polynomials, and Lemma 1 (``,
-   ``, ``)**: `hiddCoeffA`, `hiddCoeffB`,
-   `hiddPolyEval`, `hiddPolyNeg`, `hiddPolyPos`, unique positive roots `hiddRootNeg` and
-   `hiddRootPos`, switching selector pair `(hiddSigmaTilde, hiddXi)`, and direct
-   HIDD-parameter uniqueness (`existsUnique_hidd_implicit_pair_of_params`).
+1. **HIDD matrices and discrete-time state update (`conference_041818.tex:141–170`)**:
+   upper-triangular Toeplitz transition and input matrices `hiddPhi` and `hiddBStar` built
+   directly from `Matrix.toeplitz`, inheriting `Matrix.IsToeplitz`, `Matrix.IsBanded 0 n`, and
+   `Matrix.BlockTriangular id`, together with `hiddPsi` and `hiddNextState`.
+2. **Switching coefficients, auxiliary polynomials, and Lemma 1
+   (`conference_041818.tex:174–202`)**: `hiddCoeffA`, `hiddCoeffB`, `hiddPolyEval`,
+   `hiddPolyNeg`, `hiddPolyPos`, unique positive roots `hiddRootNeg` and `hiddRootPos`,
+   switching selector pair `(hiddSigmaTilde, hiddXi)`, and direct HIDD-parameter uniqueness
+   (`existsUnique_hidd_implicit_pair_of_params`).
 
 ## Main declarations
 
@@ -57,14 +55,15 @@ Sánchez-Torres, Defoort, Djemai, and Loukianov (`arXiv:2105.00126v1`,
 ## Source correspondence
 
 - `conference_041818.tex` (`arXiv:2105.00126v1`):
-  Section II (``, ``, ``,
-  ``, ``, ``, ``).
+  Section II (HIDD state equation at `conference_041818.tex:141–147`, $\Phi(\tau)$ and
+  $B^\ast(\tau)$ at `conference_041818.tex:149–170`, and Lemma 1 at
+  `conference_041818.tex:174–202`).
 
 ## Formalization Notes
 
 None in this module (Section II.A and Section III statement discrepancies are documented in
 `Papers/arxiv_2105_00126/SwitchingRoot.lean`, `Papers/arxiv_2105_00126/OperationCounts.lean`,
-`Papers/arxiv_2105_00126/TimeComplexity.lean`, and `Papers/arxiv_2105_00126/README.md`).
+`Papers/arxiv_2105_00126/TimeComplexity.lean`, and `README.md`).
 -/
 
 public section
@@ -77,9 +76,9 @@ open scoped Matrix
 
 section MatricesAndState
 
-/-- State-transition matrix $\Phi(\tau) \in \mathbb{R}^{(n+1) \times (n+1)}$ (``)
-constructed via `Matrix.toeplitz` with upper-triangular entry $\tau^{j-i}/(j-i)!$ for $i \le j$
-and $0$ below the diagonal. -/
+/-- State-transition matrix $\Phi(\tau) \in \mathbb{R}^{(n+1) \times (n+1)}$
+(`conference_041818.tex:149–159`) constructed via `Matrix.toeplitz` with upper-triangular entry
+$\tau^{j-i}/(j-i)!$ for $i \le j$ and $0$ below the diagonal. -/
 noncomputable def hiddPhi (n : ℕ) (τ : ℝ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   Matrix.toeplitz (n + 1) fun k ↦
     if 0 ≤ k then τ ^ k.toNat / (k.toNat.factorial : ℝ) else 0
@@ -140,9 +139,9 @@ theorem hiddPhi_toeplitz {n : ℕ} (τ : ℝ) {i₁ j₁ i₂ j₂ : Fin (n + 1)
     hiddPhi n τ i₁ j₁ = hiddPhi n τ i₂ j₂ :=
   hiddPhi_isToeplitz n τ i₁ j₁ i₂ j₂ hsub
 
-/-- Input matrix $B^\ast(\tau) \in \mathbb{R}^{(n+1) \times (n+1)}$ (``)
-constructed via `Matrix.toeplitz` with upper-triangular entry $\tau^{j-i+1}/(j-i+1)!$ for
-$i \le j$ and $0$ below the diagonal. -/
+/-- Input matrix $B^\ast(\tau) \in \mathbb{R}^{(n+1) \times (n+1)}$
+(`conference_041818.tex:160-170`) constructed via `Matrix.toeplitz` with upper-triangular entry
+$\tau^{j-i+1}/(j-i+1)!$ for $i \le j$ and $0$ below the diagonal. -/
 noncomputable def hiddBStar (n : ℕ) (τ : ℝ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   Matrix.toeplitz (n + 1) fun k ↦
     if 0 ≤ k then τ ^ (k.toNat + 1) / ((k.toNat + 1).factorial : ℝ) else 0
@@ -203,7 +202,8 @@ theorem hiddBStar_toeplitz {n : ℕ} (τ : ℝ) {i₁ j₁ i₂ j₂ : Fin (n + 
     hiddBStar n τ i₁ j₁ = hiddBStar n τ i₂ j₂ :=
   hiddBStar_isToeplitz n τ i₁ j₁ i₂ j₂ hsub
 
-/-- Implicit correction component $\Psi_{i,n}(\widetilde{\sigma}_{0,k+1})$ (``). -/
+/-- Implicit correction component $\Psi_{i,n}(\widetilde{\sigma}_{0,k+1})$
+(`conference_041818.tex:145`). -/
 noncomputable def hiddPsi (n : ℕ) (L : ℝ) (lam : Fin (n + 1) → ℝ)
     (σTilde ξ : ℝ) (i : Fin (n + 1)) : ℝ :=
   -lam ⟨n - (i : ℕ), by omega⟩ *
@@ -227,7 +227,8 @@ theorem hiddPsi_apply (n : ℕ) (L : ℝ) (lam : Fin (n + 1) → ℝ)
         |σTilde| ^ (((n - (i : ℕ) : ℕ) : ℝ) / ((n : ℝ) + 1)) * ξ := by rfl
 
 /-- One-step HIDD state update
-$z_{k+1} = \Phi(\tau) z_k + B^\ast(\tau) v(\widetilde{\sigma}_{0,k+1})$ (``). -/
+$z_{k+1} = \Phi(\tau) z_k + B^\ast(\tau) v(\widetilde{\sigma}_{0,k+1})$
+(`conference_041818.tex:141-147`). -/
 noncomputable def hiddNextState (n : ℕ) (τ L : ℝ) (lam z : Fin (n + 1) → ℝ)
     (σTilde ξ : ℝ) : Fin (n + 1) → ℝ :=
   hiddPhi n τ *ᵥ z + hiddBStar n τ *ᵥ hiddPsi n L lam σTilde ξ
@@ -251,7 +252,7 @@ end MatricesAndState
 section SwitchingPair
 
 /-- Polynomial coefficient $a_l = \frac{\tau^{n-l+1}}{(n-l+1)!} \lambda_l L^{\frac{n-l+1}{n+1}}$
-(``). -/
+(`conference_041818.tex:178`). -/
 noncomputable def hiddCoeffA (n : ℕ) (τ L : ℝ) (lam : Fin (n + 1) → ℝ)
     (l : Fin (n + 1)) : ℝ :=
   (τ ^ (n - (l : ℕ) + 1) / (((n - (l : ℕ) + 1).factorial : ℝ))) *
@@ -299,7 +300,7 @@ theorem hiddCoeffA_zero (n : ℕ) (τ L : ℝ) (lam : Fin (n + 1) → ℝ) :
   rw [Fin.val_zero, Nat.sub_zero, hexp, Real.rpow_one]
 
 /-- Switching parameter $b_k = -\sigma_{0,k} - \sum_{l=1}^n \frac{\tau^l}{l!} z_{l,k}$
-(``). -/
+(`conference_041818.tex:179`). -/
 noncomputable def hiddCoeffB (n : ℕ) (τ σ₀ : ℝ) (z : Fin (n + 1) → ℝ) : ℝ :=
   -σ₀ - ∑ l ∈ Finset.univ.erase (0 : Fin (n + 1)),
     (τ ^ (l : ℕ) / ((l : ℕ).factorial : ℝ)) * z l
@@ -332,7 +333,7 @@ theorem hiddPolyEval_apply (n : ℕ) (a : Fin (n + 1) → ℝ) (c₀ r : ℝ) :
     hiddPolyEval n a c₀ r =
       r ^ (n + 1) + (∑ l ∈ Finset.univ.erase (0 : Fin (n + 1)), a l * r ^ (l : ℕ)) + c₀ := by rfl
 
-/-- Auxiliary polynomial for the negative branch $b > a_0$ (``). -/
+/-- Auxiliary polynomial for the negative branch $b > a_0$ (`conference_041818.tex:189`). -/
 noncomputable def hiddPolyNeg (n : ℕ) (a : Fin (n + 1) → ℝ) (b r : ℝ) : ℝ :=
   hiddPolyEval n a (-b + a 0) r
 
@@ -351,7 +352,7 @@ theorem hiddPolyNeg_apply (n : ℕ) (a : Fin (n + 1) → ℝ) (b r : ℝ) :
       r ^ (n + 1) + (∑ l ∈ Finset.univ.erase (0 : Fin (n + 1)), a l * r ^ (l : ℕ)) +
         (-b + a 0) := by rfl
 
-/-- Auxiliary polynomial for the positive branch $b < -a_0$ (``). -/
+/-- Auxiliary polynomial for the positive branch $b < -a_0$ (`conference_041818.tex:198`). -/
 noncomputable def hiddPolyPos (n : ℕ) (a : Fin (n + 1) → ℝ) (b r : ℝ) : ℝ :=
   hiddPolyEval n a (b + a 0) r
 
@@ -427,13 +428,15 @@ theorem existsUnique_pos_root_hiddPolyEval {n : ℕ} {a : Fin (n + 1) → ℝ} {
   refine ⟨r₀, ⟨hr₀_pos, hr₀_eq⟩, fun r₁ ⟨hr₁_pos, hr₁_eq⟩ ↦
     (strictMonoOn_hiddPolyEval ha c₀).injOn hr₁_pos.le hr₀_pos.le (hr₁_eq.trans hr₀_eq.symm)⟩
 
-/-- Existence and uniqueness of the positive root of `hiddPolyNeg n a b` (``). -/
+/-- Existence and uniqueness of the positive root of `hiddPolyNeg n a b`
+(Lemma 1, `conference_041818.tex:186-191`). -/
 theorem existsUnique_pos_root_hiddPolyNeg {n : ℕ} {a : Fin (n + 1) → ℝ} {b : ℝ}
     (ha : ∀ l : Fin (n + 1), l ≠ 0 → 0 ≤ a l) (hb : a 0 < b) :
     ∃! r₀ : ℝ, 0 < r₀ ∧ hiddPolyNeg n a b r₀ = 0 :=
   existsUnique_pos_root_hiddPolyEval ha (by linarith)
 
-/-- Existence and uniqueness of the positive root of `hiddPolyPos n a b` (``). -/
+/-- Existence and uniqueness of the positive root of `hiddPolyPos n a b`
+(Lemma 1, `conference_041818.tex:195-200`). -/
 theorem existsUnique_pos_root_hiddPolyPos {n : ℕ} {a : Fin (n + 1) → ℝ} {b : ℝ}
     (ha : ∀ l : Fin (n + 1), l ≠ 0 → 0 ≤ a l) (hb : b < -a 0) :
     ∃! r₀ : ℝ, 0 < r₀ ∧ hiddPolyPos n a b r₀ = 0 :=
@@ -530,7 +533,7 @@ theorem hiddRootPos_eq {n : ℕ} {a : Fin (n + 1) → ℝ} {b r : ℝ}
   (existsUnique_pos_root_hiddPolyPos ha hb).unique (hiddRootPos_spec ha hb) ⟨hrpos, hroot⟩
 
 /-- Implicit error variable $\widetilde{\sigma}_{0,k+1}$ across the three switching regimes
-(``). -/
+(Lemma 1, `conference_041818.tex:184-201`). -/
 noncomputable def hiddSigmaTilde (n : ℕ) (a : Fin (n + 1) → ℝ) (b : ℝ) : ℝ :=
   if a 0 < b then -(hiddRootNeg n a b) ^ (n + 1)
   else if b < -a 0 then (hiddRootPos n a b) ^ (n + 1)
@@ -563,7 +566,7 @@ theorem hiddSigmaTilde_of_lt {n : ℕ} {a : Fin (n + 1) → ℝ} {b : ℝ}
   simp [hiddSigmaTilde_def, not_lt.mpr (by linarith : b ≤ a 0), hb]
 
 /-- Switching selector $\xi_k \in \mathrm{sign}(\widetilde{\sigma}_{0,k+1})$ across the three
-switching regimes (``). -/
+switching regimes (Lemma 1, `conference_041818.tex:184-201`). -/
 noncomputable def hiddXi (n : ℕ) (a : Fin (n + 1) → ℝ) (b : ℝ) : ℝ :=
   if a 0 < b then -1 else if b < -a 0 then 1 else -b / a 0
 
@@ -619,7 +622,7 @@ private theorem sum_zero_rpow_erase {n : ℕ} (a : Fin (n + 1) → ℝ) (ξ : �
   simp [abs_zero, Real.zero_rpow hlpos.ne']
 
 /-- The pair `(hiddSigmaTilde n a b, hiddXi n a b)` satisfies both the implicit zero-th error
-equation and the set-valued sign inclusion (``). -/
+equation and the set-valued sign inclusion (Lemma 1, `conference_041818.tex:174-202`). -/
 theorem hiddSigmaTilde_hiddXi_satisfies {n : ℕ} {a : Fin (n + 1) → ℝ} (b : ℝ)
     (ha₀ : 0 < a 0) (ha : ∀ l, 0 ≤ a l) :
     (hiddSigmaTilde n a b =
@@ -664,7 +667,8 @@ theorem hiddSigmaTilde_hiddXi_satisfies {n : ℕ} {a : Fin (n + 1) → ℝ} (b :
         (div_le_iff₀ ha₀).mpr (by linarith [hmem.1])⟩)⟩
 
 /-- Any pair `(σTilde, ξ)` satisfying the implicit zero-th error equation and the set-valued sign
-inclusion must equal `(hiddSigmaTilde n a b, hiddXi n a b)` (``). -/
+inclusion must equal `(hiddSigmaTilde n a b, hiddXi n a b)`
+(Lemma 1, `conference_041818.tex:184`). -/
 theorem eq_hiddSigmaTilde_hiddXi_of_implicit {n : ℕ} {a : Fin (n + 1) → ℝ} {b σTilde ξ : ℝ}
     (ha₀ : 0 < a 0) (ha : ∀ l, 0 ≤ a l)
     (heq : σTilde = -b - (∑ l ∈ Finset.univ.erase (0 : Fin (n + 1)),
@@ -719,7 +723,7 @@ theorem eq_hiddSigmaTilde_hiddXi_of_implicit {n : ℕ} {a : Fin (n + 1) → ℝ}
     exact ⟨rfl, rfl⟩
 
 /-- Existence and uniqueness of the implicit pair solving the zero-th error equation
-(``). -/
+(Lemma 1, `conference_041818.tex:174-202`). -/
 theorem existsUnique_hidd_implicit_pair {n : ℕ} {a : Fin (n + 1) → ℝ} (b : ℝ)
     (ha₀ : 0 < a 0) (ha : ∀ l, 0 ≤ a l) :
     ∃! p : ℝ × ℝ,
@@ -741,8 +745,9 @@ theorem hidd_implicit_eq_iff {n : ℕ} {a : Fin (n + 1) → ℝ} {b σTilde ξ :
   ⟨fun ⟨heq, hsign⟩ ↦ eq_hiddSigmaTilde_hiddXi_of_implicit ha₀ ha heq hsign,
    fun ⟨h1, h2⟩ ↦ h1 ▸ h2 ▸ hiddSigmaTilde_hiddXi_satisfies b ha₀ ha⟩
 
-/-- Exact algebraic link between component `0` of `hiddNextState` (``) and the
-implicit zero-th error equation (``). -/
+/-- Exact algebraic link between component `0` of `hiddNextState`
+(`conference_041818.tex:141-147`) and the implicit zero-th error equation
+(`conference_041818.tex:174-202`). -/
 theorem hiddNextState_zero_sub_eq_implicit (n : ℕ) (τ L σ₀ : ℝ) (lam z : Fin (n + 1) → ℝ)
     (σTilde ξ : ℝ) :
     hiddNextState n τ L lam z σTilde ξ 0 - (z 0 - σ₀) =
@@ -799,10 +804,10 @@ theorem hiddNextState_zero_sub_eq_implicit (n : ℕ) (τ L σ₀ : ℝ) (lam z :
   rw [hphi, hpsi, hiddCoeffB_apply]
   ring
 
-/-- Grounded HIDD-parameter Lemma 1 (``): given strictly positive sampling step `τ`,
-Lipschitz constant `L`, and gains `lam`, there exists a unique implicit pair `(σTilde, ξ)` solving
-the zero-th component update of `hiddNextState` (``) with the set-valued sign
-inclusion. -/
+/-- Grounded HIDD-parameter Lemma 1 (`conference_041818.tex:174-202`): given strictly positive
+sampling step `τ`, Lipschitz constant `L`, and gains `lam`, there exists a unique implicit pair
+`(σTilde, ξ)` solving the zero-th component update of `hiddNextState`
+(`conference_041818.tex:141-147`) with the set-valued sign inclusion. -/
 theorem existsUnique_hidd_implicit_pair_of_params {n : ℕ} {τ L : ℝ} (σ₀ : ℝ)
     {lam z : Fin (n + 1) → ℝ} (hτ : 0 < τ) (hL : 0 < L) (hlam : ∀ l, 0 < lam l) :
     ∃! p : ℝ × ℝ,

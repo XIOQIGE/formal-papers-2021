@@ -13,7 +13,6 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import Papers.arxiv_2103_16786.SystemModel
 
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
@@ -25,28 +24,30 @@ Formalization of Section III-B ("Proposed Zero-Forcing Beamformers Design",
 `Robust_covert.tex`, lines 664--785) of Ma et al. (`arXiv:2103.16786v1`) under standard Lean
 axioms:
 
-- Joint zero-forcing (ZF) feasibility problem (`\eqref{C_21}`): nulling interference at Willie,
-  Carol, and Bob while satisfying Carol's QoS equality $R_{c,1} = R_{c,0}$, perfect covertness
-  $D(p_0 \| p_1) = 0$, and interference-free Bob rate $R_b$.
-- Decoupled cover-beamformer subproblem (`\eqref{C_21A}`) and its semidefinite relaxation
-  (`\eqref{C_21A2}`), including the SDR power lower bound and rank-one exact recovery.
-- Decoupled Bob ZF subproblem (`\eqref{C_21B}`) and its phase-aligned second-order cone
-  program (SOCP) reformulation (`\eqref{C_22}`).
+- Joint zero-forcing (ZF) feasibility problem (`Robust_covert.tex:686-696`): nulling interference
+  at Willie, Carol, and Bob while satisfying Carol's QoS equality $R_{c,1} = R_{c,0}$, perfect
+  covertness $D(p_0 \| p_1) = 0$, and interference-free Bob rate $R_b$.
+- Decoupled cover-beamformer subproblem (`Robust_covert.tex:704-707`) and its semidefinite
+  relaxation (`Robust_covert.tex:725-733`), including the SDR power lower bound and rank-one
+  exact recovery.
+- Decoupled Bob ZF subproblem (`Robust_covert.tex:746-752`) and its phase-aligned second-order
+  cone program (SOCP) reformulation (`Robust_covert.tex:754-760`).
 - Exact orthogonal projection $\mathbf{P}_{w,c}^\perp$ onto
   $(\mathrm{span}\{\mathbf{h}_w, \mathbf{h}_c\})^\perp$, Cauchy-Schwarz optimality of the
   closed-form ZF beamformer $\mathbf{w}_b^{\mathrm{ZF}}(P_{\mathrm{total}})$, and asymptotic
-  multiplexing gain equal to $1$ (`\eqref{multiplexing}`).
+  multiplexing gain equal to $1$ (`Robust_covert.tex:777-783`).
 - Compiling counterexample (`paper_zf_projector_counterexample`) showing that the paper's
   unnormalized projector formula $\mathbf{I} - \mathbf{H}_{w,c}\mathbf{H}_{w,c}^H /
   \|\mathbf{H}_{w,c}\|_F^2$ fails the ZF orthogonality constraints on $N = 3$ antennas.
 
 ## Main declarations
 
-- `IsZeroForcingFeasible`: feasibility predicate for problem `\eqref{C_21}`.
+- `IsZeroForcingFeasible`: feasibility predicate for the joint ZF problem
+  (`Robust_covert.tex:686-696`).
 - `IsZFCoverCarrierFeasible`, `IsZFCoverCarrierSdrFeasible`: feasibility predicates for
-  subproblem `\eqref{C_21A}` and its SDR relaxation `\eqref{C_21A2}`.
-- `IsZFBobFeasible`, `IsZFBobSocpFeasible`: feasibility predicates for subproblem
-  `\eqref{C_21B}` and its SOCP reformulation `\eqref{C_22}`.
+  the cover subproblem (`Robust_covert.tex:704-707`) and its SDR (`Robust_covert.tex:725-733`).
+- `IsZFBobFeasible`, `IsZFBobSocpFeasible`: feasibility predicates for Bob's ZF subproblem
+  (`Robust_covert.tex:746-752`) and its SOCP reformulation (`Robust_covert.tex:754-760`).
 - `zfOrthProj`, `zfOptBeamformer`, `zfOrthProj_ne_zero_of_not_mem_span`,
   `zfOrthSubmodule_eq_bot_of_card_le_two`: exact orthogonal projector onto
   $(\mathrm{span}\{\mathbf{h}_w, \mathbf{h}_c\})^\perp$, $N \ge 3$ antenna necessity/sufficiency,
@@ -60,17 +61,16 @@ axioms:
 
 ## Source correspondence
 
-- `Robust_covert.tex`, Section III-B (``, ``, ``,
-  ``, ``, ``, ``, ``).
+- `Robust_covert.tex`, Section III-B (`Robust_covert.tex:664-785`).
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` for the unnormalized projector denominator in Section III-B.
 -/
 
-@[expose] public section
+public section
 
-open scoped ComplexOrder Matrix MatrixOrder
+open scoped ComplexOrder Matrix
 
 namespace Papers.arxiv_2103_16786
 
@@ -80,11 +80,12 @@ section JointZeroForcing
 
 variable {N : ℕ}
 
-/-- Joint zero-forcing feasibility predicate for problem `\eqref{C_21}`:
+/-- Joint zero-forcing feasibility predicate (`Robust_covert.tex:686-696`):
 $\mathbf{h}_w^H \mathbf{w}_b = 0$, $\mathbf{h}_c^H \mathbf{w}_b = 0$,
 $\mathbf{h}_b^H \mathbf{w}_{c,1} = 0$, $|\mathbf{h}_c^H \mathbf{w}_{c,1}|^2 = \tau_1$,
 $|\mathbf{h}_w^H \mathbf{w}_{c,1}|^2 = \tau_2$, and
 $\|\mathbf{w}_b\|^2 + \|\mathbf{w}_{c,1}\|^2 \le P_{\mathrm{total}}$. -/
+@[expose]
 def IsZeroForcingFeasible (hb hc hw : Fin N → ℂ) (τ₁ τ₂ Ptotal : ℝ)
     (wb wc1 : Fin N → ℂ) : Prop :=
   channelInner hw wb = 0 ∧
@@ -160,9 +161,11 @@ section CoverSubproblemAndSDR
 
 variable {N : ℕ}
 
-/-- Feasibility predicate for decoupled cover-beamformer subproblem `\eqref{C_21A}`:
-$\mathbf{h}_b^H \mathbf{w}_{c,1} = 0$, $|\mathbf{h}_c^H \mathbf{w}_{c,1}|^2 = \tau_1$, and
+/-- Feasibility predicate for the decoupled cover-beamformer subproblem
+(`Robust_covert.tex:704-707`): $\mathbf{h}_b^H \mathbf{w}_{c,1} = 0$,
+$|\mathbf{h}_c^H \mathbf{w}_{c,1}|^2 = \tau_1$, and
 $|\mathbf{h}_w^H \mathbf{w}_{c,1}|^2 = \tau_2$. -/
+@[expose]
 def IsZFCoverCarrierFeasible (hb hc hw : Fin N → ℂ) (τ₁ τ₂ : ℝ) (wc1 : Fin N → ℂ) : Prop :=
   channelInner hb wc1 = 0 ∧
   channelGain hc wc1 = τ₁ ∧
@@ -174,11 +177,13 @@ lemma isZFCoverCarrierFeasible_def (hb hc hw : Fin N → ℂ) (τ₁ τ₂ : ℝ
       (channelInner hb wc1 = 0 ∧ channelGain hc wc1 = τ₁ ∧ channelGain hw wc1 = τ₂) :=
   rfl
 
-/-- Feasibility predicate for the SDR relaxation `\eqref{C_21A2}` of `\eqref{C_21A}`:
+/-- Feasibility predicate for the SDR relaxation (`Robust_covert.tex:725-733`) of the cover
+subproblem (`Robust_covert.tex:704-707`):
 $\mathrm{Tr}(\mathbf{W}_{c,1}\mathbf{h}_b\mathbf{h}_b^H) = 0$,
 $\mathrm{Tr}(\mathbf{W}_{c,1}\mathbf{h}_c\mathbf{h}_c^H) = \tau_1$,
 $\mathrm{Tr}(\mathbf{W}_{c,1}\mathbf{h}_w\mathbf{h}_w^H) = \tau_2$, and
 $\mathbf{W}_{c,1} \succeq \mathbf{0}$. -/
+@[expose]
 def IsZFCoverCarrierSdrFeasible (hb hc hw : Fin N → ℂ) (τ₁ τ₂ : ℝ)
     (Wc1 : Matrix (Fin N) (Fin N) ℂ) : Prop :=
   quadFormTrace hb Wc1 = 0 ∧
@@ -194,8 +199,10 @@ lemma isZFCoverCarrierSdrFeasible_def (hb hc hw : Fin N → ℂ) (τ₁ τ₂ : 
         quadFormTrace hw Wc1 = τ₂ ∧ Wc1.PosSemidef) :=
   rfl
 
-/-- Any rank-one cover beamformer $\mathbf{w}_{c,1}$ feasible for `\eqref{C_21A}` lifts to a
-feasible matrix $\mathbf{W}_{c,1} = \mathbf{w}_{c,1}\mathbf{w}_{c,1}^H$ for `\eqref{C_21A2}`. -/
+/-- Any rank-one cover beamformer $\mathbf{w}_{c,1}$ feasible for the cover subproblem
+(`Robust_covert.tex:704-707`) lifts to a feasible matrix
+$\mathbf{W}_{c,1} = \mathbf{w}_{c,1}\mathbf{w}_{c,1}^H$ for its SDR relaxation
+(`Robust_covert.tex:725-733`). -/
 theorem IsZFCoverCarrierFeasible.outerSelf_sdrFeasible
     {hb hc hw wc1 : Fin N → ℂ} {τ₁ τ₂ : ℝ}
     (h : IsZFCoverCarrierFeasible hb hc hw τ₁ τ₂ wc1) :
@@ -206,10 +213,10 @@ theorem IsZFCoverCarrierFeasible.outerSelf_sdrFeasible
   · rw [quadFormTrace_vecMulVec, hcc1]
   · rw [quadFormTrace_vecMulVec, hwc1]
 
-/-- SDR relaxation lower bound (`\eqref{C_21A2}` vs `\eqref{C_21A}`): if $\mathbf{W}_{c,1}$
-minimizes $\mathrm{Re}\,\mathrm{Tr}(\mathbf{W})$ over all SDR-feasible matrices, then
+/-- SDR relaxation lower bound (`Robust_covert.tex:704-733`): if $\mathbf{W}_{c,1}$ minimizes
+$\mathrm{Re}\,\mathrm{Tr}(\mathbf{W})$ over all SDR-feasible matrices, then
 $\mathrm{Re}\,\mathrm{Tr}(\mathbf{W}_{c,1}) \le \|\mathbf{w}_{c,1}\|^2$ for every
-`\eqref{C_21A}`-feasible vector $\mathbf{w}_{c,1}$. -/
+rank-one feasible vector $\mathbf{w}_{c,1}$. -/
 theorem IsZFCoverCarrierSdrFeasible.trace_le_vecNormSq_of_min
     {hb hc hw : Fin N → ℂ} {τ₁ τ₂ : ℝ} {Wc1 : Matrix (Fin N) (Fin N) ℂ}
     (hmin : ∀ W : Matrix (Fin N) (Fin N) ℂ,
@@ -219,10 +226,10 @@ theorem IsZFCoverCarrierSdrFeasible.trace_le_vecNormSq_of_min
   have hle := hmin (Matrix.vecMulVec wc1 (star wc1)) hwc1.outerSelf_sdrFeasible
   rwa [trace_vecMulVec_self_star] at hle
 
-/-- Exact rank-one recovery for `\eqref{C_21A2}`: if an SDR-feasible matrix $\mathbf{W}_{c,1}$
-satisfies $\mathrm{rank}(\mathbf{W}_{c,1}) = 1$, then $\mathbf{W}_{c,1} =
-\mathbf{w}_{c,1}\mathbf{w}_{c,1}^H$ for a `\eqref{C_21A}`-feasible vector $\mathbf{w}_{c,1}$
-with $\|\mathbf{w}_{c,1}\|^2 = \mathrm{Re}\,\mathrm{Tr}(\mathbf{W}_{c,1})$. -/
+/-- Exact rank-one recovery for the cover SDR (`Robust_covert.tex:725-739`): if an SDR-feasible
+matrix $\mathbf{W}_{c,1}$ satisfies $\mathrm{rank}(\mathbf{W}_{c,1}) = 1$, then
+$\mathbf{W}_{c,1} = \mathbf{w}_{c,1}\mathbf{w}_{c,1}^H$ for a feasible cover vector
+$\mathbf{w}_{c,1}$ with $\|\mathbf{w}_{c,1}\|^2 = \mathrm{Re}\,\mathrm{Tr}(\mathbf{W}_{c,1})$. -/
 theorem IsZFCoverCarrierSdrFeasible.exists_vec_coverFeasible_of_rank_one
     {hb hc hw : Fin N → ℂ} {τ₁ τ₂ : ℝ} {Wc1 : Matrix (Fin N) (Fin N) ℂ}
     (h : IsZFCoverCarrierSdrFeasible hb hc hw τ₁ τ₂ Wc1) (hrank : Wc1.rank = 1) :
@@ -242,9 +249,10 @@ section BobSubproblemAndSOCP
 
 variable {N : ℕ}
 
-/-- Feasibility predicate for Bob's decoupled ZF beamforming subproblem `\eqref{C_21B}`:
-$\mathbf{h}_w^H \mathbf{w}_b = 0$, $\mathbf{h}_c^H \mathbf{w}_b = 0$, and
-$\|\mathbf{w}_b\|^2 + P_c \le P_{\mathrm{total}}$. -/
+/-- Feasibility predicate for Bob's decoupled ZF beamforming subproblem
+(`Robust_covert.tex:746-752`): $\mathbf{h}_w^H \mathbf{w}_b = 0$,
+$\mathbf{h}_c^H \mathbf{w}_b = 0$, and $\|\mathbf{w}_b\|^2 + P_c \le P_{\mathrm{total}}$. -/
+@[expose]
 def IsZFBobFeasible (hc hw : Fin N → ℂ) (Pc Ptotal : ℝ) (wb : Fin N → ℂ) : Prop :=
   channelInner hw wb = 0 ∧
   channelInner hc wb = 0 ∧
@@ -256,9 +264,10 @@ lemma isZFBobFeasible_def (hc hw : Fin N → ℂ) (Pc Ptotal : ℝ) (wb : Fin N 
       (channelInner hw wb = 0 ∧ channelInner hc wb = 0 ∧ vecNormSq wb + Pc ≤ Ptotal) :=
   rfl
 
-/-- Feasibility predicate for the phase-aligned SOCP reformulation `\eqref{C_22}` of
-`\eqref{C_21B}`: $\mathrm{Im}(\mathbf{h}_b^H \mathbf{w}_b) = 0$ together with
-`IsZFBobFeasible`. -/
+/-- Feasibility predicate for the phase-aligned SOCP reformulation
+(`Robust_covert.tex:754-760`) of Bob's ZF subproblem (`Robust_covert.tex:746-752`):
+$\mathrm{Im}(\mathbf{h}_b^H \mathbf{w}_b) = 0$ together with `IsZFBobFeasible`. -/
+@[expose]
 def IsZFBobSocpFeasible (hb hc hw : Fin N → ℂ) (Pc Ptotal : ℝ) (wb : Fin N → ℂ) : Prop :=
   (channelInner hb wb).im = 0 ∧
   IsZFBobFeasible hc hw Pc Ptotal wb
@@ -269,9 +278,10 @@ lemma isZFBobSocpFeasible_def (hb hc hw : Fin N → ℂ) (Pc Ptotal : ℝ) (wb :
       ((channelInner hb wb).im = 0 ∧ IsZFBobFeasible hc hw Pc Ptotal wb) :=
   rfl
 
-/-- Gluing a `\eqref{C_21A}`-feasible cover beamformer $\mathbf{w}_{c,1}$ with a
-`\eqref{C_21B}`-feasible Bob beamformer $\mathbf{w}_b$ (at $P_c = \|\mathbf{w}_{c,1}\|^2$)
-produces a joint `\eqref{C_21}`-feasible pair. -/
+/-- Gluing a feasible cover beamformer $\mathbf{w}_{c,1}$ (`Robust_covert.tex:704-707`) with a
+feasible Bob beamformer $\mathbf{w}_b$ (`Robust_covert.tex:746-752`, at
+$P_c = \|\mathbf{w}_{c,1}\|^2$) produces a jointly feasible ZF pair
+(`Robust_covert.tex:686-696`). -/
 theorem IsZFCoverCarrierFeasible.jointFeasible_of_bobFeasible
     {hb hc hw wb wc1 : Fin N → ℂ} {τ₁ τ₂ Ptotal : ℝ}
     (hc1 : IsZFCoverCarrierFeasible hb hc hw τ₁ τ₂ wc1)
@@ -309,9 +319,10 @@ private lemma exists_unit_phase_align (z : ℂ) :
       exact norm_nonneg z
     · rw [hprod, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
 
-/-- Phase-rotation invariance (`\eqref{C_21B}` $\to$ `\eqref{C_22}`): every `\eqref{C_21B}`-feasible
-beamformer $\mathbf{w}_b$ can be rotated by a unit-modulus scalar $u$ ($|u|^2 = 1$) to obtain
-$\tilde{\mathbf{w}}_b = u \mathbf{w}_b$ feasible for `\eqref{C_22}` with
+/-- Phase-rotation invariance (`Robust_covert.tex:746-760`): every beamformer $\mathbf{w}_b$
+feasible for Bob's ZF subproblem (`Robust_covert.tex:746-752`) can be rotated by a unit-modulus
+scalar $u$ ($|u|^2 = 1$) to obtain $\tilde{\mathbf{w}}_b = u \mathbf{w}_b$ feasible for the
+phase-aligned SOCP reformulation (`Robust_covert.tex:754-760`) with
 $\mathrm{Re}(\mathbf{h}_b^H \tilde{\mathbf{w}}_b) \ge 0$ and
 $(\mathrm{Re}(\mathbf{h}_b^H \tilde{\mathbf{w}}_b))^2 = |\mathbf{h}_b^H \mathbf{w}_b|^2$. -/
 theorem IsZFBobFeasible.exists_socpFeasible_phaseRotated
@@ -331,11 +342,11 @@ theorem IsZFBobFeasible.exists_socpFeasible_phaseRotated
   · rw [channelInner_smul_right]; exact hu_re
   · rw [channelInner_smul_right, channelGain_def]; exact hu_sq
 
-/-- Exact equivalence between subproblem `\eqref{C_21B}` and its SOCP reformulation
-`\eqref{C_22}`: a `\eqref{C_22}`-feasible beamformer $\mathbf{w}_b^*$ with
-$\mathrm{Re}(\mathbf{h}_b^H \mathbf{w}_b^*) \ge 0$ maximizes $\mathrm{Re}(\mathbf{h}_b^H
-\mathbf{w}_b)$ over `\eqref{C_22}` if and only if it maximizes $|\mathbf{h}_b^H \mathbf{w}_b|^2$
-over `\eqref{C_21B}`. -/
+/-- Exact equivalence between Bob's ZF subproblem (`Robust_covert.tex:746-752`) and its SOCP
+reformulation (`Robust_covert.tex:754-760`): a phase-aligned feasible beamformer $\mathbf{w}_b^*$
+with $\mathrm{Re}(\mathbf{h}_b^H \mathbf{w}_b^*) \ge 0$ maximizes
+$\mathrm{Re}(\mathbf{h}_b^H \mathbf{w}_b)$ over the SOCP constraints if and only if it maximizes
+$|\mathbf{h}_b^H \mathbf{w}_b|^2$ over the ZF subproblem. -/
 theorem isZFBobSocpFeasible_optimality_iff
     {hb hc hw wbStar : Fin N → ℂ} {Pc Ptotal : ℝ}
     (hStar : IsZFBobSocpFeasible hb hc hw Pc Ptotal wbStar)
@@ -374,6 +385,7 @@ noncomputable def zfOrthSubmodule (hw hc : Fin N → ℂ) :
 
 /-- Exact orthogonal projector $\mathbf{P}_{w,c}^\perp$ onto
 $(\mathrm{span}\{\mathbf{h}_w, \mathbf{h}_c\})^\perp$. -/
+@[expose]
 noncomputable def zfOrthProj (hw hc v : Fin N → ℂ) : Fin N → ℂ :=
   WithLp.ofLp ((zfOrthSubmodule hw hc).starProjection (WithLp.toLp 2 v))
 
@@ -512,7 +524,7 @@ theorem zfOrthProj_ne_zero_of_not_mem_span {hb hc hw : Fin N → ℂ}
 /-- Necessity of $N \ge 3$ antennas (`Robust_covert.tex:676-682`): when $N \le 2$ and
 $\mathbf{h}_w, \mathbf{h}_c$ are linearly independent, $(\mathrm{span}\{\mathbf{h}_w,
 \mathbf{h}_c\})^\perp = \{\mathbf{0}\}$, so no nonzero $\mathbf{w}_b$ can satisfy both
-zero-forcing constraints `\eqref{C_23}`–`\eqref{C_24}`. -/
+zero-forcing constraints (`Robust_covert.tex:689-690`). -/
 theorem zfOrthSubmodule_eq_bot_of_card_le_two {hw hc : Fin N → ℂ} (hN : N ≤ 2)
     (hli : LinearIndependent ℂ ![hw, hc]) :
     zfOrthSubmodule hw hc = ⊥ := by
@@ -544,7 +556,7 @@ theorem zfOrthSubmodule_eq_bot_of_card_le_two {hw hc : Fin N → ℂ} (hN : N �
   exact Submodule.finrank_eq_zero.mp hfin_orth
 
 /-- When $N \le 2$ and $\mathbf{h}_w, \mathbf{h}_c$ are linearly independent, any vector
-satisfying `\eqref{C_23}`–`\eqref{C_24}` is zero. -/
+satisfying both zero-forcing constraints (`Robust_covert.tex:689-690`) is zero. -/
 theorem eq_zero_of_zf_orth_of_card_le_two {hw hc wb : Fin N → ℂ} (hN : N ≤ 2)
     (hli : LinearIndependent ℂ ![hw, hc])
     (hwb : channelInner hw wb = 0) (hcb : channelInner hc wb = 0) :
@@ -554,10 +566,11 @@ theorem eq_zero_of_zf_orth_of_card_le_two {hw hc wb : Fin N → ℂ} (hN : N ≤
   rw [zfOrthSubmodule_eq_bot_of_card_le_two hN hli, Submodule.mem_bot] at hmem
   exact congrArg WithLp.ofLp hmem
 
-/-- Closed-form optimal zero-forcing beamformer for Bob (repaired form of `\eqref{C_24}`):
-$\mathbf{w}_b^{\mathrm{ZF}}(P_{\mathrm{total}}) =
+/-- Closed-form optimal zero-forcing beamformer for Bob (repaired form of
+`Robust_covert.tex:767-774`): $\mathbf{w}_b^{\mathrm{ZF}}(P_{\mathrm{total}}) =
 \sqrt{P_{\mathrm{total}} - P_c}\,\frac{\mathbf{P}_{w,c}^\perp \mathbf{h}_b}{
 \|\mathbf{P}_{w,c}^\perp \mathbf{h}_b\|}$. -/
+@[expose]
 noncomputable def zfOptBeamformer (hb hc hw : Fin N → ℂ) (Pc Ptotal : ℝ) : Fin N → ℂ :=
   let p := zfOrthProj hw hc hb
   ((Real.sqrt (Ptotal - Pc) / Real.sqrt (vecNormSq p) : ℝ) : ℂ) • p
@@ -589,7 +602,7 @@ theorem vecNormSq_zfOptBeamformer
     Real.mul_self_sqrt (sub_nonneg.mpr hpow), Real.mul_self_sqrt hp_pos.le,
     div_mul_cancel₀ _ hp_pos.ne']
 
-/-- Feasibility of `zfOptBeamformer` for subproblem `\eqref{C_21B}` when
+/-- Feasibility of `zfOptBeamformer` for Bob's ZF subproblem (`Robust_covert.tex:746-752`) when
 $P_c \le P_{\mathrm{total}}$ and $\mathbf{P}_{w,c}^\perp \mathbf{h}_b \ne 0$. -/
 theorem zfOptBeamformer_bobFeasible
     {hb hc hw : Fin N → ℂ} {Pc Ptotal : ℝ}
@@ -614,9 +627,8 @@ theorem channelGain_zfOptBeamformer
     Real.mul_self_sqrt hp_pos.le, channelInner_self_zfOrthProj, Complex.normSq_ofReal]
   field_simp [hp_pos.ne']
 
-/-- Global optimality of `zfOptBeamformer` for subproblem `\eqref{C_21B}` by Cauchy-Schwarz:
-for every `\eqref{C_21B}`-feasible $\mathbf{w}_b$,
-$|\mathbf{h}_b^H \mathbf{w}_b|^2 \le
+/-- Global optimality of `zfOptBeamformer` for Bob's ZF subproblem (`Robust_covert.tex:746-752`)
+by Cauchy-Schwarz: for every feasible $\mathbf{w}_b$, $|\mathbf{h}_b^H \mathbf{w}_b|^2 \le
 |\mathbf{h}_b^H \mathbf{w}_b^{\mathrm{ZF}}(P_{\mathrm{total}})|^2$. -/
 theorem channelGain_le_zfOptBeamformer
     {hb hc hw wb : Fin N → ℂ} {Pc Ptotal : ℝ}
@@ -640,7 +652,7 @@ theorem channelGain_le_zfOptBeamformer
       mul_le_mul_of_nonneg_left (by linarith) (vecNormSq_nonneg _)
     _ = (Ptotal - Pc) * vecNormSq (zfOrthProj hw hc hb) := mul_comm _ _
 
-/-- Multiplexing gain of the zero-forcing covert communication system (`\eqref{multiplexing}`):
+/-- Multiplexing gain of the zero-forcing covert communication system (`Robust_covert.tex:777-784`):
 when $\mathbf{P}_{w,c}^\perp \mathbf{h}_b \ne 0$ and $\sigma_b^2 > 0$,
 $$\lim_{P_{\mathrm{total}} \to \infty} \frac{R_b}{\log_2 \mathrm{SNR}} = 1,$$
 where $\mathrm{SNR} = \|\mathbf{w}_b^{\mathrm{ZF}}(P_{\mathrm{total}})\|^2 / \sigma_b^2$. -/
@@ -700,8 +712,8 @@ theorem zf_multiplexing_gain
   rw [harg, Real.logb_mul hsnr_pos.ne' (add_pos (inv_pos.mpr hsnr_pos) hc).ne', add_div,
     div_self hlog_ne]
 
-/-- Intended-domain joint non-vacuity witness on $N = 3$ antennas for `\eqref{C_21}`,
-`\eqref{C_21A}`, `\eqref{C_21B}`, `\eqref{C_22}`, and `\eqref{multiplexing}`. -/
+/-- Intended-domain joint non-vacuity witness on $N = 3$ antennas for the joint, cover,
+Bob, SOCP, and multiplexing formulations (`Robust_covert.tex:686-784`). -/
 theorem exists_zeroForcing_witness :
     ∃ (hb hc hw wc0 wb wc1 : Fin 3 → ℂ) (τ₁ τ₂ Pc Ptotal σbSq σcSq σwSq : ℝ),
       0 < τ₁ ∧ 0 < τ₂ ∧ 0 < Pc ∧ 0 < Ptotal ∧ 0 < σbSq ∧ 0 < σcSq ∧ 0 < σwSq ∧
@@ -765,8 +777,9 @@ on $N = 3$ antennas with orthonormal channels $\mathbf{h}_w = (1, 0, 0)^T$,
 $\mathbf{h}_c = (0, 1, 0)^T$, and $\mathbf{h}_b = (1, 1, 1)^T$, the paper's unnormalized
 matrix $\Pi_{w,c}^{\mathrm{paper}}$ yields $\Pi_{w,c}^{\mathrm{paper}}\mathbf{h}_b =
 (\frac{1}{2}, \frac{1}{2}, 1)^T$, violating both zero-forcing constraints
-$\mathbf{h}_w^H \mathbf{w}_b = 0$ (`\eqref{C_23}`) and $\mathbf{h}_c^H \mathbf{w}_b = 0$
-(`\eqref{C_24}`), whereas the true orthogonal projector `zfOrthProj` satisfies both. -/
+$\mathbf{h}_w^H \mathbf{w}_b = 0$ and $\mathbf{h}_c^H \mathbf{w}_b = 0$
+(`Robust_covert.tex:689-690`), whereas the true orthogonal projector `zfOrthProj` satisfies
+both. -/
 theorem paper_zf_projector_counterexample :
     let hw : Fin 3 → ℂ := Pi.single 0 1
     let hc : Fin 3 → ℂ := Pi.single 1 1
@@ -801,7 +814,7 @@ on $N = 3$ antennas with $\mathbf{h}_w = (1, 0, 0)^T$, $\mathbf{h}_c = (0, 2, 0)
 $\mathbf{h}_b = (1, 1, 1)^T$, **no** scalar normalization $c \in \mathbb{R}$ (covering Frobenius
 norm squared, spectral norm squared, or any other positive matrix norm) allows
 $(\mathbf{I} - c\,\mathbf{H}_{w,c}\mathbf{H}_{w,c}^H)\mathbf{h}_b$ to satisfy both
-zero-forcing constraints `\eqref{C_23}`–`\eqref{C_24}`, whereas `zfOrthProj` satisfies both. -/
+zero-forcing constraints (`Robust_covert.tex:689-690`), whereas `zfOrthProj` satisfies both. -/
 theorem paper_zf_projector_scalar_norm_counterexample :
     let hw : Fin 3 → ℂ := Pi.single 0 1
     let hc : Fin 3 → ℂ := Pi.single 1 2

@@ -11,6 +11,7 @@ module
    original authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2101_11535.Preliminaries
 public import Papers.arxiv_2101_11535.VitalCubic
 
 /-!

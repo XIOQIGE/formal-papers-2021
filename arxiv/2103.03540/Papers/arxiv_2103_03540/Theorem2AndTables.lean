@@ -26,16 +26,16 @@ import Mathlib.Tactic.Ring
 # Theorem 2, Table 4 Minimum $\alpha$ Thresholds, and Table 6 Iteration Summary
 
 This module formalizes the computable polynomial evaluation bridge, algebraic threshold
-equivalences, **Theorem 2** (`\label{thm_randomization}`), **Table 4**
-(`\label{table_randomization}`), and **Table 6** (`\label{table_iteration}`) of Seong-Joon Park,
-Yongwoo Lee, and Jong-Seon No, *"Iterative DNA Coding Scheme With GC Balance and Run-Length
-Constraints Using a Greedy Algorithm"* (`arXiv:2103.03540v1`):
+equivalences, **Theorem 2** (`main.tex:870–891`), **Table 4** (`main.tex:811–823`), and
+**Table 6** (`main.tex:1008–1024`) of Seong-Joon Park, Yongwoo Lee, and Jong-Seon No, *"Iterative
+DNA Coding Scheme With GC Balance and Run-Length Constraints Using a Greedy Algorithm"*
+(`arXiv:2103.03540v1`):
 
 1. **Computable list-convolution bridge**:
    - Exact coefficient-list arithmetic (`polyAddNat`, `polyScaleAddNat`, `polyMulNat`,
      `polyPowNat`, `windowSumNat`, `singleIterGCNumerator`) proved equal to `Polynomial ℚ`
      coefficients of `strandGCDistPoly n` and `exactStrandGCDistPoly 200`.
-2. **Theorem 2 (`\label{thm_randomization}`, lines 870–891)**:
+2. **Theorem 2 (`main.tex:870–891`)**:
    - Algebraic threshold equivalence `one_sub_pow_four_ge_iff_real`:
      $1 - (1 - p)^4 \ge 1 - \epsilon \iff p \ge 1 - \epsilon^{1/4}$.
    - `thm_randomization_gc_balance_200`: for $n = 200, I = 4$, every $\alpha \ge 0.05$ achieves
@@ -44,7 +44,7 @@ Constraints Using a Greedy Algorithm"* (`arXiv:2103.03540v1`):
    - `thm_randomization_gc_balance_200_prob`: the same $n = 200, I = 4, \alpha \ge 0.05$ bound
      proved directly on the canonical uniform probability space `Fin 4 → Fin 34 → Fin 2048` for
      exact length-$200$ strands `strandPrefix 200`.
-3. **Table 4 (`\label{table_randomization}`, lines 811–823) and Table 6 (lines 1008–1024)**:
+3. **Table 4 (`main.tex:811–823`) and Table 6 (`main.tex:1008–1024`)**:
    - Uncentered literal Eq. (3)–(4) bounds `table4_min_alpha_I4`, `table4_min_alpha_I8`, and
      decimal-place sharpness `table4_min_alpha_sharp` for $n \in \{150, 200, 250, 300\}$.
    - Explicit disproof and sharp repair for $n = 100$ under the literal Eq. (3)–(4) polynomial
@@ -56,38 +56,36 @@ Constraints Using a Greedy Algorithm"* (`arXiv:2103.03540v1`):
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.03540».polyAddNat`, `Papers.«arxiv-2103.03540».polyMulNat`,
-  `Papers.«arxiv-2103.03540».polyPowNat`, `Papers.«arxiv-2103.03540».natListToRatPoly`,
-  `Papers.«arxiv-2103.03540».singleIterGCNumerator`, `Papers.«arxiv-2103.03540».prefix4GCCountList`
-- `Papers.«arxiv-2103.03540».one_sub_pow_four_ge_iff_real`,
-  `Papers.«arxiv-2103.03540».singleIterGCBalanceProb_200_at_005`,
-  `Papers.«arxiv-2103.03540».thm_randomization_gc_balance_200`,
-  `Papers.«arxiv-2103.03540».thm_randomization_gc_balance_200_prob`,
-  `Papers.«arxiv-2103.03540».singleIterGCBalanceProb_200_lt_at_0045`
-- `Papers.«arxiv-2103.03540».table4_min_alpha_I4`,
-  `Papers.«arxiv-2103.03540».table4_min_alpha_I8`,
-  `Papers.«arxiv-2103.03540».table4_min_alpha_sharp`,
-  `Papers.«arxiv-2103.03540».table4_n100_literal_disproof`,
-  `Papers.«arxiv-2103.03540».table4_n100_literal_repair`,
-  `Papers.«arxiv-2103.03540».table4_n100_exact_I4`,
-  `Papers.«arxiv-2103.03540».table4_n100_exact_I8_disproof_and_repair`,
-  `Papers.«arxiv-2103.03540».table4_centered_all_I4`,
-  `Papers.«arxiv-2103.03540».table4_centered_all_I8`,
-  `Papers.«arxiv-2103.03540».table4_centered_sharp`,
-  `Papers.«arxiv-2103.03540».table6_iteration_counts_sum`
+- `Papers.arxiv_2103_03540.polyAddNat`, `Papers.arxiv_2103_03540.polyMulNat`,
+  `Papers.arxiv_2103_03540.polyPowNat`, `Papers.arxiv_2103_03540.natListToRatPoly`,
+  `Papers.arxiv_2103_03540.singleIterGCNumerator`, `Papers.arxiv_2103_03540.prefix4GCCountList`
+- `Papers.arxiv_2103_03540.one_sub_pow_four_ge_iff_real`,
+  `Papers.arxiv_2103_03540.singleIterGCBalanceProb_200_at_005`,
+  `Papers.arxiv_2103_03540.thm_randomization_gc_balance_200`,
+  `Papers.arxiv_2103_03540.thm_randomization_gc_balance_200_prob`,
+  `Papers.arxiv_2103_03540.singleIterGCBalanceProb_200_lt_at_0045`
+- `Papers.arxiv_2103_03540.table4_min_alpha_I4`,
+  `Papers.arxiv_2103_03540.table4_min_alpha_I8`,
+  `Papers.arxiv_2103_03540.table4_min_alpha_sharp`,
+  `Papers.arxiv_2103_03540.table4_n100_literal_disproof`,
+  `Papers.arxiv_2103_03540.table4_n100_literal_repair`,
+  `Papers.arxiv_2103_03540.table4_n100_exact_I4`,
+  `Papers.arxiv_2103_03540.table4_n100_exact_I8_disproof_and_repair`,
+  `Papers.arxiv_2103_03540.table4_centered_all_I4`,
+  `Papers.arxiv_2103_03540.table4_centered_all_I8`,
+  `Papers.arxiv_2103_03540.table4_centered_sharp`,
+  `Papers.arxiv_2103_03540.table6_iteration_counts_sum`
 
 ## Source correspondence
 
-- `arXiv:2103.03540v1`, Section III-C (`\label{section_verification}`), Equation (5)
-  (`\label{equ_alpha}`) and Theorem 2 (`\label{thm_randomization}`, lines 870–891) —
-  `one_sub_pow_four_ge_iff_real`, `singleIterGCBalanceProb_200_at_005`,
-  `thm_randomization_gc_balance_200`, `thm_randomization_gc_balance_200_prob`,
-  `singleIterGCBalanceProb_200_lt_at_0045`.
-- `arXiv:2103.03540v1`, Section III-C Table 4 (`\label{table_randomization}`, lines 811–823) and
-  Section IV-B Table 6 (`\label{table_iteration}`, lines 1004–1024) — `table4_min_alpha_I4`,
-  `table4_min_alpha_I8`, `table4_min_alpha_sharp`, `table4_n100_literal_disproof`,
-  `table4_n100_literal_repair`, `table4_n100_exact_I4`,
-  `table4_n100_exact_I8_disproof_and_repair`, `table4_min_alpha_n100`,
+- `arXiv:2103.03540v1`, Section III-C (`main.tex:824–895`), Equation (5) (`main.tex:885–888`),
+  and Theorem 2 (`main.tex:870–891`) — `one_sub_pow_four_ge_iff_real`,
+  `singleIterGCBalanceProb_200_at_005`, `thm_randomization_gc_balance_200`,
+  `thm_randomization_gc_balance_200_prob`, `singleIterGCBalanceProb_200_lt_at_0045`.
+- `arXiv:2103.03540v1`, Section III-C Table 4 (`main.tex:811–823`) and Section IV-B Table 6
+  (`main.tex:1004–1024`) — `table4_min_alpha_I4`, `table4_min_alpha_I8`,
+  `table4_min_alpha_sharp`, `table4_n100_literal_disproof`, `table4_n100_literal_repair`,
+  `table4_n100_exact_I4`, `table4_n100_exact_I8_disproof_and_repair`, `table4_min_alpha_n100`,
   `table4_centered_all_I4`, `table4_centered_all_I8`, `table4_centered_sharp`,
   `table6_iteration_counts_sum`.
 
@@ -106,7 +104,7 @@ entries of Table 4 sharply (`table4_centered_all_I4`, `table4_centered_all_I8`,
 `table4_centered_sharp`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_03540
 
@@ -179,10 +177,10 @@ def polyPowNat (p : List ℕ) : ℕ → List ℕ
 noncomputable def natListToRatPoly (c : List ℕ) : Polynomial ℚ :=
   c.foldr (fun a p ↦ Polynomial.C (a : ℚ) + Polynomial.X * p) 0
 
-@[simp, grind =] lemma natListToRatPoly_nil : natListToRatPoly [] = 0 := rfl
+@[simp, grind =] lemma natListToRatPoly_nil : natListToRatPoly [] = 0 := by rfl
 
 @[simp, grind =] lemma natListToRatPoly_cons (a : ℕ) (c : List ℕ) :
-    natListToRatPoly (a :: c) = Polynomial.C (a : ℚ) + Polynomial.X * natListToRatPoly c := rfl
+    natListToRatPoly (a :: c) = Polynomial.C (a : ℚ) + Polynomial.X * natListToRatPoly c := by rfl
 
 @[simp, grind =] lemma coeff_natListToRatPoly (c : List ℕ) (j : ℕ) :
     (natListToRatPoly c).coeff j = (c.getD j 0 : ℚ) := by
@@ -683,11 +681,11 @@ private lemma window_200_005 (j : ℕ) :
       (90 ≤ j ∧ j ≤ 110) :=
   gc_window_iff _ _ 90 110 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j
 
-/-- Equation (5) (`\label{equ_alpha}`) at $n = 200$ and $\alpha = 0.05 = 1 / 20$:
+/-- Equation (5) (`main.tex:885–888`) at $n = 200$ and $\alpha = 0.05 = 1 / 20$:
 $p(0.05, 200) = \sum_{90 \le j \le 110} a_j \ge 9 / 10 = 1 - (10^{-4})^{1/4}$. -/
 theorem singleIterGCBalanceProb_200_at_005 :
-    (9 : ℚ) / 10 ≤ singleIterGCBalanceProb (1 / 20) 200 :=
-  le_singleIterGCBalanceProb_of_nat_le (1 / 20) 200 90 110 9 10
+    (9 : ℚ) / 10 ≤ singleIterGCBalanceProb (1 / 20) 200 := by
+  exact le_singleIterGCBalanceProb_of_nat_le (1 / 20) 200 90 110 9 10
     (by decide) (by decide) window_200_005 (by decide)
 
 private lemma list_sum_polyAddNat (xs ys : List ℕ) :
@@ -773,8 +771,9 @@ theorem centeredSingleIterGCBalanceProb_le_one (α : ℚ) (n : ℕ) :
   exact_mod_cast hbound
 
 theorem singleIterGCBalanceProb_nonneg (α : ℚ) (n : ℕ) :
-    0 ≤ singleIterGCBalanceProb α n :=
-  Finset.sum_nonneg fun j _ ↦ strandGCProbCoeff_nonneg n j
+    0 ≤ singleIterGCBalanceProb α n := by
+  rw [singleIterGCBalanceProb_def]
+  exact Finset.sum_nonneg fun j _ ↦ strandGCProbCoeff_nonneg n j
 
 theorem multiIterGCBalanceProb_mono {α₁ α₂ : ℚ} (hα : α₁ ≤ α₂) (n I : ℕ) :
     multiIterGCBalanceProb α₁ n I ≤ multiIterGCBalanceProb α₂ n I := by
@@ -788,7 +787,7 @@ theorem multiIterGCBalanceProb_mono {α₁ α₂ : ℚ} (hα : α₁ ≤ α₂) 
     pow_le_pow_left₀ hle₁ (by linarith) I
   linarith
 
-/-- Theorem 2 (`\label{thm_randomization}`, lines 870–891):
+/-- Theorem 2 (`main.tex:870–891`):
 In the proposed iterative encoding algorithm with $m = 3$, strand length $n = 200$, and $I = 4$
 iterations, every GC balance tolerance $\alpha \ge 0.05 = 1 / 20$ achieves single-iteration
 probability $p(\alpha, 200) \ge 9 / 10 = 1 - (10^{-4})^{1/4}$ and cumulative 4-iteration success
@@ -850,12 +849,16 @@ theorem thm_randomization_gc_balance_200_prob {α : ℚ} (hα : (1 : ℚ) / 20 �
   have hle1' :
       (MeasureTheory.Measure.uniformOfFinset
           (Finset.univ : Finset (Fin (200 / 6 + 1) → Fin 2048))).real
-          {x | IsGCBalanced (α : ℝ) (strandPrefix 200 x)} ≤ 1 := hle1
+          {x | IsGCBalanced (α : ℝ) (strandPrefix 200 x)} ≤ 1 := by
+    rw [← uniformBlock11Measure_def]
+    exact hle1
   have hge9 :
       (9 : ℝ) / 10 ≤
         (MeasureTheory.Measure.uniformOfFinset
           (Finset.univ : Finset (Fin (200 / 6 + 1) → Fin 2048))).real
-          {x | IsGCBalanced (α : ℝ) (strandPrefix 200 x)} := hsingle_r
+          {x | IsGCBalanced (α : ℝ) (strandPrefix 200 x)} := by
+    rw [← uniformBlock11Measure_def]
+    exact hsingle_r
   have hx : 0 ≤ 1 -
       (MeasureTheory.Measure.uniformOfFinset
         (Finset.univ : Finset (Fin (200 / 6 + 1) → Fin 2048))).real
@@ -936,7 +939,7 @@ private lemma window_300_0044 (j : ℕ) :
       (j : ℚ) ≤ (1 / 2 + (44 / 1000 : ℚ)) * ((300 : ℕ) : ℚ)) ↔ (137 ≤ j ∧ j ≤ 163) :=
   gc_window_iff _ _ 137 163 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j
 
-/-- Table 4 (`\label{table_randomization}`), row $I = 4$ under `multiIterGCBalanceProb` for
+/-- Table 4 (`main.tex:811–823`), row $I = 4$ under `multiIterGCBalanceProb` for
 $n \in \{150, 200, 250, 300\}$. -/
 theorem table4_min_alpha_I4 :
     1 - 1 / 10000 ≤ multiIterGCBalanceProb (6 / 100) 150 4 ∧
@@ -977,13 +980,14 @@ private lemma window_300_0027 (j : ℕ) :
       (j : ℚ) ≤ (1 / 2 + (27 / 1000 : ℚ)) * ((300 : ℕ) : ℚ)) ↔ (142 ≤ j ∧ j ≤ 158) :=
   gc_window_iff _ _ 142 158 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j
 
-/-- Table 4 (`\label{table_randomization}`), row $I = 8$ under `multiIterGCBalanceProb` for
+/-- Table 4 (`main.tex:811–823`), row $I = 8$ under `multiIterGCBalanceProb` for
 $n \in \{150, 200, 250, 300\}$. -/
 theorem table4_min_alpha_I8 :
     1 - 1 / 10000 ≤ multiIterGCBalanceProb (4 / 100) 150 8 ∧
       1 - 1 / 10000 ≤ multiIterGCBalanceProb (3 / 100) 200 8 ∧
       1 - 1 / 10000 ≤ multiIterGCBalanceProb (28 / 1000) 250 8 ∧
       1 - 1 / 10000 ≤ multiIterGCBalanceProb (27 / 1000) 300 8 := by
+  simp only [multiIterGCBalanceProb_def]
   refine ⟨multiIter_I8_ge_of_single (singleIterGCBalanceProb_le_one _ _) ?_,
     multiIter_I8_ge_of_single (singleIterGCBalanceProb_le_one _ _) ?_,
     multiIter_I8_ge_of_single (singleIterGCBalanceProb_le_one _ _) ?_,
@@ -997,7 +1001,7 @@ theorem table4_min_alpha_I8 :
   · exact le_singleIterGCBalanceProb_of_nat_le (27 / 1000) 300 142 158 684 1000
       (by decide) (by decide) window_300_0027 (by decide)
 
-/-- Minimality (sharpness) of Table 4 (`\label{table_randomization}`) for
+/-- Minimality (sharpness) of Table 4 (`main.tex:811–823`) for
 $n \in \{150, 200, 250, 300\}$ and $I \in \{4, 8\}$ under the literal Eq. (3)–(4) polynomial
 `multiIterGCBalanceProb`: tightening any of the 8 entries by one unit in its last reported
 decimal place strictly violates $p_{GC} \ge 1 - 10^{-4}$. -/
@@ -1034,22 +1038,32 @@ theorem table4_min_alpha_sharp :
     lt_I4 (by decide)
       (fun j ↦ gc_window_iff _ _ 138 162 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
       (by decide),
-    multiIter_I8_lt_of_single (lt_singleIterGCBalanceProb_of_nat_lt (3 / 100) 150 71 79 683 1000
-      (by decide) (by decide)
-      (fun j ↦ gc_window_iff _ _ 71 79 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
-      (by decide)),
-    multiIter_I8_lt_of_single (lt_singleIterGCBalanceProb_of_nat_lt (2 / 100) 200 96 104 683 1000
-      (by decide) (by decide)
-      (fun j ↦ gc_window_iff _ _ 96 104 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
-      (by decide)),
-    multiIter_I8_lt_of_single (lt_singleIterGCBalanceProb_of_nat_lt (27 / 1000) 250 119 131
-      683 1000 (by decide) (by decide)
-      (fun j ↦ gc_window_iff _ _ 119 131 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
-      (by decide)),
-    multiIter_I8_lt_of_single (lt_singleIterGCBalanceProb_of_nat_lt (26 / 1000) 300 143 157
-      683 1000 (by decide) (by decide)
-      (fun j ↦ gc_window_iff _ _ 143 157 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
-      (by decide))⟩
+    (by
+      rw [multiIterGCBalanceProb_def]
+      exact multiIter_I8_lt_of_single (lt_singleIterGCBalanceProb_of_nat_lt (3 / 100) 150 71 79 683
+        1000 (by decide) (by decide)
+        (fun j ↦ gc_window_iff _ _ 71 79 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
+        (by decide))),
+    (by
+      rw [multiIterGCBalanceProb_def]
+      exact multiIter_I8_lt_of_single (lt_singleIterGCBalanceProb_of_nat_lt (2 / 100) 200 96 104 683
+        1000 (by decide) (by decide)
+        (fun j ↦ gc_window_iff _ _ 96 104 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
+        (by decide))),
+    (by
+      rw [multiIterGCBalanceProb_def]
+      exact multiIter_I8_lt_of_single (lt_singleIterGCBalanceProb_of_nat_lt (27 / 1000) 250 119 131
+        683 1000 (by decide) (by decide)
+        (fun j ↦ gc_window_iff _ _ 119 131
+          (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
+        (by decide))),
+    (by
+      rw [multiIterGCBalanceProb_def]
+      exact multiIter_I8_lt_of_single (lt_singleIterGCBalanceProb_of_nat_lt (26 / 1000) 300 143 157
+        683 1000 (by decide) (by decide)
+        (fun j ↦ gc_window_iff _ _ 143 157
+          (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
+        (by decide)))⟩
 
 /-- Disproof of Table 4 (`main.tex:815–823`, `arXiv:2103.03540v1`) at $n = 100$ under the literal
 Eq. (3)–(4) truncated polynomial `multiIterGCBalanceProb` (exponent $\lfloor 100/6 \rfloor = 16$,
@@ -1069,7 +1083,8 @@ theorem table4_n100_literal_disproof :
     have hp' := (one_sub_pow_four_ge_one_sub_ten_thousandth_iff
       (singleIterGCBalanceProb_le_one (7 / 100) 100)).mp hge
     linarith
-  · exact multiIter_I8_lt_of_single (lt_singleIterGCBalanceProb_of_nat_lt (4 / 100) 100 46 54
+  · rw [multiIterGCBalanceProb_def]
+    exact multiIter_I8_lt_of_single (lt_singleIterGCBalanceProb_of_nat_lt (4 / 100) 100 46 54
       683 1000 (by decide) (by decide)
       (fun j ↦ gc_window_iff _ _ 46 54 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
       (by decide))
@@ -1080,13 +1095,15 @@ smallest two-decimal thresholds achieving $p_{GC} \ge 1 - 10^{-4}$. -/
 theorem table4_n100_literal_repair :
     1 - 1 / 10000 ≤ multiIterGCBalanceProb (8 / 100) 100 4 ∧
       1 - 1 / 10000 ≤ multiIterGCBalanceProb (5 / 100) 100 8 := by
-  refine ⟨?_, multiIter_I8_ge_of_single (singleIterGCBalanceProb_le_one _ _) ?_⟩
+  refine ⟨?_, ?_⟩
   · rw [multiIterGCBalanceProb_def,
       one_sub_pow_four_ge_one_sub_ten_thousandth_iff (singleIterGCBalanceProb_le_one _ _)]
     exact le_singleIterGCBalanceProb_of_nat_le (8 / 100) 100 42 58 9 10 (by decide) (by decide)
       (fun j ↦ gc_window_iff _ _ 42 58 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
       (by decide)
-  · exact le_singleIterGCBalanceProb_of_nat_le (5 / 100) 100 45 55 684 1000 (by decide) (by decide)
+  · rw [multiIterGCBalanceProb_def]
+    refine multiIter_I8_ge_of_single (singleIterGCBalanceProb_le_one _ _) ?_
+    exact le_singleIterGCBalanceProb_of_nat_le (5 / 100) 100 45 55 684 1000 (by decide) (by decide)
       (fun j ↦ gc_window_iff _ _ 45 55 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
       (by decide)
 
@@ -1176,7 +1193,7 @@ private lemma centered_lt_of_nat (α : ℚ) (n lo hi c d : ℕ)
   rw [div_lt_div_iff₀ hpow_pos hd_pos]
   exact_mod_cast hnum
 
-/-- Complete Table 4 (`\label{table_randomization}`), row $I = 4$ across **all five** strand
+/-- Complete Table 4 (`main.tex:811–823`), row $I = 4$ across **all five** strand
 lengths $n \in \{100, 150, 200, 250, 300\}$ under `centeredMultiIterGCBalanceProb`:
 $\alpha = 0.07, 0.06, 0.05, 0.048, 0.044$ each satisfy $p_{GC} \ge 1 - 10^{-4}$. -/
 theorem table4_centered_all_I4 :
@@ -1212,7 +1229,7 @@ theorem table4_centered_all_I4 :
       (fun j ↦ gc_window_iff _ _ 137 163 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
       (by decide)
 
-/-- Complete Table 4 (`\label{table_randomization}`), row $I = 8$ across **all five** strand
+/-- Complete Table 4 (`main.tex:811–823`), row $I = 8$ across **all five** strand
 lengths $n \in \{100, 150, 200, 250, 300\}$ under `centeredMultiIterGCBalanceProb`:
 $\alpha = 0.04, 0.04, 0.03, 0.028, 0.027$ each satisfy $p_{GC} \ge 1 - 10^{-4}$. -/
 theorem table4_centered_all_I8 :
@@ -1221,6 +1238,7 @@ theorem table4_centered_all_I8 :
       1 - 1 / 10000 ≤ centeredMultiIterGCBalanceProb (3 / 100) 200 8 ∧
       1 - 1 / 10000 ≤ centeredMultiIterGCBalanceProb (28 / 1000) 250 8 ∧
       1 - 1 / 10000 ≤ centeredMultiIterGCBalanceProb (27 / 1000) 300 8 := by
+  simp only [centeredMultiIterGCBalanceProb_def]
   refine ⟨multiIter_I8_ge_of_single (centeredSingleIterGCBalanceProb_le_one _ _) ?_,
     multiIter_I8_ge_of_single (centeredSingleIterGCBalanceProb_le_one _ _) ?_,
     multiIter_I8_ge_of_single (centeredSingleIterGCBalanceProb_le_one _ _) ?_,
@@ -1242,7 +1260,7 @@ theorem table4_centered_all_I8 :
       (fun j ↦ gc_window_iff _ _ 142 158 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
       (by decide)
 
-/-- Minimality (sharpness) of all $10$ entries in Table 4 (`\label{table_randomization}`):
+/-- Minimality (sharpness) of all $10$ entries in Table 4 (`main.tex:811–823`):
 tightening any entry by one unit in its last reported decimal place strictly violates
 $p_{GC} \ge 1 - 10^{-4}$ under `centeredMultiIterGCBalanceProb`. -/
 theorem table4_centered_sharp :
@@ -1284,28 +1302,40 @@ theorem table4_centered_sharp :
     lt_I4 (by decide)
       (fun j ↦ gc_window_iff _ _ 138 162 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
       (by decide),
-    multiIter_I8_lt_of_single (centered_lt_of_nat (3 / 100) 100 45 51 683 1000 (by decide)
-      (by decide)
-      (fun j ↦ gc_window_iff _ _ 45 51 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
-      (by decide)),
-    multiIter_I8_lt_of_single (centered_lt_of_nat (3 / 100) 150 71 79 683 1000 (by decide)
-      (by decide)
-      (fun j ↦ gc_window_iff _ _ 71 79 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
-      (by decide)),
-    multiIter_I8_lt_of_single (centered_lt_of_nat (2 / 100) 200 95 103 683 1000 (by decide)
-      (by decide)
-      (fun j ↦ gc_window_iff _ _ 95 103 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
-      (by decide)),
-    multiIter_I8_lt_of_single (centered_lt_of_nat (27 / 1000) 250 117 129 683 1000 (by decide)
-      (by decide)
-      (fun j ↦ gc_window_iff _ _ 117 129 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
-      (by decide)),
-    multiIter_I8_lt_of_single (centered_lt_of_nat (26 / 1000) 300 143 157 683 1000 (by decide)
-      (by decide)
-      (fun j ↦ gc_window_iff _ _ 143 157 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
-      (by decide))⟩
+    (by
+      rw [centeredMultiIterGCBalanceProb_def]
+      exact multiIter_I8_lt_of_single (centered_lt_of_nat (3 / 100) 100 45 51 683 1000 (by decide)
+        (by decide)
+        (fun j ↦ gc_window_iff _ _ 45 51 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
+        (by decide))),
+    (by
+      rw [centeredMultiIterGCBalanceProb_def]
+      exact multiIter_I8_lt_of_single (centered_lt_of_nat (3 / 100) 150 71 79 683 1000 (by decide)
+        (by decide)
+        (fun j ↦ gc_window_iff _ _ 71 79 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
+        (by decide))),
+    (by
+      rw [centeredMultiIterGCBalanceProb_def]
+      exact multiIter_I8_lt_of_single (centered_lt_of_nat (2 / 100) 200 95 103 683 1000 (by decide)
+        (by decide)
+        (fun j ↦ gc_window_iff _ _ 95 103 (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
+        (by decide))),
+    (by
+      rw [centeredMultiIterGCBalanceProb_def]
+      exact multiIter_I8_lt_of_single (centered_lt_of_nat (27 / 1000) 250 117 129 683 1000
+        (by decide) (by decide)
+        (fun j ↦ gc_window_iff _ _ 117 129
+          (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
+        (by decide))),
+    (by
+      rw [centeredMultiIterGCBalanceProb_def]
+      exact multiIter_I8_lt_of_single (centered_lt_of_nat (26 / 1000) 300 143 157 683 1000
+        (by decide) (by decide)
+        (fun j ↦ gc_window_iff _ _ 143 157
+          (by norm_num) (by norm_num) (by norm_num) (by norm_num) j)
+        (by decide)))⟩
 
-/-- Table 4 (`\label{table_randomization}`), column $n = 100$ integer numerator thresholds. -/
+/-- Table 4 (`main.tex:811–823`), column $n = 100$ integer numerator thresholds. -/
 theorem table4_min_alpha_n100 :
     9 * 2048 ^ (100 / 6) ≤ singleIterGCNumerator 41 55 (100 / 6) * 10 ∧
       684 * 2048 ^ (100 / 6) ≤ singleIterGCNumerator 44 52 (100 / 6) * 1000 := by
@@ -1314,20 +1344,20 @@ theorem table4_min_alpha_n100 :
 /-! ## Section IV-B: Table 6 Iteration Count Summary -/
 
 /-- Per-iteration counts of $n = 200$-nt DNA strands satisfying $0.45 \le r_{GC} \le 0.55$ in
-Table 6 (`\label{table_iteration}`, lines 1008–1024) for the 3,920-bit text file. -/
+Table 6 (`main.tex:1008–1024`) for the 3,920-bit text file. -/
 def table6TextIterationCounts : Fin 4 → ℕ := ![4, 0, 0, 0]
 
 /-- Per-iteration counts of $n = 200$-nt DNA strands satisfying $0.45 \le r_{GC} \le 0.55$ in
-Table 6 (`\label{table_iteration}`, lines 1008–1024) for the $256 \times 256$ airplane image. -/
+Table 6 (`main.tex:1008–1024`) for the $256 \times 256$ airplane image. -/
 def table6Image256IterationCounts : Fin 4 → ℕ := ![899, 85, 6, 0]
 
 /-- Per-iteration counts of $n = 200$-nt DNA strands satisfying $0.45 \le r_{GC} \le 0.55$ in
-Table 6 (`\label{table_iteration}`, lines 1008–1024) for the $512 \times 512$ Lena image. -/
+Table 6 (`main.tex:1008–1024`) for the $512 \times 512$ Lena image. -/
 def table6Image512IterationCounts : Fin 4 → ℕ := ![3921, 429, 42, 4]
 
 /-- Total $n = 200$-nt DNA strand counts across $I \in \{1, 2, 3, 4\}$ in Table 6
-(lines 1008–1024): $4$ strands for the text file, $990$ strands for the $256 \times 256$ image, and
-$4396$ strands for the $512 \times 512$ image, with $4/4 = 100\%$ (text) and $899/990 > 90\%$
+(`main.tex:1008–1024`): $4$ strands for the text file, $990$ strands for the $256 \times 256$ image,
+and $4396$ strands for the $512 \times 512$ image, with $4/4 = 100\%$ (text) and $899/990 > 90\%$
 ($256 \times 256$ image) succeeding at $I = 1$ in agreement with $p(0.05, 200) \ge 9 / 10$. -/
 theorem table6_iteration_counts_sum :
     (∑ i : Fin 4, table6TextIterationCounts i) = 4 ∧

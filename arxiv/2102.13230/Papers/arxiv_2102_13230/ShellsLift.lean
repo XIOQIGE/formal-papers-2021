@@ -39,11 +39,12 @@ $3$-lineal and $3$-cyclic shells from Section 3 of Arocha and Fernández-Hidalgo
   `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2102_13230
 
 open Finset PreAbstractSimplicialComplex AbstractSimplicialComplex
+  PaperLib.PreAbstractSimplicialComplex
 
 /-! ### 1. Shell lifting and common-vertex characterization (Definition 3.4) -/
 
@@ -119,9 +120,10 @@ private lemma lift_single_injective {V : Type*} [DecidableEq V] {S T : Finset V}
 theorem isLinealShellFacets_liftFacets {V : Type*} [DecidableEq V] {k : ℕ}
     {H : Fin k → Finset V} (hH : IsLinealShellFacets 2 k H) :
     IsLinealShellFacets 3 k (liftFacets H) := by
-  rcases hH with ⟨_, hk, hinj, hcard, hinter⟩
-  refine ⟨by omega, hk, fun i j hij ↦ hinj (lift_single_injective hij),
-    fun i ↦ by rw [liftFacets_apply, card_lift_single, hcard i], fun i j hij ↦ ?_⟩
+  rcases isLinealShellFacets_iff.mp hH with ⟨_, hk, hinj, hcard, hinter⟩
+  refine isLinealShellFacets_iff.mpr
+    ⟨by omega, hk, fun i j hij ↦ hinj (lift_single_injective hij),
+      fun i ↦ by rw [liftFacets_apply, card_lift_single, hcard i], fun i j hij ↦ ?_⟩
   rw [liftFacets_apply, liftFacets_apply, inter_lift_single, card_lift_single, hinter i j hij]
   split_ifs <;> rfl
 
@@ -129,9 +131,10 @@ theorem isLinealShellFacets_liftFacets {V : Type*} [DecidableEq V] {k : ℕ}
 theorem isCyclicShellFacets_liftFacets {V : Type*} [DecidableEq V] {k : ℕ}
     {H : Fin k → Finset V} (hH : IsCyclicShellFacets 2 k H) :
     IsCyclicShellFacets 3 k (liftFacets H) := by
-  rcases hH with ⟨_, hk, hinj, hcard, hinter⟩
-  refine ⟨by omega, hk, fun i j hij ↦ hinj (lift_single_injective hij),
-    fun i ↦ by rw [liftFacets_apply, card_lift_single, hcard i], fun i j hij ↦ ?_⟩
+  rcases isCyclicShellFacets_iff.mp hH with ⟨_, hk, hinj, hcard, hinter⟩
+  refine isCyclicShellFacets_iff.mpr
+    ⟨by omega, hk, fun i j hij ↦ hinj (lift_single_injective hij),
+      fun i ↦ by rw [liftFacets_apply, card_lift_single, hcard i], fun i j hij ↦ ?_⟩
   rw [liftFacets_apply, liftFacets_apply, inter_lift_single, card_lift_single, hinter i j hij]
   split_ifs <;> rfl
 
@@ -252,9 +255,9 @@ theorem spansShell_liftFacets_of_spansShell {V W : Type*} [DecidableEq V] [Decid
     {k m : ℕ} {H : Fin k → Finset V} {M : Fin m → Finset W}
     (hk : 0 < k) (hm : 0 < m) (h : SpansShell H M) :
     SpansShell (liftFacets H) (liftFacets M) := by
-  obtain ⟨e⟩ := h
+  obtain ⟨e⟩ := spansShell_iff.mp h
   let E := (equivActLift hk H).trans (e.toEquiv.optionCongr.trans (equivActLift hm M).symm)
-  refine ⟨⟨E, fun σ ↦ ?_⟩⟩
+  refine spansShell_iff.mpr ⟨⟨E, fun σ ↦ ?_⟩⟩
   have hcore_map :
       actCore hm M (σ.map E.toEmbedding) = (actCore hk H σ).map e.toEquiv.toEmbedding := by
     ext u
@@ -335,9 +338,10 @@ theorem exists_lift_of_common_vertex_lineal {V : Type*} [DecidableEq V] {k : ℕ
   have hlift : liftFacets H' = fun i ↦ (H i).image (equivOptionSubtypeNe α) := by
     funext i; rw [liftFacets_apply, image_equivOptionSubtypeNe (hα i)]
   rcases hlift ▸ isLinealShellFacets_map_equiv hH (equivOptionSubtypeNe α) with
-    ⟨_, hk, hinj, hcard, hinter⟩
+    hmap
+  rcases isLinealShellFacets_iff.mp hmap with ⟨_, hk, hinj, hcard, hinter⟩
   obtain ⟨hinj', hcard'⟩ := unlift_shell_data hinj hcard
-  refine ⟨⟨le_rfl, hk, hinj', hcard', fun i j hij ↦ ?_⟩,
+  refine ⟨isLinealShellFacets_iff.mpr ⟨le_rfl, hk, hinj', hcard', fun i j hij ↦ ?_⟩,
     hlift ▸ spansShell_map_equiv H (equivOptionSubtypeNe α)⟩
   have hc := hinter i j hij
   rw [liftFacets_apply, liftFacets_apply, inter_lift_single, card_lift_single] at hc
@@ -354,9 +358,10 @@ theorem exists_lift_of_common_vertex_cyclic {V : Type*} [DecidableEq V] {k : ℕ
   have hlift : liftFacets H' = fun i ↦ (H i).image (equivOptionSubtypeNe α) := by
     funext i; rw [liftFacets_apply, image_equivOptionSubtypeNe (hα i)]
   rcases hlift ▸ isCyclicShellFacets_map_equiv hH (equivOptionSubtypeNe α) with
-    ⟨_, hk, hinj, hcard, hinter⟩
+    hmap
+  rcases isCyclicShellFacets_iff.mp hmap with ⟨_, hk, hinj, hcard, hinter⟩
   obtain ⟨hinj', hcard'⟩ := unlift_shell_data hinj hcard
-  refine ⟨⟨le_rfl, hk, hinj', hcard', fun i j hij ↦ ?_⟩,
+  refine ⟨isCyclicShellFacets_iff.mpr ⟨le_rfl, hk, hinj', hcard', fun i j hij ↦ ?_⟩,
     hlift ▸ spansShell_map_equiv H (equivOptionSubtypeNe α)⟩
   have hc := hinter i j hij
   rw [liftFacets_apply, liftFacets_apply, inter_lift_single, card_lift_single] at hc
@@ -419,7 +424,7 @@ theorem classification_lifted_threeLinealShell {V : Type*} [DecidableEq V] {k : 
       SpansShell H facets3LE5 ∨ SpansShell H facets3LE6 := by
   obtain ⟨α, hα⟩ := hα
   obtain ⟨hH'2, hlift⟩ := exists_lift_of_common_vertex_lineal hH hα
-  exact spansShell_of_lift_twoLineal (by have := hH.2.1; omega) hlift
+  exact spansShell_of_lift_twoLineal (by have := (isLinealShellFacets_iff.mp hH).2.1; omega) hlift
     (classification_twoLinealShell hH'2)
 
 /-- Classification of lifted $3$-cyclic shells: every $3$-cyclic shell whose facets share a common
@@ -446,7 +451,7 @@ theorem classification_lifted_threeCyclicShell {V : Type*} [DecidableEq V] {k : 
     rw [Finset.card_insert_of_notMem (by simp),
       Finset.card_image_of_injective _ Subtype.val_injective] at hcard_eq
     have hb := hno_book i j l hij hjl hil; omega
-  exact spansShell_of_lift_twoCyclic (by have := hH.2.1; omega) hlift
+  exact spansShell_of_lift_twoCyclic (by have := (isCyclicShellFacets_iff.mp hH).2.1; omega) hlift
     (classification_twoCyclicShell hH'2 hno_book')
 
 /-- For $k \ge 4$, every $3$-cyclic shell whose facets share a common vertex $\alpha$ is

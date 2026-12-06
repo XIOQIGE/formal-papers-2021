@@ -25,36 +25,36 @@ import Mathlib.Topology.Order.IntermediateValue
 
 Analytical characterization of buffer-zone entry speeds, CAV control sign conditions, the
 unconstrained two-vehicle bang-coast transition law, and exact state, control, and control-zone
-length feasibility bounds (`arXiv:2103.03393`, Section II and Sections III-A–III-B).
+length feasibility bounds (`arXiv:2103.03393v2`, Section II and Sections III-A–III-B).
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.03393».ovmSteadyStateSpeed_lt_vMax`: under exact delayed optimal-velocity
+- `Papers.arxiv_2103_03393.ovmSteadyStateSpeed_lt_vMax`: under exact delayed optimal-velocity
   car-following in steady state on `[t^b, t^c]`, the follower's speed at `t^c` equals the OVM
   equilibrium speed and is strictly less than `v_max`.
-- `Papers.«arxiv-2103.03393».lemma1_ovm_counterexample`: explicit two-vehicle steady-state
+- `Papers.arxiv_2103_03393.lemma1_ovm_counterexample`: explicit two-vehicle steady-state
   trajectory satisfying the delayed OVM dynamics on `[t^b, t^c]` with `v_1(t^c) < v_max` and
   `v_2(t^c) < v_max`.
-- `Papers.«arxiv-2103.03393».entrySpeed_eq_vMax_of_twoMode`: inductive proof of
+- `Papers.arxiv_2103_03393.entrySpeed_eq_vMax_of_twoMode`: inductive proof of
   `v_i(t^c) = v_max` for all `i ∈ {1, ..., N}` under the two-mode car-following model.
-- `Papers.«arxiv-2103.03393».no_platoonFormation_of_nonneg_control`: nonnegative CAV control
+- `Papers.arxiv_2103_03393.no_platoonFormation_of_nonneg_control`: nonnegative CAV control
   `u_1(t) ≥ 0` on `[t^c, t^f]` prevents `δ_2(t)` from decreasing and rules out platoon formation.
-- `Papers.«arxiv-2103.03393».lemma2_part2_counterexample`: explicit trajectory showing that
+- `Papers.arxiv_2103_03393.lemma2_part2_counterexample`: explicit trajectory showing that
   `u_1(t) < 0` on `[t^c, t^a]` followed by re-acceleration prevents `δ_2(t) ≤ 0` on `[t^c, t^f]`
   regardless of `L_c`.
-- `Papers.«arxiv-2103.03393».platoonTransition_of_neg_control`: negative CAV control on `[t^c, t^a]`
+- `Papers.arxiv_2103_03393.platoonTransition_of_neg_control`: negative CAV control on `[t^c, t^a]`
   followed by coasting at `v_1(t^a)` yields `v_1(t^a) < v_max`, a unique transition time
   `t^s > t^c` where `δ_2(t^s) = 0`, and admissible transition/stabilization for sufficiently large
   `L_c` and `t^f`.
-- `Papers.«arxiv-2103.03393».twoVehTransitionInput`,
-  `Papers.«arxiv-2103.03393».platoonGap_at_transition_twoVehicle`,
-  `Papers.«arxiv-2103.03393».existsUnique_transitionInput_twoVehicle`: unique unconstrained CAV
+- `Papers.arxiv_2103_03393.twoVehTransitionInput`,
+  `Papers.arxiv_2103_03393.platoonGap_at_transition_twoVehicle`,
+  `Papers.arxiv_2103_03393.existsUnique_transitionInput_twoVehicle`: unique unconstrained CAV
   deceleration `u_p = -2 * δ_2(t^c) / (τ^t)^2` and exact bang-coast trajectory realization.
-- `Papers.«arxiv-2103.03393».twoVehLowerBound`, `Papers.«arxiv-2103.03393».twoVehPhi1`,
-  `Papers.«arxiv-2103.03393».twoVehPhi2`, `Papers.«arxiv-2103.03393».twoVehUpperBound`,
-  `Papers.«arxiv-2103.03393».feasible_control_and_speed_iff_twoVehicle`,
-  `Papers.«arxiv-2103.03393».feasible_controlZone_length_iff_twoVehicle`,
-  `Papers.«arxiv-2103.03393».feasible_transitionDuration_iff_twoVehicle`: exact `↔` feasibility
+- `Papers.arxiv_2103_03393.twoVehLowerBound`, `Papers.arxiv_2103_03393.twoVehPhi1`,
+  `Papers.arxiv_2103_03393.twoVehPhi2`, `Papers.arxiv_2103_03393.twoVehUpperBound`,
+  `Papers.arxiv_2103_03393.feasible_control_and_speed_iff_twoVehicle`,
+  `Papers.arxiv_2103_03393.feasible_controlZone_length_iff_twoVehicle`,
+  `Papers.arxiv_2103_03393.feasible_transitionDuration_iff_twoVehicle`: exact `↔` feasibility
   conditions on the two-vehicle transition duration `τ^t`.
 
 ## Source correspondence
@@ -74,7 +74,7 @@ Two statement discrepancies in Sections II and III-A of `LCSS_revision_FINAL.tex
 `platoonTransition_of_neg_control`); see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 
@@ -83,15 +83,10 @@ namespace Papers.arxiv_2103_03393
 /-! ### Private Calculus and Piecewise Helpers -/
 
 private lemma ite_le_left {α : Type*} (a b : α) {t m : ℝ} (h : t ≤ m) :
-    (if t ≤ m then a else b) = a := by
-  split_ifs
-  rfl
+    (if t ≤ m then a else b) = a := ite_eq_left h
 
 private lemma ite_le_right {α : Type*} (a b : α) {t m : ℝ} (h : m < t) :
-    (if t ≤ m then a else b) = b := by
-  split_ifs
-  · linarith
-  · rfl
+    (if t ≤ m then a else b) = b := ite_eq_right (not_le_of_gt h)
 
 private lemma eq_of_hasDerivAt_zero_on_Icc {g : ℝ → ℝ} {c d : ℝ} (hcd : c ≤ d)
     (hcont : ContinuousOn g (Icc c d)) (hderiv : ∀ t ∈ Ioo c d, HasDerivAt g 0 t) :
@@ -195,7 +190,8 @@ private lemma continuousOn_Icc_glue {f g : ℝ → ℝ} {a m b : ℝ}
 
 /-- Under exact delayed optimal-velocity car-following and steady-state flow on `[t^b, t^c]` with
 `0 < ρ`, `0 ≤ η`, and `η < t^c - t^b`, the follower's speed at `t^c` equals the OVM equilibrium
-speed at the steady-state gap and is strictly less than `v_max`. -/
+speed at the steady-state gap and is strictly less than `v_max`
+(Lemma 1 analysis, `LCSS_revision_FINAL.tex:267-275`). -/
 theorem ovmSteadyStateSpeed_lt_vMax (c : MixedTrafficCorridor) {ρ η : ℝ}
     {p_prev p_curr v_prev v_curr u_prev u_curr : ℝ → ℝ}
     (hρ : 0 < ρ) (hη_nonneg : 0 ≤ η)
@@ -281,8 +277,7 @@ private lemma one_sub_tanh_eq (x : ℝ) :
   rw [Real.tanh_eq_sinh_div_cosh, Real.sinh_eq, Real.cosh_eq]
   have hpos : 0 < Real.exp x + Real.exp (-x) := add_pos (Real.exp_pos x) (Real.exp_pos (-x))
   have hexp_pos : 0 < Real.exp x := Real.exp_pos x
-  have h2x : Real.exp (x * 2) = Real.exp x * Real.exp x := by
-    rw [mul_two, Real.exp_add]
+  have h2x : Real.exp (x * 2) = Real.exp x * Real.exp x := by rw [mul_two, Real.exp_add]
   have hcancel : Real.exp (-x) * Real.exp x = 1 := by
     rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
   field_simp [hpos.ne', hexp_pos.ne']
@@ -290,8 +285,7 @@ private lemma one_sub_tanh_eq (x : ℝ) :
   calc
     (Real.exp x + Real.exp (-x) - (Real.exp x - Real.exp (-x))) * (Real.exp x * Real.exp x + 1)
       = 2 * (Real.exp (-x) * Real.exp x) * Real.exp x + 2 * Real.exp (-x) := by ring
-    _ = 2 * 1 * Real.exp x + 2 * Real.exp (-x) := by rw [hcancel]
-    _ = 2 * (Real.exp x + Real.exp (-x)) := by ring
+    _ = 2 * (Real.exp x + Real.exp (-x)) := by rw [hcancel]; ring
 
 private lemma two_pow_lt_exp (n : ℕ) (hn : n ≠ 0) : (2 : ℝ) ^ n < Real.exp n := by
   have h2e : (2 : ℝ) < Real.exp 1 := by
@@ -301,7 +295,8 @@ private lemma two_pow_lt_exp (n : ℕ) (hn : n ≠ 0) : (2 : ℝ) ^ n < Real.exp
 
 /-- Explicit two-vehicle steady-state trajectory satisfying the delayed OVM dynamics on
 `[t^b, t^c]` with positive platoon gap `δ_2(t^c) > 0` and both entry speeds strictly below
-`v_max`. -/
+`v_max` (refutation of literal Lemma 1 under delayed OVM,
+`LCSS_revision_FINAL.tex:267-275`). -/
 theorem lemma1_ovm_counterexample :
     ∃ c : MixedTrafficCorridor, ∃ ρ₁ ρ₂ η₁ η₂ : ℝ, ∃ p₁ v₁ u₁ p₂ v₂ u₂ : ℝ → ℝ,
       0 < ρ₁ ∧ 0 < ρ₂ ∧
@@ -449,8 +444,9 @@ theorem lemma1_ovm_counterexample :
 
 /-- Under the two-mode car-following model on `[t^b, t^c]`, if `v_1(t^c) = v_max` and each
 follower `i ∈ {2, ..., N}` travels either in decoupled free-flow mode (`δ_i(t) > 0`) or in
-coupled steady-state mode (`δ_i(t) ≤ 0` and steady-state flow), then `v_i(t^c) = v_max` for every
-`i ∈ {1, ..., N}`. -/
+coupled following mode (`δ_i(t) ≤ 0`), then `v_i(t^c) = v_max` for every `i ∈ {1, ..., N}`
+(amended Lemma 1, `LCSS_revision_FINAL.tex:267-275`;
+Assumption 1, `LCSS_revision_FINAL.tex:244-246`). -/
 theorem entrySpeed_eq_vMax_of_twoMode (c : MixedTrafficCorridor) (N : ℕ)
     (ρ : ℕ → ℝ) (p v : ℕ → ℝ → ℝ)
     (hv1 : v 1 c.entryControlTime = c.vMax)
@@ -460,10 +456,8 @@ theorem entrySpeed_eq_vMax_of_twoMode (c : MixedTrafficCorridor) (N : ℕ)
     (hmode : ∀ i ∈ Finset.Icc 2 N,
       (∀ t ∈ Icc c.entryBufferTime c.entryControlTime,
         0 < platoonGap c.vehLength (ρ i) c.standstillGap (p (i - 1)) (p i) (v i) t) ∨
-      ((∀ t ∈ Icc c.entryBufferTime c.entryControlTime,
-        platoonGap c.vehLength (ρ i) c.standstillGap (p (i - 1)) (p i) (v i) t ≤ 0) ∧
-       SteadyStateFlowOn c (ρ i) (p (i - 1)) (p i) (v (i - 1)) (v i)
-         c.entryBufferTime c.entryControlTime)) :
+      (∀ t ∈ Icc c.entryBufferTime c.entryControlTime,
+        platoonGap c.vehLength (ρ i) c.standstillGap (p (i - 1)) (p i) (v i) t ≤ 0)) :
     ∀ i ∈ Finset.Icc 1 N, v i c.entryControlTime = c.vMax := by
   have htc_mem : c.entryControlTime ∈ Icc c.entryBufferTime c.entryControlTime :=
     ⟨c.entryBufferTime_lt_entryControlTime.le, le_rfl⟩
@@ -480,16 +474,37 @@ theorem entrySpeed_eq_vMax_of_twoMode (c : MixedTrafficCorridor) (N : ℕ)
     rw [twoModeFollowingOn_def] at htwo_k
     have hsub_eq : k + 1 - 1 = k := Nat.add_sub_cancel k 1
     rw [hsub_eq] at htwo_k
-    rcases hmode (k + 1) hk_mem with hfree | ⟨hcoupled, hss⟩
+    rcases hmode (k + 1) hk_mem with hfree | hcoupled
     · exact htwo_k.1 hfree c.entryControlTime htc_mem
-    · rw [hsub_eq] at hcoupled hss
-      exact (htwo_k.2 hcoupled hss c.entryControlTime htc_mem).trans h_ih
+    · rw [hsub_eq] at hcoupled
+      exact (htwo_k.2 hcoupled c.entryControlTime htc_mem).trans h_ih
+
+/-- Under steady-state traffic flow (`SteadyStateFlowOn`, Assumption 1) and the two-mode
+car-following model (`TwoModeFollowingOn`, Remark 1) on `[t^b, t^c]`, if `v_1(t^c) = v_max`
+then `v_i(t^c) = v_max` for every `i ∈ {1, ..., N}` (amended Lemma 1,
+`LCSS_revision_FINAL.tex:267-275`). -/
+theorem entrySpeed_eq_vMax_of_steadyState_twoMode (c : MixedTrafficCorridor) (N : ℕ)
+    (ρ : ℕ → ℝ) (p v : ℕ → ℝ → ℝ)
+    (hv1 : v 1 c.entryControlTime = c.vMax)
+    (htwo : ∀ i ∈ Finset.Icc 2 N,
+      TwoModeFollowingOn c (ρ i) (p (i - 1)) (p i) (v (i - 1)) (v i)
+        c.entryBufferTime c.entryControlTime)
+    (hss : ∀ i ∈ Finset.Icc 2 N,
+      SteadyStateFlowOn c (ρ i) (p (i - 1)) (p i) (v (i - 1)) (v i)
+        c.entryBufferTime c.entryControlTime) :
+    ∀ i ∈ Finset.Icc 1 N, v i c.entryControlTime = c.vMax := by
+  refine entrySpeed_eq_vMax_of_twoMode c N ρ p v hv1 htwo fun i hi ↦ ?_
+  obtain ⟨⟨c_gap, hgap⟩, _⟩ := hss i hi
+  rcases lt_or_ge 0 c_gap with hpos | hnonpos
+  · exact Or.inl fun t ht ↦ (hgap t ht).symm ▸ hpos
+  · exact Or.inr fun t ht ↦ (hgap t ht).symm ▸ hnonpos
 
 /-! ### 2. Nonnegative vs. Negative CAV Control -/
 
 /-- If `2 ≤ N`, `0 < ρ_2`, `v_1(t^c) = v_2(t^c) = v_max`, `δ_2(t^c) > 0`, `v_2(t) ≤ v_max` on
 `[t^c, t^f]`, and CAV 1 applies nonnegative acceleration `u_1(t) ≥ 0` on `[t^c, t^f]`, then the
-platoon gap `δ_2(t)` is nondecreasing on `[t^c, t^f]` and no platoon formation can occur. -/
+platoon gap `δ_2(t)` is nondecreasing on `[t^c, t^f]` and no platoon formation can occur
+(Lemma 2, part (i), `LCSS_revision_FINAL.tex:285-297`). -/
 theorem no_platoonFormation_of_nonneg_control (c : MixedTrafficCorridor) (N : ℕ)
     (ρ : ℕ → ℝ) (p v u : ℕ → ℝ → ℝ)
     (hN : 2 ≤ N)
@@ -549,166 +564,168 @@ theorem no_platoonFormation_of_nonneg_control (c : MixedTrafficCorridor) (N : �
   linarith
 
 /-- Explicit counterexample showing that applying `u_1(t) < 0` on `[t^c, t^a]` (`t^c < t^a < t^f`)
-followed by re-acceleration on `(t^a, t^f]` can keep `δ_2(t) > 0` throughout `[t^c, t^f]` for
-every control-zone length `L_c > 0`, with a single fixed `L_c`-independent trajectory and base
-corridor. -/
+followed by re-acceleration on `(t^a, 3]` back to `v_max` and coasting (`u_1(t) = 0`) for `t > 3`
+keeps `δ_2(t) > 0` globally for all `t ≥ t^c`, satisfies all dynamics, state/control bounds, and
+two-mode car-following assumptions on `[t^c, t^f]` for every `t^f > t^a`, and prevents
+`PlatoonFormation` for every control-zone length `L_c > p_1(t^a) - p_1(t^c)` at the physically
+coupled exit time `t^f > t^a` with `p_1(t^f) - p_1(t^c) = L_c`
+(Lemma 2, part (ii), `LCSS_revision_FINAL.tex:285-297`). -/
 theorem lemma2_part2_counterexample :
     ∃ c₀ : MixedTrafficCorridor, ∃ t_a ρ₂ : ℝ, ∃ p₁ v₁ u₁ p₂ v₂ u₂ : ℝ → ℝ,
-      0 < ρ₂ ∧
-      c₀.entryControlTime < t_a ∧
-      t_a < c₀.exitControlTime ∧
-      DoubleIntegratorOn p₁ v₁ u₁ c₀.entryControlTime c₀.exitControlTime ∧
-      DoubleIntegratorOn p₂ v₂ u₂ c₀.entryControlTime c₀.exitControlTime ∧
-      StateControlBoundsOn c₀ v₁ u₁ c₀.entryControlTime c₀.exitControlTime ∧
-      StateControlBoundsOn c₀ v₂ u₂ c₀.entryControlTime c₀.exitControlTime ∧
-      TwoModeFollowingOn c₀ ρ₂ p₁ p₂ v₁ v₂ c₀.entryControlTime c₀.exitControlTime ∧
-      v₁ c₀.entryControlTime = c₀.vMax ∧
-      v₂ c₀.entryControlTime = c₀.vMax ∧
+      0 < ρ₂ ∧ c₀.entryControlTime < t_a ∧ t_a < c₀.exitControlTime ∧
+      v₁ c₀.entryControlTime = c₀.vMax ∧ v₂ c₀.entryControlTime = c₀.vMax ∧
       0 < platoonGap c₀.vehLength ρ₂ c₀.standstillGap p₁ p₂ v₂ c₀.entryControlTime ∧
       (∀ t ∈ Icc c₀.entryControlTime t_a, u₁ t < 0) ∧
-      (∀ t ∈ Icc c₀.entryControlTime c₀.exitControlTime,
+      (∀ t ≥ c₀.entryControlTime,
         0 < platoonGap c₀.vehLength ρ₂ c₀.standstillGap p₁ p₂ v₂ t) ∧
-      ∀ L_c : ℝ, ∀ hLc : 0 < L_c,
-        let c : MixedTrafficCorridor :=
-          { c₀ with controlLength := L_c, controlLength_pos := hLc }
-        c.controlLength = L_c ∧
+      (∀ t_f : ℝ, t_a < t_f →
+        DoubleIntegratorOn p₁ v₁ u₁ c₀.entryControlTime t_f ∧
+        DoubleIntegratorOn p₂ v₂ u₂ c₀.entryControlTime t_f ∧
+        StateControlBoundsOn c₀ v₁ u₁ c₀.entryControlTime t_f ∧
+        StateControlBoundsOn c₀ v₂ u₂ c₀.entryControlTime t_f ∧
+        TwoModeFollowingOn c₀ ρ₂ p₁ p₂ v₁ v₂ c₀.entryControlTime t_f ∧
+        (∀ t ∈ Icc c₀.entryControlTime t_f,
+          0 < platoonGap c₀.vehLength ρ₂ c₀.standstillGap p₁ p₂ v₂ t)) ∧
+      ∀ L_c : ℝ, ∀ hLc : 0 < L_c, p₁ t_a - p₁ c₀.entryControlTime < L_c →
+        ∃ t_f : ℝ, ∃ htf : c₀.entryControlTime < t_f,
+          t_a < t_f ∧ p₁ t_f - p₁ c₀.entryControlTime = L_c ∧
+          let c : MixedTrafficCorridor :=
+            { c₀ with controlLength := L_c, controlLength_pos := hLc,
+                      exitControlTime := t_f, entryControlTime_lt_exitControlTime := htf }
+          c.controlLength = L_c ∧ c.exitControlTime = t_f ∧
+          DoubleIntegratorOn p₁ v₁ u₁ c.entryControlTime c.exitControlTime ∧
+          DoubleIntegratorOn p₂ v₂ u₂ c.entryControlTime c.exitControlTime ∧
           StateControlBoundsOn c v₁ u₁ c.entryControlTime c.exitControlTime ∧
           StateControlBoundsOn c v₂ u₂ c.entryControlTime c.exitControlTime ∧
           TwoModeFollowingOn c ρ₂ p₁ p₂ v₁ v₂ c.entryControlTime c.exitControlTime ∧
           (∀ t ∈ Icc c.entryControlTime c.exitControlTime,
-            0 < platoonGap c.vehLength ρ₂ c.standstillGap p₁ p₂ v₂ t) := by
+            0 < platoonGap c.vehLength ρ₂ c.standstillGap p₁ p₂ v₂ t) ∧
+          (∀ t_p : ℝ, ¬ PlatoonFormation c 2 (fun _ ↦ ρ₂) (fun i ↦ if i = 1 then p₁ else p₂)
+            (fun i ↦ if i = 1 then v₁ else v₂) (fun i ↦ if i = 1 then u₁ else u₂) t_p) := by
   let c₀ : MixedTrafficCorridor :=
     ⟨100, 100, 0, 1, 3, 20, 30, -2, 2, 4, 2, 1, 0, 1,
       by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
       by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  let p₁ : ℝ → ℝ := fun t ↦
-    if t ≤ 2 then 100 + 30 * (t - 1) - (1 / 2) * (t - 1) ^ 2
-    else 129.5 + 29 * (t - 2) + (1 / 2) * (t - 2) ^ 2
-  let v₁ : ℝ → ℝ := fun t ↦ if t ≤ 2 then 31 - t else 27 + t
-  let u₁ : ℝ → ℝ := fun t ↦ if t ≤ 2 then -1 else 1
+  let q := bangCoastPos 2 3 (129.5 : ℝ) 29 1
+  let w := bangCoastVel 2 3 29 1
+  let a₁ := bangCoastControl 3 1
+  let p₁ : ℝ → ℝ := fun t ↦ if t ≤ 2 then 100 + 30 * (t - 1) - (1 / 2) * (t - 1) ^ 2 else q t
+  let v₁ : ℝ → ℝ := fun t ↦ if t ≤ 2 then 31 - t else w t
+  let u₁ : ℝ → ℝ := fun t ↦ if t ≤ 2 then -1 else a₁ t
   let p₂ : ℝ → ℝ := fun t ↦ 50 + 30 * (t - 1)
   let v₂ : ℝ → ℝ := fun _ ↦ 30
   let u₂ : ℝ → ℝ := fun _ ↦ 0
   have hp₁_deriv : ∀ t, HasDerivAt p₁ (v₁ t) t := by
     intro t
     let f₁ : ℝ → ℝ := fun x ↦ 100 + 30 * (x - 1) - (1 / 2) * (x - 1) ^ 2
-    let f₂ : ℝ → ℝ := fun x ↦ 129.5 + 29 * (x - 2) + (1 / 2) * (x - 2) ^ 2
-    have hhalf : ∀ k x : ℝ,
-        HasDerivAt (fun y : ℝ ↦ (1 / 2 : ℝ) * (y - k) ^ 2) (x - k) x := fun k x ↦ by
-      have hmul := (((hasDerivAt_id x).sub_const k).pow 2).const_mul (1 / 2 : ℝ)
-      simp only [id_eq, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one] at hmul
-      convert hmul using 1
-      ring
     have hf₁ : ∀ x, HasDerivAt f₁ (31 - x) x := fun x ↦ by
-      have hsub := (affine_hasDerivAt 100 30 1 x).sub (hhalf 1 x)
-      convert hsub using 1; ring
-    have hf₂ : ∀ x, HasDerivAt f₂ (27 + x) x := fun x ↦ by
-      have hadd := (affine_hasDerivAt 129.5 29 2 x).add (hhalf 2 x)
-      convert hadd using 1; ring
-    rcases lt_trichotomy t 2 with hlt | heq | hgt
-    · have h_ev : p₁ =ᶠ[𝓝 t] f₁ := by
-        filter_upwards [Iio_mem_nhds hlt] with x hx
-        exact ite_le_left (f₁ x) (f₂ x) hx.le
-      have hv_eq : v₁ t = 31 - t := ite_le_left (31 - t) (27 + t) hlt.le
-      rw [hv_eq]
-      exact (hf₁ t).congr_of_eventuallyEq h_ev
-    · rw [heq]
-      have hleft : HasDerivWithinAt p₁ 29 (Iic 2) 2 := by
-        have h := (hf₁ 2).hasDerivWithinAt.congr (f₁ := p₁)
-          (fun x (hx : x ∈ Iic 2) ↦ ite_le_left (f₁ x) (f₂ x) hx) (by norm_num [p₁, f₁])
-        convert h using 1
-        norm_num
+      have hm := (((hasDerivAt_id x).sub_const 1).pow 2).const_mul (1 / 2 : ℝ)
+      simp only [id_eq, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one] at hm
+      convert (affine_hasDerivAt 100 30 1 x).sub hm using 1; ring
+    rcases lt_trichotomy t 2 with hlt | rfl | hgt
+    · rw [show v₁ t = 31 - t from ite_le_left _ _ hlt.le]
+      exact (hf₁ t).congr_of_eventuallyEq <| by
+        filter_upwards [Iio_mem_nhds hlt] with x hx; exact ite_le_left _ _ hx.le
+    · have hleft : HasDerivWithinAt p₁ 29 (Iic 2) 2 := by
+        convert (hf₁ 2).hasDerivWithinAt.congr (f₁ := p₁)
+          (fun x (hx : x ∈ Iic 2) ↦ ite_le_left (f₁ x) (q x) hx)
+          (by norm_num [p₁, f₁]) using 1; norm_num
       have hright : HasDerivWithinAt p₁ 29 (Ici 2) 2 := by
-        have h := (hf₂ 2).hasDerivWithinAt.congr (f₁ := p₁) (fun x (hx : x ∈ Ici 2) ↦ ?_)
-          (by norm_num [p₁, f₂])
-        · convert h using 1
-          norm_num
-        · rcases eq_or_lt_of_le hx with rfl | hgt
-          · norm_num [p₁, f₂]
-          · exact ite_le_right (f₁ x) (f₂ x) hgt
-      have hv2_eq : v₁ 2 = 29 := by norm_num [v₁]
-      rw [hv2_eq]
-      have hunion := hleft.union hright
-      rwa [Iic_union_Ici, hasDerivWithinAt_univ] at hunion
-    · have h_ev : p₁ =ᶠ[𝓝 t] f₂ := by
-        filter_upwards [Ioi_mem_nhds hgt] with x hx
-        exact ite_le_right (f₁ x) (f₂ x) hx
-      have hv_eq : v₁ t = 27 + t := ite_le_right (31 - t) (27 + t) hgt
-      rw [hv_eq]
-      exact (hf₂ t).congr_of_eventuallyEq h_ev
-  have hv₁_cont : Continuous v₁ := by
-    refine continuous_if_le continuous_id continuous_const
-      (continuous_const.sub continuous_id).continuousOn
-      (continuous_const.add continuous_id).continuousOn fun x hx ↦ ?_
-    linarith
-  have hv₁_deriv : ∀ t ≠ 2, HasDerivAt v₁ (u₁ t) t := by
-    intro t ht
-    rcases lt_or_gt_of_ne ht with hlt | hgt
-    · have h_ev : v₁ =ᶠ[𝓝 t] fun x ↦ 31 - x := by
-        filter_upwards [Iio_mem_nhds hlt] with x hx
-        exact ite_le_left (31 - x) (27 + x) hx.le
-      have hu_eq : u₁ t = -1 := ite_le_left (-1) 1 hlt.le
-      rw [hu_eq]
-      refine HasDerivAt.congr_of_eventuallyEq ?_ h_ev
-      simpa using (hasDerivAt_id t).const_sub 31
-    · have h_ev : v₁ =ᶠ[𝓝 t] fun x ↦ 27 + x := by
-        filter_upwards [Ioi_mem_nhds hgt] with x hx
-        exact ite_le_right (31 - x) (27 + x) hx
-      have hu_eq : u₁ t = 1 := ite_le_right (-1) 1 hgt
-      rw [hu_eq]
-      refine HasDerivAt.congr_of_eventuallyEq ?_ h_ev
-      simpa using (hasDerivAt_id t).const_add 27
-  have hdi1 : DoubleIntegratorOn p₁ v₁ u₁ c₀.entryControlTime c₀.exitControlTime :=
-    ⟨fun t _ ↦ (hp₁_deriv t).continuousAt.continuousWithinAt,
-     fun t _ ↦ hp₁_deriv t,
-     hv₁_cont.continuousOn,
-     ⟨{2}, fun t ht ↦ hv₁_deriv t (by simpa using ht.2)⟩⟩
-  have hdi2 : DoubleIntegratorOn p₂ v₂ u₂ c₀.entryControlTime c₀.exitControlTime := by
-    refine DoubleIntegratorOn.of_hasDerivAt (fun t _ ↦ ?_) (fun t _ ↦ hasDerivAt_const t 30)
-    simpa [p₂] using ((hasDerivAt_id t).sub_const 1).const_mul 30 |>.const_add 50
-  have hgap_pos : ∀ t ∈ Icc c₀.entryControlTime c₀.exitControlTime,
+        convert (hasDerivAt_bangCoastPos 2 3 129.5 29 1 2).hasDerivWithinAt.congr (f₁ := p₁)
+          (fun x (hx : x ∈ Ici 2) ↦ by
+            rcases eq_or_lt_of_le hx with rfl | h
+            · norm_num [p₁, q, bangCoastPos_apply_le]
+            · exact ite_le_right (f₁ x) (q x) h)
+          (by norm_num [p₁, q, bangCoastPos_apply_le]) using 1; norm_num [w, bangCoastVel_apply_le]
+      rw [show v₁ 2 = 29 by norm_num [v₁]]
+      simpa [Iic_union_Ici, hasDerivWithinAt_univ] using hleft.union hright
+    · rw [show v₁ t = w t from ite_le_right _ _ hgt]
+      exact (hasDerivAt_bangCoastPos 2 3 129.5 29 1 t).congr_of_eventuallyEq <| by
+        filter_upwards [Ioi_mem_nhds hgt] with x hx; exact ite_le_right _ _ hx
+  have hv₁_cont : Continuous v₁ := continuous_if_le continuous_id continuous_const
+    (continuous_const.sub continuous_id).continuousOn
+    (continuous_bangCoastVel 2 3 29 1).continuousOn
+    fun x hx ↦ by rw [hx]; norm_num [w, bangCoastVel_apply_le]
+  have hv₁_deriv : ∀ t ∉ ({2, 3} : Finset ℝ), HasDerivAt v₁ (u₁ t) t := by
+    intro t ht; simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ht
+    rcases lt_or_gt_of_ne ht.1 with hlt | hgt
+    · rw [show u₁ t = -1 from ite_le_left _ _ hlt.le]
+      exact HasDerivAt.congr_of_eventuallyEq (by simpa using (hasDerivAt_id t).const_sub 31) <| by
+        filter_upwards [Iio_mem_nhds hlt] with x hx; exact ite_le_left _ _ hx.le
+    · rw [show u₁ t = a₁ t from ite_le_right _ _ hgt]
+      exact (hasDerivAt_bangCoastVel_of_ne 2 3 29 1 ht.2).congr_of_eventuallyEq <| by
+        filter_upwards [Ioi_mem_nhds hgt] with x hx; exact ite_le_right _ _ hx
+  have hdi1_all : ∀ b : ℝ, DoubleIntegratorOn p₁ v₁ u₁ c₀.entryControlTime b := fun b ↦
+    ⟨fun t _ ↦ (hp₁_deriv t).continuousAt.continuousWithinAt, fun t _ ↦ hp₁_deriv t,
+     hv₁_cont.continuousOn, ⟨{2, 3}, fun t ht ↦ hv₁_deriv t ht.2⟩⟩
+  have hdi2_all : ∀ b : ℝ, DoubleIntegratorOn p₂ v₂ u₂ c₀.entryControlTime b := fun _ ↦
+    DoubleIntegratorOn.of_hasDerivAt
+      (fun t _ ↦ by simpa [p₂] using ((hasDerivAt_id t).sub_const 1).const_mul 30 |>.const_add 50)
+      (fun t _ ↦ hasDerivAt_const t 30)
+  have hgap_pos_ge : ∀ t ≥ c₀.entryControlTime,
       0 < platoonGap c₀.vehLength 1 c₀.standstillGap p₁ p₂ v₂ t := by
-    intro t ht
-    change t ∈ Icc (1 : ℝ) 3 at ht
-    rw [platoonGap_apply]
-    dsimp [p₁, p₂, v₂, c₀]
-    split_ifs with hle
-    · have hprod : 0 ≤ (t - 1) * (2 - t) := mul_nonneg (by linarith [ht.1]) (by linarith)
-      nlinarith
-    · have hprod : 0 ≤ (t - 2) * (3 - t) := mul_nonneg (by linarith) (by linarith [ht.2])
-      nlinarith
-  have hsc1 : StateControlBoundsOn c₀ v₁ u₁ c₀.entryControlTime c₀.exitControlTime := by
-    refine ⟨fun t ht ↦ ?_, fun t _ ↦ ?_⟩
-    · change t ∈ Icc (1 : ℝ) 3 at ht
-      dsimp [v₁, c₀]
-      split_ifs <;> constructor <;> linarith [ht.1, ht.2]
-    · dsimp [u₁, c₀]
-      split_ifs <;> norm_num
-  have hsc2 : StateControlBoundsOn c₀ v₂ u₂ c₀.entryControlTime c₀.exitControlTime :=
+    intro t ht; change (1 : ℝ) ≤ t at ht
+    rw [platoonGap_apply]; dsimp [p₁, q, p₂, v₂, c₀]; split_ifs with hle2
+    · nlinarith [mul_nonneg (by linarith : 0 ≤ t - 1) (by linarith : 0 ≤ 2 - t)]
+    · rcases le_or_gt t 3 with h3 | h3
+      · rw [bangCoastPos_apply_le h3]; nlinarith [sq_nonneg (t - 3)]
+      · rw [bangCoastPos_apply_gt h3]; linarith
+  have hsc1_all : ∀ b : ℝ, StateControlBoundsOn c₀ v₁ u₁ c₀.entryControlTime b := fun b ↦
+    ⟨fun t ht ↦ by
+      change t ∈ Icc (1 : ℝ) b at ht; dsimp [v₁, w, c₀]; split_ifs
+      · constructor <;> linarith [ht.1]
+      · rcases le_or_gt t 3 with h3 | h3
+        · rw [bangCoastVel_apply_le h3]; constructor <;> linarith
+        · rw [bangCoastVel_apply_gt h3]; norm_num,
+     fun t _ ↦ by
+      dsimp [u₁, a₁, c₀]; split_ifs; · norm_num
+      rcases le_or_gt t 3 with h3 | h3
+      · rw [bangCoastControl_apply_le h3]; norm_num
+      · rw [bangCoastControl_apply_gt h3]; norm_num⟩
+  have hsc2_all : ∀ b : ℝ, StateControlBoundsOn c₀ v₂ u₂ c₀.entryControlTime b := fun _ ↦
     ⟨fun _ _ ↦ ⟨by norm_num, by norm_num⟩, fun _ _ ↦ ⟨by norm_num, by norm_num⟩⟩
-  have htm : TwoModeFollowingOn c₀ 1 p₁ p₂ v₁ v₂ c₀.entryControlTime c₀.exitControlTime := by
-    rw [twoModeFollowingOn_def]
-    refine ⟨fun _ _ _ ↦ rfl, fun hnonpos _ ↦ ?_⟩
-    exfalso
-    have h1 := hnonpos 1 ⟨by norm_num, by norm_num⟩
-    have h2 := hgap_pos 1 ⟨by norm_num, by norm_num⟩
-    linarith
+  have htm_for : ∀ (c : MixedTrafficCorridor) (b : ℝ), c.entryControlTime = 1 → c.vMax = 30 →
+      c.vehLength = 4 → c.standstillGap = 2 → 1 ≤ b →
+      TwoModeFollowingOn c 1 p₁ p₂ v₁ v₂ c.entryControlTime b := fun c b htc hv hl hs hb ↦
+    ⟨fun _ t _ ↦ by dsimp [v₂]; rw [hv], fun hn ↦ by
+      have h1 := hn 1 ⟨htc ▸ le_rfl, htc.symm ▸ hb⟩; have h2 := hgap_pos_ge 1 le_rfl
+      change 0 < platoonGap 4 1 2 p₁ p₂ v₂ 1 at h2; rw [hl, hs] at h1; linarith⟩
   refine ⟨c₀, 2, 1, p₁, v₁, u₁, p₂, v₂, u₂, by norm_num, by norm_num, by norm_num,
-    hdi1, hdi2, hsc1, hsc2, htm, by norm_num [v₁, c₀], by norm_num [v₂, c₀],
-    hgap_pos 1 ⟨by norm_num, by norm_num⟩, ?_, hgap_pos, ?_⟩
-  · intro t ht
-    change t ∈ Icc (1 : ℝ) 2 at ht
-    dsimp [u₁]
-    rw [ite_le_left (-1 : ℝ) 1 ht.2]
-    norm_num
-  · intro L_c hLc
-    exact ⟨rfl, hsc1, hsc2, htm, hgap_pos⟩
+    by norm_num [v₁, c₀], by norm_num [v₂, c₀], hgap_pos_ge 1 le_rfl, fun t ht ↦ by
+      change t ∈ Icc (1 : ℝ) 2 at ht; rw [show u₁ t = -1 from ite_le_left _ _ ht.2]; norm_num,
+    hgap_pos_ge, fun t_f htf ↦ ⟨hdi1_all t_f, hdi2_all t_f, hsc1_all t_f, hsc2_all t_f,
+      htm_for c₀ t_f rfl rfl rfl rfl (by linarith), fun t ht ↦ hgap_pos_ge t ht.1⟩,
+    fun L_c hLc hLc_gt ↦ ?_⟩
+  rw [show p₁ 2 - p₁ c₀.entryControlTime = 59 / 2 by norm_num [p₁, c₀]] at hLc_gt
+  have h_tf : ∃ t_f : ℝ, 2 < t_f ∧ p₁ t_f - p₁ c₀.entryControlTime = L_c := by
+    by_cases h59 : L_c ≤ 59
+    · have h29 : (29 : ℝ) < Real.sqrt (782 + 2 * L_c) := Real.lt_sqrt_of_sq_lt (by linarith)
+      have h30 := Real.sqrt_le_left (by norm_num) |>.mpr (by linarith : 782 + 2 * L_c ≤ 30 ^ 2)
+      refine ⟨-27 + Real.sqrt (782 + 2 * L_c), by linarith, ?_⟩
+      dsimp [p₁, q, c₀]; rw [ite_le_right _ _ (by linarith),
+        ite_le_left _ _ (by norm_num : (1 : ℝ) ≤ 2), bangCoastPos_apply_le (by linarith)]
+      nlinarith [Real.sq_sqrt (by linarith : 0 ≤ 782 + 2 * L_c)]
+    · refine ⟨3 + (L_c - 59) / 30, by linarith, ?_⟩
+      dsimp [p₁, q, c₀]; rw [ite_le_right _ _ (by linarith),
+        ite_le_left _ _ (by norm_num : (1 : ℝ) ≤ 2), bangCoastPos_apply_gt (by linarith)]; linarith
+  obtain ⟨t_f, htf2, hlen⟩ := h_tf
+  have htf1 : c₀.entryControlTime < t_f := by change (1 : ℝ) < t_f; linarith
+  let c : MixedTrafficCorridor :=
+    { c₀ with controlLength := L_c, controlLength_pos := hLc,
+              exitControlTime := t_f, entryControlTime_lt_exitControlTime := htf1 }
+  refine ⟨t_f, htf1, htf2, hlen, rfl, rfl, hdi1_all t_f, hdi2_all t_f, hsc1_all t_f, hsc2_all t_f,
+    htm_for c t_f rfl rfl rfl rfl (by linarith), fun t ht ↦ hgap_pos_ge t ht.1, fun t_p hpf ↦ ?_⟩
+  rw [platoonFormation_def] at hpf
+  obtain ⟨hm, _, _, _, _, _, hc⟩ := hpf; obtain ⟨c_2, hc2, hg⟩ := hc 2 (by decide)
+  have hgp := hg t_p le_rfl; have hp := hgap_pos_ge t_p hm.1.le
+  change platoonGap 4 1 2 p₁ p₂ v₂ t_p = c_2 at hgp; linarith
 
 /-- Under strictly negative CAV acceleration `u_1(t) ∈ [u_min, 0)` on `[t^c, t^a]` (`t^c < t^a`)
 with `v_1(t^a) ≥ v_min` followed by zero-acceleration coasting at `v_1(t^a)` for `t > t^a` while
 HDV 2 cruises at `v_max`, we have `v_1(t^a) < v_max` and a unique transition time `t^s > t^c`
 where `δ_2(t^s) = 0` (with `δ_2(t) > 0` on `[t^c, t^s)`), and for sufficiently large `L_c` and
-`t^f`, both transition and stabilization complete within `[t^c, t^f]` and `L_c`. -/
+`t^f`, both transition and stabilization complete within `[t^c, t^f]` and `L_c`
+(amended Lemma 2, part (ii), `LCSS_revision_FINAL.tex:285-297`). -/
 theorem platoonTransition_of_neg_control (c : MixedTrafficCorridor)
     {ρ₂ t_a : ℝ} {p₁ v₁ u₁ p₂ v₂ : ℝ → ℝ}
     (hta : c.entryControlTime < t_a)
@@ -987,7 +1004,7 @@ noncomputable def twoVehTransitionInput (δ₂_tc τ_t : ℝ) : ℝ :=
   -2 * δ₂_tc / τ_t ^ 2
 
 theorem twoVehTransitionInput_def (δ₂_tc τ_t : ℝ) :
-    twoVehTransitionInput δ₂_tc τ_t = -2 * δ₂_tc / τ_t ^ 2 := rfl
+    twoVehTransitionInput δ₂_tc τ_t = -2 * δ₂_tc / τ_t ^ 2 := by rfl
 
 @[simp]
 theorem twoVehTransitionInput_zero_left (τ_t : ℝ) :
@@ -1056,7 +1073,8 @@ theorem platoonGap_at_transition_twoVehicle (c : MixedTrafficCorridor)
 
 /-- Existence and uniqueness of the unconstrained CAV deceleration `u_p = -2 * δ_2(t^c) / (τ^t)^2`
 and verification that the induced bang-coast trajectory satisfies double-integrator dynamics and
-closes the platoon gap to `0` at `t_s` while keeping `δ_2(t) > 0` on `[t_c, t_s)`. -/
+closes the platoon gap to `0` at `t_s` while keeping `δ_2(t) > 0` on `[t_c, t_s)`
+(Theorem 1, Eq. (11), `LCSS_revision_FINAL.tex:327-339`). -/
 theorem existsUnique_transitionInput_twoVehicle (c : MixedTrafficCorridor)
     {ρ₂ t_c t_s t_f p₁_tc δ₂_tc v₁_tc v₂_tc : ℝ}
     (htc : t_c < t_s)
@@ -1125,7 +1143,7 @@ noncomputable def twoVehLowerBound (c : MixedTrafficCorridor) (δ₂_tc v₁_tc 
 
 theorem twoVehLowerBound_def (c : MixedTrafficCorridor) (δ₂_tc v₁_tc : ℝ) :
     twoVehLowerBound c δ₂_tc v₁_tc =
-      max (Real.sqrt (-2 * δ₂_tc / c.uMin)) (2 * δ₂_tc / (v₁_tc - c.vMin)) := rfl
+      max (Real.sqrt (-2 * δ₂_tc / c.uMin)) (2 * δ₂_tc / (v₁_tc - c.vMin)) := by rfl
 
 /-- Auxiliary coefficient `φ_1` in the quadratic control-zone length bound for two vehicles. -/
 noncomputable def twoVehPhi1 (c : MixedTrafficCorridor) (δ₂_tc v₁_tc : ℝ) : ℝ :=
@@ -1133,7 +1151,7 @@ noncomputable def twoVehPhi1 (c : MixedTrafficCorridor) (δ₂_tc v₁_tc : ℝ)
 
 theorem twoVehPhi1_def (c : MixedTrafficCorridor) (δ₂_tc v₁_tc : ℝ) :
     twoVehPhi1 c δ₂_tc v₁_tc =
-      (c.controlLength + δ₂_tc - v₁_tc * c.stabilizationDuration) / v₁_tc := rfl
+      (c.controlLength + δ₂_tc - v₁_tc * c.stabilizationDuration) / v₁_tc := by rfl
 
 /-- Auxiliary coefficient `φ_2` in the quadratic control-zone length bound for two vehicles. -/
 noncomputable def twoVehPhi2 (c : MixedTrafficCorridor) (δ₂_tc v₁_tc : ℝ) : ℝ :=
@@ -1141,7 +1159,7 @@ noncomputable def twoVehPhi2 (c : MixedTrafficCorridor) (δ₂_tc v₁_tc : ℝ)
 
 theorem twoVehPhi2_def (c : MixedTrafficCorridor) (δ₂_tc v₁_tc : ℝ) :
     twoVehPhi2 c δ₂_tc v₁_tc =
-      2 * δ₂_tc * c.stabilizationDuration / v₁_tc := rfl
+      2 * δ₂_tc * c.stabilizationDuration / v₁_tc := by rfl
 
 /-- Upper bound on the two-vehicle platoon transition duration `τ^t` imposed by the control-zone
 length `L_c`. -/
@@ -1152,10 +1170,12 @@ noncomputable def twoVehUpperBound (c : MixedTrafficCorridor) (δ₂_tc v₁_tc 
 theorem twoVehUpperBound_def (c : MixedTrafficCorridor) (δ₂_tc v₁_tc : ℝ) :
     twoVehUpperBound c δ₂_tc v₁_tc =
       (twoVehPhi1 c δ₂_tc v₁_tc +
-        Real.sqrt (twoVehPhi1 c δ₂_tc v₁_tc ^ 2 + 4 * twoVehPhi2 c δ₂_tc v₁_tc)) / 2 := rfl
+        Real.sqrt (twoVehPhi1 c δ₂_tc v₁_tc ^ 2 + 4 * twoVehPhi2 c δ₂_tc v₁_tc)) / 2 :=
+  by rfl
 
 /-- Exact equivalence between the CAV control/speed bounds at `t^s = t^c + τ^t` and the lower
-bound `twoVehLowerBound c δ₂_tc v₁_tc ≤ τ_t` for `τ_t > 0`. -/
+bound `twoVehLowerBound c δ₂_tc v₁_tc ≤ τ_t` for `τ_t > 0`
+(Lemma 3, Eq. (12), `LCSS_revision_FINAL.tex:348-367`). -/
 theorem feasible_control_and_speed_iff_twoVehicle (c : MixedTrafficCorridor)
     {δ₂_tc v₁_tc τ_t : ℝ}
     (hδ : 0 < δ₂_tc)
@@ -1232,7 +1252,7 @@ private lemma twoVeh_disc_pos (c : MixedTrafficCorridor) {δ₂_tc v₁_tc : ℝ
 
 /-- Exact equivalence between the two-vehicle control-zone travel distance constraint
 `p_1(t^p) - p_1(t^c) ≤ L_c` and the upper bound `τ_t ≤ twoVehUpperBound c δ₂_tc v₁_tc` for
-`τ_t > 0`. -/
+`τ_t > 0` (Lemma 4, Eq. (13), `LCSS_revision_FINAL.tex:373-387`). -/
 theorem feasible_controlZone_length_iff_twoVehicle (c : MixedTrafficCorridor)
     {δ₂_tc v₁_tc τ_t : ℝ}
     (hδ : 0 < δ₂_tc)
@@ -1316,7 +1336,7 @@ theorem feasible_controlZone_length_iff_twoVehicle (c : MixedTrafficCorridor)
 /-- Full equivalence between the two-vehicle transition-duration feasibility interval
 `twoVehLowerBound c δ₂_tc v₁_tc ≤ τ_t ≤ twoVehUpperBound c δ₂_tc v₁_tc` and admissibility of the
 bang-coast CAV trajectory (`StateControlBoundsOn` on `[t^c, t^p]`, control-zone distance `≤ L_c`,
-and transition gap `δ_2(t^s) = 0`). -/
+and transition gap `δ_2(t^s) = 0`; Theorem 2, Eq. (15), `LCSS_revision_FINAL.tex:390-401`). -/
 theorem feasible_transitionDuration_iff_twoVehicle (c : MixedTrafficCorridor)
     {ρ₂ p₁_tc δ₂_tc v₁_tc v₂_tc τ_t : ℝ}
     (hδ : 0 < δ₂_tc)
@@ -1448,43 +1468,29 @@ theorem twoVehicleCorridor_feasible_example :
       (by norm_num) rfl rfl (by norm_num)).mpr
   refine h ?_
   have hup : twoVehTransitionInput 18 12 = -1 / 4 := by
-    rw [twoVehTransitionInput_def]
-    norm_num
-  have htc : twoVehicleCorridor.entryControlTime = 10 := rfl
-  have hvMin : twoVehicleCorridor.vMin = 24 := rfl
-  have hvMax : twoVehicleCorridor.vMax = 30 := rfl
-  have huMin : twoVehicleCorridor.uMin = -3 := rfl
-  have huMax : twoVehicleCorridor.uMax = 2 := rfl
-  have hLc : twoVehicleCorridor.controlLength = 1000 := rfl
-  have hlc : twoVehicleCorridor.vehLength = 4 := rfl
-  have hs0 : twoVehicleCorridor.standstillGap = 2 := rfl
-  have hmd : twoVehicleCorridor.maxDelay = 1 := rfl
-  have hrt : twoVehicleCorridor.responseTime = 4 := rfl
+    rw [twoVehTransitionInput_def]; norm_num
+  have ⟨htc, hvMin, hvMax, huMin, huMax, hLc, hlc, hs0, hmd, hrt⟩ :
+      twoVehicleCorridor.entryControlTime = 10 ∧ twoVehicleCorridor.vMin = 24 ∧
+        twoVehicleCorridor.vMax = 30 ∧ twoVehicleCorridor.uMin = -3 ∧
+        twoVehicleCorridor.uMax = 2 ∧ twoVehicleCorridor.controlLength = 1000 ∧
+        twoVehicleCorridor.vehLength = 4 ∧ twoVehicleCorridor.standstillGap = 2 ∧
+        twoVehicleCorridor.maxDelay = 1 ∧ twoVehicleCorridor.responseTime = 4 :=
+    ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
   have hstab : twoVehicleCorridor.stabilizationDuration = 5 := by
-    rw [MixedTrafficCorridor.stabilizationDuration_def, hmd, hrt]
-    norm_num
+    rw [MixedTrafficCorridor.stabilizationDuration_def, hmd, hrt]; norm_num
   refine ⟨?_, ?_, ?_⟩
   · rw [stateControlBoundsOn_def]
     refine ⟨fun t ht ↦ ?_, fun t _ ↦ ?_⟩
-    · rw [htc, hstab] at ht
-      have ht_mem : 10 ≤ t ∧ t ≤ 27 := ⟨ht.1, by linarith [ht.2]⟩
-      rw [htc, hup, hvMin, hvMax]
+    · rw [htc, hstab] at ht; rw [htc, hup, hvMin, hvMax]
       rcases le_or_gt t (10 + 12) with hle | hgt
-      · rw [bangCoastVel_apply_le hle]
-        constructor <;> linarith
-      · rw [bangCoastVel_apply_gt hgt]
-        constructor <;> norm_num
+      · rw [bangCoastVel_apply_le hle]; constructor <;> linarith [ht.1, ht.2]
+      · rw [bangCoastVel_apply_gt hgt]; constructor <;> norm_num
     · rw [htc, hup, huMin, huMax]
       rcases le_or_gt t (10 + 12) with hle | hgt
-      · rw [bangCoastControl_apply_le hle]
-        constructor <;> norm_num
-      · rw [bangCoastControl_apply_gt hgt]
-        constructor <;> norm_num
-  · rw [htc, hstab, hup, hLc]
-    rw [bangCoastPos_apply_ge (by norm_num), bangCoastPos_apply_le (by norm_num)]
-    norm_num
-  · rw [platoonGap_apply, htc, hup, hlc, hs0]
-    rw [bangCoastPos_apply_le (by norm_num)]
-    norm_num
+      · rw [bangCoastControl_apply_le hle]; constructor <;> norm_num
+      · rw [bangCoastControl_apply_gt hgt]; constructor <;> norm_num
+  · rw [htc, hstab, hup, hLc, bangCoastPos_apply_ge (by norm_num),
+      bangCoastPos_apply_le (by norm_num)]; norm_num
+  · rw [platoonGap_apply, htc, hup, hlc, hs0, bangCoastPos_apply_le (by norm_num)]; norm_num
 
 end Papers.arxiv_2103_03393

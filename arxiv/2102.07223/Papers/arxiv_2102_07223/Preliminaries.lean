@@ -76,20 +76,19 @@ B. Kheirfam (`arXiv:2102.07223v1`):
 
 ## Source correspondence
 
-Corresponds to Section 2 (``, lines 135–210) of
-`main.tex`:
+Corresponds to Section 2 (`main.tex:135–210`) of `main.tex`:
 - Standard-form problems `(P)` and `(D)` (lines 136–145): `IsDualSlackFeasible`,
   `IsStrictDualSlackFeasible`, `IsDualSlackOptimal`, `optimal_compSlack_eq_zero`.
-- Equation `(1)` (``, lines 146–155): `norm_pair_le_iff_box`.
+- Equation `(1)` (`main.tex:153–155`): `norm_pair_le_iff_box`.
 - `ε`-solutions (lines 156–159): `residualGapMax`, `IsEpsSolution`.
 - Perturbed problems `(P_ν)` and `(D_ν)` and initial IPC at `ν = 1` (lines 159–174):
   `initX`, `initY`, `initS`, `rB0`, `rC0`, `perturbedB`, `perturbedC`, `SatisfiesIPC`,
   `satisfiesIPC_perturbed_one`.
-- Lemma 1 (``, lines 175–179): `feasible_iff_forall_perturbed_satisfiesIPC`.
-- Perturbed central path `(2)` (``, lines 180–192):
+- Lemma 1 (`main.tex:175–179`): `feasible_iff_forall_perturbed_satisfiesIPC`.
+- Perturbed central path `(2)`–`(4)` (`main.tex:183–189`):
   `existsUnique_isCentralPathPoint`, `existsUnique_perturbed_centralPath`,
   `isCentralPathPoint_iff_nonneg`, `existsUnique_perturbed_centralPath_nonneg`.
-- Square-root central path `(3)`–`(4)` (``, ``, lines 193–207):
+- Square-root central path `(5)`–`(8)` (`main.tex:195–207`):
   `compSlack_eq_mu_iff_div_eq_one`, `compSlack_eq_mu_iff_sqrt_div_eq_one`,
   `compSlack_eq_mu_iff_div_eq_sqrt_div`, `isCentralPathPoint_iff_div_eq_sqrt_div`.
 
@@ -98,7 +97,7 @@ Corresponds to Section 2 (``, lines 135–210) of
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -112,7 +111,7 @@ variable {m n : Type*}
 
 /-- Dual feasibility in explicit slack form for a standard-form linear program:
 `Aᵀ *ᵥ y + s = c` and `0 ≤ s j` for all `j`. -/
-def IsDualSlackFeasible [Fintype m] (A : Matrix m n ℝ) (c : n → ℝ) (y : m → ℝ)
+@[expose] def IsDualSlackFeasible [Fintype m] (A : Matrix m n ℝ) (c : n → ℝ) (y : m → ℝ)
     (s : n → ℝ) : Prop :=
   Aᵀ *ᵥ y + s = c ∧ ∀ j, 0 ≤ s j
 
@@ -149,6 +148,7 @@ theorem isDualSlackFeasible_iff_isDualFeasible [Fintype m] {A : Matrix m n ℝ} 
 
 /-- Strict dual feasibility in explicit slack form for a standard-form linear program:
 `Aᵀ *ᵥ y + s = c` and `0 < s j` for all `j`. -/
+@[expose]
 def IsStrictDualSlackFeasible [Fintype m] (A : Matrix m n ℝ) (c : n → ℝ) (y : m → ℝ)
     (s : n → ℝ) : Prop :=
   Aᵀ *ᵥ y + s = c ∧ ∀ j, 0 < s j
@@ -178,7 +178,7 @@ theorem IsStrictDualSlackFeasible.to_isDualSlackFeasible [Fintype m] {A : Matrix
 
 /-- Dual optimality in explicit slack form: `(y, s)` is dual slack feasible and maximizes `b ⬝ᵥ y`
 over all dual slack feasible pairs `(y', s')`. -/
-def IsDualSlackOptimal [Fintype m] (A : Matrix m n ℝ) (b : m → ℝ) (c : n → ℝ) (y : m → ℝ)
+@[expose] def IsDualSlackOptimal [Fintype m] (A : Matrix m n ℝ) (b : m → ℝ) (c : n → ℝ) (y : m → ℝ)
     (s : n → ℝ) : Prop :=
   IsDualSlackFeasible A c y s ∧ ∀ y' s', IsDualSlackFeasible A c y' s' → b ⬝ᵥ y' ≤ b ⬝ᵥ y
 
@@ -283,6 +283,7 @@ variable {m n : Type*}
 
 /-- Maximum of the complementarity inner product `x ⬝ᵥ s`, primal equality residual Euclidean norm
 `vecNorm (b - A *ᵥ x)`, and dual equality residual Euclidean norm `vecNorm (c - Aᵀ *ᵥ y - s)`. -/
+@[expose]
 noncomputable def residualGapMax [Fintype m] [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ)
     (c x : n → ℝ) (y : m → ℝ) (s : n → ℝ) : ℝ :=
   max (x ⬝ᵥ s)
@@ -308,7 +309,7 @@ theorem residualGapMax_def [Fintype m] [Fintype n] (A : Matrix m n ℝ) (b : m �
 
 /-- A primal–dual triple `(x, y, s)` is an `ε`-solution of the standard-form problem pair if
 `x ≥ 0`, `s ≥ 0`, and `residualGapMax A b c x y s ≤ ε`. -/
-def IsEpsSolution [Fintype m] [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) (c : n → ℝ)
+@[expose] def IsEpsSolution [Fintype m] [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) (c : n → ℝ)
     (ε : ℝ) (x : n → ℝ) (y : m → ℝ) (s : n → ℝ) : Prop :=
   (∀ j, 0 ≤ x j) ∧ (∀ j, 0 ≤ s j) ∧ residualGapMax A b c x y s ≤ ε
 
@@ -348,7 +349,7 @@ section PerturbedProblems
 variable {m n : Type*}
 
 /-- Initial primal iterate `x⁰ = ξ e` with all coordinates equal to `ξ`. -/
-def initX (ξ : ℝ) : n → ℝ := fun _ ↦ ξ
+@[expose] def initX (ξ : ℝ) : n → ℝ := fun _ ↦ ξ
 
 /-- Definitional unfolding of `initX`. -/
 theorem initX_def (ξ : ℝ) : (initX ξ : n → ℝ) = fun _ ↦ ξ := rfl
@@ -360,7 +361,7 @@ theorem initX_def (ξ : ℝ) : (initX ξ : n → ℝ) = fun _ ↦ ξ := rfl
 theorem initX_eq_smul_one (ξ : ℝ) : (initX ξ : n → ℝ) = ξ • 1 := by ext j; simp
 
 /-- Initial dual multiplier iterate `y⁰ = 0`. -/
-def initY : m → ℝ := 0
+@[expose] def initY : m → ℝ := 0
 
 /-- Definitional unfolding of `initY`. -/
 theorem initY_def : (initY : m → ℝ) = 0 := rfl
@@ -369,7 +370,7 @@ theorem initY_def : (initY : m → ℝ) = 0 := rfl
 @[simp, grind =] theorem initY_apply (i : m) : (initY : m → ℝ) i = 0 := rfl
 
 /-- Initial dual slack iterate `s⁰ = ξ e` with all coordinates equal to `ξ`. -/
-def initS (ξ : ℝ) : n → ℝ := fun _ ↦ ξ
+@[expose] def initS (ξ : ℝ) : n → ℝ := fun _ ↦ ξ
 
 /-- Definitional unfolding of `initS`. -/
 theorem initS_def (ξ : ℝ) : (initS ξ : n → ℝ) = fun _ ↦ ξ := rfl
@@ -381,7 +382,7 @@ theorem initS_def (ξ : ℝ) : (initS ξ : n → ℝ) = fun _ ↦ ξ := rfl
 theorem initS_eq_smul_one (ξ : ℝ) : (initS ξ : n → ℝ) = ξ • 1 := by ext j; simp
 
 /-- Initial primal equality residual `r_b⁰ := b - A *ᵥ initX ξ`. -/
-def rB0 [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) (ξ : ℝ) : m → ℝ := b - A *ᵥ initX ξ
+@[expose] def rB0 [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) (ξ : ℝ) : m → ℝ := b - A *ᵥ initX ξ
 
 /-- Definitional unfolding of `rB0`. -/
 theorem rB0_def [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) (ξ : ℝ) :
@@ -392,7 +393,7 @@ theorem rB0_def [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) (ξ : ℝ) :
     rB0 A b ξ i = b i - (A *ᵥ initX ξ) i := rfl
 
 /-- Initial dual equality residual `r_c⁰ := c - initS ξ` (since `y⁰ = 0`). -/
-def rC0 (c : n → ℝ) (ξ : ℝ) : n → ℝ := c - initS ξ
+@[expose] def rC0 (c : n → ℝ) (ξ : ℝ) : n → ℝ := c - initS ξ
 
 /-- Definitional unfolding of `rC0`. -/
 theorem rC0_def (c : n → ℝ) (ξ : ℝ) : rC0 c ξ = c - initS ξ := rfl
@@ -401,6 +402,7 @@ theorem rC0_def (c : n → ℝ) (ξ : ℝ) : rC0 c ξ = c - initS ξ := rfl
 @[simp, grind =] theorem rC0_apply (c : n → ℝ) (ξ : ℝ) (j : n) : rC0 c ξ j = c j - ξ := rfl
 
 /-- Perturbed primal right-hand side `b - ν • rB0 A b ξ` for problem `(P_ν)`. -/
+@[expose]
 def perturbedB [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) (ξ ν : ℝ) : m → ℝ := b - ν • rB0 A b ξ
 
 /-- Definitional unfolding of `perturbedB`. -/
@@ -423,7 +425,7 @@ theorem mulVec_eq_perturbedB_iff [Fintype n] {A : Matrix m n ℝ} {b : m → ℝ
 
 /-- Perturbed dual right-hand side (and perturbed primal cost) `c - ν • rC0 c ξ` for `(P_ν)` and
 `(D_ν)`. -/
-def perturbedC (c : n → ℝ) (ξ ν : ℝ) : n → ℝ :=
+@[expose] def perturbedC (c : n → ℝ) (ξ ν : ℝ) : n → ℝ :=
   c - ν • rC0 c ξ
 
 /-- Definitional unfolding of `perturbedC`. -/
@@ -446,6 +448,7 @@ theorem dual_eq_perturbedC_iff [Fintype m] {A : Matrix m n ℝ} {c : n → ℝ} 
 /-- The interior-point condition (IPC) for a standard-form problem pair `(A, b, c)`: existence of
 a strictly primal feasible vector `x > 0` and a strictly dual slack feasible pair `(y, s)` with
 `s > 0`. -/
+@[expose]
 def SatisfiesIPC [Fintype m] [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) (c : n → ℝ) : Prop :=
   (∃ x, LinearProgramming.IsStrictPrimalFeasible A b x) ∧
     ∃ y s, IsStrictDualSlackFeasible A c y s

@@ -39,7 +39,7 @@ This file formalizes Theorem C (Section 1) and supporting Stirling-offset lower 
   Theorem C (`(x - 1/2) log x - x < log Γ(x)` for `x > 1`, `Γ'(x)/Γ(x) < log x` for `x > 0`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

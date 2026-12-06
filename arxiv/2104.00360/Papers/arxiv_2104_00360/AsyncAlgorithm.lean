@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xia Jiang, Xianlin Zeng, Jian Sun, Jie
    Chen, "Distributed synchronous and asynchronous algorithms for semi-definite programming with
-   diagonal constraints", arXiv:2104.00360, https://arxiv.org/abs/2104.00360. Original paper
+   diagonal constraints", arXiv:2104.00360v1, https://arxiv.org/abs/2104.00360. Original paper
    copyright (c) 2021 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,6 +16,7 @@ public import Papers.arxiv_2104_00360.Defs
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -24,11 +25,10 @@ import Mathlib.Tactic.Ring
 # Distributed Asynchronous Algorithm, Compact Form, and Coordinate Descent
 
 Formalization of the distributed asynchronous optimization algorithm (`Algorithm 2`),
-asynchronous step-size bounds (`\eqref{asyn_step}`), the compact delayed-gradient form
-(`Lemma \ref{asyn_comp}`), and the exact coordinate descent identity with Case-1 errata
-counterexample and sharp repair (`Lemma \ref{coor_descent}`) for
+asynchronous step-size bounds (Eq. (11)), the compact delayed-gradient form (`Lemma 4.6`),
+and the exact coordinate descent identity with counterexample and sharp repair (`Lemma 4.7`) for
 *Distributed synchronous and asynchronous algorithms for semi-definite programming with diagonal
-constraints* (`arXiv:2104.00360`).
+constraints* (`arXiv:2104.00360v1`).
 
 ## Main declarations
 
@@ -48,12 +48,11 @@ constraints* (`arXiv:2104.00360`).
 ## Source correspondence
 
 - `bare_jrnl.tex`:
-  `\eqref{asyn_step}`, `Algorithm \ref{algo_asyn}`, `\eqref{v_updateasm}`,
-  `Lemma \ref{asyn_comp}`, `\eqref{s_de}`, `Lemma \ref{coor_descent}`.
+  Eq. (11), `Algorithm 2`, Eq. (12), `Lemma 4.6`, Eq. (37), `Lemma 4.7`.
 
 ## Formalization Notes
 
-- In `Lemma \ref{coor_descent}` (`bare_jrnl.tex:1315`), the algebraic derivation omits the factor
+- In `Lemma 4.7` (`bare_jrnl.tex:1315`), the algebraic derivation omits the factor
   `1 / 2` in `1 - ⟪v_j(t), v_j(t+1)⟫ = (1 / 2) ‖v_j(t+1) - v_j(t)‖^2`, yielding the false literal
   bound `⟪s_j(t), h_j⟫ ≤ -‖s_j(t)‖^2` whenever `y_j(t) < 1` and `s_j(t) ≠ 0`. We prove both a
   rational counterexample (`coor_descent_counterexample`) and the sharp identity/repair
@@ -83,12 +82,12 @@ theorem one_lt_n {m n : ℕ} (d : AgentDecomposition m n) : 1 < n := by
 
 /-- Best Euclidean Lipschitz constant $l_i = \|2 \overline{M}^i\|_2$ of $\nabla \tilde{f}_i$
 on $(\mathbb{R}^p)^n$ (`bare_jrnl.tex:884`). -/
+@[nolint defsWithUnderscore]
 noncomputable def localGradLip {m n : ℕ} (d : AgentDecomposition m n) (i : Fin m) : ℝ :=
   Matrix.l2OpNorm ((2 : ℝ) • d.Mbar i)
 
 theorem localGradLip_def {m n : ℕ} (d : AgentDecomposition m n) (i : Fin m) :
-    localGradLip d i = Matrix.l2OpNorm ((2 : ℝ) • d.Mbar i) := by
-  rfl
+    localGradLip d i = Matrix.l2OpNorm ((2 : ℝ) • d.Mbar i) := by rfl
 
 theorem localGradLip_nonneg {m n : ℕ} (d : AgentDecomposition m n) (i : Fin m) :
     0 ≤ localGradLip d i := by
@@ -96,13 +95,14 @@ theorem localGradLip_nonneg {m n : ℕ} (d : AgentDecomposition m n) (i : Fin m)
   exact Matrix.l2OpNorm_nonneg _
 
 /-- Maximum local gradient Lipschitz constant $L = \max_i l_i$ (`bare_jrnl.tex:884`). -/
+@[nolint defsWithUnderscore]
 noncomputable def maxLocalGradLip {m n : ℕ} (d : AgentDecomposition m n) : ℝ :=
   Finset.univ.sup' ⟨⟨0, agentCount_pos d⟩, Finset.mem_univ _⟩ (fun i ↦ localGradLip d i)
 
 theorem maxLocalGradLip_def {m n : ℕ} (d : AgentDecomposition m n) :
     maxLocalGradLip d =
-      Finset.univ.sup' ⟨⟨0, agentCount_pos d⟩, Finset.mem_univ _⟩ (fun i ↦ localGradLip d i) := by
-  rfl
+      Finset.univ.sup' ⟨⟨0, agentCount_pos d⟩, Finset.mem_univ _⟩ (fun i ↦ localGradLip d i) :=
+  by rfl
 
 theorem localGradLip_le_maxLocalGradLip {m n : ℕ} (d : AgentDecomposition m n) (i : Fin m) :
     localGradLip d i ≤ maxLocalGradLip d := by
@@ -230,8 +230,9 @@ theorem two_mul_abs_globalMatrix_le_maxLocalGradLip {m n : ℕ} {d : AgentDecomp
     rw [hglob]
     exact (two_mul_abs_Mbar_le_localGradLip d i j l).trans (localGradLip_le_maxLocalGradLip d i)
 
-/-- Asynchronous step-size condition `\eqref{asyn_step}` (`bare_jrnl.tex:882`):
+/-- Asynchronous step-size condition Eq. (11) (`bare_jrnl.tex:882`):
 $0 < \theta_j < \frac{1}{(1 + B + nB) L}$. -/
+@[nolint defsWithUnderscore]
 def ValidAsyncStepSize {m n : ℕ} (d : AgentDecomposition m n) (asyn : PartialAsynch d)
     (θ : Fin n → ℝ) : Prop :=
   ∀ j : Fin n,
@@ -549,6 +550,7 @@ inductive ParentReceiptMode : Type
 
 /-- Upper delay-window parameter associated with a `ParentReceiptMode` (`B` for continuous
 receipt, `2 * B` for active-only buffer update). -/
+@[nolint defsWithUnderscore]
 def ParentReceiptMode.delayBound (mode : ParentReceiptMode) (B : ℕ) : ℕ :=
   match mode with
   | .continuous => B
@@ -568,6 +570,7 @@ theorem ParentReceiptMode.delayBound_pos (mode : ParentReceiptMode) {B : ℕ} (h
 
 /-- Effective timestamp of the parent-owned variable $v_l^{\mathrm{par}(i)}$ read by agent $i$
 for $l \in \mathcal{S}_{i, \mathrm{par}(i)}$ at time $t$. -/
+@[nolint defsWithUnderscore]
 noncomputable def daaParentTime {m n : ℕ} {d : AgentDecomposition m n}
     (mode : ParentReceiptMode) (asyn : PartialAsynch d) (i : Fin m) (l : Fin n) : ℕ → ℕ
   | 0 => match mode with | .continuous => asyn.τ i l 0 | .activeOnly => 0
@@ -582,7 +585,7 @@ noncomputable def daaParentTime {m n : ℕ} {d : AgentDecomposition m n}
 theorem daaParentTime_continuous {m n : ℕ} {d : AgentDecomposition m n}
     (asyn : PartialAsynch d) (i : Fin m) (l : Fin n) (t : ℕ) :
     daaParentTime .continuous asyn i l t = asyn.τ i l t := by
-  cases t <;> rfl
+  cases t <;> exact @rfl ℕ (asyn.τ i l _)
 
 @[simp]
 theorem daaParentTime_activeOnly_zero {m n : ℕ} {d : AgentDecomposition m n}
@@ -650,6 +653,7 @@ theorem daaParentTime_delay_bound {m n : ℕ} {d : AgentDecomposition m n}
 /-- Unified effective timestamp $\tau_{\mathrm{eff}}(i, l, t)$ for variable $l$ at agent $i$:
 `t` for $l \in \mathcal{R}_i$, `daaParentTime mode asyn i l t` for $l \in \mathcal{S}_i$, and
 `asyn.τ i l t` otherwise (in particular for $l \in \mathcal{R}_r$, $r \in \mathrm{ch}(i)$). -/
+@[nolint defsWithUnderscore]
 noncomputable def daaEffTime {m n : ℕ} {d : AgentDecomposition m n}
     (mode : ParentReceiptMode) (asyn : PartialAsynch d) (i : Fin m) (l : Fin n) (t : ℕ) : ℕ :=
   if l ∈ d.R_par i then t
@@ -708,8 +712,9 @@ theorem daaEffTime_delay_bound {m n : ℕ} {d : AgentDecomposition m n}
   · exact daaParentTime_delay_bound mode asyn i l t
   · have hge := asyn.delay_ge i l t; omega
 
-/-- Delayed gradient field $\mathbf{h}_j(\mathbf{V}^{\tilde i}(t))$ of `Lemma \ref{asyn_comp}`
+/-- Delayed gradient field $\mathbf{h}_j(\mathbf{V}^{\tilde i}(t))$ of `Lemma 4.6`
 (`bare_jrnl.tex:1268`). -/
+@[nolint defsWithUnderscore]
 noncomputable def daaDelayedField {m n p : ℕ} (d : AgentDecomposition m n)
     (mode : ParentReceiptMode) (asyn : PartialAsynch d)
     (V : ℕ → SphereConfig p n) (i : Fin m) (j : Fin n) (t : ℕ) :
@@ -785,6 +790,7 @@ theorem daaDelayedField_denom_ne_zero {m n p : ℕ} {d : AgentDecomposition m n}
 
 /-- One compact asynchronous coordinate update step on `SphereVec p`: normalizes
 $v - \theta_j h$ when $t \in T^i$ and leaves $v$ unchanged when $t \notin T^i$. -/
+@[nolint defsWithUnderscore]
 noncomputable def daaStep {m n p : ℕ} {d : AgentDecomposition m n}
     (asyn : PartialAsynch d) (θ : Fin n → ℝ) (i : Fin m) (j : Fin n) (t : ℕ)
     (v : SphereVec p) (h : EuclideanSpace ℝ (Fin p))
@@ -806,7 +812,7 @@ theorem daaStep_of_mem {m n p : ℕ} {d : AgentDecomposition m n}
     (hne : (v : EuclideanSpace ℝ (Fin p)) - θ j • h ≠ 0) (ht : t ∈ asyn.T i) :
     daaStep asyn θ i j t v h hne =
       normalizeSphere ((v : EuclideanSpace ℝ (Fin p)) - θ j • h) hne := by
-  rw [daaStep_def]
+  rw [daaStep_def asyn θ i j t v h hne]
   classical
   exact ite_eq_left_iff.mpr fun hnot ↦ False.elim (hnot ht)
 
@@ -815,7 +821,7 @@ theorem daaStep_of_not_mem {m n p : ℕ} {d : AgentDecomposition m n}
     (v : SphereVec p) (h : EuclideanSpace ℝ (Fin p))
     (hne : (v : EuclideanSpace ℝ (Fin p)) - θ j • h ≠ 0) (ht : t ∉ asyn.T i) :
     daaStep asyn θ i j t v h hne = v := by
-  rw [daaStep_def]
+  rw [daaStep_def asyn θ i j t v h hne]
   classical
   exact ite_eq_right_iff.mpr fun hmem ↦ False.elim (ht hmem)
 
@@ -883,6 +889,7 @@ private noncomputable def daaHist {m n p : ℕ} (mode : ParentReceiptMode)
 
 /-- Local distributed variable trajectory $v_j^{\tilde i}(t)$ generated by `Algorithm 2`
 (`bare_jrnl.tex:880-929`). -/
+@[nolint defsWithUnderscore]
 noncomputable def daaLocalSeq {m n p : ℕ} (mode : ParentReceiptMode)
     (d : AgentDecomposition m n) (asyn : PartialAsynch d)
     (hasyn : AsynAssump d) (htree : UniqueParentTree d)
@@ -924,6 +931,7 @@ theorem daaLocalSeq_zero {m n p : ℕ} (mode : ParentReceiptMode)
 
 /-- Canonical global owned trajectory $V(t) \in (S^{p-1})^n$ extracted from `daaLocalSeq` via
 $v_j(t) = v_j^{\mathrm{owner}(j)}(t)$ (`bare_jrnl.tex:1257`). -/
+@[nolint defsWithUnderscore]
 noncomputable def daaSeq {m n p : ℕ} (mode : ParentReceiptMode)
     (d : AgentDecomposition m n) (asyn : PartialAsynch d)
     (hasyn : AsynAssump d) (htree : UniqueParentTree d)
@@ -1004,7 +1012,7 @@ private theorem daaLocalSeq_activeOnly_S_par {m n p : ℕ}
     · rfl
     · exact ih
 
-/-- **`Lemma \ref{asyn_comp}` (`bare_jrnl.tex:1258-1269`)**: compact global update form of the
+/-- **`Lemma 4.6` (`bare_jrnl.tex:1258-1269`)**: compact global update form of the
 distributed asynchronous algorithm (`Algorithm 2`), valid for both continuous parent-copy receipt
 (`delay ≤ B - 1`) and active-only buffer updates (`delay ≤ 2B - 1`). -/
 theorem asyn_comp {m n p : ℕ} (mode : ParentReceiptMode)
@@ -1098,7 +1106,7 @@ theorem asyn_comp {m n p : ℕ} (mode : ParentReceiptMode)
     rw [ite_eq_right_iff.mpr fun hmem ↦ False.elim (ht hmem)]
     rfl
 
-/-- Compact `daaStep` form of `Lemma \ref{asyn_comp}`. -/
+/-- Compact `daaStep` form of `Lemma 4.6`. -/
 theorem asyn_comp_eq_daaStep {m n p : ℕ} (mode : ParentReceiptMode)
     (d : AgentDecomposition m n) (asyn : PartialAsynch d)
     (hasyn : AsynAssump d) (htree : UniqueParentTree d)
@@ -1121,7 +1129,8 @@ end DistributedAsynchronousAlgorithm
 section CoordinateDescent
 
 /-- Asynchronous coordinate update direction
-$s_j(t) = \theta_j^{-1}(v_j(t + 1) - v_j(t))$ (`\eqref{s_de}`, `bare_jrnl.tex:1304`). -/
+$s_j(t) = \theta_j^{-1}(v_j(t + 1) - v_j(t))$ (Eq. (37), `bare_jrnl.tex:1304`). -/
+@[nolint defsWithUnderscore]
 noncomputable def daaDir {n p : ℕ} (θ : Fin n → ℝ) (j : Fin n)
     (V_t V_next : SphereConfig p n) : EuclideanSpace ℝ (Fin p) :=
   (θ j)⁻¹ • ((V_next j : EuclideanSpace ℝ (Fin p)) - (V_t j : EuclideanSpace ℝ (Fin p)))
@@ -1201,7 +1210,7 @@ theorem sphere_step_inner_eq {p : ℕ} (v : SphereVec p) (h : EuclideanSpace ℝ
         rw [hinner_core, hnorm_diff]; ring
     _ = -((1 + ‖u‖) / 2) * ‖s‖ ^ 2 := by rw [hnorm_s]
 
-/-- **Exact coordinate descent identity (repair of `Lemma \ref{coor_descent}`,
+/-- **Exact coordinate descent identity (repair of `Lemma 4.7`,
 `bare_jrnl.tex:1312-1333`)**: for every agent $i$, owned variable $j \in \mathcal{R}_i$, and time
 $t$,
 $$\langle s_j(t), \mathbf{h}_j(\mathbf{V}^i(t)) \rangle
@@ -1226,7 +1235,7 @@ theorem coor_descent_eq {m n p : ℕ} (mode : ParentReceiptMode)
   · have hs0 := daaDir_eq_zero_of_not_mem mode d asyn hasyn htree θ hθ V₀ hj ht
     rw [hs0, inner_zero_left, norm_zero, zero_pow two_ne_zero, mul_zero]
 
-/-- **Sharp repaired `Lemma \ref{coor_descent}` (`bare_jrnl.tex:1315`)**:
+/-- **Sharp repaired `Lemma 4.7` (`bare_jrnl.tex:1315`)**:
 $\langle s_j(t), \mathbf{h}_j(\mathbf{V}^i(t)) \rangle \le -\frac{1}{2}\|s_j(t)\|^2$,
 and equivalently with the true Euclidean gradient factor $2$,
 $\langle s_j(t), 2 \mathbf{h}_j(\mathbf{V}^i(t)) \rangle \le -\|s_j(t)\|^2$. -/
@@ -1255,7 +1264,7 @@ theorem coor_descent_repaired {m n p : ℕ} (mode : ParentReceiptMode)
         (daaSeq mode d asyn hasyn htree θ hθ V₀ (t + 1))‖ ^ 2 := by rw [heq]; nlinarith
   exact ⟨h1, by rw [real_inner_smul_right]; linarith⟩
 
-/-- **Case-1 errata counterexample to literal `Lemma \ref{coor_descent}` (`bare_jrnl.tex:1315`)**:
+/-- **Counterexample to the literal inequality in `Lemma 4.7` (`bare_jrnl.tex:1315`)**:
 on the concrete rational instance $m = 2$, $n = 3$, $p = 3$, $B = 1$, $\theta_j = 1/12$,
 $M_{0,1} = M_{1,0} = 1$, $v_0(0) = (1, 0, 0)$, $v_1(0) = (3/5, 4/5, 0)$, every standing and
 asynchronous hypothesis holds, yet the literal inequality

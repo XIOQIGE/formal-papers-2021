@@ -43,7 +43,7 @@ finset `d1SetPrimes`, and the executable boolean-array sieve `d1soeArray` and `d
 
 ## Source correspondence
 
-- Section 2 (``):
+- Section 2 (`First development of SOE (D1SOE)`):
   - Eq. (2.1) (`n_m = \lfloor (N - 1)/2 \rfloor`): `d1Limit`, `d1Limit_eq_intFloor`,
     `oddVal_le_iff_le_d1Limit`.
   - Eq. (2.2) (`m = 2(z^2 + z)`): `d1Start`, `oddVal_d1Start`, `d1Start_eq_oddIdx_sq`.
@@ -62,13 +62,14 @@ finset `d1SetPrimes`, and the executable boolean-array sieve `d1soeArray` and `d
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2102_06653
 
 /-! ### Odd-Index Limit, Start, and Step Formulas -/
 
 /-- The odd-index upper limit `(N - 1) / 2` corresponding to the sieve bound `N`. -/
+@[expose]
 def d1Limit (N : ℕ) : ℕ := (N - 1) / 2
 
 lemma d1Limit_def (N : ℕ) : d1Limit N = (N - 1) / 2 := rfl
@@ -113,6 +114,7 @@ theorem oddVal_le_iff_le_d1Limit {n N : ℕ} (hN : 1 ≤ N) :
   omega
 
 /-- The odd-index order `2 * (z ^ 2 + z)` of the first uncommon multiple `(oddVal z) ^ 2`. -/
+@[expose]
 def d1Start (z : ℕ) : ℕ := 2 * (z ^ 2 + z)
 
 lemma d1Start_def (z : ℕ) : d1Start z = 2 * (z ^ 2 + z) := rfl
@@ -141,6 +143,7 @@ theorem d1Start_eq_oddIdx_sq (z : ℕ) : d1Start z = oddIdx ((oddVal z) ^ 2) := 
   rw [← soeFirstMultiple_def, ← oddVal_d1Start, oddIdx_oddVal]
 
 /-- The odd-index step difference between successive odd multiples of `p`. -/
+@[expose]
 def d1Step (p : ℕ) : ℕ := p
 
 lemma d1Step_def (p : ℕ) : d1Step p = p := rfl
@@ -174,6 +177,7 @@ theorem not_prime_oddVal_d1Start_add_mul {z : ℕ} (hz : 1 ≤ z) (t : ℕ) :
 /-! ### Elimination Cutoff Bound -/
 
 /-- The real floor cutoff `⌊√(2q + 1) / 2 - 1 / 2⌋` for the outer sieve loop. -/
+@[expose]
 noncomputable def d1CutoffReal (q : ℕ) : ℤ :=
   Int.floor (Real.sqrt (2 * (q : ℝ) + 1) / 2 - 1 / 2)
 
@@ -181,6 +185,7 @@ lemma d1CutoffReal_def (q : ℕ) :
     d1CutoffReal q = Int.floor (Real.sqrt (2 * (q : ℝ) + 1) / 2 - 1 / 2) := rfl
 
 /-- The natural-number cutoff `(Nat.sqrt (2 * q + 1) - 1) / 2` for the outer sieve loop. -/
+@[expose]
 def d1Cutoff (q : ℕ) : ℕ := (Nat.sqrt (2 * q + 1) - 1) / 2
 
 lemma d1Cutoff_def (q : ℕ) : d1Cutoff q = (Nat.sqrt (2 * q + 1) - 1) / 2 := rfl
@@ -261,6 +266,7 @@ theorem oddVal_d1Cutoff_le_soeLastBound {N : ℕ} (hN : 1 ≤ N) :
 
 /-- Odd index `m` is eliminated up to `q` in prime-only D1SOE if it has the form
 `d1Start z + t * oddVal z` for some `1 ≤ z ≤ d1Cutoff q` with `oddVal z` prime. -/
+@[expose]
 def d1Eliminated (q m : ℕ) : Prop :=
   ∃ z, 1 ≤ z ∧ z ≤ d1Cutoff q ∧ (oddVal z).Prime ∧ ∃ t, m = d1Start z + t * oddVal z
 
@@ -290,6 +296,7 @@ instance (q m : ℕ) : Decidable (d1Eliminated q m) :=
   decidable_of_iff _ (d1Eliminated_iff_bounded q m).symm
 
 /-- Odd index `m` is eliminated up to `q` by running over all odd indices `1 ≤ z ≤ d1Cutoff q`. -/
+@[expose]
 def d1EliminatedAll (q m : ℕ) : Prop :=
   ∃ z, 1 ≤ z ∧ z ≤ d1Cutoff q ∧ ∃ t, m = d1Start z + t * oddVal z
 
@@ -393,6 +400,7 @@ theorem d1Eliminated_iff_not_prime {N n : ℕ} (hN : 1 ≤ N) (hn1 : 1 ≤ n) (h
     exact ⟨z, hz1, hzq, hzp, exists_d1Start_add_mul_of_dvd_oddVal hdvd hsq⟩
 
 /-- The set-theoretic `D1SOE` prime finset up to `N`. -/
+@[expose]
 def d1SetPrimes (N : ℕ) : Finset ℕ :=
   (if 2 ≤ N then {2} else ∅) ∪
     ((Finset.Icc 1 (d1Limit N)).filter fun n ↦ ¬ d1Eliminated (d1Limit N) n).image oddVal
@@ -621,6 +629,7 @@ private lemma getElem_d1soePrefix_iff (n_m k : ℕ) (hk : k ≤ d1Cutoff n_m + 1
 
 /-- Executable boolean array for `D1SOE` on odd indices `{0, ..., n_m}`, where `false` at `n ≥ 1`
 indicates that `oddVal n` is prime and `true` indicates a composite odd integer. -/
+@[expose]
 def d1soeArray (n_m : ℕ) : Array Bool :=
   let init := Array.replicate (n_m + 1) false
   (List.range (d1Cutoff n_m + 1)).foldl
@@ -669,6 +678,7 @@ theorem getElem_d1soeArray_eq_false_iff {n_m n : ℕ} (hn1 : 1 ≤ n) (hn : n �
   rw [← Bool.not_eq_true, getElem_d1soeArray_eq_true_iff_not_prime hn1 hn, not_not]
 
 /-- The finset of primes up to `N` extracted from `d1soeArray (d1Limit N)`. -/
+@[expose]
 def d1soePrimes (N : ℕ) : Finset ℕ :=
   (if 2 ≤ N then {2} else ∅) ∪
     ((Finset.Icc 1 (d1Limit N)).filter fun n ↦ !(d1soeArray (d1Limit N)).getD n true).image oddVal

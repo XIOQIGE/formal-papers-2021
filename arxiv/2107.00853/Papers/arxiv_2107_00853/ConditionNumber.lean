@@ -22,14 +22,14 @@ import Mathlib.Analysis.Normed.Ring.Units
 Formalization (under standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`) of the
 spectral (`ℓ²` operator) condition number analysis for ARZF and scaled RZF covariance matrices
 in Bobrov, Chinyaev, Kuznetsov, Lu, Minenkov, Troshin, Yudakov, and Zaev (`arXiv:2107.00853v6`,
-Section 2.3.1, Theorem 2.10 `\label{prop:arzf_cond}`, `\eqref{eq:chis}`, and Remark 8 at lines
+Section 2.3.1, Theorem 2.10, Eq. (45), and Remark 8 at lines
 706–738), including the sharp geometric-mean threshold `λ < sMin * sMax` resolving
 `sMin² < λ < sMax²` and concrete 2-user witness verification.
 
 ## Source correspondence
 
 Corresponds to `interacttfssample_cond.tex` (`arXiv:2107.00853v6`),
-Section 2.3.1, Theorem 2.10 (`\label{prop:arzf_cond}`, `\eqref{eq:chis}`, lines 708–728) and
+Section 2.3.1, Theorem 2.10 (Eq. (45), lines 708–728) and
 Remark 8 (lines 730–732).
 
 ## Formalization notes
@@ -41,7 +41,10 @@ intermediate regime in Remark 8.
 
 public section
 
-namespace TauCeti
+namespace Papers.arxiv_2107_00853
+
+open Asymptotics Filter
+open scoped ComplexConjugate Matrix NNReal Topology
 
 /-- Spectral/ring condition number `‖x‖ * ‖Ring.inverse x‖` in a normed ring. -/
 @[expose] noncomputable def conditionNumber {R : Type*} [NormedRing R] (x : R) : ℝ :=
@@ -50,13 +53,6 @@ namespace TauCeti
 /-- Definitional equality for `conditionNumber`. -/
 theorem conditionNumber_def {R : Type*} [NormedRing R] (x : R) :
     conditionNumber x = ‖x‖ * ‖Ring.inverse x‖ := rfl
-
-end TauCeti
-
-namespace Papers.arxiv_2107_00853
-
-open Asymptotics Filter
-open scoped ComplexConjugate Matrix NNReal Topology
 
 section ConditionNumber
 
@@ -108,17 +104,17 @@ theorem l2OpNorm_inv_diagonal_pos {ι : Type*} [Fintype ι] [DecidableEq ι] [No
 /-- The spectral condition number of a positive real diagonal matrix equals `max d / min d`. -/
 theorem conditionNumber_pos_diagonal {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
     {d : ι → ℝ} (hd : ∀ i, 0 < d i) :
-    TauCeti.conditionNumber (Matrix.diagonal fun i ↦ (d i : ℂ)) =
+    conditionNumber (Matrix.diagonal fun i ↦ (d i : ℂ)) =
       Finset.univ.sup' Finset.univ_nonempty d / Finset.univ.inf' Finset.univ_nonempty d := by
-  rw [TauCeti.conditionNumber_def, ← Matrix.nonsing_inv_eq_ringInverse,
+  rw [conditionNumber_def, ← Matrix.nonsing_inv_eq_ringInverse,
     l2OpNorm_diagonal_pos hd, l2OpNorm_inv_diagonal_pos hd, div_eq_mul_inv]
 
-/-- In any complete normed ring, `TauCeti.conditionNumber` is continuous at every unit. -/
+/-- In any complete normed ring, `conditionNumber` is continuous at every unit. -/
 theorem continuousAt_conditionNumber {R : Type*} [NormedRing R] [CompleteSpace R]
-    {a : R} (ha : IsUnit a) : ContinuousAt TauCeti.conditionNumber a := by
+    {a : R} (ha : IsUnit a) : ContinuousAt conditionNumber a := by
   obtain ⟨u, rfl⟩ := ha
-  have hFun : TauCeti.conditionNumber = fun x : R ↦ ‖x‖ * ‖Ring.inverse x‖ :=
-    funext TauCeti.conditionNumber_def
+  have hFun : conditionNumber = fun x : R ↦ ‖x‖ * ‖Ring.inverse x‖ :=
+    funext conditionNumber_def
   rw [hFun]
   exact continuous_norm.continuousAt.mul
     (continuous_norm.continuousAt.comp (NormedRing.inverse_continuousAt u))
@@ -139,13 +135,13 @@ private lemma diagSq_add_smul_eq_diagonal {ιL : Type*} [DecidableEq ιL]
   · subst hij; simp [Complex.ofReal_add, Complex.ofReal_pow]; ring
   · simp [hij]
 
-/-- Limiting ARZF condition number (`\eqref{eq:chis}`):
+/-- Limiting ARZF condition number (Eq. (45)):
 `χ(I + λ S⁻²) = (λ sMin⁻² + 1) / (λ sMax⁻² + 1)`. -/
 theorem conditionNumber_arzfLimit {ιL : Type*} [Fintype ιL] [DecidableEq ιL] [Nonempty ιL]
     {s : ιL → ℝ} (hs : ∀ l, 0 < s l) {lam : ℝ} (hlam : 0 ≤ lam) :
     let sMin : ℝ := Finset.univ.inf' Finset.univ_nonempty s
     let sMax : ℝ := Finset.univ.sup' Finset.univ_nonempty s
-    TauCeti.conditionNumber ((1 : Matrix ιL ιL ℂ) + arzfRegMatrix s lam) =
+    conditionNumber ((1 : Matrix ιL ιL ℂ) + arzfRegMatrix s lam) =
       (lam * sMin⁻¹ ^ 2 + 1) / (lam * sMax⁻¹ ^ 2 + 1) := by
   intro sMin sMax
   let d : ιL → ℝ := fun l ↦ lam * (s l)⁻¹ ^ 2 + 1
@@ -166,13 +162,13 @@ theorem conditionNumber_arzfLimit {ιL : Type*} [Fintype ιL] [DecidableEq ιL] 
     (Finset.le_inf' _ _ fun l _ ↦ hAnti (hs l) (Finset.le_sup' s (Finset.mem_univ l)))
   rw [one_add_arzfRegMatrix_eq_diagonal, conditionNumber_pos_diagonal hd, hSup, hInf]
 
-/-- Limiting scaled RZF condition number (`\eqref{eq:chis}`):
+/-- Limiting scaled RZF condition number (Eq. (45)):
 `χ(S² + λ I) = (λ + sMax²) / (λ + sMin²)`. -/
 theorem conditionNumber_rzfScaledLimit {ιL : Type*} [Fintype ιL] [DecidableEq ιL] [Nonempty ιL]
     {s : ιL → ℝ} (hs : ∀ l, 0 < s l) {lam : ℝ} (hlam : 0 ≤ lam) :
     let sMin : ℝ := Finset.univ.inf' Finset.univ_nonempty s
     let sMax : ℝ := Finset.univ.sup' Finset.univ_nonempty s
-    TauCeti.conditionNumber
+    conditionNumber
         (Matrix.diagonal (fun l ↦ ((s l ^ 2 : ℝ) : ℂ)) + (lam : ℂ) • (1 : Matrix ιL ιL ℂ)) =
       (lam + sMax ^ 2) / (lam + sMin ^ 2) := by
   intro sMin sMax
@@ -193,7 +189,7 @@ theorem conditionNumber_rzfScaledLimit {ιL : Type*} [Fintype ιL] [DecidableEq 
 
 end DiagonalAndContinuity
 
-/-! ### Asymptotic convergence of condition numbers (`\label{prop:arzf_cond}`, `\eqref{eq:chis}`) -/
+/-! ### Asymptotic convergence of condition numbers (Theorem 2.10, Eq. (45)) -/
 
 section ConditionLimits
 
@@ -216,7 +212,7 @@ theorem tendsto_conditionNumber_gram_arzf {ιL : Type*} [Fintype ιL] [Decidable
     {s : ιL → ℝ} (hs : ∀ l, 0 < s l) {lam : ℝ} (hlam : 0 ≤ lam) :
     let sMin : ℝ := Finset.univ.inf' Finset.univ_nonempty s
     let sMax : ℝ := Finset.univ.sup' Finset.univ_nonempty s
-    Tendsto (fun ε ↦ TauCeti.conditionNumber (G ε + arzfRegMatrix s lam)) (nhds 0)
+    Tendsto (fun ε ↦ conditionNumber (G ε + arzfRegMatrix s lam)) (nhds 0)
       (nhds ((lam * sMin⁻¹ ^ 2 + 1) / (lam * sMax⁻¹ ^ 2 + 1))) := by
   have : FiniteDimensional ℂ (Matrix ιL ιL ℂ) := inferInstance
   have : ProperSpace (Matrix ιL ιL ℂ) := FiniteDimensional.proper ℂ (Matrix ιL ιL ℂ)
@@ -231,7 +227,7 @@ theorem tendsto_conditionNumber_gram_rzf {ιL : Type*} [Fintype ιL] [DecidableE
     let sMin : ℝ := Finset.univ.inf' Finset.univ_nonempty s
     let sMax : ℝ := Finset.univ.sup' Finset.univ_nonempty s
     let S : Matrix ιL ιL ℂ := Matrix.diagonal fun l ↦ (s l : ℂ)
-    Tendsto (fun ε ↦ TauCeti.conditionNumber (S * G ε * S + (lam : ℂ) • 1))
+    Tendsto (fun ε ↦ conditionNumber (S * G ε * S + (lam : ℂ) • 1))
       (nhds 0) (nhds ((lam + sMax ^ 2) / (lam + sMin ^ 2))) := by
   intro sMin sMax S
   have : FiniteDimensional ℂ (Matrix ιL ιL ℂ) := inferInstance
@@ -253,18 +249,18 @@ theorem tendsto_one_of_sub_one_isBigO {ιL : Type*} [Fintype ιL] [DecidableEq �
   have hOne : Tendsto (fun _ : ℝ ↦ (1 : Matrix ιL ιL ℂ)) (nhds 0) (nhds 1) := tendsto_const_nhds
   simpa only [sub_add_cancel, zero_add] using hSub.add hOne
 
-/-- Theorem 2.10 (`\label{prop:arzf_cond}`, `\eqref{eq:chis}`) for `V(ε) V(ε)ᴴ = I + O(ε)`: ARZF. -/
+/-- Theorem 2.10 (Eq. (45)) for `V(ε) V(ε)ᴴ = I + O(ε)`: ARZF. -/
 theorem tendsto_conditionNumber_arzf_of_isBigO {ιL m : Type*} [Fintype ιL] [DecidableEq ιL]
     [Nonempty ιL] [Fintype m] {V : ℝ → Matrix ιL m ℂ}
     (hV : (fun ε ↦ V ε * (V ε)ᴴ - 1) =O[nhds 0] (fun ε : ℝ ↦ ε))
     {s : ιL → ℝ} (hs : ∀ l, 0 < s l) {lam : ℝ} (hlam : 0 ≤ lam) :
     let sMin : ℝ := Finset.univ.inf' Finset.univ_nonempty s
     let sMax : ℝ := Finset.univ.sup' Finset.univ_nonempty s
-    Tendsto (fun ε ↦ TauCeti.conditionNumber (V ε * (V ε)ᴴ + arzfRegMatrix s lam)) (nhds 0)
+    Tendsto (fun ε ↦ conditionNumber (V ε * (V ε)ᴴ + arzfRegMatrix s lam)) (nhds 0)
       (nhds ((lam * sMin⁻¹ ^ 2 + 1) / (lam * sMax⁻¹ ^ 2 + 1))) :=
   tendsto_conditionNumber_gram_arzf (tendsto_one_of_sub_one_isBigO hV) hs hlam
 
-/-- Theorem 2.10 (`\label{prop:arzf_cond}`, `\eqref{eq:chis}`) for `V(ε) V(ε)ᴴ = I + O(ε)`: RZF. -/
+/-- Theorem 2.10 (Eq. (45)) for `V(ε) V(ε)ᴴ = I + O(ε)`: RZF. -/
 theorem tendsto_conditionNumber_rzf_of_isBigO {ιL m : Type*} [Fintype ιL] [DecidableEq ιL]
     [Nonempty ιL] [Fintype m] {V : ℝ → Matrix ιL m ℂ}
     (hV : (fun ε ↦ V ε * (V ε)ᴴ - 1) =O[nhds 0] (fun ε : ℝ ↦ ε))
@@ -272,7 +268,7 @@ theorem tendsto_conditionNumber_rzf_of_isBigO {ιL m : Type*} [Fintype ιL] [Dec
     let sMin : ℝ := Finset.univ.inf' Finset.univ_nonempty s
     let sMax : ℝ := Finset.univ.sup' Finset.univ_nonempty s
     let S : Matrix ιL ιL ℂ := Matrix.diagonal fun l ↦ (s l : ℂ)
-    Tendsto (fun ε ↦ TauCeti.conditionNumber (S * (V ε * (V ε)ᴴ) * S + (lam : ℂ) • 1))
+    Tendsto (fun ε ↦ conditionNumber (S * (V ε * (V ε)ᴴ) * S + (lam : ℂ) • 1))
       (nhds 0) (nhds ((lam + sMax ^ 2) / (lam + sMin ^ 2))) :=
   tendsto_conditionNumber_gram_rzf (tendsto_one_of_sub_one_isBigO hV) hs hlam
 
@@ -283,7 +279,7 @@ theorem tendsto_conditionNumber_conjTranspose_arzf_of_isBigO {ιL m : Type*} [Fi
     {s : ιL → ℝ} (hs : ∀ l, 0 < s l) {lam : ℝ} (hlam : 0 ≤ lam) :
     let sMin : ℝ := Finset.univ.inf' Finset.univ_nonempty s
     let sMax : ℝ := Finset.univ.sup' Finset.univ_nonempty s
-    Tendsto (fun ε ↦ TauCeti.conditionNumber ((V ε)ᴴ * V ε + arzfRegMatrix s lam)) (nhds 0)
+    Tendsto (fun ε ↦ conditionNumber ((V ε)ᴴ * V ε + arzfRegMatrix s lam)) (nhds 0)
       (nhds ((lam * sMin⁻¹ ^ 2 + 1) / (lam * sMax⁻¹ ^ 2 + 1))) :=
   tendsto_conditionNumber_gram_arzf (tendsto_one_of_sub_one_isBigO hV) hs hlam
 
@@ -295,7 +291,7 @@ theorem tendsto_conditionNumber_conjTranspose_rzf_of_isBigO {ιL m : Type*} [Fin
     let sMin : ℝ := Finset.univ.inf' Finset.univ_nonempty s
     let sMax : ℝ := Finset.univ.sup' Finset.univ_nonempty s
     let S : Matrix ιL ιL ℂ := Matrix.diagonal fun l ↦ (s l : ℂ)
-    Tendsto (fun ε ↦ TauCeti.conditionNumber (S * ((V ε)ᴴ * V ε) * S + (lam : ℂ) • 1))
+    Tendsto (fun ε ↦ conditionNumber (S * ((V ε)ᴴ * V ε) * S + (lam : ℂ) • 1))
       (nhds 0) (nhds ((lam + sMax ^ 2) / (lam + sMin ^ 2))) :=
   tendsto_conditionNumber_gram_rzf (tendsto_one_of_sub_one_isBigO hV) hs hlam
 
@@ -405,8 +401,8 @@ theorem eventually_conditionNumber_gram_arzf_lt_rzf_of_lt_mul {ιL : Type*} [Fin
       Finset.univ.inf' Finset.univ_nonempty s * Finset.univ.sup' Finset.univ_nonempty s) :
     let S : Matrix ιL ιL ℂ := Matrix.diagonal fun l ↦ (s l : ℂ)
     ∀ᶠ ε in nhds 0,
-      TauCeti.conditionNumber (G ε + arzfRegMatrix s lam) <
-        TauCeti.conditionNumber (S * G ε * S + (lam : ℂ) • 1) :=
+      conditionNumber (G ε + arzfRegMatrix s lam) <
+        conditionNumber (S * G ε * S + (lam : ℂ) • 1) :=
   eventually_lt_of_tendsto_lt (tendsto_conditionNumber_gram_arzf hG hs hlam)
     (tendsto_conditionNumber_gram_rzf hG hs hlam)
     ((arzfCond_lt_rzfCond_iff ((Finset.lt_inf'_iff Finset.univ_nonempty).mpr fun l _ ↦ hs l)
@@ -422,8 +418,8 @@ theorem eventually_conditionNumber_gram_rzf_lt_arzf_of_mul_lt {ιL : Type*} [Fin
       Finset.univ.sup' Finset.univ_nonempty s < lam) :
     let S : Matrix ιL ιL ℂ := Matrix.diagonal fun l ↦ (s l : ℂ)
     ∀ᶠ ε in nhds 0,
-      TauCeti.conditionNumber (S * G ε * S + (lam : ℂ) • 1) <
-        TauCeti.conditionNumber (G ε + arzfRegMatrix s lam) :=
+      conditionNumber (S * G ε * S + (lam : ℂ) • 1) <
+        conditionNumber (G ε + arzfRegMatrix s lam) :=
   eventually_lt_of_tendsto_lt (tendsto_conditionNumber_gram_rzf hG hs hlam)
     (tendsto_conditionNumber_gram_arzf hG hs hlam)
     ((rzfCond_lt_arzfCond_iff ((Finset.lt_inf'_iff Finset.univ_nonempty).mpr fun l _ ↦ hs l)
@@ -437,8 +433,8 @@ private lemma eventually_conditionNumber_gram_arzf_lt_rzf {ιL : Type*} [Fintype
       (Finset.univ.sup' Finset.univ_nonempty s) ^ 2) :
     let S : Matrix ιL ιL ℂ := Matrix.diagonal fun l ↦ (s l : ℂ)
     ∀ᶠ ε in nhds 0,
-      TauCeti.conditionNumber (G ε + arzfRegMatrix s lam) <
-        TauCeti.conditionNumber (S * G ε * S + (lam : ℂ) • 1) := by
+      conditionNumber (G ε + arzfRegMatrix s lam) <
+        conditionNumber (S * G ε * S + (lam : ℂ) • 1) := by
   have hsMin_pos : 0 < Finset.univ.inf' Finset.univ_nonempty s :=
     (Finset.lt_inf'_iff Finset.univ_nonempty).mpr fun l _ ↦ hs l
   obtain ⟨l₀⟩ := ‹Nonempty ιL›
@@ -456,8 +452,8 @@ private lemma eventually_conditionNumber_gram_rzf_lt_arzf {ιL : Type*} [Fintype
     (h2 : (Finset.univ.sup' Finset.univ_nonempty s) ^ 2 < lam) :
     let S : Matrix ιL ιL ℂ := Matrix.diagonal fun l ↦ (s l : ℂ)
     ∀ᶠ ε in nhds 0,
-      TauCeti.conditionNumber (S * G ε * S + (lam : ℂ) • 1) <
-        TauCeti.conditionNumber (G ε + arzfRegMatrix s lam) := by
+      conditionNumber (S * G ε * S + (lam : ℂ) • 1) <
+        conditionNumber (G ε + arzfRegMatrix s lam) := by
   have hsMin_pos : 0 < Finset.univ.inf' Finset.univ_nonempty s :=
     (Finset.lt_inf'_iff Finset.univ_nonempty).mpr fun l _ ↦ hs l
   obtain ⟨l₀⟩ := ‹Nonempty ιL›
@@ -479,8 +475,8 @@ theorem eventually_conditionNumber_arzf_lt_rzf {ιL m : Type*} [Fintype ιL] [De
       (Finset.univ.sup' Finset.univ_nonempty s) ^ 2) :
     let S : Matrix ιL ιL ℂ := Matrix.diagonal fun l ↦ (s l : ℂ)
     ∀ᶠ ε in nhds 0,
-      TauCeti.conditionNumber (V ε * (V ε)ᴴ + arzfRegMatrix s lam) <
-        TauCeti.conditionNumber (S * (V ε * (V ε)ᴴ) * S + (lam : ℂ) • 1) :=
+      conditionNumber (V ε * (V ε)ᴴ + arzfRegMatrix s lam) <
+        conditionNumber (S * (V ε * (V ε)ᴴ) * S + (lam : ℂ) • 1) :=
   eventually_conditionNumber_gram_arzf_lt_rzf (tendsto_one_of_sub_one_isBigO hV) hs hlam h1 h2
 
 /-- Theorem 2.10 part 2: for `V(ε) V(ε)ᴴ = I + O(ε)` and
@@ -494,8 +490,8 @@ theorem eventually_conditionNumber_rzf_lt_arzf {ιL m : Type*} [Fintype ιL] [De
     (h2 : (Finset.univ.sup' Finset.univ_nonempty s) ^ 2 < lam) :
     let S : Matrix ιL ιL ℂ := Matrix.diagonal fun l ↦ (s l : ℂ)
     ∀ᶠ ε in nhds 0,
-      TauCeti.conditionNumber (S * (V ε * (V ε)ᴴ) * S + (lam : ℂ) • 1) <
-        TauCeti.conditionNumber (V ε * (V ε)ᴴ + arzfRegMatrix s lam) :=
+      conditionNumber (S * (V ε * (V ε)ᴴ) * S + (lam : ℂ) • 1) <
+        conditionNumber (V ε * (V ε)ᴴ + arzfRegMatrix s lam) :=
   eventually_conditionNumber_gram_rzf_lt_arzf (tendsto_one_of_sub_one_isBigO hV) hs h1 h2
 
 /-- Theorem 2.10 part 1 in the square `V(ε)ᴴ V(ε) = I + O(ε)` form. -/
@@ -508,8 +504,8 @@ theorem eventually_conditionNumber_conjTranspose_arzf_lt_rzf {ιL m : Type*} [Fi
       (Finset.univ.sup' Finset.univ_nonempty s) ^ 2) :
     let S : Matrix ιL ιL ℂ := Matrix.diagonal fun l ↦ (s l : ℂ)
     ∀ᶠ ε in nhds 0,
-      TauCeti.conditionNumber ((V ε)ᴴ * V ε + arzfRegMatrix s lam) <
-        TauCeti.conditionNumber (S * ((V ε)ᴴ * V ε) * S + (lam : ℂ) • 1) :=
+      conditionNumber ((V ε)ᴴ * V ε + arzfRegMatrix s lam) <
+        conditionNumber (S * ((V ε)ᴴ * V ε) * S + (lam : ℂ) • 1) :=
   eventually_conditionNumber_gram_arzf_lt_rzf (tendsto_one_of_sub_one_isBigO hV) hs hlam h1 h2
 
 /-- Theorem 2.10 part 2 in the square `V(ε)ᴴ V(ε) = I + O(ε)` form. -/
@@ -522,8 +518,8 @@ theorem eventually_conditionNumber_conjTranspose_rzf_lt_arzf {ιL m : Type*} [Fi
     (h2 : (Finset.univ.sup' Finset.univ_nonempty s) ^ 2 < lam) :
     let S : Matrix ιL ιL ℂ := Matrix.diagonal fun l ↦ (s l : ℂ)
     ∀ᶠ ε in nhds 0,
-      TauCeti.conditionNumber (S * ((V ε)ᴴ * V ε) * S + (lam : ℂ) • 1) <
-        TauCeti.conditionNumber ((V ε)ᴴ * V ε + arzfRegMatrix s lam) :=
+      conditionNumber (S * ((V ε)ᴴ * V ε) * S + (lam : ℂ) • 1) <
+        conditionNumber ((V ε)ᴴ * V ε + arzfRegMatrix s lam) :=
   eventually_conditionNumber_gram_rzf_lt_arzf (tendsto_one_of_sub_one_isBigO hV) hs h1 h2
 
 /-- Baseline regularization `λ = L σ² / P` variant of Theorem 2.10
@@ -539,8 +535,8 @@ theorem eventually_conditionNumber_arzf_lt_rzf_baseline {ιL m : Type*} [Fintype
     let lam : ℝ := arzfBaselineRegParam (Fintype.card ιL) σ P
     let S : Matrix ιL ιL ℂ := Matrix.diagonal fun l ↦ (s l : ℂ)
     ∀ᶠ ε in nhds 0,
-      TauCeti.conditionNumber (V ε * (V ε)ᴴ + arzfRegMatrix s lam) <
-        TauCeti.conditionNumber (S * (V ε * (V ε)ᴴ) * S + (lam : ℂ) • 1) :=
+      conditionNumber (V ε * (V ε)ᴴ + arzfRegMatrix s lam) <
+        conditionNumber (S * (V ε * (V ε)ᴴ) * S + (lam : ℂ) • 1) :=
   eventually_conditionNumber_arzf_lt_rzf hV hs
     (by rw [arzfBaselineRegParam_def]; positivity) h1 h2
 
@@ -557,8 +553,8 @@ theorem eventually_conditionNumber_rzf_lt_arzf_baseline {ιL m : Type*} [Fintype
     let lam : ℝ := arzfBaselineRegParam (Fintype.card ιL) σ P
     let S : Matrix ιL ιL ℂ := Matrix.diagonal fun l ↦ (s l : ℂ)
     ∀ᶠ ε in nhds 0,
-      TauCeti.conditionNumber (S * (V ε * (V ε)ᴴ) * S + (lam : ℂ) • 1) <
-        TauCeti.conditionNumber (V ε * (V ε)ᴴ + arzfRegMatrix s lam) :=
+      conditionNumber (S * (V ε * (V ε)ᴴ) * S + (lam : ℂ) • 1) <
+        conditionNumber (V ε * (V ε)ᴴ + arzfRegMatrix s lam) :=
   eventually_conditionNumber_rzf_lt_arzf hV hs h1 h2
 
 /-- Square `V(ε)ᴴ V(ε)` baseline regularization `λ = L σ² / P` variant, part 1. -/
@@ -573,8 +569,8 @@ theorem eventually_conditionNumber_conjTranspose_arzf_lt_rzf_baseline {ιL m : T
     let lam : ℝ := arzfBaselineRegParam (Fintype.card ιL) σ P
     let S : Matrix ιL ιL ℂ := Matrix.diagonal fun l ↦ (s l : ℂ)
     ∀ᶠ ε in nhds 0,
-      TauCeti.conditionNumber ((V ε)ᴴ * V ε + arzfRegMatrix s lam) <
-        TauCeti.conditionNumber (S * ((V ε)ᴴ * V ε) * S + (lam : ℂ) • 1) :=
+      conditionNumber ((V ε)ᴴ * V ε + arzfRegMatrix s lam) <
+        conditionNumber (S * ((V ε)ᴴ * V ε) * S + (lam : ℂ) • 1) :=
   eventually_conditionNumber_conjTranspose_arzf_lt_rzf hV hs
     (by rw [arzfBaselineRegParam_def]; positivity) h1 h2
 
@@ -590,8 +586,8 @@ theorem eventually_conditionNumber_conjTranspose_rzf_lt_arzf_baseline {ιL m : T
     let lam : ℝ := arzfBaselineRegParam (Fintype.card ιL) σ P
     let S : Matrix ιL ιL ℂ := Matrix.diagonal fun l ↦ (s l : ℂ)
     ∀ᶠ ε in nhds 0,
-      TauCeti.conditionNumber (S * ((V ε)ᴴ * V ε) * S + (lam : ℂ) • 1) <
-        TauCeti.conditionNumber ((V ε)ᴴ * V ε + arzfRegMatrix s lam) :=
+      conditionNumber (S * ((V ε)ᴴ * V ε) * S + (lam : ℂ) • 1) <
+        conditionNumber ((V ε)ᴴ * V ε + arzfRegMatrix s lam) :=
   eventually_conditionNumber_conjTranspose_rzf_lt_arzf hV hs h1 h2
 
 end Comparison
@@ -669,7 +665,7 @@ private lemma witness_truncSingVals_sup' :
 private lemma witness_arzfLimit_eval {lam : ℝ} (hlam : 0 ≤ lam) :
     let sTrunc : (Σ k : Fin 2, Fin (witnessL k)) → ℝ :=
       fun kl ↦ truncSingVals witnessSing witnessL_le_witnessR kl.1 kl.2
-    TauCeti.conditionNumber (1 + arzfRegMatrix sTrunc lam) =
+    conditionNumber (1 + arzfRegMatrix sTrunc lam) =
       (lam * 1⁻¹ ^ 2 + 1) / (lam * 2⁻¹ ^ 2 + 1) := by
   intro sTrunc
   rw [conditionNumber_arzfLimit witness_truncSingVals_pos hlam,
@@ -678,7 +674,7 @@ private lemma witness_arzfLimit_eval {lam : ℝ} (hlam : 0 ≤ lam) :
 private lemma witness_rzfScaledLimit_eval {lam : ℝ} (hlam : 0 ≤ lam) :
     let sTrunc : (Σ k : Fin 2, Fin (witnessL k)) → ℝ :=
       fun kl ↦ truncSingVals witnessSing witnessL_le_witnessR kl.1 kl.2
-    TauCeti.conditionNumber
+    conditionNumber
         (Matrix.diagonal (fun kl ↦ ((sTrunc kl ^ 2 : ℝ) : ℂ)) + (lam : ℂ) • 1) =
       (lam + 2 ^ 2) / (lam + 1 ^ 2) := by
   intro sTrunc
@@ -692,14 +688,14 @@ theorem witness_eventually_conditionNumber_case1 :
       fun kl ↦ truncSingVals witnessSing witnessL_le_witnessR kl.1 kl.2
     let S : Matrix (Σ k : Fin 2, Fin (witnessL k)) (Σ k : Fin 2, Fin (witnessL k)) ℂ :=
       Matrix.diagonal fun kl ↦ (sTrunc kl : ℂ)
-    TauCeti.conditionNumber (1 + arzfRegMatrix sTrunc (1 / 2)) = 4 / 3 ∧
-      TauCeti.conditionNumber
+    conditionNumber (1 + arzfRegMatrix sTrunc (1 / 2)) = 4 / 3 ∧
+      conditionNumber
         (Matrix.diagonal (fun kl ↦ ((sTrunc kl ^ 2 : ℝ) : ℂ)) + ((1 / 2 : ℝ) : ℂ) • 1) = 3 ∧
       ((4 / 3 : ℝ) < 3) ∧
       ∀ᶠ ε in nhds 0,
-        TauCeti.conditionNumber
+        conditionNumber
             (witnessCondV ε * (witnessCondV ε)ᴴ + arzfRegMatrix sTrunc (1 / 2)) <
-          TauCeti.conditionNumber
+          conditionNumber
             (S * (witnessCondV ε * (witnessCondV ε)ᴴ) * S + ((1 / 2 : ℝ) : ℂ) • 1) :=
   ⟨by rw [witness_arzfLimit_eval (by norm_num)]; norm_num,
    by rw [witness_rzfScaledLimit_eval (by norm_num)]; norm_num,
@@ -716,14 +712,14 @@ theorem witness_eventually_conditionNumber_case2 :
       fun kl ↦ truncSingVals witnessSing witnessL_le_witnessR kl.1 kl.2
     let S : Matrix (Σ k : Fin 2, Fin (witnessL k)) (Σ k : Fin 2, Fin (witnessL k)) ℂ :=
       Matrix.diagonal fun kl ↦ (sTrunc kl : ℂ)
-    TauCeti.conditionNumber (1 + arzfRegMatrix sTrunc 8) = 3 ∧
-      TauCeti.conditionNumber
+    conditionNumber (1 + arzfRegMatrix sTrunc 8) = 3 ∧
+      conditionNumber
         (Matrix.diagonal (fun kl ↦ ((sTrunc kl ^ 2 : ℝ) : ℂ)) + ((8 : ℝ) : ℂ) • 1) = 4 / 3 ∧
       ((4 / 3 : ℝ) < 3) ∧
       ∀ᶠ ε in nhds 0,
-        TauCeti.conditionNumber
+        conditionNumber
             (S * (witnessCondV ε * (witnessCondV ε)ᴴ) * S + ((8 : ℝ) : ℂ) • 1) <
-          TauCeti.conditionNumber
+          conditionNumber
             (witnessCondV ε * (witnessCondV ε)ᴴ + arzfRegMatrix sTrunc 8) :=
   ⟨by rw [witness_arzfLimit_eval (by norm_num)]; norm_num,
    by rw [witness_rzfScaledLimit_eval (by norm_num)]; norm_num,
@@ -740,15 +736,15 @@ theorem witness_conditionNumber_intermediate_lt :
       fun kl ↦ truncSingVals witnessSing witnessL_le_witnessR kl.1 kl.2
     let S : Matrix (Σ k : Fin 2, Fin (witnessL k)) (Σ k : Fin 2, Fin (witnessL k)) ℂ :=
       Matrix.diagonal fun kl ↦ (sTrunc kl : ℂ)
-    TauCeti.conditionNumber (1 + arzfRegMatrix sTrunc (3 / 2)) = 20 / 11 ∧
-      TauCeti.conditionNumber
+    conditionNumber (1 + arzfRegMatrix sTrunc (3 / 2)) = 20 / 11 ∧
+      conditionNumber
         (Matrix.diagonal (fun kl ↦ ((sTrunc kl ^ 2 : ℝ) : ℂ)) +
           ((3 / 2 : ℝ) : ℂ) • 1) = 11 / 5 ∧
       ((20 / 11 : ℝ) < 11 / 5) ∧
       ∀ᶠ ε in nhds 0,
-        TauCeti.conditionNumber
+        conditionNumber
             (witnessCondV ε * (witnessCondV ε)ᴴ + arzfRegMatrix sTrunc (3 / 2)) <
-          TauCeti.conditionNumber
+          conditionNumber
             (S * (witnessCondV ε * (witnessCondV ε)ᴴ) * S + ((3 / 2 : ℝ) : ℂ) • 1) :=
   ⟨by rw [witness_arzfLimit_eval (by norm_num)]; norm_num,
    by rw [witness_rzfScaledLimit_eval (by norm_num)]; norm_num,
@@ -766,14 +762,14 @@ theorem witness_conditionNumber_intermediate_gt :
       fun kl ↦ truncSingVals witnessSing witnessL_le_witnessR kl.1 kl.2
     let S : Matrix (Σ k : Fin 2, Fin (witnessL k)) (Σ k : Fin 2, Fin (witnessL k)) ℂ :=
       Matrix.diagonal fun kl ↦ (sTrunc kl : ℂ)
-    TauCeti.conditionNumber (1 + arzfRegMatrix sTrunc 3) = 16 / 7 ∧
-      TauCeti.conditionNumber
+    conditionNumber (1 + arzfRegMatrix sTrunc 3) = 16 / 7 ∧
+      conditionNumber
         (Matrix.diagonal (fun kl ↦ ((sTrunc kl ^ 2 : ℝ) : ℂ)) + ((3 : ℝ) : ℂ) • 1) = 7 / 4 ∧
       ((7 / 4 : ℝ) < 16 / 7) ∧
       ∀ᶠ ε in nhds 0,
-        TauCeti.conditionNumber
+        conditionNumber
             (S * (witnessCondV ε * (witnessCondV ε)ᴴ) * S + ((3 : ℝ) : ℂ) • 1) <
-          TauCeti.conditionNumber
+          conditionNumber
             (witnessCondV ε * (witnessCondV ε)ᴴ + arzfRegMatrix sTrunc 3) :=
   ⟨by rw [witness_arzfLimit_eval (by norm_num)]; norm_num,
    by rw [witness_rzfScaledLimit_eval (by norm_num)]; norm_num,
@@ -789,8 +785,8 @@ theorem witness_conditionNumber_intermediate_gt :
 theorem witness_conditionNumber_threshold_eq :
     let sTrunc : (Σ k : Fin 2, Fin (witnessL k)) → ℝ :=
       fun kl ↦ truncSingVals witnessSing witnessL_le_witnessR kl.1 kl.2
-    TauCeti.conditionNumber (1 + arzfRegMatrix sTrunc 2) = 2 ∧
-      TauCeti.conditionNumber
+    conditionNumber (1 + arzfRegMatrix sTrunc 2) = 2 ∧
+      conditionNumber
         (Matrix.diagonal (fun kl ↦ ((sTrunc kl ^ 2 : ℝ) : ℂ)) + ((2 : ℝ) : ℂ) • 1) = 2 :=
   ⟨by rw [witness_arzfLimit_eval (by norm_num)]; norm_num,
    by rw [witness_rzfScaledLimit_eval (by norm_num)]; norm_num⟩

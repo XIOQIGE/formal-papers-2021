@@ -53,27 +53,29 @@ canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib`.
   `Papers.arxiv_2104_06748.IsBestApproximation`, `Papers.arxiv_2104_06748.IsProximinalPair`.
 - Definition 1.2 (`main.tex`, lines 94–100): `Metric.proximalSubset`, `Metric.setInfDist`,
   `Papers.arxiv_2104_06748.IsBestProximityPair`.
-- Question 1.1 (`\label{Q1}`, `main.tex`, lines 104–106):
+- Question 1.3 (`main.tex`, lines 104–106):
   `Papers.arxiv_2104_06748.Question1Statement`.
-- Question 1.2 (`\label{Q2}`, `main.tex`, lines 110–113):
+- Question 1.4 (`main.tex`, lines 110–113):
   `Papers.arxiv_2104_06748.IsNoncyclicMap`, `Papers.arxiv_2104_06748.Question2Statement`.
-- Definition 1.3 (`main.tex`, lines 120–122): `TauCeti.SphericallyCompleteSpace`,
+- Definition 1.5 (`main.tex`, lines 120–122): `TauCeti.SphericallyCompleteSpace`,
   `Papers.arxiv_2104_06748.IsSphericallyCompletePair`.
-- Definition 1.4 (`main.tex`, lines 130–136):
+- Definition 1.7 (`main.tex`, lines 130–136):
   `Papers.arxiv_2104_06748.IsMinimalInvariantBall`,
   `Papers.arxiv_2104_06748.IsMinimalInvariantBallOn`.
-- Definition 1.5 (`main.tex`, lines 140–145): `Papers.arxiv_2104_06748.IsNonexpansive`,
+- Definition 1.8 (`main.tex`, lines 140–145): `Papers.arxiv_2104_06748.IsNonexpansive`,
   `Papers.arxiv_2104_06748.IsNonexpansiveOn`.
-- Definition 1.6 & Remark (`main.tex`, lines 158–166):
+- Definition 1.10 & Remark (`main.tex`, lines 158–166):
   `Papers.arxiv_2104_06748.IsStrictlyContractive`,
   `Papers.arxiv_2104_06748.IsStrictlyContractiveOn`,
   `Papers.arxiv_2104_06748.IsStrictlyContractiveOnOrbit`,
   `Papers.arxiv_2104_06748.IsStrictlyContractiveOnOrbitOn`,
   `Papers.arxiv_2104_06748.IsStrictlyContractive.isStrictlyContractiveOnOrbit`,
   `Papers.arxiv_2104_06748.IsStrictlyContractiveOn.isStrictlyContractiveOnOrbitOn`.
-- Definition 1.7 & Section 2 remarks (`main.tex`, lines 168–172, 437, 444):
+- Definition 1.11 & Section 2 remarks (`main.tex`, lines 168–172, 437, 444):
   `Papers.arxiv_2104_06748.HasWeakRegularProperty`,
   `Papers.arxiv_2104_06748.HasWeakRegularPropertyOn`,
+  `Papers.arxiv_2104_06748.IsNonexpansive.hasWeakRegularProperty_of_limsup_lt`,
+  `Papers.arxiv_2104_06748.IsNonexpansiveOn.hasWeakRegularPropertyOn_of_limsup_lt`,
   `Papers.arxiv_2104_06748.IsNonexpansive.hasWeakRegularProperty_of_isStrictlyContractiveOnOrbit`,
   `Papers.arxiv_2104_06748.IsStrictlyContractive.isNonexpansive`.
 - Section 3 cyclic mapping definition (`main.tex`, lines 462–464):
@@ -81,7 +83,14 @@ canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib`.
 
 ## Formalization Notes
 
-None.
+- `IsProximinalPair` and `IsSphericallyCompletePair` include `A.Nonempty` and `B.Nonempty`, matching
+  the standing convention in Section 1 (`main.tex`, line 95) and avoiding vacuous spherical
+  completeness of `∅`.
+- `IsMinimalInvariantBall` and `IsMinimalInvariantBallOn` include `0 ≤ r` because Mathlib's
+  `closedBall x r` is empty for `r < 0`.
+- `HasWeakRegularProperty` and `HasWeakRegularPropertyOn` include `IsBoundedUnder (· ≤ ·) atTop`
+  because Mathlib's real-valued `Filter.limsup` defaults to `0` on unbounded sequences; for
+  nonexpansive maps this boundedness holds automatically (`hasWeakRegularProperty_of_limsup_lt`).
 -/
 
 public section
@@ -632,6 +641,38 @@ theorem hasWeakRegularPropertyOn_iff_subtype {A : Set M} {T : M → M} (hTA : Ma
     have := hT ⟨x, hx⟩ (fun h ↦ hne (congrArg Subtype.val h))
     rwa [hdist ⟨x, hx⟩] at this
 
+/-- For a nonexpansive mapping $T : M \to M$, `IsBoundedUnder (· ≤ ·) atTop` holds automatically
+for the orbit displacement sequence, so `limsup < dist x (T x)` for all $x \ne Tx$ suffices for
+`HasWeakRegularProperty T`. -/
+theorem IsNonexpansive.hasWeakRegularProperty_of_limsup_lt {T : M → M} (hT : IsNonexpansive T)
+    (hlim : ∀ x : M, x ≠ T x →
+      limsup (fun n : ℕ ↦ dist (T^[n] x) (T^[n + 1] x)) atTop < dist x (T x)) :
+    HasWeakRegularProperty T := by
+  intro x hx
+  have hanti := hT.antitone_dist_iterate_succ x
+  refine ⟨⟨dist x (T x), eventually_map.mpr (Eventually.of_forall fun n ↦ ?_)⟩, hlim x hx⟩
+  simpa using hanti (Nat.zero_le n)
+
+/-- On a $T$-invariant subset $A \subseteq M$, for a mapping that is nonexpansive on $A$,
+`IsBoundedUnder (· ≤ ·) atTop` holds automatically along orbits starting in $A$, so
+`limsup < dist x (T x)` for all $x \in A$ with $x \ne Tx$ suffices for
+`HasWeakRegularPropertyOn A T`. -/
+theorem IsNonexpansiveOn.hasWeakRegularPropertyOn_of_limsup_lt {A : Set M} {T : M → M}
+    (hTA : MapsTo T A A) (hT : IsNonexpansiveOn A T)
+    (hlim : ∀ ⦃x : M⦄, x ∈ A → x ≠ T x →
+      limsup (fun n : ℕ ↦ dist (T^[n] x) (T^[n + 1] x)) atTop < dist x (T x)) :
+    HasWeakRegularPropertyOn A T := by
+  rw [hasWeakRegularPropertyOn_iff_subtype hTA]
+  refine ((isNonexpansiveOn_iff_subtype hTA).mp hT).hasWeakRegularProperty_of_limsup_lt ?_
+  intro x hx
+  have hlim_x := hlim x.2 (fun h ↦ hx (Subtype.ext h))
+  have hdist : (fun n : ℕ ↦ dist ((hTA.restrict T A A)^[n] x) ((hTA.restrict T A A)^[n + 1] x)) =
+      fun n : ℕ ↦ dist (T^[n] (x : M)) (T^[n + 1] (x : M)) := by
+    ext n
+    simp only [Subtype.dist_eq, coe_iterate_restrict]
+  rw [hdist, Subtype.dist_eq]
+  exact hlim_x
+
 /-- Every nonexpansive mapping that is strictly contractive on orbit has the weak-regular
 property. -/
 theorem IsNonexpansive.hasWeakRegularProperty_of_isStrictlyContractiveOnOrbit {T : M → M}
@@ -658,5 +699,15 @@ theorem IsNonexpansiveOn.hasWeakRegularPropertyOn_of_isStrictlyContractiveOnOrbi
   have hT_sub := (isNonexpansiveOn_iff_subtype hTA).mp hT
   have horb_sub := (isStrictlyContractiveOnOrbitOn_iff_subtype hTA).mp horb
   exact hT_sub.hasWeakRegularProperty_of_isStrictlyContractiveOnOrbit horb_sub
+
+-- `Papers.arxiv_2104_06748` contains underscores in the paper namespace segment, which triggers
+-- Mathlib's `defsWithUnderscore` linter in `runLinter` binaries without paper-namespace exemption.
+attribute [nolint defsWithUnderscore]
+  IsBestApproximation IsProximinalPair IsBestProximityPair
+  IsNoncyclicMap IsCyclicMap Question1Statement Question2Statement
+  IsSphericallyCompletePair IsMinimalInvariantBall IsMinimalInvariantBallOn
+  IsNonexpansive IsNonexpansiveOn IsStrictlyContractive IsStrictlyContractiveOn
+  IsStrictlyContractiveOnOrbit IsStrictlyContractiveOnOrbitOn
+  HasWeakRegularProperty HasWeakRegularPropertyOn
 
 end Papers.arxiv_2104_06748

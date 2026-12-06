@@ -81,7 +81,7 @@ Parameterization with Physics Constraints for Uncertainty Quantification of Sea 
 ## Source correspondence
 
 In `superfloe_arXiv.tex`:
-* Section 2.3 (`\eqref{eq:ofm}`, `\eqref{eq:ofmv}`, lines 300–315):
+* Section 2.3 (Eqs. (2.9), (2.10), lines 300–315):
   `Papers.arxiv_2105_13569.ouRealDriftNeg`,
   `Papers.arxiv_2105_13569.neg_ouRealDriftNeg_mulVec_re_im`,
   `Papers.arxiv_2105_13569.stationaryModalVar`,
@@ -97,7 +97,7 @@ In `superfloe_arXiv.tex`:
   `Papers.arxiv_2105_13569.generalLyapunovMap_oceanSystemDriftNeg_stationary`,
   `Papers.arxiv_2105_13569.existsUnique_generalLyapunovMap_oceanSystemDriftNeg`,
   `Papers.arxiv_2105_13569.tendsto_duhamelCov_oceanSystem`.
-* Section 4 (``, line 526): `Papers.arxiv_2105_13569.modeExpMultiplier`,
+* Section 4 (line 526): `Papers.arxiv_2105_13569.modeExpMultiplier`,
   `Papers.arxiv_2105_13569.scalarDiscreteOUVar_modeExpSampling`,
   `Papers.arxiv_2105_13569.variance_eulerMaruyamaGrid_mode_eq_scalarDiscreteOUVar`,
   `Papers.arxiv_2105_13569.tendsto_variance_eulerMaruyamaGrid_mode`,
@@ -110,14 +110,14 @@ In `superfloe_arXiv.tex`:
   `Papers.arxiv_2105_13569.existsUnique_stein_modeEulerMaruyamaMatrix`,
   `Papers.arxiv_2105_13569.integral_eulerMaruyamaGrid_mode_affine_succ`,
   `Papers.arxiv_2105_13569.tendsto_integral_eulerMaruyamaGrid_mode_affine`.
-* Appendix A Table 2 (``, line 860):
+* Appendix A Table 2 (line 860):
   `Papers.arxiv_2105_13569.table2PeriodicForcing`,
   `Papers.arxiv_2105_13569.norm_table2PeriodicForcing`,
   `Papers.arxiv_2105_13569.table2PeriodicForcing_periodic`,
   `Papers.arxiv_2105_13569.norm_complexOUStationaryMean_table2PeriodicForcing`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_13569
 
@@ -133,15 +133,14 @@ def ouRealDriftNeg (d φ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 /-- Definitional unfolding of `Papers.arxiv_2105_13569.ouRealDriftNeg`. -/
 theorem ouRealDriftNeg_def (d φ : ℝ) :
     ouRealDriftNeg d φ =
-      Matrix.of fun i j ↦ match i, j with | 0, 0 => d | 0, 1 => φ | 1, 0 => -φ | 1, 1 => d :=
-  rfl
+      Matrix.of fun i j ↦ match i, j with | 0, 0 => d | 0, 1 => φ | 1, 0 => -φ | 1, 1 => d := by rfl
 
-@[simp, grind =] theorem ouRealDriftNeg_00 (d φ : ℝ) : ouRealDriftNeg d φ 0 0 = d := rfl
-@[simp, grind =] theorem ouRealDriftNeg_01 (d φ : ℝ) : ouRealDriftNeg d φ 0 1 = φ := rfl
-@[simp, grind =] theorem ouRealDriftNeg_10 (d φ : ℝ) : ouRealDriftNeg d φ 1 0 = -φ := rfl
-@[simp, grind =] theorem ouRealDriftNeg_11 (d φ : ℝ) : ouRealDriftNeg d φ 1 1 = d := rfl
+@[simp, grind =] theorem ouRealDriftNeg_00 (d φ : ℝ) : ouRealDriftNeg d φ 0 0 = d := by rfl
+@[simp, grind =] theorem ouRealDriftNeg_01 (d φ : ℝ) : ouRealDriftNeg d φ 0 1 = φ := by rfl
+@[simp, grind =] theorem ouRealDriftNeg_10 (d φ : ℝ) : ouRealDriftNeg d φ 1 0 = -φ := by rfl
+@[simp, grind =] theorem ouRealDriftNeg_11 (d φ : ℝ) : ouRealDriftNeg d φ 1 1 = d := by rfl
 
-/-- Complex-to-$2 \times 2$ real drift isomorphism bridging `(-d + iφ) z` in `\eqref{eq:ofm}`
+/-- Complex-to-$2 \times 2$ real drift isomorphism bridging `(-d + iφ) z` in Eq. (2.9)
 to the real matrix action `-Papers.arxiv_2105_13569.ouRealDriftNeg d φ`. -/
 theorem neg_ouRealDriftNeg_mulVec_re_im (d φ : ℝ) (z : ℂ) :
     (-ouRealDriftNeg d φ) *ᵥ ![z.re, z.im] =
@@ -171,7 +170,7 @@ theorem ouRealDriftNeg_add_transpose (d φ : ℝ) :
 noncomputable def stationaryModalVar (d σ : ℝ) : ℝ := σ ^ 2 / (2 * d)
 
 /-- Definitional unfolding of `Papers.arxiv_2105_13569.stationaryModalVar`. -/
-theorem stationaryModalVar_def (d σ : ℝ) : stationaryModalVar d σ = σ ^ 2 / (2 * d) := rfl
+theorem stationaryModalVar_def (d σ : ℝ) : stationaryModalVar d σ = σ ^ 2 / (2 * d) := by rfl
 
 /-- Nonnegativity of `Papers.arxiv_2105_13569.stationaryModalVar` whenever `0 ≤ d`. -/
 theorem stationaryModalVar_nonneg {d : ℝ} (hd : 0 ≤ d) (σ : ℝ) :
@@ -183,7 +182,7 @@ noncomputable def stationaryModalCov (d σ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :
 
 /-- Definitional unfolding of `Papers.arxiv_2105_13569.stationaryModalCov`. -/
 theorem stationaryModalCov_def (d σ : ℝ) :
-    stationaryModalCov d σ = (stationaryModalVar d σ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := rfl
+    stationaryModalCov d σ = (stationaryModalVar d σ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by rfl
 
 /-- Positive definiteness of `ouRealDriftNeg d φ + (ouRealDriftNeg d φ)ᵀ` for `0 < d`. -/
 theorem posDef_ouRealDriftNeg_add_transpose {d : ℝ} (hd : 0 < d) (φ : ℝ) :
@@ -248,13 +247,13 @@ noncomputable def modeExpMultiplier (m : OceanModeSpec) (Δt : ℝ≥0) : ℂ :=
 /-- Definitional unfolding of `Papers.arxiv_2105_13569.modeExpMultiplier`. -/
 theorem modeExpMultiplier_def (m : OceanModeSpec) (Δt : ℝ≥0) :
     modeExpMultiplier m Δt =
-      Complex.exp ((((-m.damping : ℝ) : ℂ) + Complex.I * (m.phaseSpeed : ℂ)) * (Δt : ℝ)) := rfl
+      Complex.exp ((((-m.damping : ℝ) : ℂ) + Complex.I * (m.phaseSpeed : ℂ)) * (Δt : ℝ)) := by rfl
 
 /-- Exact modulus `exp (-m.damping * Δt)` of `Papers.arxiv_2105_13569.modeExpMultiplier`. -/
 @[simp, grind =]
 theorem norm_modeExpMultiplier (m : OceanModeSpec) (Δt : ℝ≥0) :
     ‖modeExpMultiplier m Δt‖ = Real.exp (-m.damping * (Δt : ℝ)) := by
-  rw [modeExpMultiplier_def, Complex.norm_exp]; congr 1
+  rw [modeExpMultiplier_def m Δt, Complex.norm_exp]; congr 1
   simp only [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
     Complex.I_re, Complex.I_im, mul_zero, sub_zero, zero_mul, add_zero]
 
@@ -359,13 +358,13 @@ noncomputable def modeEulerMaruyamaFactor (m : OceanModeSpec) (h : ℝ) : ℂ :=
 /-- Definitional unfolding of `Papers.arxiv_2105_13569.modeEulerMaruyamaFactor`. -/
 theorem modeEulerMaruyamaFactor_def (m : OceanModeSpec) (h : ℝ) :
     modeEulerMaruyamaFactor m h =
-      1 + ((((-m.damping : ℝ) : ℂ) + Complex.I * (m.phaseSpeed : ℂ)) * (h : ℂ)) := rfl
+      1 + ((((-m.damping : ℝ) : ℂ) + Complex.I * (m.phaseSpeed : ℂ)) * (h : ℂ)) := by rfl
 
 /-- Exact squared modulus `(1 - d * h)² + (φ * h)²` of
 `Papers.arxiv_2105_13569.modeEulerMaruyamaFactor`. -/
 theorem norm_sq_modeEulerMaruyamaFactor (m : OceanModeSpec) (h : ℝ) :
     ‖modeEulerMaruyamaFactor m h‖ ^ 2 = (1 - m.damping * h) ^ 2 + (m.phaseSpeed * h) ^ 2 := by
-  rw [modeEulerMaruyamaFactor_def, Complex.sq_norm, Complex.normSq_apply]
+  rw [modeEulerMaruyamaFactor_def m h, Complex.sq_norm, Complex.normSq_apply]
   simp only [Complex.add_re, Complex.one_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
     Complex.I_re, Complex.I_im, Complex.add_im, Complex.one_im, Complex.mul_im]
   ring
@@ -405,14 +404,14 @@ theorem exists_pos_step_norm_modeEulerMaruyamaFactor_lt_one (m : OceanModeSpec)
 
 /-- Real $2 \times 2$ Euler–Maruyama one-step transition matrix
 `I - h • ouRealDriftNeg m.damping m.phaseSpeed` representing complex multiplication by
-`modeEulerMaruyamaFactor m h` in `\eqref{eq:ofm}`. -/
+`modeEulerMaruyamaFactor m h` in Eq. (2.9). -/
 def modeEulerMaruyamaMatrix (m : OceanModeSpec) (h : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   (1 : Matrix (Fin 2) (Fin 2) ℝ) - h • ouRealDriftNeg m.damping m.phaseSpeed
 
 /-- Definitional unfolding of `Papers.arxiv_2105_13569.modeEulerMaruyamaMatrix`. -/
 theorem modeEulerMaruyamaMatrix_def (m : OceanModeSpec) (h : ℝ) :
     modeEulerMaruyamaMatrix m h =
-      (1 : Matrix (Fin 2) (Fin 2) ℝ) - h • ouRealDriftNeg m.damping m.phaseSpeed := rfl
+      (1 : Matrix (Fin 2) (Fin 2) ℝ) - h • ouRealDriftNeg m.damping m.phaseSpeed := by rfl
 
 private lemma modeEulerMaruyamaMatrix_transpose_mul (m : OceanModeSpec) (h : ℝ) :
     (modeEulerMaruyamaMatrix m h)ᵀ * modeEulerMaruyamaMatrix m h =
@@ -427,7 +426,7 @@ Euler–Maruyama matrix `G = modeEulerMaruyamaMatrix m h`. -/
 theorem modeEulerMaruyamaMatrix_mul_transpose (m : OceanModeSpec) (h : ℝ) :
     modeEulerMaruyamaMatrix m h * (modeEulerMaruyamaMatrix m h)ᵀ =
       (‖modeEulerMaruyamaFactor m h‖ ^ 2) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
-  rw [norm_sq_modeEulerMaruyamaFactor]
+  rw [norm_sq_modeEulerMaruyamaFactor m h]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [modeEulerMaruyamaMatrix_def, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
@@ -456,7 +455,7 @@ theorem discreteOUCov_modeEulerMaruyamaMatrix (m : OceanModeSpec) (h : ℝ) (n :
   rw [Matrix.discreteOUCov_def, ProbabilityTheory.scalarDiscreteOUVar_def, Finset.sum_smul]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [Matrix.conjTranspose_eq_transpose_of_trivial, Matrix.mul_smul, Matrix.mul_one,
-    Matrix.smul_mul, modeEulerMaruyamaMatrix_pow_mul_transpose, smul_smul, mul_comm]
+    Matrix.smul_mul, modeEulerMaruyamaMatrix_pow_mul_transpose m h k, smul_smul, mul_comm]
 
 /-- Convergence of the discrete OU covariance matrix of the rotating $2 \times 2$ Euler–Maruyama
 scheme under the rotating stability threshold `(d² + φ²) h < 2 d`. -/
@@ -547,13 +546,13 @@ end RotatingStein
 /-! ### 4. Affine Deterministic Forcing Equilibrium and Euler–Maruyama Mean Convergence -/
 
 /-- Stationary complex equilibrium mean `f / (d - i φ)` of the forced ocean mode
-`d û = ((-d + i φ) û + f) dt + σ dW` in `\eqref{eq:ofm}`. -/
+`d û = ((-d + i φ) û + f) dt + σ dW` in Eq. (2.9). -/
 noncomputable def complexOUStationaryMean (d φ : ℝ) (f : ℂ) : ℂ :=
   f / ((d : ℂ) - Complex.I * (φ : ℂ))
 
 /-- Definitional unfolding of `Papers.arxiv_2105_13569.complexOUStationaryMean`. -/
 theorem complexOUStationaryMean_def (d φ : ℝ) (f : ℂ) :
-    complexOUStationaryMean d φ f = f / ((d : ℂ) - Complex.I * (φ : ℂ)) := rfl
+    complexOUStationaryMean d φ f = f / ((d : ℂ) - Complex.I * (φ : ℂ)) := by rfl
 
 private lemma complexOU_denom_ne_zero {d : ℝ} (hd : 0 < d) (φ : ℝ) :
     (d : ℂ) - Complex.I * (φ : ℂ) ≠ 0 := fun h ↦ by
@@ -563,7 +562,7 @@ private lemma complexOU_denom_ne_zero {d : ℝ} (hd : 0 < d) (φ : ℝ) :
   exact hd.ne' hre
 
 /-- Deterministic equilibrium identity `((-d + i φ) * complexOUStationaryMean d φ f + f = 0)`
-for `\eqref{eq:ofm}` whenever `0 < d`. -/
+for Eq. (2.9) whenever `0 < d`. -/
 theorem complexOU_equilibrium {d : ℝ} (hd : 0 < d) (φ : ℝ) (f : ℂ) :
     (((-d : ℝ) : ℂ) + Complex.I * (φ : ℂ)) * complexOUStationaryMean d φ f + f = 0 := by
   have hden := complexOU_denom_ne_zero hd φ
@@ -590,8 +589,8 @@ noncomputable def table2PeriodicForcing (t : ℝ) : ℂ :=
 /-- Definitional unfolding of `Papers.arxiv_2105_13569.table2PeriodicForcing`. -/
 theorem table2PeriodicForcing_def (t : ℝ) :
     table2PeriodicForcing t =
-      ((1 / 10 : ℝ) : ℂ) * Complex.exp (Complex.I * (((2 * Real.pi / 14 : ℝ) * t : ℝ) : ℂ)) :=
-  rfl
+      ((1 / 10 : ℝ) : ℂ) *
+        Complex.exp (Complex.I * (((2 * Real.pi / 14 : ℝ) * t : ℝ) : ℂ)) := by rfl
 
 /-- Constant modulus `‖table2PeriodicForcing t‖ = 1 / 10` for all `t : ℝ`. -/
 @[simp, grind =]
@@ -688,10 +687,10 @@ theorem tendsto_integral_eulerMaruyamaGrid_mode_affine {Ω : Type*} {mΩ : Measu
       tendsto_const_nhds.add (hpow.mul_const (∫ ω, ξ ω ∂P - c / m.damping))
   exact hlim.congr fun n ↦ (integral_eulerMaruyamaGrid_mode_affine_uniform m c h hW hξm hξ₂ n).symm
 
-/-! ### 5. Vector Multi-Mode Coupled Ocean Spectrum (`\eqref{eq:ofmv}`) -/
+/-! ### 5. Vector Multi-Mode Coupled Ocean Spectrum (Eq. (2.10)) -/
 
 /-- Block-diagonal negated multi-mode drift matrix `-L_u` representing the coupled ocean
-spectrum system `d û_o = (L_u û_o + F_u) dt + Σ_u dW_u` (`\eqref{eq:ofmv}`) over modes `κ`. -/
+spectrum system `d û_o = (L_u û_o + F_u) dt + Σ_u dW_u` (Eq. (2.10)) over modes `κ`. -/
 def oceanSystemDriftNeg {κ : Type*} [DecidableEq κ] (modes : κ → OceanModeSpec) :
     Matrix ((_ : κ) × Fin 2) ((_ : κ) × Fin 2) ℝ :=
   Matrix.blockDiagonal' fun k ↦ ouRealDriftNeg (modes k).damping (modes k).phaseSpeed
@@ -699,9 +698,9 @@ def oceanSystemDriftNeg {κ : Type*} [DecidableEq κ] (modes : κ → OceanModeS
 /-- Definitional unfolding of `Papers.arxiv_2105_13569.oceanSystemDriftNeg`. -/
 theorem oceanSystemDriftNeg_def {κ : Type*} [DecidableEq κ] (modes : κ → OceanModeSpec) :
     oceanSystemDriftNeg modes =
-      Matrix.blockDiagonal' fun k ↦ ouRealDriftNeg (modes k).damping (modes k).phaseSpeed := rfl
+      Matrix.blockDiagonal' fun k ↦ ouRealDriftNeg (modes k).damping (modes k).phaseSpeed := by rfl
 
-/-- Block-diagonal multi-mode noise covariance matrix `Σ_u Σ_uᵀ` in `\eqref{eq:ofmv}`. -/
+/-- Block-diagonal multi-mode noise covariance matrix `Σ_u Σ_uᵀ` in Eq. (2.10). -/
 def oceanSystemNoiseCov {κ : Type*} [DecidableEq κ] (modes : κ → OceanModeSpec) :
     Matrix ((_ : κ) × Fin 2) ((_ : κ) × Fin 2) ℝ :=
   Matrix.blockDiagonal' fun k ↦ ((modes k).noiseAmp ^ 2) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
@@ -709,11 +708,11 @@ def oceanSystemNoiseCov {κ : Type*} [DecidableEq κ] (modes : κ → OceanModeS
 /-- Definitional unfolding of `Papers.arxiv_2105_13569.oceanSystemNoiseCov`. -/
 theorem oceanSystemNoiseCov_def {κ : Type*} [DecidableEq κ] (modes : κ → OceanModeSpec) :
     oceanSystemNoiseCov modes =
-      Matrix.blockDiagonal' fun k ↦ ((modes k).noiseAmp ^ 2) • (1 : Matrix (Fin 2) (Fin 2) ℝ) :=
-  rfl
+      Matrix.blockDiagonal' fun k ↦
+        ((modes k).noiseAmp ^ 2) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by rfl
 
 /-- Block-diagonal stationary covariance matrix of the multi-mode ocean spectrum system
-`\eqref{eq:ofmv}`. -/
+Eq. (2.10). -/
 noncomputable def stationaryOceanSystemCov {κ : Type*} [DecidableEq κ]
     (modes : κ → OceanModeSpec) : Matrix ((_ : κ) × Fin 2) ((_ : κ) × Fin 2) ℝ :=
   Matrix.blockDiagonal' fun k ↦ stationaryModalCov (modes k).damping (modes k).noiseAmp
@@ -721,8 +720,8 @@ noncomputable def stationaryOceanSystemCov {κ : Type*} [DecidableEq κ]
 /-- Definitional unfolding of `Papers.arxiv_2105_13569.stationaryOceanSystemCov`. -/
 theorem stationaryOceanSystemCov_def {κ : Type*} [DecidableEq κ] (modes : κ → OceanModeSpec) :
     stationaryOceanSystemCov modes =
-      Matrix.blockDiagonal' fun k ↦ stationaryModalCov (modes k).damping (modes k).noiseAmp :=
-  rfl
+      Matrix.blockDiagonal' fun k ↦
+        stationaryModalCov (modes k).damping (modes k).noiseAmp := by rfl
 
 /-- Positive definiteness of the symmetric part `(-L_u) + (-L_u)ᵀ` for any family of damped
 ocean modes. -/

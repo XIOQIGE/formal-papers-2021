@@ -73,9 +73,9 @@ and singular shock waves.
 ## Source correspondence
 
 Source file: `KrunicNedeljkovShadowWaves.tex` (`arXiv:2105.14297v1`,
-Section 1 and Section 1.1 ``): Equations (1)--(6), Figure 1 (``),
-Definition 1.1 (``), Assumption 1, power asymptotics and $\approx$ (``), and
-Definitions 1.2--1.3 (``, ``, ``, ``).
+Section 1 and Section 1.1: Equations (1)--(6), Figure 1,
+Definition 1.1, Assumption 1, power asymptotics and $\approx$, and
+Definitions 1.2--1.3.
 
 ## Formalization Notes
 
@@ -87,7 +87,7 @@ $f_l(u) = (u - 2)^2$ and $f_r(u) = -(u + 2)^2 + 1$), pointwise dominance allows 
 ($f_r(\theta_r) < f_l(\theta_l)$), proving that the latter guarantees $\kappa > 0$.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 namespace Papers.arxiv_2105_14297
 open Filter MeasureTheory Set TopologicalSpace
@@ -96,13 +96,13 @@ open scoped Topology
 /-! ### 1. Spacetime Open Domains -/
 
 /-- Open upper half-plane $\{(x, t) \in \mathbb{R}^2 \mid 0 < t\}$. -/
-def upperHalfPlane : Opens (ℝ × ℝ) :=
+@[expose] def upperHalfPlane : Opens (ℝ × ℝ) :=
   ⟨{p : ℝ × ℝ | 0 < p.2}, isOpen_lt continuous_const continuous_snd⟩
 /-- Membership in `upperHalfPlane` is equivalent to $0 < t$. -/
 @[simp, grind =]
 theorem mem_upperHalfPlane {p : ℝ × ℝ} : p ∈ upperHalfPlane ↔ 0 < p.2 := Iff.rfl
 /-- Open first quadrant $\{(x, t) \in \mathbb{R}^2 \mid 0 < x \text{ and } 0 < t\}$. -/
-def firstQuadrant : Opens (ℝ × ℝ) :=
+@[expose] def firstQuadrant : Opens (ℝ × ℝ) :=
   ⟨{p : ℝ × ℝ | 0 < p.1 ∧ 0 < p.2},
     (isOpen_lt continuous_const continuous_fst).inter (isOpen_lt continuous_const continuous_snd)⟩
 /-- Membership in `firstQuadrant` is equivalent to $0 < x$ and $0 < t$. -/
@@ -120,7 +120,7 @@ def twoFlux (fₗ fᵣ : ℝ → ℝ) (x u : ℝ) : ℝ :=
 theorem twoFlux_def (fₗ fᵣ : ℝ → ℝ) (x u : ℝ) :
     twoFlux fₗ fᵣ x u =
       ConservationLaw.heavisideStep 0 1 x * fᵣ u +
-        (1 - ConservationLaw.heavisideStep 0 1 x) * fₗ u := rfl
+        (1 - ConservationLaw.heavisideStep 0 1 x) * fₗ u := by rfl
 /-- On $x < 0$, `twoFlux` evaluates to $f_l(u)$. -/
 @[simp, grind =]
 theorem twoFlux_of_lt {fₗ fᵣ : ℝ → ℝ} {x u : ℝ} (hx : x < 0) : twoFlux fₗ fᵣ x u = fₗ u := by
@@ -138,7 +138,7 @@ theorem twoFlux_eq_ite (fₗ fᵣ : ℝ → ℝ) (x u : ℝ) :
 def riemannInitial (u₀ u₁ x : ℝ) : ℝ := ConservationLaw.heavisideStep u₀ u₁ x
 /-- Unfolding identity for `riemannInitial`. -/
 theorem riemannInitial_def (u₀ u₁ x : ℝ) :
-    riemannInitial u₀ u₁ x = ConservationLaw.heavisideStep u₀ u₁ x := rfl
+    riemannInitial u₀ u₁ x = ConservationLaw.heavisideStep u₀ u₁ x := by rfl
 /-- On $x < 0$, `riemannInitial` evaluates to $u_0$. -/
 @[simp, grind =]
 theorem riemannInitial_of_lt {u₀ u₁ x : ℝ} (hx : x < 0) : riemannInitial u₀ u₁ x = u₀ :=
@@ -159,11 +159,18 @@ theorem locallyIntegrableOn_riemannInitial_fst (ω : Opens (ℝ × ℝ)) (u₀ u
   locallyIntegrableOn_of_measurable_bdd
     ((ConservationLaw.measurable_heavisideStep u₀ u₁).comp measurable_fst)
     (fun p ↦ ConservationLaw.abs_heavisideStep_le u₀ u₁ p.1)
+/-- Local integrability of $(x, t) \mapsto u_{\mathrm{init}}(x - c t)$ on any open set $\omega$. -/
+theorem locallyIntegrableOn_riemannInitial_sub (ω : Opens (ℝ × ℝ)) (u₀ u₁ c : ℝ) :
+    LocallyIntegrableOn (fun p : ℝ × ℝ ↦ riemannInitial u₀ u₁ (p.1 - c * p.2)) ω volume :=
+  locallyIntegrableOn_of_measurable_bdd
+    ((ConservationLaw.measurable_heavisideStep u₀ u₁).comp
+      (measurable_fst.sub (measurable_const.mul measurable_snd)))
+    (fun p ↦ ConservationLaw.abs_heavisideStep_le u₀ u₁ (p.1 - c * p.2))
 /-- Stationary Rankine--Hugoniot interface jump condition $f_l(u^-) = f_r(u^+)$ across $x = 0$. -/
 def IsRankineHugoniotPair (fₗ fᵣ : ℝ → ℝ) (uMinus uPlus : ℝ) : Prop := fₗ uMinus = fᵣ uPlus
 /-- Unfolding identity for `IsRankineHugoniotPair`. -/
 theorem isRankineHugoniotPair_def (fₗ fᵣ : ℝ → ℝ) (uMinus uPlus : ℝ) :
-    IsRankineHugoniotPair fₗ fᵣ uMinus uPlus = (fₗ uMinus = fᵣ uPlus) := rfl
+    IsRankineHugoniotPair fₗ fᵣ uMinus uPlus = (fₗ uMinus = fᵣ uPlus) := by rfl
 /-- Equivalence characterization of `IsRankineHugoniotPair`. -/
 @[simp, grind =]
 theorem isRankineHugoniotPair_iff {fₗ fᵣ : ℝ → ℝ} {uMinus uPlus : ℝ} :
@@ -172,7 +179,7 @@ theorem isRankineHugoniotPair_iff {fₗ fᵣ : ℝ → ℝ} {uMinus uPlus : ℝ}
 def IsOvercompressive (fₗ fᵣ : ℝ → ℝ) (u₀ u₁ : ℝ) : Prop := 0 ≤ deriv fₗ u₀ ∧ deriv fᵣ u₁ ≤ 0
 /-- Unfolding identity for `IsOvercompressive`. -/
 theorem isOvercompressive_def (fₗ fᵣ : ℝ → ℝ) (u₀ u₁ : ℝ) :
-    IsOvercompressive fₗ fᵣ u₀ u₁ = (0 ≤ deriv fₗ u₀ ∧ deriv fᵣ u₁ ≤ 0) := rfl
+    IsOvercompressive fₗ fᵣ u₀ u₁ = (0 ≤ deriv fₗ u₀ ∧ deriv fᵣ u₁ ≤ 0) := by rfl
 /-- Equivalence characterization of `IsOvercompressive`. -/
 @[simp, grind =]
 theorem isOvercompressive_iff {fₗ fᵣ : ℝ → ℝ} {u₀ u₁ : ℝ} :
@@ -180,7 +187,7 @@ theorem isOvercompressive_iff {fₗ fᵣ : ℝ → ℝ} {u₀ u₁ : ℝ} :
 /-- Rankine--Hugoniot interface flux deficit $\kappa = f_l(u_0) - f_r(u_1)$ at $x = 0$. -/
 def rhDeficit (fₗ fᵣ : ℝ → ℝ) (u₀ u₁ : ℝ) : ℝ := fₗ u₀ - fᵣ u₁
 /-- Unfolding identity for `rhDeficit`. -/
-theorem rhDeficit_def (fₗ fᵣ : ℝ → ℝ) (u₀ u₁ : ℝ) : rhDeficit fₗ fᵣ u₀ u₁ = fₗ u₀ - fᵣ u₁ := rfl
+theorem rhDeficit_def (fₗ fᵣ : ℝ → ℝ) (u₀ u₁ : ℝ) : rhDeficit fₗ fᵣ u₀ u₁ = fₗ u₀ - fᵣ u₁ := by rfl
 /-- Failure of the Rankine--Hugoniot condition is equivalent to nonzero deficit. -/
 theorem not_isRankineHugoniotPair_iff_rhDeficit_ne_zero {fₗ fᵣ : ℝ → ℝ} {u₀ u₁ : ℝ} :
     ¬ IsRankineHugoniotPair fₗ fᵣ u₀ u₁ ↔ rhDeficit fₗ fᵣ u₀ u₁ ≠ 0 := by
@@ -196,7 +203,7 @@ def IsConvexTypeFluxOn (Ω : Set ℝ) (f : ℝ → ℝ) : Prop :=
 theorem isConvexTypeFluxOn_def (Ω : Set ℝ) (f : ℝ → ℝ) :
     IsConvexTypeFluxOn Ω f =
       (ContDiffOn ℝ 1 f Ω ∧ (∃! θ : ℝ, θ ∈ Ω ∧ IsLocalMinOn f Ω θ) ∧
-        ∀ u ∈ Ω, ¬ IsLocalMaxOn f Ω u) := rfl
+        ∀ u ∈ Ω, ¬ IsLocalMaxOn f Ω u) := by rfl
 /-- Equivalence characterization of `IsConvexTypeFluxOn`. -/
 @[simp, grind =]
 theorem isConvexTypeFluxOn_iff {Ω : Set ℝ} {f : ℝ → ℝ} :
@@ -211,7 +218,7 @@ def IsConcaveTypeFluxOn (Ω : Set ℝ) (f : ℝ → ℝ) : Prop :=
 theorem isConcaveTypeFluxOn_def (Ω : Set ℝ) (f : ℝ → ℝ) :
     IsConcaveTypeFluxOn Ω f =
       (ContDiffOn ℝ 1 f Ω ∧ (∃! θ : ℝ, θ ∈ Ω ∧ IsLocalMaxOn f Ω θ) ∧
-        ∀ u ∈ Ω, ¬ IsLocalMinOn f Ω u) := rfl
+        ∀ u ∈ Ω, ¬ IsLocalMinOn f Ω u) := by rfl
 /-- Equivalence characterization of `IsConcaveTypeFluxOn`. -/
 @[simp, grind =]
 theorem isConcaveTypeFluxOn_iff {Ω : Set ℝ} {f : ℝ → ℝ} :
@@ -225,7 +232,7 @@ def IsConvexTypeFlux (f : ℝ → ℝ) : Prop :=
 /-- Unfolding identity for `IsConvexTypeFlux`. -/
 theorem isConvexTypeFlux_def (f : ℝ → ℝ) :
     IsConvexTypeFlux f =
-      (ContDiff ℝ 1 f ∧ (∃! θ : ℝ, IsLocalMin f θ) ∧ ∀ u : ℝ, ¬ IsLocalMax f u) := rfl
+      (ContDiff ℝ 1 f ∧ (∃! θ : ℝ, IsLocalMin f θ) ∧ ∀ u : ℝ, ¬ IsLocalMax f u) := by rfl
 /-- Equivalence characterization of `IsConvexTypeFlux`. -/
 @[simp, grind =]
 theorem isConvexTypeFlux_iff {f : ℝ → ℝ} :
@@ -238,7 +245,7 @@ def IsConcaveTypeFlux (f : ℝ → ℝ) : Prop :=
 /-- Unfolding identity for `IsConcaveTypeFlux`. -/
 theorem isConcaveTypeFlux_def (f : ℝ → ℝ) :
     IsConcaveTypeFlux f =
-      (ContDiff ℝ 1 f ∧ (∃! θ : ℝ, IsLocalMax f θ) ∧ ∀ u : ℝ, ¬ IsLocalMin f u) := rfl
+      (ContDiff ℝ 1 f ∧ (∃! θ : ℝ, IsLocalMax f θ) ∧ ∀ u : ℝ, ¬ IsLocalMin f u) := by rfl
 /-- Equivalence characterization of `IsConcaveTypeFlux`. -/
 @[simp, grind =]
 theorem isConcaveTypeFlux_iff {f : ℝ → ℝ} :
@@ -550,12 +557,12 @@ theorem isOvercompressive_of_ge_extrema {fₗ fᵣ : ℝ → ℝ} {u₀ u₁ : �
 
 /-- Pointwise convex-concave flux separation: $f_l$ convex type, $f_r$ concave type, and
 $f_r(u) < f_l(u)$ for all $u \in \mathbb{R}$. -/
-def IsPointwiseSeparatedFluxPair (fₗ fᵣ : ℝ → ℝ) : Prop :=
+@[expose] def IsPointwiseSeparatedFluxPair (fₗ fᵣ : ℝ → ℝ) : Prop :=
   IsConvexTypeFlux fₗ ∧ IsConcaveTypeFlux fᵣ ∧ ∀ u : ℝ, fᵣ u < fₗ u
 /-- Unfolding identity for `IsPointwiseSeparatedFluxPair`. -/
 theorem isPointwiseSeparatedFluxPair_def (fₗ fᵣ : ℝ → ℝ) :
     IsPointwiseSeparatedFluxPair fₗ fᵣ =
-      (IsConvexTypeFlux fₗ ∧ IsConcaveTypeFlux fᵣ ∧ ∀ u : ℝ, fᵣ u < fₗ u) := rfl
+      (IsConvexTypeFlux fₗ ∧ IsConcaveTypeFlux fᵣ ∧ ∀ u : ℝ, fᵣ u < fₗ u) := by rfl
 /-- Equivalence characterization of `IsPointwiseSeparatedFluxPair`. -/
 @[simp, grind =]
 theorem isPointwiseSeparatedFluxPair_iff {fₗ fᵣ : ℝ → ℝ} :
@@ -564,13 +571,13 @@ theorem isPointwiseSeparatedFluxPair_iff {fₗ fᵣ : ℝ → ℝ} :
 
 /-- Uniform convex-concave range separation: $f_l$ convex type, $f_r$ concave type, and
 $f_r(\theta_r) < f_l(\theta_l)$. -/
-def IsUniformlySeparatedFluxPair (fₗ fᵣ : ℝ → ℝ) : Prop :=
+@[expose] def IsUniformlySeparatedFluxPair (fₗ fᵣ : ℝ → ℝ) : Prop :=
   IsConvexTypeFlux fₗ ∧ IsConcaveTypeFlux fᵣ ∧ fᵣ (concaveFluxMax fᵣ) < fₗ (convexFluxMin fₗ)
 /-- Unfolding identity for `IsUniformlySeparatedFluxPair`. -/
 theorem isUniformlySeparatedFluxPair_def (fₗ fᵣ : ℝ → ℝ) :
     IsUniformlySeparatedFluxPair fₗ fᵣ =
       (IsConvexTypeFlux fₗ ∧ IsConcaveTypeFlux fᵣ ∧
-        fᵣ (concaveFluxMax fᵣ) < fₗ (convexFluxMin fₗ)) := rfl
+        fᵣ (concaveFluxMax fᵣ) < fₗ (convexFluxMin fₗ)) := by rfl
 /-- Equivalence characterization of `IsUniformlySeparatedFluxPair`. -/
 @[simp, grind =]
 theorem isUniformlySeparatedFluxPair_iff {fₗ fᵣ : ℝ → ℝ} :
@@ -747,7 +754,7 @@ def HasPowerGrowthAtTop (f : ℝ → ℝ) (ν : ℝ) : Prop :=
 /-- Unfolding identity for `HasPowerGrowthAtTop`. -/
 theorem hasPowerGrowthAtTop_def (f : ℝ → ℝ) (ν : ℝ) :
     HasPowerGrowthAtTop f ν =
-      (∃ c : ℝ, 0 < c ∧ Tendsto (fun u : ℝ ↦ f u / Real.rpow u ν) atTop (𝓝 c)) := rfl
+      (∃ c : ℝ, 0 < c ∧ Tendsto (fun u : ℝ ↦ f u / Real.rpow u ν) atTop (𝓝 c)) := by rfl
 /-- Equivalence characterization of `HasPowerGrowthAtTop`. -/
 @[simp, grind =]
 theorem hasPowerGrowthAtTop_iff {f : ℝ → ℝ} {ν : ℝ} :
@@ -760,7 +767,7 @@ def HasSignedPowerGrowthAtTop (f : ℝ → ℝ) (χ ν : ℝ) : Prop :=
 /-- Unfolding identity for `HasSignedPowerGrowthAtTop`. -/
 theorem hasSignedPowerGrowthAtTop_def (f : ℝ → ℝ) (χ ν : ℝ) :
     HasSignedPowerGrowthAtTop f χ ν =
-      (∃ c : ℝ, 0 < c ∧ Tendsto (fun u : ℝ ↦ f u / (χ * Real.rpow u ν)) atTop (𝓝 c)) := rfl
+      (∃ c : ℝ, 0 < c ∧ Tendsto (fun u : ℝ ↦ f u / (χ * Real.rpow u ν)) atTop (𝓝 c)) := by rfl
 /-- Equivalence characterization of `HasSignedPowerGrowthAtTop`. -/
 @[simp, grind =]
 theorem hasSignedPowerGrowthAtTop_iff {f : ℝ → ℝ} {χ ν : ℝ} :
@@ -786,7 +793,7 @@ def HasFilterPowerScale (w : ℝ → ℝ) (α : ℝ) : Prop :=
 /-- Unfolding identity for `HasFilterPowerScale`. -/
 theorem hasFilterPowerScale_def (w : ℝ → ℝ) (α : ℝ) :
     HasFilterPowerScale w α =
-      (∃ c : ℝ, 0 < c ∧ Tendsto (fun ε : ℝ ↦ w ε / Real.rpow ε (-α)) (𝓝[>] 0) (𝓝 c)) := rfl
+      (∃ c : ℝ, 0 < c ∧ Tendsto (fun ε : ℝ ↦ w ε / Real.rpow ε (-α)) (𝓝[>] 0) (𝓝 c)) := by rfl
 /-- Equivalence characterization of `HasFilterPowerScale`. -/
 @[simp, grind =]
 theorem hasFilterPowerScale_iff {w : ℝ → ℝ} {α : ℝ} :
@@ -899,7 +906,7 @@ theorem HasFilterPowerScale.tendsto_mul_atTop_of_one_lt {w : ℝ → ℝ} {α : 
 def rayMeasure (c : ℝ) : Measure (ℝ × ℝ) := Measure.map (fun t : ℝ ↦ (c * t, t)) volume
 /-- Unfolding identity for `rayMeasure`. -/
 theorem rayMeasure_def (c : ℝ) :
-    rayMeasure c = Measure.map (fun t : ℝ ↦ (c * t, t)) volume := rfl
+    rayMeasure c = Measure.map (fun t : ℝ ↦ (c * t, t)) volume := by rfl
 private lemma measurable_rayEmbed (c : ℝ) : Measurable (fun t : ℝ ↦ (c * t, t)) :=
   (measurable_const.mul measurable_id).prodMk measurable_id
 
@@ -923,7 +930,7 @@ def rayDirac (ω : Opens (ℝ × ℝ)) (c : ℝ) (k : ℝ → ℝ) : Distributio
   Distribution.ofFun ω (fun p : ℝ × ℝ ↦ k p.2) (rayMeasure c) ⊤
 /-- Unfolding identity for `rayDirac`. -/
 theorem rayDirac_def (ω : Opens (ℝ × ℝ)) (c : ℝ) (k : ℝ → ℝ) :
-    rayDirac ω c k = Distribution.ofFun ω (fun p : ℝ × ℝ ↦ k p.2) (rayMeasure c) ⊤ := rfl
+    rayDirac ω c k = Distribution.ofFun ω (fun p : ℝ × ℝ ↦ k p.2) (rayMeasure c) ⊤ := by rfl
 /-- Evaluation of `rayDirac ω c k` on a test function $\varphi$ for continuous $k$. -/
 theorem rayDirac_apply {ω : Opens (ℝ × ℝ)} {c : ℝ} {k : ℝ → ℝ} (hk : Continuous k)
     (φ : TestFunction ω ℝ ⊤) : rayDirac ω c k φ = ∫ t : ℝ, k t * φ (c * t, t) := by
@@ -945,14 +952,14 @@ theorem rayDirac_upperHalfPlane_apply {c : ℝ} {k : ℝ → ℝ} (hk : Continuo
 
 /-- Weak-star convergence of a net of distributions in $\mathcal{D}'(\omega, \mathbb{R})$ to $S$
 as $\varepsilon \to 0^+$. -/
-def TendstoDist {ω : Opens (ℝ × ℝ)} (T : ℝ → Distribution ω ℝ ⊤)
+@[expose] def TendstoDist {ω : Opens (ℝ × ℝ)} (T : ℝ → Distribution ω ℝ ⊤)
     (S : Distribution ω ℝ ⊤) : Prop :=
   ∀ φ : TestFunction ω ℝ ⊤, Tendsto (fun ε : ℝ ↦ T ε φ) (𝓝[>] 0) (𝓝 (S φ))
 /-- Unfolding identity for `TendstoDist`. -/
 theorem tendstoDist_def {ω : Opens (ℝ × ℝ)} (T : ℝ → Distribution ω ℝ ⊤)
     (S : Distribution ω ℝ ⊤) :
     TendstoDist T S =
-      (∀ φ : TestFunction ω ℝ ⊤, Tendsto (fun ε : ℝ ↦ T ε φ) (𝓝[>] 0) (𝓝 (S φ))) := rfl
+      (∀ φ : TestFunction ω ℝ ⊤, Tendsto (fun ε : ℝ ↦ T ε φ) (𝓝[>] 0) (𝓝 (S φ))) := by rfl
 /-- Equivalence characterization of `TendstoDist`. -/
 @[simp, grind =]
 theorem tendstoDist_iff {ω : Opens (ℝ × ℝ)} {T : ℝ → Distribution ω ℝ ⊤}
@@ -978,7 +985,7 @@ def DistEquiv {ω : Opens (ℝ × ℝ)} (T₁ T₂ : ℝ → Distribution ω ℝ
   TendstoDist (fun ε ↦ T₁ ε - T₂ ε) 0
 /-- Unfolding identity for `DistEquiv`. -/
 theorem distEquiv_def {ω : Opens (ℝ × ℝ)} (T₁ T₂ : ℝ → Distribution ω ℝ ⊤) :
-    DistEquiv T₁ T₂ = TendstoDist (fun ε ↦ T₁ ε - T₂ ε) 0 := rfl
+    DistEquiv T₁ T₂ = TendstoDist (fun ε ↦ T₁ ε - T₂ ε) 0 := by rfl
 /-- Test-function characterization of `DistEquiv`. -/
 theorem distEquiv_iff_forall {ω : Opens (ℝ × ℝ)} {T₁ T₂ : ℝ → Distribution ω ℝ ⊤} :
     DistEquiv T₁ T₂ ↔
@@ -1018,7 +1025,7 @@ theorem conservationResidual_def (ω : Opens (ℝ × ℝ)) (fₗ fᵣ : ℝ → 
     conservationResidual ω fₗ fᵣ u =
       Distribution.lineDerivCLM (0, 1) (Distribution.ofFun ω u volume ⊤) +
         Distribution.lineDerivCLM (1, 0)
-          (Distribution.ofFun ω (fun p ↦ twoFlux fₗ fᵣ p.1 (u p)) volume ⊤) := rfl
+          (Distribution.ofFun ω (fun p ↦ twoFlux fₗ fᵣ p.1 (u p)) volume ⊤) := by rfl
 /-- Evaluation of `conservationResidual` when $u$ and $(x, t) \mapsto f(x, u(x, t))$ are locally
 integrable on $\omega$. -/
 theorem conservationResidual_apply {ω : Opens (ℝ × ℝ)} {fₗ fᵣ : ℝ → ℝ} {u : ℝ × ℝ → ℝ}
@@ -1036,14 +1043,14 @@ theorem conservationResidual_apply {ω : Opens (ℝ × ℝ)} {fₗ fᵣ : ℝ �
 
 /-- Distributional net solution predicate $\partial_t u_\varepsilon + \partial_x f(x, u_\varepsilon)
 \approx 0$ on $\omega$. -/
-def IsDistributionalNetSolution (ω : Opens (ℝ × ℝ)) (fₗ fᵣ : ℝ → ℝ)
+@[expose] def IsDistributionalNetSolution (ω : Opens (ℝ × ℝ)) (fₗ fᵣ : ℝ → ℝ)
     (u : ℝ → ℝ × ℝ → ℝ) : Prop :=
   TendstoDist (fun ε ↦ conservationResidual ω fₗ fᵣ (u ε)) 0
 /-- Unfolding identity for `IsDistributionalNetSolution`. -/
 theorem isDistributionalNetSolution_def (ω : Opens (ℝ × ℝ)) (fₗ fᵣ : ℝ → ℝ)
     (u : ℝ → ℝ × ℝ → ℝ) :
     IsDistributionalNetSolution ω fₗ fᵣ u =
-      TendstoDist (fun ε ↦ conservationResidual ω fₗ fᵣ (u ε)) 0 := rfl
+      TendstoDist (fun ε ↦ conservationResidual ω fₗ fᵣ (u ε)) 0 := by rfl
 /-- Equivalence characterization of `IsDistributionalNetSolution`. -/
 @[simp, grind =]
 theorem isDistributionalNetSolution_iff {ω : Opens (ℝ × ℝ)} {fₗ fᵣ : ℝ → ℝ}
@@ -1055,7 +1062,7 @@ theorem isDistributionalNetSolution_iff {ω : Opens (ℝ × ℝ)} {fₗ fᵣ : �
 /-! ### 6. Shadow Waves, Delta Shock Waves, and Singular Shock Waves -/
 
 /-- Four-state piecewise-constant shadow wave profile on $\mathbb{R}^2$. -/
-def shadowProfile (c ε u₀ u₁ a b : ℝ) (p : ℝ × ℝ) : ℝ :=
+@[expose] def shadowProfile (c ε u₀ u₁ a b : ℝ) (p : ℝ × ℝ) : ℝ :=
   if p.1 < (c - ε) * p.2 then u₀
   else if p.1 < c * p.2 then a
   else if p.1 < (c + ε) * p.2 then b
@@ -1064,7 +1071,7 @@ def shadowProfile (c ε u₀ u₁ a b : ℝ) (p : ℝ × ℝ) : ℝ :=
 theorem shadowProfile_def (c ε u₀ u₁ a b : ℝ) (p : ℝ × ℝ) :
     shadowProfile c ε u₀ u₁ a b p =
       if p.1 < (c - ε) * p.2 then u₀ else if p.1 < c * p.2 then a
-      else if p.1 < (c + ε) * p.2 then b else u₁ := rfl
+      else if p.1 < (c + ε) * p.2 then b else u₁ := by rfl
 /-- Evaluation of `shadowProfile` in $x < (c - \varepsilon) t$. -/
 @[simp, grind =]
 theorem shadowProfile_of_lt_left {c ε u₀ u₁ a b : ℝ} {p : ℝ × ℝ} (h : p.1 < (c - ε) * p.2) :
@@ -1152,7 +1159,7 @@ theorem locallyIntegrableOn_twoFlux_shadowProfile (ω : Opens (ℝ × ℝ)) (f�
 def shadowStrength (u₀ε u₁ε : ℝ → ℝ) (ε t : ℝ) : ℝ := ε * u₀ε ε * t + ε * u₁ε ε * t
 /-- Unfolding identity for `shadowStrength`. -/
 theorem shadowStrength_def (u₀ε u₁ε : ℝ → ℝ) (ε t : ℝ) :
-    shadowStrength u₀ε u₁ε ε t = ε * u₀ε ε * t + ε * u₁ε ε * t := rfl
+    shadowStrength u₀ε u₁ε ε t = ε * u₀ε ε * t + ε * u₁ε ε * t := by rfl
 
 /-- Bundled shadow wave net $(u_\varepsilon)_{\varepsilon > 0}$ with speed $c$, outer states
 $(u_0, u_1)$, intermediate state nets $(u_{0,\varepsilon}, u_{1,\varepsilon})$, and nonnegative
@@ -1184,11 +1191,11 @@ structure ShadowWaveNet where
   scale_right : HasFilterPowerScale u₁ε β
 
 /-- Spacetime evaluation $u_\varepsilon(x, t)$ of a `ShadowWaveNet`. -/
-def ShadowWaveNet.eval (W : ShadowWaveNet) (ε : ℝ) (p : ℝ × ℝ) : ℝ :=
+@[expose] def ShadowWaveNet.eval (W : ShadowWaveNet) (ε : ℝ) (p : ℝ × ℝ) : ℝ :=
   shadowProfile W.c ε W.u₀ W.u₁ (W.u₀ε ε) (W.u₁ε ε) p
 /-- Unfolding identity for `ShadowWaveNet.eval`. -/
 theorem ShadowWaveNet.eval_def (W : ShadowWaveNet) (ε : ℝ) (p : ℝ × ℝ) :
-    W.eval ε p = shadowProfile W.c ε W.u₀ W.u₁ (W.u₀ε ε) (W.u₁ε ε) p := rfl
+    W.eval ε p = shadowProfile W.c ε W.u₀ W.u₁ (W.u₀ε ε) (W.u₁ε ε) p := by rfl
 /-- Local integrability of `W.eval ε` on every open set $\omega \subseteq \mathbb{R}^2$. -/
 theorem ShadowWaveNet.locallyIntegrableOn_eval (W : ShadowWaveNet) (ω : Opens (ℝ × ℝ)) (ε : ℝ) :
     LocallyIntegrableOn (W.eval ε) ω volume :=
@@ -1199,9 +1206,9 @@ theorem ShadowWaveNet.locallyIntegrableOn_twoFlux_eval (W : ShadowWaveNet) (ω :
     LocallyIntegrableOn (fun p : ℝ × ℝ ↦ twoFlux fₗ fᵣ p.1 (W.eval ε p)) ω volume :=
   locallyIntegrableOn_twoFlux_shadowProfile ω fₗ fᵣ W.c ε W.u₀ W.u₁ (W.u₀ε ε) (W.u₁ε ε)
 /-- Stationarity predicate $c = 0$ for a `ShadowWaveNet`. -/
-def ShadowWaveNet.IsStationary (W : ShadowWaveNet) : Prop := W.c = 0
+@[expose] def ShadowWaveNet.IsStationary (W : ShadowWaveNet) : Prop := W.c = 0
 /-- Unfolding identity for `ShadowWaveNet.IsStationary`. -/
-theorem ShadowWaveNet.isStationary_def (W : ShadowWaveNet) : W.IsStationary = (W.c = 0) := rfl
+theorem ShadowWaveNet.isStationary_def (W : ShadowWaveNet) : W.IsStationary = (W.c = 0) := by rfl
 /-- Equivalence characterization of `ShadowWaveNet.IsStationary`. -/
 @[simp, grind =]
 theorem ShadowWaveNet.isStationary_iff {W : ShadowWaveNet} : W.IsStationary ↔ W.c = 0 := Iff.rfl
@@ -1209,19 +1216,19 @@ theorem ShadowWaveNet.isStationary_iff {W : ShadowWaveNet} : W.IsStationary ↔ 
 def ShadowWaveNet.strength (W : ShadowWaveNet) (ε t : ℝ) : ℝ := shadowStrength W.u₀ε W.u₁ε ε t
 /-- Unfolding identity for `ShadowWaveNet.strength`. -/
 theorem ShadowWaveNet.strength_def (W : ShadowWaveNet) (ε t : ℝ) :
-    W.strength ε t = shadowStrength W.u₀ε W.u₁ε ε t := rfl
+    W.strength ε t = shadowStrength W.u₀ε W.u₁ε ε t := by rfl
 
 /-- Major scaling exponent predicate $\gamma = 1$. -/
 def IsMajorExponent (γ : ℝ) : Prop := γ = 1
 /-- Unfolding identity for `IsMajorExponent`. -/
-theorem isMajorExponent_def (γ : ℝ) : IsMajorExponent γ = (γ = 1) := rfl
+theorem isMajorExponent_def (γ : ℝ) : IsMajorExponent γ = (γ = 1) := by rfl
 /-- Equivalence characterization of `IsMajorExponent`. -/
 @[simp, grind =]
 theorem isMajorExponent_iff {γ : ℝ} : IsMajorExponent γ ↔ γ = 1 := Iff.rfl
 /-- Minor scaling exponent predicate $0 < \gamma < 1$. -/
 def IsMinorExponent (γ : ℝ) : Prop := 0 < γ ∧ γ < 1
 /-- Unfolding identity for `IsMinorExponent`. -/
-theorem isMinorExponent_def (γ : ℝ) : IsMinorExponent γ = (0 < γ ∧ γ < 1) := rfl
+theorem isMinorExponent_def (γ : ℝ) : IsMinorExponent γ = (0 < γ ∧ γ < 1) := by rfl
 /-- Equivalence characterization of `IsMinorExponent`. -/
 @[simp, grind =]
 theorem isMinorExponent_iff {γ : ℝ} : IsMinorExponent γ ↔ 0 < γ ∧ γ < 1 := Iff.rfl
@@ -1230,18 +1237,20 @@ theorem isMinorExponent_iff {γ : ℝ} : IsMinorExponent γ ↔ 0 < γ ∧ γ < 
 $k(t) \delta(x - c t)$. -/
 def ShadowWaveNet.HasDeltaLimit (W : ShadowWaveNet) (k : ℝ → ℝ) : Prop :=
   TendstoDist (fun ε ↦ Distribution.ofFun upperHalfPlane (W.eval ε) volume ⊤)
-    (Distribution.ofFun upperHalfPlane (fun p ↦ riemannInitial W.u₀ W.u₁ p.1) volume ⊤ +
+    (Distribution.ofFun upperHalfPlane
+        (fun p ↦ riemannInitial W.u₀ W.u₁ (p.1 - W.c * p.2)) volume ⊤ +
       rayDirac upperHalfPlane W.c k)
 /-- Unfolding identity for `ShadowWaveNet.HasDeltaLimit`. -/
 theorem ShadowWaveNet.hasDeltaLimit_def (W : ShadowWaveNet) (k : ℝ → ℝ) :
     W.HasDeltaLimit k =
       TendstoDist (fun ε ↦ Distribution.ofFun upperHalfPlane (W.eval ε) volume ⊤)
-        (Distribution.ofFun upperHalfPlane (fun p ↦ riemannInitial W.u₀ W.u₁ p.1) volume ⊤ +
-          rayDirac upperHalfPlane W.c k) := rfl
+        (Distribution.ofFun upperHalfPlane
+            (fun p ↦ riemannInitial W.u₀ W.u₁ (p.1 - W.c * p.2)) volume ⊤ +
+          rayDirac upperHalfPlane W.c k) := by rfl
 
 /-- Delta shock wave predicate: delta-limit convergence with all minor components having finite
 limits as $\varepsilon \to 0^+$. -/
-def ShadowWaveNet.IsDeltaShockWave (W : ShadowWaveNet) (k : ℝ → ℝ) : Prop :=
+@[expose] def ShadowWaveNet.IsDeltaShockWave (W : ShadowWaveNet) (k : ℝ → ℝ) : Prop :=
   W.HasDeltaLimit k ∧
     (IsMinorExponent W.α → ∃ L₀ : ℝ, Tendsto W.u₀ε (𝓝[>] 0) (𝓝 L₀)) ∧
     (IsMinorExponent W.β → ∃ L₁ : ℝ, Tendsto W.u₁ε (𝓝[>] 0) (𝓝 L₁))
@@ -1250,7 +1259,7 @@ theorem ShadowWaveNet.isDeltaShockWave_def (W : ShadowWaveNet) (k : ℝ → ℝ)
     W.IsDeltaShockWave k =
       (W.HasDeltaLimit k ∧
         (IsMinorExponent W.α → ∃ L₀ : ℝ, Tendsto W.u₀ε (𝓝[>] 0) (𝓝 L₀)) ∧
-        (IsMinorExponent W.β → ∃ L₁ : ℝ, Tendsto W.u₁ε (𝓝[>] 0) (𝓝 L₁))) := rfl
+        (IsMinorExponent W.β → ∃ L₁ : ℝ, Tendsto W.u₁ε (𝓝[>] 0) (𝓝 L₁))) := by rfl
 
 /-- Singular shock wave predicate: at least one intermediate component diverges in modulus while
 its $\varepsilon$-weighted modulus tends to $0$ as $\varepsilon \to 0^+$. -/
@@ -1265,7 +1274,7 @@ theorem ShadowWaveNet.isSingularShockWave_def (W : ShadowWaveNet) :
       ((Tendsto (fun ε ↦ |W.u₀ε ε|) (𝓝[>] 0) atTop ∧
           Tendsto (fun ε ↦ ε * |W.u₀ε ε|) (𝓝[>] 0) (𝓝 0)) ∨
         (Tendsto (fun ε ↦ |W.u₁ε ε|) (𝓝[>] 0) atTop ∧
-          Tendsto (fun ε ↦ ε * |W.u₁ε ε|) (𝓝[>] 0) (𝓝 0))) := rfl
+          Tendsto (fun ε ↦ ε * |W.u₁ε ε|) (𝓝[>] 0) (𝓝 0))) := by rfl
 
 private lemma not_tendsto_atTop_and_nhds {f : ℝ → ℝ} {L : ℝ}
     (htop : Tendsto f (𝓝[>] 0) atTop) (hnhds : Tendsto f (𝓝[>] 0) (𝓝 L)) : False := by
@@ -1363,96 +1372,96 @@ theorem ofFun_upperHalfPlane_apply_iterated {g : ℝ × ℝ → ℝ}
     have hz : φ (x, t) = 0 := φ.zero_on_compl hnot; simp [hz]
   simp [hzero]
 
-private lemma setIntegral_Ioc_shadow_unit {u₀ u₁ a b ε : ℝ} (hε : 0 < ε) :
-    ∫ ζ in Ioc (-ε) ε, shadowProfile 0 ε u₀ u₁ a b (ζ, 1) = ε * a + ε * b := by
-  have hmeas : Measurable (fun ζ : ℝ ↦ shadowProfile 0 ε u₀ u₁ a b (ζ, 1)) :=
-    (measurable_shadowProfile 0 ε u₀ u₁ a b).comp (measurable_id.prodMk measurable_const)
-  have hint : ∀ s t : ℝ, IntegrableOn (fun ζ : ℝ ↦ shadowProfile 0 ε u₀ u₁ a b (ζ, 1)) (Ioc s t) :=
+private lemma setIntegral_Ioc_shadow_unit {c u₀ u₁ a b ε : ℝ} (hε : 0 < ε) :
+    ∫ ζ in Ioc (c - ε) (c + ε), shadowProfile c ε u₀ u₁ a b (ζ, 1) = ε * a + ε * b := by
+  have hmeas : Measurable (fun ζ : ℝ ↦ shadowProfile c ε u₀ u₁ a b (ζ, 1)) :=
+    (measurable_shadowProfile c ε u₀ u₁ a b).comp (measurable_id.prodMk measurable_const)
+  have hint : ∀ s t : ℝ, IntegrableOn (fun ζ : ℝ ↦ shadowProfile c ε u₀ u₁ a b (ζ, 1)) (Ioc s t) :=
     fun s t ↦ (integrableOn_const (C := max (max |u₀| |a|) (max |b| |u₁|))
       (by simp [Real.volume_Ioc])).mono' hmeas.aestronglyMeasurable (ae_of_all _ fun ζ ↦ by
-        rw [Real.norm_eq_abs]; exact abs_shadowProfile_le 0 ε u₀ u₁ a b (ζ, 1))
-  rw [(Ioc_union_Ioc_eq_Ioc (by linarith) (by linarith) : Ioc (-ε) 0 ∪ Ioc 0 ε = Ioc (-ε) ε).symm,
-    setIntegral_union (Ioc_disjoint_Ioc_of_le le_rfl) measurableSet_Ioc (hint (-ε) 0) (hint 0 ε),
+        rw [Real.norm_eq_abs]; exact abs_shadowProfile_le c ε u₀ u₁ a b (ζ, 1))
+  rw [(Ioc_union_Ioc_eq_Ioc (by linarith) (by linarith) :
+      Ioc (c - ε) c ∪ Ioc c (c + ε) = Ioc (c - ε) (c + ε)).symm,
+    setIntegral_union (Ioc_disjoint_Ioc_of_le le_rfl) measurableSet_Ioc (hint _ _) (hint _ _),
     (setIntegral_congr_set Ioo_ae_eq_Ioc).symm,
-    (setIntegral_congr_set (s := Ioo 0 ε) Ioo_ae_eq_Ioc).symm]
-  have hc1 : ∫ ζ in Ioo (-ε) 0, shadowProfile 0 ε u₀ u₁ a b (ζ, 1) = ∫ _ in Ioo (-ε) 0, a :=
+    (setIntegral_congr_set (s := Ioo c (c + ε)) Ioo_ae_eq_Ioc).symm]
+  have hc1 : ∫ ζ in Ioo (c - ε) c, shadowProfile c ε u₀ u₁ a b (ζ, 1) = ∫ _ in Ioo (c - ε) c, a :=
     setIntegral_congr_fun measurableSet_Ioo fun _ hζ ↦
       shadowProfile_of_mem_midLeft (by linarith [hζ.1]) (by linarith [hζ.2])
-  have hc2 : ∫ ζ in Ioo 0 ε, shadowProfile 0 ε u₀ u₁ a b (ζ, 1) = ∫ _ in Ioo 0 ε, b :=
+  have hc2 : ∫ ζ in Ioo c (c + ε), shadowProfile c ε u₀ u₁ a b (ζ, 1) = ∫ _ in Ioo c (c + ε), b :=
     setIntegral_congr_fun measurableSet_Ioo fun _ hζ ↦
       shadowProfile_of_mem_midRight (by linarith [hζ.1]) (by linarith [hζ.2])
   rw [hc1, hc2, setIntegral_const, setIntegral_const, smul_eq_mul, smul_eq_mul, Measure.real_def,
-    Measure.real_def, Real.volume_Ioo, Real.volume_Ioo, sub_neg_eq_add, zero_add, sub_zero,
+    Measure.real_def, Real.volume_Ioo, Real.volume_Ioo, sub_sub_cancel, add_sub_cancel_left,
     ENNReal.toReal_ofReal hε.le]
+
+/-- Any `ShadowWaveNet` (for arbitrary wave speed $c \in \mathbb{R}$) whose intermediate mass
+$\varepsilon u_{0,\varepsilon} + \varepsilon u_{1,\varepsilon}$ converges to $\kappa$ as
+$\varepsilon \to 0^+$ satisfies `W.HasDeltaLimit (fun t ↦ κ * t)`. -/
+theorem ShadowWaveNet.hasDeltaLimit_of_tendsto_mass {W : ShadowWaveNet} {κ : ℝ}
+    (hmass : Tendsto (fun ε : ℝ ↦ ε * W.u₀ε ε + ε * W.u₁ε ε) (𝓝[>] 0) (𝓝 κ)) :
+    W.HasDeltaLimit (fun t : ℝ ↦ κ * t) := by
+  intro φ
+  set w : ℝ → ℝ → ℝ := fun ε ζ ↦ shadowProfile W.c ε W.u₀ W.u₁ (W.u₀ε ε) (W.u₁ε ε) (ζ, 1)
+  have hw_meas : ∀ ε : ℝ, Measurable (w ε) := fun ε ↦
+    (measurable_shadowProfile W.c ε W.u₀ W.u₁ (W.u₀ε ε) (W.u₁ε ε)).comp
+      (measurable_id.prodMk measurable_const)
+  have hw_int : ∀ᶠ ε : ℝ in 𝓝[>] 0, IntegrableOn (w ε) (Ioc (W.c - ε) (W.c + ε)) :=
+    Filter.Eventually.of_forall fun ε ↦
+      (integrableOn_const (C := max (max |W.u₀| |W.u₀ε ε|) (max |W.u₁ε ε| |W.u₁|))
+        (by simp [Real.volume_Ioc])).mono' (hw_meas ε).aestronglyMeasurable (ae_of_all _ fun ζ ↦ by
+          rw [Real.norm_eq_abs]; exact abs_shadowProfile_le W.c ε W.u₀ W.u₁ (W.u₀ε ε) (W.u₁ε ε) _)
+  have hw_int_eq : (fun ε : ℝ ↦ ∫ ζ in Ioc (W.c - ε) (W.c + ε), w ε ζ) =ᶠ[𝓝[>] 0]
+      fun ε : ℝ ↦ ε * W.u₀ε ε + ε * W.u₁ε ε :=
+    Eventually.mono self_mem_nhdsWithin fun ε (hε : 0 < ε) ↦ setIntegral_Ioc_shadow_unit hε
+  have hw_l1_eq : ∀ᶠ ε : ℝ in 𝓝[>] 0,
+      (∫ ζ in Ioc (W.c - ε) (W.c + ε), |w ε ζ|) = ε * W.u₀ε ε + ε * W.u₁ε ε := by
+    filter_upwards [self_mem_nhdsWithin, W.scale_left.eventually_pos,
+      W.scale_right.eventually_pos] with ε (hε : 0 < ε) h0pos h1pos
+    have habs : ∀ ζ ∈ Ioc (W.c - ε) (W.c + ε),
+        |w ε ζ| = shadowProfile W.c ε |W.u₀| |W.u₁| (W.u₀ε ε) (W.u₁ε ε) (ζ, 1) := fun ζ _ ↦ by
+      simp only [w, shadowProfile_def]
+      split_ifs <;> [rfl; exact abs_of_pos h0pos; exact abs_of_pos h1pos; rfl]
+    rw [setIntegral_congr_fun measurableSet_Ioc habs, setIntegral_Ioc_shadow_unit hε]
+  have hid : Tendsto (fun ε : ℝ ↦ ε) (𝓝[>] 0) (𝓝 0) :=
+    tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
+  have hmain := ConservationLaw.tendsto_spacetime_selfSimilar_delta_testFunction
+    (l := 𝓝[>] (0 : ℝ)) (w := w) (α := fun ε ↦ W.c - ε) (β := fun ε ↦ W.c + ε)
+    (aₗ := W.u₀) (aᵣ := W.u₁) (σ := W.c) (W := κ)
+    (Eventually.mono self_mem_nhdsWithin fun ε (hε : 0 < ε) ↦ by linarith)
+    (by simpa using tendsto_const_nhds.sub hid) (by simpa using tendsto_const_nhds.add hid)
+    (Eventually.mono self_mem_nhdsWithin fun ε _ ζ hζ ↦ shadowProfile_of_lt_left (by linarith))
+    (Eventually.mono self_mem_nhdsWithin fun ε (hε : 0 < ε) ζ hζ ↦
+      shadowProfile_of_ge_right hε.le zero_le_one (by linarith)) hw_int
+    ⟨|κ| + 1, by
+      filter_upwards [hw_l1_eq, hmass.eventually (Iio_mem_nhds
+        (lt_of_le_of_lt (le_abs_self κ) (lt_add_one |κ|)))] with ε heq hlt; linarith⟩
+    (hmass.congr' hw_int_eq.symm) φ
+  have hk_cont : Continuous (fun t : ℝ ↦ κ * t) := continuous_const.mul continuous_id'
+  have hrhs : (Distribution.ofFun upperHalfPlane
+        (fun p ↦ riemannInitial W.u₀ W.u₁ (p.1 - W.c * p.2)) volume ⊤ +
+      rayDirac upperHalfPlane W.c (fun t ↦ κ * t)) φ =
+      (∫ t in Ioi (0 : ℝ),
+          ∫ x : ℝ, ConservationLaw.heavisideStep W.u₀ W.u₁ (x - W.c * t) * φ (x, t)) +
+        ∫ t in Ioi (0 : ℝ), κ * t * φ (W.c * t, t) := by
+    rw [add_apply, ofFun_upperHalfPlane_apply_iterated
+      (locallyIntegrableOn_riemannInitial_sub upperHalfPlane W.u₀ W.u₁ W.c) φ,
+      rayDirac_upperHalfPlane_apply hk_cont φ]
+    simp [riemannInitial_def]
+  rw [hrhs]; refine hmain.congr' ?_
+  filter_upwards with ε
+  rw [ofFun_upperHalfPlane_apply_iterated (W.locallyIntegrableOn_eval upperHalfPlane ε) φ]
+  refine setIntegral_congr_fun measurableSet_Ioi fun t (ht : 0 < t) ↦
+    integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+  dsimp only [w]; rw [ShadowWaveNet.eval_def, shadowProfile_scale ht]
 
 /-- Any stationary `ShadowWaveNet` whose intermediate mass
 $\varepsilon u_{0,\varepsilon} + \varepsilon u_{1,\varepsilon}$ converges to $\kappa$ as
 $\varepsilon \to 0^+$ satisfies `W.HasDeltaLimit (fun t ↦ κ * t)`. -/
 theorem ShadowWaveNet.hasDeltaLimit_of_stationary {W : ShadowWaveNet} {κ : ℝ}
-    (hc : W.IsStationary)
+    (_hc : W.IsStationary)
     (hmass : Tendsto (fun ε : ℝ ↦ ε * W.u₀ε ε + ε * W.u₁ε ε) (𝓝[>] 0) (𝓝 κ)) :
-    W.HasDeltaLimit (fun t : ℝ ↦ κ * t) := by
-  intro φ
-  set w : ℝ → ℝ → ℝ := fun ε ζ ↦ shadowProfile 0 ε W.u₀ W.u₁ (W.u₀ε ε) (W.u₁ε ε) (ζ, 1)
-  have hw_meas : ∀ ε : ℝ, Measurable (w ε) := fun ε ↦
-    (measurable_shadowProfile 0 ε W.u₀ W.u₁ (W.u₀ε ε) (W.u₁ε ε)).comp
-      (measurable_id.prodMk measurable_const)
-  have hw_int : ∀ᶠ ε : ℝ in 𝓝[>] 0, IntegrableOn (w ε) (Ioc (-ε) ε) :=
-    Filter.Eventually.of_forall fun ε ↦
-      (integrableOn_const (C := max (max |W.u₀| |W.u₀ε ε|) (max |W.u₁ε ε| |W.u₁|))
-        (by simp [Real.volume_Ioc])).mono' (hw_meas ε).aestronglyMeasurable
-        (ae_of_all _ fun ζ ↦ by
-          rw [Real.norm_eq_abs]
-          exact abs_shadowProfile_le 0 ε W.u₀ W.u₁ (W.u₀ε ε) (W.u₁ε ε) (ζ, 1))
-  have hw_int_eq : (fun ε : ℝ ↦ ∫ ζ in Ioc (-ε) ε, w ε ζ) =ᶠ[𝓝[>] 0]
-      fun ε : ℝ ↦ ε * W.u₀ε ε + ε * W.u₁ε ε := by
-    filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε); exact setIntegral_Ioc_shadow_unit hε
-  have hw_l1_eq : ∀ᶠ ε : ℝ in 𝓝[>] 0,
-      (∫ ζ in Ioc (-ε) ε, |w ε ζ|) = ε * W.u₀ε ε + ε * W.u₁ε ε := by
-    filter_upwards [self_mem_nhdsWithin, W.scale_left.eventually_pos,
-      W.scale_right.eventually_pos] with ε (hε : 0 < ε) h0pos h1pos
-    have habs : ∀ ζ ∈ Ioc (-ε) ε,
-        |w ε ζ| = shadowProfile 0 ε |W.u₀| |W.u₁| (W.u₀ε ε) (W.u₁ε ε) (ζ, 1) := fun ζ _ ↦ by
-      simp only [w, shadowProfile_def]
-      split_ifs <;> [rfl; exact abs_of_pos h0pos; exact abs_of_pos h1pos; rfl]
-    rw [setIntegral_congr_fun measurableSet_Ioc habs, setIntegral_Ioc_shadow_unit hε]
-  have hlim_neg : Tendsto (fun ε : ℝ ↦ -ε) (𝓝[>] 0) (𝓝 0) := by
-    simpa using (tendsto_nhdsWithin_of_tendsto_nhds (tendsto_id (x := 𝓝 (0 : ℝ)))).neg
-  have hlim_pos : Tendsto (fun ε : ℝ ↦ ε) (𝓝[>] 0) (𝓝 0) :=
-    tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
-  have hlt_bdd : κ < |κ| + 1 := lt_of_le_of_lt (le_abs_self κ) (lt_add_one |κ|)
-  have hmain := ConservationLaw.tendsto_spacetime_selfSimilar_delta_testFunction
-    (l := 𝓝[>] (0 : ℝ)) (w := w) (α := fun ε ↦ -ε) (β := fun ε ↦ ε)
-    (aₗ := W.u₀) (aᵣ := W.u₁) (σ := 0) (W := κ)
-    (by filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε); linarith) hlim_neg hlim_pos
-    (by
-      filter_upwards [self_mem_nhdsWithin] with ε _ ζ hζ
-      exact shadowProfile_of_lt_left (by linarith))
-    (by
-      filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε) ζ hζ
-      exact shadowProfile_of_ge_right hε.le zero_le_one (by linarith))
-    hw_int
-    ⟨|κ| + 1, by
-      filter_upwards [hw_l1_eq, hmass.eventually (Iio_mem_nhds hlt_bdd)] with ε heq hlt
-      linarith⟩
-    (hmass.congr' hw_int_eq.symm) φ
-  have hk_cont : Continuous (fun t : ℝ ↦ κ * t) := continuous_const.mul continuous_id'
-  have hrhs : (Distribution.ofFun upperHalfPlane (fun p ↦ riemannInitial W.u₀ W.u₁ p.1) volume ⊤ +
-      rayDirac upperHalfPlane W.c (fun t ↦ κ * t)) φ =
-      (∫ t in Ioi (0 : ℝ),
-          ∫ x : ℝ, ConservationLaw.heavisideStep W.u₀ W.u₁ (x - 0 * t) * φ (x, t)) +
-        ∫ t in Ioi (0 : ℝ), κ * t * φ (0 * t, t) := by
-    rw [add_apply, ofFun_upperHalfPlane_apply_iterated
-      (locallyIntegrableOn_riemannInitial_fst upperHalfPlane W.u₀ W.u₁) φ,
-      hc, rayDirac_upperHalfPlane_apply hk_cont φ]
-    simp [riemannInitial_def]
-  rw [hrhs]
-  refine hmain.congr' ?_
-  filter_upwards with ε
-  rw [ofFun_upperHalfPlane_apply_iterated (W.locallyIntegrableOn_eval upperHalfPlane ε) φ]
-  refine setIntegral_congr_fun measurableSet_Ioi fun t (ht : 0 < t) ↦
-    integral_congr_ae (ae_of_all _ fun x ↦ ?_)
-  dsimp only [w]; rw [ShadowWaveNet.eval_def, hc, shadowProfile_scale ht]
+    W.HasDeltaLimit (fun t : ℝ ↦ κ * t) := W.hasDeltaLimit_of_tendsto_mass hmass
 
 /-- Concrete stationary delta-shock ($\alpha = \beta = 1$) and singular-shock
 ($\alpha = 1, \beta = 1 / 2$) `ShadowWaveNet` witnesses on `upperHalfPlane`. -/
@@ -1460,10 +1469,10 @@ theorem exists_stationary_delta_and_singular_shadowWaveNet :
     (∃ W : ShadowWaveNet, W.IsStationary ∧ W.IsDeltaShockWave (fun t ↦ 2 * t)) ∧
       ∃ W : ShadowWaveNet, W.IsStationary ∧ W.IsSingularShockWave ∧
         W.HasDeltaLimit (fun t ↦ 1 * t) := by
-  have hs1 : HasFilterPowerScale (fun ε : ℝ ↦ Real.rpow ε (-1)) 1 := by
-    simpa using hasFilterPowerScale_const_mul_rpow (ξ := 1) (α := 1) zero_lt_one
-  have hs2 : HasFilterPowerScale (fun ε : ℝ ↦ Real.rpow ε (-(1 / 2 : ℝ))) (1 / 2) := by
-    simpa using hasFilterPowerScale_const_mul_rpow (ξ := 1) (α := 1 / 2) zero_lt_one
+  have hs1 : HasFilterPowerScale (fun ε : ℝ ↦ Real.rpow ε (-1)) 1 :=
+    by simpa using hasFilterPowerScale_const_mul_rpow (ξ := 1) (α := 1) zero_lt_one
+  have hs2 : HasFilterPowerScale (fun ε : ℝ ↦ Real.rpow ε (-(1 / 2 : ℝ))) (1 / 2) :=
+    by simpa using hasFilterPowerScale_const_mul_rpow (ξ := 1) (α := 1 / 2) zero_lt_one
   refine ⟨⟨⟨0, -1, 2, fun ε ↦ Real.rpow ε (-1), fun ε ↦ Real.rpow ε (-1), 1, 1,
     zero_le_one, zero_le_one, hs1, hs1⟩, rfl, ?_⟩,
     ⟨⟨0, -1, 2, fun ε ↦ Real.rpow ε (-1), fun ε ↦ Real.rpow ε (-(1 / 2 : ℝ)), 1, 1 / 2,
@@ -1472,17 +1481,15 @@ theorem exists_stationary_delta_and_singular_shadowWaveNet :
   · rw [ShadowWaveNet.isDeltaShockWave_iff_not_minor]
     refine ⟨ShadowWaveNet.hasDeltaLimit_of_stationary rfl ?_,
       by simp [IsMinorExponent], by simp [IsMinorExponent]⟩
-    refine (tendsto_const_nhds (x := (2 : ℝ))).congr' ?_
-    filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
-    simp only [Real.rpow_eq_pow, Real.rpow_neg_one, mul_inv_cancel₀ hε.ne']; norm_num
+    refine (tendsto_const_nhds (x := (2 : ℝ))).congr' (Eventually.mono self_mem_nhdsWithin fun ε
+      (hε : 0 < ε) ↦ by
+        simp only [Real.rpow_eq_pow, Real.rpow_neg_one, mul_inv_cancel₀ hε.ne']; norm_num)
   · refine ShadowWaveNet.hasDeltaLimit_of_stationary rfl ?_
     have hright := hs2.tendsto_mul_zero_of_lt_one (by norm_num)
     have hleft : Tendsto (fun ε : ℝ ↦ ε * Real.rpow ε (-1)) (𝓝[>] 0) (𝓝 1) :=
-      (tendsto_const_nhds (x := (1 : ℝ))).congr' (by
-        filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
-        simp only [Real.rpow_eq_pow, Real.rpow_neg_one, mul_inv_cancel₀ hε.ne'])
+      (tendsto_const_nhds (x := (1 : ℝ))).congr' (Eventually.mono self_mem_nhdsWithin fun ε
+        (hε : 0 < ε) ↦ by simp only [Real.rpow_eq_pow, Real.rpow_neg_one, mul_inv_cancel₀ hε.ne'])
     simpa using hleft.add hright
 
 end Papers.arxiv_2105_14297
-
 end

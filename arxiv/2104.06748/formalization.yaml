@@ -45,14 +45,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "Two local boundary/domain repairs in Examples 2.5 and 2.7 and a generalization of Corollary 2.12; see README.md ## Formalization Notes."
+  divergences: "Two local boundary/domain repairs in Examples 2.5 and 2.7, omission of contradictory b* ∉ A in Corollary 2.12 (plus generalization of Corollary 2.8 and standard nonemptiness/totalization guards); see README.md ## Formalization Notes."
 
 review:
   status: "agent-reviewed"

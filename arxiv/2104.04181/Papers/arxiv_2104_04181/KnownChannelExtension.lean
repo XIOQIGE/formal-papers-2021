@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wanchun Liu, Daniel E. Quevedo, Karl H.
    Johansson, Branka Vucetic, Yonghui Li, "Stability Conditions for Remote State Estimation of
-   Multiple Systems over Multiple Markov Fading Channels", arXiv:2104.04181 (v1),
+   Multiple Systems over Multiple Markov Fading Channels", arXiv:2104.04181 (v3),
    https://arxiv.org/abs/2104.04181. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,42 +15,44 @@ public import Papers.arxiv_2104_04181.SpecialCases
 
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
+import Papers.arxiv_2104_04181.MatrixPrelims
 
 /-!
 # Known Current Channel State Extension (Theorem 2, Remarks 4 and 5)
 
-Formalizes Section IV-A of `arXiv:2104.04181v1` (`\ref{ass:cur-channel}`, `\ref{theo:main1}`,
-`\ref{coro:compare}`): when the gateway knows $\mathbf{h}(t)$ prior to scheduling at slot $t$,
-packet dropout probabilities are governed by $\mathbf{V}(\mathbf{v})$ (`\ref{eq:V}`) and
-$\tilde{\mathbf{V}}(\mathbf{v}) = \mathbf{I} - \mathbf{V}(\mathbf{v})$, with error and success
-matrices $\mathbf{V}(\mathbf{v})\mathbf{M}$ and $\tilde{\mathbf{V}}(\mathbf{v})\mathbf{M}$.
+Formalizes Section IV-A of the earlier `v1` preprint (omitted in `v3`; `v1 Assumption 3`,
+`v1 Theorem 2`, `v1 Remark 4`): when the gateway knows $\mathbf{h}(t)$ prior to
+scheduling at slot $t$, packet dropout probabilities are governed by $\mathbf{V}(\mathbf{v})$
+(`v1 Section IV-A`) and $\tilde{\mathbf{V}}(\mathbf{v}) = \mathbf{I} - \mathbf{V}(\mathbf{v})$, with
+error and success matrices $\mathbf{V}(\mathbf{v})\mathbf{M}$ and
+$\tilde{\mathbf{V}}(\mathbf{v})\mathbf{M}$.
 
 ## Main declarations
-- `Papers.«arxiv-2104.04181».currDiagMat`, `currSuccDiagMat`, `currErrMatrix`, `currSuccMatrix`:
+- `Papers.arxiv_2104_04181.currDiagMat`, `currSuccDiagMat`, `currErrMatrix`, `currSuccMatrix`:
   matrices $\mathbf{V}(\mathbf{v})$, $\tilde{\mathbf{V}}(\mathbf{v})$,
   $\mathbf{V}(\mathbf{v})\mathbf{M}$, and $\tilde{\mathbf{V}}(\mathbf{v})\mathbf{M}$.
-- `Papers.«arxiv-2104.04181».currWordProduct`, `currLambdaL`, `currLambdaInf`, `currOptSel`:
+- `Papers.arxiv_2104_04181.currWordProduct`, `currLambdaL`, `currLambdaInf`, `currOptSel`:
   indicators $\lambda'_L$, $\lambda'_\infty = \lambda'_1$, and optimal selector $\mathbf{v}^\star$.
-- `Papers.«arxiv-2104.04181».currClosedLoopStepPMF`, `currClosedLoopKernel`, `currClosedLoopLaw`,
-  `IsCurrStabilizable`: closed-loop Markov chain and stabilizability (`\ref{ass:cur-channel}`).
-- `Papers.«arxiv-2104.04181».theorem_2_necessity`, `theorem_2_sufficiency`, `theorem_2_iff`,
-  `theorem_2_at_iff`: criterion $\rho_{\max}^2 \lambda'_\infty < 1$ (`\ref{theo:main1}`).
-- `Papers.«arxiv-2104.04181».remark_4_currLambdaL_le_lambdaL`,
+- `Papers.arxiv_2104_04181.currClosedLoopStepPMF`, `currClosedLoopKernel`, `currClosedLoopLaw`,
+  `IsCurrStabilizable`: closed-loop Markov chain and stabilizability (`v1 Assumption 3`).
+- `Papers.arxiv_2104_04181.theorem_2_necessity`, `theorem_2_sufficiency`, `theorem_2_iff`,
+  `theorem_2_at_iff`: criterion $\rho_{\max}^2 \lambda'_\infty < 1$ (`v1 Theorem 2`).
+- `Papers.arxiv_2104_04181.remark_4_currLambdaL_le_lambdaL`,
   `remark_4_currLambdaInf_le_lambdaInf`, `currLambdaInf_single_channel_eq_lambdaInf`,
-  `remark_5_single_sensor_iff`: Remark 4 (`\ref{coro:compare}`, `draft_v1.tex` L962–979) and
-  Remark 5 (`draft_v1.tex` L980–987).
+  `remark_5_single_sensor_iff`: `v1` Remark 4 ( `v1` L962–979) and
+  Remark 5 (`v1` L980–987).
 
 ## Source correspondence and notes
-- Section IV-A (`arXiv:2104.04181v1`, omitted in `v3`): `currDiagMat`, `currErrMatrix`,
+- Section IV-A (`v1` preprint, omitted in `v3`): `currDiagMat`, `currErrMatrix`,
   `currClosedLoopLaw`, `currLambdaL`, `currLambdaInf`, `currLambdaInf_eq_currLambdaL_one`,
   `theorem_2_iff`, `theorem_2_at_iff`.
-- Remark 4 & Remark 5 (`arXiv:2104.04181v1`, omitted in `v3`): proves
+- Remark 4 & Remark 5 (`v1` preprint, omitted in `v3`): proves
   $\mathbf{M}\mathbf{V}(\mathbf{v}^\star) \le \mathbf{E}(\mathbf{v})$
   (`transMat_mul_currDiagMat_opt_le_errMatrix`), $\lambda'_L \le \lambda_L$, and $\lambda'_\infty
   = \lambda_\infty$ with Theorem 1/2 equivalence at $N = M = 1$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_04181
 open Matrix MeasureTheory ProbabilityTheory Finset
@@ -59,15 +61,15 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 
 section KnownChannelMatricesAndIndicators
 variable {M : ℕ}
-/-- Diagonal packet dropout matrix $\mathbf{V}(\mathbf{v})$ (`\ref{eq:V}`) when the current
+/-- Diagonal packet dropout matrix $\mathbf{V}(\mathbf{v})$ (`v1 Section IV-A`) when the current
 channel state is known prior to transmission. -/
 def currDiagMat (ch : MarkovFadingChannel S M) (v : S → Fin M) : Matrix S S ℝ :=
   Matrix.diagonal fun s ↦ ch.dropProb s (v s)
 lemma currDiagMat_def (ch : MarkovFadingChannel S M) (v : S → Fin M) :
-    currDiagMat ch v = Matrix.diagonal fun s ↦ ch.dropProb s (v s) := rfl
+    currDiagMat ch v = Matrix.diagonal fun s ↦ ch.dropProb s (v s) := by rfl
 @[simp] lemma currDiagMat_apply (ch : MarkovFadingChannel S M) (v : S → Fin M) (i j : S) :
     currDiagMat ch v i j = if i = j then ch.dropProb i (v i) else 0 := by
-  by_cases h : i = j <;> simp [currDiagMat, h]
+  by_cases h : i = j <;> simp [currDiagMat_def ch, h]
 lemma currDiagMat_nonneg (ch : MarkovFadingChannel S M) (v : S → Fin M) (i j : S) :
     0 ≤ currDiagMat ch v i j := by
   by_cases h : i = j
@@ -78,19 +80,19 @@ lemma currDiagMat_nonneg (ch : MarkovFadingChannel S M) (v : S → Fin M) (i j :
 def currSuccDiagMat (ch : MarkovFadingChannel S M) (v : S → Fin M) : Matrix S S ℝ :=
   Matrix.diagonal fun s ↦ 1 - ch.dropProb s (v s)
 lemma currSuccDiagMat_def (ch : MarkovFadingChannel S M) (v : S → Fin M) :
-    currSuccDiagMat ch v = Matrix.diagonal fun s ↦ 1 - ch.dropProb s (v s) := rfl
+    currSuccDiagMat ch v = Matrix.diagonal fun s ↦ 1 - ch.dropProb s (v s) := by rfl
 @[simp] lemma currSuccDiagMat_apply (ch : MarkovFadingChannel S M) (v : S → Fin M) (i j : S) :
     currSuccDiagMat ch v i j = if i = j then 1 - ch.dropProb i (v i) else 0 := by
-  by_cases h : i = j <;> simp [currSuccDiagMat, h]
+  by_cases h : i = j <;> simp [currSuccDiagMat_def ch, h]
 /-- Failed transmission transition matrix $\mathbf{V}(\mathbf{v})\mathbf{M}$ under known
 current channel state. -/
 def currErrMatrix (ch : MarkovFadingChannel S M) (v : S → Fin M) : Matrix S S ℝ :=
   currDiagMat ch v * ch.transMat
 lemma currErrMatrix_def (ch : MarkovFadingChannel S M) (v : S → Fin M) :
-    currErrMatrix ch v = currDiagMat ch v * ch.transMat := rfl
+    currErrMatrix ch v = currDiagMat ch v * ch.transMat := by rfl
 @[simp] lemma currErrMatrix_apply (ch : MarkovFadingChannel S M) (v : S → Fin M) (i j : S) :
     currErrMatrix ch v i j = ch.dropProb i (v i) * ch.transMat i j := by
-  rw [currErrMatrix_def, Matrix.mul_apply, Finset.sum_eq_single i]
+  rw [currErrMatrix_def ch, Matrix.mul_apply, Finset.sum_eq_single i]
   · simp
   · intro k _ hki; simp [Ne.symm hki]
   · simp
@@ -99,10 +101,10 @@ known current channel state. -/
 def currSuccMatrix (ch : MarkovFadingChannel S M) (v : S → Fin M) : Matrix S S ℝ :=
   currSuccDiagMat ch v * ch.transMat
 lemma currSuccMatrix_def (ch : MarkovFadingChannel S M) (v : S → Fin M) :
-    currSuccMatrix ch v = currSuccDiagMat ch v * ch.transMat := rfl
+    currSuccMatrix ch v = currSuccDiagMat ch v * ch.transMat := by rfl
 @[simp] lemma currSuccMatrix_apply (ch : MarkovFadingChannel S M) (v : S → Fin M) (i j : S) :
     currSuccMatrix ch v i j = (1 - ch.dropProb i (v i)) * ch.transMat i j := by
-  rw [currSuccMatrix_def, Matrix.mul_apply, Finset.sum_eq_single i]
+  rw [currSuccMatrix_def ch, Matrix.mul_apply, Finset.sum_eq_single i]
   · simp
   · intro k _ hki; simp [Ne.symm hki]
   · simp
@@ -110,7 +112,7 @@ lemma currSuccMatrix_def (ch : MarkovFadingChannel S M) (v : S → Fin M) :
 = \mathbf{M}$. -/
 theorem currErrMatrix_add_currSuccMatrix (ch : MarkovFadingChannel S M) (v : S → Fin M) :
     currErrMatrix ch v + currSuccMatrix ch v = ch.transMat := by
-  ext i j; simp only [Matrix.add_apply, currErrMatrix_apply, currSuccMatrix_apply]; ring
+  ext i j; simp only [Matrix.add_apply, currErrMatrix_apply ch, currSuccMatrix_apply ch]; ring
 theorem currErrMatrix_nonneg (ch : MarkovFadingChannel S M) (v : S → Fin M) (i j : S) :
     0 ≤ currErrMatrix ch v i j := by
   rw [currErrMatrix_apply]; exact mul_nonneg (ch.drop_mem_icc i (v i)).1 (ch.trans_stoch.nonneg i j)
@@ -138,13 +140,15 @@ for a finite sequence of current-state channel-selection rules. -/
 def currWordProduct (ch : MarkovFadingChannel S M) {L : ℕ} (vSeq : Fin L → (S → Fin M)) :
     Matrix S S ℝ := (List.ofFn fun l : Fin L ↦ currErrMatrix ch (vSeq l)).prod
 lemma currWordProduct_def (ch : MarkovFadingChannel S M) {L : ℕ} (vSeq : Fin L → (S → Fin M)) :
-    currWordProduct ch vSeq = (List.ofFn fun l : Fin L ↦ currErrMatrix ch (vSeq l)).prod := rfl
+    currWordProduct ch vSeq = (List.ofFn fun l : Fin L ↦ currErrMatrix ch (vSeq l)).prod := by rfl
 @[simp] lemma currWordProduct_zero (ch : MarkovFadingChannel S M) (vSeq : Fin 0 → (S → Fin M)) :
-    currWordProduct ch vSeq = 1 := by simp [currWordProduct]
+    currWordProduct ch vSeq = 1 := by
+  let _ := ch.transMat
+  simp [currWordProduct]
 lemma currWordProduct_succ_cons (ch : MarkovFadingChannel S M) {k : ℕ}
     (v₀ : S → Fin M) (vTail : Fin k → (S → Fin M)) :
     currWordProduct ch (Fin.cons v₀ vTail) = currErrMatrix ch v₀ * currWordProduct ch vTail := by
-  dsimp only [currWordProduct]; rw [List.ofFn_succ]; simp [List.prod_cons]
+  rw [currWordProduct_def ch, currWordProduct_def ch, List.ofFn_succ]; simp [List.prod_cons]
 theorem currWordProduct_isRowSubstochastic (ch : MarkovFadingChannel S M) {L : ℕ}
     (vSeq : Fin L → (S → Fin M)) : (currWordProduct ch vSeq).IsRowSubstochastic := by
   dsimp only [currWordProduct]; revert vSeq
@@ -184,22 +188,22 @@ theorem perronRoot_currWordProduct_le_one [Nonempty S] (ch : MarkovFadingChannel
   refine (perronRoot_le_sup'_mulVec_one' hsub.nonneg).trans ?_
   rw [Finset.sup'_le_iff]; intro i _; simpa [Matrix.mulVec, dotProduct] using hsub.rowSum_le_one i
 /-- Length-$L$ spectral quality indicator $\lambda'_L$ under known current channel state
-(`\ref{eq:lambda_main2}`). -/
+(`v1 Section IV-A`). -/
 noncomputable def currLambdaL [NeZero M] (ch : MarkovFadingChannel S M) (L : ℕ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty
     fun vSeq : Fin L → (S → Fin M) ↦ (Matrix.perronRoot (currWordProduct ch vSeq)) ^ (1 / (L : ℝ))
 lemma currLambdaL_def [NeZero M] (ch : MarkovFadingChannel S M) (L : ℕ) :
     currLambdaL ch L = Finset.univ.inf' Finset.univ_nonempty fun vSeq : Fin L → (S → Fin M) ↦
-    (Matrix.perronRoot (currWordProduct ch vSeq)) ^ (1 / (L : ℝ)) := rfl
+    (Matrix.perronRoot (currWordProduct ch vSeq)) ^ (1 / (L : ℝ)) := by rfl
 /-- Asymptotic spectral quality indicator $\lambda'_\infty = \liminf_{L\to\infty} \lambda'_L$
-under known current channel state (`\ref{eq:lambda_inf1}`). -/
+under known current channel state (`v1 Section IV-A`). -/
 noncomputable def currLambdaInf [NeZero M] (ch : MarkovFadingChannel S M) : ℝ :=
   Filter.liminf (currLambdaL ch) Filter.atTop
 lemma currLambdaInf_def [NeZero M] (ch : MarkovFadingChannel S M) :
-    currLambdaInf ch = Filter.liminf (currLambdaL ch) Filter.atTop := rfl
+    currLambdaInf ch = Filter.liminf (currLambdaL ch) Filter.atTop := by rfl
 theorem currLambdaL_nonneg [NeZero M] (ch : MarkovFadingChannel S M) (L : ℕ) :
     0 ≤ currLambdaL ch L := by
-  rw [currLambdaL_def, Finset.le_inf'_iff]
+  rw [currLambdaL_def ch, Finset.le_inf'_iff]
   exact fun vSeq _ ↦ Real.rpow_nonneg (perronRoot_nonneg _) _
 theorem currLambdaL_le_one [Nonempty S] [NeZero M] (ch : MarkovFadingChannel S M) (L : ℕ) :
     currLambdaL ch L ≤ 1 := by
@@ -251,7 +255,7 @@ theorem currWordProduct_opt_le [NeZero M] (ch : MarkovFadingChannel S M) {L : �
       (ih k j vTail) (pow_apply_nonneg (currErrMatrix_nonneg ch (currOptSel ch)) L k j)
       (currErrMatrix_nonneg ch (vSeq 0) i k)
 /-- Exact collapse $\lambda'_L = \rho(\mathbf{V}(\mathbf{v}^\star)\mathbf{M})$ for all
-$L \ge 1$ (`\ref{eq:lambda_inf1}`). -/
+$L \ge 1$ (`v1 Section IV-A`). -/
 theorem currLambdaL_eq [NeZero M] (ch : MarkovFadingChannel S M) {L : ℕ} (hL : 1 ≤ L) :
     currLambdaL ch L = Matrix.perronRoot (currErrMatrix ch (currOptSel ch)) := by
   have hL_pos : (0 : ℝ) < (L : ℝ) := Nat.cast_pos.mpr hL; refine le_antisymm ?_ ?_
@@ -276,12 +280,12 @@ theorem currLambdaInf_eq_perronRoot [NeZero M] (ch : MarkovFadingChannel S M) :
   have hev : currLambdaL ch =ᶠ[Filter.atTop] fun _ : ℕ ↦ Matrix.perronRoot (optErrMat ch) :=
     Filter.eventually_atTop.mpr ⟨1, fun L hL ↦ currLambdaL_eq ch hL⟩
   exact (tendsto_const_nhds.congr' hev.symm).liminf_eq
-/-- Identity $\lambda'_\infty = \lambda'_1$ (`\ref{eq:lambda_inf1}`). -/
+/-- Identity $\lambda'_\infty = \lambda'_1$ (`v1 Section IV-A`). -/
 theorem currLambdaInf_eq_currLambdaL_one [NeZero M] (ch : MarkovFadingChannel S M) :
     currLambdaInf ch = currLambdaL ch 1 := by
   rw [currLambdaInf_eq_perronRoot, currLambdaL_eq ch le_rfl]
 theorem currLambdaInf_nonneg [NeZero M] (ch : MarkovFadingChannel S M) : 0 ≤ currLambdaInf ch := by
-  rw [currLambdaInf_eq_perronRoot]; exact perronRoot_nonneg _
+  rw [currLambdaInf_eq_perronRoot ch]; exact perronRoot_nonneg _
 theorem currLambdaInf_le_one [Nonempty S] [NeZero M] (ch : MarkovFadingChannel S M) :
     currLambdaInf ch ≤ 1 := by
   rw [currLambdaInf_eq_currLambdaL_one]; exact currLambdaL_le_one ch 1
@@ -290,7 +294,7 @@ end KnownChannelMatricesAndIndicators
 
 section KnownChannelClosedLoop
 /-- One-step closed-loop AoI-and-channel transition PMF under Assumption 3
-(`\ref{ass:cur-channel}`): at slot $t$, current channel state `st.2 = h(t)` is known, packet
+(`v1 Assumption 3`): at slot $t$, current channel state `st.2 = h(t)` is known, packet
 reception outcomes depend on `st.2` and `π st.1 st.2`, and `h(t+1)` transitions via
 `ch.channelPMF st.2`. -/
 noncomputable def currClosedLoopStepPMF {N M : ℕ} (ch : MarkovFadingChannel S M)
@@ -300,14 +304,14 @@ noncomputable def currClosedLoopStepPMF {N M : ℕ} (ch : MarkovFadingChannel S 
 lemma currClosedLoopStepPMF_def {N M : ℕ} (ch : MarkovFadingChannel S M) (π : Policy N M S)
     (st : (Fin N → ℕ) × S) :
     currClosedLoopStepPMF ch π st = (jointOutcomePMF ch st.2 (π st.1 st.2)).bind fun γ ↦
-    (ch.channelPMF st.2).map fun s_next ↦ (fun n ↦ if γ n then 1 else st.1 n + 1, s_next) := rfl
-/-- Closed-loop Markov kernel under Assumption 3 (`\ref{ass:cur-channel}`). -/
+    (ch.channelPMF st.2).map fun s_next ↦ (fun n ↦ if γ n then 1 else st.1 n + 1, s_next) := by rfl
+/-- Closed-loop Markov kernel under `v1` Assumption 3. -/
 noncomputable def currClosedLoopKernel [MeasurableSpace S] [MeasurableSingletonClass S] {N M : ℕ}
     (ch : MarkovFadingChannel S M) (π : Policy N M S) :
     Kernel ((Fin N → ℕ) × S) ((Fin N → ℕ) × S) := Kernel.ofPMF (currClosedLoopStepPMF ch π)
 lemma currClosedLoopKernel_def [MeasurableSpace S] [MeasurableSingletonClass S] {N M : ℕ}
     (ch : MarkovFadingChannel S M) (π : Policy N M S) :
-    currClosedLoopKernel ch π = Kernel.ofPMF (currClosedLoopStepPMF ch π) := rfl
+    currClosedLoopKernel ch π = Kernel.ofPMF (currClosedLoopStepPMF ch π) := by rfl
 instance instIsMarkovKernelCurrClosedLoopKernel [MeasurableSpace S] [MeasurableSingletonClass S]
     {N M : ℕ} (ch : MarkovFadingChannel S M) (π : Policy N M S) :
     IsMarkovKernel (currClosedLoopKernel ch π) := by
@@ -321,7 +325,7 @@ noncomputable def currClosedLoopLaw [MeasurableSpace S] [MeasurableSingletonClas
 lemma currClosedLoopLaw_def [MeasurableSpace S] [MeasurableSingletonClass S] {N M : ℕ}
     (ch : MarkovFadingChannel S M) (π : Policy N M S) (μ₀ : PMF ((Fin N → ℕ) × S)) :
     currClosedLoopLaw ch π μ₀ =
-    TauCeti.Probability.markovChainLaw μ₀.toMeasure (currClosedLoopKernel ch π) := rfl
+    TauCeti.Probability.markovChainLaw μ₀.toMeasure (currClosedLoopKernel ch π) := by rfl
 instance instIsProbabilityMeasureCurrClosedLoopLaw [MeasurableSpace S] [MeasurableSingletonClass S]
     {N M : ℕ} (ch : MarkovFadingChannel S M) (π : Policy N M S) (μ₀ : PMF ((Fin N → ℕ) × S)) :
     IsProbabilityMeasure (currClosedLoopLaw ch π μ₀) := by
@@ -333,12 +337,14 @@ noncomputable def currClosedLoopDist {N M : ℕ} (ch : MarkovFadingChannel S M) 
   iteratedPMF (currClosedLoopStepPMF ch π) μ₀
 lemma currClosedLoopDist_def {N M : ℕ} (ch : MarkovFadingChannel S M) (π : Policy N M S)
     (μ₀ : PMF ((Fin N → ℕ) × S)) :
-    currClosedLoopDist ch π μ₀ = iteratedPMF (currClosedLoopStepPMF ch π) μ₀ := rfl
+    currClosedLoopDist ch π μ₀ = iteratedPMF (currClosedLoopStepPMF ch π) μ₀ := by rfl
 @[simp] lemma currClosedLoopDist_zero {N M : ℕ} (ch : MarkovFadingChannel S M) (π : Policy N M S)
-    (μ₀ : PMF ((Fin N → ℕ) × S)) : currClosedLoopDist ch π μ₀ 0 = μ₀ := rfl
+    (μ₀ : PMF ((Fin N → ℕ) × S)) : currClosedLoopDist ch π μ₀ 0 = μ₀ := by
+  rw [currClosedLoopDist_def ch, iteratedPMF_zero]
 @[simp] lemma currClosedLoopDist_succ {N M : ℕ} (ch : MarkovFadingChannel S M) (π : Policy N M S)
     (μ₀ : PMF ((Fin N → ℕ) × S)) (t : ℕ) : currClosedLoopDist ch π μ₀ (t + 1) =
-    (currClosedLoopDist ch π μ₀ t).bind (currClosedLoopStepPMF ch π) := rfl
+    (currClosedLoopDist ch π μ₀ t).bind (currClosedLoopStepPMF ch π) := by
+  rw [currClosedLoopDist_def ch, iteratedPMF_succ, ← currClosedLoopDist_def ch]
 theorem currClosedLoopDist_add {N M : ℕ} (ch : MarkovFadingChannel S M) (π : Policy N M S)
     (μ₀ : PMF ((Fin N → ℕ) × S)) (t k : ℕ) : currClosedLoopDist ch π μ₀ (t + k) =
     (currClosedLoopDist ch π μ₀ t).bind fun st ↦ currClosedLoopDist ch π (PMF.pure st) k := by
@@ -360,7 +366,7 @@ lemma currStepTraceMSE_def [MeasurableSpace S] [MeasurableSingletonClass S]
     {N M : ℕ} {l r : Type*} [Fintype l] (ch : MarkovFadingChannel S M) (π : Policy N M S)
     (μ₀ : PMF ((Fin N → ℕ) × S)) (p : DiscreteLTI l r) (n : Fin N) (t : ℕ) :
     currStepTraceMSE ch π μ₀ p n t =
-    ∫⁻ ω, ENNReal.ofReal (traceErr p ((ω t).1 n)) ∂(currClosedLoopLaw ch π μ₀) := rfl
+    ∫⁻ ω, ENNReal.ofReal (traceErr p ((ω t).1 n)) ∂(currClosedLoopLaw ch π μ₀) := by rfl
 theorem currStepTraceMSE_eq_lintegral_dist [MeasurableSpace S] [MeasurableSingletonClass S]
     {N M : ℕ} {l r : Type*} [Fintype l] (ch : MarkovFadingChannel S M) (π : Policy N M S)
     (μ₀ : PMF ((Fin N → ℕ) × S)) (p : DiscreteLTI l r) (n : Fin N) (t : ℕ) :
@@ -378,7 +384,7 @@ lemma currAvgMSE_def [MeasurableSpace S] [MeasurableSingletonClass S]
     (μ₀ : PMF ((Fin N → ℕ) × S)) (p : DiscreteLTI l r) (n : Fin N) :
     currAvgMSE ch π μ₀ p n = Filter.limsup
     (fun T : ℕ ↦ (∑ t ∈ Finset.range T, currStepTraceMSE ch π μ₀ p n t) / (T : ℝ≥0∞))
-    Filter.atTop := rfl
+    Filter.atTop := by rfl
 theorem currAvgMSE_le_of_stepTraceMSE_le [MeasurableSpace S] [MeasurableSingletonClass S]
     {N M : ℕ} {l r : Type*} [Fintype l] (ch : MarkovFadingChannel S M) (π : Policy N M S)
     (μ₀ : PMF ((Fin N → ℕ) × S)) (p : DiscreteLTI l r) (n : Fin N) (B : ℝ) (t₀ : ℕ)
@@ -444,7 +450,7 @@ theorem currAvgMSE_eq_top_of_tendsto_atTop [MeasurableSpace S] [MeasurableSingle
           ENNReal.div_le_div_right (hhalf.trans hsum_ge) _
   exact har.trans_le (Filter.le_limsup_of_frequently_le hev.frequently)
 /-- Average mean-square stability of policy `π` from initial state distribution `μ₀` under
-Assumption 3 (`\ref{ass:cur-channel}`). -/
+`v1` Assumption 3. -/
 def IsCurrStableUnder [MeasurableSpace S] [MeasurableSingletonClass S]
     {N M : ℕ} {l r : Fin N → Type*} [∀ n, Fintype (l n)]
     (ch : MarkovFadingChannel S M) (proc : (n : Fin N) → DiscreteLTI (l n) (r n))
@@ -454,9 +460,9 @@ lemma isCurrStableUnder_iff [MeasurableSpace S] [MeasurableSingletonClass S]
     {N M : ℕ} {l r : Fin N → Type*} [∀ n, Fintype (l n)]
     (ch : MarkovFadingChannel S M) (proc : (n : Fin N) → DiscreteLTI (l n) (r n))
     (π : Policy N M S) (μ₀ : PMF ((Fin N → ℕ) × S)) :
-    IsCurrStableUnder ch proc π μ₀ ↔ (∑ n : Fin N, currAvgMSE ch π μ₀ (proc n) n) < ⊤ := Iff.rfl
+    IsCurrStableUnder ch proc π μ₀ ↔ (∑ n : Fin N, currAvgMSE ch π μ₀ (proc n) n) < ⊤ := by rfl
 /-- Uniform mean-square stabilizability across all valid initial AoI and channel states under
-Assumption 3 (`\ref{theo:main1}`). -/
+`v1` Assumption 3 (`v1` Theorem 2). -/
 def IsCurrStabilizable [MeasurableSpace S] [MeasurableSingletonClass S]
     {N M : ℕ} {l r : Fin N → Type*} [∀ n, Fintype (l n)]
     (ch : MarkovFadingChannel S M) (proc : (n : Fin N) → DiscreteLTI (l n) (r n)) : Prop :=
@@ -467,7 +473,7 @@ lemma isCurrStabilizable_iff [MeasurableSpace S] [MeasurableSingletonClass S]
     (ch : MarkovFadingChannel S M) (proc : (n : Fin N) → DiscreteLTI (l n) (r n)) :
     IsCurrStabilizable ch proc ↔
     ∃ π : Policy N M S, ∀ (φ₀ : Fin N → ℕ) (_ : ∀ n, 1 ≤ φ₀ n) (s₀ : S),
-    IsCurrStableUnder ch proc π (PMF.pure (φ₀, s₀)) := Iff.rfl
+    IsCurrStableUnder ch proc π (PMF.pure (φ₀, s₀)) := by rfl
 /-- Stabilizability from a fixed initial AoI configuration `φ₀` and channel state `s₀` under
 Assumption 3. -/
 def IsCurrStabilizableAt [MeasurableSpace S] [MeasurableSingletonClass S]
@@ -479,7 +485,7 @@ lemma isCurrStabilizableAt_iff [MeasurableSpace S] [MeasurableSingletonClass S]
     {N M : ℕ} {l r : Fin N → Type*} [∀ n, Fintype (l n)]
     (ch : MarkovFadingChannel S M) (proc : (n : Fin N) → DiscreteLTI (l n) (r n))
     (φ₀ : Fin N → ℕ) (s₀ : S) : IsCurrStabilizableAt ch proc φ₀ s₀ ↔
-    ∃ π : Policy N M S, IsCurrStableUnder ch proc π (PMF.pure (φ₀, s₀)) := Iff.rfl
+    ∃ π : Policy N M S, IsCurrStableUnder ch proc π (PMF.pure (φ₀, s₀)) := by rfl
 private lemma lintegral_toMeasure_finset_sum {α ι : Type*} [Countable α] [MeasurableSpace α]
     [MeasurableSingletonClass α] (p : PMF α) (s : Finset ι) (f : ι → α → ℝ≥0∞) :
     ∫⁻ x, ∑ i ∈ s, f i x ∂p.toMeasure = ∑ i ∈ s, ∫⁻ x, f i x ∂p.toMeasure := by
@@ -677,8 +683,8 @@ private lemma sum_Icc_rpow_le_range {ρ : ℝ} (hρ : 0 ≤ ρ) (L a : ℕ) :
   rw [hsub]
   exact Finset.sum_le_sum_of_subset_of_nonneg
     (Finset.range_mono (Nat.min_le_right L a)) fun _ _ _ ↦ by positivity
-/-- Necessity of Theorem 2 (`\ref{theo:main1}`): if a policy stabilizes all processes from an
-initial state `(φ₀, s₀)` under Assumption 3 (`\ref{ass:cur-channel}`), then
+/-- Necessity of `v1` Theorem 2: if a policy stabilizes all processes from an
+initial state `(φ₀, s₀)` under `v1` Assumption 3, then
 $\rho_{\max}^2 \lambda'_\infty < 1$. -/
 theorem theorem_2_necessity [Nonempty S]
     [MeasurableSpace S] [MeasurableSingletonClass S] {N M : ℕ} [NeZero N] [NeZero M]
@@ -801,14 +807,14 @@ theorem maxAoISensor_spec {N : ℕ} [NeZero N] (φ : Fin N → ℕ) :
 theorem le_maxAoISensor {N : ℕ} [NeZero N] (φ : Fin N → ℕ) (k : Fin N) :
     φ k ≤ φ (maxAoISensor φ) := by
   rw [← maxAoISensor_spec φ]; exact Finset.le_sup' φ (Finset.mem_univ k)
-/-- Stabilizing stationary scheduling policy under Assumption 3 (`\ref{ass:cur-channel}`):
+/-- Stabilizing stationary scheduling policy under `v1` Assumption 3:
 persistently schedules a maximum-AoI sensor on the state-wise optimal channel `currOptSel ch s`. -/
 noncomputable def currStabilizingPolicy {N M : ℕ} [NeZero N] [NeZero M]
     (ch : MarkovFadingChannel S M) : Policy N M S :=
   fun φ s ↦ AdmissibleAction.single N M (maxAoISensor φ) (currOptSel ch s)
 lemma currStabilizingPolicy_def {N M : ℕ} [NeZero N] [NeZero M] (ch : MarkovFadingChannel S M) :
     currStabilizingPolicy ch =
-    fun φ s ↦ AdmissibleAction.single N M (maxAoISensor φ) (currOptSel ch s) := rfl
+    fun φ s ↦ AdmissibleAction.single N M (maxAoISensor φ) (currOptSel ch s) := by rfl
 private noncomputable abbrev optDist {N M : ℕ} [NeZero N] [NeZero M]
     (ch : MarkovFadingChannel S M) (φ : Fin N → ℕ) (s : S) (K : ℕ) : PMF ((Fin N → ℕ) × S) :=
   currClosedLoopDist ch (currStabilizingPolicy ch) (PMF.pure (φ, s)) K
@@ -1373,9 +1379,9 @@ private theorem theorem_2_sufficiency_policy
     exact (currAvgMSE_le_of_stepTraceMSE_le ch (currStabilizingPolicy ch) (PMF.pure (φ₀, s₀))
       (proc n) n B_tot 0 (fun t ht ↦ absurd ht (Nat.not_lt_zero t))
       (fun t _ ↦ hstep_bound t)).trans_lt ENNReal.ofReal_lt_top
-/-- Sufficiency of Theorem 2 (`\ref{theo:main1}`): if $\rho_{\max}^2 \lambda'_\infty < 1$, then
+/-- Sufficiency of `v1` Theorem 2: if $\rho_{\max}^2 \lambda'_\infty < 1$, then
 the persistent maximum-AoI policy `currStabilizingPolicy ch` stabilizes all processes from every
-valid initial state under Assumption 3 (`\ref{ass:cur-channel}`). -/
+valid initial state under `v1` Assumption 3. -/
 theorem theorem_2_sufficiency
     [MeasurableSpace S] [MeasurableSingletonClass S] {N M : ℕ} [NeZero N] [NeZero M]
     {l r : Fin N → Type*} [∀ n, Fintype (l n)]
@@ -1383,7 +1389,7 @@ theorem theorem_2_sufficiency
     (hcond : rhoMax proc ^ 2 * currLambdaInf ch < 1) : IsCurrStabilizable ch proc :=
   ⟨currStabilizingPolicy ch, theorem_2_sufficiency_policy ch proc hcond⟩
 /-- Pointwise necessary and sufficient stability condition under Assumption 3
-(`\ref{theo:main1}`): from any valid initial state `(φ₀, s₀)`, stabilizability holds if and only
+(`v1 Theorem 2`): from any valid initial state `(φ₀, s₀)`, stabilizability holds if and only
 if $\rho_{\max}^2 \lambda'_\infty < 1$. -/
 theorem theorem_2_at_iff [Nonempty S]
     [MeasurableSpace S] [MeasurableSingletonClass S] {N M : ℕ} [NeZero N] [NeZero M]
@@ -1393,7 +1399,7 @@ theorem theorem_2_at_iff [Nonempty S]
     IsCurrStabilizableAt ch proc φ₀ s₀ ↔ rhoMax proc ^ 2 * currLambdaInf ch < 1 :=
   ⟨fun ⟨π, hstab⟩ ↦ theorem_2_necessity ch proc π φ₀ s₀ hstab,
    fun hcond ↦ ⟨currStabilizingPolicy ch, theorem_2_sufficiency_policy ch proc hcond φ₀ hφ₀ s₀⟩⟩
-/-- Uniform necessary and sufficient stability condition under Assumption 3 (`\ref{theo:main1}`):
+/-- Uniform necessary and sufficient stability condition under `v1` Assumption 3 (`v1` Theorem 2):
 the multi-sensor remote estimator is mean-square stabilizable if and only if
 $\rho_{\max}^2 \lambda'_\infty < 1$. -/
 theorem theorem_2_iff [Nonempty S]
@@ -1407,7 +1413,7 @@ theorem theorem_2_iff [Nonempty S]
 end Theorem2Sufficiency
 section Remarks4And5
 /-- Repaired entrywise comparison $\mathbf{M}\mathbf{V}(\mathbf{v}^\star) \le
-\mathbf{E}(\mathbf{v})$ (`\ref{coro:compare}`, Remark 4, `draft_v1.tex` L962–979). -/
+\mathbf{E}(\mathbf{v})$ (`v1` Remark 4, L962–979). -/
 theorem transMat_mul_currDiagMat_opt_le_errMatrix {M : ℕ} [NeZero M]
     (ch : MarkovFadingChannel S M) (v : S → Fin M) (i j : S) :
     (ch.transMat * currDiagMat ch (currOptSel ch)) i j ≤ errMatrix ch v i j := by
@@ -1434,8 +1440,7 @@ private lemma pow_transMat_mul_currDiagMat_opt_le_wordProduct {M : ℕ} [NeZero 
       (transMat_mul_currDiagMat_opt_le_errMatrix ch (vSeq 0) i k) (ih k j vTail)
       (pow_apply_nonneg (transMat_mul_currDiagMat_opt_nonneg ch) L k j)
       (errMatrix_nonneg ch (vSeq 0) i k)
-/-- Comparison $\lambda'_L \le \lambda_L$ for all $L \ge 1$ (`\ref{coro:compare}`,
-`\ref{eq:compare}`, Remark 4, `draft_v1.tex` L962–979). -/
+/-- Comparison $\lambda'_L \le \lambda_L$ for all $L \ge 1$ (`v1` Remark 4, L962–979). -/
 theorem remark_4_currLambdaL_le_lambdaL {M : ℕ} [NeZero M]
     (ch : MarkovFadingChannel S M) {L : ℕ} (hL : 1 ≤ L) : currLambdaL ch L ≤ lambdaL ch L := by
   have hL_pos : (0 : ℝ) < (L : ℝ) := Nat.cast_pos.mpr hL
@@ -1448,8 +1453,8 @@ theorem remark_4_currLambdaL_le_lambdaL {M : ℕ} [NeZero M]
   have hrpow := Real.rpow_le_rpow (z := 1 / (L : ℝ))
     (Real.rpow_nonneg (perronRoot_nonneg (optErrMat ch)) (L : ℝ)) hentry (by positivity)
   rwa [← Real.rpow_mul (perronRoot_nonneg _), mul_one_div_cancel hL_pos.ne', Real.rpow_one] at hrpow
-/-- Asymptotic spectral comparison $\lambda'_\infty \le \lambda_\infty$ (`\ref{coro:compare}`,
-Remark 4, `draft_v1.tex` L962–979). -/
+/-- Asymptotic spectral comparison $\lambda'_\infty \le \lambda_\infty$
+(`v1` Remark 4, L962–979). -/
 theorem remark_4_currLambdaInf_le_lambdaInf [Nonempty S] {M : ℕ} [NeZero M]
     (ch : MarkovFadingChannel S M) : currLambdaInf ch ≤ lambdaInf ch := by
   rw [currLambdaInf_eq_perronRoot, lambdaInf_eq_iInf]
@@ -1471,7 +1476,7 @@ theorem currLambdaInf_single_channel_eq_lambdaInf [Nonempty S] (ch : MarkovFadin
     ext i j; simp [currDiagMat_def]
   rw [currLambdaInf_eq_perronRoot, hsel, currErrMatrix_def, perronRoot_mul_comm, hmul,
     ← lambdaInf_single_channel]
-/-- Single-sensor, single-channel specialization (`Remark 5`, `draft_v1.tex` L980–987): Theorem 1
+/-- Single-sensor, single-channel specialization (`v1` Remark 5, L980–987): Theorem 1
 reduces to $\rho(\mathbf{A}_0)^2 \rho(\mathbf{E}(\mathbf{0})) < 1$, and known-current and
 known-previous channel-state stabilizability coincide when $N = M = 1$. -/
 theorem remark_5_single_sensor_iff [Nonempty S]
@@ -1484,4 +1489,8 @@ theorem remark_5_single_sensor_iff [Nonempty S]
   ⟨theorem_1_single_sensor_single_channel_iff ch proc, by
     rw [theorem_2_iff, currLambdaInf_single_channel_eq_lambdaInf, theorem_1_iff]⟩
 end Remarks4And5
+attribute [nolint defsWithUnderscore] currDiagMat currSuccDiagMat currErrMatrix currSuccMatrix
+  currWordProduct currLambdaL currLambdaInf currOptSel currClosedLoopStepPMF currClosedLoopKernel
+  currClosedLoopLaw currClosedLoopDist currStepTraceMSE currAvgMSE IsCurrStableUnder
+  IsCurrStabilizable IsCurrStabilizableAt maxAoISensor currStabilizingPolicy
 end Papers.arxiv_2104_04181

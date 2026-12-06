@@ -8,8 +8,9 @@ provided without warranties (see https://creativecommons.org/licenses/by/4.0/leg
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
 no endorsement by the original authors is implied. See README.md. -/
 
-public import Papers.arxiv_2102_07464.ConditionalEssInf
 public import Papers.arxiv_2102_07464.ValueFunctions
+
+import Papers.arxiv_2102_07464.ConditionalEssInf
 
 /-!
 # Value Process Substitution and Terminal Boundary Identities
@@ -17,15 +18,15 @@ public import Papers.arxiv_2102_07464.ValueFunctions
 This module proves the substitution theorems connecting the measurable intermediate value
 functions `stageLittleV` and `stageBigV` with conditional essential infima when evaluated along
 measurable or nonanticipative control processes, together with the terminal boundary identity
-$v_T = v$ (`\label{eq:7-2}`) from Section 4.3 of Paul Dommel and Alois Pichler,
+$v_T = v$ (Eq. (4.10)) from Section 4.3 of Paul Dommel and Alois Pichler,
 *Foundations of Multistage Stochastic Programming* (`arXiv:2102.07464v1`).
 
 ## Main declarations
 
-- **Substitution identities (`\label{eq:18}`)**: `stageCondExpFun_subst`,
+- **Substitution identities (Eq. (4.11))**: `stageCondExpFun_subst`,
   `stageLittleV_comp_eq_familyEssInf`, `valueProcessLittle_eq_familyEssInf`,
   `stageBigV_comp_eq_familyEssInf`, `valueProcessBig_eq_familyEssInf`.
-- **Terminal identity (`\label{eq:7-2}`)**: `stageLittleV_terminal`,
+- **Terminal identity (Eq. (4.10))**: `stageLittleV_terminal`,
   `valueProcessLittle_terminal`.
 
 ## Source correspondence
@@ -33,8 +34,8 @@ $v_T = v$ (`\label{eq:7-2}`) from Section 4.3 of Paul Dommel and Alois Pichler,
 Source file: `dynamicEquations2021Feb.tex` (`arXiv:2102.07464v1`,
 Sections 4.2–4.3):
 
-- Equation (`\label{eq:7-2}`): `stageLittleV_terminal`, `valueProcessLittle_terminal`.
-- Equation (`\label{eq:18}`): `stageBigV_comp_eq_familyEssInf`, `valueProcessBig_eq_familyEssInf`.
+- Eq. (4.10): `stageLittleV_terminal`, `valueProcessLittle_terminal`.
+- Eq. (4.11): `stageBigV_comp_eq_familyEssInf`, `valueProcessBig_eq_familyEssInf`.
 -/
 
 public section
@@ -480,7 +481,7 @@ theorem stageBigV_comp_eq_familyEssInf (h𝒰_na : ∀ u ∈ 𝒰, IsNonanticipa
 
 /-- Substitution of a nonanticipative control process `U ◁ X` into `valueProcessBig`:
 `valueProcessBig P X v 𝒰 ht U` agrees `P`-almost everywhere with the conditional essential infimum
-over `u ∈ 𝒰` of `v_t(X_{:t}, U_{:t-1}, u_t(X))` (first dynamic equation `\label{eq:18}`). -/
+over `u ∈ 𝒰` of `v_t(X_{:t}, U_{:t-1}, u_t(X))` (first dynamic equation Eq. (4.11)). -/
 theorem valueProcessBig_eq_familyEssInf (h𝒰_na : ∀ u ∈ 𝒰, IsNonanticipativePolicy u) (hL1 : ∃ L :
     (Fin (t + 1) → ℝ) → ℝ, AEMeasurable L (prefixLaw P X t ht) ∧ ∀ u ∈ 𝒰, L ≤ᵐ[prefixLaw P X t ht]
     fun x ↦ stageLittleV P X v 𝒰 ht x (snocPrefix 0 (policyStageFun t ht u x))) {U : Ω → Fin (T +
@@ -502,7 +503,7 @@ theorem valueProcessBig_eq_familyEssInf (h𝒰_na : ∀ u ∈ 𝒰, IsNonanticip
   · simp_rw [← hg_eq]; rfl
 end StageSub
 
-/-- Terminal boundary identity for $v_T$ (eq. `\label{eq:7-2}`): at $t = T$,
+/-- Terminal boundary identity for $v_T$ (Eq. (4.10)): at $t = T$,
 `stageLittleV P X v 𝒰 le_rfl` agrees with `v` simultaneously for all control vectors `u`,
 `P.map X`-almost everywhere. -/
 theorem stageLittleV_terminal (h𝒰_meas : ∀ u ∈ 𝒰, Measurable u) (hInt0 : ∀ u ∈ 𝒰, Integrable (fun
@@ -554,7 +555,7 @@ theorem stageLittleV_terminal (h𝒰_meas : ∀ u ∈ 𝒰, Measurable u) (hInt0
   exact tendsto_nhds_unique (((continuous_stageLittleV P X v 𝒰 le_rfl x).tendsto u |>.comp
     hr_lim).congr fun k ↦ hx (r k)) ((hv_hold.continuous_u x).tendsto u |>.comp hr_lim)
 
-/-- Terminal boundary identity for the value process $\boldsymbol{v}_T^U$ (eq. `\label{eq:7-2}`):
+/-- Terminal boundary identity for the value process $\boldsymbol{v}_T^U$ (Eq. (4.10)):
 $\boldsymbol{v}_T^U = v(X, U)$ $P$-almost surely for any process `U`. -/
 theorem valueProcessLittle_terminal (h𝒰_meas : ∀ u ∈ 𝒰, Measurable u) (hInt0 : ∀ u ∈ 𝒰, Integrable
     (fun ω ↦ v (X ω) (concatPrefixSuffix le_rfl 0 (suffixVec T le_rfl (u (X ω))))) P) (hL0 : ∃ L :

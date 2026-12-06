@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vojtech Dvorak, Ohad Klein, "Probability
-   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005,
+   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005v2,
    https://arxiv.org/abs/2104.10005, DOI: https://doi.org/10.1137/21m1428212. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.Tactic
 # High-Dimensional Rademacher Sum Bounds and Dimension Constants
 
 This module formalizes the high-dimensional Rademacher sum bounds and dimension-dependent
-Tomaszewski and Oleszkiewicz constants for `arXiv:2104.10005` under standard Lean axioms:
+Tomaszewski and Oleszkiewicz constants for `arXiv:2104.10005v2` under standard Lean axioms:
 
 - **Vector Rademacher sums and law bridge**: `vecCubeRademacherSum`, its second-moment identity
   `integral_norm_sq_vecCubeRademacherSum`, and pushforward law equivalence
@@ -41,11 +41,9 @@ Tomaszewski and Oleszkiewicz constants for `arXiv:2104.10005` under standard Lea
 ## Source correspondence
 
 - `editedarxivjune.tex`:
-  - Introduction, Theorem 1.4 (`\label{thm:intro-dim}`, lines 134–139): `thm_intro_dim`,
-    `thm_intro_dim_fin`.
-  - Section 7 (`\label{sec7}`, lines 1377–1432):
-    - Proposition 7.1 (`\label{prop:0.035}`, lines 1384–1416) and `\eqref{eq:75}`,
-      `\eqref{eq:76}`, `\eqref{eq:78}`: `highDimBound`, `highDimBound_gt`,
+  - Introduction, Theorem 1.4 (lines 134–139): `thm_intro_dim`, `thm_intro_dim_fin`.
+  - Section 7 (lines 1377–1432):
+    - Proposition 7.1 (lines 1384–1416) and Eqs. (47)–(49): `highDimBound`, `highDimBound_gt`,
       `cubeLpNorm_one_sq_le_four_mul_cubeProb_mul_cubeLpNorm_two_sq`, `prop_0_035_cube`,
       `prop_0_035`.
     - High-dimensional constants $T_d, O_d$ and explicit witnesses (lines 1420–1431):

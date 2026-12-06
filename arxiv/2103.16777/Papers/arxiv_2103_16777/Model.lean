@@ -78,10 +78,13 @@ fixed-point classification across all real values of the bifurcation parameter `
 
 ## Formalization Notes
 
-None.
+- Section 2 (`20210331_arXiv.tex:388–390`): the preprint writes that for `B ≤ 0`, `fixedPtII B`
+  is a fixed point whereas `fixedPtI B` is not; at `B = 0`, `fixedPtI 0 = fixedPtII 0 = (0, 0)`
+  coincides with `fixedPtII 0` and is the unique fixed point (`isFixedPt_fixedPtI_iff_of_nonpos`,
+  `not_isFixedPt_fixedPtI_of_neg`, `isFixedPt_iff_of_nonpos`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_16777
 
@@ -91,6 +94,7 @@ section CoordinateBridges
 
 /-- Linear equivalence identifying the planar state space `ℝ × ℝ` with coordinate vectors
 `Fin 2 → ℝ`. -/
+@[nolint defsWithUnderscore]
 def planeToFin2 : (ℝ × ℝ) ≃ₗ[ℝ] (Fin 2 → ℝ) where
   toFun p := ![p.1, p.2]
   invFun v := (v 0, v 1)
@@ -101,19 +105,20 @@ def planeToFin2 : (ℝ × ℝ) ≃ₗ[ℝ] (Fin 2 → ℝ) where
 
 /-- Evaluation of `planeToFin2` on `p : ℝ × ℝ`. -/
 @[simp]
-theorem planeToFin2_apply (p : ℝ × ℝ) : planeToFin2 p = ![p.1, p.2] := rfl
+theorem planeToFin2_apply (p : ℝ × ℝ) : planeToFin2 p = ![p.1, p.2] := by rfl
 
 /-- Evaluation of `planeToFin2.symm` on `v : Fin 2 → ℝ`. -/
 @[simp]
-theorem planeToFin2_symm_apply (v : Fin 2 → ℝ) : planeToFin2.symm v = (v 0, v 1) := rfl
+theorem planeToFin2_symm_apply (v : Fin 2 → ℝ) : planeToFin2.symm v = (v 0, v 1) := by rfl
 
 /-- First coordinate of `planeToFin2 p`. -/
-theorem planeToFin2_apply_zero (p : ℝ × ℝ) : planeToFin2 p 0 = p.1 := rfl
+theorem planeToFin2_apply_zero (p : ℝ × ℝ) : planeToFin2 p 0 = p.1 := by rfl
 
 /-- Second coordinate of `planeToFin2 p`. -/
-theorem planeToFin2_apply_one (p : ℝ × ℝ) : planeToFin2 p 1 = p.2 := rfl
+theorem planeToFin2_apply_one (p : ℝ × ℝ) : planeToFin2 p 1 = p.2 := by rfl
 
 /-- Continuous linear equivalence identifying `ℝ × ℝ` with `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def planeToEuclidean : (ℝ × ℝ) ≃L[ℝ] EuclideanSpace ℝ (Fin 2) :=
   ContinuousLinearEquiv.trans
     { toLinearEquiv := planeToFin2
@@ -123,20 +128,20 @@ noncomputable def planeToEuclidean : (ℝ × ℝ) ≃L[ℝ] EuclideanSpace ℝ (
     (EuclideanSpace.equiv (Fin 2) ℝ).symm
 
 /-- Evaluation of `planeToEuclidean` on `p : ℝ × ℝ` in `EuclideanSpace ℝ (Fin 2)` notation. -/
-theorem planeToEuclidean_apply (p : ℝ × ℝ) : planeToEuclidean p = !₂[p.1, p.2] := rfl
+theorem planeToEuclidean_apply (p : ℝ × ℝ) : planeToEuclidean p = !₂[p.1, p.2] := by rfl
 
 /-- First coordinate evaluation of `planeToEuclidean p`. -/
 @[simp]
-theorem planeToEuclidean_apply_zero (p : ℝ × ℝ) : (planeToEuclidean p) 0 = p.1 := rfl
+theorem planeToEuclidean_apply_zero (p : ℝ × ℝ) : (planeToEuclidean p) 0 = p.1 := by rfl
 
 /-- Second coordinate evaluation of `planeToEuclidean p`. -/
 @[simp]
-theorem planeToEuclidean_apply_one (p : ℝ × ℝ) : (planeToEuclidean p) 1 = p.2 := rfl
+theorem planeToEuclidean_apply_one (p : ℝ × ℝ) : (planeToEuclidean p) 1 = p.2 := by rfl
 
 /-- Evaluation of `planeToEuclidean.symm` on `v : EuclideanSpace ℝ (Fin 2)`. -/
 @[simp]
 theorem planeToEuclidean_symm_apply (v : EuclideanSpace ℝ (Fin 2)) :
-    planeToEuclidean.symm v = (v 0, v 1) := rfl
+    planeToEuclidean.symm v = (v 0, v 1) := by rfl
 
 /-- Squared Euclidean norm of `planeToEuclidean p` in terms of planar coordinates. -/
 @[simp]
@@ -159,30 +164,32 @@ section EvolutionOperator
 
 /-- One-step evolution map `F(x, y) = (y + max 0 (2 * x), B - max 0 (2 * x))` of the ultradiscrete
 Hopf normal-form model with bifurcation parameter `B : ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def ultradiscreteHopfStep (B : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (p.2 + max 0 (2 * p.1), B - max 0 (2 * p.1))
 
 /-- Explicit defining equation for `ultradiscreteHopfStep`. -/
 theorem ultradiscreteHopfStep_def (B : ℝ) (p : ℝ × ℝ) :
-    ultradiscreteHopfStep B p = (p.2 + max 0 (2 * p.1), B - max 0 (2 * p.1)) := rfl
+    ultradiscreteHopfStep B p = (p.2 + max 0 (2 * p.1), B - max 0 (2 * p.1)) := by rfl
 
 /-- Equational evaluation of `ultradiscreteHopfStep`. -/
 @[simp, grind =]
 theorem ultradiscreteHopfStep_apply (B : ℝ) (p : ℝ × ℝ) :
-    ultradiscreteHopfStep B p = (p.2 + max 0 (2 * p.1), B - max 0 (2 * p.1)) := rfl
+    ultradiscreteHopfStep B p = (p.2 + max 0 (2 * p.1), B - max 0 (2 * p.1)) := by rfl
 
 /-- Discrete-time trajectory `n ↦ (ultradiscreteHopfStep B)^[n] p` starting from `p : ℝ × ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def ultradiscreteHopfOrbit (B : ℝ) (p : ℝ × ℝ) (n : ℕ) : ℝ × ℝ :=
   (ultradiscreteHopfStep B)^[n] p
 
 /-- Explicit defining equation for `ultradiscreteHopfOrbit`. -/
 theorem ultradiscreteHopfOrbit_def (B : ℝ) (p : ℝ × ℝ) (n : ℕ) :
-    ultradiscreteHopfOrbit B p n = (ultradiscreteHopfStep B)^[n] p := rfl
+    ultradiscreteHopfOrbit B p n = (ultradiscreteHopfStep B)^[n] p := by rfl
 
 /-- At step `0`, `ultradiscreteHopfOrbit B p 0` equals the initial state `p`. -/
 @[simp]
 theorem ultradiscreteHopfOrbit_zero (B : ℝ) (p : ℝ × ℝ) :
-    ultradiscreteHopfOrbit B p 0 = p := rfl
+    ultradiscreteHopfOrbit B p 0 = p := by rfl
 
 /-- Recurrence relation `x_{n+1} = F(x_n)` along `ultradiscreteHopfOrbit`. -/
 theorem ultradiscreteHopfOrbit_succ (B : ℝ) (p : ℝ × ℝ) (n : ℕ) :
@@ -211,39 +218,44 @@ end EvolutionOperator
 section PhasePlaneRegions
 
 /-- Right open half-plane `regionI = {(x, y) | 0 < x}` where the max-plus nonlinearity is active. -/
+@[expose, nolint defsWithUnderscore]
 def regionI : Set (ℝ × ℝ) := {p | 0 < p.1}
 
 /-- Left closed half-plane `regionII = {(x, y) | x ≤ 0}` where `max 0 (2 * x) = 0`. -/
+@[expose, nolint defsWithUnderscore]
 def regionII : Set (ℝ × ℝ) := {p | p.1 ≤ 0}
 
 /-- Third-quadrant closed subregion `regionII₁ = {(x, y) | x ≤ 0 ∧ y ≤ 0}` of `regionII`. -/
+@[expose, nolint defsWithUnderscore]
 def regionII₁ : Set (ℝ × ℝ) := {p | p.1 ≤ 0 ∧ p.2 ≤ 0}
 
 /-- Second-quadrant subregion `regionII₂ = {(x, y) | x ≤ 0 ∧ 0 < y}` of `regionII`. -/
+@[expose, nolint defsWithUnderscore]
 def regionII₂ : Set (ℝ × ℝ) := {p | p.1 ≤ 0 ∧ 0 < p.2}
 
 /-- Horizontal line `lineB B = {(x, y) | y = B}` receiving every step from `regionII`. -/
+@[expose, nolint defsWithUnderscore]
 def lineB (B : ℝ) : Set (ℝ × ℝ) := {p | p.2 = B}
 
 /-- Membership characterization for `regionI`. -/
 @[simp, grind =]
-theorem mem_regionI_iff {p : ℝ × ℝ} : p ∈ regionI ↔ 0 < p.1 := Iff.rfl
+theorem mem_regionI_iff {p : ℝ × ℝ} : p ∈ regionI ↔ 0 < p.1 := by exact Iff.rfl
 
 /-- Membership characterization for `regionII`. -/
 @[simp, grind =]
-theorem mem_regionII_iff {p : ℝ × ℝ} : p ∈ regionII ↔ p.1 ≤ 0 := Iff.rfl
+theorem mem_regionII_iff {p : ℝ × ℝ} : p ∈ regionII ↔ p.1 ≤ 0 := by exact Iff.rfl
 
 /-- Membership characterization for `regionII₁`. -/
 @[simp, grind =]
-theorem mem_regionII₁_iff {p : ℝ × ℝ} : p ∈ regionII₁ ↔ p.1 ≤ 0 ∧ p.2 ≤ 0 := Iff.rfl
+theorem mem_regionII₁_iff {p : ℝ × ℝ} : p ∈ regionII₁ ↔ p.1 ≤ 0 ∧ p.2 ≤ 0 := by exact Iff.rfl
 
 /-- Membership characterization for `regionII₂`. -/
 @[simp, grind =]
-theorem mem_regionII₂_iff {p : ℝ × ℝ} : p ∈ regionII₂ ↔ p.1 ≤ 0 ∧ 0 < p.2 := Iff.rfl
+theorem mem_regionII₂_iff {p : ℝ × ℝ} : p ∈ regionII₂ ↔ p.1 ≤ 0 ∧ 0 < p.2 := by exact Iff.rfl
 
 /-- Membership characterization for `lineB`. -/
 @[simp, grind =]
-theorem mem_lineB_iff {B : ℝ} {p : ℝ × ℝ} : p ∈ lineB B ↔ p.2 = B := Iff.rfl
+theorem mem_lineB_iff {B : ℝ} {p : ℝ × ℝ} : p ∈ lineB B ↔ p.2 = B := by exact Iff.rfl
 
 /-- `regionI` and `regionII` cover the entire planar state space `ℝ × ℝ`. -/
 theorem regionI_union_regionII : regionI ∪ regionII = Set.univ := by
@@ -289,6 +301,7 @@ end PhasePlaneRegions
 section PiecewiseAffineAndMatrix
 
 /-- Linear-part `2 × 2` matrix `[[2, 1], [-2, 0]]` governing `regionI`. -/
+@[nolint defsWithUnderscore]
 def regionIMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦
     match i, j with
@@ -298,18 +311,19 @@ def regionIMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
     | 1, 1 => 0
 
 @[simp]
-theorem regionIMatrix_zero_zero : regionIMatrix 0 0 = 2 := rfl
+theorem regionIMatrix_zero_zero : regionIMatrix 0 0 = 2 := by rfl
 
 @[simp]
-theorem regionIMatrix_zero_one : regionIMatrix 0 1 = 1 := rfl
+theorem regionIMatrix_zero_one : regionIMatrix 0 1 = 1 := by rfl
 
 @[simp]
-theorem regionIMatrix_one_zero : regionIMatrix 1 0 = -2 := rfl
+theorem regionIMatrix_one_zero : regionIMatrix 1 0 = -2 := by rfl
 
 @[simp]
-theorem regionIMatrix_one_one : regionIMatrix 1 1 = 0 := rfl
+theorem regionIMatrix_one_one : regionIMatrix 1 1 = 0 := by rfl
 
 /-- Linear-part `2 × 2` nilpotent matrix `[[0, 1], [0, 0]]` governing `regionII`. -/
+@[nolint defsWithUnderscore]
 def regionIIMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦
     match i, j with
@@ -319,64 +333,68 @@ def regionIIMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
     | 1, 1 => 0
 
 @[simp]
-theorem regionIIMatrix_zero_zero : regionIIMatrix 0 0 = 0 := rfl
+theorem regionIIMatrix_zero_zero : regionIIMatrix 0 0 = 0 := by rfl
 
 @[simp]
-theorem regionIIMatrix_zero_one : regionIIMatrix 0 1 = 1 := rfl
+theorem regionIIMatrix_zero_one : regionIIMatrix 0 1 = 1 := by rfl
 
 @[simp]
-theorem regionIIMatrix_one_zero : regionIIMatrix 1 0 = 0 := rfl
+theorem regionIIMatrix_one_zero : regionIIMatrix 1 0 = 0 := by rfl
 
 @[simp]
-theorem regionIIMatrix_one_one : regionIIMatrix 1 1 = 0 := rfl
+theorem regionIIMatrix_one_one : regionIIMatrix 1 1 = 0 := by rfl
 
 /-- Affine evolution map `(x, y) ↦ (2 * x + y, -2 * x + B)` active on `regionI`. -/
+@[nolint defsWithUnderscore]
 def regionIAffine (B : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (2 * p.1 + p.2, -2 * p.1 + B)
 
 /-- Explicit defining equation for `regionIAffine`. -/
 theorem regionIAffine_def (B : ℝ) (p : ℝ × ℝ) :
-    regionIAffine B p = (2 * p.1 + p.2, -2 * p.1 + B) := rfl
+    regionIAffine B p = (2 * p.1 + p.2, -2 * p.1 + B) := by rfl
 
 /-- Equational evaluation of `regionIAffine`. -/
 @[simp, grind =]
 theorem regionIAffine_apply (B : ℝ) (p : ℝ × ℝ) :
-    regionIAffine B p = (2 * p.1 + p.2, -2 * p.1 + B) := rfl
+    regionIAffine B p = (2 * p.1 + p.2, -2 * p.1 + B) := by rfl
 
 /-- Affine evolution map `(x, y) ↦ (y, B)` active on `regionII`. -/
+@[nolint defsWithUnderscore]
 def regionIIAffine (B : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (p.2, B)
 
 /-- Explicit defining equation for `regionIIAffine`. -/
 theorem regionIIAffine_def (B : ℝ) (p : ℝ × ℝ) :
-    regionIIAffine B p = (p.2, B) := rfl
+    regionIIAffine B p = (p.2, B) := by rfl
 
 /-- Equational evaluation of `regionIIAffine`. -/
 @[simp, grind =]
 theorem regionIIAffine_apply (B : ℝ) (p : ℝ × ℝ) :
-    regionIIAffine B p = (p.2, B) := rfl
+    regionIIAffine B p = (p.2, B) := by rfl
 
 /-- Virtual or realized fixed point `(B, -B)` of the `regionI` affine branch. -/
+@[nolint defsWithUnderscore]
 def fixedPtI (B : ℝ) : ℝ × ℝ :=
   (B, -B)
 
 /-- Explicit defining equation for `fixedPtI`. -/
-theorem fixedPtI_def (B : ℝ) : fixedPtI B = (B, -B) := rfl
+theorem fixedPtI_def (B : ℝ) : fixedPtI B = (B, -B) := by rfl
 
 /-- Equational evaluation of `fixedPtI`. -/
 @[simp, grind =]
-theorem fixedPtI_apply (B : ℝ) : fixedPtI B = (B, -B) := rfl
+theorem fixedPtI_apply (B : ℝ) : fixedPtI B = (B, -B) := by rfl
 
 /-- Fixed point `(B, B)` of the `regionII` affine branch. -/
+@[nolint defsWithUnderscore]
 def fixedPtII (B : ℝ) : ℝ × ℝ :=
   (B, B)
 
 /-- Explicit defining equation for `fixedPtII`. -/
-theorem fixedPtII_def (B : ℝ) : fixedPtII B = (B, B) := rfl
+theorem fixedPtII_def (B : ℝ) : fixedPtII B = (B, B) := by rfl
 
 /-- Equational evaluation of `fixedPtII`. -/
 @[simp, grind =]
-theorem fixedPtII_apply (B : ℝ) : fixedPtII B = (B, B) := rfl
+theorem fixedPtII_apply (B : ℝ) : fixedPtII B = (B, B) := by rfl
 
 /-- On `regionI`, `ultradiscreteHopfStep B` agrees with `regionIAffine B`. -/
 theorem ultradiscreteHopfStep_eq_regionIAffine {B : ℝ} {p : ℝ × ℝ} (hp : p ∈ regionI) :
@@ -408,7 +426,7 @@ theorem planeToFin2_regionIIAffine (B : ℝ) (p : ℝ × ℝ) :
 
 /-- Every state mapped by `regionIIAffine B` lands on `lineB B`. -/
 theorem regionIIAffine_mem_lineB (B : ℝ) (p : ℝ × ℝ) :
-    regionIIAffine B p ∈ lineB B := rfl
+    regionIIAffine B p ∈ lineB B := by rfl
 
 /-- Every state in `regionII` mapped by `ultradiscreteHopfStep B` lands on `lineB B`. -/
 theorem ultradiscreteHopfStep_mem_lineB_of_mem_regionII {B : ℝ} {p : ℝ × ℝ}
@@ -630,7 +648,7 @@ theorem regionIIMatrix_sq : regionIIMatrix ^ 2 = 0 := by
 
 /-- Two steps of `regionIIAffine B` collapse every planar state `p` onto `fixedPtII B`. -/
 theorem regionIIAffine_iterate_two (B : ℝ) (p : ℝ × ℝ) :
-    (regionIIAffine B)^[2] p = fixedPtII B := rfl
+    (regionIIAffine B)^[2] p = fixedPtII B := by rfl
 
 /-- The fixed point `fixedPtII B = (B, B)` is discrete-time globally asymptotically stable on
 `Set.univ` under `regionIIAffine B`, since every trajectory reaches `fixedPtII B` in at most two
@@ -667,7 +685,7 @@ theorem isDiscreteGloballyAsymptoticallyStable_regionIIAffine (B : ℝ) :
 
 /-- `fixedPtII B` is a fixed point of `regionIIAffine B`. -/
 theorem isFixedPt_regionIIAffine (B : ℝ) :
-    Function.IsFixedPt (regionIIAffine B) (fixedPtII B) := rfl
+    Function.IsFixedPt (regionIIAffine B) (fixedPtII B) := by rfl
 
 /-- `fixedPtI B` is a fixed point of `regionIAffine B`. -/
 theorem isFixedPt_regionIAffine (B : ℝ) :
@@ -712,6 +730,11 @@ theorem isFixedPt_fixedPtI_iff_of_nonpos {B : ℝ} (hB : B ≤ 0) :
   · intro h0
     subst h0
     norm_num
+
+/-- When `B < 0`, `fixedPtI B` is not a fixed point of `ultradiscreteHopfStep B`. -/
+theorem not_isFixedPt_fixedPtI_of_neg {B : ℝ} (hB : B < 0) :
+    ¬ Function.IsFixedPt (ultradiscreteHopfStep B) (fixedPtI B) :=
+  fun h ↦ hB.ne ((isFixedPt_fixedPtI_iff_of_nonpos hB.le).mp h)
 
 /-- Complete fixed-point classification for `B ≤ 0`: `fixedPtII B = (B, B)` is the unique fixed
 point of `ultradiscreteHopfStep B`. -/

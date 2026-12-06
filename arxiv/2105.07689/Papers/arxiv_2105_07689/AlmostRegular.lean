@@ -90,22 +90,22 @@ polygonal tori.
 
 * `arXiv:2105.07689`
   `Simplices_and_Regular_Polygonal_Tori_in_Euclidean_Ramsey_Theory_ArXiv_v3.tex`
-  (lines 112–170, ``):
-  - `` (lines 116–118):
+  (lines 112–170, Section 3.1):
+  - Lemma 3.1 (lines 116–118):
     `Papers.arxiv_2105_07689.regularSimplex_embedsInto_modelMRRegularTorus`,
     `Papers.arxiv_2105_07689.IsRegularSimplexSet.embedsInto_mrRegularPolygonalTorus`,
     `Papers.arxiv_2105_07689.equilateralSimplex_embedsInto_mrRegularPolygonalTorus`.
   - Line 130 ("realized from"):
     `Papers.arxiv_2105_07689.MatrixRealizedBy`,
     `Papers.arxiv_2105_07689.MatrixRealizedFrom`.
-  - `` (lines 134–140):
+  - Lemma 3.2 (lines 134–140):
     `Papers.arxiv_2105_07689.matrixMaxEntry`,
     `Papers.arxiv_2105_07689.IsAlmostRegularMatrix`,
     `Papers.arxiv_2105_07689.IsAlmostRegularMatrix.exists_realizedFrom_prod_regularSimplices`.
   - Line 160 ("almost regular", "almost regular simplex"):
     `Papers.arxiv_2105_07689.IsAlmostRegularMatrix`,
     `Papers.arxiv_2105_07689.IsAlmostRegularSimplex`.
-  - `` (lines 164–166):
+  - Proposition 3.3 (lines 164–166):
     `Papers.arxiv_2105_07689.IsAlmostRegularSimplex.embedsInto_mRegularPolygonalTorus`.
 
 ## Formalization notes
@@ -506,7 +506,7 @@ theorem IsAlmostRegularMatrix.exists_pair_lt_eq_matrixMaxEntry {n : ℕ}
   · exact ⟨i, j, hlt, hij_eq⟩
   · exact ⟨j, i, hlt, (h.isSymm.apply i j).trans hij_eq⟩
 
-/-! ### Section 3: Decomposition of Almost Regular Matrices (`lem:Almost_Regular_Matrix`) -/
+/-! ### Section 3: Decomposition of Almost Regular Matrices (Lemma 3.2) -/
 
 private def upperTriPairs (n : ℕ) : Finset (Fin n × Fin n) :=
   Finset.univ.filter (fun p : Fin n × Fin n ↦ p.1 < p.2)

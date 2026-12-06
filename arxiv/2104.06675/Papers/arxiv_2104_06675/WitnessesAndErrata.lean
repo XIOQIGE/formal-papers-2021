@@ -71,7 +71,7 @@ Provides verification witnesses and formalization-note counterexamples for `arXi
   `erratum3b_rationalShortstepRaw_not_min_smooth_quad`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Set
 open scoped InnerProductSpace Matrix.Norms.Frobenius

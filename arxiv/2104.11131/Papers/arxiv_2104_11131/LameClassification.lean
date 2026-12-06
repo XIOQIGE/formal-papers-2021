@@ -50,7 +50,7 @@ degeneration limits, and realizability witnesses for all five Lamé types live i
   ``, ``, `` (lines 234–311).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_11131
 
@@ -174,6 +174,7 @@ private lemma block_beta_sq_sum_eq_of_n_le_two (e : PowerLawExponents) (j : Fin 
 `(2, 1)`, and `(2, 2)` simultaneously). -/
 theorem not_isAdmissiblePowerLaw_of_m_eq_two_of_n_le_two (e : PowerLawExponents) (hm : e.m = 2)
     (hn : ∀ j : Fin e.m, e.n j ≤ 2) : ¬ IsAdmissiblePowerLaw e := by
+  rw [isAdmissiblePowerLaw_iff]
   rintro ⟨V, hV, hsol⟩
   obtain ⟨a, b, hab, _, haV, hbV⟩ := hV.exists_Ioo
   obtain ⟨αa, _, hsysa⟩ := hsol a haV
@@ -200,8 +201,9 @@ theorem not_isAdmissiblePowerLaw_of_m_eq_two_of_n_le_two (e : PowerLawExponents)
     have h1b := block_beta_sq_sum_eq_of_n_le_two e j1 (hn j1) hSb1 (hsysb.iso_block j1)
     rw [h0a, h0b, h1a, h1b]
   rw [hsysa.sum_beta_sq, hsysb.sum_beta_sq] at ha_eq
-  have ha_mem := hV.2.2 haV
-  have hb_mem := hV.2.2 hbV
+  have hV' := isIntervalInPoissonRange_iff.mp hV
+  have ha_mem := hV'.2.2 haV
+  have hb_mem := hV'.2.2 hbV
   have ha_pos : 0 < 1 + a := by linarith [ha_mem.1]
   have hb_pos : 0 < 1 + b := by linarith [hb_mem.1]
   have hcross : 3 * (1 - a) * (1 + b) = 3 * (1 - b) * (1 + a) := by
@@ -266,7 +268,7 @@ theorem isLameType_def (e : PowerLawExponents) :
       (IsAdmissiblePowerLaw e ∧
         ∃ V : Set ℝ, IsIntervalInPoissonRange V ∧
           ∀ ν ∈ V, ∃! α : (j : Fin e.m) → Fin (e.n j) → ℝ,
-            (∀ j i, α j i ≠ 0) ∧ PowerLawLinearSystem e ν α) := rfl
+            (∀ j i, α j i ≠ 0) ∧ PowerLawLinearSystem e ν α) := by rfl
 
 /-- Adding any scalar multiple of a kernel vector of `(2.1a)`–`(2.1b)` preserves solutions of
 `PowerLawLinearSystem`. -/

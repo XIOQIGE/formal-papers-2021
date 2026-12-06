@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Federico Milano, "Complex Frequency",
-   arXiv:2105.07769 (v1), https://arxiv.org/abs/2105.07769, DOI:
+   arXiv:2105.07769 (v2), https://arxiv.org/abs/2105.07769, DOI:
    https://doi.org/10.1109/TPWRS.2021.3107501. Original paper copyright (c) 2021 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -63,7 +63,7 @@ Formalizes Section I (`sec:intr`, equation `(1)` / `eq:IEEE118`), Section II (`s
 equations `(2)`–`(11)` / `eq:st`–`eq:s`), and the static and logarithmic-coordinate definitions of
 Section III (`sec:derivation`, equations `(16)`–`(20)` / `eq:pf`–`eq:q`, `(25)`–`(26)` /
 `eq:u`–`eq:du`, `(29)` / `eq:e`, and `(33)`–`(34)` / `eq:etadot0`–`eq:etadot`) of Federico Milano,
-*Complex Frequency*, `arXiv:2105.07769v1` (`freqcomplex.tex`, lines 208–868).
+*Complex Frequency*, `arXiv:2105.07769v2` (`freqcomplex.tex`, lines 208–868).
 
 ## Formalization Notes
 

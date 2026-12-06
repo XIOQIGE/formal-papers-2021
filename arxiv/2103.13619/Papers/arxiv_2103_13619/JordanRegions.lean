@@ -57,7 +57,7 @@ section JordanRegionAsymptotics
 
 /-- A bounded subset `W : Set (ℝ × ℝ)` whose topological frontier has Lebesgue measure zero
 (Lebesgue's criterion for Jordan measurability in `ℝ × ℝ`). -/
-@[expose] def IsJordanMeasurable (W : Set (ℝ × ℝ)) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsJordanMeasurable (W : Set (ℝ × ℝ)) : Prop :=
   Bornology.IsBounded W ∧ MeasureTheory.volume (frontier W) = 0
 
 /-- Definitional characterization of `Papers.arxiv_2103_13619.IsJordanMeasurable`. -/
@@ -140,7 +140,8 @@ private lemma dist_le_inv_two_pow_of_mem_closure_dyadicSquare {k : ℕ} {g : ℕ
   exact ⟨⟨by linarith [hqB.1.1, hpB.1.2, hlen1], by linarith [hqB.1.2, hpB.1.1, hlen1]⟩,
     ⟨by linarith [hqB.2.1, hpB.2.2, hlen2], by linarith [hqB.2.2, hpB.2.1, hlen2]⟩⟩
 
-/-- For any Jordan measurable subset `W ⊆ [0, 1) × [0, 1]`,
+/-- **Corollary 3 (repaired Jordan-measurable asymptotic, `BalancedWords4.tex:145-149`)**:
+for any Jordan measurable subset `W ⊆ [0, 1) × [0, 1]`,
 `#(balancedWordsInRegion n W) = (volume W).toReal / π^2 * n^3 + o(n^3)` as `n → ∞`. -/
 theorem card_balancedWordsInRegion_jordan_isLittleO {W : Set (ℝ × ℝ)}
     (hW : W ⊆ Set.Ico (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1) (hjm : IsJordanMeasurable W) :

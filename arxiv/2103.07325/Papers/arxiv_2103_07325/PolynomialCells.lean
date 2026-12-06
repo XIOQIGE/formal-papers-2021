@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lyuben Lichev, "The giant component after
-   percolation of product graphs", arXiv:2103.07325v1, https://arxiv.org/abs/2103.07325, DOI:
+   percolation of product graphs", arXiv:2103.07325v2, https://arxiv.org/abs/2103.07325, DOI:
    https://doi.org/10.1002/jgt.22758. Original paper copyright (c) 2021 Lyuben Lichev, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,18 +15,16 @@ public import Papers.arxiv_2103_07325.QuadraticCells
 /-!
 # Polynomial-Sized Open Cells and Multi-Round Induction in `piBoxProd`
 
-Formalization of Lemma 4.7 (``), Claim 4.8 (``), and
-Claim 4.9 (``) (`main.tex` lines 437–503) of
-Lyuben Lichev, *The giant component after percolation of product graphs* (`arXiv:2103.07325v1`),
+Formalization of Lemma 4.7, Claim 4.8, and Claim 4.9 (`main.tex` lines 437–503) of
+Lyuben Lichev, *The giant component after percolation of product graphs* (`arXiv:2103.07325v2`),
 proved under standard Lean axioms:
 
 - `aksBeta`: recursive degree-slack denominator $\beta_k = 32^{k - 1}$.
 - `HasSliceRangePpk`: coordinate-range slice-cell refinement of $P_{p,k}$.
-- `bondMeasure_real_hasPropertyPpk_aksClaim2`: Claim 4.8 (``).
-- `bondMeasure_real_hasPropertyPpkBar_aksClaim2Bar`: Claim 4.9 (``).
+- `bondMeasure_real_hasPropertyPpk_aksClaim2`: Claim 4.8.
+- `bondMeasure_real_hasPropertyPpkBar_aksClaim2Bar`: Claim 4.9.
 - `bondMeasure_real_hasLargeComponentNeighbors_aksLemmaPlus`,
-  `bondMeasure_real_hasLargeComponentNeighbors_aksLemmaPlus_asymptotic`: Lemma 4.7
-  (``).
+  `bondMeasure_real_hasLargeComponentNeighbors_aksLemmaPlus_asymptotic`: Lemma 4.7.
 
 ## Formalization Notes
 
@@ -44,13 +42,14 @@ private lemma discreteMeasurableSpace_pi_bool (α : Type*) [Finite α] :
     DiscreteMeasurableSpace (α → Bool) :=
   ⟨fun _ ↦ measurableSpace_pi_bool_eq_top (ι := α) ▸ trivial⟩
 
-/-! ### 3. Claims 4.8 & 4.9 and Inductive Lemma 4.7 (``) -/
+/-! ### 3. Claims 4.8 & 4.9 and Inductive Lemma 4.7 -/
 
 section PolynomialInduction
 
 universe u
 
 /-- Recursive degree-slack denominator $\beta_k = 32^{k - 1}$ (`main.tex` line 501). -/
+@[nolint defsWithUnderscore]
 def aksBeta (k : ℕ) : ℝ := (32 : ℝ) ^ (k - 1)
 
 theorem aksBeta_def (k : ℕ) : aksBeta k = (32 : ℝ) ^ (k - 1) := by rfl
@@ -120,6 +119,7 @@ private lemma bondMeasure_real_exists_star_open_ge {W : Type*} [Finite W] (H : S
 
 /-- Slice-range restricted `HasPropertyPpk`: cells use only `edgesInSliceRange G v u Ilo Ihi`
 and lie in single coordinate slices `i ∈ [Ilo, Ihi)`. -/
+@[nolint defsWithUnderscore]
 def HasSliceRangePpk {n : ℕ} {V : Fin n → Type*} (G : ∀ j, SimpleGraph (V j))
     (k : ℕ) (a b : ℝ) (v : ∀ j, V j) (u : ∀ i : Fin n, V i) (Ilo Ihi : ℕ)
     (ω : (piBoxProd G).edgeSet → Bool) : Prop :=
@@ -590,7 +590,7 @@ private lemma exp_quad_tail_le {c : ℝ} (hc : 0 < c) {n : ℕ}
     rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hn2_exp (Real.exp_pos _).le
   linarith only [ht1, ht2]
 
-/-- Inductive step for **Claim 4.8 (``, `main.tex` lines 455–467)**: given the
+/-- Inductive step for **Claim 4.8 (`main.tex` lines 455–467)**: given the
 `(k)`-th level `HasLargeComponentNeighbors` bound at `ε / 4`, every vertex `v` of degree at least
 `(1 - ε / (8 * aksBeta k)) d̄` satisfies `HasPropertyPpk G k` at `p₁ = (1 + ε / 2) / d̄` with
 probability `1 - exp (-Ω(n))`. -/
@@ -927,7 +927,7 @@ private lemma step_aksClaim2Bar_low_vertex {n C k : ℕ} (hC1 : 1 ≤ C) (hk2 : 
     ({ω | HasSliceRangePpk G k (q_sl * α_low / 2) bInner w u 0 m_low ω})ᶜ ≤ _
   linarith only [hcomp, hlow_w]
 
-/-- Inductive step for **Claim 4.9 (``, `main.tex` lines 469–489)**: given
+/-- Inductive step for **Claim 4.9 (`main.tex` lines 469–489)**: given
 the `(k)`-th level `HasLargeComponentNeighbors` bound at `ε / 4`, every vertex `v` of degree at
 least `(1 - ε / (16 * aksBeta k)) d̄` satisfies `HasPropertyPpkBar G k` at `p₁ = (1 + ε / 2) / d̄`
 with probability `1 - exp (-Ω(n))`. -/
@@ -1229,7 +1229,7 @@ private lemma step_aksClaim2Bar (C k : ℕ) (hk2 : 2 ≤ k)
     ({ω | HasPropertyPpkBar G k aBar mCoef aInner bInner ω v})ᶜ ≤ _ at hbad_le
   linarith only [hbad_le, hcomp_all]
 
-/-- Inductive core of **Lemma 4.7 (``)**: for every `k ≥ 2` and
+/-- Inductive core of **Lemma 4.7**: for every `k ≥ 2` and
 `0 < ε < 1 / 10`, vertices of degree at least `(1 - ε / aksBeta k) d̄` satisfy
 `HasLargeComponentNeighbors` of order `n ^ k` for all `p ≥ (1 + ε) / d̄`. -/
 private lemma aksLemmaPlus_core (C : ℕ) :
@@ -1282,7 +1282,7 @@ private lemma aksLemmaPlus_core (C : ℕ) :
       div_le_div_of_nonneg_left hε0.le (by positivity) (by linarith)
     linarith only [hle]
 
-/-- **Claim 4.8 (``, `main.tex` lines 445, 455–467)**: for any `k ≥ 3` and
+/-- **Claim 4.8 (`main.tex` lines 445, 455–467)**: for any `k ≥ 3` and
 `0 < ε < 1 / 10`, every vertex of degree at least `(1 - ε / (8 * aksBeta (k - 1))) d̄` satisfies
 `HasPropertyPpk G (k - 1)` at `p₁ = (1 + ε / 2) / d̄` with probability `1 - exp (-Ω(n))`. -/
 theorem bondMeasure_real_hasPropertyPpk_aksClaim2 (C k : ℕ) (hk : 3 ≤ k) {ε : ℝ}
@@ -1303,7 +1303,7 @@ theorem bondMeasure_real_hasPropertyPpk_aksClaim2 (C k : ℕ) (hk : 3 ≤ k) {ε
     aksLemmaPlus_core C (k - 1) hk1 (ε := ε / 4) (by positivity) (by linarith)
   exact step_aksClaim2 C (k - 1) hk1 hε0 hε1 hcOrd hcNbr0 hcNbr1 hcRate hih
 
-/-- **Claim 4.9 (``, `main.tex` lines 445, 469–489)**: for any `k ≥ 3` and
+/-- **Claim 4.9 (`main.tex` lines 445, 469–489)**: for any `k ≥ 3` and
 `0 < ε < 1 / 10`, every vertex of degree at least `(1 - ε / (16 * aksBeta (k - 1))) d̄` satisfies
 `HasPropertyPpkBar G (k - 1)` at `p₁ = (1 + ε / 2) / d̄` with probability `1 - exp (-Ω(n))`. -/
 theorem bondMeasure_real_hasPropertyPpkBar_aksClaim2Bar (C k : ℕ) (hk : 3 ≤ k) {ε : ℝ}
@@ -1327,7 +1327,7 @@ theorem bondMeasure_real_hasPropertyPpkBar_aksClaim2Bar (C k : ℕ) (hk : 3 ≤ 
     step_aksClaim2Bar C (k - 1) hk1 hε0 hε1 hcOrd hcNbr0 hcNbr1 hcRate hih
   exact ⟨aBar, haBar, mCoef, hmCoef, aInner, haIn0, bInner, hbIn, cOut, hcOut, N₀, hN₀⟩
 
-/-- **Lemma 4.7 (``, `main.tex` lines 439–441)**: for every integer `k ≥ 2`
+/-- **Lemma 4.7 (`main.tex` lines 439–441)**: for every integer `k ≥ 2`
 and `0 < ε < 1 / 10`, there exist constants `β_k ≥ 32`, `C_k > 0`, `C'_k > 0`, `C''_k > 0`, and
 `N₀ : ℕ` such that for all `n ≥ N₀`, every `p ≥ (1 + ε) / d̄`, and every vertex `v` satisfying
 `(1 - ε / β_k) d̄ ≤ deg(v)`, `v` is adjacent in `piBoxProd G` to at least `C'_k n` vertices
@@ -1347,7 +1347,7 @@ theorem bondMeasure_real_hasLargeComponentNeighbors_aksLemmaPlus (C k : ℕ) (hk
               {ω | HasLargeComponentNeighbors G C'_k (C_k * (n : ℝ) ^ k) ω v} :=
   ⟨aksBeta k, thirty_two_le_aksBeta hk, aksLemmaPlus_core C k hk hε0 hε1⟩
 
-/-- Asymptotic `(C''_k + o(1))` equality-density form of Lemma 4.7 (``). -/
+/-- Asymptotic `(C''_k + o(1))` equality-density form of Lemma 4.7. -/
 theorem bondMeasure_real_hasLargeComponentNeighbors_aksLemmaPlus_asymptotic (C k : ℕ)
     (hk : 2 ≤ k) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1 / 10) :
     ∃ β_k ≥ (32 : ℝ), ∃ C_k > 0, ∃ C'_k > 0, ∃ C''_k > 0,

@@ -19,14 +19,14 @@ import Mathlib.MeasureTheory.Function.L2Space
 # Stochastic Lyapunov Drift Inequalities for the High-Order Tuner
 
 This module derives the conditional and unconditional stochastic Lyapunov drift inequalities
-for the regularized high-order tuner (HOT) algorithm, formalizing Equation `\eqref{eq:7}` and its
-bounded-noise and noise-free corollaries from McDonald, Cui, Gaudio, and Annaswamy
+for the regularized high-order tuner (HOT) algorithm, formalizing `Eq. (18)` (`main.tex:217–223`)
+and its bounded-noise and noise-free corollaries from McDonald, Cui, Gaudio, and Annaswamy
 (`arXiv:2103.12868v1`).
 
 ## Main declarations
 
 * `Papers.arxiv_2103_12868.HotStochasticModel.condExp_lyapProcess_sub_le`: conditional
-  expectation drift inequality (`\eqref{eq:7}`).
+  expectation drift inequality (`Eq. (18)`, `main.tex:217–223`).
 * `Papers.arxiv_2103_12868.HotStochasticModel.integral_lyapProcess_succ_le`: unconditional
   expected Lyapunov drift inequality via Cauchy–Schwarz on `Real.sqrt`.
 * `Papers.arxiv_2103_12868.HotStochasticModel.ae_lyapProcess_sub_le_of_bdd_noise`,
@@ -35,7 +35,7 @@ bounded-noise and noise-free corollaries from McDonald, Cui, Gaudio, and Annaswa
 
 ## Source correspondence
 
-* `arXiv:2103.12868v1` (`main.tex`), Equation ``.
+* `arXiv:2103.12868v1` (`main.tex`), `Eq. (18)` (`main.tex:217–223`).
 -/
 
 public section
@@ -126,7 +126,7 @@ private lemma memLp_noiseLinFactor (M : HotStochasticModel N Ω) (k : ℕ) :
   have h2 : ‖M.ϑ k ω - M.θStar‖ ≤ ‖M.ϑ k ω‖ + ‖M.θStar‖ := norm_sub_le _ _
   dsimp only [g, c0]; linarith only [habs, h1, h2]
 
-/-- Conditional Lyapunov drift inequality (`\eqref{eq:7}`):
+/-- Conditional Lyapunov drift inequality (`Eq. (18)`, `main.tex:217–223`):
 `E[V_{k+1} | ℱ_k] - V_k ≤ -c₁ V_k + c₂ √V_k + ĉ` almost surely. -/
 theorem condExp_lyapProcess_sub_le (M : HotStochasticModel N Ω) (k : ℕ) :
     M.P[fun ω ↦ M.lyapProcess (k + 1) ω | M.ℱ k] - (fun ω ↦ M.lyapProcess k ω) ≤ᵐ[M.P]

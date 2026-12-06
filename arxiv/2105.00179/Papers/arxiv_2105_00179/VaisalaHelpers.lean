@@ -12,7 +12,10 @@ no endorsement by the original author or copyright holder is implied.
 See README.md.
 -/
 
-public import Papers.arxiv_2105_00179.QRAndBenchmark
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import PaperLib.Topology.MetricSpace.QuasiIsometry
+import Papers.arxiv_2105_00179.Defs
+import Papers.arxiv_2105_00179.QRAndBenchmark
 
 /-!
 # Maximal Sequences and QR Forward-Substitution Helpers

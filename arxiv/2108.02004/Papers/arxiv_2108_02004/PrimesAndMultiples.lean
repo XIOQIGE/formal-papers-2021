@@ -25,25 +25,27 @@ Antonio Linero-Bas and Daniel Nieves-Roldán, *The maximum of the complementary 
 with restricted conditions* (`arXiv:2108.02004v1`):
 
 1. **Primes up to $401$ and all primes $p \ge 281$** (`primes_le_401_mem_A_iff`,
-   `prime_ge_281_mem_A`, Proposition 1 / ``).
+   `primes_le_401_mem_A_union_eleven_iff`, `prime_ge_281_mem_A`, Proposition 1, lines 98–100).
 2. **Products $pq$ and $p^k q$ for primes $p \in \mathcal{A}$ with $p \ge 43$**
    (`prime_mul_mem_A`, `prime_mul_mem_A_of_ge_33`, `prime_pow_mul_mem_A`,
-   Proposition 2 / ``).
+   Proposition 2, lines 107–113).
 3. **Powers and multiples of $11$** (`eleven_pow_mul_mem_A`, `eleven_sq_mul_mem_A`,
-   `eleven_mul_mem_A_iff`, Proposition 3 / ``, and
-   `isGreatest_posMultiplesOfEleven_NA`, Corollary 1 / ``).
+   `eleven_mul_mem_A_iff`, `eleven_mul_mem_A_union_eleven_iff`, Proposition 3, lines 139–147, and
+   `isGreatest_posMultiplesOfEleven_NA`, Corollary 1, lines 192–193).
 
 ## Main declarations
 
-- `primes_le_401_mem_A_iff`: exact classification of primes $p \le 401$ lying in $\mathcal{A}$.
+- `primes_le_401_mem_A_iff`, `primes_le_401_mem_A_union_eleven_iff`: exact classification of primes
+  $p \le 401$ lying in $\mathcal{A}$ (40 primes) and in $\mathcal{A} \cup \{11\}$ (41 primes).
 - `prime_ge_281_mem_A`: every prime $p \ge 281$ belongs to $\mathcal{A}$.
 - `prime_mul_mem_A`, `prime_mul_mem_A_of_ge_33`: for a prime $p = 10a + 11b \in \mathcal{A}$ with
-  $p \ge 43$ and $\gcd(p, q) = 1$, $pq \in \mathcal{A}$ whenever $aq \ge 12$ and $(b - 2a)q \ge 33$
-  (in particular whenever $q \ge 33$).
-- `prime_pow_mul_mem_A`: for a prime $p \in \mathcal{A}$ with $p \ge 43$, $k \ge 2$, and
-  $\gcd(p, q) = 1$, $p^k q \in \mathcal{A}$.
+  $p \ge 43$ and $q \ge 1$, $pq \in \mathcal{A}$ whenever $aq \ge 12$ and $(b - 2a)q \ge 33$
+  (in particular whenever $q \ge 33$; strictly stronger than Proposition 2(a), which also assumes
+  $\gcd(p, q) = 1$).
+- `prime_pow_mul_mem_A`: for a prime $p \in \mathcal{A}$ with $p \ge 43$, $k \ge 2$, and $q \ge 1$,
+  $p^k q \in \mathcal{A}$ (without requiring $\gcd(p, q) = 1$).
 - `eleven_pow_mul_mem_A`, `eleven_sq_mul_mem_A`, `eleven_mul_mem_A_iff`: classification of
-  numbers $11^k q$ ($\gcd(11, q) = 1$) in $\mathcal{A}$.
+  numbers $11^k q$ in $\mathcal{A}$.
 - `isGreatest_posMultiplesOfEleven_NA`, `eleven_mul_mem_A_of_gt_1320`: $1320$ is the greatest
   positive multiple of $11$ outside $\mathcal{A}$.
 
@@ -51,23 +53,25 @@ with restricted conditions* (`arXiv:2108.02004v1`):
 
 - Source file `Linero_Bas_Nieves_Roldan_Maximum_of_a_semigroup_complementary.tex`:
   - §2 prime table up to $401$ (lines 88–97): `primes_le_401_mem_A_iff`,
-    `two_hundred_seventySeven_not_mem_A`, `three_hundred_ninetySeven_mem_A`.
-  - §2 Proposition 1 (``, line 98): `prime_ge_281_mem_A`.
-  - §2 Proposition 2 (``, line 107): `prime_mul_mem_A`,
+    `primes_le_401_mem_A_union_eleven_iff`, `two_hundred_seventySeven_not_mem_A`,
+    `three_hundred_ninetySeven_mem_A`.
+  - §2 Proposition 1 (lines 98–100): `prime_ge_281_mem_A`.
+  - §2 Proposition 2 (lines 107–113): `prime_mul_mem_A`,
     `prime_mul_mem_A_of_ge_33`, `prime_pow_mul_mem_A`.
-  - §2 Proposition 3 (``, line 139): `eleven_pow_mul_mem_A`,
+  - §2 Proposition 3 (lines 139–147): `eleven_pow_mul_mem_A`,
     `eleven_sq_mul_mem_A`, `eleven_sq_not_mem_A`, `eleven_sq_mul_two_not_mem_A`,
     `eleven_mul_mem_A_iff`, `eleven_mul_mem_A_union_eleven_iff`.
-  - §2 Corollary 1 (``, line 192): `isGreatest_posMultiplesOfEleven_NA`,
+  - §2 Corollary 1 (lines 192–193): `isGreatest_posMultiplesOfEleven_NA`,
     `eleven_mul_mem_A_of_gt_1320`.
 
 ## Formalization Notes
 
-- In Proposition 3(c) (``, line 145) and line 90, the paper includes $q = 1$
-  (giving $11 \cdot 1 = 11$), which corresponds to $a = 0, b = 1$ and violates $a \ge 1$ in the
-  definition of $\mathcal{A}$ (`eleven_not_mem_A`). `eleven_mul_mem_A_iff` states the exact
-  condition for $\mathcal{A}$, while `eleven_mul_mem_A_union_eleven_iff` records the paper's
-  statement for $\mathcal{A} \cup \{11\}$; see `README.md#formalization-notes`.
+- In Proposition 3(c) (lines 144–145) and the Section 2 prime list (line 90), the paper includes
+  $q = 1$ (giving $11 \cdot 1 = 11$), which corresponds to $a = 0, b = 1$ and violates $a \ge 1$ in
+  the definition of $\mathcal{A}$ (`eleven_not_mem_A`). `primes_le_401_mem_A_iff` and
+  `eleven_mul_mem_A_iff` state the exact conditions for $\mathcal{A}$, while
+  `primes_le_401_mem_A_union_eleven_iff` and `eleven_mul_mem_A_union_eleven_iff` record the
+  paper's statements for $\mathcal{A} \cup \{11\}$; see `README.md#formalization-notes`.
 -/
 
 public section
@@ -137,7 +141,7 @@ theorem prime_iff_isPrimeB {p : ℕ} (hp1000 : p ≤ 1000) :
       · nlinarith [hqprime.two_le]
     exact hall q hqmem hqsq (Nat.mod_eq_zero_of_dvd hqdvd)
 
-/-! ### Primes up to $401$ and Proposition 1 (``) -/
+/-! ### Primes up to $401$ and Proposition 1 (lines 98–100) -/
 
 /-- Exact list of primes $p \le 401$ belonging to $\mathcal{A}$ (40 primes in total; note that
 $11 \notin \mathcal{A}$ since $a \ge 1$). -/
@@ -158,6 +162,15 @@ theorem primes_le_401_mem_A_iff {p : ℕ} (hp : Nat.Prime p) (hle : p ≤ 401) :
         331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401} : Finset ℕ)))
       (by decide) p (by omega) (by omega) hpB
 
+/-- Companion version of the Section 2 prime list ($p \le 401$, line 90) for
+$\mathcal{A} \cup \{11\}$, matching the source list's encircling of $11$. -/
+theorem primes_le_401_mem_A_union_eleven_iff {p : ℕ} (hp : Nat.Prime p) (hle : p ≤ 401) :
+    p ∈ A ∪ ({11} : Set ℕ) ↔ p ∈ ({11, 43, 97, 107, 109, 131, 139, 151, 163, 173, 193, 197,
+      227, 229, 239, 241, 251, 257, 263, 269, 271, 281, 283, 293, 307, 311, 313, 317, 331, 337,
+      347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401} : Finset ℕ) := by
+  rw [Set.mem_union, Set.mem_singleton_iff, primes_le_401_mem_A_iff hp hle, or_comm,
+    ← Finset.mem_insert]
+
 /-- Explicit non-membership example $277 \notin \mathcal{A}$ from §2. -/
 theorem two_hundred_seventySeven_not_mem_A : 277 ∉ A := by
   decide
@@ -166,7 +179,7 @@ theorem two_hundred_seventySeven_not_mem_A : 277 ∉ A := by
 theorem three_hundred_ninetySeven_mem_A : 397 ∈ A :=
   mem_A_of_witness (a := 10) (b := 27) (by decide) (by omega) (by omega) rfl
 
-/-- **Proposition 1 (``)**: Every prime number $p \ge 281$ belongs to
+/-- **Proposition 1 (lines 98–100)**: Every prime number $p \ge 281$ belongs to
 $\mathcal{A}$. -/
 theorem prime_ge_281_mem_A {p : ℕ} (hp : Nat.Prime p) (hge : 281 ≤ p) : p ∈ A := by
   by_cases hle : p ≤ 401
@@ -196,7 +209,7 @@ theorem prime_ge_281_mem_A {p : ℕ} (hp : Nat.Prime p) (hge : 281 ≤ p) : p �
     have hb_ge : 2 * m + 1 ≤ b := by omega
     exact mem_A_of_witness hcop hm.1 hb_ge hp_eq
 
-/-! ### Proposition 2 (``): products $pq$ and $p^k q$ -/
+/-! ### Proposition 2 (lines 107–113): products $pq$ and $p^k q$ -/
 
 private lemma coprime_of_dvd_shift_sub_add {d q x y : ℕ} (hx : 11 ≤ x)
     (hqx : q ∣ x) (hqy : q ∣ y) (hd1 : d ∣ x - 11) (hd2 : d ∣ y + 10) :
@@ -238,9 +251,9 @@ private lemma coprime_of_dvd_shift_add_sub {d q x y : ℕ} (hy : 10 ≤ y)
   have hg_gcd : g ∣ Nat.gcd 10 11 := Nat.dvd_gcd hg_10 hg_11
   exact Nat.eq_one_of_dvd_one hg_gcd
 
-/-- **Proposition 2(a) (``)**: If $p = 10a + 11b \in \mathcal{A}$ is prime
-with $p \ge 43$, $q \ge 1$ satisfies $\gcd(p, q) = 1$, $aq \ge 12$, and $(b - 2a)q \ge 33$, then
-$pq \in \mathcal{A}$. -/
+/-- **Proposition 2(a) (lines 107–110)**: If $p = 10a + 11b \in \mathcal{A}$ is prime
+with $p \ge 43$, $q \ge 1$, $aq \ge 12$, and $(b - 2a)q \ge 33$, then $pq \in \mathcal{A}$
+(strictly stronger than the paper, which also assumes $\gcd(p, q) = 1$). -/
 theorem prime_mul_mem_A {p a b q : ℕ} (hp : Nat.Prime p) (hp43 : 43 ≤ p)
     (ha : 1 ≤ a) (hb : 2 * a + 1 ≤ b) (hp_eq : p = 10 * a + 11 * b)
     (hq : 1 ≤ q) (haq : 12 ≤ a * q) (hbq : 2 * (a * q) + 33 ≤ b * q) :
@@ -299,8 +312,9 @@ theorem prime_mul_mem_A {p a b q : ℕ} (hp : Nat.Prime p) (hp43 : 43 ≤ p)
         omega
     exact mem_A_of_witness hcop2 h1' h2' heq2
 
-/-- **Proposition 2(a), specialization $q \ge 33$ (``)**: If $p \in \mathcal{A}$
-is prime with $p \ge 43$ and $q \ge 33$, then $pq \in \mathcal{A}$. -/
+/-- **Proposition 2(a), specialization $q \ge 33$ (line 110)**: If $p \in \mathcal{A}$
+is prime with $p \ge 43$ and $q \ge 33$, then $pq \in \mathcal{A}$ (without requiring
+$\gcd(p, q) = 1$). -/
 theorem prime_mul_mem_A_of_ge_33 {p q : ℕ} (hp : Nat.Prime p) (hp43 : 43 ≤ p)
     (hpA : p ∈ A) (hq33 : 33 ≤ q) : p * q ∈ A := by
   rcases hpA with ⟨a, b, _, ha, hb, hp_eq⟩
@@ -313,8 +327,9 @@ theorem prime_mul_mem_A_of_ge_33 {p q : ℕ} (hp : Nat.Prime p) (hp43 : 43 ≤ p
     omega
   exact prime_mul_mem_A hp hp43 ha hb hp_eq (by omega) haq hbq
 
-/-- **Proposition 2(b) (``)**: If $p \in \mathcal{A}$ is prime with $p \ge 43$,
-$k \ge 2$, and $q \ge 1$ satisfies $\gcd(p, q) = 1$, then $p^k q \in \mathcal{A}$. -/
+/-- **Proposition 2(b) (line 111)**: If $p \in \mathcal{A}$ is prime with $p \ge 43$,
+$k \ge 2$, and $q \ge 1$, then $p^k q \in \mathcal{A}$ (strictly stronger than the paper, which
+also assumes $\gcd(p, q) = 1$). -/
 theorem prime_pow_mul_mem_A {p k q : ℕ} (hp : Nat.Prime p) (hp43 : 43 ≤ p)
     (hpA : p ∈ A) (hk : 2 ≤ k) (hq : 1 ≤ q) : p ^ k * q ∈ A := by
   rcases hpA with ⟨a, b, _, ha, hb, hp_eq⟩
@@ -382,11 +397,11 @@ theorem prime_pow_mul_mem_A {p k q : ℕ} (hp : Nat.Prime p) (hp43 : 43 ≤ p)
       omega
   exact mem_A_of_witness hcop ha' hb' heq
 
-/-! ### Proposition 3 (``) and Corollary 1 (``):
+/-! ### Proposition 3 (lines 139–147) and Corollary 1 (lines 192–193):
 multiples of $11$ -/
 
-/-- **Proposition 3(a) (``)**: $11^k q \in \mathcal{A}$ for all $k \ge 3$ and
-all $q \ge 1$ with $\gcd(11, q) = 1$. -/
+/-- **Proposition 3(a) (line 142)**: $11^k q \in \mathcal{A}$ for all $k \ge 3$ and
+all $q \ge 1$ (strictly stronger than the paper, which also assumes $\gcd(11, q) = 1$). -/
 theorem eleven_pow_mul_mem_A {k q : ℕ} (hk : 3 ≤ k) (hq : 1 ≤ q) : 11 ^ k * q ∈ A := by
   obtain ⟨m, rfl⟩ : ∃ m, k = m + 3 := ⟨k - 3, by omega⟩
   have hpow_ge : 121 ≤ 11 ^ (m + 2) * q := by
@@ -415,8 +430,9 @@ theorem eleven_pow_mul_mem_A {k q : ℕ} (hk : 3 ≤ k) (hq : 1 ≤ q) : 11 ^ k 
     ring
   omega
 
-/-- **Proposition 3(b) (``)**: $11^2 q \in \mathcal{A}$ for all $q \ge 3$ with
-$\gcd(11, q) = 1$, whereas $11^2 \notin \mathcal{A}$ and $11^2 \cdot 2 \notin \mathcal{A}$. -/
+/-- **Proposition 3(b) (line 143)**: $11^2 q \in \mathcal{A}$ for all $q \ge 3$ (strictly
+stronger than the paper, which also assumes $\gcd(11, q) = 1$), whereas $11^2 \notin \mathcal{A}$
+and $11^2 \cdot 2 \notin \mathcal{A}$. -/
 theorem eleven_sq_mul_mem_A {q : ℕ} (hq : 3 ≤ q) : 11 ^ 2 * q ∈ A := by
   have hcop' : Nat.Coprime 11 (11 * q - 10) := by
     rw [Nat.coprime_iff_gcd_eq_one]
@@ -466,7 +482,7 @@ private lemma eleven_mul_mem_A_iff_exists_j {q : ℕ} (hq : q < 353) :
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hjmem
     exact mem_A_of_witness hcop (by omega) (by omega) (by omega)
 
-/-- **Proposition 3(c) (``)**: For $q \ge 1$ with $\gcd(11, q) = 1$,
+/-- **Proposition 3(c) (lines 144–145)**: For $q$ with $\gcd(11, q) = 1$ (hence $q \ge 1$),
 $11q \in \mathcal{A}$ if and only if $q \ge 33$ and $q \notin \{43, 54, 76, 120\}$. -/
 theorem eleven_mul_mem_A_iff {q : ℕ} (hcop : Nat.Coprime 11 q) :
     11 * q ∈ A ↔ 33 ≤ q ∧ q ∉ ({43, 54, 76, 120} : Finset ℕ) := by
@@ -574,7 +590,7 @@ theorem eleven_mul_mem_A_of_gt_1320 {n : ℕ} (hgt : 1320 < 11 * n) : 11 * n ∈
     rw [heq]
     exact eleven_pow_mul_mem_A (by omega) hr_pos
 
-/-- **Corollary 1 (``)**: $1320 = 11 \cdot 120$ is the greatest positive multiple
+/-- **Corollary 1 (lines 192–193)**: $1320 = 11 \cdot 120$ is the greatest positive multiple
 of $11$ not belonging to $\mathcal{A}$. -/
 theorem isGreatest_posMultiplesOfEleven_NA :
     IsGreatest (posMultiplesOfEleven ∩ NA) 1320 := by

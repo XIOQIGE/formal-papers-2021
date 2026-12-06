@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2104.02412"
     source_category: "arxiv"
     arxiv: "2104.02412"
+    arxiv_version: "v1"
     venue: "arXiv math.NA"
 
 related_formalizations:
@@ -39,9 +40,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

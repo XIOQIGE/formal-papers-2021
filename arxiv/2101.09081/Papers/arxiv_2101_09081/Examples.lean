@@ -20,91 +20,94 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 /-!
 # Numerical Benchmark Operators and Infinite-Dimensional Hilbert Examples
 
-This module formalizes Section 6 (`\label{Sec:Numerics}`) of Yekini Shehu, Olaniyi S. Iyiola,
-Xiao-Huan Li, and Qiao-Li Dong, *Convergence Analysis of Projection Method for Variational
-Inequalities* (`arXiv:2101.09081v1`), together with concrete infinite-dimensional Hilbert space
-realizations on $\ell^2(\mathbb{N}, \mathbb{R})$ (`lp (fun _ : ℕ ↦ ℝ) 2`) instantiating the weak
-convergence and $O(1/n)$ convergence-rate theorems over a proper closed affine hyperplane.
+This module formalizes Section 6 (`YN_Weak-PseudoVI_012018__1_.tex:844-1030`) of Yekini Shehu,
+Olaniyi S. Iyiola, Xiao-Huan Li, and Qiao-Li Dong, *Convergence Analysis of Projection Method for
+Variational Inequalities* (`arXiv:2101.09081v1`), together with concrete infinite-dimensional
+Hilbert space realizations on $\ell^2(\mathbb{N}, \mathbb{R})$ (`lp (fun _ : ℕ ↦ ℝ) 2`)
+instantiating the weak convergence and $O(1/n)$ convergence-rate theorems over a proper closed
+affine hyperplane.
 
 ## Main declarations
 
 - **Anti-diagonal skew-symmetric linear operator on `EuclideanSpace ℝ (Fin m)`**:
-  `Papers.«arxiv-2101.09081».antiDiagSkewEntry`, `Papers.«arxiv-2101.09081».antiDiagSkewEntry_def`,
-  `Papers.«arxiv-2101.09081».antiDiagSkewEntry_apply`,
-  `Papers.«arxiv-2101.09081».antiDiagSkewEntry_swap`, `Papers.«arxiv-2101.09081».antiDiagSkewOp`,
-  `Papers.«arxiv-2101.09081».antiDiagSkewOp_def`, `Papers.«arxiv-2101.09081».antiDiagSkewOp_apply`,
-  `Papers.«arxiv-2101.09081».inner_antiDiagSkewOp_self_eq_zero`,
-  `Papers.«arxiv-2101.09081».isMonotoneOperatorOn_antiDiagSkewOp`,
-  `Papers.«arxiv-2101.09081».norm_antiDiagSkewOp_le`,
-  `Papers.«arxiv-2101.09081».norm_antiDiagSkewOp_eq_of_even`,
-  `Papers.«arxiv-2101.09081».isLipschitzOperatorOn_one_antiDiagSkewOp`,
-  `Papers.«arxiv-2101.09081».isUniformContinuousOnBounded_antiDiagSkewOp`,
-  `Papers.«arxiv-2101.09081».zero_mem_viSolSet_antiDiagSkewOp`,
-  `Papers.«arxiv-2101.09081».viSolSet_antiDiagSkewOp_eq_singleton_zero`,
-  `Papers.«arxiv-2101.09081».tendsto_rawAlgSeq_antiDiagSkewOp_zero`,
-  `Papers.«arxiv-2101.09081».inf_norm_rawAlgSeq_antiDiagSkewOp_le`.
+  `Papers.arxiv_2101_09081.antiDiagSkewEntry`, `Papers.arxiv_2101_09081.antiDiagSkewEntry_def`,
+  `Papers.arxiv_2101_09081.antiDiagSkewEntry_apply`,
+  `Papers.arxiv_2101_09081.antiDiagSkewEntry_swap`, `Papers.arxiv_2101_09081.antiDiagSkewOp`,
+  `Papers.arxiv_2101_09081.antiDiagSkewOp_def`, `Papers.arxiv_2101_09081.antiDiagSkewOp_apply`,
+  `Papers.arxiv_2101_09081.inner_antiDiagSkewOp_self_eq_zero`,
+  `Papers.arxiv_2101_09081.isMonotoneOperatorOn_antiDiagSkewOp`,
+  `Papers.arxiv_2101_09081.norm_antiDiagSkewOp_le`,
+  `Papers.arxiv_2101_09081.norm_antiDiagSkewOp_eq_of_even`,
+  `Papers.arxiv_2101_09081.isLipschitzOperatorOn_one_antiDiagSkewOp`,
+  `Papers.arxiv_2101_09081.isUniformContinuousOnBounded_antiDiagSkewOp`,
+  `Papers.arxiv_2101_09081.zero_mem_viSolSet_antiDiagSkewOp`,
+  `Papers.arxiv_2101_09081.viSolSet_antiDiagSkewOp_eq_singleton_zero`,
+  `Papers.arxiv_2101_09081.tendsto_rawAlgSeq_antiDiagSkewOp_zero`,
+  `Papers.arxiv_2101_09081.inf_norm_rawAlgSeq_antiDiagSkewOp_le`.
 - **Harker–Pang positive-definite plus skew-symmetric operator and polyhedral constraints**:
-  `Papers.«arxiv-2101.09081».harkerPangMatrix`, `Papers.«arxiv-2101.09081».harkerPangMatrix_def`,
-  `Papers.«arxiv-2101.09081».harkerPangMatrix_apply`, `Papers.«arxiv-2101.09081».harkerPangOp`,
-  `Papers.«arxiv-2101.09081».harkerPangOp_def`, `Papers.«arxiv-2101.09081».harkerPangOp_apply`,
-  `Papers.«arxiv-2101.09081».linearIneqSet`, `Papers.«arxiv-2101.09081».linearIneqSet_def`,
-  `Papers.«arxiv-2101.09081».mem_linearIneqSet_iff`,
-  `Papers.«arxiv-2101.09081».zero_mem_linearIneqSet`,
-  `Papers.«arxiv-2101.09081».isClosed_linearIneqSet`,
-  `Papers.«arxiv-2101.09081».convex_linearIneqSet`,
-  `Papers.«arxiv-2101.09081».sum_mul_sq_le_inner_harkerPangOp`,
-  `Papers.«arxiv-2101.09081».isMonotoneOperatorOn_harkerPangOp`,
-  `Papers.«arxiv-2101.09081».continuous_harkerPangOp`,
-  `Papers.«arxiv-2101.09081».isUniformContinuousOnBounded_harkerPangOp`,
-  `Papers.«arxiv-2101.09081».viSolSet_harkerPangOp_eq_singleton_zero`,
-  `Papers.«arxiv-2101.09081».tendsto_rawAlgSeq_harkerPangOp_zero`.
+  `Papers.arxiv_2101_09081.harkerPangMatrix`, `Papers.arxiv_2101_09081.harkerPangMatrix_def`,
+  `Papers.arxiv_2101_09081.harkerPangMatrix_apply`, `Papers.arxiv_2101_09081.harkerPangOp`,
+  `Papers.arxiv_2101_09081.harkerPangOp_def`, `Papers.arxiv_2101_09081.harkerPangOp_apply`,
+  `Papers.arxiv_2101_09081.linearIneqSet`, `Papers.arxiv_2101_09081.linearIneqSet_def`,
+  `Papers.arxiv_2101_09081.mem_linearIneqSet_iff`,
+  `Papers.arxiv_2101_09081.zero_mem_linearIneqSet`,
+  `Papers.arxiv_2101_09081.isClosed_linearIneqSet`,
+  `Papers.arxiv_2101_09081.convex_linearIneqSet`,
+  `Papers.arxiv_2101_09081.sum_mul_sq_le_inner_harkerPangOp`,
+  `Papers.arxiv_2101_09081.isMonotoneOperatorOn_harkerPangOp`,
+  `Papers.arxiv_2101_09081.continuous_harkerPangOp`,
+  `Papers.arxiv_2101_09081.isUniformContinuousOnBounded_harkerPangOp`,
+  `Papers.arxiv_2101_09081.viSolSet_harkerPangOp_eq_singleton_zero`,
+  `Papers.arxiv_2101_09081.tendsto_rawAlgSeq_harkerPangOp_zero`.
 - **Infinite-dimensional Hilbert space realizations on `lp (fun _ : ℕ ↦ ℝ) 2`**:
-  `Papers.«arxiv-2101.09081».not_finiteDimensional_lp_two`,
-  `Papers.«arxiv-2101.09081».coordZeroOneAffine`,
-  `Papers.«arxiv-2101.09081».coordZeroOneAffine_def`,
-  `Papers.«arxiv-2101.09081».mem_coordZeroOneAffine_iff`,
-  `Papers.«arxiv-2101.09081».isClosed_coordZeroOneAffine`,
-  `Papers.«arxiv-2101.09081».coordZeroOneAffine_ne_top`, `Papers.«arxiv-2101.09081».cubicRegOp`,
-  `Papers.«arxiv-2101.09081».cubicRegOp_def`, `Papers.«arxiv-2101.09081».cubicRegOp_apply`,
-  `Papers.«arxiv-2101.09081».isMonotoneOperatorOn_cubicRegOp`,
-  `Papers.«arxiv-2101.09081».isUniformContinuousOnBounded_cubicRegOp`,
-  `Papers.«arxiv-2101.09081».not_isLipschitzOperatorOn_coordZeroOneAffine_cubicRegOp`,
-  `Papers.«arxiv-2101.09081».viSolSet_coordZeroOneAffine_cubicRegOp`,
-  `Papers.«arxiv-2101.09081».tendsto_toWeakSpace_algSeq_coordZeroOneAffine_cubicRegOp`,
-  `Papers.«arxiv-2101.09081».rationalCoordPseudoOp`,
-  `Papers.«arxiv-2101.09081».rationalCoordPseudoOp_def`,
-  `Papers.«arxiv-2101.09081».rationalCoordPseudoOp_apply`,
-  `Papers.«arxiv-2101.09081».isPseudoMonotoneOperatorOn_rationalCoordPseudoOp`,
-  `Papers.«arxiv-2101.09081».not_isMonotoneOperatorOn_coordZeroOneAffine_rationalCoordPseudoOp`,
-  `Papers.«arxiv-2101.09081».uniformContinuous_rationalCoordPseudoOp`,
-  `Papers.«arxiv-2101.09081».isSeqWeaklyContinuous_rationalCoordPseudoOp`,
-  `Papers.«arxiv-2101.09081».single_zero_mem_viSolSet_coordZeroOneAffine_rationalCoordPseudoOp`,
-  `Papers.«arxiv-2101.09081».tendsto_toWeakSpace_algSeq_coordZeroOneAffine_rationalCoordPseudoOp`.
+  `Papers.arxiv_2101_09081.not_finiteDimensional_lp_two`,
+  `Papers.arxiv_2101_09081.coordZeroOneAffine`,
+  `Papers.arxiv_2101_09081.coordZeroOneAffine_def`,
+  `Papers.arxiv_2101_09081.mem_coordZeroOneAffine_iff`,
+  `Papers.arxiv_2101_09081.isClosed_coordZeroOneAffine`,
+  `Papers.arxiv_2101_09081.coordZeroOneAffine_ne_top`, `Papers.arxiv_2101_09081.cubicRegOp`,
+  `Papers.arxiv_2101_09081.cubicRegOp_def`, `Papers.arxiv_2101_09081.cubicRegOp_apply`,
+  `Papers.arxiv_2101_09081.isMonotoneOperatorOn_cubicRegOp`,
+  `Papers.arxiv_2101_09081.isUniformContinuousOnBounded_cubicRegOp`,
+  `Papers.arxiv_2101_09081.not_isLipschitzOperatorOn_coordZeroOneAffine_cubicRegOp`,
+  `Papers.arxiv_2101_09081.viSolSet_coordZeroOneAffine_cubicRegOp`,
+  `Papers.arxiv_2101_09081.tendsto_toWeakSpace_algSeq_coordZeroOneAffine_cubicRegOp`,
+  `Papers.arxiv_2101_09081.rationalCoordPseudoOp`,
+  `Papers.arxiv_2101_09081.rationalCoordPseudoOp_def`,
+  `Papers.arxiv_2101_09081.rationalCoordPseudoOp_apply`,
+  `Papers.arxiv_2101_09081.isPseudoMonotoneOperatorOn_rationalCoordPseudoOp`,
+  `Papers.arxiv_2101_09081.not_isMonotoneOperatorOn_coordZeroOneAffine_rationalCoordPseudoOp`,
+  `Papers.arxiv_2101_09081.uniformContinuous_rationalCoordPseudoOp`,
+  `Papers.arxiv_2101_09081.isSeqWeaklyContinuous_rationalCoordPseudoOp`,
+  `Papers.arxiv_2101_09081.single_zero_mem_viSolSet_coordZeroOneAffine_rationalCoordPseudoOp`,
+  `Papers.arxiv_2101_09081.tendsto_toWeakSpace_algSeq_coordZeroOneAffine_rationalCoordPseudoOp`.
 
 ## Source correspondence
 
 Anchored to `YN_Weak-PseudoVI_012018__1_.tex` (`arXiv:2101.09081v1`,
-Section 6 `\label{Sec:Numerics}`):
+Section 6 `YN_Weak-PseudoVI_012018__1_.tex:844-1030`):
 
-- Example 6.1 (lines 849–865, anti-diagonal skew-symmetric matrix operator on $\mathbb{R}^m$):
-  `Papers.«arxiv-2101.09081».antiDiagSkewEntry`, `Papers.«arxiv-2101.09081».antiDiagSkewOp`,
-  `Papers.«arxiv-2101.09081».isMonotoneOperatorOn_antiDiagSkewOp`,
-  `Papers.«arxiv-2101.09081».norm_antiDiagSkewOp_eq_of_even`,
-  `Papers.«arxiv-2101.09081».viSolSet_antiDiagSkewOp_eq_singleton_zero`,
-  `Papers.«arxiv-2101.09081».tendsto_rawAlgSeq_antiDiagSkewOp_zero`,
-  `Papers.«arxiv-2101.09081».inf_norm_rawAlgSeq_antiDiagSkewOp_le`.
-- Example 6.2 (`\label{her2}`, lines 880–900, Harker–Pang operator $M = B B^T + S + D$ and linear
-  inequality constraints $G x \le b$): `Papers.«arxiv-2101.09081».harkerPangMatrix`,
-  `Papers.«arxiv-2101.09081».harkerPangOp`, `Papers.«arxiv-2101.09081».linearIneqSet`,
-  `Papers.«arxiv-2101.09081».isMonotoneOperatorOn_harkerPangOp`,
-  `Papers.«arxiv-2101.09081».viSolSet_harkerPangOp_eq_singleton_zero`,
-  `Papers.«arxiv-2101.09081».tendsto_rawAlgSeq_harkerPangOp_zero`.
+- Example 6.1 (`YN_Weak-PseudoVI_012018__1_.tex:849-865`, anti-diagonal skew-symmetric matrix
+  operator on $\mathbb{R}^m$): `Papers.arxiv_2101_09081.antiDiagSkewEntry`,
+  `Papers.arxiv_2101_09081.antiDiagSkewOp`,
+  `Papers.arxiv_2101_09081.isMonotoneOperatorOn_antiDiagSkewOp`,
+  `Papers.arxiv_2101_09081.norm_antiDiagSkewOp_eq_of_even`,
+  `Papers.arxiv_2101_09081.viSolSet_antiDiagSkewOp_eq_singleton_zero`,
+  `Papers.arxiv_2101_09081.tendsto_rawAlgSeq_antiDiagSkewOp_zero`,
+  `Papers.arxiv_2101_09081.inf_norm_rawAlgSeq_antiDiagSkewOp_le`.
+- Example 6.2 (`YN_Weak-PseudoVI_012018__1_.tex:880-900`, Harker–Pang operator
+  $M = B B^T + S + D$ and linear inequality constraints $G x \le b$):
+  `Papers.arxiv_2101_09081.harkerPangMatrix`,
+  `Papers.arxiv_2101_09081.harkerPangOp`, `Papers.arxiv_2101_09081.linearIneqSet`,
+  `Papers.arxiv_2101_09081.isMonotoneOperatorOn_harkerPangOp`,
+  `Papers.arxiv_2101_09081.viSolSet_harkerPangOp_eq_singleton_zero`,
+  `Papers.arxiv_2101_09081.tendsto_rawAlgSeq_harkerPangOp_zero`.
 - Infinite-dimensional realizations of Sections 4, 5, and 8 on $\ell^2(\mathbb{N}, \mathbb{R})$:
-  `Papers.«arxiv-2101.09081».not_finiteDimensional_lp_two`,
-  `Papers.«arxiv-2101.09081».coordZeroOneAffine`, `Papers.«arxiv-2101.09081».cubicRegOp`,
-  `Papers.«arxiv-2101.09081».tendsto_toWeakSpace_algSeq_coordZeroOneAffine_cubicRegOp`,
-  `Papers.«arxiv-2101.09081».rationalCoordPseudoOp`,
-  `Papers.«arxiv-2101.09081».tendsto_toWeakSpace_algSeq_coordZeroOneAffine_rationalCoordPseudoOp`.
+  `Papers.arxiv_2101_09081.not_finiteDimensional_lp_two`,
+  `Papers.arxiv_2101_09081.coordZeroOneAffine`, `Papers.arxiv_2101_09081.cubicRegOp`,
+  `Papers.arxiv_2101_09081.tendsto_toWeakSpace_algSeq_coordZeroOneAffine_cubicRegOp`,
+  `Papers.arxiv_2101_09081.rationalCoordPseudoOp`,
+  `Papers.arxiv_2101_09081.tendsto_toWeakSpace_algSeq_coordZeroOneAffine_rationalCoordPseudoOp`.
 
 ## Formalization notes
 
@@ -130,7 +133,7 @@ noncomputable def antiDiagSkewEntry (m : ℕ) (i j : Fin m) : ℝ :=
     if i < j then -1 else if j < i then 1 else 0
   else 0
 
-/-- Definitional unfolding of `Papers.«arxiv-2101.09081».antiDiagSkewEntry`. -/
+/-- Definitional unfolding of `Papers.arxiv_2101_09081.antiDiagSkewEntry`. -/
 theorem antiDiagSkewEntry_def (m : ℕ) (i j : Fin m) :
     antiDiagSkewEntry m i j =
       if (i : ℕ) + (j : ℕ) + 1 = m then if i < j then -1 else if j < i then 1 else 0 else 0 := by
@@ -160,7 +163,7 @@ noncomputable def antiDiagSkewOp (m : ℕ) (x : EuclideanSpace ℝ (Fin m)) :
     EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 fun i ↦ ∑ j : Fin m, antiDiagSkewEntry m i j * x j
 
-/-- Definitional unfolding of `Papers.«arxiv-2101.09081».antiDiagSkewOp`. -/
+/-- Definitional unfolding of `Papers.arxiv_2101_09081.antiDiagSkewOp`. -/
 theorem antiDiagSkewOp_def (m : ℕ) (x : EuclideanSpace ℝ (Fin m)) :
     antiDiagSkewOp m x = WithLp.toLp 2 fun i ↦ ∑ j : Fin m, antiDiagSkewEntry m i j * x j := by
   rfl
@@ -319,7 +322,7 @@ def harkerPangMatrix {m : ℕ} (B S : Matrix (Fin m) (Fin m) ℝ) (d : Fin m →
     Matrix (Fin m) (Fin m) ℝ :=
   B * B.transpose + S + Matrix.diagonal d
 
-/-- Definitional unfolding of `Papers.«arxiv-2101.09081».harkerPangMatrix`. -/
+/-- Definitional unfolding of `Papers.arxiv_2101_09081.harkerPangMatrix`. -/
 theorem harkerPangMatrix_def {m : ℕ} (B S : Matrix (Fin m) (Fin m) ℝ) (d : Fin m → ℝ) :
     harkerPangMatrix B S d = B * B.transpose + S + Matrix.diagonal d := by rfl
 
@@ -334,7 +337,7 @@ noncomputable def harkerPangOp {m : ℕ} (B S : Matrix (Fin m) (Fin m) ℝ) (d :
     (x : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 (harkerPangMatrix B S d *ᵥ x.ofLp)
 
-/-- Definitional unfolding of `Papers.«arxiv-2101.09081».harkerPangOp`. -/
+/-- Definitional unfolding of `Papers.arxiv_2101_09081.harkerPangOp`. -/
 theorem harkerPangOp_def {m : ℕ} (B S : Matrix (Fin m) (Fin m) ℝ) (d : Fin m → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) :
     harkerPangOp B S d x = WithLp.toLp 2 (harkerPangMatrix B S d *ᵥ x.ofLp) := by rfl
@@ -350,7 +353,7 @@ def linearIneqSet {k m : ℕ} (G : Matrix (Fin k) (Fin m) ℝ) (b : Fin k → �
     Set (EuclideanSpace ℝ (Fin m)) :=
   {x | ∀ r : Fin k, (G *ᵥ x.ofLp) r ≤ b r}
 
-/-- Definitional unfolding of `Papers.«arxiv-2101.09081».linearIneqSet`. -/
+/-- Definitional unfolding of `Papers.arxiv_2101_09081.linearIneqSet`. -/
 theorem linearIneqSet_def {k m : ℕ} (G : Matrix (Fin k) (Fin m) ℝ) (b : Fin k → ℝ) :
     linearIneqSet G b = {x | ∀ r : Fin k, (G *ᵥ x.ofLp) r ≤ b r} := by rfl
 
@@ -544,7 +547,7 @@ theorem not_finiteDimensional_lp_two :
 noncomputable def coordZeroOneAffine : AffineSubspace ℝ (lp (fun _ : ℕ ↦ ℝ) 2) :=
   AffineSubspace.mk' (lp.single 2 0 1) (LinearMap.ker (lp.evalₗ (fun _ : ℕ ↦ ℝ) 2 0))
 
-/-- Definitional unfolding of `Papers.«arxiv-2101.09081».coordZeroOneAffine`. -/
+/-- Definitional unfolding of `Papers.arxiv_2101_09081.coordZeroOneAffine`. -/
 theorem coordZeroOneAffine_def :
     coordZeroOneAffine =
       AffineSubspace.mk' (lp.single 2 0 1) (LinearMap.ker (lp.evalₗ (fun _ : ℕ ↦ ℝ) 2 0)) := by
@@ -606,7 +609,7 @@ section CubicRegBenchmark
 noncomputable def cubicRegOp {H : Type*} [NormedAddCommGroup H] [Module ℝ H] (u : H) : H :=
   (1 + ‖u‖ ^ 2) • u
 
-/-- Definitional unfolding of `Papers.«arxiv-2101.09081».cubicRegOp`. -/
+/-- Definitional unfolding of `Papers.arxiv_2101_09081.cubicRegOp`. -/
 theorem cubicRegOp_def {H : Type*} [NormedAddCommGroup H] [Module ℝ H] (u : H) :
     cubicRegOp u = (1 + ‖u‖ ^ 2) • u := by rfl
 
@@ -785,7 +788,7 @@ section RationalCoordPseudoBenchmark
 noncomputable def rationalCoordPseudoOp (u : lp (fun _ : ℕ ↦ ℝ) 2) : lp (fun _ : ℕ ↦ ℝ) 2 :=
   (u 1 / (1 + (u 1) ^ 2)) • lp.single 2 1 1
 
-/-- Definitional unfolding of `Papers.«arxiv-2101.09081».rationalCoordPseudoOp`. -/
+/-- Definitional unfolding of `Papers.arxiv_2101_09081.rationalCoordPseudoOp`. -/
 theorem rationalCoordPseudoOp_def (u : lp (fun _ : ℕ ↦ ℝ) 2) :
     rationalCoordPseudoOp u = (u 1 / (1 + (u 1) ^ 2)) • lp.single 2 1 1 := by rfl
 

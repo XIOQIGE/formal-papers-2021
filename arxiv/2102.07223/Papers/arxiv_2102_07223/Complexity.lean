@@ -10,7 +10,7 @@ module
 -/
 
 public import Papers.arxiv_2102_07223.Algorithm
-public import Papers.arxiv_2102_07223.OmegaBounds
+import Papers.arxiv_2102_07223.OmegaBounds
 
 /-!
 # Inductive Invariance and Polynomial Iteration Complexity
@@ -58,7 +58,7 @@ Corresponds to Section 3 (Algorithm 1 stopping rule, `main.tex`, lines 311–318
 - Inductive well-definedness, `δ(v) ≤ τ` neighborhood preservation, and `(1 - θ)` geometric
   reduction of residuals and complementarity (`main.tex`, lines 496–503): `algState_invariant`,
   `algState_primalResidual_norm_eq`, `algState_dualResidual_norm_eq`, `algState_dotProduct_le`.
-- Polynomial iteration complexity theorem (``, `main.tex`, lines 505–512):
+- Polynomial iteration complexity theorem (Theorem 5, `main.tex:505–512`):
   `repairedIterBound`, `twoNIterBound`, `repairedIterBound_le_twoNIterBound`,
   `algState_isEpsSolution_of_ge_ceil`, `exists_algState_isEpsSolution_le_ceil`,
   `algState_isEpsSolution_of_ge_ceil_twoN`, `algState_isEpsSolution_of_feasible`,
@@ -67,7 +67,7 @@ Corresponds to Section 3 (Algorithm 1 stopping rule, `main.tex`, lines 311–318
 
 ## Formalization Notes
 
-In `` (`main.tex:505–512`, `arXiv:2102.07223v1`), replacing `n ξ²` inside
+In Theorem 5 (`main.tex:505–512`, `arXiv:2102.07223v1`), replacing `n ξ²` inside
 `max {n ξ², ‖r_b⁰‖, ‖r_c⁰‖}` by the proximity-neighborhood bound `(√n + 1/3)² ξ²` (or `2 n ξ²`,
 since `(√n + 1/3)² ≤ (49/36) n ≤ 2 n` for `n ≥ 4`) and rounding up via `Nat.ceil` yields the sharp
 `O(n log(... / ε))` polynomial iteration complexity bound proved here, complementing the
@@ -75,7 +75,7 @@ since `(√n + 1/3)² ≤ (49/36) n ≤ 2 n` for `n ≥ 4`) and rounding up via 
 `algStopIter_gt_paperIterBound_fin4`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -275,6 +275,7 @@ variable {m n : Type*}
 /-- Sharp iteration complexity bound formula
 `22 n log (max {(√n + 1/3)² ξ², ‖r_b⁰‖, ‖r_c⁰‖} / ε)` incorporating the `τ = 1 / 12`
 proximity-neighborhood factor `(√n + 4 τ)² = (√n + 1 / 3)²`. -/
+@[expose]
 noncomputable def repairedIterBound [Fintype m] [Fintype n] (A : Matrix m n ℝ)
     (b : m → ℝ) (c : n → ℝ) (ξ ε : ℝ) : ℝ :=
   22 * (Fintype.card n : ℝ) *
@@ -293,6 +294,7 @@ theorem repairedIterBound_def [Fintype m] [Fintype n] (A : Matrix m n ℝ)
 
 /-- Simplified polynomial iteration complexity bound formula
 `22 n log (max {2 n ξ², ‖r_b⁰‖, ‖r_c⁰‖} / ε)` dominating `repairedIterBound` for `n ≥ 4`. -/
+@[expose]
 noncomputable def twoNIterBound [Fintype m] [Fintype n] (A : Matrix m n ℝ)
     (b : m → ℝ) (c : n → ℝ) (ξ ε : ℝ) : ℝ :=
   22 * (Fintype.card n : ℝ) *
@@ -441,7 +443,8 @@ theorem algState_isEpsSolution_of_ge_ceil_twoN [Fintype m] [Fintype n] (hn : 4 �
   algState_isEpsSolution_of_ge_ceil hn hA hξ hε hxStar hdStar hbox
     ((Nat.ceil_mono (repairedIterBound_le_twoNIterBound A b c ξ hn hε)).trans hk)
 
-/-- Existential-witness phrasing of the polynomial iteration complexity theorem (``): if
+/-- Existential-witness phrasing of the polynomial iteration complexity theorem (Theorem 5,
+`main.tex:505–512`): if
 `(P)` and `(D)` admit primal–dual optimal solutions `(xStar, yStar, sStar)` with
 `‖(xStar, sStar)‖ ≤ ξ`, then every iterate `k ≥ ⌈repairedIterBound A b c ξ ε⌉₊` with
 `θ = 1 / (22 n)` is strictly positive and an `ε`-solution. -/
@@ -461,6 +464,7 @@ theorem algState_isEpsSolution_of_feasible [Fintype m] [Fintype n] (hn : 4 ≤ F
 /-- First iteration index `k : ℕ` at which the `while`-loop stopping criterion
 `residualGapMax A b c st.x st.y st.s ≤ ε` of Algorithm 1 holds (totalized to `0` when no
 such iterate exists). -/
+@[expose]
 noncomputable def algStopIter [Fintype m] [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ)
     (c : n → ℝ) (ξ θ ε : ℝ) : ℕ :=
   @dite _

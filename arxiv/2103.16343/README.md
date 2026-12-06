@@ -23,7 +23,7 @@ Source: Ali Taghavi, *"A Dynamical approach to Quasi-Analytic type Problems"*, `
   for all $x \in \mathbb{R}^n$, proves that $f$ does not vanish on any neighborhood of $0$ (`¬ (f =ᶠ[𝓝 0] 0)`), and exhibits $f(e_0) = e^{-1} \neq 0$.
 - **Amended theorems**:
   - `Papers.arxiv_2103_16343.example_radial_vanishing` (`Papers/arxiv_2103_16343/MultiDim.lean`) proves the radial Example under $\left|\sum_{i=1}^n x_i \frac{\partial f}{\partial x_i}(x)\right| \le c |f(x)|$.
-  - `Papers.arxiv_2103_16343.IsGSOperatorAt` (`Defs.lean`), `isGSOperatorAt_oneDim_radial` (`OneDim.lean`), `isGSOperatorAt_of_isHyperbolicSink`, and `isGSOperatorAt_of_isHyperbolicSource` (`MultiDim.lean`) formalize the `G.S.` operator definition and theorems under $|D(f)(x)| \le c |f(x)|$.
+  - `Papers.arxiv_2103_16343.IsGSOperatorAt` (`Defs.lean`, defined on arbitrary manifolds modeled via `ModelWithCorners ℝ E H` and `ChartedSpace H M`, with model-space specialization `isGSOperatorAt_modelSpace_iff`), `isGSOperatorAt_oneDim_radial` (`OneDim.lean`), `isGSOperatorAt_of_isHyperbolicSink`, and `isGSOperatorAt_of_isHyperbolicSource` (`MultiDim.lean`) formalize the `G.S.` operator definition and theorems under $|D(f)(x)| \le c |f(x)|$.
 
 ### 2. Minor Proof-Exposition Typos (`main.tex`, lines 98 and 113–119)
 
@@ -54,7 +54,7 @@ The statements of Theorem 1 (lines 35–37) and Theorem 2 (lines 43–44) are ma
 
 ## Module Map
 
-- `Papers/arxiv_2103_16343/Defs.lean`: quasi-analytic classes (using within-interval derivatives `iteratedDerivWithin`), right-isolated zeros, semi-orbits and time-reversal on Mathlib's canonical `IsIntegralCurveOn`, hyperbolic sinks and sources, Jacobian eigenvalue equivalence, the derivational operator `X.f`, strict Lyapunov functions, `G.S.` operators, flatness equivalence recalls (Eq. (1)), and `flatSmoothIcc`.
+- `Papers/arxiv_2103_16343/Defs.lean`: quasi-analytic classes (using within-interval derivatives `iteratedDerivWithin`), right-isolated zeros, semi-orbits and time-reversal on Mathlib's canonical `IsIntegralCurveOn`, hyperbolic sinks and sources, Jacobian eigenvalue equivalence, the derivational operator `X.f`, strict Lyapunov functions, manifold-general `G.S.` operators (`IsGSOperatorAt`, `isGSOperatorAt_modelSpace_iff`), flatness equivalence recalls (Eq. (1)), and `flatSmoothIcc`.
 - `Papers/arxiv_2103_16343/OneDim.lean`: differential Grönwall inequality (`gronwall_inequality`, `gronwall_const`), right-isolated zero existence (`exists_right_isolated_zero_Icc`), Theorem 1 (`stoica_vanishing_of_flat`), Remark 1 (`stoica_vanishing_dynamical`), the 1D radial `G.S.` operator (`isGSOperatorAt_oneDim_radial`), and 1D non-vacuity/sharpness witnesses.
 - `Papers/arxiv_2103_16343/HyperbolicSink.lean`: autonomous ODE uniqueness (`eqOn_of_isIntegralCurveOn_Icc`), local Picard–Lindelöf existence (`exists_isIntegralCurveOn_Icc_of_lipschitzOn`), linear exponential decay (`hyperbolicSink_exists_exp_opNorm_bound`), and Theorem 3 (`hyperbolicSink_exists_exp_decay`) with full forward uniqueness.
 - `Papers/arxiv_2103_16343/Lyapunov.lean`: general strict Lyapunov asymptotic stability (`isLyapunovFunction_exists_asymp_stable_flow`) and Lyapunov ball global forward flow (`lyapunov_ball_exists_forward_flow`), both with forward uniqueness.
@@ -76,5 +76,5 @@ The statements of Theorem 1 (lines 35–37) and Theorem 2 (lines 43–44) are ma
 | Derivational operator $X.f$ (line 75) | `derivationalOp`, `derivationalOp_eq_fderiv`, `hasDerivWithinAt_comp_integralCurve`, `hasDerivAt_comp_integralCurve` (`Defs.lean`) |
 | Lyapunov functions & asymptotic stability (lines 77 & 105) | `IsLyapunovFunction`, `derivationalOp_norm_sq` (`Defs.lean`); `isLyapunovFunction_exists_asymp_stable_flow`, `lyapunov_ball_exists_forward_flow` (`Lyapunov.lean`) |
 | Remark 1 (lines 79–85) | `stoica_vanishing_dynamical` (`OneDim.lean`) |
-| `G.S.` operators at 1D radial field and multi-dimensional hyperbolic sinks/sources (line 126) | `IsGSOperatorAt` (`Defs.lean`); `isGSOperatorAt_oneDim_radial` (`OneDim.lean`); `isGSOperatorAt_of_isHyperbolicSink`, `isGSOperatorAt_of_isHyperbolicSource`, `counterexample_printed_example_bound` (`MultiDim.lean`) |
+| `G.S.` operators on smooth manifolds and at 1D/multi-dimensional hyperbolic sinks/sources (line 126) | `IsGSOperatorAt`, `isGSOperatorAt_modelSpace_iff` (`Defs.lean`); `isGSOperatorAt_oneDim_radial` (`OneDim.lean`); `isGSOperatorAt_of_isHyperbolicSink`, `isGSOperatorAt_of_isHyperbolicSource`, `counterexample_printed_example_bound` (`MultiDim.lean`) |
 | Flat smooth space $V \subset C^\infty([0, 1])$ in Remark 2 (line 143) | `flatSmoothIcc` (`Defs.lean`) |

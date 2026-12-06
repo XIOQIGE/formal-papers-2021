@@ -30,12 +30,12 @@ $\Theta_n \setminus \Theta_{n, m_0}$, including the Erdős–Rényi null $m_0 = 
 bi-section stochastic block model (`arXiv:2105.08478v1`). Covers Type I error bounds in the
 uniform sparse and repaired dense regimes across the folded Bernoulli, Beta-Bernoulli, and
 uniform-on-class-size priors, Type II error and power complements, asymptotic testing consistency,
-counterexamples to the two inherited dense-phase errata, and a joint non-vacuity witness on a
-non-trivial unequal-community model (`n = 5`), under standard Lean axioms.
+counterexamples to the two inherited dense-phase statement discrepancies, and a joint non-vacuity
+witness on a non-trivial unequal-community model (`n = 5`), under standard Lean axioms.
 
 ## Main declarations
 
-- **Type I error bounds between class-size strata (Corollary after `\label{thm:posteriorodds}`)**:
+- **Type I error bounds between class-size strata (Corollary 6.2 after Theorem 6.1)**:
   - `posteriorOdds_paramStratum_uniform_le`, `posteriorOdds_paramStratum_compl_uniform_le`
   - `posteriorOdds_paramStratum_dense_le`, `posteriorOdds_paramStratum_compl_dense_le`
   - `posteriorOdds_paramStratum_dense_bernoulli_le`,
@@ -53,7 +53,7 @@ non-trivial unequal-community model (`n = 5`), under standard Lean axioms.
   - `tendsto_posteriorOdds_paramStratum_typeI_zero`,
     `tendsto_posteriorOdds_paramStratum_typeII_zero`,
     `tendsto_prob_gt_posteriorOdds_paramStratum_one`
-- **Errata counterexamples**:
+- **Statement-discrepancy counterexamples**:
   - `posteriorOdds_paramStratum_dense_counterexample_flipped_ineq`
   - `posteriorOdds_paramStratum_dense_beta_counterexample_of_lt_one`
   - `posteriorOdds_paramStratum_dense_beta_counterexample_of_gt_n`
@@ -63,20 +63,21 @@ non-trivial unequal-community model (`n = 5`), under standard Lean axioms.
 ## Source correspondence
 
 - `withmorepriors.tex`, Section 6
-  (`\label{sec:hypothesistesting}`, and the unlabelled corollary
-  following `\label{thm:posteriorodds}`), `arXiv:2105.08478v1`.
+  (`withmorepriors.tex:1299-1365`, and Corollary 6.2
+  following Theorem 6.1), `arXiv:2105.08478v1`.
 
 ## Formalization Notes
 
-- Dense-phase affinity inequality in the corollary following `\label{thm:posteriorodds}`
-  (`arXiv:2105.08478v1`): the source writes `c \ge -\log \rho(p_n, q_n)`, under which the claimed
+- Dense-phase affinity inequality in Corollary 6.2 following Theorem 6.1
+  (`withmorepriors.tex:1346-1358`, `arXiv:2105.08478v1`): the source writes
+  `c \ge -\log \rho(p_n, q_n)`, under which the claimed
   posterior-odds bound fails even for the uniform prior
   (`posteriorOdds_paramStratum_dense_counterexample_flipped_ineq`). Under the repaired inequality
   `c \le -\log \rho(p_n, q_n)`, the corollary holds (`posteriorOdds_paramStratum_dense_le`).
-- Beta-Bernoulli hyperparameter domain in the corollary following `\label{thm:posteriorodds}`
-  (`arXiv:2105.08478v1`): the Beta specialization inherits `\alpha, \beta > 0` without
-  `\alpha + \beta - 2 \le n`, whereas it fails both when `0 < \alpha, \beta < 1`
-  (`posteriorOdds_paramStratum_dense_beta_counterexample_of_lt_one`) and when
+- Beta-Bernoulli hyperparameter domain in Corollary 6.2 following Theorem 6.1
+  (`withmorepriors.tex:1346-1358`, `arXiv:2105.08478v1`): the Beta specialization inherits
+  `\alpha, \beta > 0` without `\alpha + \beta - 2 \le n`, whereas it fails both when
+  `0 < \alpha, \beta < 1` (`posteriorOdds_paramStratum_dense_beta_counterexample_of_lt_one`) and
   `1 \le \alpha, \beta` with `n < \alpha + \beta - 2`
   (`posteriorOdds_paramStratum_dense_beta_counterexample_of_gt_n`), holding under `1 \le \alpha`,
   `1 \le \beta`, and `\alpha + \beta - 2 \le n` (`posteriorOdds_paramStratum_dense_beta_le`).
@@ -491,7 +492,7 @@ theorem tendsto_prob_gt_posteriorOdds_paramStratum_one {p q : ℕ → ℝ}
         (Set.Ioo_subset_Icc_self (hp n)) (Set.Ioo_subset_Icc_self (hq n)) (θ n).1
       exact measureReal_le_one
 
-/-! ### Section 3: Errata Counterexamples -/
+/-! ### Section 3: Statement-Discrepancy Counterexamples -/
 
 /-- Counterexample showing that the dense-phase posterior-odds Type I error bound fails under the
 reversed inequality `-log ρ(p, q) ≤ c` even for the uniform prior with `p ≠ q`

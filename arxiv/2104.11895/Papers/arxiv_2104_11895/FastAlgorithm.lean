@@ -29,7 +29,7 @@ repaired additive-slack and zero-noise `lemma::algo-performance` (`algo_opt_perf
 (`text.tex:763-797, 2153-2255`) of *Achieving Small Test Error in Mildly Overparameterized Neural
 Networks* (`arXiv:2104.11895v1`).
 
-## Source erratum and repair
+## Formalization Notes
 `cor::2` (`text.tex:787-797`) applies `lemma::algo-performance` to `β_i = ℓ'(-y_i f(x_i; θ*))`
 and omits `‖X‖₂ = 1` a.s. (`claim::concen-3`), `r < γ / (16 d)`, `λ₀ ≥ √n`, and the `4` / `16`
 Hoeffding exponent constants (`claim::concen::1`, `claim::concen-2`), while general `ε > 0` admits
@@ -63,6 +63,7 @@ namespace Papers.arxiv_2104_11895
 /-! ### 1. Unit-Normalized `algo::opt` Solver (`text.tex:763-775`) -/
 
 /-- Unit-normalized random-feature perturbation direction for `algo::opt` (`text.tex:772`). -/
+@[nolint defsWithUnderscore]
 def fastOptUnitDir {d n : ℕ} [NeZero d] (M : ℕ) (r : ℝ) (β : Fin n → ℝ)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (ω : Fin (2 * M) → sphere (0 : EuclideanSpace ℝ (Fin d)) 1) (j : Fin (2 * M)) :
@@ -89,6 +90,7 @@ lemma norm_fastOptUnitDir_eq_one {d n : ℕ} [NeZero d] (M : ℕ) (r : ℝ) (β 
 
 /-- `algo::opt` dual solver for `fnnMasks d` maximizing `dualCorr` over the `2 * M` unit
 directions `{fastOptUnitDir M r (β θ) x y ω j | j : Fin (2 * M)}` (`text.tex:772-774`). -/
+@[nolint defsWithUnderscore]
 def fastOptSolver {d n m : ℕ} [NeZero d] (M : ℕ) (r : ℝ) (ℓ : ℝ → ℝ)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (ω : Fin (2 * M) → sphere (0 : EuclideanSpace ℝ (Fin d)) 1)
@@ -144,6 +146,7 @@ lemma le_dualCorr_fastOptSolver {d n m : ℕ} [NeZero d] {M : ℕ} (hM : 0 < M) 
   exact hmax.2 j (Finset.mem_univ j)
 
 /-- Output network parameters returned by `algo::main` paired with `fastOptSolver`. -/
+@[nolint defsWithUnderscore]
 def fastOptOutput {d n m : ℕ} [NeZero d] (M : ℕ) (r : ℝ) (ℓ : ℝ → ℝ) (hm : n + 1 ≤ m)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (ω : Fin (2 * M) → sphere (0 : EuclideanSpace ℝ (Fin d)) 1)
@@ -165,6 +168,7 @@ lemma fastOptOutput_def {d n m : ℕ} [NeZero d] (M : ℕ) (r : ℝ) (ℓ : ℝ 
 
 /-- Polynomial GD step-count termination predicate for `algo::main` paired with
 `fastOptSolver`. -/
+@[nolint defsWithUnderscore]
 def fastOptPolyTermination {d n m : ℕ} [NeZero d] (M : ℕ) (r : ℝ) (ℓ : ℝ → ℝ) (hm : n + 1 ≤ m)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (ω : Fin (2 * M) → sphere (0 : EuclideanSpace ℝ (Fin d)) 1)

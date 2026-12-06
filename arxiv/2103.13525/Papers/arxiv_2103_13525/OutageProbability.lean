@@ -9,11 +9,11 @@ public import Papers.arxiv_2103_13525.EMMixture
 # Outage Probability under the Two-Component Nakagami-m Mixture Model
 
 Formalizes Section III-B (`Lopez_Martinez_WCL2021-0814.tex`, `arXiv:2103.13525v1`): the Shannon
-rate outage event and CDF reduction (compiled Eq. (13), ``), the closed-form outage
-probability formula in Proposition 1 (compiled Eq. (12), `` / ``,
-repaired with mixture weights `ω_i`), monotonicity and asymptotic limits with respect to target
-rate and transmit power, and joint intended-domain non-vacuity linking the Section II RIS channel
-model to the Section III EM mixture and outage law.
+rate outage event and CDF reduction (compiled Eq. (13), `Lopez_Martinez_WCL2021-0814.tex:259-261`),
+the closed-form outage probability formula in Proposition 1 (compiled Eq. (12),
+`Lopez_Martinez_WCL2021-0814.tex:248-255`, repaired with mixture weights `ω_i`), monotonicity and
+asymptotic limits with respect to target rate and transmit power, and joint intended-domain
+non-vacuity linking the Section II RIS channel model to the Section III EM mixture and outage law.
 
 ## Main declarations
 
@@ -21,11 +21,12 @@ model to the Section III EM mixture and outage law.
   `Papers.arxiv_2103_13525.outageProb`: instantaneous spectral efficiency `log_2(1 + γ)`,
   equivalent magnitude threshold `√((2^{R_th} - 1) / (P_T / σ_w²))`, and outage probability.
 * `Papers.arxiv_2103_13525.outage_event_iff`, `Papers.arxiv_2103_13525.outageProb_eq_cdf`:
-  exact outage event equivalence and CDF characterization (compiled Eq. (13), ``).
+  exact outage event equivalence and CDF characterization (compiled Eq. (13),
+  `Lopez_Martinez_WCL2021-0814.tex:259-261`).
 * `Papers.arxiv_2103_13525.nakagamiMixtureOP`,
   `Papers.arxiv_2103_13525.proposition_1_outageProbability`: repaired closed-form Proposition 1
-  (compiled Eq. (12), `` / ``) in terms of `Real.upperIncompleteGamma`
-  and `Real.regularizedUpperGamma`.
+  (compiled Eq. (12), `Lopez_Martinez_WCL2021-0814.tex:248-255`) in terms of
+  `Real.upperIncompleteGamma` and `Real.regularizedUpperGamma`.
 * `Papers.arxiv_2103_13525.nakagamiMixtureOP_nonneg`,
   `Papers.arxiv_2103_13525.nakagamiMixtureOP_le_one`,
   `Papers.arxiv_2103_13525.nakagamiMixtureOP_mono_rate`,
@@ -38,15 +39,15 @@ model to the Section III EM mixture and outage law.
 
 ## Source correspondence
 
-* Section III-B (`Lopez_Martinez_WCL2021-0814.tex:246-263`, Proposition 1 ``,
-  compiled Eq. `(12)` (``) and compiled Eq. `(13)` (``)).
+* Section III-B (`Lopez_Martinez_WCL2021-0814.tex:246-263`): Proposition 1 (lines 248–250),
+  compiled Eq. `(12)` (lines 252–255), and compiled Eq. `(13)` (lines 259–261).
 
 ## Formalization Notes
 
-* Compiled Eq. `(12)` (`` / ``, line 253) omits the mixture weights
-  `ω_i` inside the sum; the omission yields `-1 < 0` at `R_th = 0` (see `Errata.lean`).
-  `nakagamiMixtureOP` includes the weights `ω_i`, matching `cdf_nakagamiMixtureMeasure_eq` and
-  compiled Eq. `(13)`.
+* Proposition 1 / compiled Eq. `(12)` (`Lopez_Martinez_WCL2021-0814.tex:248-255`, line 253) omits
+  the mixture weights `ω_i` inside the sum; the omission yields `-1 < 0` at `R_th = 0` (see
+  `Errata.lean`). `nakagamiMixtureOP` and `proposition_1_outageProbability` include the weights
+  `ω_i`, matching `cdf_nakagamiMixtureMeasure_eq` and compiled Eq. `(13)`.
 -/
 
 public section
@@ -63,6 +64,7 @@ namespace Papers.arxiv_2103_13525
 section OutageEvent
 
 /-- Instantaneous achievable spectral efficiency `log_2(1 + (P_T / σSq) h²)`. -/
+@[nolint defsWithUnderscore]
 def achievableRate (P_T σSq h : ℝ) : ℝ :=
   Real.logb 2 (1 + instSNR P_T σSq h)
 
@@ -98,6 +100,7 @@ theorem achievableRate_le_equivChannelMagnitude {M N : ℕ} {P_T σSq : ℝ}
 
 /-- Equivalent channel magnitude threshold `√((2^{R_th} - 1) / (P_T / σSq))` corresponding to
 target spectral efficiency `R_th`. -/
+@[nolint defsWithUnderscore]
 def outageThreshold (P_T σSq R_th : ℝ) : ℝ :=
   √(((2 : ℝ) ^ R_th - 1) / (P_T / σSq))
 
@@ -131,8 +134,9 @@ theorem outageThreshold_sq {P_T σSq R_th : ℝ} (hP : 0 ≤ P_T) (hσ : 0 < σS
     simpa using Real.rpow_le_rpow_of_exponent_le one_le_two hR
   exact Real.sq_sqrt (div_nonneg (sub_nonneg.mpr hrpow) (div_nonneg hP hσ.le))
 
-/-- For `P_T > 0`, `σSq > 0`, and nonnegative channel magnitude `h ≥ 0`, the rate outage condition
-`log_2(1 + (P_T / σSq) h²) < R_th` holds if and only if `h < outageThreshold P_T σSq R_th`. -/
+/-- Compiled Eq. `(13)` (`Lopez_Martinez_WCL2021-0814.tex:259-261`): for `P_T > 0`, `σSq > 0`, and
+nonnegative channel magnitude `h ≥ 0`, the rate outage condition `log_2(1 + (P_T / σSq) h²) < R_th`
+holds if and only if `h < outageThreshold P_T σSq R_th`. -/
 theorem outage_event_iff {P_T σSq : ℝ} (hP : 0 < P_T) (hσ : 0 < σSq) {h : ℝ} (hh : 0 ≤ h)
     (R_th : ℝ) :
     achievableRate P_T σSq h < R_th ↔ h < outageThreshold P_T σSq R_th := by
@@ -161,6 +165,7 @@ theorem outage_event_iff {P_T σSq : ℝ} (hP : 0 < P_T) (hσ : 0 < σSq) {h : �
 
 /-- Outage probability `Pr{ log_2(1 + (P_T / σSq) h²) < R_th }` under the two-component
 Nakagami-`m` mixture law `nakagamiMixtureMeasure ω m Ω`. -/
+@[nolint defsWithUnderscore]
 def outageProb (ω m Ω : Fin 2 → ℝ) (P_T σSq R_th : ℝ) : ℝ :=
   (nakagamiMixtureMeasure ω m Ω).real { r : ℝ | achievableRate P_T σSq r < R_th }
 
@@ -170,8 +175,8 @@ theorem outageProb_def (ω m Ω : Fin 2 → ℝ) (P_T σSq R_th : ℝ) :
       (nakagamiMixtureMeasure ω m Ω).real { r : ℝ | achievableRate P_T σSq r < R_th } :=
   outageProb.eq_def ω m Ω P_T σSq R_th
 
-/-- Expresses `outageProb` as the mixture cumulative distribution function evaluated at
-`outageThreshold P_T σSq R_th`. -/
+/-- Compiled Eq. `(13)` (`Lopez_Martinez_WCL2021-0814.tex:259-261`): expresses `outageProb` as the
+mixture cumulative distribution function evaluated at `outageThreshold P_T σSq R_th`. -/
 theorem outageProb_eq_cdf {ω m Ω : Fin 2 → ℝ}
     (hω₀ : ∀ i, 0 ≤ ω i) (hω₁ : ∑ i, ω i = 1) (hm : ∀ i, 0 < m i) (hΩ : ∀ i, 0 < Ω i)
     {P_T σSq : ℝ} (hP : 0 < P_T) (hσ : 0 < σSq) (R_th : ℝ) :
@@ -229,8 +234,10 @@ end OutageEvent
 
 section Proposition1
 
-/-- Closed-form outage probability expression under a two-component Nakagami-`m` mixture:
+/-- Closed-form outage probability expression from Proposition 1 / compiled Eq. `(12)`
+(`Lopez_Martinez_WCL2021-0814.tex:248-255`, with restored mixture weights `ω_i`):
 `1 - ∑_{i=0}^1 ω_i * Γ(m_i, m_i (2^{R_th} - 1) / (Ω_i (P_T / σSq))) / Γ(m_i)`. -/
+@[nolint defsWithUnderscore]
 def nakagamiMixtureOP (ω m Ω : Fin 2 → ℝ) (P_T σSq R_th : ℝ) : ℝ :=
   1 - ∑ i : Fin 2,
     ω i *
@@ -288,9 +295,11 @@ theorem nakagamiMixtureOP_eq_sum_regularizedGamma {ω m Ω : Fin 2 → ℝ}
   rw [hcomp, hω₁]
   ring
 
-/-- For simplex weights `ω`, positive shape and spread parameters `m, Ω`, and positive transmit
-power and noise variance `P_T, σSq > 0`, the outage probability under the two-component
-Nakagami-`m` mixture equals `nakagamiMixtureOP ω m Ω P_T σSq R_th`. -/
+/-- **Proposition 1** / compiled Eq. `(12)` (`Lopez_Martinez_WCL2021-0814.tex:248-255`,
+`arXiv:2103.13525v1`, restoring the mixture weights `ω_i` omitted at line 253): for simplex weights
+`ω`, positive shape and spread parameters `m, Ω`, and positive transmit power and noise variance
+`P_T, σSq > 0`, the outage probability under the two-component Nakagami-`m` mixture equals
+`nakagamiMixtureOP ω m Ω P_T σSq R_th`. -/
 theorem proposition_1_outageProbability {ω m Ω : Fin 2 → ℝ}
     (hω₀ : ∀ i, 0 ≤ ω i) (hω₁ : ∑ i, ω i = 1) (hm : ∀ i, 0 < m i) (hΩ : ∀ i, 0 < Ω i)
     {P_T σSq : ℝ} (hP : 0 < P_T) (hσ : 0 < σSq) (R_th : ℝ) :

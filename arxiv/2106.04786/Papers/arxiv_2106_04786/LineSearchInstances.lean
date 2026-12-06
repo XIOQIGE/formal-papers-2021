@@ -18,15 +18,15 @@ public import Papers.arxiv_2106_04786.Algorithm
 Formalization of the three line-search instances in Section 3 (`Sec:SGM`, lines 446–480) of
 O. P. Ferreira, M. V. Lemes, and L. F. Prudente, *"On the inexact scaled gradient projection
 method"* (`arXiv:2106.04786v1`), showing each satisfies the Step 2–3 conditions
-`\eqref{eq:TkArm}` and `\eqref{eq:nuk}` of Algorithm `\ref{Alg:GeneralSeach}`:
+Eq. (19) and Eq. (21) of Algorithm 2:
 
 1. **Monotone Armijo line search** (`armijo_satisfies_nuk`): $\nu_k \equiv 0$,
    $\delta_{k+1} \equiv 1$.
 2. **Max-type (Grippo–Lampariello–Lucidi) line search** (`maxTypeRef`,
-   `exists_maxTypeIndex`, `maxType_satisfies_nuk`, `\eqref{eq:grippo}`–`\eqref{eq:casg}`):
+   `exists_maxTypeIndex`, `maxType_satisfies_nuk`, Eqs. (22)–(23)):
    $\nu_k = \max_{0 \le j \le m_k} f(x^{k-j}) - f(x^k)$, $\delta_{\min} = 0$.
 3. **Average-type (Zhang–Hager) line search** (`avgTypeQ`, `avgTypeC`, `avgTypeC_eq_convex`,
-   `avgType_satisfies_nuk`, `\eqref{eq:zhs}`–`\eqref{eq:zhsn}`):
+   `avgType_satisfies_nuk`, Eqs. (24)–(25)):
    $\nu_k = c_k - f(x^k)$, $\delta_{k+1} = 1 / q_{k+1} \ge \delta_{\min} = 1 - \eta_{\max} > 0$.
 
 ## Main declarations
@@ -42,11 +42,11 @@ method"* (`arXiv:2106.04786v1`), showing each satisfies the Step 2–3 condition
 ## Source correspondence
 
 - `SGPMNonMon4Junho2021.tex` (`arXiv:2106.04786v1`), Section 3:
-  - Armijo instance (line 451): `armijo_satisfies_nuk`.
-  - Max-type instance `\eqref{eq:grippo}`–`\eqref{eq:casg}` (lines 455–464):
+  - Armijo instance (`SGPMNonMon4Junho2021.tex:451`): `armijo_satisfies_nuk`.
+  - Max-type instance, Eqs. (22)–(23) (`SGPMNonMon4Junho2021.tex:455–464`):
     `maxTypeRef`, `le_maxTypeRef`, `self_le_maxTypeRef`, `exists_maxTypeIndex`,
     `maxType_satisfies_nuk`.
-  - Average-type instance `\eqref{eq:zhs}`–`\eqref{eq:zhsn}` (lines 468–477):
+  - Average-type instance, Eqs. (24)–(25) (`SGPMNonMon4Junho2021.tex:468–477`):
     `avgTypeQ`, `avgTypeC`, `avgTypeQ_ge_one`, `avgTypeQ_le_inv_one_sub`,
     `avgTypeC_eq_convex`, `avgType_satisfies_nuk`.
 
@@ -55,7 +55,7 @@ method"* (`arXiv:2106.04786v1`), showing each satisfies the Step 2–3 condition
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped BigOperators InnerProductSpace Matrix RealInnerProductSpace
@@ -90,6 +90,7 @@ theorem armijo_satisfies_nuk {f : EuclideanSpace ℝ (Fin n) → ℝ}
 
 /-- Window maximum objective value $f(x^{\ell(k)}) = \max_{0 \le j \le m_k} f(x^{k-j})$ for
 the Grippo–Lampariello–Lucidi Max-type line search. -/
+@[nolint defsWithUnderscore]
 noncomputable def maxTypeRef (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : ℕ → EuclideanSpace ℝ (Fin n)) (m : ℕ → ℕ) (k : ℕ) : ℝ :=
   (Finset.range (m k + 1)).sup' ⟨0, Finset.mem_range.mpr (Nat.succ_pos (m k))⟩
@@ -99,7 +100,7 @@ theorem maxTypeRef_def (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : ℕ → EuclideanSpace ℝ (Fin n)) (m : ℕ → ℕ) (k : ℕ) :
     maxTypeRef f x m k =
       (Finset.range (m k + 1)).sup' ⟨0, Finset.mem_range.mpr (Nat.succ_pos (m k))⟩
-        (fun j ↦ f (x (k - j))) := rfl
+        (fun j ↦ f (x (k - j))) := by rfl
 
 theorem le_maxTypeRef (f : EuclideanSpace ℝ (Fin n) → ℝ) (x : ℕ → EuclideanSpace ℝ (Fin n))
     (m : ℕ → ℕ) {k j : ℕ} (hj : j ≤ m k) : f (x (k - j)) ≤ maxTypeRef f x m k :=
@@ -185,19 +186,21 @@ theorem maxType_satisfies_nuk {f : EuclideanSpace ℝ (Fin n) → ℝ}
 
 /-- Denominator weight sequence $q_0 = 1$, $q_{k+1} = \eta_k q_k + 1$ for the Zhang–Hager
 Average-type line search. -/
+@[nolint defsWithUnderscore]
 def avgTypeQ (eta : ℕ → ℝ) : ℕ → ℝ
   | 0 => 1
   | k + 1 => eta k * avgTypeQ eta k + 1
 
 @[simp, grind =]
-theorem avgTypeQ_zero (eta : ℕ → ℝ) : avgTypeQ eta 0 = 1 := rfl
+theorem avgTypeQ_zero (eta : ℕ → ℝ) : avgTypeQ eta 0 = 1 := by rfl
 
 @[simp, grind =]
 theorem avgTypeQ_succ (eta : ℕ → ℝ) (k : ℕ) :
-    avgTypeQ eta (k + 1) = eta k * avgTypeQ eta k + 1 := rfl
+    avgTypeQ eta (k + 1) = eta k * avgTypeQ eta k + 1 := by rfl
 
 /-- Reference cost sequence $c_0 = f(x^0)$,
 $c_{k+1} = (\eta_k q_k c_k + f(x^{k+1})) / q_{k+1}$ for the Zhang–Hager Average-type line search. -/
+@[nolint defsWithUnderscore]
 noncomputable def avgTypeC (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : ℕ → EuclideanSpace ℝ (Fin n)) (eta : ℕ → ℝ) : ℕ → ℝ
   | 0 => f (x 0)
@@ -206,14 +209,14 @@ noncomputable def avgTypeC (f : EuclideanSpace ℝ (Fin n) → ℝ)
 
 @[simp, grind =]
 theorem avgTypeC_zero (f : EuclideanSpace ℝ (Fin n) → ℝ) (x : ℕ → EuclideanSpace ℝ (Fin n))
-    (eta : ℕ → ℝ) : avgTypeC f x eta 0 = f (x 0) := rfl
+    (eta : ℕ → ℝ) : avgTypeC f x eta 0 = f (x 0) := by rfl
 
 @[simp, grind =]
 theorem avgTypeC_succ (f : EuclideanSpace ℝ (Fin n) → ℝ) (x : ℕ → EuclideanSpace ℝ (Fin n))
     (eta : ℕ → ℝ) (k : ℕ) :
     avgTypeC f x eta (k + 1) =
       (eta k * avgTypeQ eta k * avgTypeC f x eta k + f (x (k + 1))) /
-        avgTypeQ eta (k + 1) := rfl
+        avgTypeQ eta (k + 1) := by rfl
 
 theorem avgTypeQ_ge_one {eta : ℕ → ℝ} (heta_nn : ∀ k, 0 ≤ eta k) (k : ℕ) :
     1 ≤ avgTypeQ eta k := by

@@ -21,20 +21,19 @@ Sections 2.2.2–2.2.4 and 2.3.1 of Bobrov, Chinyaev, Kuznetsov, Lu, Minenkov, T
 and Zaev (`arXiv:2107.00853v6`, `interacttfssample_cond.tex`):
 
 1. **Power normalization scalar $\mu$ in Theorems 2.6–2.9 (lines 521–694)**:
-   While `\eqref{Zero-Forcing}` (line 504), `\eqref{RZF}` (line 541), and `\eqref{ARZF}`
-   (line 621) include the scalar transmit power normalization factor $\mu$ (`\eqref{mu}`, line 458),
-   Theorems 2.6 (`\label{theorem_ZF}`, lines 521–526), 2.7 (`\label{theorem_RZF}`,
-   lines 559–564), 2.8 (`\label{theorem_ARZF}`, lines 654–661), and 2.9 (`\eqref{ARZF-RZF}`,
+   While Eq. (28) (line 504), Eq. (31) (line 541), and Eq. (38)
+   (line 621) include the scalar transmit power normalization factor $\mu$ (Eq. (25), line 458),
+   Theorems 2.6 (lines 521–526), 2.7 (lines 559–564), 2.8 (lines 654–661), and 2.9 (Eq. (43),
    lines 689–694) keep the unnormalized precoding convention $\bm W_{ZF}^0, \bm W_{RZF}^0,
    \bm W_{ARZF}^0$ (`LinearPrecoding.lean`, `WienerPrecoding.lean`, `AdaptivePrecoding.lean`).
    In `v6`, Theorem 2.7 was updated from $\bm W_{RZF}(\bm F)$ to $\bm W_{RZF}(\bm V)$, while
    literal substitution of total-power normalized precoders at $P = 1$ still fails
    (`errata_theorem_ZF_normalized_ne`, `errata_theorem_RZF_normalized_not_min`,
    `errata_theorem_ARZF_normalized_not_min`, `errata_ARZF_RZF_normalized_ne`).
-2. **Receiver gain scaling in Remark 4 `\eqref{prob_constr_opt}` (lines 589–596)**:
-   In `v6`, Remark 4 `\eqref{prob_constr_opt}` was also updated from $\bm W_{RZF}(\bm F)$ to
+2. **Receiver gain scaling in Remark 4, Eq. (35) (lines 589–596)**:
+   In `v6`, Remark 4 (Eq. (35)) was also updated from $\bm W_{RZF}(\bm F)$ to
    $\bm W_{RZF}(\bm V)$ (with $\bm G \bm H = \bm V$), while still omitting the scalar receiver
-   equalization factor $\mu^{-1}$ inside the expectation of `\eqref{prob_constr_opt}`, leaving
+   equalization factor $\mu^{-1}$ inside the expectation of Eq. (35), leaving
    $\bm W_{RZF}(\bm V)$ strictly suboptimal for the literal MSE objective under $\|\bm W\|^2 \le P$
    (`errata_prob_constr_opt_literal`).
 
@@ -49,13 +48,13 @@ and Zaev (`arXiv:2107.00853v6`, `interacttfssample_cond.tex`):
 ## Source correspondence
 
 Corresponds to `interacttfssample_cond.tex` (`arXiv:2107.00853v6`):
-- Theorem 2.6 (`\label{theorem_ZF}`, lines 521–526): `errata_theorem_ZF_normalized_ne`.
-- Theorem 2.7 (`\label{theorem_RZF}`, lines 559–564, updated from `F` to `V` in `v6`):
+- Theorem 2.6 (lines 521–526): `errata_theorem_ZF_normalized_ne`.
+- Theorem 2.7 (lines 559–564, updated from `F` to `V` in `v6`):
   `errata_theorem_RZF_normalized_not_min`.
-- Remark 4 and `\eqref{prob_constr_opt}` (lines 589–596, updated from `F` to `V` in `v6`):
+- Remark 4 and Eq. (35) (lines 589–596, updated from `F` to `V` in `v6`):
   `errata_prob_constr_opt_literal`.
-- Theorem 2.8 (`\label{theorem_ARZF}`, lines 654–661): `errata_theorem_ARZF_normalized_not_min`.
-- Theorem 2.9 (`\eqref{ARZF-RZF}`, lines 689–694): `errata_ARZF_RZF_normalized_ne`.
+- Theorem 2.8 (lines 654–661): `errata_theorem_ARZF_normalized_not_min`.
+- Theorem 2.9 (Eq. (43), lines 689–694): `errata_ARZF_RZF_normalized_ne`.
 
 ## Formalization notes
 
@@ -64,13 +63,13 @@ All results in this module are formal counterexamples on non-degenerate `Matrix`
 theorems.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2107_00853
 
 open scoped ComplexConjugate Matrix Matrix.Norms.Frobenius
 
-/-! ### Discrepancy 3: Power normalization μ in Theorems 2.6–2.9 and `\eqref{prob_constr_opt}` -/
+/-! ### Discrepancy 3: Power normalization μ in Theorems 2.6–2.9 and Eq. (35) -/
 
 section ErratumNormalization
 

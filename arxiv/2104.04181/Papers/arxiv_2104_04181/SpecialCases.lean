@@ -17,64 +17,66 @@ public import Papers.arxiv_2104_04181.Sufficiency
 
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+import Papers.arxiv_2104_04181.MatrixPrelims
 
 /-!
 # Main Theorem 1, Hidden Markov Channels, Independent Binary Channels, and Numerical Separation
 
-Combines the necessity and sufficiency directions of Theorem 1 (`\ref{theo:main}`) into iff
+Combines the necessity and sufficiency directions of Theorem 1 () into iff
 characterizations of remote-estimation stability, formalizes the finite-horizon spectral
 approximation of Remark 1 (`minLambdaUpTo`), the explicit stability-guaranteeing persistent serial
-policy of Remark 3 (`draft_v1.tex` L902–906), the single-sensor-single-channel reduction of
-Remark 5 (`draft_v1.tex` L980–982), the multi-level hidden-state Markov channel extension of
-Section IV-B (Theorem 3, `\ref{theo:main2}`), the independent two-state Markov channel
-specialization via block-lower-triangular spectral reduction (Corollary 1, `\ref{coro:alex}`), and
+policy of Remark 3 (`draft_v1.tex` L953–957), the single-sensor-single-channel reduction of
+Remark 5 (`v1` L980–982), the multi-level hidden-state Markov channel extension of
+Section IV-B (Theorem 3, `v1 Theorem 3`), the independent two-state Markov channel
+specialization via block-lower-triangular spectral reduction (Corollary 1, `Corollary 1`), and
 Example 1 Case (c) demonstrating that Theorem 1 strictly enlarges the stability region of
 Corollary 1.
 
 ## Main declarations
 
-- `Papers.«arxiv-2104.04181».theorem_1_iff`,
-  `Papers.«arxiv-2104.04181».theorem_1_at_iff`: necessary and sufficient mean-square stability
-  criterion $\rho_{\max}^2 \lambda_\infty < 1$ (`\ref{theo:main}`).
-- `Papers.«arxiv-2104.04181».minLambdaUpTo`,
-  `Papers.«arxiv-2104.04181».lambdaInf_le_minLambdaUpTo`,
-  `Papers.«arxiv-2104.04181».remark_1_finite_approx`: finite-horizon upper approximations
+- `Papers.arxiv_2104_04181.theorem_1_iff`,
+  `Papers.arxiv_2104_04181.theorem_1_at_iff`: necessary and sufficient mean-square stability
+  criterion $\rho_{\max}^2 \lambda_\infty < 1$ (`Theorem 1`).
+- `Papers.arxiv_2104_04181.minLambdaUpTo`,
+  `Papers.arxiv_2104_04181.lambdaInf_le_minLambdaUpTo`,
+  `Papers.arxiv_2104_04181.remark_1_finite_approx`: finite-horizon upper approximations
   $\min_{1 \le k \le L} \lambda_k$ to $\lambda_\infty$ (`Remark 1`).
-- `Papers.«arxiv-2104.04181».remark_3_persistent_policy_stabilizes`: explicit stabilization by
+- `Papers.arxiv_2104_04181.remark_3_persistent_policy_stabilizes`: explicit stabilization by
   `persistentSerialPolicy L vSeq` whenever $\rho_{\max}^2 \lambda_\infty < 1$
-  (`Remark 3`, `draft_v1.tex` L902–906).
-- `Papers.«arxiv-2104.04181».lambdaL_single_channel`,
-  `Papers.«arxiv-2104.04181».lambdaInf_single_channel`,
-  `Papers.«arxiv-2104.04181».theorem_1_single_sensor_single_channel_iff`: single-channel ($M = 1$)
-  and single-sensor-single-channel ($N = M = 1$) Theorem 1 reduction (`Remark 5`, `draft_v1.tex`
+  (`Remark 3`, `draft_v1.tex` L953–957).
+- `Papers.arxiv_2104_04181.lambdaL_single_channel`,
+  `Papers.arxiv_2104_04181.lambdaInf_single_channel`,
+  `Papers.arxiv_2104_04181.theorem_1_single_sensor_single_channel_iff`: single-channel ($M = 1$)
+  and single-sensor-single-channel ($N = M = 1$) Theorem 1 reduction (`Remark 5`, `v1`
   L980–982).
-- `Papers.«arxiv-2104.04181».MarkovFadingChannel.ofMultiLevel`,
-  `Papers.«arxiv-2104.04181».errMatrix_ofMultiLevel_apply`,
-  `Papers.«arxiv-2104.04181».theorem_3_hidden_markov_iff`: multi-level hidden Markov channel
-  construction and necessary and sufficient stability condition (`\ref{theo:main2}`).
-- `Papers.«arxiv-2104.04181».TwoStateChannel`,
-  `Papers.«arxiv-2104.04181».indepBinaryTransMat`,
-  `Papers.«arxiv-2104.04181».indepBinaryChannel`,
-  `Papers.«arxiv-2104.04181».perronRoot_errMatrix_const_eq`,
-  `Papers.«arxiv-2104.04181».corollary_1_alex`: independent primitive binary Markov channels,
+- `Papers.arxiv_2104_04181.MarkovFadingChannel.ofMultiLevel`,
+  `Papers.arxiv_2104_04181.errMatrix_ofMultiLevel_apply`,
+  `Papers.arxiv_2104_04181.theorem_3_hidden_markov_iff`: multi-level hidden Markov channel
+  construction and necessary and sufficient stability condition (`v1 Theorem 3`).
+- `Papers.arxiv_2104_04181.TwoStateChannel`,
+  `Papers.arxiv_2104_04181.indepBinaryTransMat`,
+  `Papers.arxiv_2104_04181.indepBinaryChannel`,
+  `Papers.arxiv_2104_04181.perronRoot_errMatrix_const_eq`,
+  `Papers.arxiv_2104_04181.corollary_1_alex`: independent primitive binary Markov channels,
   Kronecker product representation for $M = 2$, block-lower-triangular spectral evaluation, and
-  Corollary 1 (`\ref{coro:alex}`).
-- `Papers.«arxiv-2104.04181».example1ChanC`,
-  `Papers.«arxiv-2104.04181».vAdaptive`,
-  `Papers.«arxiv-2104.04181».isSteadyStateKalman_example1Proc`,
-  `Papers.«arxiv-2104.04181».example_1_case_c_strict_improvement`: Example 1 Case (c) proving strict
+  Corollary 1.
+- `Papers.arxiv_2104_04181.example1ChanC`,
+  `Papers.arxiv_2104_04181.vAdaptive`,
+  `Papers.arxiv_2104_04181.isSteadyStateKalman_example1Proc`,
+  `Papers.arxiv_2104_04181.example_1_case_c_strict_improvement`: Example 1 Case (c) proving strict
   separation between Theorem 1 and Corollary 1 on a steady-state local Kalman filter process.
 
 ## Source correspondence
 
-- `\label{theo:main}`, `\label{eq:key}`, `Remark 1`, `Remark 3` (`L902–906`), `Remark 5`
-  (`L980–982`): `theorem_1_iff`, `theorem_1_at_iff`, `minLambdaUpTo`, `lambdaInf_le_minLambdaUpTo`,
-  `remark_1_finite_approx`, `remark_3_persistent_policy_stabilizes`, `lambdaL_single_channel`,
-  `lambdaInf_single_channel`, `theorem_1_single_sensor_single_channel_iff`.
-- `\label{theo:main2}`, `\label{eq:key2}`, `\label{eq:lambda_inf2}`:
+- `Theorem 1`, `Eq. (18)`, `Remark 1`, `Remark 3` (`L953–957`), `Remark 5`
+  (`v1` `L980–982`): `theorem_1_iff`, `theorem_1_at_iff`, `minLambdaUpTo`,
+  `lambdaInf_le_minLambdaUpTo`, `remark_1_finite_approx`,
+  `remark_3_persistent_policy_stabilizes`, `lambdaL_single_channel`, `lambdaInf_single_channel`,
+  `theorem_1_single_sensor_single_channel_iff`.
+- `v1 Theorem 3`, `v1 Theorem 3`, `v1 Theorem 3`:
   `MarkovFadingChannel.ofMultiLevel`, `errMatrix_ofMultiLevel_apply`,
   `theorem_3_hidden_markov_iff`, `theorem_3_hidden_markov_at_iff`.
-- `\label{coro:alex}`, `\label{eq:temp_M}`, `\label{eq:cor1}`: `TwoStateChannel`,
+- `Corollary 1`, `Eq. (19)`, `Eq. (20)`: `TwoStateChannel`,
   `indepBinaryTransMat`, `indepBinaryTransMat_two_reindex_eq_kronecker`, `indepBinaryChannel`,
   `reindex_eSplit_errMatrix_const`, `constErrBlock00_row_sum`, `perronRoot_errMatrix_const_eq`,
   `lambdaInf_indepBinaryChannel_le_min_α00`, `corollary_1_alex`.
@@ -87,7 +89,7 @@ Corollary 1.
 None in this module (see `README.md#formalization-notes` for paper-level notes).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_04181
 
@@ -96,7 +98,7 @@ open scoped ENNReal
 
 section MainTheoremAndRemarks
 
-/-- **Theorem 1 (`\ref{theo:main}`, pointwise initial state)**: for any valid initial AoI vector
+/-- **Theorem 1 (, pointwise initial state)**: for any valid initial AoI vector
 $\phi_0$ ($\phi_{0,n} \ge 1$) and initial channel state $s_0$, the closed-loop remote estimator is
 mean-square stabilizable from $(\phi_0, s_0)$ if and only if $\rho_{\max}^2 \lambda_\infty < 1$. -/
 theorem theorem_1_at_iff {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
@@ -119,7 +121,7 @@ theorem theorem_1_at_iff {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
     rw [isStabilizableAt_iff]
     exact ⟨π, hπ φ₀ hφ₀ s₀⟩
 
-/-- **Theorem 1 (`\ref{theo:main}`)**: the multi-sensor remote estimator over a Markov fading
+/-- **Theorem 1 ()**: the multi-sensor remote estimator over a Markov fading
 channel under Assumptions 1 and 2 is uniformly mean-square stabilizable if and only if
 $\rho_{\max}^2 \lambda_\infty < 1$. -/
 theorem theorem_1_iff {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
@@ -149,7 +151,7 @@ noncomputable def minLambdaUpTo {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ
 lemma minLambdaUpTo_def {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ} [NeZero M]
     (ch : MarkovFadingChannel S M) (L : ℕ) [NeZero L] :
     minLambdaUpTo ch L =
-      (Finset.Icc 1 L).inf' (Finset.nonempty_Icc.mpr NeZero.one_le) (lambdaL ch) := rfl
+      (Finset.Icc 1 L).inf' (Finset.nonempty_Icc.mpr NeZero.one_le) (lambdaL ch) := by rfl
 
 /-- `minLambdaUpTo ch L` bounds `lambdaL ch k` below for every $1 \le k \le L$. -/
 theorem minLambdaUpTo_le_lambdaL {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ} [NeZero M]
@@ -422,7 +424,7 @@ private lemma stepTraceMSE_le_of_persistentSerial_unstable_aux {S : Type*} [Fint
         dsimp only [B]
         nlinarith
 
-/-- **Remark 3 (`draft_v1.tex` L902–906)**: whenever $\rho_{\max}^2 \lambda_\infty < 1$, there exist
+/-- **Remark 3 (`draft_v1.tex` L953–957)**: whenever $\rho_{\max}^2 \lambda_\infty < 1$, there exist
 a period $L \ge 1$ (`[NeZero L]`) and a periodic channel-selection sequence
 $\mathbf{v}_1, \dots, \mathbf{v}_L$ such that the persistent serial policy
 `persistentSerialPolicy L vSeq` explicitly stabilizes the remote estimator from every valid initial
@@ -527,7 +529,7 @@ theorem lambdaInf_single_channel {S : Type*} [Fintype S] [DecidableEq S] [Nonemp
   exact ciInf_const
 
 /-- Single-sensor, single-channel ($N = 1, M = 1$) specialization of Theorem 1
-(`Remark 5`, `draft_v1.tex` L980–982): the remote estimator is mean-square stabilizable if and
+(`Remark 5`, `v1` L980–982): the remote estimator is mean-square stabilizable if and
 only if $\rho(\mathbf{A}_0)^2 \rho(\mathbf{E}(\mathbf{0})) < 1$. -/
 theorem theorem_1_single_sensor_single_channel_iff {S : Type*} [Fintype S] [DecidableEq S]
     [Nonempty S] [MeasurableSpace S] [MeasurableSingletonClass S]
@@ -540,13 +542,13 @@ theorem theorem_1_single_sensor_single_channel_iff {S : Type*} [Fintype S] [Deci
     rw [rhoMax_def]
     have huniv : (Finset.univ : Finset (Fin 1)) = {0} := rfl
     simp_rw [huniv, Finset.sup'_singleton]
-  rw [theorem_1_iff, hrho, lambdaInf_single_channel]
+  rw [theorem_1_iff ch proc, hrho, lambdaInf_single_channel ch]
 
 end MainTheoremAndRemarks
 
 section HiddenMarkovExtension
 
-/-- Multi-level hidden-state Markov fading channel (`Section IV-B`, `\ref{theo:main2}`): joint
+/-- Multi-level hidden-state Markov fading channel (`Section IV-B`, `v1 Theorem 3`): joint
 channel state $s \in \prod_{m=1}^M \mathcal{H}_m$ evolves according to `transMat`, and selecting
 frequency channel $m$ at channel state $s$ incurs packet dropout probability
 $d_{s, m} = \mathrm{levelDrop}\, m\, (s\, m) \in [0, 1]$. -/
@@ -574,7 +576,7 @@ lemma MarkovFadingChannel.ofMultiLevel_transMat {M : ℕ} (H : Fin M → Type*)
     (hIrr : transMat.IsIrreducible) (hAp : transMat.IsAperiodic)
     (hDrop : ∀ m (h : H m), levelDrop m h ∈ Set.Icc (0 : ℝ) 1) :
     (MarkovFadingChannel.ofMultiLevel H transMat levelDrop hStoch hIrr hAp hDrop).transMat =
-      transMat := rfl
+      transMat := by rfl
 
 @[simp]
 lemma MarkovFadingChannel.ofMultiLevel_dropProb {M : ℕ} (H : Fin M → Type*)
@@ -586,11 +588,10 @@ lemma MarkovFadingChannel.ofMultiLevel_dropProb {M : ℕ} (H : Fin M → Type*)
     (hDrop : ∀ m (h : H m), levelDrop m h ∈ Set.Icc (0 : ℝ) 1)
     (s : ∀ m, H m) (m : Fin M) :
     (MarkovFadingChannel.ofMultiLevel H transMat levelDrop hStoch hIrr hAp hDrop).dropProb s m =
-      levelDrop m (s m) := rfl
+      levelDrop m (s m) := by rfl
 
 /-- Error probability matrix $[\mathbf{E}'(\mathbf{v})]_{i, j} = p_{i, j} d_{j, v_i}$ for a
-multi-level hidden Markov channel (`\ref{theo:main2}`, eq. (32)). -/
-@[simp]
+multi-level hidden Markov channel (`v1` Theorem 3). -/
 theorem errMatrix_ofMultiLevel_apply {M : ℕ} (H : Fin M → Type*)
     [∀ m, Fintype (H m)] [∀ m, DecidableEq (H m)]
     (transMat : Matrix (∀ m, H m) (∀ m, H m) ℝ)
@@ -600,9 +601,11 @@ theorem errMatrix_ofMultiLevel_apply {M : ℕ} (H : Fin M → Type*)
     (hDrop : ∀ m (h : H m), levelDrop m h ∈ Set.Icc (0 : ℝ) 1)
     (v : (∀ m, H m) → Fin M) (i j : ∀ m, H m) :
     errMatrix (MarkovFadingChannel.ofMultiLevel H transMat levelDrop hStoch hIrr hAp hDrop)
-      v i j = transMat i j * levelDrop (v i) (j (v i)) := rfl
+      v i j = transMat i j * levelDrop (v i) (j (v i)) := by
+  rw [errMatrix_apply, MarkovFadingChannel.ofMultiLevel_transMat,
+    MarkovFadingChannel.ofMultiLevel_dropProb]
 
-/-- **Theorem 3 (`\ref{theo:main2}`)**: under multi-level hidden Markov fading channels and
+/-- **`v1` Theorem 3**: under multi-level hidden Markov fading channels and
 Assumptions 1 and 2, the remote estimator is uniformly mean-square stabilizable if and only if
 $\rho_{\max}^2 \lambda'_\infty < 1$. -/
 theorem theorem_3_hidden_markov_iff {N M : ℕ} [NeZero N] [NeZero M]
@@ -622,7 +625,7 @@ theorem theorem_3_hidden_markov_iff {N M : ℕ} [NeZero N] [NeZero M]
           (MarkovFadingChannel.ofMultiLevel H transMat levelDrop hStoch hIrr hAp hDrop) < 1 :=
   theorem_1_iff (MarkovFadingChannel.ofMultiLevel H transMat levelDrop hStoch hIrr hAp hDrop) proc
 
-/-- Pointwise initial-state form of Theorem 3 (`\ref{theo:main2}`). -/
+/-- Pointwise initial-state form of `v1` Theorem 3. -/
 theorem theorem_3_hidden_markov_at_iff {N M : ℕ} [NeZero N] [NeZero M]
     (H : Fin M → Type*) [∀ m, Fintype (H m)] [∀ m, DecidableEq (H m)]
     [∀ m, Nonempty (H m)] [∀ m, MeasurableSpace (H m)] [∀ m, MeasurableSingletonClass (H m)]
@@ -665,7 +668,7 @@ theorem perronRoot_reindex {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
   rw [perronRoot_def, perronRoot_def, spectralRadius_eq_of_unital,
     spectralRadius_eq_of_unital, hspec]
 
-/-- Two-state binary on/off Markov channel (`\ref{eq:temp_M}`) on `Bool` (`false` = `0` off,
+/-- Two-state binary on/off Markov channel (`Eq. (19)`) on `Bool` (`false` = `0` off,
 `true` = `1` on) with primitive (irreducible and aperiodic) transition probabilities
 $\alpha_{00} \in [0, 1)$, $\alpha_{10} \in (0, 1]$, and $\alpha_{00} > 0 \vee \alpha_{10} < 1$
 (ruling out the period-2 swap $\alpha_{00} = 0, \alpha_{10} = 1$). -/
@@ -682,7 +685,7 @@ structure TwoStateChannel where
   /-- Aperiodicity condition ruling out the period-2 swap $\alpha_{00} = 0, \alpha_{10} = 1$. -/
   hap : 0 < α00 ∨ α10 < 1
 
-/-- $2 \times 2$ state transition matrix $\mathbf{M}^{(m)}$ on `Bool` (`\ref{eq:temp_M}`). -/
+/-- $2 \times 2$ state transition matrix $\mathbf{M}^{(m)}$ on `Bool` (`Eq. (19)`). -/
 def TwoStateChannel.transMat (c : TwoStateChannel) : Matrix Bool Bool ℝ :=
   fun b₁ b₂ ↦ match b₁, b₂ with
     | false, false => c.α00
@@ -692,19 +695,19 @@ def TwoStateChannel.transMat (c : TwoStateChannel) : Matrix Bool Bool ℝ :=
 
 @[simp]
 lemma TwoStateChannel.transMat_false_false (c : TwoStateChannel) :
-    c.transMat false false = c.α00 := rfl
+    c.transMat false false = c.α00 := by rfl
 
 @[simp]
 lemma TwoStateChannel.transMat_false_true (c : TwoStateChannel) :
-    c.transMat false true = 1 - c.α00 := rfl
+    c.transMat false true = 1 - c.α00 := by rfl
 
 @[simp]
 lemma TwoStateChannel.transMat_true_false (c : TwoStateChannel) :
-    c.transMat true false = c.α10 := rfl
+    c.transMat true false = c.α10 := by rfl
 
 @[simp]
 lemma TwoStateChannel.transMat_true_true (c : TwoStateChannel) :
-    c.transMat true true = 1 - c.α10 := rfl
+    c.transMat true true = 1 - c.α10 := by rfl
 
 /-- Every entry of `c.transMat` is nonnegative. -/
 theorem TwoStateChannel.transMat_nonneg (c : TwoStateChannel) (b₁ b₂ : Bool) :
@@ -739,7 +742,7 @@ theorem TwoStateChannel.isStochasticMatrix_transMat (c : TwoStateChannel) :
     ⟨c.transMat_nonneg, c.transMat_row_sum⟩
 
 /-- Joint transition matrix of $M$ independent binary Markov frequency channels on
-`Fin M → Bool` (`\ref{coro:alex}`). -/
+`Fin M → Bool` (`Corollary 1`). -/
 def indepBinaryTransMat {M : ℕ} (chans : Fin M → TwoStateChannel) :
     Matrix (Fin M → Bool) (Fin M → Bool) ℝ :=
   fun i j ↦ ∏ m : Fin M, (chans m).transMat (i m) (j m)
@@ -747,7 +750,7 @@ def indepBinaryTransMat {M : ℕ} (chans : Fin M → TwoStateChannel) :
 @[simp]
 lemma indepBinaryTransMat_apply {M : ℕ} (chans : Fin M → TwoStateChannel)
     (i j : Fin M → Bool) :
-    indepBinaryTransMat chans i j = ∏ m : Fin M, (chans m).transMat (i m) (j m) := rfl
+    indepBinaryTransMat chans i j = ∏ m : Fin M, (chans m).transMat (i m) (j m) := by rfl
 
 /-- For $M = 2$ independent frequency channels, reindexing `indepBinaryTransMat chans` along
 `finTwoArrowEquiv Bool : (Fin 2 → Bool) ≃ Bool × Bool` recovers the Kronecker product
@@ -808,7 +811,7 @@ theorem indepBinaryTransMat_isAperiodic {M : ℕ} (chans : Fin M → TwoStateCha
     (indepBinaryTransMat_isPrimitive chans)).2
 
 /-- Canonical `MarkovFadingChannel` associated to $M$ independent binary Markov channels
-(`\ref{coro:alex}`). -/
+(`Corollary 1`). -/
 def indepBinaryChannel {M : ℕ} (chans : Fin M → TwoStateChannel) :
     MarkovFadingChannel (Fin M → Bool) M :=
   MarkovFadingChannel.ofBinary (indepBinaryTransMat chans) (fun s m ↦ s m)
@@ -817,12 +820,14 @@ def indepBinaryChannel {M : ℕ} (chans : Fin M → TwoStateChannel) :
 
 @[simp]
 lemma indepBinaryChannel_transMat {M : ℕ} (chans : Fin M → TwoStateChannel) :
-    (indepBinaryChannel chans).transMat = indepBinaryTransMat chans := rfl
+    (indepBinaryChannel chans).transMat = indepBinaryTransMat chans := by
+  rw [indepBinaryChannel, MarkovFadingChannel.ofBinary_transMat]
 
 @[simp]
 lemma indepBinaryChannel_dropProb {M : ℕ} (chans : Fin M → TwoStateChannel)
     (s : Fin M → Bool) (m : Fin M) :
-    (indepBinaryChannel chans).dropProb s m = if s m then 0 else 1 := rfl
+    (indepBinaryChannel chans).dropProb s m = if s m then 0 else 1 := by
+  rw [indepBinaryChannel, MarkovFadingChannel.ofBinary_dropProb]
 
 lemma errMatrix_indepBinaryChannel_apply {M : ℕ} (chans : Fin M → TwoStateChannel)
     (v : (Fin M → Bool) → Fin M) (i j : Fin M → Bool) :
@@ -832,8 +837,8 @@ lemma errMatrix_indepBinaryChannel_apply {M : ℕ} (chans : Fin M → TwoStateCh
   exact errMatrix_ofBinary_apply _ _ _ _ _ v i j
 
 /-- Partition of the joint channel state space `Fin M → Bool` according to whether channel `mStar`
-is `false` (`off`, first block) or `true` (`on`, second block), matching `L428–438` of
-`\ref{coro:alex}`. -/
+is `false` (`off`, first block) or `true` (`on`, second block), matching `L475–486` of
+`Corollary 1`. -/
 def eSplit {M : ℕ} (mStar : Fin M) :
     (Fin M → Bool) ≃ {s : Fin M → Bool // s mStar = false} ⊕
       {s : Fin M → Bool // s mStar = true} where
@@ -851,21 +856,21 @@ def eSplit {M : ℕ} (mStar : Fin M) :
 
 @[simp]
 lemma eSplit_symm_inl {M : ℕ} (mStar : Fin M) (x : {s : Fin M → Bool // s mStar = false}) :
-    (eSplit mStar).symm (Sum.inl x) = x.1 := rfl
+    (eSplit mStar).symm (Sum.inl x) = x.1 := by rfl
 
 @[simp]
 lemma eSplit_symm_inr {M : ℕ} (mStar : Fin M) (x : {s : Fin M → Bool // s mStar = true}) :
-    (eSplit mStar).symm (Sum.inr x) = x.1 := rfl
+    (eSplit mStar).symm (Sum.inr x) = x.1 := by rfl
 
 /-- Upper-left (`off → off`) block $\mathbf{E}_{00}$ of $\mathbf{E}(\mathbf{v}'_{m^\star})$ in
-`\ref{coro:alex}` (`draft_v1.tex` eq. (18)). -/
+`Corollary 1` (`draft_v1.tex` eq. (22)). -/
 def constErrBlock00 {M : ℕ} (chans : Fin M → TwoStateChannel) (mStar : Fin M) :
     Matrix {s : Fin M → Bool // s mStar = false}
       {s : Fin M → Bool // s mStar = false} ℝ :=
   fun i j ↦ indepBinaryTransMat chans i.1 j.1
 
 /-- Lower-left (`on → off`) block $\mathbf{E}_{10}$ of $\mathbf{E}(\mathbf{v}'_{m^\star})$ in
-`\ref{coro:alex}` (`draft_v1.tex` eq. (18)). -/
+`Corollary 1` (`draft_v1.tex` eq. (22)). -/
 def constErrBlock10 {M : ℕ} (chans : Fin M → TwoStateChannel) (mStar : Fin M) :
     Matrix {s : Fin M → Bool // s mStar = true}
       {s : Fin M → Bool // s mStar = false} ℝ :=
@@ -874,16 +879,16 @@ def constErrBlock10 {M : ℕ} (chans : Fin M → TwoStateChannel) (mStar : Fin M
 @[simp]
 lemma constErrBlock00_apply {M : ℕ} (chans : Fin M → TwoStateChannel) (mStar : Fin M)
     (i j : {s : Fin M → Bool // s mStar = false}) :
-    constErrBlock00 chans mStar i j = indepBinaryTransMat chans i.1 j.1 := rfl
+    constErrBlock00 chans mStar i j = indepBinaryTransMat chans i.1 j.1 := by rfl
 
 @[simp]
 lemma constErrBlock10_apply {M : ℕ} (chans : Fin M → TwoStateChannel) (mStar : Fin M)
     (i : {s : Fin M → Bool // s mStar = true})
     (j : {s : Fin M → Bool // s mStar = false}) :
-    constErrBlock10 chans mStar i j = indepBinaryTransMat chans i.1 j.1 := rfl
+    constErrBlock10 chans mStar i j = indepBinaryTransMat chans i.1 j.1 := by rfl
 
 /-- Block-lower-triangular decomposition of $\mathbf{E}(\mathbf{v}'_{m^\star})$ (`draft_v1.tex`
-eq. (18)): reindexing by `eSplit mStar` puts all nonzero entries in the left column blocks
+eq. (22)): reindexing by `eSplit mStar` puts all nonzero entries in the left column blocks
 `constErrBlock00` and `constErrBlock10`. -/
 theorem reindex_eSplit_errMatrix_const {M : ℕ} (chans : Fin M → TwoStateChannel) (mStar : Fin M) :
     Matrix.reindex (eSplit mStar) (eSplit mStar)
@@ -906,7 +911,7 @@ private def offFiberEquiv {M : ℕ} (mStar : Fin M) :
     ext m
     simp [m.2]
 
-/-- Every row of $\mathbf{E}_{00}$ sums to $\alpha^{(m^\star)}_{00}$ (`draft_v1.tex` eq. (19)). -/
+/-- Every row of $\mathbf{E}_{00}$ sums to $\alpha^{(m^\star)}_{00}$ (`draft_v1.tex` eq. (23)). -/
 theorem constErrBlock00_row_sum {M : ℕ} (chans : Fin M → TwoStateChannel) (mStar : Fin M)
     (i : {s : Fin M → Bool // s mStar = false}) :
     ∑ j : {s : Fin M → Bool // s mStar = false}, constErrBlock00 chans mStar i j =
@@ -941,7 +946,7 @@ theorem constErrBlock00_row_sum {M : ℕ} (chans : Fin M → TwoStateChannel) (m
 
 /-- Spectral radius evaluation $\rho(\mathbf{E}(\mathbf{v}'_{m^\star})) = \alpha^{(m^\star)}_{00}$
 for the constant channel-selection vector $\mathbf{v}'_{m^\star} = [m^\star, \dots, m^\star]^\top$
-(`\ref{coro:alex}`, `L427–446`). -/
+(`Corollary 1`, `L473–493`). -/
 theorem perronRoot_errMatrix_const_eq {M : ℕ} (chans : Fin M → TwoStateChannel) (mStar : Fin M) :
     Matrix.perronRoot (errMatrix (indepBinaryChannel chans) (fun _ ↦ mStar)) =
       (chans mStar).α00 := by
@@ -972,7 +977,7 @@ private lemma lambdaInf_le_perronRoot_errMatrix {S : Type*} [Fintype S] [Decidab
   simpa using h1.trans h2
 
 /-- Upper bound $\lambda_\infty \le \min_{m \in \mathcal{M}} \alpha^{(m)}_{00}$ for independent
-binary Markov channels (`\ref{coro:alex}`). -/
+binary Markov channels (`Corollary 1`). -/
 theorem lambdaInf_indepBinaryChannel_le_min_α00 {M : ℕ} [NeZero M]
     (chans : Fin M → TwoStateChannel) :
     lambdaInf (indepBinaryChannel chans) ≤
@@ -984,7 +989,7 @@ theorem lambdaInf_indepBinaryChannel_le_min_α00 {M : ℕ} [NeZero M]
         lambdaInf_le_perronRoot_errMatrix (indepBinaryChannel chans) (fun _ ↦ mStar)
     _ = (chans mStar).α00 := perronRoot_errMatrix_const_eq chans mStar
 
-/-- **Corollary 1 (`\ref{coro:alex}`)**: for $M$ independent binary Markov fading channels, if
+/-- **Corollary 1**: for $M$ independent binary Markov fading channels, if
 $\rho_{\max}^2 \min_{m \in \mathcal{M}} \alpha^{(m)}_{00} < 1$, then the multi-sensor remote
 estimator is mean-square stabilizable. -/
 theorem corollary_1_alex {N M : ℕ} [NeZero N] [NeZero M]
@@ -1004,7 +1009,7 @@ end IndependentBinaryChannels
 
 section Example1NumericalSeparation
 
-/-- Binary Markov channel parameters of Example 1 Case (c) (`draft_v1.tex` L448–457):
+/-- Binary Markov channel parameters of Example 1 Case (c) (`draft_v1.tex` L495–504):
 $\alpha_{00} = 0.6 = 3/5$ and $\alpha_{11} = 0.9 = 9/10$ (so $\alpha_{10} = 1 - \alpha_{11} =
 1/10$). -/
 noncomputable def example1ChanC : TwoStateChannel where
@@ -1074,7 +1079,7 @@ theorem isSteadyStateKalman_example1Proc : (example1Proc 0).IsSteadyStateKalman 
   simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one]
   norm_num
 
-/-- `example1Proc` satisfies $\rho_{\max}^2 = 2$ as specified in Example 1 (`draft_v1.tex` L450). -/
+/-- `example1Proc` satisfies $\rho_{\max}^2 = 2$ as specified in Example 1 (`draft_v1.tex` L497). -/
 theorem rhoMax_sq_example1Proc : rhoMax example1Proc ^ 2 = 2 := by
   have hperron : Matrix.perronRoot (example1Proc 0).matA = Real.sqrt 2 := by
     refine perronRoot_eq_of_constant_rowSum ?_ (Real.sqrt_nonneg 2) ?_
@@ -1119,7 +1124,7 @@ theorem lambdaInf_example1Chans_lt_half :
   (lambdaInf_le_perronRoot_errMatrix (indepBinaryChannel example1Chans) vAdaptive).trans_lt
     perronRoot_errMatrix_example1_vAdaptive_lt
 
-/-- **Example 1, Case (c) (`draft_v1.tex` L448–457)**: for two independent binary Markov channels
+/-- **Example 1, Case (c) (`draft_v1.tex` L495–504)**: for two independent binary Markov channels
 with $\alpha^{(m)}_{00} = 0.6$, $\alpha^{(m)}_{11} = 0.9$, and $\rho_{\max}^2 = 2$, Corollary 1's
 sufficient condition $2 \min_m \alpha^{(m)}_{00} = 1.2 < 1$ fails, whereas adaptive channel
 selection achieves $\rho(\mathbf{E}(\mathbf{v}_{\mathrm{adap}})) < 1 / 2$, giving
@@ -1153,5 +1158,10 @@ theorem example_1_case_c_strict_improvement :
     theorem_1_sufficiency (indepBinaryChannel example1Chans) example1Proc hprod_lt⟩
 
 end Example1NumericalSeparation
+
+attribute [nolint defsWithUnderscore]
+  minLambdaUpTo MarkovFadingChannel.ofMultiLevel TwoStateChannel.α00 TwoStateChannel.α10
+  TwoStateChannel.transMat indepBinaryTransMat indepBinaryChannel eSplit constErrBlock00
+  constErrBlock10 example1ChanC example1Chans vAdaptive example1Proc
 
 end Papers.arxiv_2104_04181

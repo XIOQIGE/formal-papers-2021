@@ -25,7 +25,7 @@ Sea Ice Floes* (`arXiv:2105.13569`), building on `Papers.arxiv_2105_13569.Defs` 
 
 * `Papers.arxiv_2105_13569.HasSuperfloePhysicsConstraints`,
   `Papers.arxiv_2105_13569.HasSuperfloePhysicsConstraints.totalConcentrationArea_eq`: exact
-  4-invariant conservation predicate (`\eqref{eq:menew}`) and implied horizontal area conservation.
+  4-invariant conservation predicate (Eq. (3.1)) and implied horizontal area conservation.
 * `Papers.arxiv_2105_13569.superfloeThickness`,
   `Papers.arxiv_2105_13569.literalSuperfloeThickness`,
   `Papers.arxiv_2105_13569.mergeFloeGeom`, `Papers.arxiv_2105_13569.mergeFloeState`,
@@ -33,7 +33,7 @@ Sea Ice Floes* (`arXiv:2105.13569`), building on `Papers.arxiv_2105_13569.Defs` 
   `Papers.arxiv_2105_13569.mergeFloe_centerOfMass_eq`,
   `Papers.arxiv_2105_13569.mergeFloeCluster_singleton`,
   `Papers.arxiv_2105_13569.superfloeThickness_mem_Ioo_of_lt`: cluster merging formulas
-  (`\eqref{eq:spfm}`–`\eqref{eq:spfw}`), singleton identities (`mergeFloeGeom_singleton`,
+  (Eqs. (3.2)–(3.7)), singleton identities (`mergeFloeGeom_singleton`,
   `mergeFloeCluster_singleton`), center-of-mass preservation (`mergeFloe_centerOfMass_eq`),
   constant-orientation preservation (`mergeFloeState_angle_const`), physical admissibility,
   convex-hull and strict interior thickness bounds (`superfloeThickness_mem_Ioo_of_lt`), Jensen
@@ -45,19 +45,19 @@ Sea Ice Floes* (`arXiv:2105.13569`), building on `Papers.arxiv_2105_13569.Defs` 
   `Papers.arxiv_2105_13569.ascending_first_slice_not_largest`,
   `Papers.arxiv_2105_13569.ascending_sampleTwoFloe_retains_smaller`,
   `Papers.arxiv_2105_13569.descending_first_slice_ge`: machine-checked refutations and sharp
-  repairs for the `\pi^2` denominator discrepancy in `\eqref{eq:spfh}` and the ascending-sort
+  repairs for the `\pi^2` denominator discrepancy in Eq. (3.4) and the ascending-sort
   wording in Section 3.1.
 
 ## Source correspondence
 
 In `superfloe_arXiv.tex`:
-* Section 3.1 (`\eqref{eq:menew}`, lines 366–377): large-floe retention and 4 physics constraints.
-* Section 3.2 (`\eqref{eq:spfm}`–`\eqref{eq:spfw}`, lines 380–400): cluster superfloe merging
+* Section 3.1 (Eq. (3.1), lines 366–377): large-floe retention and 4 physics constraints.
+* Section 3.2 (Eqs. (3.2)–(3.7), lines 380–400): cluster superfloe merging
   definitions and conservation identities.
 
 ## Formalization notes
 
-* Line 391 (`\eqref{eq:spfh}`) writes `\tilde{h}^k = \tilde{m}^k / (\rho_{\mathrm{ice}} \pi^2
+* Line 391 (Eq. (3.4)) writes `\tilde{h}^k = \tilde{m}^k / (\rho_{\mathrm{ice}} \pi^2
   (\tilde{r}^k)^2)` with `\pi^2` instead of `\pi`, violating cylindrical mass conservation
   `m = \rho_{\mathrm{ice}} \pi r^2 h` (`literalSuperfloeThickness_mass_ne`,
   `literalSuperfloeThickness_sampleTwoFloe_ne`) and uniform-thickness preservation
@@ -67,14 +67,14 @@ In `superfloe_arXiv.tex`:
   (`ascending_first_slice_not_largest`); descending order is required (`descending_first_slice_ge`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_13569
 
 open Real
 open scoped BigOperators
 
-/-! ### 1. Physics Constraints (`\eqref{eq:menew}`) -/
+/-! ### 1. Physics Constraints (Eq. (3.1)) -/
 
 /-- Four physical conservation constraints between a full floe collection and a reduced
 collection: total mass, concentration proxy $\sum r^2$, linear momentum, and spin angular
@@ -97,7 +97,7 @@ theorem hasSuperfloePhysicsConstraints_def {ι κ : Type*} (sFull : Finset ι)
       totalSpinAngularMomentum sRed geomRed stRed =
         totalSpinAngularMomentum sFull geomFull stFull := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hasSuperfloePhysicsConstraints_iff {ι κ : Type*} (sFull : Finset ι)
     (geomFull : ι → CylindricalFloe) (stFull : ι → FloeState) (sRed : Finset κ)
     (geomRed : κ → CylindricalFloe) (stRed : κ → FloeState) :
@@ -118,7 +118,7 @@ theorem HasSuperfloePhysicsConstraints.totalConcentrationArea_eq {ι κ : Type*}
   rw [totalConcentrationArea_eq_pi_mul_totalConcentrationSq,
     totalConcentrationArea_eq_pi_mul_totalConcentrationSq, h.2.1]
 
-/-! ### 2. Cluster Superfloe Formulas (`\eqref{eq:spfm}`–`\eqref{eq:spfw}`) & `\eqref{eq:spfh}` -/
+/-! ### 2. Cluster Superfloe Formulas (Eqs. (3.2)–(3.7)) & Eq. (3.4) -/
 
 section ClusterMerging
 
@@ -132,7 +132,7 @@ noncomputable def superfloeThickness (C : Finset ι) (geom : ι → CylindricalF
 
 theorem superfloeThickness_def (C : Finset ι) (geom : ι → CylindricalFloe) (ρIce : ℝ) :
     superfloeThickness C geom ρIce =
-      totalFloeMass C geom / (ρIce * Real.pi * totalConcentrationSq C geom) := rfl
+      totalFloeMass C geom / (ρIce * Real.pi * totalConcentrationSq C geom) := by rfl
 
 /-- Unrepaired thickness ratio $\tilde{m}^k / (\rho_{\mathrm{ice}} \pi^2 (\tilde{r}^k)^2)$
 containing an extra factor of $\pi$ in the denominator. -/
@@ -142,7 +142,7 @@ noncomputable def literalSuperfloeThickness (C : Finset ι) (geom : ι → Cylin
 
 theorem literalSuperfloeThickness_def (C : Finset ι) (geom : ι → CylindricalFloe) (ρIce : ℝ) :
     literalSuperfloeThickness C geom ρIce =
-      totalFloeMass C geom / (ρIce * Real.pi ^ 2 * totalConcentrationSq C geom) := rfl
+      totalFloeMass C geom / (ρIce * Real.pi ^ 2 * totalConcentrationSq C geom) := by rfl
 
 /-- `literalSuperfloeThickness` differs from `superfloeThickness` by division by $\pi$. -/
 theorem literalSuperfloeThickness_eq_div_pi (C : Finset ι) (geom : ι → CylindricalFloe)
@@ -160,7 +160,7 @@ noncomputable def mergeFloeGeom (C : Finset ι) (geom : ι → CylindricalFloe)
 
 theorem mergeFloeGeom_def (C : Finset ι) (geom : ι → CylindricalFloe) (ρIce : ℝ) :
     mergeFloeGeom C geom ρIce =
-      ⟨Real.sqrt (totalConcentrationSq C geom), superfloeThickness C geom ρIce, ρIce⟩ := rfl
+      ⟨Real.sqrt (totalConcentrationSq C geom), superfloeThickness C geom ρIce, ρIce⟩ := by rfl
 
 /-- Merged superfloe kinematic state $(\tilde{\mathbf{x}}, \tilde{\Omega}, \tilde{\mathbf{v}},
 \tilde{\omega})$ defined via center-of-mass position/velocity, inertia-weighted orientation, and
@@ -181,7 +181,7 @@ theorem mergeFloeState_def (C : Finset ι) (geom : ι → CylindricalFloe) (st :
           ∑ j ∈ C, (geom j).momentOfInertia * (st j).angle
         vel := (totalFloeMass C geom)⁻¹ • totalLinearMomentum C geom st
         angVel := (mergeFloeGeom C geom ρIce).momentOfInertia⁻¹ *
-          totalSpinAngularMomentum C geom st } := rfl
+          totalSpinAngularMomentum C geom st } := by rfl
 
 /-- Bundled merged superfloe particle for a cluster `C`. -/
 noncomputable def mergeFloeCluster (C : Finset ι) (geom : ι → CylindricalFloe) (st : ι → FloeState)
@@ -191,7 +191,7 @@ noncomputable def mergeFloeCluster (C : Finset ι) (geom : ι → CylindricalFlo
 theorem mergeFloeCluster_def (C : Finset ι) (geom : ι → CylindricalFloe) (st : ι → FloeState)
     (ρIce : ℝ) :
     mergeFloeCluster C geom st ρIce =
-      ⟨mergeFloeGeom C geom ρIce, mergeFloeState C geom st ρIce⟩ := rfl
+      ⟨mergeFloeGeom C geom ρIce, mergeFloeState C geom st ρIce⟩ := by rfl
 
 /-- Any nonempty physical cluster with `0 < ρIce` yields a physically admissible superfloe. -/
 theorem isPhysicalFloe_mergeFloeGeom {C : Finset ι} (hC : C.Nonempty)
@@ -416,7 +416,7 @@ theorem mergeFloeState_angle_const {C : Finset ι} (hC : C.Nonempty)
     rw [hangle j hj]
   rw [hsum, ← mul_assoc, inv_mul_cancel₀ hI_pos.ne', one_mul]
 
-/-- Exact center-of-mass position identity (`\eqref{eq:spfx}`) for a merged cluster. -/
+/-- Exact center-of-mass position identity (Eq. (3.5)) for a merged cluster. -/
 theorem mergeFloe_centerOfMass_eq {C : Finset ι} (hC : C.Nonempty) (geom : ι → CylindricalFloe)
     (hphys : ∀ j ∈ C, IsPhysicalFloe (geom j)) (st : ι → FloeState) {ρIce : ℝ} (hρ : 0 < ρIce) :
     (mergeFloeGeom C geom ρIce).mass • (mergeFloeState C geom st ρIce).pos =
@@ -455,8 +455,9 @@ theorem le_mergeFloeGeom_radius {C : Finset ι} (geom : ι → CylindricalFloe) 
     {j : ι} (hj : j ∈ C) :
     (geom j).radius ≤ (mergeFloeGeom C geom ρIce).radius := by
   rw [mergeFloeGeom_def]
-  exact Real.le_sqrt_of_sq_le
-    (Finset.single_le_sum (fun i _ ↦ sq_nonneg (geom i).radius) hj)
+  exact Real.le_sqrt_of_sq_le (by
+    rw [totalConcentrationSq_def]
+    exact Finset.single_le_sum (fun i _ ↦ sq_nonneg (geom i).radius) hj)
 
 /-- **Translational kinetic energy Jensen dissipation**: merging a physical cluster never increases
 translational kinetic energy. -/

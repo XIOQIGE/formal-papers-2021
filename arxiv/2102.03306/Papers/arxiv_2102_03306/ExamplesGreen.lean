@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2102_03306.Defs
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 import Papers.arxiv_2102_03306.FourierGreen
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -27,7 +28,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 This module formalizes Section 2.5 (Examples 2.13–2.18) and Exercise 5 of Section 5 from Lars Lau
 Raket, *Differential equations, splines and Gaussian processes* (`arXiv:2102.03306`), deriving
 closed-form Green's functions for the Laplace operator $-\partial_t^2$ on balanced periodic,
-reflection-odd, zero-integral mixed/Dirichlet, and polynomial subspaces.
+reflection-odd, zero-integral mixed/Dirichlet, and polynomial ($\ker(\partial_t^3)$,
+$\ker(\partial_t^4)$) subspaces.
 
 ## Main declarations
 
@@ -37,38 +39,39 @@ reflection-odd, zero-integral mixed/Dirichlet, and polynomial subspaces.
   `Papers.arxiv_2102_03306.isGreenFunctionOn_balancedPeriodicGreen`,
   `Papers.arxiv_2102_03306.balancedPeriodicGreen_requires_equalEndpointDeriv_counterexample`:
   Example 2.13 balanced periodic Green's function
-  $\frac{1}{2}|s - t|^2 - \frac{1}{2}|s - t| + \frac{1}{12}$ (``) and
+  $\frac{1}{2}|s - t|^2 - \frac{1}{2}|s - t| + \frac{1}{12}$ (Eq. (18), `1note.tex:471`) and
   counterexample showing the necessity of $f'(0) = f'(1)$.
 * `Papers.arxiv_2102_03306.isOddAboutHalf_endpoint_tfae`,
   `Papers.arxiv_2102_03306.hasZeroIntegralOnUnit_of_isOddAboutHalf`,
   `Papers.arxiv_2102_03306.oddGreen_eq_half_sub_dirichletGreen`,
   `Papers.arxiv_2102_03306.sineGreenSeries_eq_oddGreen`,
   `Papers.arxiv_2102_03306.isGreenFunctionOn_oddGreen`: Example 2.14 reflection-odd Green's
-  function.
+  function (`1note.tex:485-501`).
 * `Papers.arxiv_2102_03306.integral_mixedGreen`,
   `Papers.arxiv_2102_03306.integral_mixedZeroMeanGreen`,
   `Papers.arxiv_2102_03306.isGreenFunctionOn_mixedZeroMeanGreen`: Example 2.15 mixed-boundary
-  zero-integral Green's function.
+  zero-integral Green's function (`1note.tex:503-528`).
 * `Papers.arxiv_2102_03306.integral_dirichletGreen`,
   `Papers.arxiv_2102_03306.integral_dirichletZeroMeanGreen`,
   `Papers.arxiv_2102_03306.isGreenFunctionOn_dirichletZeroMeanGreen`: Example 2.16 Dirichlet
-  zero-integral Green's function (``).
-* `Papers.arxiv_2102_03306.quadratic_satisfiesMixedBoundary_iff`,
+  zero-integral Green's function (Eq. (19), `1note.tex:531-557`).
+* `Papers.arxiv_2102_03306.eq_quadratic_on_unit_of_iteratedDeriv_three_eq_zero`,
+  `Papers.arxiv_2102_03306.quadratic_satisfiesMixedBoundary_iff`,
   `Papers.arxiv_2102_03306.integral_polyMotionGreen`,
   `Papers.arxiv_2102_03306.isGreenFunctionOn_polyMotionGreen`: Example 2.17 second-order
-  polynomial motion Green's function (``).
+  polynomial motion Green's function (`1note.tex:560-582`).
 * `Papers.arxiv_2102_03306.quadratic_satisfiesHomogeneousDirichlet_iff`,
   `Papers.arxiv_2102_03306.integral_polyBridgeGreen`,
   `Papers.arxiv_2102_03306.isGreenFunctionOn_polyBridgeGreen`: Example 2.18 second-order
-  polynomial bridge Green's function.
-* `Papers.arxiv_2102_03306.cubic_satisfiesHomogeneousDirichlet_iff`,
+  polynomial bridge Green's function (`1note.tex:584-610`).
+* `Papers.arxiv_2102_03306.eq_cubic_on_unit_of_iteratedDeriv_four_eq_zero`,
+  `Papers.arxiv_2102_03306.cubic_satisfiesHomogeneousDirichlet_iff`,
   `Papers.arxiv_2102_03306.isGreenFunctionOn_cubicBridgeGreen`: Exercise 5 fourth-order
-  constrained cubic polynomial bridge Green's function.
+  constrained cubic polynomial bridge Green's function (`1note.tex:908`).
 
 ## Source correspondence
 
-* `1note.tex`, lines 462–610 and 908 (``,
-  ``, ``).
+* `1note.tex`, lines 462–610 and 908 (Eq. (18), Eq. (19), Examples 2.13–2.18, Exercise 5).
 
 ## Formalization Notes
 
@@ -163,7 +166,7 @@ theorem eq_zero_of_laplaceOp_eq_zero_of_zeroIntegral_and_periodic {f : ℝ → �
   have ha : a = 0 := by linarith
   rw [hfa t, ha, zero_mul]
 
-/-- **Example 2.13, Eq. (18)** (``, `1note.tex:471-479`): for all
+/-- **Example 2.13, Eq. (18)** (`1note.tex:471-479`): for all
 $s, t \in [0, 1]$, the balanced periodic Fourier Green's function series `fourierGreenSeries s t`
 equals `balancedPeriodicGreen s t`
 $= \frac{1}{2}|s - t|^2 - \frac{1}{2}|s - t| + \frac{1}{12}$. -/
@@ -183,7 +186,7 @@ theorem fourierGreenSeries_eq_balancedPeriodicGreen {s t : ℝ} (hs : s ∈ Icc 
     balancedPeriodicGreen_apply]
   ring
 
-/-- **Example 2.13** (``, `1note.tex:463-482`): the kernel
+/-- **Example 2.13** (`1note.tex:463-482`): the kernel
 $\mathcal{G}(s, t) = \frac{1}{2}|s - t|^2 - \frac{1}{2}|s - t| + \frac{1}{12}$ is the Green's
 function for $-\partial_t^2$ on the subspace of periodic $\mathcal{C}^2$ functions ($f(0) = f(1)$,
 $f'(0) = f'(1)$) with zero integral $\int_0^1 f(t)\,\mathrm{d}t = 0$. -/
@@ -550,7 +553,7 @@ theorem integral_dirichletGreen {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) :
     intervalIntegral.integral_const_mul, h1]
   ring
 
-/-- **Example 2.16** (``, `1note.tex:542-554`): for $s \in [0, 1]$, the
+/-- **Example 2.16, Eq. (19)** (`1note.tex:542-554`): for $s \in [0, 1]$, the
 Dirichlet zero-mean Green's function
 $\mathcal{G}(s, t) = \min(s, t) - s t - 3(1 - s)s(1 - t)t$ has zero integral over
 $t \in [0, 1]$. -/
@@ -578,7 +581,7 @@ theorem integral_dirichletZeroMeanGreen {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) :
     intervalIntegral.integral_const_mul, hq]
   ring
 
-/-- **Example 2.16** (``, `1note.tex:531-557`): `dirichletZeroMeanGreen`
+/-- **Example 2.16, Eq. (19)** (`1note.tex:531-557`): `dirichletZeroMeanGreen`
 is a Green's function for the Laplace operator $-\partial_t^2$ on the subspace of $\mathcal{C}^2$
 functions satisfying homogeneous Dirichlet boundary conditions $f(0) = f(1) = 0$ and the
 zero-integral constraint $\int_0^1 f(t)\,\mathrm{d}t = 0$. -/
@@ -609,7 +612,172 @@ theorem isGreenFunctionOn_dirichletZeroMeanGreen :
     integral_quad_mul_laplaceOp hf, hf0, hf1, hz]
   ring
 
-/-- **Example 2.17** (``, `1note.tex:561-563`): a quadratic polynomial
+private theorem eq_const_on_Icc_of_deriv_eq_zero {g : ℝ → ℝ}
+    (hg_cont : ContinuousOn g (Icc (0 : ℝ) 1))
+    (hg_deriv : ∀ t ∈ Ioo (0 : ℝ) 1, HasDerivAt g 0 t)
+    {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) : g t = g 0 := by
+  rcases eq_or_lt_of_le ht.1 with rfl | ht0
+  · rfl
+  · obtain ⟨c, _, hslope⟩ := exists_hasDerivAt_eq_slope g (fun _ ↦ 0) ht0
+      (hg_cont.mono (Icc_subset_Icc_right ht.2))
+      (fun x hx ↦ hg_deriv x ⟨hx.1, hx.2.trans_le ht.2⟩)
+    have hne : t - 0 ≠ 0 := sub_ne_zero.mpr ht0.ne'
+    have hsub : g t - g 0 = 0 := by
+      have := (eq_div_iff hne).mp hslope
+      linarith
+    linarith
+
+private theorem laplaceOp_eq_neg_iteratedDeriv_two (f : ℝ → ℝ) (t : ℝ) :
+    laplaceOp f t = -iteratedDeriv 2 f t := by
+  rw [laplaceOp_apply, show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one]
+
+/-- **Example 2.17** (`1note.tex:560-562`): any $\mathcal{C}^3$ function $f$ satisfying
+$f'''(t) = 0$ on $[0, 1]$ coincides on $[0, 1]$ with a quadratic polynomial
+$c_2 t^2 + c_1 t + c_0$, with $f'(t) = 2 c_2 t + c_1$ and $(-\partial_t^2 f)(t) = -2 c_2$ on
+$[0, 1]$. -/
+theorem eq_quadratic_on_unit_of_iteratedDeriv_three_eq_zero {f : ℝ → ℝ}
+    (hf : ContDiff ℝ 3 f) (h3 : ∀ t ∈ Icc (0 : ℝ) 1, iteratedDeriv 3 f t = 0) :
+    ∃ c₂ c₁ c₀ : ℝ, ∀ t ∈ Icc (0 : ℝ) 1,
+      f t = c₂ * t ^ 2 + c₁ * t + c₀ ∧
+        deriv f t = 2 * c₂ * t + c₁ ∧
+        laplaceOp f t = -(2 * c₂) := by
+  have hd2 : ∀ t ∈ Icc (0 : ℝ) 1, iteratedDeriv 2 f t = iteratedDeriv 2 f 0 := by
+    refine fun t ht ↦ eq_const_on_Icc_of_deriv_eq_zero
+      (hf.continuous_iteratedDeriv 2 (by norm_num)).continuousOn (fun x hx ↦ ?_) ht
+    have hdiff := (hf.differentiable_iteratedDeriv 2 (by norm_num)) x
+    have hder : deriv (iteratedDeriv 2 f) x = 0 := by
+      rw [← iteratedDeriv_succ]; exact h3 x (Ioo_subset_Icc_self hx)
+    exact hder ▸ hdiff.hasDerivAt
+  let c₂ : ℝ := iteratedDeriv 2 f 0 / 2
+  have hd1 : ∀ t ∈ Icc (0 : ℝ) 1, deriv f t = 2 * c₂ * t + deriv f 0 := by
+    let g₁ : ℝ → ℝ := fun t ↦ deriv f t - 2 * c₂ * t
+    have hg₁_cont : Continuous g₁ :=
+      (hf.continuous_iteratedDeriv 1 (by norm_num) |>.congr fun x ↦ by
+        rw [iteratedDeriv_one]).sub (continuous_const.mul continuous_id)
+    have hg₁_deriv : ∀ t ∈ Ioo (0 : ℝ) 1, HasDerivAt g₁ 0 t := fun t ht ↦ by
+      have hdiff1 : DifferentiableAt ℝ (deriv f) t := by
+        simpa only [iteratedDeriv_one] using (hf.differentiable_iteratedDeriv 1 (by norm_num)) t
+      have hder1 : deriv (deriv f) t = 2 * c₂ := by
+        rw [show deriv (deriv f) t = iteratedDeriv 2 f t by
+          rw [show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one]]
+        rw [hd2 t (Ioo_subset_Icc_self ht)]
+        dsimp [c₂]; ring
+      have ha : HasDerivAt (fun x : ℝ ↦ 2 * c₂ * x) (2 * c₂) t := by
+        simpa using (hasDerivAt_id t).const_mul (2 * c₂)
+      exact ((hder1 ▸ hdiff1.hasDerivAt).sub ha).congr_deriv (by ring)
+    intro t ht
+    have heq := eq_const_on_Icc_of_deriv_eq_zero hg₁_cont.continuousOn hg₁_deriv ht
+    dsimp [g₁] at heq
+    linarith
+  let c₁ : ℝ := deriv f 0
+  let c₀ : ℝ := f 0
+  have hf0 : ∀ t ∈ Icc (0 : ℝ) 1, f t = c₂ * t ^ 2 + c₁ * t + c₀ := by
+    let g₀ : ℝ → ℝ := fun t ↦ f t - (c₂ * t ^ 2 + c₁ * t)
+    have hg₀_cont : Continuous g₀ :=
+      hf.continuous.sub ((continuous_const.mul (continuous_pow 2)).add
+        (continuous_const.mul continuous_id))
+    have hg₀_deriv : ∀ t ∈ Ioo (0 : ℝ) 1, HasDerivAt g₀ 0 t := fun t ht ↦ by
+      have hdiff0 : DifferentiableAt ℝ f t :=
+        (hf.differentiable (by norm_num)) t
+      have hder0 : deriv f t = 2 * c₂ * t + c₁ := hd1 t (Ioo_subset_Icc_self ht)
+      have hp2 : HasDerivAt (fun x : ℝ ↦ c₂ * x ^ 2) (2 * c₂ * t) t :=
+        ((hasDerivAt_pow 2 t).const_mul c₂).congr_deriv (by ring)
+      have hp1 : HasDerivAt (fun x : ℝ ↦ c₁ * x) c₁ t := by
+        simpa using (hasDerivAt_id t).const_mul c₁
+      exact ((hder0 ▸ hdiff0.hasDerivAt).sub (hp2.add hp1)).congr_deriv (by ring)
+    intro t ht
+    have heq := eq_const_on_Icc_of_deriv_eq_zero hg₀_cont.continuousOn hg₀_deriv ht
+    dsimp [g₀, c₀] at heq
+    linarith
+  refine ⟨c₂, c₁, c₀, fun t ht ↦ ⟨hf0 t ht, hd1 t ht, ?_⟩⟩
+  rw [laplaceOp_eq_neg_iteratedDeriv_two, hd2 t ht]
+  dsimp [c₂]
+  ring
+
+/-- **Exercise 5** (`1note.tex:908`): any $\mathcal{C}^4$ function $f$ satisfying $f^{(4)}(t) = 0$
+on $[0, 1]$ coincides on $[0, 1]$ with a cubic polynomial
+$c_3 t^3 + c_2 t^2 + c_1 t + c_0$, with $f'(t) = 3 c_3 t^2 + 2 c_2 t + c_1$ and
+$(-\partial_t^2 f)(t) = -(6 c_3 t + 2 c_2)$ on $[0, 1]$. -/
+theorem eq_cubic_on_unit_of_iteratedDeriv_four_eq_zero {f : ℝ → ℝ}
+    (hf : ContDiff ℝ 4 f) (h4 : ∀ t ∈ Icc (0 : ℝ) 1, iteratedDeriv 4 f t = 0) :
+    ∃ c₃ c₂ c₁ c₀ : ℝ, ∀ t ∈ Icc (0 : ℝ) 1,
+      f t = c₃ * t ^ 3 + c₂ * t ^ 2 + c₁ * t + c₀ ∧
+        deriv f t = 3 * c₃ * t ^ 2 + 2 * c₂ * t + c₁ ∧
+        laplaceOp f t = -(6 * c₃ * t + 2 * c₂) := by
+  have hd3 : ∀ t ∈ Icc (0 : ℝ) 1, iteratedDeriv 3 f t = iteratedDeriv 3 f 0 := by
+    refine fun t ht ↦ eq_const_on_Icc_of_deriv_eq_zero
+      (hf.continuous_iteratedDeriv 3 (by norm_num)).continuousOn (fun x hx ↦ ?_) ht
+    have hdiff := (hf.differentiable_iteratedDeriv 3 (by norm_num)) x
+    have hder : deriv (iteratedDeriv 3 f) x = 0 := by
+      rw [← iteratedDeriv_succ]; exact h4 x (Ioo_subset_Icc_self hx)
+    exact hder ▸ hdiff.hasDerivAt
+  let c₃ : ℝ := iteratedDeriv 3 f 0 / 6
+  let c₂ : ℝ := iteratedDeriv 2 f 0 / 2
+  have hd2 : ∀ t ∈ Icc (0 : ℝ) 1, iteratedDeriv 2 f t = 6 * c₃ * t + 2 * c₂ := by
+    let g₂ : ℝ → ℝ := fun t ↦ iteratedDeriv 2 f t - 6 * c₃ * t
+    have hg₂_cont : Continuous g₂ :=
+      (hf.continuous_iteratedDeriv 2 (by norm_num)).sub (continuous_const.mul continuous_id)
+    have hg₂_deriv : ∀ t ∈ Ioo (0 : ℝ) 1, HasDerivAt g₂ 0 t := fun t ht ↦ by
+      have hdiff2 := (hf.differentiable_iteratedDeriv 2 (by norm_num)) t
+      have hder2 : deriv (iteratedDeriv 2 f) t = 6 * c₃ := by
+        rw [← iteratedDeriv_succ, hd3 t (Ioo_subset_Icc_self ht)]
+        dsimp [c₃]; ring
+      have ha : HasDerivAt (fun x : ℝ ↦ 6 * c₃ * x) (6 * c₃) t := by
+        simpa using (hasDerivAt_id t).const_mul (6 * c₃)
+      exact ((hder2 ▸ hdiff2.hasDerivAt).sub ha).congr_deriv (by ring)
+    intro t ht
+    have heq := eq_const_on_Icc_of_deriv_eq_zero hg₂_cont.continuousOn hg₂_deriv ht
+    have hc₂ : iteratedDeriv 2 f 0 = 2 * c₂ := by dsimp [c₂]; ring
+    dsimp [g₂] at heq
+    linarith
+  let c₁ : ℝ := deriv f 0
+  have hd1 : ∀ t ∈ Icc (0 : ℝ) 1, deriv f t = 3 * c₃ * t ^ 2 + 2 * c₂ * t + c₁ := by
+    let g₁ : ℝ → ℝ := fun t ↦ deriv f t - (3 * c₃ * t ^ 2 + 2 * c₂ * t)
+    have hg₁_cont : Continuous g₁ :=
+      (hf.continuous_iteratedDeriv 1 (by norm_num) |>.congr fun x ↦ by
+        rw [iteratedDeriv_one]).sub
+        ((continuous_const.mul (continuous_pow 2)).add (continuous_const.mul continuous_id))
+    have hg₁_deriv : ∀ t ∈ Ioo (0 : ℝ) 1, HasDerivAt g₁ 0 t := fun t ht ↦ by
+      have hdiff1 : DifferentiableAt ℝ (deriv f) t := by
+        simpa only [iteratedDeriv_one] using (hf.differentiable_iteratedDeriv 1 (by norm_num)) t
+      have hder1 : deriv (deriv f) t = 6 * c₃ * t + 2 * c₂ := by
+        rw [show deriv (deriv f) t = iteratedDeriv 2 f t by
+          rw [show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one]]
+        exact hd2 t (Ioo_subset_Icc_self ht)
+      have hp2 : HasDerivAt (fun x : ℝ ↦ 3 * c₃ * x ^ 2) (6 * c₃ * t) t :=
+        ((hasDerivAt_pow 2 t).const_mul (3 * c₃)).congr_deriv (by ring)
+      have hp1 : HasDerivAt (fun x : ℝ ↦ 2 * c₂ * x) (2 * c₂) t := by
+        simpa using (hasDerivAt_id t).const_mul (2 * c₂)
+      exact ((hder1 ▸ hdiff1.hasDerivAt).sub (hp2.add hp1)).congr_deriv (by ring)
+    intro t ht
+    have heq := eq_const_on_Icc_of_deriv_eq_zero hg₁_cont.continuousOn hg₁_deriv ht
+    dsimp [g₁, c₁] at heq
+    linarith
+  let c₀ : ℝ := f 0
+  have hf0 : ∀ t ∈ Icc (0 : ℝ) 1, f t = c₃ * t ^ 3 + c₂ * t ^ 2 + c₁ * t + c₀ := by
+    let g₀ : ℝ → ℝ := fun t ↦ f t - (c₃ * t ^ 3 + c₂ * t ^ 2 + c₁ * t)
+    have hg₀_cont : Continuous g₀ :=
+      hf.continuous.sub (((continuous_const.mul (continuous_pow 3)).add
+        (continuous_const.mul (continuous_pow 2))).add (continuous_const.mul continuous_id))
+    have hg₀_deriv : ∀ t ∈ Ioo (0 : ℝ) 1, HasDerivAt g₀ 0 t := fun t ht ↦ by
+      have hdiff0 : DifferentiableAt ℝ f t := (hf.differentiable (by norm_num)) t
+      have hder0 : deriv f t = 3 * c₃ * t ^ 2 + 2 * c₂ * t + c₁ :=
+        hd1 t (Ioo_subset_Icc_self ht)
+      have hp3 : HasDerivAt (fun x : ℝ ↦ c₃ * x ^ 3) (3 * c₃ * t ^ 2) t :=
+        ((hasDerivAt_pow 3 t).const_mul c₃).congr_deriv (by ring)
+      have hp2 : HasDerivAt (fun x : ℝ ↦ c₂ * x ^ 2) (2 * c₂ * t) t :=
+        ((hasDerivAt_pow 2 t).const_mul c₂).congr_deriv (by ring)
+      have hp1 : HasDerivAt (fun x : ℝ ↦ c₁ * x) c₁ t := by
+        simpa using (hasDerivAt_id t).const_mul c₁
+      exact ((hder0 ▸ hdiff0.hasDerivAt).sub ((hp3.add hp2).add hp1)).congr_deriv (by ring)
+    intro t ht
+    have heq := eq_const_on_Icc_of_deriv_eq_zero hg₀_cont.continuousOn hg₀_deriv ht
+    dsimp [g₀, c₀] at heq
+    linarith
+  refine ⟨c₃, c₂, c₁, c₀, fun t ht ↦ ⟨hf0 t ht, hd1 t ht, ?_⟩⟩
+  rw [laplaceOp_eq_neg_iteratedDeriv_two, hd2 t ht]
+
+/-- **Example 2.17** (`1note.tex:561-563`): a quadratic polynomial
 $f(t) = c_2 t^2 + c_1 t + c_0$ satisfies the mixed boundary conditions $f(0) = f'(1) = 0$ if and
 only if $f(t) = c_2 (t - 2) t$. -/
 theorem quadratic_satisfiesMixedBoundary_iff (c₂ c₁ c₀ : ℝ) :
@@ -634,7 +802,7 @@ theorem quadratic_satisfiesMixedBoundary_iff (c₂ c₁ c₀ : ℝ) :
     have h1 := congr_fun heq 1
     exact ⟨by linarith, by linarith⟩
 
-/-- **Example 2.17** (``, `1note.tex:575-579`): for all $s \in \mathbb{R}$,
+/-- **Example 2.17** (`1note.tex:575-579`): for all $s \in \mathbb{R}$,
 the integral of `polyMotionGreen s t` $= \frac{3}{4}(s - 2)s(t - 2)t$ over $t \in [0, 1]$ equals
 $-\frac{1}{2}(s - 2)s$. -/
 theorem integral_polyMotionGreen (s : ℝ) :
@@ -653,33 +821,35 @@ theorem integral_polyMotionGreen (s : ℝ) :
   rw [hdef, intervalIntegral.integral_const_mul, hq]
   ring
 
-/-- **Example 2.17** (``, `1note.tex:560-581`): `polyMotionGreen` is the
-Green's function for the Laplace operator $-\partial_t^2$ on the space
-$\mathscr{H} = \{f : f(t) = a(t - 2)t\}$ of second-order polynomials satisfying mixed boundary
-conditions $f(0) = f'(1) = 0$. -/
+/-- **Example 2.17** (`1note.tex:560-581`): `polyMotionGreen` is the
+Green's function for the Laplace operator $-\partial_t^2$ on the subspace
+$\mathscr{H} = \{f \in \mathcal{C}^3 : f'''(t) = 0 \text{ on } [0, 1],\; f(0) = f'(1) = 0\}$
+of second-order polynomials satisfying mixed boundary conditions. -/
 theorem isGreenFunctionOn_polyMotionGreen :
     IsGreenFunctionOn polyMotionGreen
-      {f : ℝ → ℝ | ∃ a : ℝ, f = fun t ↦ a * (t - 2) * t} := by
+      {f : ℝ → ℝ |
+        ContDiff ℝ 3 f ∧ (∀ t ∈ Icc (0 : ℝ) 1, iteratedDeriv 3 f t = 0) ∧
+          SatisfiesMixedBoundary f} := by
   rw [isGreenFunctionOn_def]
   refine ⟨fun s _ t _ ↦ polyMotionGreen_comm s t, ?_⟩
-  rintro f ⟨a, rfl⟩ s _
-  have hL : laplaceOp (fun t ↦ a * (t - 2) * t) = fun _ ↦ -2 * a := by
-    ext t
-    have hd1 : deriv (fun u ↦ a * (u - 2) * u) = fun u ↦ 2 * a * u + (-2 * a) := by
-      ext u
-      have hp2 : HasDerivAt (fun x : ℝ ↦ a * x ^ 2) (a * (2 * u)) u := by
-        simpa using (hasDerivAt_pow 2 u).const_mul a
-      have hp1 : HasDerivAt (fun x : ℝ ↦ (-2 * a) * x) (-2 * a) u := by
-        simpa using (hasDerivAt_id u).const_mul (-2 * a)
-      have heq : (fun x ↦ a * (x - 2) * x) = fun x ↦ a * x ^ 2 + (-2 * a) * x :=
-        funext fun _ ↦ by ring
-      rw [heq]
-      exact ((hp2.add hp1).congr_deriv (by ring)).deriv
-    rw [laplaceOp_apply, hd1, (hasDerivAt_affine_aux (2 * a) (-2 * a) t).deriv]
+  rintro f ⟨hf, h3, hbc⟩ s hs
+  obtain ⟨c₂, c₁, c₀, hquad⟩ := eq_quadratic_on_unit_of_iteratedDeriv_three_eq_zero hf h3
+  rw [satisfiesMixedBoundary_iff] at hbc
+  have hf0 : c₀ = 0 := by
+    have := (hquad 0 ⟨le_rfl, zero_le_one⟩).1
+    linarith [hbc.1]
+  have hd1 : c₁ = -2 * c₂ := by
+    have := (hquad 1 ⟨zero_le_one, le_rfl⟩).2.1
+    linarith [hbc.2]
+  have hcongr : EqOn (fun t ↦ polyMotionGreen s t * laplaceOp f t)
+      (fun t ↦ (-(2 * c₂)) * polyMotionGreen s t) (uIcc (0 : ℝ) 1) := by
+    intro t ht
+    rw [uIcc_of_le zero_le_one] at ht
+    dsimp only
+    rw [(hquad t ht).2.2]
     ring
-  have hmul : (fun t ↦ polyMotionGreen s t * laplaceOp (fun u ↦ a * (u - 2) * u) t) =
-      fun t ↦ (-2 * a) * polyMotionGreen s t := funext fun _ ↦ by rw [hL]; ring
-  rw [hmul, intervalIntegral.integral_const_mul, integral_polyMotionGreen]
+  rw [intervalIntegral.integral_congr hcongr, intervalIntegral.integral_const_mul,
+    integral_polyMotionGreen, (hquad s hs).1, hf0, hd1]
   ring
 
 /-- **Example 2.18** (`1note.tex:584-587`): a quadratic polynomial $f(t) = c_2 t^2 + c_1 t + c_0$
@@ -721,32 +891,34 @@ theorem integral_polyBridgeGreen (s : ℝ) :
   ring
 
 /-- **Example 2.18** (`1note.tex:584-609`): `polyBridgeGreen` is the Green's function for the
-Laplace operator $-\partial_t^2$ on the space $\mathscr{H} = \{f : f(t) = a(t - 1)t\}$ of
-second-order polynomial bridges satisfying homogeneous Dirichlet boundary conditions
-$f(0) = f(1) = 0$. -/
+Laplace operator $-\partial_t^2$ on the subspace
+$\mathscr{H} = \{f \in \mathcal{C}^3 : f'''(t) = 0 \text{ on } [0, 1],\; f(0) = f(1) = 0\}$
+of second-order polynomial bridges satisfying homogeneous Dirichlet boundary conditions. -/
 theorem isGreenFunctionOn_polyBridgeGreen :
     IsGreenFunctionOn polyBridgeGreen
-      {f : ℝ → ℝ | ∃ a : ℝ, f = fun t ↦ a * (t - 1) * t} := by
+      {f : ℝ → ℝ |
+        ContDiff ℝ 3 f ∧ (∀ t ∈ Icc (0 : ℝ) 1, iteratedDeriv 3 f t = 0) ∧
+          SatisfiesHomogeneousDirichlet f} := by
   rw [isGreenFunctionOn_def]
   refine ⟨fun s _ t _ ↦ polyBridgeGreen_comm s t, ?_⟩
-  rintro f ⟨a, rfl⟩ s _
-  have hL : laplaceOp (fun t ↦ a * (t - 1) * t) = fun _ ↦ -2 * a := by
-    ext t
-    have hd1 : deriv (fun u ↦ a * (u - 1) * u) = fun u ↦ 2 * a * u + (-a) := by
-      ext u
-      have hp2 : HasDerivAt (fun x : ℝ ↦ a * x ^ 2) (a * (2 * u)) u := by
-        simpa using (hasDerivAt_pow 2 u).const_mul a
-      have hp1 : HasDerivAt (fun x : ℝ ↦ (-a) * x) (-a) u := by
-        simpa using (hasDerivAt_id u).const_mul (-a)
-      have heq : (fun x ↦ a * (x - 1) * x) = fun x ↦ a * x ^ 2 + (-a) * x :=
-        funext fun _ ↦ by ring
-      rw [heq]
-      exact ((hp2.add hp1).congr_deriv (by ring)).deriv
-    rw [laplaceOp_apply, hd1, (hasDerivAt_affine_aux (2 * a) (-a) t).deriv]
+  rintro f ⟨hf, h3, hbc⟩ s hs
+  obtain ⟨c₂, c₁, c₀, hquad⟩ := eq_quadratic_on_unit_of_iteratedDeriv_three_eq_zero hf h3
+  rw [satisfiesHomogeneousDirichlet_iff] at hbc
+  have hf0 : c₀ = 0 := by
+    have := (hquad 0 ⟨le_rfl, zero_le_one⟩).1
+    linarith [hbc.1]
+  have hf1 : c₁ = -c₂ := by
+    have := (hquad 1 ⟨zero_le_one, le_rfl⟩).1
+    linarith [hbc.2]
+  have hcongr : EqOn (fun t ↦ polyBridgeGreen s t * laplaceOp f t)
+      (fun t ↦ (-(2 * c₂)) * polyBridgeGreen s t) (uIcc (0 : ℝ) 1) := by
+    intro t ht
+    rw [uIcc_of_le zero_le_one] at ht
+    dsimp only
+    rw [(hquad t ht).2.2]
     ring
-  have hmul : (fun t ↦ polyBridgeGreen s t * laplaceOp (fun u ↦ a * (u - 1) * u) t) =
-      fun t ↦ (-2 * a) * polyBridgeGreen s t := funext fun _ ↦ by rw [hL]; ring
-  rw [hmul, intervalIntegral.integral_const_mul, integral_polyBridgeGreen]
+  rw [intervalIntegral.integral_congr hcongr, intervalIntegral.integral_const_mul,
+    integral_polyBridgeGreen, (hquad s hs).1, hf0, hf1]
   ring
 
 /-- **Exercise 5** (`1note.tex:908`): a cubic polynomial $f(t) = c_3 t^3 + c_2 t^2 + c_1 t + c_0$
@@ -775,82 +947,63 @@ theorem cubic_satisfiesHomogeneousDirichlet_iff (c₃ c₂ c₁ c₀ : ℝ) :
 /-- **Exercise 5** (`1note.tex:908`): `cubicBridgeGreen`
 $\mathcal{G}(s, t) = 3 s(1 - s)t(1 - t) + 5 s(1 - s)(2s - 1)t(1 - t)(2t - 1)$ is the Green's
 function for the Laplace operator $-\partial_t^2$ on the subspace
-$\mathscr{H} = \{f \in \mathcal{C}^2([0, 1]) : f(0) = f(1) = 0,\; f^{(4)}(t) = 0\}$ of cubic
-polynomials vanishing at $0$ and $1$. -/
+$\mathscr{H} = \{f \in \mathcal{C}^4 : f^{(4)}(t) = 0 \text{ on } [0, 1],\; f(0) = f(1) = 0\}$
+of cubic polynomials vanishing at $0$ and $1$. -/
 theorem isGreenFunctionOn_cubicBridgeGreen :
     IsGreenFunctionOn cubicBridgeGreen
       {f : ℝ → ℝ |
-        ∃ a b : ℝ, f = fun t ↦ a * t * (1 - t) + b * t * (1 - t) * (2 * t - 1)} := by
+        ContDiff ℝ 4 f ∧ (∀ t ∈ Icc (0 : ℝ) 1, iteratedDeriv 4 f t = 0) ∧
+          SatisfiesHomogeneousDirichlet f} := by
   rw [isGreenFunctionOn_def]
   refine ⟨fun s _ t _ ↦ cubicBridgeGreen_comm s t, ?_⟩
-  rintro f ⟨a, b, rfl⟩ s _
-  have hL :
-      laplaceOp (fun t ↦ a * t * (1 - t) + b * t * (1 - t) * (2 * t - 1)) =
-        fun t ↦ 12 * b * t + (2 * a - 6 * b) := by
-    ext t
-    have hd1 :
-        deriv (fun u ↦ a * u * (1 - u) + b * u * (1 - u) * (2 * u - 1)) =
-          fun u ↦ (-6 * b) * u ^ 2 + (6 * b - 2 * a) * u + (a - b) := by
-      ext u
-      have hp3 : HasDerivAt (fun x : ℝ ↦ (-2 * b) * x ^ 3) ((-2 * b) * (3 * u ^ 2)) u := by
-        simpa using (hasDerivAt_pow 3 u).const_mul (-2 * b)
-      have hp2 : HasDerivAt (fun x : ℝ ↦ (3 * b - a) * x ^ 2) ((3 * b - a) * (2 * u)) u := by
-        simpa using (hasDerivAt_pow 2 u).const_mul (3 * b - a)
-      have hp1 : HasDerivAt (fun x : ℝ ↦ (a - b) * x) (a - b) u := by
-        simpa using (hasDerivAt_id u).const_mul (a - b)
-      have heq :
-          (fun x ↦ a * x * (1 - x) + b * x * (1 - x) * (2 * x - 1)) =
-            fun x ↦ (-2 * b) * x ^ 3 + (3 * b - a) * x ^ 2 + (a - b) * x :=
-        funext fun _ ↦ by ring
-      rw [heq]
-      exact (((hp3.add hp2).add hp1).congr_deriv (by ring)).deriv
-    have hd2 :
-        HasDerivAt (fun u ↦ (-6 * b) * u ^ 2 + (6 * b - 2 * a) * u + (a - b))
-          ((-12 * b) * t + (6 * b - 2 * a)) t := by
-      have hp2 : HasDerivAt (fun x : ℝ ↦ (-6 * b) * x ^ 2) ((-6 * b) * (2 * t)) t := by
-        simpa using (hasDerivAt_pow 2 t).const_mul (-6 * b)
-      have hp1 : HasDerivAt (fun x : ℝ ↦ (6 * b - 2 * a) * x) (6 * b - 2 * a) t := by
-        simpa using (hasDerivAt_id t).const_mul (6 * b - 2 * a)
-      exact ((hp2.add hp1).add_const (a - b)).congr_deriv (by ring)
-    rw [laplaceOp_apply, hd1, hd2.deriv]
+  rintro f ⟨hf, h4, hbc⟩ s hs
+  obtain ⟨c₃, c₂, c₁, c₀, hcub⟩ := eq_cubic_on_unit_of_iteratedDeriv_four_eq_zero hf h4
+  rw [satisfiesHomogeneousDirichlet_iff] at hbc
+  have hc₀ : c₀ = 0 := by
+    have := (hcub 0 ⟨le_rfl, zero_le_one⟩).1
+    linarith [hbc.1]
+  have hc₁ : c₁ = -c₃ - c₂ := by
+    have := (hcub 1 ⟨zero_le_one, le_rfl⟩).1
+    linarith [hbc.2]
+  let a : ℝ := -(3 / 2 : ℝ) * c₃ - c₂
+  let b : ℝ := -c₃ / 2
+  have hL : ∀ t ∈ Icc (0 : ℝ) 1, laplaceOp f t = 12 * b * t + (2 * a - 6 * b) := fun t ht ↦ by
+    rw [(hcub t ht).2.2]
+    dsimp [a, b]
     ring
   let A : ℝ := 3 * s * (1 - s)
   let B : ℝ := 5 * s * (1 - s) * (2 * s - 1)
   let c₄ : ℝ := -24 * B * b
-  let c₃ : ℝ := -12 * A * b - 4 * B * a + 48 * B * b
-  let c₂ : ℝ := 18 * A * b - 2 * A * a + 6 * B * a - 30 * B * b
-  let c₁ : ℝ := 2 * A * a - 6 * A * b - 2 * B * a + 6 * B * b
+  let d₃ : ℝ := -12 * A * b - 4 * B * a + 48 * B * b
+  let d₂ : ℝ := 18 * A * b - 2 * A * a + 6 * B * a - 30 * B * b
+  let d₁ : ℝ := 2 * A * a - 6 * A * b - 2 * B * a + 6 * B * b
   let F : ℝ → ℝ := fun t ↦
-    c₄ * (t ^ 5 / 5) + c₃ * (t ^ 4 / 4) + c₂ * (t ^ 3 / 3) + c₁ * (t ^ 2 / 2)
+    c₄ * (t ^ 5 / 5) + d₃ * (t ^ 4 / 4) + d₂ * (t ^ 3 / 3) + d₁ * (t ^ 2 / 2)
+  have hcongr : EqOn (fun t ↦ cubicBridgeGreen s t * laplaceOp f t)
+      (fun t ↦ cubicBridgeGreen s t * (12 * b * t + (2 * a - 6 * b))) (uIcc (0 : ℝ) 1) := by
+    intro t ht
+    rw [uIcc_of_le zero_le_one] at ht
+    dsimp only
+    rw [hL t ht]
   have hF : ∀ t ∈ uIcc (0 : ℝ) 1,
-      HasDerivAt F
-        (cubicBridgeGreen s t *
-          laplaceOp (fun u ↦ a * u * (1 - u) + b * u * (1 - u) * (2 * u - 1)) t) t := by
-    intro t _
+      HasDerivAt F (cubicBridgeGreen s t * (12 * b * t + (2 * a - 6 * b))) t := fun t _ ↦ by
     have hp5 := ((hasDerivAt_pow 5 t).div_const 5).const_mul c₄
-    have hp4 := ((hasDerivAt_pow 4 t).div_const 4).const_mul c₃
-    have hp3 := ((hasDerivAt_pow 3 t).div_const 3).const_mul c₂
-    have hp2 := ((hasDerivAt_pow 2 t).div_const 2).const_mul c₁
+    have hp4 := ((hasDerivAt_pow 4 t).div_const 4).const_mul d₃
+    have hp3 := ((hasDerivAt_pow 3 t).div_const 3).const_mul d₂
+    have hp2 := ((hasDerivAt_pow 2 t).div_const 2).const_mul d₁
     refine (((hp5.add hp4).add hp3).add hp2).congr_deriv ?_
-    rw [hL, cubicBridgeGreen_apply]
-    dsimp [c₄, c₃, c₂, c₁, A, B]
+    rw [cubicBridgeGreen_apply]
+    dsimp [c₄, d₃, d₂, d₁, A, B]
     ring
   have hint : IntervalIntegrable
-      (fun t ↦ cubicBridgeGreen s t *
-        laplaceOp (fun u ↦ a * u * (1 - u) + b * u * (1 - u) * (2 * u - 1)) t)
-      volume 0 1 := by
-    have hcont : Continuous
-        (fun t ↦ cubicBridgeGreen s t *
-          laplaceOp (fun u ↦ a * u * (1 - u) + b * u * (1 - u) * (2 * u - 1)) t) := by
-      have hG : Continuous (fun t ↦ cubicBridgeGreen s t) := by
-        simp only [cubicBridgeGreen_def]; fun_prop
-      have hLc : Continuous
-          (laplaceOp (fun u ↦ a * u * (1 - u) + b * u * (1 - u) * (2 * u - 1))) := by
-        rw [hL]; fun_prop
-      exact Continuous.mul hG hLc
-    exact hcont.intervalIntegrable 0 1
-  rw [integral_eq_sub_of_hasDerivAt hF hint]
-  dsimp [F, c₄, c₃, c₂, c₁, A, B]
+      (fun t ↦ cubicBridgeGreen s t * (12 * b * t + (2 * a - 6 * b))) volume 0 1 := by
+    have hG : Continuous (fun t ↦ cubicBridgeGreen s t) := by
+      simp only [cubicBridgeGreen_def]; fun_prop
+    exact (hG.mul
+      ((continuous_const.mul continuous_id).add continuous_const)).intervalIntegrable 0 1
+  rw [intervalIntegral.integral_congr hcongr, integral_eq_sub_of_hasDerivAt hF hint]
+  rw [(hcub s hs).1, hc₀, hc₁]
+  dsimp [F, c₄, d₃, d₂, d₁, A, B, a, b]
   ring
 
 end Papers.arxiv_2102_03306

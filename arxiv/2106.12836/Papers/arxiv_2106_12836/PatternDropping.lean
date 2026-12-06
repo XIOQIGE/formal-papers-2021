@@ -18,7 +18,7 @@ public import PaperLib.NumericalAnalysis.LinearAlgebra.Sparsity.Subspaces
 # Pattern-Based Dropping and Walk-Closure Sparsity for SAIT
 
 Formalization of pattern-based SAIT (`SAIT_Pat`) and structural walk-closure sparsity from
-Section 3 and Section 4.3 of Zhongjie Lu, *A sparse approximate inverse for triangular matrices
+Section 3 and Section 4.1 of Zhongjie Lu, *A sparse approximate inverse for triangular matrices
 based on Jacobi iteration* (`arXiv:2106.12836v2`, updated `2021-11-18`; initial `v1` submitted
 `2021-06-24`), under standard Lean axioms (`saitPatSet`, `saitPatCore`, `saitPat`, `walkPattern`).
 -/

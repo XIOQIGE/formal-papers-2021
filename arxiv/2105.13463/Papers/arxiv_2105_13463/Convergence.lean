@@ -50,7 +50,7 @@ All results in this module are proved under standard Lean axioms.
 
 ## Formalization notes
 
-See `Papers/arxiv-2105.13463/README.md` (`## Formalization Notes`) for the outer-stage factor
+See `README.md` (`## Formalization Notes`) for the outer-stage factor
 $(I_{\max} + 1)$ and radius constant $(D + R + H)$ in `pataSigma`, and the diameter factor
 $H D + 1$ in `pataEasyImax`.
 -/
@@ -1044,7 +1044,7 @@ private lemma exists_outer_step_within_M {Y : Set E} (hY_ne : Y.Nonempty)
 $\gamma^k = \min\{1, \frac{1}{2}k^{-1/2}\}$, and Tikhonov parameters $\bar{\tau}^i = \max\{1, i\}$,
 $\bar{\varepsilon}^i = (\bar{\tau}^i)^{-2}$, PATA reaches upper-level tolerance
 $\delta_{\mathrm{up}}$, lower-level natural residual tolerance $\widehat{\delta}_{\mathrm{low}}$,
-and triggers the outer update in strictly fewer than $\sigma$ iterations. -/
+and triggers the outer update in at most $\sigma$ iterations. -/
 theorem pata_finite_termination {Y : Set E} (hY_ne : Y.Nonempty) (hY_comp : IsCompact Y)
     (hY_conv : Convex ℝ Y) {F G : E → E}
     (hF_mono : GameTheory.IsMonotoneOperatorOn Y F)
@@ -1054,107 +1054,140 @@ theorem pata_finite_termination {Y : Set E} (hY_ne : Y.Nonempty) (hY_comp : IsCo
     (hF_lip : ∀ x ∈ Y, ∀ y ∈ Y, ‖F x - F y‖ ≤ LF * ‖x - y‖)
     (hG_lip : ∀ x ∈ Y, ∀ y ∈ Y, ‖G x - G y‖ ≤ LG * ‖x - y‖)
     (hL : LF + LG < 1)
-    (h_nondeg : 0 < Metric.diam Y + opSupNorm Y F + opSupNorm Y G)
     {δ_up δ_low_hat η : ℝ}
     (hδ_up0 : 0 < δ_up)
     (hδ_low0 : 0 < δ_low_hat)
     (hη0 : 0 < η) (hη1 : η < 1 / 2)
     {y₀ : E} (hy₀ : y₀ ∈ Y) :
-    let gamma := polyStepsize (1 / 2) (1 / 2)
-    let barTau : ℕ → ℝ := fun i ↦ max 1 (i : ℝ)
-    let barEps : ℕ → ℝ := fun i ↦ ((barTau i) ^ 2)⁻¹
-    let seq := pataSeq Y hY_ne hY_comp.isComplete hY_conv F G barEps barTau gamma y₀
-    ∃ k < pataSigma (Metric.diam Y) (opSupNorm Y F) (opSupNorm Y G) (LF + LG)
-        δ_up δ_low_hat η,
-      let x := (seq (k + 1)).z
-      (∀ y ∈ solSet Y F, -δ_up ≤ inner ℝ (G x) (y - x)) ∧
-        naturalResidual Y hY_ne hY_comp.isComplete hY_conv F x ≤ δ_low_hat ∧
-        IsApproxVISol Y (tikhonovOp F G (barTau (seq k).outerIdx))
-          (barEps (seq k).outerIdx) x := by
+    (let gamma := polyStepsize (1 / 2) (1 / 2)
+     let barTau : ℕ → ℝ := fun i ↦ max 1 (i : ℝ)
+     let barEps : ℕ → ℝ := fun i ↦ ((barTau i) ^ 2)⁻¹
+     let seq := pataSeq Y hY_ne hY_comp.isComplete hY_conv F G barEps barTau gamma y₀
+     ∃ k ≤ pataSigma (Metric.diam Y) (opSupNorm Y F) (opSupNorm Y G) (LF + LG)
+         δ_up δ_low_hat η,
+       let x := (seq (k + 1)).z
+       (∀ y ∈ solSet Y F, -δ_up ≤ inner ℝ (G x) (y - x)) ∧
+         naturalResidual Y hY_ne hY_comp.isComplete hY_conv F x ≤ δ_low_hat ∧
+         IsApproxVISol Y (tikhonovOp F G (barTau (seq k).outerIdx))
+           (barEps (seq k).outerIdx) x) := by
   dsimp only
+  set D := Metric.diam Y
+  set R := opSupNorm Y F
   set H := opSupNorm Y G
-  set I := pataImax H δ_up δ_low_hat
-  set M := pataStageBound (Metric.diam Y) (opSupNorm Y F) H (LF + LG) δ_up δ_low_hat η
   let gamma := polyStepsize (1 / 2) (1 / 2)
   let barTau : ℕ → ℝ := fun i ↦ max 1 (i : ℝ)
   let barEps : ℕ → ℝ := fun i ↦ ((barTau i) ^ 2)⁻¹
   let seq := pataSeq Y hY_ne hY_comp.isComplete hY_conv F G barEps barTau gamma y₀
-  have hI_ge1 : 1 ≤ I := by
-    dsimp only [I]
-    rw [pataImax_def]
-    exact Nat.ceil_pos.mpr (lt_max_of_lt_left (div_pos one_pos hδ_up0))
-  have hI_pos : (0 : ℝ) < (I : ℝ) := Nat.cast_pos.mpr hI_ge1
-  have hstage : ∀ i ≤ I, ∃ ki ≤ i * M, (seq ki).outerIdx = i ∧ (seq ki).restartIdx = ki := by
-    intro i
-    induction i with
-    | zero =>
-      intro _
-      exact ⟨0, Nat.zero_le _, rfl, rfl⟩
-    | succ i ih =>
-      intro hi1
-      obtain ⟨ki, hki_le, hki_out, hki_rest⟩ := ih (Nat.le_of_succ_le hi1)
-      obtain ⟨r, hr_lt, _, hr1_out, hr1_rest⟩ := exists_outer_step_within_M hY_ne hY_comp hY_conv
-        hF_mono hG_mono hF_cont hG_cont hF_lip hG_lip hL h_nondeg hδ_up0 hη0 hη1
-        hy₀ (Nat.le_of_succ_le hi1) hki_out hki_rest
-      change r < M at hr_lt
-      refine ⟨ki + r + 1, ?_, hr1_out, hr1_rest⟩
-      calc ki + r + 1 ≤ i * M + M := by omega
-        _ = (i + 1) * M := by ring
-  obtain ⟨kI, hkI_le, hkI_out, hkI_rest⟩ := hstage I le_rfl
-  obtain ⟨r, hr_lt, hr_out, hr1_out, _⟩ := exists_outer_step_within_M hY_ne hY_comp hY_conv
-    hF_mono hG_mono hF_cont hG_cont hF_lip hG_lip hL h_nondeg hδ_up0 hη0 hη1
-    hy₀ le_rfl hkI_out hkI_rest
-  change r < M at hr_lt
-  refine ⟨kI + r, ?_, ?_⟩
-  · rw [pataSigma_def]
-    dsimp only
-    calc kI + r < I * M + M := by omega
-      _ = (I + 1) * M := by ring
-  · have hadv : (seq (kI + r + 1)).outerIdx = (seq (kI + r)).outerIdx + 1 := by
-      rw [hr_out, hr1_out]
-    have htrig := (pataSeq_trigger_spec Y hY_ne hY_comp.isComplete hY_conv F G
-      barEps barTau gamma y₀ (kI + r) hadv).2
-    rw [hr_out] at htrig
-    have htau_I : barTau I = (I : ℝ) := max_eq_right (Nat.one_le_cast.mpr hI_ge1)
-    have htau_I_pos : 0 < barTau I := by
-      rw [htau_I]
-      exact hI_pos
-    have heps_I : barEps I = ((I : ℝ) ^ 2)⁻¹ := by
-      dsimp only [barEps]
-      rw [htau_I]
-    have hI_ge_max : max (1 / δ_up) ((H + 1) / δ_low_hat) ≤ (I : ℝ) := by
+  by_cases h_nondeg : 0 < D + R + H
+  · set I := pataImax H δ_up δ_low_hat
+    set M := pataStageBound D R H (LF + LG) δ_up δ_low_hat η
+    have hI_ge1 : 1 ≤ I := by
       dsimp only [I]
       rw [pataImax_def]
-      exact Nat.le_ceil _
-    have hinv_up : (I : ℝ)⁻¹ ≤ δ_up := by
-      have h1 : 1 / δ_up ≤ (I : ℝ) := le_trans (le_max_left _ _) hI_ge_max
-      rw [one_div] at h1
-      exact (inv_le_comm₀ hI_pos hδ_up0).mpr h1
-    have hinv_low : (H + 1) / (I : ℝ) ≤ δ_low_hat := by
-      have h2 : (H + 1) / δ_low_hat ≤ (I : ℝ) := le_trans (le_max_right _ _) hI_ge_max
-      exact (div_le_comm₀ hI_pos hδ_low0).mpr h2
-    refine ⟨?_, ?_, ?_⟩
-    · refine approxVISol_tikhonov_imp_upper hF_mono htau_I_pos htrig ?_
-      rw [heps_I, htau_I]
-      calc ((I : ℝ) ^ 2)⁻¹ * (I : ℝ) = (I : ℝ)⁻¹ := by field_simp [hI_pos.ne']
-        _ ≤ δ_up := hinv_up
-    · have hres_tik := isApproxVISol_imp_naturalResidual_le hY_ne hY_comp.isComplete hY_conv
-        htrig le_rfl
-      have hres_low := naturalResidual_lower_le hY_ne hY_comp.isComplete hY_conv F G
-        htau_I_pos (seq (kI + r + 1)).z
-      have hG_le : ‖G (seq (kI + r + 1)).z‖ ≤ H :=
-        norm_le_opSupNorm hY_comp hG_cont htrig.mem
-      rw [htau_I, heps_I] at hres_tik
-      rw [htau_I] at hres_low
-      have hsqrt_I : Real.sqrt (((I : ℝ) ^ 2)⁻¹) = (I : ℝ)⁻¹ := by
-        rw [Real.sqrt_inv, Real.sqrt_sq hI_pos.le]
-      rw [hsqrt_I] at hres_tik
-      have hmul_G : (I : ℝ)⁻¹ * ‖G (seq (kI + r + 1)).z‖ ≤ (I : ℝ)⁻¹ * H :=
-        mul_le_mul_of_nonneg_left hG_le (inv_nonneg.mpr hI_pos.le)
-      have hsum_eq : (I : ℝ)⁻¹ * H + (I : ℝ)⁻¹ = (H + 1) / (I : ℝ) := by ring
+      exact Nat.ceil_pos.mpr (lt_max_of_lt_left (div_pos one_pos hδ_up0))
+    have hI_pos : (0 : ℝ) < (I : ℝ) := Nat.cast_pos.mpr hI_ge1
+    have hstage : ∀ i ≤ I, ∃ ki ≤ i * M, (seq ki).outerIdx = i ∧ (seq ki).restartIdx = ki := by
+      intro i
+      induction i with
+      | zero =>
+        intro _
+        exact ⟨0, Nat.zero_le _, rfl, rfl⟩
+      | succ i ih =>
+        intro hi1
+        obtain ⟨ki, hki_le, hki_out, hki_rest⟩ := ih (Nat.le_of_succ_le hi1)
+        obtain ⟨r, hr_lt, _, hr1_out, hr1_rest⟩ := exists_outer_step_within_M hY_ne hY_comp hY_conv
+          hF_mono hG_mono hF_cont hG_cont hF_lip hG_lip hL h_nondeg hδ_up0 hη0 hη1
+          hy₀ (Nat.le_of_succ_le hi1) hki_out hki_rest
+        change r < M at hr_lt
+        refine ⟨ki + r + 1, ?_, hr1_out, hr1_rest⟩
+        calc ki + r + 1 ≤ i * M + M := by omega
+          _ = (i + 1) * M := by ring
+    obtain ⟨kI, hkI_le, hkI_out, hkI_rest⟩ := hstage I le_rfl
+    obtain ⟨r, hr_lt, hr_out, hr1_out, _⟩ := exists_outer_step_within_M hY_ne hY_comp hY_conv
+      hF_mono hG_mono hF_cont hG_cont hF_lip hG_lip hL h_nondeg hδ_up0 hη0 hη1
+      hy₀ le_rfl hkI_out hkI_rest
+    change r < M at hr_lt
+    refine ⟨kI + r, ?_, ?_⟩
+    · rw [pataSigma_def]
+      dsimp only
+      exact Nat.le_of_lt (by
+        calc kI + r < I * M + M := by omega
+          _ = (I + 1) * M := by ring)
+    · have hadv : (seq (kI + r + 1)).outerIdx = (seq (kI + r)).outerIdx + 1 := by
+        rw [hr_out, hr1_out]
+      have htrig := (pataSeq_trigger_spec Y hY_ne hY_comp.isComplete hY_conv F G
+        barEps barTau gamma y₀ (kI + r) hadv).2
+      rw [hr_out] at htrig
+      have htau_I : barTau I = (I : ℝ) := max_eq_right (Nat.one_le_cast.mpr hI_ge1)
+      have htau_I_pos : 0 < barTau I := by
+        rw [htau_I]
+        exact hI_pos
+      have heps_I : barEps I = ((I : ℝ) ^ 2)⁻¹ := by
+        dsimp only [barEps]
+        rw [htau_I]
+      have hI_ge_max : max (1 / δ_up) ((H + 1) / δ_low_hat) ≤ (I : ℝ) := by
+        dsimp only [I]
+        rw [pataImax_def]
+        exact Nat.le_ceil _
+      have hinv_up : (I : ℝ)⁻¹ ≤ δ_up := by
+        have h1 : 1 / δ_up ≤ (I : ℝ) := le_trans (le_max_left _ _) hI_ge_max
+        rw [one_div] at h1
+        exact (inv_le_comm₀ hI_pos hδ_up0).mpr h1
+      have hinv_low : (H + 1) / (I : ℝ) ≤ δ_low_hat := by
+        have h2 : (H + 1) / δ_low_hat ≤ (I : ℝ) := le_trans (le_max_right _ _) hI_ge_max
+        exact (div_le_comm₀ hI_pos hδ_low0).mpr h2
+      refine ⟨?_, ?_, ?_⟩
+      · refine approxVISol_tikhonov_imp_upper hF_mono htau_I_pos htrig ?_
+        rw [heps_I, htau_I]
+        calc ((I : ℝ) ^ 2)⁻¹ * (I : ℝ) = (I : ℝ)⁻¹ := by field_simp [hI_pos.ne']
+          _ ≤ δ_up := hinv_up
+      · have hres_tik := isApproxVISol_imp_naturalResidual_le hY_ne hY_comp.isComplete hY_conv
+          htrig le_rfl
+        have hres_low := naturalResidual_lower_le hY_ne hY_comp.isComplete hY_conv F G
+          htau_I_pos (seq (kI + r + 1)).z
+        have hG_le : ‖G (seq (kI + r + 1)).z‖ ≤ H :=
+          norm_le_opSupNorm hY_comp hG_cont htrig.mem
+        rw [htau_I, heps_I] at hres_tik
+        rw [htau_I] at hres_low
+        have hsqrt_I : Real.sqrt (((I : ℝ) ^ 2)⁻¹) = (I : ℝ)⁻¹ := by
+          rw [Real.sqrt_inv, Real.sqrt_sq hI_pos.le]
+        rw [hsqrt_I] at hres_tik
+        have hmul_G : (I : ℝ)⁻¹ * ‖G (seq (kI + r + 1)).z‖ ≤ (I : ℝ)⁻¹ * H :=
+          mul_le_mul_of_nonneg_left hG_le (inv_nonneg.mpr hI_pos.le)
+        have hsum_eq : (I : ℝ)⁻¹ * H + (I : ℝ)⁻¹ = (H + 1) / (I : ℝ) := by ring
+        linarith
+      · rw [hr_out]
+        exact htrig
+  · have hD0 : 0 ≤ D := Metric.diam_nonneg
+    have hR0 : 0 ≤ R := opSupNorm_nonneg hY_ne hY_comp hF_cont
+    have hH0 : 0 ≤ H := opSupNorm_nonneg hY_ne hY_comp hG_cont
+    have hD_eq : D = 0 := by linarith
+    have hx_mem : (seq 1).z ∈ Y :=
+      pataSeq_z_mem Y hY_ne hY_comp.isComplete hY_conv F G barEps barTau gamma hy₀
+        (fun m ↦ polyStepsize_pos (by norm_num) m) 1
+    have h_sub_zero : ∀ z₁ ∈ Y, ∀ z₂ ∈ Y, z₁ - z₂ = 0 := by
+      intro z₁ hz₁ z₂ hz₂
+      have hle : ‖z₁ - z₂‖ ≤ D := norm_sub_le_diam hY_comp hz₁ hz₂
+      rw [hD_eq] at hle
+      exact sub_eq_zero.mpr (eq_of_norm_sub_le_zero hle)
+    refine ⟨0, Nat.zero_le _, ?_, ?_, ?_⟩
+    · intro y hy
+      have hy_mem : y ∈ Y := solSet_subset hy
+      rw [h_sub_zero y hy_mem (seq 1).z hx_mem, inner_zero_right]
       linarith
-    · rw [hr_out]
-      exact htrig
+    · rw [naturalResidual_def]
+      have hp_mem : GameTheory.hilbertProjection Y hY_ne hY_comp.isComplete hY_conv
+          ((seq 1).z - F (seq 1).z) ∈ Y :=
+        GameTheory.hilbertProjection_mem Y hY_ne hY_comp.isComplete hY_conv _
+      rw [h_sub_zero _ hp_mem (seq 1).z hx_mem, norm_zero]
+      exact hδ_low0.le
+    · rw [isApproxVISol_iff]
+      refine ⟨hx_mem, fun y hy ↦ ?_⟩
+      rw [h_sub_zero y hy (seq 1).z hx_mem, inner_zero_right]
+      have heps_nonneg : 0 ≤ barEps (seq 0).outerIdx := by
+        dsimp only [barEps, barTau]
+        positivity
+      linarith
 
 /-- Single-stage dual finite termination when $\bar{\tau}^0$ is initialized to
 $\bar{I}_{\max} = \lceil (H D + 1) / \delta \rceil$ and $\bar{\varepsilon}^0 = 0$. -/
@@ -1167,12 +1200,12 @@ theorem pata_dual_finite_termination {Y : Set E} (hY_ne : Y.Nonempty) (hY_comp :
     {y₀ : E} (hy₀ : y₀ ∈ Y) {barTau barEps : ℕ → ℝ}
     (hbarTau0 : barTau 0 = (pataEasyImax (opSupNorm Y G) (Metric.diam Y) δ : ℝ))
     (hbarEps0 : barEps 0 = 0) :
-    let gamma := polyStepsize (1 / 2) (1 / 2)
-    let seq := pataSeq Y hY_ne hY_comp.isComplete hY_conv F G barEps barTau gamma y₀
-    ∃ k ≤ pataEasySigma (Metric.diam Y) (opSupNorm Y F) (opSupNorm Y G) δ η,
-      let x := (seq (k + 1)).z
-      (∀ y ∈ solSet Y F, -δ ≤ inner ℝ (G y) (y - x)) ∧
-        IsApproxDualVISol Y F δ x := by
+    (let gamma := polyStepsize (1 / 2) (1 / 2)
+     let seq := pataSeq Y hY_ne hY_comp.isComplete hY_conv F G barEps barTau gamma y₀
+     ∃ k ≤ pataEasySigma (Metric.diam Y) (opSupNorm Y F) (opSupNorm Y G) δ η,
+       let x := (seq (k + 1)).z
+       (∀ y ∈ solSet Y F, -δ ≤ inner ℝ (G y) (y - x)) ∧
+         IsApproxDualVISol Y F δ x) := by
   dsimp only
   set D := Metric.diam Y
   set R := opSupNorm Y F

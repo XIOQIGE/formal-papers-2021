@@ -81,8 +81,8 @@ theorem isCredibleSet_def {n : ℕ} (p q : ℝ) (π : ParamSpace n → ℝ) (γ 
       ∀ G : SimpleGraph (Fin n), 1 - γ ≤ posteriorMass p q π (D G) G :=
   Iff.rfl
 
-/-- Simp characterization of `IsCredibleSet`. -/
-@[simp] theorem isCredibleSet_iff {n : ℕ} {p q : ℝ} {π : ParamSpace n → ℝ} {γ : ℝ}
+/-- Implicit-argument characterization of `IsCredibleSet`. -/
+theorem isCredibleSet_iff {n : ℕ} {p q : ℝ} {π : ParamSpace n → ℝ} {γ : ℝ}
     {D : SimpleGraph (Fin n) → Finset (ParamSpace n)} :
     IsCredibleSet p q π γ D ↔
       ∀ G : SimpleGraph (Fin n), 1 - γ ≤ posteriorMass p q π (D G) G :=

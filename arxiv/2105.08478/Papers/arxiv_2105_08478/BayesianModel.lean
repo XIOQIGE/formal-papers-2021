@@ -43,7 +43,7 @@ Markov posterior kernel `posteriorKernel` under standard Lean axioms.
 
 ## Source correspondence
 
-* `withmorepriors.tex`, Section 2 (`\label{eq:prior}`, `L551-582`)
+* `withmorepriors.tex`, Section 2 (Assumption 2.3, `withmorepriors.tex:551-582`)
   and Appendix A.
 
 ## Formalization Notes
@@ -74,8 +74,8 @@ def IsPrior {n : ℕ} (π : ParamSpace n → ℝ) : Prop :=
 theorem isPrior_def {n : ℕ} (π : ParamSpace n → ℝ) :
     IsPrior π ↔ (∀ θ, 0 ≤ π θ) ∧ ∑ θ : ParamSpace n, π θ = 1 := Iff.rfl
 
-/-- Simp characterization of `IsPrior`. -/
-@[simp] theorem isPrior_iff {n : ℕ} {π : ParamSpace n → ℝ} :
+/-- Implicit-argument characterization of `IsPrior`. -/
+theorem isPrior_iff {n : ℕ} {π : ParamSpace n → ℝ} :
     IsPrior π ↔ (∀ θ, 0 ≤ π θ) ∧ ∑ θ : ParamSpace n, π θ = 1 := Iff.rfl
 
 /-- Every prior mass function takes nonnegative values. -/
@@ -105,8 +105,8 @@ def IsPosPrior {n : ℕ} (π : ParamSpace n → ℝ) : Prop :=
 theorem isPosPrior_def {n : ℕ} (π : ParamSpace n → ℝ) :
     IsPosPrior π ↔ (∀ θ, 0 < π θ) ∧ ∑ θ : ParamSpace n, π θ = 1 := Iff.rfl
 
-/-- Simp characterization of `IsPosPrior`. -/
-@[simp] theorem isPosPrior_iff {n : ℕ} {π : ParamSpace n → ℝ} :
+/-- Implicit-argument characterization of `IsPosPrior`. -/
+theorem isPosPrior_iff {n : ℕ} {π : ParamSpace n → ℝ} :
     IsPosPrior π ↔ (∀ θ, 0 < π θ) ∧ ∑ θ : ParamSpace n, π θ = 1 := Iff.rfl
 
 /-- Every parameter has strictly positive mass under `IsPosPrior`. -/

@@ -41,7 +41,8 @@ Xiaojun Zhou, *Multiagent based state transition algorithm for global optimizati
 ## Source correspondence
 
 * `MASTA.tex` (`arXiv:2103.03497v1`, Section II lines 546–584,
-  `eq_fixed_rate`, `exam_fixed_rate`, `eq_varying_rate`, `exam_varying_rate`).
+  Section III.A.1 Eq. (6) lines 612–615, Example 1 lines 628–647,
+  Section III.A.2 Eq. (9) lines 651–654, Example 2 lines 664–678).
 
 ## Formalization notes
 
@@ -174,8 +175,8 @@ section FixedAndVaryingRate
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- Fixed-rate MASTA update sequence (`eq_fixed_rate`): `x_{k+1} = η x_k + (1 - η) best`,
-assuming the incumbent best solution `best` stays constant. -/
+/-- Fixed-rate MASTA update sequence (Eq. (6), `MASTA.tex:612–615`):
+`x_{k+1} = η x_k + (1 - η) best`, assuming the incumbent best solution `best` stays constant. -/
 def fixedRateSeq (η : ℝ) (best x₀ : E) : ℕ → E
   | 0 => x₀
   | k + 1 => η • fixedRateSeq η best x₀ k + (1 - η) • best
@@ -231,7 +232,7 @@ theorem tendsto_fixedRateSeq_of_abs_lt_one {η : ℝ} (hη : |η| < 1) (best x�
   rw [add_zero] at hadd
   exact hadd.congr (fun k ↦ (fixedRateSeq_eq η best x₀ k).symm)
 
-/-- Varying-rate MASTA update sequence (`eq_varying_rate`):
+/-- Varying-rate MASTA update sequence (Eq. (9), `MASTA.tex:651–654`):
 `x_{k+1} = η_k x_k + (1 - η_k) best`. -/
 def varyingRateSeq (η : ℕ → ℝ) (best x₀ : E) : ℕ → E
   | 0 => x₀
@@ -386,7 +387,7 @@ end FixedAndVaryingRate
 
 section ExamplesOneAndTwo
 
-/-- Objective function in Examples 1 and 2 (`exam_fixed_rate`, `exam_varying_rate`):
+/-- Objective function in Examples 1 and 2 (`MASTA.tex:628–678`):
 `f₀(x) = (x₁ - 1)^2 + (x₂ - 2 x₁^2)^2`. -/
 def examObjective (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (x 0 - 1) ^ 2 + (x 1 - 2 * x 0 ^ 2) ^ 2
@@ -444,15 +445,21 @@ theorem isMinOn_examObjective : IsMinOn examObjective Set.univ examBest := by
   rw [examObjective_examBest]
   exact examObjective_nonneg x
 
-/-- Example 1 (`exam_fixed_rate`): with `η = -0.5`, every agent converges to `examBest`. -/
+/-- Example 1 (`MASTA.tex:628–647`): with `η = -0.5`, every agent converges to `examBest`. -/
 theorem tendsto_fixedRateSeq_exam (x₀ : EuclideanSpace ℝ (Fin 2)) :
     Tendsto (fixedRateSeq (-1 / 2 : ℝ) examBest x₀) atTop (𝓝 examBest) :=
   tendsto_fixedRateSeq_of_abs_lt_one (by norm_num) examBest x₀
 
 /-- Linearly increasing varying-rate schedule from `-0.9` to `-0.1` over `K` steps
-(`exam_varying_rate`, extended smoothly beyond `K` at `-0.1`). -/
+(Example 2, `MASTA.tex:664–678`, extended smoothly beyond `K` at `-0.1`). -/
 def linearVaryingSchedule (K : ℕ) (k : ℕ) : ℝ :=
   if k ≤ K then -(9 / 10 : ℝ) + ((k : ℝ) / max (K : ℝ) 1) * (4 / 5 : ℝ) else -(1 / 10 : ℝ)
+
+theorem linearVaryingSchedule_def (K k : ℕ) :
+    linearVaryingSchedule K k =
+      if k ≤ K then -(9 / 10 : ℝ) + ((k : ℝ) / max (K : ℝ) 1) * (4 / 5 : ℝ)
+      else -(1 / 10 : ℝ) := by
+  rw [linearVaryingSchedule]
 
 theorem abs_linearVaryingSchedule_le (K k : ℕ) : |linearVaryingSchedule K k| ≤ 9 / 10 := by
   unfold linearVaryingSchedule
@@ -467,7 +474,7 @@ theorem abs_linearVaryingSchedule_le (K k : ℕ) : |linearVaryingSchedule K k| �
     constructor <;> linarith
   · norm_num
 
-/-- Example 2 (`exam_varying_rate`): with the linear schedule from `-0.9` to `-0.1`, every agent
+/-- Example 2 (`MASTA.tex:664–678`): with the linear schedule from `-0.9` to `-0.1`, every agent
 converges to `examBest`. -/
 theorem tendsto_varyingRateSeq_exam (K : ℕ) (x₀ : EuclideanSpace ℝ (Fin 2)) :
     Tendsto (varyingRateSeq (linearVaryingSchedule K) examBest x₀) atTop (𝓝 examBest) :=

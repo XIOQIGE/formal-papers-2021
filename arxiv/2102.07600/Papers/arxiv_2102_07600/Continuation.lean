@@ -40,15 +40,15 @@ a strictly earlier maximal existence time `T_+ = (N₁ - (τ + ε)) / ζ < T(ζ)
 
 ## Main declarations
 
-- `Papers.«arxiv-2102.07600».continuation_domain_and_barChi`,
-  `Papers.«arxiv-2102.07600».tendsto_σ_nhdsLT_sSup`,
-  `Papers.«arxiv-2102.07600».continuation_criterion`,
-  `Papers.«arxiv-2102.07600».continuation_criterion_of_bddAbove`: domain inclusion, `barChi`
+- `Papers.arxiv_2102_07600.continuation_domain_and_barChi`,
+  `Papers.arxiv_2102_07600.tendsto_σ_nhdsLT_sSup`,
+  `Papers.arxiv_2102_07600.continuation_criterion`,
+  `Papers.arxiv_2102_07600.continuation_criterion_of_bddAbove`: domain inclusion, `barChi`
   representation, monotone left-limit convergence, and repaired continuation criterion with unique
   extension past `T < p.finalTime`.
-- `Papers.«arxiv-2102.07600».continuation_criterion_counterexample`: genuine counterexample to
+- `Papers.arxiv_2102_07600.continuation_criterion_counterexample`: genuine counterexample to
   the un-repaired continuation criterion at `T = p.finalTime` when `ζ > 0`.
-- `Papers.«arxiv-2102.07600».linfty_instability_second_inextensible_segment`: smooth compactly
+- `Papers.arxiv_2102_07600.linfty_instability_second_inextensible_segment`: smooth compactly
   supported `L^∞`-small perturbation of any piecewise-constant stretched motion with `ζ > 0`
   producing a maximal classical shock solution with `T_+ = (N₁ - (τ + ε)) / ζ < T(ζ)` and
   `∂_s χ(s, t) = ζ t + τ + ε` on `[2 R + t, 3 R - t]`.
@@ -56,12 +56,12 @@ a strictly earlier maximal existence time `T_+ = (N₁ - (τ + ε)) / ζ < T(ζ)
 ## Source correspondence
 
 - Continuation criterion: `LongMotionSLStrings2.tex`, Section 3.2,
-  Proposition `\label{p:cont_criterion}` (`\label{eq:ext_assumption}`).
+  Proposition 3.4 (`p:cont_criterion`, `eq:ext_assumption`).
 - `L^∞` instability of piecewise-constant stretched motions when `ζ > 0`: Section 4.2.
 
 ## Formalization Notes
 
-- In Proposition 3.4 (`\label{p:cont_criterion}`), continuation past a finite time `T`
+- In Proposition 3.4 (`p:cont_criterion`), continuation past a finite time `T`
   additionally requires `T < T(ζ)` when `ζ > 0`. At `T = T(ζ)`, the counterexample
   `continuation_criterion_counterexample` satisfies all stated hypotheses of Proposition
   3.4 yet admits no extension past `T(ζ)`.
@@ -117,7 +117,8 @@ theorem tendsto_σ_nhdsLT_sSup {p : StringParams} {χ₀ χ₁ N₀ : ℝ → �
   rw [Real.dist_eq, abs_lt]
   constructor <;> linarith
 
-/-- Continuation criterion: if `(χ, N, σ)` is a classical shock solution on `[0, T)` with
+/-- Proposition 3.4 (`p:cont_criterion`, `LongMotionSLStrings2.tex:1097-1115`), repaired
+continuation criterion: if `(χ, N, σ)` is a classical shock solution on `[0, T)` with
 `T < p.finalTime` such that `σ(t) → σ_T` as `t → T⁻`, the extensible-side tension
 `∂_s barChi(s, T)` stays strictly in `(η, N₁)` on `[σ_T, ∞)`, and the Lax entropy shock speed
 condition holds at `(σ_T, T)`, then `(χ, N, σ)` extends uniquely to a classical shock solution
@@ -149,9 +150,10 @@ theorem continuation_criterion {p : StringParams} {χ₀ χ₁ N₀ : ℝ → �
   exact ⟨T_bar, hT_bar, χ', N', σ', hsol', hσ_eq, hχ_eq, hN_eq,
     fun χ'' N'' σ'' hsol'' ↦ shockSolutionOn_unique hsol'' hsol'⟩
 
-/-- Bounded-front form of the continuation criterion: when `σ` is bounded above on `[0, T)`, its
-left limit `σ_T = sSup (σ '' Set.Ico 0 T)` exists automatically, and the continuation hypotheses at
-`σ_T` yield a unique extension past `T < p.finalTime`. -/
+/-- Bounded-front form of Proposition 3.4 (`p:cont_criterion`,
+`LongMotionSLStrings2.tex:1097-1115`): when `σ` is bounded above on `[0, T)`, its left limit
+`σ_T = sSup (σ '' Set.Ico 0 T)` exists automatically, and the continuation hypotheses at `σ_T`
+yield a unique extension past `T < p.finalTime`. -/
 theorem continuation_criterion_of_bddAbove {p : StringParams} {χ₀ χ₁ N₀ : ℝ → ℝ} {σ₀ T : ℝ}
     {χ N : ℝ × ℝ → ℝ} {σ : ℝ → ℝ}
     (hdata : IsShockFrontInitialData p χ₀ χ₁ N₀ σ₀)

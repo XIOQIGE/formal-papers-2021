@@ -20,7 +20,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 # Definitions for Time-Dependent Stochastic Basis Adaptation (`arXiv:2103.03316`, §3)
 
 Core definitions, structures, and definitional API lemmas for the time-dependent subdomain Hilbert
-Karhunen–Loève (KL) basis adaptation construction from Section 3 (``) of
+Karhunen–Loève (KL) basis adaptation construction from Section 3 (`main.tex` lines 129–191) of
 Ramakrishna Tipireddy, Panos Stinis, and Alexandre M. Tartakovsky, *Time-dependent stochastic
 basis adaptation for uncertainty quantification* (`arXiv:2103.03316`, 2021-03-04).
 

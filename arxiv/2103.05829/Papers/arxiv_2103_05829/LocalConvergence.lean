@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xin-long Luo, Hang Xiao, "Generalized
    Continuation Newton Methods and the Trust-Region Updating Strategy for the Underdetermined
-   System", arXiv:2103.05829, https://arxiv.org/abs/2103.05829, DOI:
+   System", arXiv:2103.05829v2, https://arxiv.org/abs/2103.05829, DOI:
    https://doi.org/10.1007/s10915-021-01566-0. Original paper copyright (c) 2021 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,8 +27,8 @@ Local Lipschitz majorants, square-system zero uniqueness, ball trapping, local i
 to `xHat ∈ B_δ(xStar)` (`m ≤ n`) and `xStar` (`m = n`), trajectory refresh-cycle growth `Δt_k → ∞`,
 and combined convergence + `Δt_k → ∞` for `exactJacIter`, `updjk1Iter`, and `alg1LiteralIter` from
 Section 3 of Xin-long Luo and Hang Xiao, *Generalized Continuation Newton Methods and the
-Trust-Region Updating Strategy for the Underdetermined System* (`arXiv:2103.05829`), under standard
-Lean axioms.
+Trust-Region Updating Strategy for the Underdetermined System* (`arXiv:2103.05829v2`), under
+standard Lean axioms.
 
 ## Main declarations
 
@@ -38,15 +38,15 @@ Lean axioms.
   `exactJacIter_local_convergence{,_square,_and_dt_atTop,_and_dt_atTop_square}`,
   `updjk1Iter_local_convergence{,_square,_and_dt_atTop,_and_dt_atTop_square}`,
   `alg1LiteralIter_local_convergence{,_square,_and_dt_atTop,_and_dt_atTop_square}`,
-  `*_of_contDiff` (all in `Papers.«arxiv-2103.05829»`).
+  `*_of_contDiff` (all in `Papers.arxiv_2103_05829`).
 * Cycle unboundedness: `exactJacIter_tendsto_dt_atTop_of_tendsto_zero`,
   `updjk1Iter_tendsto_dt_atTop_of_tendsto_zero`.
 
 ## Source correspondence
 
-`ptctrunle_R1.tex` (Section 3, lines 943--1171): `\label{NBXAST}`,
-`\label{INJACUPB}`, `\label{EKSK}`, `\label{EK1EKNS}`, `\label{LEMCONL}`, `\label{LEMTSTI}`,
-`\label{SKUPB}`, `\label{ESTRHOEN}`, `\label{UNESTRHOEN}`, `\label{ROHKNAP}`.
+`ptctrunle_R1.tex` (Section 3, lines 943--1171): Lemma 3 (`ptctrunle_R1.tex:952--960`), Lemma 4
+(`ptctrunle_R1.tex:1050--1058`), and Eqs. (46)--(49), (54)--(58)
+(`ptctrunle_R1.tex:946,966,977,995,1086,1096,1125,1132`).
 
 ## Formalization notes
 

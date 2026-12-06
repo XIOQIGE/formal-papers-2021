@@ -40,7 +40,7 @@ totient sum `Papers.arxiv_2103_13619.totientCesaroSum` and the balanced-word cou
 * `Papers.arxiv_2103_13619.exists_totientCesaroSum_sub_isBigO`
 * `Papers.arxiv_2103_13619.exists_totientTriangleSum_sub_isBigO`
 
-The equivalence with `RiemannHypothesis` (Corollary ``) lives in
+The equivalence with `RiemannHypothesis` (Corollary 4, `BalancedWords4.tex:179-187`) lives in
 `Papers.arxiv_2103_13619.ZetaTotientRH`.
 
 ## Main declarations
@@ -51,8 +51,8 @@ The equivalence with `RiemannHypothesis` (Corollary ``) lives in
 
 ## Source correspondence
 
-* `BalancedWords4.tex`, Section 3 (Lemma ``,
-  lines 309–363, and equation ``, lines 365–387).
+* `BalancedWords4.tex`, Section 3 (Lemma 6, `BalancedWords4.tex:309-363`,
+  and Eq. (7), `BalancedWords4.tex:365-387`).
 
 ## Formalization Notes
 
@@ -222,7 +222,7 @@ lemma totientCesaroSum_monotone : Monotone totientCesaroSum := fun x y hxy ↦ b
 
 
 /-- Mellin integrand `ζ(s - 1) * x^(s + 1) * invZeta s / (s * (s + 1))` for `totientCesaroSum x`. -/
-@[expose] noncomputable def cesaroIntegrand (x : ℝ) (s : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore] noncomputable def cesaroIntegrand (x : ℝ) (s : ℂ) : ℂ :=
   riemannZeta (s - 1) * (x : ℂ) ^ (s + 1) * invZeta s / (s * (s + 1))
 
 /-- Definitional unfolding of `Papers.arxiv_2103_13619.cesaroIntegrand`. -/
@@ -1041,7 +1041,8 @@ private lemma totientCesaroSum_sub_small_bd {X₀ c_out x : ℝ} (hc_out : 0 < c
   exact (hsmall_bd.trans_eq hC_small_eq.symm).trans
     ((mul_le_mul_of_nonneg_left hmul_ge hC_small_pos).trans_eq (by ring))
 
-/-- Unconditional quantitative asymptotic for `totientCesaroSum x`:
+/-- **Lemma 6 (`BalancedWords4.tex:309-315`)**: unconditional quantitative asymptotic for
+`totientCesaroSum x`:
 `|totientCesaroSum x - x^3 / π^2| ≤ C * x^2 * exp(-c * (log x)^(3/5) * (log log x)^(-1/5))`
 for all `x ≥ 3`. -/
 theorem exists_totientCesaroSum_sub_le :
@@ -1204,7 +1205,8 @@ theorem exists_totientCesaroSum_sub_le :
     rw [mul_assoc C_small, mul_assoc (max C_large C_small)]
     exact mul_le_mul_of_nonneg_right (le_max_right C_large C_small) hnn
 
-/-- Unconditional asymptotic formula for `totientCesaroSum`:
+/-- **Lemma 6 (`BalancedWords4.tex:309-315`)**: unconditional asymptotic formula for
+`totientCesaroSum`:
 `totientCesaroSum n - n^3 / π^2 = O(n^2 * exp(-c * (log n)^(3/5) * (log log n)^(-1/5)))`. -/
 theorem exists_totientCesaroSum_sub_isBigO :
     ∃ c > (0 : ℝ),
@@ -1280,7 +1282,8 @@ private lemma abs_sum_totient_Icc_sub_add_one_le {n : ℕ} (hn : 3 ≤ n) :
   have h1le : 1 ≤ (n : ℝ) ^ (5 / 4 : ℝ) := Real.one_le_rpow hn_ge1 (by norm_num)
   linarith [abs_sum_totient_Icc_sub_quarter hn]
 
-/-- Quantitative asymptotic for `totientTriangleSum n`:
+/-- **Eq. (7) / Lemma 6 (`BalancedWords4.tex:309-315, 376-379`)**: quantitative asymptotic for
+`totientTriangleSum n`:
 `totientTriangleSum n - (n^3 + 3 n^2) / π^2 =`
 `O(n^2 * exp(-c * (log n)^(3/5) * (log log n)^(-1/5)))`. -/
 theorem exists_totientTriangleSum_sub_isBigO :

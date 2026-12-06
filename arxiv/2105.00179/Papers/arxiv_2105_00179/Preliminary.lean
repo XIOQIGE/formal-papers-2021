@@ -12,14 +12,15 @@ no endorsement by the original author or copyright holder is implied.
 See README.md.
 -/
 
-public import Papers.arxiv_2105_00179.QRAndBenchmark
+public import Papers.arxiv_2105_00179.Defs
+import Papers.arxiv_2105_00179.QRAndBenchmark
 
 /-!
 # Preliminary Coordinate Estimates and Remark 3.1
 
 This module establishes the general preliminary coordinate bounds for approximate isometries on
 subsets of `EuclideanSpace ℝ (Fin n)` containing `standardFrame n`, together with the structural
-observations of Remark 3.1 (`\label{rem:3.1}`):
+observations of Remark 3.1 (main.tex:1471):
 
 * `standardFrame_subset_closedBall` and
   `isRoughIsometricEmbedding_abs_norm_sub_le_on_standardFrame`: containment of `standardFrame n` in
@@ -28,11 +29,11 @@ observations of Remark 3.1 (`\label{rem:3.1}`):
 * `jungSigma_pos`, `lt_jungEpsUpperBound_iff`, `jungEpsUpperBound_pos`, and
   `jungEpsUpperBound_eq_one_div_jungSigma`: positivity and characterization of `jungSigma` and
   `jungEpsUpperBound`.
-* `triangular_norm_sq_bounds` (`\label{eq:el1}`), `triangular_sub_norm_sq_bounds`
-  (`\label{eq:elk}`), and `abs_norm_sub_le_on_standardFrame_iff`: squared-norm frame inequalities
-  in upper-triangularized coordinates.
+* `triangular_norm_sq_bounds` (eq. (3.4), main.tex:846), `triangular_sub_norm_sq_bounds`
+  (eq. (3.5), main.tex:852), and `abs_norm_sub_le_on_standardFrame_iff`: squared-norm frame
+  inequalities in upper-triangularized coordinates.
 * `IsJungCoeffSystem.triangular_coord_bounds`: core inductive coordinate estimate of Theorem 3.1
-  (`\label{thm:ndlemma}`, `\label{eq:2021-1-22}`) for an arbitrary `IsJungCoeffSystem ε c`.
+  (main.tex:783; eq. (3.2), main.tex:807) for an arbitrary `IsJungCoeffSystem ε c`.
 * `remark_3_1_i_sufficient_and_necessary`, `subdiag_rhs_lt_nine`,
   `exists_least_subdiag_coeff_le_nine`, `le_diag_quadratic_iff_sqrt_le`, and
   `IsJungCoeffSystem.sqrt_bound_le_diag`: necessity and sufficiency remarks, the `≤ 9` subdiagonal
@@ -58,7 +59,7 @@ theorem standardFrame_subset_closedBall {n : ℕ} {d : ℝ} (hd : 1 ≤ d) :
 
 /-- Restricting a `Metric.IsRoughIsometricEmbedding ε` on `D` (`standardFrame n ⊆ D`) yields the
 pairwise norm-distortion bound `|‖f x - f y‖ - ‖x - y‖| ≤ ε` on `standardFrame n`
-(`\label{eq:2021-1-13}`). -/
+(eq. (3.1), main.tex:791). -/
 theorem isRoughIsometricEmbedding_abs_norm_sub_le_on_standardFrame {n : ℕ}
     {D : Set (EuclideanSpace ℝ (Fin n))} (hD : standardFrame n ⊆ D) {ε : ℝ}
     {f : D → EuclideanSpace ℝ (Fin n)} (hf : Metric.IsRoughIsometricEmbedding ε f) :
@@ -205,9 +206,9 @@ private lemma triangular_vec_sub_norm_sq {n : ℕ} {u v : EuclideanSpace ℝ (Fi
   have hfl : Finset.univ.filter (· ≤ l) = Finset.Iic l := by ext i; simp
   rw [hfk, hfl]
 
-/-- Squared-norm bounds `(1 - ε)^2 ≤ ∑_{i ≤ j} (e' j i)^2 ≤ (1 + ε)^2` (`\label{eq:el1}`) for
-upper-triangularized images of the standard basis vectors under a map fixing `0` and satisfying
-the `ε`-isometry bound on `standardFrame n` with `ε ≤ 1`. -/
+/-- Squared-norm bounds `(1 - ε)^2 ≤ ∑_{i ≤ j} (e' j i)^2 ≤ (1 + ε)^2` (eq. (3.4), main.tex:846)
+for upper-triangularized images of the standard basis vectors under a map fixing `0` and
+satisfying the `ε`-isometry bound on `standardFrame n` with `ε ≤ 1`. -/
 theorem triangular_norm_sq_bounds {n : ℕ} {D : Set (EuclideanSpace ℝ (Fin n))}
     (hD : standardFrame n ⊆ D) {ε : ℝ} (hε_le : ε ≤ 1) {f : D → EuclideanSpace ℝ (Fin n)}
     (hf0 : f ⟨0, hD (zero_mem_standardFrame n)⟩ = 0)
@@ -236,7 +237,7 @@ theorem triangular_norm_sq_bounds {n : ℕ} {D : Set (EuclideanSpace ℝ (Fin n)
   exact ⟨pow_le_pow_left₀ (by linarith) (by linarith) 2,
     pow_le_pow_left₀ (norm_nonneg _) (by linarith) 2⟩
 
-/-- Pairwise squared-distance bounds `(√2 - ε)^2 ≤ … ≤ (√2 + ε)^2` (`\label{eq:elk}`) for
+/-- Pairwise squared-distance bounds `(√2 - ε)^2 ≤ … ≤ (√2 + ε)^2` (eq. (3.5), main.tex:852) for
 `k < l` on upper-triangularized images of the standard basis vectors under a map satisfying the
 `ε`-isometry bound on `standardFrame n` with `ε ≤ √2`. -/
 theorem triangular_sub_norm_sq_bounds {n : ℕ} {D : Set (EuclideanSpace ℝ (Fin n))}
@@ -278,8 +279,8 @@ theorem triangular_sub_norm_sq_bounds {n : ℕ} {D : Set (EuclideanSpace ℝ (Fi
     pow_le_pow_left₀ (norm_nonneg _) (by linarith) 2⟩
 
 /-- For `0 ≤ ε ≤ 1` and `f(0) = 0`, the pairwise `ε`-isometry inequality on `standardFrame n` is
-equivalent to the conjunction of the squared-norm bounds (`\label{eq:el1}`, `\label{eq:elk}`) in
-orthogonal triangular coordinates. -/
+equivalent to the conjunction of the squared-norm bounds (eqs. (3.4) and (3.5), main.tex:846-852)
+in orthogonal triangular coordinates. -/
 theorem abs_norm_sub_le_on_standardFrame_iff {n : ℕ} {D : Set (EuclideanSpace ℝ (Fin n))}
     (hD : standardFrame n ⊆ D) {ε : ℝ} (hε_nonneg : 0 ≤ ε) (hε_le : ε ≤ 1)
     {f : D → EuclideanSpace ℝ (Fin n)} (hf0 : f ⟨0, hD (zero_mem_standardFrame n)⟩ = 0)
@@ -521,8 +522,8 @@ private lemma offdiag_step_of_col_bounds {n : ℕ} {ε : ℝ} {e' : Fin n → Fi
   · have hhigh_div : e' l k ≤ (N * ε) / (2 * e' k k) := by rw [le_div_iff₀ h2ekk_pos]; linarith
     exact hhigh_div.trans hquot_le
 
-/-- Core inductive coordinate estimate of Theorem 3.1 (`\label{thm:ndlemma}`,
-`\label{eq:2021-1-22}`): for any `IsJungCoeffSystem ε c` with `0 < ε < jungEpsUpperBound hn c`,
+/-- Core inductive coordinate estimate of Theorem 3.1 (main.tex:783; eq. (3.2), main.tex:807):
+for any `IsJungCoeffSystem ε c` with `0 < ε < jungEpsUpperBound hn c`,
 the upper-triangularized basis-image coordinates `e' i j` satisfy
 `-(c i j) * ε ≤ e' i j ≤ (c i j) * ε` for `j < i` and `1 - (c i i) * ε ≤ e' i i ≤ 1 + ε`. -/
 theorem IsJungCoeffSystem.triangular_coord_bounds {n : ℕ} (hn : 2 ≤ n)
@@ -576,7 +577,7 @@ theorem IsJungCoeffSystem.triangular_coord_bounds {n : ℕ} (hn : 2 ≤ n)
 
 /-! ### 4. Remark 3.1: necessity/sufficiency, subdiagonal `≤ 9` bound, and quadratic root -/
 
-/-- **Remark 3.1 (i)** (`\label{rem:3.1}`): for fixed `P ∈ Matrix.orthogonalGroup (Fin n) ℝ`,
+/-- **Remark 3.1 (i)** (main.tex:1471): for fixed `P ∈ Matrix.orthogonalGroup (Fin n) ℝ`,
 nonnegative-diagonal triangular coordinates `e'`, and an admissible `IsJungCoeffSystem ε c` with
 `0 < ε < jungEpsUpperBound hn c`, the `ε`-isometry condition on `standardFrame n` implies the
 linear coordinate bounds (while exact equivalence on `standardFrame n` holds with the squared-norm
@@ -600,7 +601,7 @@ theorem remark_3_1_i_sufficient_and_necessary {n : ℕ} (hn : 2 ≤ n)
         (∀ i : Fin n, 1 - (c i i : ℝ) * ε ≤ e' i i ∧ e' i i ≤ 1 + ε) :=
   fun hf ↦ hc.triangular_coord_bounds hn hD hf0 hf hP he' hdiag_nonneg hε_pos hε_lt
 
-/-- **Remark 3.1 (ii)** (`\label{rem:3.1}`): for any positive lower-triangular integer matrix `c` on
+/-- **Remark 3.1 (ii)** (main.tex:1471): for any positive lower-triangular integer matrix `c` on
 `Fin n` (`n ≥ 2`) and any `ε` with `0 < ε < jungEpsUpperBound hn c`, the left-hand side of the
 subdiagonal recurrence inequality at index `k : Fin (n - 1)` is positive and strictly less than
 `9`. -/
@@ -646,7 +647,7 @@ theorem subdiag_rhs_lt_nine {n : ℕ} (hn : 2 ≤ n) {c : Fin n → Fin n → �
   rw [div_lt_iff₀ (by linarith)]
   linarith
 
-/-- **Remark 3.1 (ii)** (`\label{rem:3.1}`): under `0 < ε < jungEpsUpperBound hn c` and
+/-- **Remark 3.1 (ii)** (main.tex:1471): under `0 < ε < jungEpsUpperBound hn c` and
 lower-triangular positivity of `c`, the smallest positive integer `m` satisfying the subdiagonal
 recurrence inequality at step `k : Fin (n - 1)` exists and satisfies `0 < m ≤ 9`. -/
 theorem exists_least_subdiag_coeff_le_nine {n : ℕ} (hn : 2 ≤ n) {c : Fin n → Fin n → ℕ}
@@ -675,7 +676,7 @@ theorem exists_least_subdiag_coeff_le_nine {n : ℕ} (hn : 2 ≤ n) {c : Fin n �
   exact ⟨Nat.find hex, (Nat.find_spec hex).1, Nat.find_min' hex ⟨by decide, hB9.le⟩,
     (Nat.find_spec hex).2, fun m' hm' hBm' ↦ Nat.find_min' hex ⟨hm', hBm'⟩⟩
 
-/-- **Remark 3.1 (iii)** (`\label{rem:3.1}`): for every positive integer `c` and natural number `S`,
+/-- **Remark 3.1 (iii)** (main.tex:1471): for every positive integer `c` and natural number `S`,
 the quadratic recurrence bound `S ≤ (3 * c - 1) * (c - 1)` holds if and only if
 `(2 + √(1 + 3 * S)) / 3 ≤ c`. -/
 theorem le_diag_quadratic_iff_sqrt_le {c : ℕ} (hc : 0 < c) (S : ℕ) :
@@ -697,7 +698,7 @@ theorem le_diag_quadratic_iff_sqrt_le {c : ℕ} (hc : 0 < c) (S : ℕ) :
   · have hsq := (Real.sqrt_le_left h3c_sub_two).mp (by linarith : Real.sqrt (1 + 3 * (S : ℝ)) ≤ _)
     linarith
 
-/-- **Remark 3.1 (iii)** (`\label{rem:3.1}`): every diagonal coefficient `c j j` of an
+/-- **Remark 3.1 (iii)** (main.tex:1471): every diagonal coefficient `c j j` of an
 `IsJungCoeffSystem ε c` satisfies `(2 + √(1 + 3 * ∑_{k < j} c_{k+1, k}^2)) / 3 ≤ c j j`. -/
 theorem IsJungCoeffSystem.sqrt_bound_le_diag {n : ℕ} {ε : ℝ} {c : Fin n → Fin n → ℕ}
     (hc : IsJungCoeffSystem ε c) (j : Fin n) :

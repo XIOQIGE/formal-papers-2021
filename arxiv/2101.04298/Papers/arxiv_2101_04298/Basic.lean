@@ -36,25 +36,25 @@ numerical-semigroup invariants (`AddSubmonoid.IsNumericalSemigroup`,
 
 ## Main declarations
 
-- `Papers.«arxiv-2101.04298».isNumericalSemigroup_closure_range`,
-  `Papers.«arxiv-2101.04298».mem_closure_range_self`,
-  `Papers.«arxiv-2101.04298».numericalGaps_eq_pos_notMem`,
-  `Papers.«arxiv-2101.04298».aperyMin_closure_range_pos`,
-  `Papers.«arxiv-2101.04298».isLeast_pos_mem_closure_range_aperyMin`:
+- `Papers.arxiv_2101_04298.isNumericalSemigroup_closure_range`,
+  `Papers.arxiv_2101_04298.mem_closure_range_self`,
+  `Papers.arxiv_2101_04298.numericalGaps_eq_pos_notMem`,
+  `Papers.arxiv_2101_04298.aperyMin_closure_range_pos`,
+  `Papers.arxiv_2101_04298.isLeast_pos_mem_closure_range_aperyMin`:
   generator-tuple numerical semigroup membership, gap characterization, and least-positive
   representable residue-class characterization of `aperyMin`.
-- `Papers.«arxiv-2101.04298».closure_range_pair`,
-  `Papers.«arxiv-2101.04298».sum_aperyMin_closure_pair`,
-  `Papers.«arxiv-2101.04298».sum_Ico_aperyMin_closure_pair`:
+- `Papers.arxiv_2101_04298.closure_range_pair`,
+  `Papers.arxiv_2101_04298.sum_aperyMin_closure_pair`,
+  `Papers.arxiv_2101_04298.sum_Ico_aperyMin_closure_pair`:
   two-generator tuple specialization and permutation of Apéry residue sums into multiples of `b`.
-- `Papers.«arxiv-2101.04298».sylvester_frobenius_pair`,
-  `Papers.«arxiv-2101.04298».sylvester_genus_pair`,
-  `Papers.«arxiv-2101.04298».brown_shiue_sylvester_sum`,
-  `Papers.«arxiv-2101.04298».brown_shiue_sylvester_sum_nat`:
+- `Papers.arxiv_2101_04298.sylvester_frobenius_pair`,
+  `Papers.arxiv_2101_04298.sylvester_genus_pair`,
+  `Papers.arxiv_2101_04298.brown_shiue_sylvester_sum`,
+  `Papers.arxiv_2101_04298.brown_shiue_sylvester_sum_nat`:
   Sylvester's Frobenius and genus formulas and the Brown–Shiue Sylvester-sum formula.
-- `Papers.«arxiv-2101.04298».lem1_frobenius`,
-  `Papers.«arxiv-2101.04298».lem1_genus`,
-  `Papers.«arxiv-2101.04298».lem1_sylvester_sum`:
+- `Papers.arxiv_2101_04298.lem1_frobenius`,
+  `Papers.arxiv_2101_04298.lem1_genus`,
+  `Papers.arxiv_2101_04298.lem1_sylvester_sum`:
   multi-generator Frobenius, genus, and Sylvester-sum formulas in terms of Apéry residue minima.
 
 ## Source correspondence
@@ -75,7 +75,7 @@ Source file: `main.tex` (`arXiv:2101.04298v3`), Section 1.
   `lem1_frobenius`, `lem1_genus`, `lem1_sylvester_sum`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2101_04298
 

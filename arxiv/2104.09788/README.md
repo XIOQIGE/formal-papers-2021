@@ -9,7 +9,7 @@ isolated inside `namespace Papers.arxiv_2104_09788`.
 
 ## Formalization Notes
 
-The notes below record three minor statement discrepancies identified while formalizing the compiled
+The notes below record four minor statement discrepancies identified while formalizing the compiled
 LaTeX manuscript `pi-rnl-rev_3.tex` (`arXiv:2104.09788v1`, Joseph
 Amal Nathan, *"$\pi$ and Arc-Length"*). Each discrepancy is accompanied by a compiling,
 `sorry`-free counterexample in `Papers/arxiv_2104_09788/Counterexamples.lean` and a strengthened
@@ -39,15 +39,41 @@ formulation in the main modules.
 
 ---
 
-### 2. Non-Strict Inequalities on Affine Cavex Segments
+### 2. Stage-Index Shift in Inscribed Polygon Area $A_n^L$
+
+- **Source location**: `pi-rnl-rev_3.tex`, lines 73 and 84 (proofs of Lemma 1 and Theorem 1).
+- **Source statement**: Line 73 writes that the area of the $n$-th stage inscribed polygon is
+  $A_{n-1}^L = 2^n k r L_{n-1} / 4 = r P_{n-1}^L / 2$, and line 84 writes
+  $A_n^L / r^2 = P_n^L / (2r)$.
+- **Note**: Because the apothem of the stage-$n$ inscribed regular $2^n k$-gon is $r - b_n =
+  r \cos(\pi / (2^n k))$, its true Euclidean area is
+  $$A_n^L = \frac{1}{2}(r - b_n) P_n^L = 2^n k r^2 \sin\!\left(\frac{\pi}{2^n k}\right)
+    \cos\!\left(\frac{\pi}{2^n k}\right).$$
+  The expression $2^n k r L_{n-1} / 4 = r P_{n-1}^L / 2$ equals the stage-$n$ inscribed area
+  $A_n^L$ rather than $A_{n-1}^L$ (equivalently $A_{n+1}^L = r P_n^L / 2$), and
+  $A_n^L / r^2 = (1 - b_n / r) P_n^L / (2r) < P_n^L / (2r)$ while $A_{n+1}^L / r^2 = P_n^L / (2r)$.
+- **Counterexample (`erratum_inscribedArea_stage_index`)**: For $k = 4$, $r = 1$, and $n = 0$
+  (the inscribed square of a unit circle), $A_0^L = 2$, whereas
+  $r P_0^L / 2 = 2\sqrt{2} = A_1^L$ (the inscribed regular octagon).
+- **Resolution in formalization**: `inscribedArea` in `Papers/arxiv_2104_09788/ArchimedesPolygons.lean`
+  is defined as the true stage-$n$ inscribed area $(r - b_n) P_n^L / 2$, `inscribedArea_succ_eq`
+  proves $A_{n+1}^L = r P_n^L / 2$, `inscribedPerimeter_and_area_strictMono` proves strict
+  monotonicity of $\{A_n^L\}$, `area_sandwich_bounds` proves $A_n^L < \mathcal{A} < A_n^U$ and the two
+  area deficit bounds $\mathcal{A} - A_n^L, A_n^U - \mathcal{A} \le \frac{1}{2}(a_n + b_n) P_n^L$,
+  and `circleArea_div_radius_sq_eq` derives
+  $\mathcal{A}/r^2 = \mathrm{LUB}(\{P_n^L / (2r)\}) = \mathrm{GLB}(\{P_n^U / (2r)\}) = \pi$ from
+  $A_{n+1}^L / r^2 = P_n^L / (2r)$ and $A_n^L \to \mathcal{A}$.
+
+---
+
+### 3. Non-Strict Inequalities on Affine Cavex Segments
 
 - **Source location**: `pi-rnl-rev_3.tex`, lines 122–126
-  (Lemma 2), lines 148–152 (Corollary 2), lines 159–164
-  (Corollary 4), and lines 166–178 (Corollary 5).
+  (Lemma 2), lines 148–152 (Corollary 2), and lines 159–164 (Corollary 4).
 - **Source statement**: Defines a "cavex segment" as a smooth section of $f(x)$ on $[c, d]$ that is
   either convex or concave, and states strict inequalities $S(\Omega) < T(\Omega)$,
   $S(\Omega_{n-1}) < S(\Omega_n)$, $T(\Omega_{n-1}) > T(\Omega_n)$,
-  $S(\Omega_n) < \mathcal{L} < T(\Omega_n)$, and strict chord/inner-curve inequalities without
+  $S(\Omega_n) < \mathcal{L} < T(\Omega_n)$, and strict chord inequalities without
   excluding affine functions (whereas the proof of Theorem 2 at line 145 explicitly notes that on
   a straight-line segment $S(\Omega_n) = T(\Omega_n) = \mathcal{L}$).
 - **Note**: In standard real analysis (`ConvexOn` / `ConcaveOn`), affine functions are both
@@ -57,13 +83,15 @@ formulation in the main modules.
   on $[0, 1]$, every partition $\Omega$ satisfies $S(\Omega) = T(\Omega) = \mathcal{L} = 1$.
 - **Resolution in formalization**: Both non-strict theorems for general cavex segments
   (`IsCavexOn`) and strict theorems for strictly convex or strictly concave segments
-  (`IsStrictCavexOn`, and distinct nested curves in Corollary 5) are proved in
+  (`IsStrictCavexOn`) are proved in
   `Papers/arxiv_2104_09788/CavexMeasures.lean`, `PartitionRefinement.lean`,
-  `ArcLengthRectification.lean`, and `ArcLengthApplications.lean`.
+  `ArcLengthRectification.lean`, and `ArcLengthApplications.lean`. (Corollary 5 already holds
+  strictly for distinct non-intersecting curves without requiring strict convexity/concavity, as
+  proved in `concave_inner_curve_strictly_shorter` and `convex_inner_curve_strictly_shorter`.)
 
 ---
 
-### 3. Mesh-Convergence Hypothesis $\mathrm{mesh}(\Omega_n) \to 0$ in Theorem 2
+### 4. Mesh-Convergence Hypothesis $\mathrm{mesh}(\Omega_n) \to 0$ in Theorem 2
 
 - **Source location**: `pi-rnl-rev_3.tex`, lines 141–146
   (Theorem 2).
@@ -169,7 +197,8 @@ disk area):
      \mathcal{C}/(2r)$ and the equivalence of the two classical definitions of $\pi$.
 
 6. **Formalization Notes and Counterexamples (`Papers/arxiv_2104_09788/Counterexamples.lean` & `## Formalization Notes`)**:
-   - Documents three minor statement omissions in the compiled LaTeX source (`arXiv:2104.09788v1`)
-     together with compiling Lean 4 counterexamples (`erratum_eq_A_missing_sector_factor`,
+   - Documents four minor statement omissions/discrepancies in the compiled LaTeX source
+     (`arXiv:2104.09788v1`) together with compiling Lean 4 counterexamples
+     (`erratum_eq_A_missing_sector_factor`, `erratum_inscribedArea_stage_index`,
      `erratum_affine_cavex_non_strict`, `erratum_theorem2_requires_mesh_zero`) and strengthened
      statements.

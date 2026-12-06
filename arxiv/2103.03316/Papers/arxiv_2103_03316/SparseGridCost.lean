@@ -23,9 +23,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Smolyak Sparse-Grid Collocation Cost Counts (`arXiv:2103.03316`, §5)
 
-Formalization of the Smolyak sparse-grid collocation point counts and computational cost reductions
-reported in Section 5 (``) of Ramakrishna Tipireddy, Panos Stinis, and
-Alexandre M. Tartakovsky, *Time-dependent stochastic basis adaptation for uncertainty
+Formalization of the Smolyak sparse-grid collocation point counts and computational cost
+reductions reported in Section 5 (`main.tex` lines 296–297, 407, 451) of Ramakrishna Tipireddy,
+Panos Stinis, and Alexandre M. Tartakovsky, *Time-dependent stochastic basis adaptation for
 quantification* (`arXiv:2103.03316`, 2021-03-04):
 
 - Exact Smolyak cardinality formula for a $d$-dimensional sparse grid of level $L \ge 1$ built

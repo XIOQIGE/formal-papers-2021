@@ -78,15 +78,13 @@ def AutonomousRISLink.HasOptimalHalfPlacement (L : AutonomousRISLink) : Prop :=
         L.snr r1h amp phase ≤
           L.snr r1hStar (fun _ _ ↦ L.optAmp r1hStar) (L.optPhase r1hStar)
 
-@[simp]
 lemma AutonomousRISLink.hasOptimalHalfPlacement_iff (L : AutonomousRISLink) :
     L.HasOptimalHalfPlacement ↔
       ∃ r1hStar ∈ Set.Icc (0 : ℝ) (L.txRxHorizDist / 2),
         L.IsFeasibleConfig r1hStar (fun _ _ ↦ L.optAmp r1hStar) ∧
           ∀ r1h amp phase, L.IsFeasibleConfig r1h amp →
             L.snr r1h amp phase ≤
-              L.snr r1hStar (fun _ _ ↦ L.optAmp r1hStar) (L.optPhase r1hStar) :=
-  Iff.rfl
+              L.snr r1hStar (fun _ _ ↦ L.optAmp r1hStar) (L.optPhase r1hStar) := by rfl
 
 /-- Concrete 28 GHz millimeter-wave link parameters from Table 1 (`Paper.tex`, lines 835–854)
 as a function of perpendicular RIS distance $y_s > 0$ and per-RU chip power $P_c \ge 0$ (with
@@ -191,7 +189,7 @@ private lemma table1Link_exists_optimal_of_feasible {ys pc : ℝ}
   exact ⟨r1hStar, hhalf, hprop⟩
 
 /-- **Joint Intended-Domain Non-Vacuity (Table 1 at $y_s = 20\text{ m}, P_c = 10\;\mu\text{W}$)**:
-All hypotheses of Proposition 1 (``) hold simultaneously on the concrete
+All hypotheses of Proposition 1 (`Paper.tex`, lines 773–799) hold simultaneously on the concrete
 28 GHz Table 1 millimeter-wave link at $y_s = 20\text{ m}$ and $P_c = 10\;\mu\text{W}$, yielding a
 global maximizer $r_{1,h}^* \in [0, 50]\text{ m}$ with $0 < A_{p,l}^*(r_{1,h}^*) < 1$. -/
 theorem table1Link_feasible_at_20m_10uW :

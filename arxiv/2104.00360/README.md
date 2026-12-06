@@ -1,30 +1,31 @@
-# Formalization of *Distributed synchronous and asynchronous algorithms for semi-definite programming with diagonal constraints* (`arXiv:2104.00360`)
+# Formalization of *Distributed synchronous and asynchronous algorithms for semi-definite programming with diagonal constraints* (`arXiv:2104.00360v1`)
 
 Lean 4 (`v4.36.0`, `module` system) formalization of Xia Jiang, Xianlin Zeng, Jian Sun, and
 Jie Chen, *Distributed synchronous and asynchronous algorithms for semi-definite programming with
-diagonal constraints* (`arXiv:2104.00360`).
+diagonal constraints* (`arXiv:2104.00360v1`).
 
 All formal definitions, lemmas, repairs, counterexamples, and main results are verified **under
 standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s. All
 compiled mathematical claims of the source paper except Theorem 3.1 are proved in
 Lean 4: Theorem 3.1 (`bare_jrnl.tex:820-822`) is formally refuted under all standing
-and local hypotheses (`Papers.arxiv_2104_00360.syn_theo_disproof`), while Lemma 4.7
-and the objective lower-bound remark at `bare_jrnl.tex:1335` are formally
-counterexampled and repaired (see [Formalization Notes](#formalization-notes)).
+and local hypotheses (`Papers.arxiv_2104_00360.syn_theo_disproof`), while Lemma 4.1,
+Assumption 3.3, Lemma 4.7, and the objective lower-bound remark at `bare_jrnl.tex:1335` are
+formally counterexampled/disambiguated and repaired (see
+[Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
 
 - **Title**: *Distributed synchronous and asynchronous algorithms for semi-definite programming with diagonal constraints*
 - **Author(s)**: Xia Jiang, Xianlin Zeng, Jian Sun, Jie Chen
 - **Copyright**: Copyright © 2021 Xia Jiang, Xianlin Zeng, Jian Sun, Jie Chen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2104.00360 (`arXiv:2104.00360`); arXiv math.OC (2021)
+- **Source**: https://arxiv.org/abs/2104.00360 (`arXiv:2104.00360v1`); arXiv math.OC (2021)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Refuted Key Results
 
-- Theorem 3.1 (`bare_jrnl.tex:820-822`, `arXiv:2104.00360`): formally refuted under standard Lean
+- Theorem 3.1 (`bare_jrnl.tex:820-822`, `arXiv:2104.00360v1`): formally refuted under standard Lean
   axioms by `Papers.arxiv_2104_00360.syn_theo_disproof` in
   `Papers/arxiv_2104_00360/SyncCounterexample.lean`, retaining all standing and local hypotheses
   (`AgentDecomposition`, `AssumptionPro`, `UniqueParentTree`, `SRIndice`, `TwoShare`, zero
@@ -45,21 +46,22 @@ DAA, are logically independent of Theorem 3.1 and proved as
 
 ## Module Inventory
 
-All Lean declarations reside inside `namespace Papers.arxiv_2104_00360` and are exported via
-[`Papers/arxiv_2104_00360.lean`](Papers/arxiv_2104_00360/):
+All Lean declarations reside inside `namespace Papers.arxiv_2104_00360` across the modules in
+[`Papers/arxiv_2104_00360/`](Papers/arxiv_2104_00360/):
 
 - [`Defs.lean`](Papers/arxiv_2104_00360/Defs.lean): Unit-sphere product manifold (`SphereVec`, `SphereConfig`),
   diagonal-constrained SDP and Burer–Monteiro rank equivalence (`pataki_diag_rank_equiv`,
   reusing `PaperLib.Optimization.BurerMonteiro.{FactorizedSDP,GlobalOptimality,RiemannianCriticality}`),
   `AgentDecomposition`, standing assumptions (`AssumptionPro`, `UniqueParentTree`, `SRIndice`,
-  `TwoShare`, `AsynAssump`, `PartialAsynch`), criticality and strict-saddle definitions
-  (`IsCriticalPoint`, `IsStrictSaddle`), and joint standing non-vacuity
-  (`standing_hypotheses_inhabited`).
+  `TwoShare`, `AsynAssump`, `asynAssump_literal_prose_inconsistent`, `PartialAsynch`), criticality
+  and strict-saddle definitions (`IsCriticalPoint`, `IsStrictSaddle`), and joint standing
+  non-vacuity (`standing_hypotheses_inhabited`, `asynAssump_shared_nonzero_inhabited`).
 - [`SyncAlgorithm.lean`](Papers/arxiv_2104_00360/SyncAlgorithm.lean): Synchronous step-size validity
   (`ValidSyncStepSize`), Distributed Synchronous Algorithm (`dsaStep`, Algorithm 1),
-  compact Gauss–Seidel map `hSM`, equivalence (`cmp_lem`, `cmp_lem_iterate`, Lemma 4.1),
-  objective agreement (`ques_equal`, Lemma 4.4), and exact objective descent (`f_decrease`,
-  `f_decrease_dsa`, Lemma 4.5).
+  compact Gauss–Seidel map `hSM`, local zero-diagonal analysis (`Mbar_diag_zero_of_nonneg`,
+  `cmp_lem_without_local_diag_counterexample`), equivalence (`cmp_lem`, `cmp_lem_iterate`,
+  Lemma 4.1), objective agreement (`ques_equal`, Lemma 4.4), and exact objective descent
+  (`f_decrease`, `f_decrease_dsa`, Lemma 4.5).
 - [`SyncDiffeo.lean`](Papers/arxiv_2104_00360/SyncDiffeo.lean): Product-sphere manifold model `sphereProdModel`,
   coordinate diffeomorphism `gsCoordDiffeo`, global diffeomorphism `hSM_diffeo`
   (Lemma 4.3) and `hSM_diffeo_distributed`, tangent-space isomorphism
@@ -96,23 +98,10 @@ All Lean declarations reside inside `namespace Papers.arxiv_2104_00360` and are 
   (`asyn_theo_infDist_tendsto_zero`), and the full main theorem `asyn_theo` (Theorem 3.2,
   together with its general hypothesis-reduced form `asyn_theo_general`).
 
-## Formalization Scope & Notes
+## Formalization Scope
 
-- **Local zero-diagonal hypothesis (`∀ i j, d.Mbar i j j = 0`)**: The distributed synchronous
-  equivalence, objective-agreement, descent, and diffeomorphism results `cmp_lem`, `ques_equal`,
-  `f_decrease_dsa`, and `hSM_diffeo_distributed` explicitly require local zero diagonals
-  (`∀ i j, d.Mbar i j j = 0`). This condition is strictly stronger than the global zero-diagonal
-  property `d.globalMatrix j j = 0` in `AgentDecomposition` and matches the implicit assumption
-  used in the paper's proof of Lemma 4.1 (`bare_jrnl.tex:1058-1064`), where the `l = j` term is
-  dropped from child messages when matching `p_j^i` against the global Gauss–Seidel map.
-- **Exclusive entry accessibility (Assumption 3.3, `bare_jrnl.tex:951`)**: The
-  text of Assumption 3.3 describes exclusive accessibility of each entry of $M$
-  while briefly writing $M^{\tilde{i}}_{\{l,k\}} = M_{(l,k)}$ for $(l,k) \in J_{\tilde{i}} \times
-  J_{\tilde{i}}$. As used in the proof of Lemma 4.6 (`bare_jrnl.tex:1277-1281`) and
-  illustrated in Example 1 (`bare_jrnl.tex:1374-1384`), `AsynAssump` captures exact exclusive
-  entry ownership: owned rows match $M$ and no entry is nonzero in two distinct agents' matrices.
 - **Asynchronous parent-receipt models (`ParentReceiptMode`)**: Lines 900–903 and 921–923 of
-  `bare_jrnl.tex` leave open whether `v_j^{\tilde{i}}(t+1)` for shared indices
+  `bare_jrnl.tex` leave open whether $v_j^{\tilde{i}}(t+1)$ for shared indices
   $j \in \mathcal{S}_{\tilde{i},\mathrm{par}(\tilde{i})}$ is received continuously (`mode =
   .continuous`, delay bound `B - 1`) or only when $t \in T^{\tilde{i}}$ (`mode = .activeOnly`,
   effective delay bound `2B - 1`). Both `asyn_comp`, repaired `coor_descent`, and `asyn_theo` are
@@ -125,7 +114,7 @@ All Lean declarations reside inside `namespace Papers.arxiv_2104_00360` and are 
 ## Formalization Notes
 
 This section records mathematical discrepancies encountered in the compiled LaTeX source
-`bare_jrnl.tex` (`arXiv:2104.00360`, *Distributed synchronous and
+`bare_jrnl.tex` (`arXiv:2104.00360v1`, *Distributed synchronous and
 asynchronous algorithms for semi-definite programming with diagonal constraints* by Xia Jiang,
 Xianlin Zeng, Jian Sun, and Jie Chen), together with their machine-checked Lean 4 counterexamples,
 refutations, and sharp repairs under standard Lean axioms (`propext`, `Classical.choice`,
@@ -177,7 +166,58 @@ refutations, and sharp repairs under standard Lean axioms (`propext`, `Classical
 
 ---
 
-### 2. Repaired Discrepancy: Missing Factor $1/2$ in Coordinate Descent (Lemma 4.7)
+### 2. Repaired Discrepancy: Implicit Local Zero Diagonals in Synchronous Equivalence (Lemma 4.1)
+
+- **Source location**: Assumption 3.1(2) (`bare_jrnl.tex:653`), Eq. (6) (`bare_jrnl.tex:725`), and
+  Lemma 4.1 (`bare_jrnl.tex:1006-1012`, proof at `bare_jrnl.tex:1039-1041`).
+- **Discrepancy**: In Algorithm 1, the local field $p_j^{\tilde{i}}(t)$ (`bare_jrnl.tex:717`)
+  excludes $l = j$, whereas the child message $\varpi_j^{\tilde{r},\tilde{i}}(t+1)$ in Eq. (6)
+  (`bare_jrnl.tex:725`) sums over all $l \in J_{\tilde{r}}$ (including $l = j$). In the proof of
+  Lemma 4.1 (`bare_jrnl.tex:1039-1041`), the $l = j$ term is dropped from child messages when
+  rewriting `dsaStep` as the global Gauss–Seidel map `hSM`, which implicitly assumes that local
+  diagonal entries $\overline{M}^{\tilde{r}}_{(j,j)}$ vanish. Global zero diagonal
+  $M_{(j,j)} = \sum_s \overline{M}^s_{(j,j)} = 0$ (Assumption 3.1(2)) alone allows cancelling signed
+  local diagonals (e.g., $\overline{M}^0_{(1,1)} = 1$, $\overline{M}^1_{(1,1)} = -1$), which
+  violates Lemma 4.1.
+- **Lean 4 counterexample and repair** (`Papers/arxiv_2104_00360/SyncAlgorithm.lean`,
+  `Papers/arxiv_2104_00360/SyncDiffeo.lean`):
+  - `Papers.arxiv_2104_00360.cmp_lem_without_local_diag_counterexample`: exhibits an explicit
+    `m = 2, n = 3, p = 3` instance satisfying `AssumptionPro`, `UniqueParentTree`, `SRIndice`,
+    `TwoShare`, and `ValidSyncStepSize` (with cancelling signed local diagonals `d.Mbar 0 1 1 = 1`,
+    `d.Mbar 1 1 1 = -1`) where `dsaStep` disagrees with `hSM`.
+  - `Papers.arxiv_2104_00360.Mbar_diag_zero_of_nonneg`: proves that whenever local diagonals are
+    nonnegative (`∀ i j, 0 ≤ d.Mbar i j j`), `d.globalMatrix j j = 0` automatically implies
+    `∀ i j, d.Mbar i j j = 0`.
+  - `Papers.arxiv_2104_00360.cmp_lem`, `cmp_lem_iterate`, `ques_equal`, `f_decrease_dsa`, and
+    `hSM_diffeo_distributed` explicitly include `∀ i j, d.Mbar i j j = 0`.
+
+---
+
+### 3. Repaired Discrepancy: Exclusive Entry Accessibility Prose (Assumption 3.3)
+
+- **Source location**: Assumption 3.3 (`bare_jrnl.tex:950-952`), proof of Lemma 4.6
+  (`bare_jrnl.tex:1277-1281`), and Example 1 (`bare_jrnl.tex:1374-1384`).
+- **Discrepancy**: The literal prose of Assumption 3.3 states both that "each element of matrix
+  $M$ is only accessible to one agent" and that "$M^{\tilde{i}}_{\{l,k\}} = M_{(l,k)}$ holds for
+  $(l,k) \in J_{\tilde{i}} \times J_{\tilde{i}}$" for every agent $\tilde{i}$. Those two clauses
+  contradict one another whenever two overlapping agents share a nonzero entry $(j,l) \in
+  (J_{\tilde{i}_1} \cap J_{\tilde{i}_2})^2$. As actually used in Lemma 4.6 (`bare_jrnl.tex:1277-1281`,
+  where $M^{\tilde{r}}_{\{j,l\}} = 0$ for $j \in \mathcal{R}_{\tilde{i},\mathrm{par}(\tilde{i})}$
+  and $l \in \mathcal{S}_{\tilde{r},\tilde{i}}$) and illustrated in Example 1
+  (`bare_jrnl.tex:1374-1384`), each entry is owned exclusively by one agent, with agent $\tilde{i}$
+  storing all entries in $\mathcal{R}_{\tilde{i},\mathrm{par}(\tilde{i})} \times J_{\tilde{i}}$.
+- **Lean 4 disambiguation and consistency proofs** (`Papers/arxiv_2104_00360/Defs.lean`):
+  - `Papers.arxiv_2104_00360.asynAssump_literal_prose_inconsistent`: proves that the two literal
+    clauses are mutually inconsistent on any decomposition with a nonzero shared entry.
+  - `Papers.arxiv_2104_00360.AsynAssump`: captures exact exclusive entry ownership (`d.Mbar i j l =
+    d.globalMatrix j l` for `j ∈ d.R_par i`, `l ∈ d.J i`, and at most one nonzero `d.Mbar i j l`
+    across agents), proved jointly satisfiable with nonzero shared entries in
+    `Papers.arxiv_2104_00360.asynAssump_shared_nonzero_inhabited` and used to prove `asyn_comp`
+    (Lemma 4.6) and `asyn_theo` (Theorem 3.2).
+
+---
+
+### 4. Repaired Discrepancy: Missing Factor $1/2$ in Coordinate Descent (Lemma 4.7)
 
 - **Source location**: Lemma 4.7 (`bare_jrnl.tex:1312-1333`).
 - **Discrepancy**: Lemma 4.7 states
@@ -204,7 +244,7 @@ refutations, and sharp repairs under standard Lean axioms (`propext`, `Classical
 
 ---
 
-### 3. Repaired Discrepancy: Objective Nonnegativity Remark (Proof of Theorem 3.2, `bare_jrnl.tex:1335`)
+### 5. Repaired Discrepancy: Objective Nonnegativity Remark (Proof of Theorem 3.2, `bare_jrnl.tex:1335`)
 
 - **Source location**: Proof of Theorem 3.2 (`bare_jrnl.tex:1335`).
 - **Discrepancy**: At `bare_jrnl.tex:1335`, the text states that Assumption 3.1 (2)

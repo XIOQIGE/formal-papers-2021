@@ -60,22 +60,18 @@ Lean axioms.
 
 ## Source correspondence
 
-- Section IV.C (`privacy.tex`, line 780) and Section V.A
-  (`sec:converge_common_degree`, lines 915–984): eq. (15) (`\label{eq:def_Lk(t)}`),
-  doubly-stochastic update matrix $I_N - \gamma L^k(t)$ (line 921), and Lemma 8
-  (`lem:expactation_Lk(t)`, eqs. (16a)–(16b) `\label{eq:expaction_Lk(t)}`,
-  `\label{eq:expaction_Lk(t)2}`).
-- Section V.A (lines 997–1016): eq. (18) (`\label{eq:def_overlin_L}`), eqs. (19a)–(19b)
-  (`\label{eq:prop_overline_L_1}`, `\label{eq:prop_overline_L_2}`).
-- Section V.A (lines 1064–1097) and Section V.B (line 1326): eq. (23) (`\label{eq:pf_E_V_1}`),
-  Courant–Fischer Rayleigh maximum (lines 1081–1085), eq. (24) (`\label{eq:pf_E_V_2}`),
-  Gershgorin bound (`algebraicConnectivity_le_two_mul_maxDegree`,
-  `one_le_maxDegree_of_connected`), and interval bounds on $\overline{c}$ (lines 1093–1097).
+- Section IV.C (`privacy.tex`, line 780) and Section V.A (lines 915–984): eq. (15),
+  doubly-stochastic update matrix $I_N - \gamma L^k(t)$ (line 921), and Lemma 8 (eqs. (16a)–(16b)).
+- Section V.A (lines 997–1016): eq. (18) and eqs. (19a)–(19b).
+- Section V.A (lines 1064–1097) and Section V.B (line 1326): eq. (23), Courant–Fischer Rayleigh
+  maximum (lines 1081–1085), eq. (24), Gershgorin bound
+  (`algebraicConnectivity_le_two_mul_maxDegree`, `one_le_maxDegree_of_connected`), and interval
+  bounds on $\overline{c}$ (lines 1093–1097).
 
 ## Formalization notes
 
 In `arXiv:2103.03432v1`, Section V.A (`privacy.tex`, line 921) states that $L^k(t)$ defined in
-eq. (15) (`\label{eq:def_Lk(t)}`) is doubly stochastic for all $k \in [M]$ and $t \in \mathbb{N}$.
+eq. (15) is doubly stochastic for all $k \in [M]$ and $t \in \mathbb{N}$.
 This does not hold as written: $L^k(t)$ has zero row and column sums (`channelLapMatrix_mulVec_one`)
 and entry $-1$ on channel-$k$ edges (witnessed on $K_2$ by
 `channelLapMatrix_not_mem_doublyStochastic_completeGraph_two`). Instead, for any proper
@@ -294,8 +290,9 @@ theorem one_sub_smul_channelLapMatrix_nonneg (hc : G.IsProperEdgeColoring c)
       channelLapMatrix_offDiag G c k hij, mul_neg, sub_neg_eq_add, zero_add]
     exact mul_nonneg hγ₀ (channelEdgeWeight_nonneg G c k i j)
 
-/-- For any proper edge-channel coloring `c` and `0 ≤ γ ≤ 1`, the per-channel step matrix
-`1 - γ • channelLapMatrix G c k` belongs to `doublyStochastic ℝ V`. -/
+/-- Equation (15) (Section V.A, `privacy.tex:915–921`, repaired): for any proper edge-channel
+coloring `c` and `0 ≤ γ ≤ 1`, the per-channel step matrix `1 - γ • channelLapMatrix G c k` belongs
+to `doublyStochastic ℝ V`. -/
 theorem one_sub_smul_channelLapMatrix_mem_doublyStochastic (hc : G.IsProperEdgeColoring c)
     {γ : ℝ} (hγ₀ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (k : Fin M) :
     1 - γ • channelLapMatrix G c k ∈ doublyStochastic ℝ V := by
@@ -304,8 +301,9 @@ theorem one_sub_smul_channelLapMatrix_mem_doublyStochastic (hc : G.IsProperEdgeC
     one_sub_smul_channelLapMatrix_mulVec_one G c k γ,
     one_vecMul_one_sub_smul_channelLapMatrix G c k γ⟩
 
-/-- Counterexample on $K_2$ with a single channel showing that `channelLapMatrix` itself is not
-doubly stochastic (in particular, its row sums are `0` and its off-diagonal entry is `-1`). -/
+/-- Counterexample on $K_2$ with a single channel (Section V.A, eq. (15), `privacy.tex:921`)
+showing that `channelLapMatrix` itself is not doubly stochastic (in particular, its row sums are `0`
+and its off-diagonal entry is `-1`). -/
 theorem channelLapMatrix_not_mem_doublyStochastic_completeGraph_two :
     let G : SimpleGraph (Fin 2) := ⊤
     let c : G.EdgeLabeling (Fin 1) := fun _ ↦ 0
@@ -510,7 +508,8 @@ private lemma integrable_channelLapMatrix_apply (h_unif : ∀ (e : G.edgeSet) (k
   · simp only [channelLapMatrix_offDiag G _ k hij]
     exact (integrable_channelEdgeWeight h_unif k i j).neg
 
-/-- Entrywise expectation `∫ ω, channelLapMatrix G (c ω) k i j ∂μ = ((1 / M) • L) i j`. -/
+/-- Lemma 8 (Section V.A, eq. (16a), `privacy.tex:926–935`): entrywise expectation
+`∫ ω, channelLapMatrix G (c ω) k i j ∂μ = ((1 / M) • L) i j`. -/
 theorem expectation_channelLapMatrix (h_unif : ∀ (e : G.edgeSet) (k : Fin M),
       (∫ ω, (if c ω e = k then (1 : ℝ) else 0) ∂μ) = 1 / (M : ℝ))
     (k : Fin M) (i j : V) :
@@ -531,15 +530,17 @@ theorem expectation_channelLapMatrix (h_unif : ∀ (e : G.edgeSet) (k : Fin M),
       degMatrix, diagonal_apply_ne _ hij, adjMatrix_apply, zero_sub, smul_eq_mul]
     split_ifs <;> ring
 
-/-- Matrix expectation identity `𝔼[L^k] = (1 / M) • L`. -/
+/-- Lemma 8 (Section V.A, eq. (16a), `privacy.tex:926–935`): matrix expectation identity
+`𝔼[L^k] = (1 / M) • L`. -/
 theorem expectation_channelLapMatrix_matrix (h_unif : ∀ (e : G.edgeSet) (k : Fin M),
       (∫ ω, (if c ω e = k then (1 : ℝ) else 0) ∂μ) = 1 / (M : ℝ))
     (k : Fin M) :
     Matrix.of (fun i j ↦ ∫ ω, channelLapMatrix G (c ω) k i j ∂μ) =
       (1 / (M : ℝ)) • G.lapMatrix ℝ := by ext i j; exact expectation_channelLapMatrix h_unif k i j
 
-/-- Entrywise second-moment expectation `∫ ω, ((L^k)^2) i j ∂μ = ((2 / M) • L) i j` for proper
-random edge colorings with uniform `1 / M` marginals. -/
+/-- Lemma 8 (Section V.A, eq. (16b), `privacy.tex:926–935`): entrywise second-moment expectation
+`∫ ω, ((L^k)^2) i j ∂μ = ((2 / M) • L) i j` for proper random edge colorings with uniform
+`1 / M` marginals. -/
 theorem expectation_channelLapMatrix_sq (h_proper : ∀ ω, G.IsProperEdgeColoring (c ω))
     (h_unif : ∀ (e : G.edgeSet) (k : Fin M),
       (∫ ω, (if c ω e = k then (1 : ℝ) else 0) ∂μ) = 1 / (M : ℝ))
@@ -553,7 +554,8 @@ theorem expectation_channelLapMatrix_sq (h_proper : ∀ ω, G.IsProperEdgeColori
   rw [hsq, integral_const_mul, expectation_channelLapMatrix h_unif k i j]
   simp only [Matrix.smul_apply, smul_eq_mul]; ring
 
-/-- Matrix second-moment expectation identity `𝔼[(L^k)^2] = (2 / M) • L`. -/
+/-- Lemma 8 (Section V.A, eq. (16b), `privacy.tex:926–935`): matrix second-moment expectation
+identity `𝔼[(L^k)^2] = (2 / M) • L`. -/
 theorem expectation_channelLapMatrix_sq_matrix (h_proper : ∀ ω, G.IsProperEdgeColoring (c ω))
     (h_unif : ∀ (e : G.edgeSet) (k : Fin M),
       (∫ ω, (if c ω e = k then (1 : ℝ) else 0) ∂μ) = 1 / (M : ℝ))

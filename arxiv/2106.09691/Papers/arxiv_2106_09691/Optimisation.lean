@@ -63,7 +63,7 @@ segment cost sum is written `\sum_{j=1}^K c(y_{\tau_j:\tau_{j+1}})`, omitting th
 `j = 0, ..., K` is used in `segCost` and subsequent optimisation theorems.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2106_09691
 
@@ -194,14 +194,14 @@ lemma lt_of_mem (𝒯 : Segmentation n) {x : ℕ} (hx : x ∈ 𝒯.pts) : x < n 
 
 /-- The ordered boundary list `0 :: sort(pts) ++ [n]`, representing
 `τ₀ = 0, τ₁, ..., τ_K, τ_{K+1} = n`. -/
-def boundaries (𝒯 : Segmentation n) : List ℕ :=
+@[expose] def boundaries (𝒯 : Segmentation n) : List ℕ :=
   0 :: 𝒯.pts.sort (· ≤ ·) ++ [n]
 
 lemma boundaries_def (𝒯 : Segmentation n) :
     𝒯.boundaries = 0 :: 𝒯.pts.sort (· ≤ ·) ++ [n] := rfl
 
 /-- The list of consecutive segments `(τ_j, τ_{j+1})` for `j = 0, ..., K`. -/
-def segments (𝒯 : Segmentation n) : List (ℕ × ℕ) :=
+@[expose] def segments (𝒯 : Segmentation n) : List (ℕ × ℕ) :=
   𝒯.boundaries.zip 𝒯.boundaries.tail
 
 lemma segments_def (𝒯 : Segmentation n) :
@@ -268,7 +268,7 @@ theorem segments_disjoint_cover (𝒯 : Segmentation n) (hn : 0 < n) (t : ℕ)
     (by rw [boundaries_head]; omega) (by rw [boundaries_getLast]; exact h2)
 
 /-- The trivial segmentation with no interior change points (`pts = ∅`). -/
-def empty (n : ℕ) : Segmentation n where
+@[expose] def empty (n : ℕ) : Segmentation n where
   pts := ∅
   subset_Ioo := Finset.empty_subset _
 
@@ -280,7 +280,7 @@ lemma empty_segments (n : ℕ) : (empty n).segments = [(0, n)] := by
   simp [segments, boundaries, empty]
 
 /-- The finest segmentation containing every interior index `1, ..., n - 1`. -/
-def full (n : ℕ) : Segmentation n where
+@[expose] def full (n : ℕ) : Segmentation n where
   pts := Finset.Ioo 0 n
   subset_Ioo := Finset.Subset.refl _
 
@@ -293,6 +293,7 @@ lemma full_pts_card (n : ℕ) : (full n).pts.card = n - 1 := by
 
 /-- Extend a segmentation `𝒯` of `[0, s]` to `[0, t]` by appending a new final change point at
 `s` (`0 < s < t`) and the terminal segment `(s, t)`. -/
+@[expose]
 def extend {s t : ℕ} (𝒯 : Segmentation s) (hs : 0 < s) (hst : s < t) : Segmentation t where
   pts := insert s 𝒯.pts
   subset_Ioo := fun x hx ↦ by
@@ -348,7 +349,7 @@ theorem extend_segments {s t : ℕ} (𝒯 : Segmentation s) (hs : 0 < s) (hst : 
 
 /-- Remove the largest interior change point `s = 𝒯.pts.max' hne` from a nonempty segmentation
 `𝒯` of `[0, t]`, producing a segmentation of `[0, s]`. -/
-def splitLast {t : ℕ} (𝒯 : Segmentation t) (hne : 𝒯.pts.Nonempty) :
+@[expose] def splitLast {t : ℕ} (𝒯 : Segmentation t) (hne : 𝒯.pts.Nonempty) :
     Segmentation (𝒯.pts.max' hne) where
   pts := 𝒯.pts.erase (𝒯.pts.max' hne)
   subset_Ioo := fun x hx ↦ by
@@ -381,7 +382,7 @@ instance instDecidableEq (n : ℕ) : DecidableEq (Segmentation n) := fun a b ↦
   decidable_of_iff (a.pts = b.pts) Segmentation.ext_iff.symm
 
 /-- Constructive finite enumeration of all segmentations of `[0, n]`. -/
-def allSegmentations (n : ℕ) : Finset (Segmentation n) :=
+@[expose] def allSegmentations (n : ℕ) : Finset (Segmentation n) :=
   (Finset.Ioo 0 n).powerset.attach.image
     (fun s ↦ ⟨s.1, Finset.mem_powerset.mp s.2⟩)
 
@@ -406,7 +407,7 @@ end Segmentation
 section Objectives
 
 /-- Total segment cost `V(𝒯) = ∑_{j=0}^K c(τ_j, τ_{j+1})` over all `K + 1` segments of `𝒯`. -/
-def segCost (c : ℕ → ℕ → ℝ) {n : ℕ} (𝒯 : Segmentation n) : ℝ :=
+@[expose] def segCost (c : ℕ → ℕ → ℝ) {n : ℕ} (𝒯 : Segmentation n) : ℝ :=
   (𝒯.segments.map (fun p ↦ c p.1 p.2)).sum
 
 lemma segCost_def (c : ℕ → ℕ → ℝ) {n : ℕ} (𝒯 : Segmentation n) :
@@ -422,7 +423,7 @@ lemma segCost_extend (c : ℕ → ℕ → ℝ) {s t : ℕ} (𝒯 : Segmentation 
     segCost c (𝒯.extend hs hst) = segCost c 𝒯 + c s t := by simp [segCost]
 
 /-- Linearly penalized objective `V(𝒯) + β |𝒯|` for change point detection. -/
-def penalizedObj (c : ℕ → ℕ → ℝ) (β : ℝ) {n : ℕ} (𝒯 : Segmentation n) : ℝ :=
+@[expose] def penalizedObj (c : ℕ → ℕ → ℝ) (β : ℝ) {n : ℕ} (𝒯 : Segmentation n) : ℝ :=
   segCost c 𝒯 + β * (𝒯.pts.card : ℝ)
 
 lemma penalizedObj_def (c : ℕ → ℕ → ℝ) (β : ℝ) {n : ℕ} (𝒯 : Segmentation n) :
@@ -441,7 +442,7 @@ lemma penalizedObj_extend (c : ℕ → ℕ → ℝ) (β : ℝ) {s t : ℕ} (𝒯
   ring
 
 /-- Regularized objective `V(𝒯) + β |𝒯| + γ · reg(𝒯)` for change point detection. -/
-def regularizedObj (c : ℕ → ℕ → ℝ) (β γ : ℝ) {n : ℕ} (reg : Segmentation n → ℝ)
+@[expose] def regularizedObj (c : ℕ → ℕ → ℝ) (β γ : ℝ) {n : ℕ} (reg : Segmentation n → ℝ)
     (𝒯 : Segmentation n) : ℝ :=
   segCost c 𝒯 + β * (𝒯.pts.card : ℝ) + γ * reg 𝒯
 
@@ -453,11 +454,14 @@ lemma regularizedObj_def (c : ℕ → ℕ → ℝ) (β γ : ℝ) {n : ℕ} (reg 
 lemma regularizedObj_zero_gamma (c : ℕ → ℕ → ℝ) (β : ℝ) {n : ℕ} (reg : Segmentation n → ℝ)
     (𝒯 : Segmentation n) :
     regularizedObj c β 0 reg 𝒯 = penalizedObj c β 𝒯 := by
-  simp [regularizedObj, penalizedObj]
+  calc
+    regularizedObj c β 0 reg 𝒯
+        = segCost c 𝒯 + β * (𝒯.pts.card : ℝ) + 0 * reg 𝒯 := rfl
+    _ = penalizedObj c β 𝒯 := by simp [penalizedObj]
 
 /-- Segment cost restricted to the tail segments `j = 1, ..., K`, omitting the initial segment
 `[0, τ₁]`. -/
-def sourceSumCost (c : ℕ → ℕ → ℝ) {n : ℕ} (𝒯 : Segmentation n) : ℝ :=
+@[expose] def sourceSumCost (c : ℕ → ℕ → ℝ) {n : ℕ} (𝒯 : Segmentation n) : ℝ :=
   (𝒯.segments.tail.map (fun p ↦ c p.1 p.2)).sum
 
 /-- Definitional unfolding of `ChangePoint.sourceSumCost`. -/
@@ -476,7 +480,7 @@ theorem erratum_opt_problem_missing_first_segment :
 
 /-- Optimal penalized objective value `F(n) = min_{𝒯} (V(𝒯) + β |𝒯|)` over all segmentations
 of `[0, n]`. -/
-noncomputable def optVal (c : ℕ → ℕ → ℝ) (β : ℝ) (n : ℕ) : ℝ :=
+@[expose] noncomputable def optVal (c : ℕ → ℕ → ℝ) (β : ℝ) (n : ℕ) : ℝ :=
   (Segmentation.allSegmentations n).inf' (Segmentation.allSegmentations_nonempty n)
     (penalizedObj c β)
 
@@ -731,7 +735,7 @@ theorem pelt_pruning_strict {c : ℕ → ℕ → ℝ} {β K : ℝ} {s t u : ℕ}
 /-- One step of the PELT candidate-set dynamic program, evaluating `F(t)` from the active
 candidate set `R` and updating `R` by pruning all `s ∈ R` with `F(s) + c(s, t) + K ≥ F(t)`
 before inserting `t`. -/
-noncomputable def peltStep (c : ℕ → ℕ → ℝ) (β K : ℝ) (t : ℕ)
+@[expose] noncomputable def peltStep (c : ℕ → ℕ → ℝ) (β K : ℝ) (t : ℕ)
     (st : (ℕ → ℝ) × Finset ℕ) : (ℕ → ℝ) × Finset ℕ :=
   let F := st.1
   let R := st.2
@@ -742,7 +746,7 @@ noncomputable def peltStep (c : ℕ → ℕ → ℝ) (β K : ℝ) (t : ℕ)
 /-- State `(F_n, R_n)` of the PELT dynamic program after processing time indices `1, ..., n`,
 where `F_n(t)` stores the computed optimal value for `1 ≤ t ≤ n` and `R_n ⊆ {1, ..., n}` is the
 unpruned set of candidate last change points for future horizons `u > n`. -/
-noncomputable def peltState (c : ℕ → ℕ → ℝ) (β K : ℝ) : ℕ → (ℕ → ℝ) × Finset ℕ
+@[expose] noncomputable def peltState (c : ℕ → ℕ → ℝ) (β K : ℝ) : ℕ → (ℕ → ℝ) × Finset ℕ
   | 0 => (fun _ ↦ 0, ∅)
   | n + 1 => peltStep c β K (n + 1) (peltState c β K n)
 
@@ -754,7 +758,7 @@ lemma peltState_succ (c : ℕ → ℕ → ℝ) (β K : ℝ) (n : ℕ) :
     peltState c β K (n + 1) = peltStep c β K (n + 1) (peltState c β K n) := rfl
 
 /-- The PELT dynamic programming value at horizon `t`. -/
-noncomputable def peltDP (c : ℕ → ℕ → ℝ) (β K : ℝ) (t : ℕ) : ℝ :=
+@[expose] noncomputable def peltDP (c : ℕ → ℕ → ℝ) (β K : ℝ) (t : ℕ) : ℝ :=
   (peltState c β K t).1 t
 
 lemma peltDP_def (c : ℕ → ℕ → ℝ) (β K : ℝ) (t : ℕ) :
@@ -852,7 +856,7 @@ section WindowSliding
 
 /-- Window-sliding discrepancy `Disc(y_{t-w:t}, y_{t:t+w}) = c(t-w, t+w) - (c(t-w, t) + c(t, t+w))`
 for half-window width `w` centered at `t`. -/
-def winDiscrepancy (c : ℕ → ℕ → ℝ) (w t : ℕ) : ℝ :=
+@[expose] def winDiscrepancy (c : ℕ → ℕ → ℝ) (w t : ℕ) : ℝ :=
   c (t - w) (t + w) - (c (t - w) t + c t (t + w))
 
 lemma winDiscrepancy_def (c : ℕ → ℕ → ℝ) (w t : ℕ) :

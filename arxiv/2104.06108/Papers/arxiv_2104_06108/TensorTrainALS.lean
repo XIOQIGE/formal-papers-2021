@@ -21,14 +21,14 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 /-!
 # Mixed-Canonical TT Orthogonality, Mixed-$H^2$ Regularized Loss, and ALS Sweeps
 
-Formalizes Section 6 (`\label{fig:ALS}`, `main.tex:815–870`) of Oster,
+Formalizes Section 6 (Figure 3, `main.tex:815–870`) of Oster,
 Sallandt, and Schneider (`arXiv:2104.06108`) under standard Lean axioms:
 * Site-`p` mixed-canonical form (`IsMixedCanonicalAt`) built directly on
   `TensorTrain.TTDecomposition.IsLeftCanonicalAt` and `IsRightCanonicalAt`, with exact Frobenius
   Parseval identity `sum_eval_sq_updateCore_of_isMixedCanonicalAt` via `Operator.lean` block
   matricizations.
 * Exact unsquared mixed-$H^2([a, b]^d)$ regularized empirical regression loss
-  `mixedH2RegularizedLoss` (`\eqref{eq:regularizer}`, `main.tex:863`), single-core subproblem
+  `mixedH2RegularizedLoss` (Eq. (29), `main.tex:863`), single-core subproblem
   `alsUnsquaredCoreObjective` with global minimizers `alsUnsquaredOptimalCore` and single-core
   update `alsUnsquaredStep`, plus squared-Frobenius bridge `mixedH2SqRegularizedLoss`
   (`main.tex:866`) to `TensorTrain.fttCoreObjective` and `TensorTrain.fttEmpiricalRisk`.
@@ -41,7 +41,7 @@ Sallandt, and Schneider (`arXiv:2104.06108`) under standard Lean axioms:
 
 ## Source correspondence (`main.tex`)
 
-* `\label{fig:ALS}`, `\label{eq:regularizer}` (lines 815–870): `IsMixedCanonicalAt`,
+* Figure 3 and Eq. (29) (lines 815–870): `IsMixedCanonicalAt`,
   `sum_eval_sq_updateCore_of_isMixedCanonicalAt`, `mixedH2RegularizedLoss`,
   `mixedH2RegularizedLoss_eq_sum_eval_sq`, `alsUnsquaredCoreObjective`,
   `mixedH2RegularizedLoss_updateCore_eq_alsUnsquaredCoreObjective`,
@@ -197,7 +197,7 @@ section MixedSobolevALS
 variable {d m J : ℕ} {r : Fin (d + 1) → ℕ} [NeZero (r 0)] [NeZero (r (Fin.last d))]
 
 /-- Exact mixed-$H^2([a, b]^d)$ regularized empirical regression objective
-(`\label{eq:regularizer}`, `main.tex:863`):
+(Eq. (29), `main.tex:863`):
 `(1 / J) * ∑ j, (v(x_j) - \tilde v(x_j))^2 + δReg * ‖v‖_{H^2_{mix}([a, b]^d)}`. -/
 noncomputable def mixedH2RegularizedLoss (a b : ℝ) (Φ : Fin m → ℝ → ℝ)
     (samples : Fin J → Fin d → ℝ) (targets : Fin J → ℝ) (δReg : ℝ)
@@ -238,7 +238,7 @@ theorem mixedH2RegularizedLoss_eq_sum_eval_sq {a b : ℝ} {Φ : Fin m → ℝ �
   rw [mixedH2RegularizedLoss_apply,
     TensorTrain.mixedH2NormSq_fttEval_eq_sum_eval_sq (fun _ ↦ hΦ) H]
 
-/-- Single-core subproblem objective for the exact unsquared `\eqref{eq:regularizer}` loss at
+/-- Single-core subproblem objective for the exact unsquared Eq. (29) loss at
 active mode `p`. -/
 noncomputable def alsUnsquaredCoreObjective (Φ : Fin m → ℝ → ℝ)
     (samples : Fin J → Fin d → ℝ) (targets : Fin J → ℝ) (δReg : ℝ)
@@ -1112,7 +1112,7 @@ theorem isMixedCanonicalAt_alsCanonicalForwardSweep
   exact isMixedCanonicalAt_recenterToZero hrL _ _
     (isMixedCanonicalAt_alsCanonicalForwardPass hrR Φ samples targets hδ hd H hcanon)
 
-/-- Genuine `d ≥ 1` monotonicity of the exact unsquared `\eqref{eq:regularizer}` loss
+/-- Genuine `d ≥ 1` monotonicity of the exact unsquared Eq. (29) loss
 `mixedH2RegularizedLoss` across a full canonical forward ALS sweep. -/
 theorem mixedH2RegularizedLoss_alsCanonicalForwardSweep_le
     (hrR : ∀ q : Fin d, q.1 + 1 < d → r q.succ ≤ r q.castSucc * m)
@@ -1164,7 +1164,7 @@ theorem isMixedCanonicalAt_iterate_alsCanonicalForwardSweep
     (fun _ ↦ isMixedCanonicalAt_alsCanonicalForwardSweep hrR hrL Φ samples targets hδ hd _) hcanon t
 
 /-- Iterated `alsCanonicalForwardSweep` produces an `Antitone` sequence of exact unsquared
-`\eqref{eq:regularizer}` losses for all `d ≥ 1`. -/
+Eq. (29) losses for all `d ≥ 1`. -/
 theorem antitone_mixedH2RegularizedLoss_iterate_alsCanonicalForwardSweep
     (hrR : ∀ q : Fin d, q.1 + 1 < d → r q.succ ≤ r q.castSucc * m)
     (hrL : ∀ q : Fin d, 0 < q.1 → r q.castSucc ≤ m * r q.succ) {a b : ℝ} {Φ : Fin m → ℝ → ℝ}

@@ -21,10 +21,10 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or
   [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The work is provided as-is without warranties of any kind; see
   Section 5 of the CC BY 4.0 legal code.
-- **Adaptation Notice**: These Lean 4 modules (`Papers/arxiv-2101.11286.lean` and
-  `Papers/arxiv-2101.11286/*.lean`) and accompanying documentation (`README.md`)
-  are an AI-generated formalization adapted from the above source preprint. Changes were made to
-  express the mathematical definitions, theorem statements, and proofs in Lean 4.
+- **Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2101_11286/*.lean`) and
+  accompanying documentation (`README.md`) are an AI-generated formalization adapted from the
+  above source preprint. Changes were made to express the mathematical definitions, theorem
+  statements, and proofs in Lean 4.
 - **Non-Endorsement**: Neither the original author nor any attribution party endorses this
   adaptation or the formalization repository.
 
@@ -61,13 +61,14 @@ networks (ANNs) over the entire Euclidean space $\mathbb{R}^n$.
      $H_v = \{x \in \mathbb{R}^n \mid \langle x, v\rangle = 0\}$ that any finite sum
      $F = \sum_{i=1}^m f_i$ of periodic functions $f_i : \mathbb{R}^n \to \mathbb{R}$ with nonzero
      periods $v_i \neq 0$ is either non-integrable ($\int_{\mathbb{R}^n} |F| = \infty$) or zero
-     (`ae_eq_zero_of_integrable_sum_periodic`, `not_integrable_or_ae_eq_zero_of_sum_periodic`,
-     `lintegral_sum_periodic_eq_top_or_ae_eq_zero`,
-     `lintegral_sum_eq_top_or_ae_eq_zero_of_forall_isPeriodicWithNonzeroPeriod`, and pointwise
-     everywhere zero for continuous sums via
-     `lintegral_sum_periodic_eq_top_or_eq_zero_of_continuous`,
-     `lintegral_sum_eq_top_or_eq_zero_of_continuous_of_forall_isPeriodicWithNonzeroPeriod`, and
-     `eq_zero_of_integrable_of_continuous_sum_periodic`).
+     almost everywhere (`ae_eq_zero_of_integrable_sum_periodic`,
+     `not_integrable_or_ae_eq_zero_of_sum_periodic`, `lintegral_sum_periodic_eq_top_or_ae_eq_zero`,
+     `lintegral_sum_eq_top_or_ae_eq_zero_of_forall_isPeriodicWithNonzeroPeriod`), and pointwise
+     everywhere zero for continuous sums (`lintegral_sum_periodic_eq_top_or_eq_zero_of_continuous`,
+     `lintegral_sum_eq_top_or_eq_zero_of_continuous_of_forall_isPeriodicWithNonzeroPeriod`,
+     `eq_zero_of_integrable_of_continuous_sum_periodic`). Sharpness counterexamples are provided in
+     `not_forall_integrable_sum_periodic_eq_zero` and
+     `exists_sum_periodic_lintegral_ne_top_ne_zero_R2`.
 
 3. **Sharp Representation Lower Bound for GHHs (Section 2, Theorem 2.3)**:
    - Using the compactly supported CPWL pyramid function
@@ -95,39 +96,62 @@ networks (ANNs) over the entire Euclidean space $\mathbb{R}^n$.
      `lintegral_sub_mem_hypothesisSpace_eq_top_or_eq_of_aemeasurable`,
      `lintegral_sub_mem_hypothesisSpace_eq_top_or_eq`,
      `lintegral_sub_shallowNetwork_eq_top_or_eq`,
-     `lintegral_sub_add_const_mem_hypothesisSpace_eq_top_or_eq`).
+     `lintegral_sub_add_const_mem_hypothesisSpace_eq_top_or_eq`), with a sharpness counterexample for
+     non-measurable activations in the `lintegral` form
+     (`exists_nonmeasurable_shallowNetwork_lintegral_sub_ne_top_ne`).
 
 ## Section-to-Module Mapping
 
 | Paper Section / Result | Lean 4 Module | Key Declarations |
 | :--- | :--- | :--- |
-| Section 1.1, Definition 1.1 | `Papers/arxiv-2101.11286/Defs.lean` | `IsCPWL`, `isCPWL_iff_isPiecewiseAffineOn`, `IsCPWL.continuous`, `isCPWL_iff_exists_polyhedral_cover_and_continuous` |
-| Section 1.2, Definition 1.2 ($k$-order hinge & $k$-HH) | `Papers/arxiv-2101.11286/Defs.lean` | `hingeMax`, `IsOrderHinge`, `IsOrderHH`, `isOrderHH_iff_exists_sum_orderHinge`, `isOrderHH_iff_exists_linear_comb_hingeMax`, `IsOrderHinge.mono`, `IsOrderHH.mono` |
-| Section 1.2, Theorem 1.3 (Wang & Sun 2005 Thm. 1) | `Papers/arxiv-2101.11286/UpperBound.lean` | `isOrderHH_finset_sup'_affine`, `isOrderHH_finset_inf'_affine`, `isOrderHH_finset_sup'_inf'_affine`, `IsCPWL.exists_max_min_affine`, `IsCPWL.isOrderHH`, `exists_orderHH_eq_of_isCPWL`, `isOrderHH_self_iff_isCPWL` |
-| Section 2, Definition 2.1 (Low-dimensional & periodic functions) | `Papers/arxiv-2101.11286/Defs.lean` | `IsLineInvariantVector`, `IsLowDimensional`, `IsPeriodicWithNonzeroPeriod`, `IsLowDimensional.isPeriodicWithNonzeroPeriod`, `isLowDimensional_const`, `IsOrderHinge.isLowDimensional_sub_two`, `IsOrderHH.exists_sum_isLowDimensional_sub_two`, `IsOrderHH.exists_sum_periodic_sub_two` |
-| Section 2, Lemma 2.2 (Sum of periodic functions) | `Papers/arxiv-2101.11286/PeriodicSum.lean` | `orthogonalHyperplane`, `periodicSlab`, `lintegral_eq_top_or_eq_zero_of_ae_periodic`, `ae_eq_zero_of_integrable_sum_periodic`, `not_integrable_or_ae_eq_zero_of_sum_periodic`, `lintegral_sum_periodic_eq_top_or_ae_eq_zero`, `lintegral_sum_periodic_eq_top_or_eq_zero_of_continuous`, `lintegral_sum_eq_top_or_ae_eq_zero_of_forall_isPeriodicWithNonzeroPeriod`, `lintegral_sum_eq_top_or_eq_zero_of_continuous_of_forall_isPeriodicWithNonzeroPeriod`, `exists_periodic_sum_lintegral_eq_top_R2` |
-| Section 2, Theorem 2.3 (Representation lower bound) | `Papers/arxiv-2101.11286/MainResults.lean` | `linfNorm`, `pyramidHat`, `isCPWL_pyramidHat`, `exists_polyhedral_cover_pyramidHat_card_le`, `integrable_pyramidHat`, `integral_pyramidHat_pos`, `not_isOrderHH_sub_two_pyramidHat`, `exists_isCPWL_not_isOrderHH_sub_two`, `sub_one_le_of_forall_isCPWL_isOrderHH` |
-| Section 3, Corollary 3.1 (Shallow ANN limitation) | `Papers/arxiv-2101.11286/MainResults.lean` | `isLowDimensional_ridgeAtom`, `exists_sum_isLowDimensional_shallowNetwork`, `not_integrable_sub_or_integral_abs_sub_eq_of_mem_hypothesisSpace`, `not_integrable_sub_or_integral_abs_sub_eq_of_shallowNetwork`, `lintegral_sub_mem_hypothesisSpace_eq_top_or_eq_of_aemeasurable`, `lintegral_sub_mem_hypothesisSpace_eq_top_or_eq`, `lintegral_sub_shallowNetwork_eq_top_or_eq`, `lintegral_sub_add_const_mem_hypothesisSpace_eq_top_or_eq`, `lintegral_le_lintegral_sub_of_mem_hypothesisSpace` |
+| Section 1.1, Definition 1.1 | `Papers/arxiv_2101_11286/Defs.lean` | `IsCPWL`, `isCPWL_iff_isPiecewiseAffineOn`, `IsCPWL.continuous`, `isCPWL_iff_exists_polyhedral_cover_and_continuous` |
+| Section 1.2, Definition 1.2 ($k$-order hinge & $k$-HH) | `Papers/arxiv_2101_11286/Defs.lean` | `hingeMax`, `IsOrderHinge`, `IsOrderHH`, `isOrderHH_iff_exists_sum_orderHinge`, `isOrderHH_iff_exists_linear_comb_hingeMax`, `IsOrderHinge.mono`, `IsOrderHH.mono` |
+| Section 1.2, Theorem 1.3 (Wang & Sun 2005 Thm. 1) | `Papers/arxiv_2101_11286/UpperBound.lean` | `isOrderHH_finset_sup'_affine`, `isOrderHH_finset_inf'_affine`, `isOrderHH_finset_sup'_inf'_affine`, `IsCPWL.exists_max_min_affine`, `IsCPWL.isOrderHH`, `exists_orderHH_eq_of_isCPWL`, `isOrderHH_self_iff_isCPWL` |
+| Section 2, Definition 2.1 (Low-dimensional & periodic functions) | `Papers/arxiv_2101_11286/Defs.lean` | `IsLineInvariantVector`, `IsLowDimensional`, `IsPeriodicWithNonzeroPeriod`, `IsLowDimensional.isPeriodicWithNonzeroPeriod`, `isLowDimensional_const`, `IsOrderHinge.isLowDimensional_sub_two`, `IsOrderHH.exists_sum_isLowDimensional_sub_two`, `IsOrderHH.exists_sum_periodic_sub_two` |
+| Section 2, Lemma 2.2 (Sum of periodic functions) | `Papers/arxiv_2101_11286/PeriodicSum.lean` | `orthogonalHyperplane`, `periodicSlab`, `lintegral_eq_top_or_eq_zero_of_ae_periodic`, `ae_eq_zero_of_integrable_sum_periodic`, `not_integrable_or_ae_eq_zero_of_sum_periodic`, `lintegral_sum_periodic_eq_top_or_ae_eq_zero`, `lintegral_sum_periodic_eq_top_or_eq_zero_of_continuous`, `lintegral_sum_eq_top_or_ae_eq_zero_of_forall_isPeriodicWithNonzeroPeriod`, `lintegral_sum_eq_top_or_eq_zero_of_continuous_of_forall_isPeriodicWithNonzeroPeriod`, `exists_periodic_sum_lintegral_eq_top_R2`, `not_forall_integrable_sum_periodic_eq_zero`, `exists_sum_periodic_lintegral_ne_top_ne_zero_R2` |
+| Section 2, Theorem 2.3 (Representation lower bound) | `Papers/arxiv_2101_11286/MainResults.lean` | `linfNorm`, `pyramidHat`, `isCPWL_pyramidHat`, `exists_polyhedral_cover_pyramidHat_card_le`, `integrable_pyramidHat`, `integral_pyramidHat_pos`, `not_isOrderHH_sub_two_pyramidHat`, `exists_isCPWL_not_isOrderHH_sub_two`, `sub_one_le_of_forall_isCPWL_isOrderHH` |
+| Section 3, Corollary 3.1 (Shallow ANN limitation) | `Papers/arxiv_2101_11286/MainResults.lean` | `isLowDimensional_ridgeAtom`, `exists_sum_isLowDimensional_shallowNetwork`, `not_integrable_sub_or_integral_abs_sub_eq_of_mem_hypothesisSpace`, `not_integrable_sub_or_integral_abs_sub_eq_of_shallowNetwork`, `lintegral_sub_mem_hypothesisSpace_eq_top_or_eq_of_aemeasurable`, `lintegral_sub_mem_hypothesisSpace_eq_top_or_eq`, `lintegral_sub_shallowNetwork_eq_top_or_eq`, `lintegral_sub_add_const_mem_hypothesisSpace_eq_top_or_eq`, `lintegral_le_lintegral_sub_of_mem_hypothesisSpace`, `exists_nonmeasurable_shallowNetwork_lintegral_sub_ne_top_ne` |
 
 ## Formalization Notes
 
-- **Lemma 2.2 (Almost-everywhere vs. pointwise vanishing, and measurability)**: The paper states
-  Lemma 2.2 with the pointwise conclusion $f \equiv 0$ whenever $f = \sum_{i=1}^m f_i$ is integrable.
-  Without continuity, a periodic function supported on a Lebesgue-null set (for example, the
-  indicator $\mathbf{1}_{\mathbb{Z}}$ on $\mathbb{R}$) is integrable and periodic with period $1 \neq 0$,
-  yet not identically zero at every point. Accordingly, the general formalization establishes
-  $f = 0$ almost everywhere (`ae_eq_zero_of_integrable_sum_periodic`,
-  `not_integrable_or_ae_eq_zero_of_sum_periodic`), while recovering the full pointwise conclusion
-  $\forall x, \sum_i f_i(x) = 0$ under continuity
-  (`lintegral_sum_periodic_eq_top_or_eq_zero_of_continuous`,
-  `eq_zero_of_integrable_of_continuous_sum_periodic`), which suffices for all CPWL applications in
-  Theorem 2.3. In addition, the extended-real `lintegral` formulations
-  (`lintegral_sum_periodic_eq_top_or_ae_eq_zero`, `lintegral_sum_periodic_eq_top_or_eq_zero`)
-  explicitly record the standard `AEMeasurable` hypothesis on the sum.
-- **Corollary 3.1 (Measurability conventions)**: The Bochner-integrability forms
-  (`not_integrable_sub_or_integral_abs_sub_eq_of_mem_hypothesisSpace`,
-  `not_integrable_sub_or_integral_abs_sub_eq_of_shallowNetwork`) require no measurability
-  assumptions on the activation $\sigma$, while the extended-real `lintegral` forms
-  (`lintegral_sub_mem_hypothesisSpace_eq_top_or_eq`,
-  `lintegral_sub_mem_hypothesisSpace_eq_top_or_eq_of_aemeasurable`) make explicit the standard
-  `Measurable σ` or `AEMeasurable g` hypothesis.
+- **Lemma 2.2 (Pointwise vs. almost-everywhere vanishing, and measurability in `lintegral`)**:
+  `main.tex:123-128` states Lemma 2.2 with the pointwise conclusion $f \equiv 0$ whenever
+  $f = \sum_{i=1}^m f_i$ is integrable (and without explicit measurability assumptions). Two sharp
+  nuances arise when formalizing this in standard measure theory:
+  1. *Discontinuous null-supported periodic functions*: Without continuity, an integrable periodic
+     function need not vanish at every point. For instance, on $\mathbb{R}^n$ ($n \ge 1$),
+     $f(x) = \mathbf{1}_{x_0 \in \mathbb{Z}}$ (`intSliceIndicator`) is periodic with invariant vector
+     $e_0 \neq 0$, Lebesgue integrable ($\int |f| = 0$), and yet $f(0) = 1 \neq 0$
+     (`exists_isPeriodicWithNonzeroPeriod_integrable_ne_zero`,
+     `not_forall_integrable_sum_periodic_eq_zero`). Accordingly, the general formalization concludes
+     $f = 0$ almost everywhere (`ae_eq_zero_of_integrable_sum_periodic`,
+     `not_integrable_or_ae_eq_zero_of_sum_periodic`), and recovers pointwise vanishing
+     $\forall x, \sum_i f_i(x) = 0$ under continuity
+     (`lintegral_sum_periodic_eq_top_or_eq_zero_of_continuous`,
+     `eq_zero_of_integrable_of_continuous_sum_periodic`), which covers all CPWL applications in
+     Theorem 2.3.
+  2. *Measurability for $m \ge 2$ in the extended-real lower Lebesgue integral (`lintegral`)*: While
+     for $m = 1$ the `lintegral` dichotomy holds unconditionally without measurability
+     (`lintegral_eq_top_or_eq_zero_of_ae_periodic`,
+     `lintegral_eq_top_or_eq_zero_of_isPeriodicWithNonzeroPeriod`), for $m \ge 2$ the lower Lebesgue
+     integral `∫⁻` requires `AEMeasurable` on the sum
+     (`lintegral_sum_periodic_eq_top_or_ae_eq_zero`, `lintegral_sum_periodic_eq_top_or_eq_zero`):
+     `exists_sum_periodic_lintegral_ne_top_ne_zero_R2` constructs a 1-dimensional Bernstein set
+     $B \subset \mathbb{R}$ (`exists_bernstein_set_real`) and two periodic functions $f_0, f_1$ on
+     $\mathbb{R}^2$ whose sum has $\int^- |f_0 + f_1| = 1 \notin \{0, \infty\}$.
+- **Corollary 3.1 (Measurability conventions)**:
+  `main.tex:154-159` omits measurability hypotheses on $\sigma$ and $g$. In the formalization:
+  - The Bochner-integrability forms
+    (`not_integrable_sub_or_integral_abs_sub_eq_of_mem_hypothesisSpace`,
+    `not_integrable_sub_or_integral_abs_sub_eq_of_shallowNetwork`) require **no** measurability
+    assumptions on the activation $\sigma$ or network $g$ (if $g$ is non-measurable, $f - g$ is not
+    Bochner-integrable whenever $f$ is integrable).
+  - The extended-real `lintegral` forms
+    (`lintegral_sub_mem_hypothesisSpace_eq_top_or_eq_of_aemeasurable`,
+    `lintegral_sub_mem_hypothesisSpace_eq_top_or_eq`,
+    `lintegral_sub_shallowNetwork_eq_top_or_eq`) assume `AEMeasurable g` or `Measurable σ`, which is
+    strictly necessary for `∫⁻`: `exists_nonmeasurable_shallowNetwork_lintegral_sub_ne_top_ne` proves
+    for every $n \ge 2$ that taking $\sigma = \mathbf{1}_B$ (where $B \subset \mathbb{R}$ is a
+    Bernstein set), $f = \mathbf{1}_{[0,1)^n}$, and $g(x) = \sigma(x_0)$ gives
+    $g \in \mathrm{ShallowNetwork.hypothesisSpace}\,n\,\sigma$, `Integrable f volume`, and
+    $\int^- |f - g| = 0 \notin \{\infty, \int^- |f| = 1\}$.

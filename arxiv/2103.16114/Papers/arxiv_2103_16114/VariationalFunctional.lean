@@ -56,13 +56,13 @@ equivalence between critical points and weak solutions for `main.tex`
 
 ## Source correspondence
 
-* Section 1 (`main.tex`, lines 145–155, `\label{eq1}`):
+* Section 1 (`main.tex`, lines 145–155, display `(1.1)`):
   `IsClassicalImpulsiveSolution` and `exists_isClassicalImpulsiveSolution_witness`.
-* Section 2 (`main.tex`, lines 277–311, `\label{eq7}`,
-  `\label{eq8}`, `\label{eq9}`): `IsWeakSolution`, `classicalToW1p0`,
+* Section 2 (`main.tex`, lines 277–311, displays `(2.2)`,
+  `(2.3)`, `(2.4)`): `IsWeakSolution`, `classicalToW1p0`,
   `intervalRepresentativeL_classicalToW1p0`, and `isWeakSolution_classicalToW1p0`.
-* Section 2 (`main.tex`, lines 312–357, `\label{eq10}`,
-  `\label{eq11}`, `\label{eq12}`): `subintervalDiffCLM`, `subintervalPotential`,
+* Section 2 (`main.tex`, lines 312–357, displays `(2.5)`,
+  `(2.7)`): `subintervalDiffCLM`, `subintervalPotential`,
   `energyFunctional`, `energyFunctional_eq_half_norm_sq`, `energyFunctional_zero`,
   `contDiff_subintervalPotential`, `fderiv_subintervalPotential_apply`,
   `contDiff_energyFunctional`, `fderiv_energyFunctional_apply`,
@@ -71,13 +71,13 @@ equivalence between critical points and weak solutions for `main.tex`
 
 ## Formalization Notes
 
-* Sign discrepancy in display `(2.7)` (`\label{eq12}`, lines 350–355 of `arXiv:2103.16114v1`):
-  differentiating the energy functional `(2.5)` (`\label{eq10}`, lines 313–318), whose linear
+* Sign discrepancy in display `(2.7)` (`main.tex`, lines 350–355 of `arXiv:2103.16114v1`):
+  differentiating the energy functional `(2.5)` (`main.tex`, lines 313–318), whose linear
   impulse term is $-\sum_{i=1}^N (\alpha_{i-1} - \alpha_i) u(t_i)$, gives
   $-\sum_{i=1}^N (\alpha_{i-1} - \alpha_i) v(t_i)$ in $I'(u)v$ (`fderiv_energyFunctional_apply`),
   whereas display `(2.7)` prints $+\sum_{i=1}^N [\alpha_{i-1} - \alpha_i] v(t_i)$. With the true
   derivative sign $-\sum_{i=1}^N (\alpha_{i-1} - \alpha_i) v(t_i)$, the critical-point equation
-  $I'(u)v = 0$ is equivalent to the weak formulation `(2.4)` (`\label{eq9}`, lines 303–308),
+  $I'(u)v = 0$ is equivalent to the weak formulation `(2.4)` (`main.tex`, lines 303–308),
   confirming the critical-point equivalence stated on line 356
   (`isWeakSolution_iff_fderiv_energyFunctional_eq_zero`).
 -/
@@ -127,7 +127,8 @@ $\alpha_0$ at $0$, is $C^2$ on each active closure $[s_i, t_{i+1}]$ ($i \le N$) 
 $-u''(\tau) = D_x F_i(\tau, u(\tau) - u(t_{i+1})) + p(\tau)$ almost everywhere on $(s_i, t_{i+1}]$,
 and is $C^1$ on each impulse closure $[t_i, s_i]$ ($1 \le i \le N$) with constant derivative
 $\alpha_i$ on $(t_i, s_i]$ and matching one-sided derivatives at $s_i$. -/
-@[expose] def IsClassicalImpulsiveSolution (N : ℕ) (T : ℝ) (s t αImp : ℕ → ℝ)
+@[expose, nolint defsWithUnderscore]
+def IsClassicalImpulsiveSolution (N : ℕ) (T : ℝ) (s t αImp : ℕ → ℝ)
     (F : ℕ → ℝ → ℝ → ℝ)
     (p : MeasureTheory.Lp ℝ 2 (MeasureTheory.volume.restrict (Set.Ioo 0 T))) (u : ℝ → ℝ) : Prop :=
   ContinuousOn u (Set.Icc 0 T) ∧ u 0 = 0 ∧ u T = 0 ∧
@@ -176,7 +177,8 @@ theorem isClassicalImpulsiveSolution_iff (N : ℕ) (T : ℝ) (s t αImp : ℕ �
 
 /-- Weak solution in $H_0^1(0, T)$ (`TauCeti.W1p0`) of the perturbed second-order
 non-instantaneous impulsive Dirichlet problem on $(0, T)$. -/
-@[expose] def IsWeakSolution (N : ℕ) {T : ℝ} (hT : 0 < T) (s t αImp : ℕ → ℝ)
+@[expose, nolint defsWithUnderscore]
+def IsWeakSolution (N : ℕ) {T : ℝ} (hT : 0 < T) (s t αImp : ℕ → ℝ)
     (F : ℕ → ℝ → ℝ → ℝ)
     (p : MeasureTheory.Lp ℝ 2 (MeasureTheory.volume.restrict (Set.Ioo 0 T)))
     (u : TauCeti.W1p0 MeasureTheory.volume ⟨Set.Ioo 0 T, isOpen_Ioo⟩ 2) : Prop :=
@@ -517,6 +519,7 @@ private noncomputable def classicalToD1p0 {N : ℕ} {T : ℝ} {s t αImp : ℕ �
 
 /-- Canonical embedding of a classical impulsive solution `u` on `[0, T]` into the homogeneous
 Dirichlet Sobolev space `TauCeti.W1p0 MeasureTheory.volume ⟨Set.Ioo 0 T, isOpen_Ioo⟩ 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def classicalToW1p0 {N : ℕ} {T : ℝ} {s t αImp : ℕ → ℝ}
     {F : ℕ → ℝ → ℝ → ℝ}
     {p : MeasureTheory.Lp ℝ 2 (MeasureTheory.volume.restrict (Set.Ioo 0 T))} {u : ℝ → ℝ}
@@ -864,6 +867,7 @@ end ClassicalToWeak
 
 /-- Bounded linear operator sending $u \in D^{1,2}_0(0, T)$ to the continuous difference
 $x \mapsto \tilde{u}(x) - \tilde{u}(t_{i+1})$ in `C(Set.Icc (s i) (t (i + 1)), ℝ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def subintervalDiffCLM {N : ℕ} {T : ℝ} {s t : ℕ → ℝ}
     (hpart : IsImpulsivePartition N T s t) (i : ℕ) (hi : i ≤ N) :
     TauCeti.D1p0 MeasureTheory.volume ⟨Set.Ioo 0 T, isOpen_Ioo⟩ 2 →L[ℝ]
@@ -910,7 +914,8 @@ theorem subintervalDiffCLM_apply {N : ℕ} {T : ℝ} {s t : ℕ → ℝ}
 /-- Subinterval nonlinear potential
 $\varphi_i(u) = \int_{s_i}^{t_{i+1}} F_i(\tau, \tilde{u}(\tau) - \tilde{u}(t_{i+1}))\,d\tau$ on
 `TauCeti.D1p0`. -/
-@[expose] noncomputable def subintervalPotential {T : ℝ} (hT : 0 < T) (s t : ℕ → ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def subintervalPotential {T : ℝ} (hT : 0 < T) (s t : ℕ → ℝ)
     (F : ℕ → ℝ → ℝ → ℝ) (i : ℕ)
     (u : TauCeti.D1p0 MeasureTheory.volume ⟨Set.Ioo 0 T, isOpen_Ioo⟩ 2) : ℝ :=
   ∫ τ in Set.Ioc (s i) (t (i + 1)),
@@ -928,7 +933,8 @@ theorem subintervalPotential_def {T : ℝ} (hT : 0 < T) (s t : ℕ → ℝ)
 
 /-- Variational energy functional $I : D^{1,2}_0(0, T) \to \mathbb{R}$ associated with the
 perturbed second-order non-instantaneous impulsive Dirichlet problem on $(0, T)$. -/
-@[expose] noncomputable def energyFunctional (N : ℕ) {T : ℝ} (hT : 0 < T) (s t αImp : ℕ → ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def energyFunctional (N : ℕ) {T : ℝ} (hT : 0 < T) (s t αImp : ℕ → ℝ)
     (F : ℕ → ℝ → ℝ → ℝ)
     (p : MeasureTheory.Lp ℝ 2 (MeasureTheory.volume.restrict (Set.Ioo 0 T)))
     (u : TauCeti.D1p0 MeasureTheory.volume ⟨Set.Ioo 0 T, isOpen_Ioo⟩ 2) : ℝ :=
@@ -1382,11 +1388,11 @@ theorem isWeakSolution_intervalGradientCLE_symm_iff {N : ℕ} {T : ℝ} {s t : �
   rw [isWeakSolution_iff_fderiv_energyFunctional_eq_zero hpart αImp hC1 hH1 p,
     ContinuousLinearEquiv.apply_symm_apply]
 
-/-- **Counterexample to the printed impulse sign in display `(2.7)` (`\label{eq12}`).** For
-$N = 1$, $T = 1$, $s_0 = 0 < t_1 = 1/4 < s_1 = 1/2 < t_2 = 1$, $\alpha_0 = 1$, $\alpha_1 = 0$,
+/-- **Counterexample to the printed impulse sign in display `(2.7)` (`main.tex`, lines 350–355).**
+For $N = 1$, $T = 1$, $s_0 = 0 < t_1 = 1/4 < s_1 = 1/2 < t_2 = 1$, $\alpha_0 = 1$, $\alpha_1 = 0$,
 $F = 0$, $p = 0$, $u = 0$, and $v \in D^{1,2}_0(0, 1)$ the fundamental sine mode, all standing
 hypotheses hold, the true Fréchet derivative is $I'(0)v = -\sqrt{2}/2$, and the formula printed in
-`\label{eq12}` (with $+\sum_{i=1}^N (\alpha_{i-1} - \alpha_i) v(t_i)$) evaluates to $+\sqrt{2}/2 \ne
+`(2.7)` (with $+\sum_{i=1}^N (\alpha_{i-1} - \alpha_i) v(t_i)$) evaluates to $+\sqrt{2}/2 \ne
 I'(0)v$. -/
 theorem erratum_eq12_sign_counterexample :
     let s : ℕ → ℝ := fun i ↦ if i = 0 then 0 else 1 / 2

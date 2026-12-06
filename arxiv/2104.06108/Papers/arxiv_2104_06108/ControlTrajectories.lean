@@ -58,9 +58,9 @@ Section 2 of Oster, Sallandt, and Schneider (`arXiv:2104.06108`).
 ## Source correspondence
 
 * `main.tex` (`arXiv:2104.06108`):
-  - `\label{eq:rhs}` (lines 384–386, 404) — `controlAffineRHS`, `IsAdmissibleControlTrajOn`,
+  - Eq. (2) (lines 384–386, 404) — `controlAffineRHS`, `IsAdmissibleControlTrajOn`,
     `IsAdmissibleControlTrajOn.eq_on_of_locallyLipschitz`.
-  - `\label{eq:cost}` (lines 380–399) — `quadControlRunningCost` and its $L^1$ integrability.
+  - Eq. (1) (lines 380–399) — `quadControlRunningCost` and its $L^1$ integrability.
 
 ## Formalization notes
 

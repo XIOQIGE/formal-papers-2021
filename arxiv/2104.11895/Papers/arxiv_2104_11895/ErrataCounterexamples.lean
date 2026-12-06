@@ -551,6 +551,7 @@ theorem counterexample_claim_concen_3_zero_input :
 
 /-- Concrete `1`-dimensional distribution with `15/16` mass on `(e₀, 1)` and `1/16` outlier mass
 on `(e₀, -1)`. -/
+@[nolint defsWithUnderscore]
 def outlierDataDist : Measure (EuclideanSpace ℝ (Fin 1) × ℝ) :=
   (15 / 16 : ℝ≥0∞) • Measure.dirac (EuclideanSpace.single 0 1, 1) +
     (1 / 16 : ℝ≥0∞) • Measure.dirac (EuclideanSpace.single 0 1, -1)
@@ -629,6 +630,7 @@ theorem counterexample_claim_concen_2_outlier_beta :
 
 /-- Concrete `2`-dimensional distribution with `15/16` mass on `(e₁, 1)` and `1/32` mass each on
 `(e₀, 1)` and `(e₀, -1)`. -/
+@[nolint defsWithUnderscore]
 def cancelDataDist : Measure (EuclideanSpace ℝ (Fin 2) × ℝ) :=
   (15 / 16 : ℝ≥0∞) • Measure.dirac (EuclideanSpace.single 1 1, 1) +
     (1 / 32 : ℝ≥0∞) • Measure.dirac (EuclideanSpace.single 0 1, 1) +

@@ -503,4 +503,6 @@ theorem mix_mix_cross_eq (p q r : TauCeti.WassersteinSpace 1 X) {a : ℝ}
 
 end Mixtures
 
+attribute [nolint defsWithUnderscore] deltaOneMeasure diracDeltaOne mix w1Dist
+
 end Papers.arxiv_2104_11205

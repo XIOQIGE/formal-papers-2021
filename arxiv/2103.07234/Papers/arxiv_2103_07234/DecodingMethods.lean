@@ -11,7 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2103_07234.SystemModel
-public import Papers.arxiv_2103_07234.ExponentialIntegrals
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Papers.arxiv_2103_07234.ExponentialIntegrals
 import PaperLib.Probability.Independence.PositiveAssociation
 
 /-!
@@ -32,16 +33,16 @@ positive-association bounds, and Jensen upper bounds for Methods 1–4:
 
 ## Source correspondence
 
-* Section III (`\label{eq:eqSTPdef}`): `jointStpProb`, `avgPerNodeStpProb`,
+* Section III (Eq. (5), `main.tex:543–546`): `jointStpProb`, `avgPerNodeStpProb`,
   `jointStpProb_le_avgPerNodeStpProb`.
-* Section III.A (`\label{eq:eqSTPdef1}`–`\label{eq:eqgamma2}`): Method 1 events, probabilities,
+* Section III.A (Eqs. (7)–(11), `main.tex:555–588`): Method 1 events, probabilities,
   positive-association bounds, integral representations for `η₁, η₂`, and Jensen bounds for
   `γ₁, γ₂`.
-* Section III.B (`\label{eq:eqSTPdef3}`–`\label{eq:eqjensen2}`): Method 2 events, probabilities,
+* Section III.B (Eqs. (13)–(14), `main.tex:598–608`): Method 2 events, probabilities,
   rate-split invariance, and Jensen bounds for `γ̄₁, γ̄₂`.
-* Section III.C (`\label{eq:eqSTPdef2}`): Method 3 events, closed-form sub-packet probabilities,
-  and 3-event positive-association bound.
-* Section III.D (`\label{eq:eqSTPdef4}`): Method 4 events, closed-form SINR threshold
+* Section III.C (Eq. (15), `main.tex:618–625`): Method 3 events, closed-form sub-packet
+  probabilities, and 3-event positive-association bound.
+* Section III.D (Eq. (16), `main.tex:638–649`): Method 4 events, closed-form SINR threshold
   probabilities, and factorization identities.
 
 ## Formalization notes
@@ -49,7 +50,7 @@ positive-association bounds, and Jensen upper bounds for Methods 1–4:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -468,7 +469,8 @@ private lemma probReal_sinr_ht_eq {Ω : Type*} [MeasurableSpace Ω]
 /-! ### General successful transmission probability helpers -/
 
 /-- Joint successful transmission probability `Pr(E₁ ∩ E₂)` that both cache nodes succeed. -/
-def jointStpProb {Ω : Type*} [MeasurableSpace Ω] (prob : Measure Ω) (E₁ E₂ : Set Ω) : ℝ :=
+@[expose] def jointStpProb {Ω : Type*} [MeasurableSpace Ω]
+    (prob : Measure Ω) (E₁ E₂ : Set Ω) : ℝ :=
   prob.real (E₁ ∩ E₂)
 
 /-- Definitional unfolding of `jointStpProb`. -/
@@ -485,7 +487,8 @@ theorem jointStpProb_le_one {Ω : Type*} [MeasurableSpace Ω] (prob : Measure Ω
     jointStpProb prob E₁ E₂ ≤ 1 := probReal_le_one' prob _
 
 /-- Average per-node successful transmission probability `(Pr(E₁) + Pr(E₂)) / 2`. -/
-def avgPerNodeStpProb {Ω : Type*} [MeasurableSpace Ω] (prob : Measure Ω) (E₁ E₂ : Set Ω) : ℝ :=
+@[expose] def avgPerNodeStpProb {Ω : Type*} [MeasurableSpace Ω]
+    (prob : Measure Ω) (E₁ E₂ : Set Ω) : ℝ :=
   (prob.real E₁ + prob.real E₂) / 2
 
 /-- Definitional unfolding of `avgPerNodeStpProb`. -/
@@ -515,177 +518,180 @@ theorem jointStpProb_le_avgPerNodeStpProb {Ω : Type*} [MeasurableSpace Ω]
 
 /-! ### Method 1: Joint decoding at HT using MRC and SIC -/
 
+section
+
+variable {Ω : Type*} [MeasurableSpace Ω]
+
 /-- Method 1 MRC interference-decoding event for `X̃₁` at cache `C₁`. -/
-def method1MrcEvent1 (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : Set Ω :=
+@[expose] def method1MrcEvent1 (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : Set Ω :=
   {ω | alloc.r21 ≤ Real.log (1 + (1 - alloc.alpha ^ 2) * params.power * net.g1HT ω /
     (1 + alloc.alpha ^ 2 * params.power * net.g1HT ω) + params.power * net.g1LT ω)}
 
 /-- Method 1 post-SIC joint packet-decoding event for `X` at cache `C₁`. -/
-def method1PacketEvent1 (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : Set Ω :=
+@[expose] def method1PacketEvent1 (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : Set Ω :=
   {ω | 2 * params.rate1 ≤ Real.log (1 + params.power * net.g1LT ω) +
     Real.log (1 + alloc.alpha ^ 2 * params.power * net.g1HT ω)}
 
 /-- Method 1 MRC interference-decoding event for `X₂` at cache `C₂`. -/
-def method1MrcEvent2 (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : Set Ω :=
+@[expose] def method1MrcEvent2 (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : Set Ω :=
   {ω | alloc.r12 ≤ Real.log (1 + alloc.alpha ^ 2 * params.power * net.g2HT ω /
     (1 + (1 - alloc.alpha ^ 2) * params.power * net.g2HT ω) + params.power * net.g2LT ω)}
 
 /-- Method 1 post-SIC joint packet-decoding event for `X̃` at cache `C₂`. -/
-def method1PacketEvent2 (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : Set Ω :=
+@[expose] def method1PacketEvent2 (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : Set Ω :=
   {ω | 2 * params.rate2 ≤ Real.log (1 + params.power * net.g2LT ω) +
     Real.log (1 + (1 - alloc.alpha ^ 2) * params.power * net.g2HT ω)}
 
 /-- Method 1 overall decoding success event at cache `C₁`. -/
-def method1Cache1Event (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : Set Ω :=
+@[expose] def method1Cache1Event (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : Set Ω :=
   method1MrcEvent1 params alloc net ∩ method1PacketEvent1 params alloc net
 
 /-- Method 1 overall decoding success event at cache `C₂`. -/
-def method1Cache2Event (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : Set Ω :=
+@[expose] def method1Cache2Event (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : Set Ω :=
   method1MrcEvent2 params alloc net ∩ method1PacketEvent2 params alloc net
 
 /-- Probability `η₁` that cache `C₁` decodes `X̃₁` via MRC in Method 1. -/
-def eta1 (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def eta1 (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   net.prob.real (method1MrcEvent1 params alloc net)
 
 /-- Nonnegativity of `eta1`. -/
 theorem eta1_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ eta1 params alloc net := measureReal_nonneg
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ eta1 params alloc net :=
+  measureReal_nonneg (μ := net.prob) (s := method1MrcEvent1 params alloc net)
 
 /-- Upper bound `eta1 ≤ 1`. -/
 theorem eta1_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    eta1 params alloc net ≤ 1 := probReal_le_one' net.prob _
+    (net : RayleighFadingNetwork params Ω) :
+    eta1 params alloc net ≤ 1 := probReal_le_one' net.prob (method1MrcEvent1 params alloc net)
 
 /-- Probability `γ₁` that cache `C₁` decodes `X` after SIC in Method 1. -/
-def gamma1 (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def gamma1 (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   net.prob.real (method1PacketEvent1 params alloc net)
 
 /-- Nonnegativity of `gamma1`. -/
 theorem gamma1_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ gamma1 params alloc net := measureReal_nonneg
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ gamma1 params alloc net :=
+  measureReal_nonneg (μ := net.prob) (s := method1PacketEvent1 params alloc net)
 
 /-- Upper bound `gamma1 ≤ 1`. -/
 theorem gamma1_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    gamma1 params alloc net ≤ 1 := probReal_le_one' net.prob _
+    (net : RayleighFadingNetwork params Ω) :
+    gamma1 params alloc net ≤ 1 := probReal_le_one' net.prob (method1PacketEvent1 params alloc net)
 
 /-- Probability `η₂` that cache `C₂` decodes `X₂` via MRC in Method 1. -/
-def eta2 (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def eta2 (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   net.prob.real (method1MrcEvent2 params alloc net)
 
 /-- Nonnegativity of `eta2`. -/
 theorem eta2_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ eta2 params alloc net := measureReal_nonneg
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ eta2 params alloc net :=
+  measureReal_nonneg (μ := net.prob) (s := method1MrcEvent2 params alloc net)
 
 /-- Upper bound `eta2 ≤ 1`. -/
 theorem eta2_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    eta2 params alloc net ≤ 1 := probReal_le_one' net.prob _
+    (net : RayleighFadingNetwork params Ω) :
+    eta2 params alloc net ≤ 1 := probReal_le_one' net.prob (method1MrcEvent2 params alloc net)
 
 /-- Probability `γ₂` that cache `C₂` decodes `X̃` after SIC in Method 1. -/
-def gamma2 (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def gamma2 (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   net.prob.real (method1PacketEvent2 params alloc net)
 
 /-- Nonnegativity of `gamma2`. -/
 theorem gamma2_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ gamma2 params alloc net := measureReal_nonneg
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ gamma2 params alloc net :=
+  measureReal_nonneg (μ := net.prob) (s := method1PacketEvent2 params alloc net)
 
 /-- Upper bound `gamma2 ≤ 1`. -/
 theorem gamma2_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    gamma2 params alloc net ≤ 1 := probReal_le_one' net.prob _
+    (net : RayleighFadingNetwork params Ω) :
+    gamma2 params alloc net ≤ 1 := probReal_le_one' net.prob (method1PacketEvent2 params alloc net)
 
 /-- Exact decoding success probability at cache `C₁` under Method 1. -/
-def method1Cache1Prob (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def method1Cache1Prob (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   net.prob.real (method1Cache1Event params alloc net)
 
 /-- Nonnegativity of `method1Cache1Prob`. -/
 theorem method1Cache1Prob_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ method1Cache1Prob params alloc net := measureReal_nonneg
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ method1Cache1Prob params alloc net :=
+  measureReal_nonneg (μ := net.prob) (s := method1Cache1Event params alloc net)
 
 /-- Upper bound `method1Cache1Prob ≤ 1`. -/
 theorem method1Cache1Prob_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    method1Cache1Prob params alloc net ≤ 1 := probReal_le_one' net.prob _
+    (net : RayleighFadingNetwork params Ω) : method1Cache1Prob params alloc net ≤ 1 :=
+  probReal_le_one' net.prob (method1Cache1Event params alloc net)
 
 /-- Exact decoding success probability at cache `C₂` under Method 1. -/
-def method1Cache2Prob (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def method1Cache2Prob (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   net.prob.real (method1Cache2Event params alloc net)
 
 /-- Nonnegativity of `method1Cache2Prob`. -/
 theorem method1Cache2Prob_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ method1Cache2Prob params alloc net := measureReal_nonneg
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ method1Cache2Prob params alloc net :=
+  measureReal_nonneg (μ := net.prob) (s := method1Cache2Event params alloc net)
 
 /-- Upper bound `method1Cache2Prob ≤ 1`. -/
 theorem method1Cache2Prob_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    method1Cache2Prob params alloc net ≤ 1 := probReal_le_one' net.prob _
+    (net : RayleighFadingNetwork params Ω) : method1Cache2Prob params alloc net ≤ 1 :=
+  probReal_le_one' net.prob (method1Cache2Event params alloc net)
 
 /-- Exact joint successful transmission probability under Method 1. -/
-def method1JointStp (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def method1JointStp (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   jointStpProb net.prob (method1Cache1Event params alloc net) (method1Cache2Event params alloc net)
 
 /-- Nonnegativity of `method1JointStp`. -/
 theorem method1JointStp_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ method1JointStp params alloc net := jointStpProb_nonneg _ _ _
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ method1JointStp params alloc net :=
+  jointStpProb_nonneg net.prob
+    (method1Cache1Event params alloc net) (method1Cache2Event params alloc net)
 
 /-- Upper bound `method1JointStp ≤ 1`. -/
 theorem method1JointStp_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    method1JointStp params alloc net ≤ 1 := jointStpProb_le_one _ _ _
+    (net : RayleighFadingNetwork params Ω) : method1JointStp params alloc net ≤ 1 :=
+  jointStpProb_le_one net.prob
+    (method1Cache1Event params alloc net) (method1Cache2Event params alloc net)
 
 /-- Product approximation `(η₁ γ₁) (η₂ γ₂)` to the joint STP under Method 1. -/
-def method1ProductStp (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def method1ProductStp (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   (eta1 params alloc net * gamma1 params alloc net) *
     (eta2 params alloc net * gamma2 params alloc net)
 
 /-- Nonnegativity of `method1ProductStp`. -/
 theorem method1ProductStp_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ method1ProductStp params alloc net :=
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ method1ProductStp params alloc net :=
   mul_nonneg
     (mul_nonneg (eta1_nonneg params alloc net) (gamma1_nonneg params alloc net))
     (mul_nonneg (eta2_nonneg params alloc net) (gamma2_nonneg params alloc net))
 
 /-- Upper bound `method1ProductStp ≤ 1`. -/
 theorem method1ProductStp_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    method1ProductStp params alloc net ≤ 1 :=
+    (net : RayleighFadingNetwork params Ω) : method1ProductStp params alloc net ≤ 1 :=
   prod2_le_one (eta1_nonneg params alloc net) (eta1_le_one params alloc net)
     (gamma1_nonneg params alloc net) (gamma1_le_one params alloc net)
     (eta2_nonneg params alloc net) (eta2_le_one params alloc net) (gamma2_le_one params alloc net)
 
 /-- Average product STP `(η₁ γ₁ + η₂ γ₂) / 2` under Method 1. -/
-def method1AvgProductStp (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def method1AvgProductStp (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   (eta1 params alloc net * gamma1 params alloc net +
     eta2 params alloc net * gamma2 params alloc net) / 2
 
 /-- Nonnegativity of `method1AvgProductStp`. -/
 theorem method1AvgProductStp_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ method1AvgProductStp params alloc net :=
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ method1AvgProductStp params alloc net :=
   div_nonneg (add_nonneg
       (mul_nonneg (eta1_nonneg params alloc net) (gamma1_nonneg params alloc net))
       (mul_nonneg (eta2_nonneg params alloc net) (gamma2_nonneg params alloc net)))
@@ -693,25 +699,27 @@ theorem method1AvgProductStp_nonneg (params : CodedCachingParams) (alloc : Resou
 
 /-- Upper bound `method1AvgProductStp ≤ 1`. -/
 theorem method1AvgProductStp_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    method1AvgProductStp params alloc net ≤ 1 :=
+    (net : RayleighFadingNetwork params Ω) : method1AvgProductStp params alloc net ≤ 1 :=
   avg2_le_one (eta1_nonneg params alloc net) (eta1_le_one params alloc net)
     (gamma1_le_one params alloc net) (eta2_nonneg params alloc net)
     (eta2_le_one params alloc net) (gamma2_le_one params alloc net)
 
 /-- Factorization of `method1JointStp` across the independent link-1 and link-2 channels. -/
 theorem method1JointStp_eq_mul (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    method1JointStp params alloc net =
+    (net : RayleighFadingNetwork params Ω) : method1JointStp params alloc net =
       method1Cache1Prob params alloc net * method1Cache2Prob params alloc net :=
   net.probReal_inter_cache1_cache2 _ _
-    ((measurableSet_sinr_add_linear _ _ _ _).inter (measurableSet_log_add_log _ _ _))
-    ((measurableSet_sinr_add_linear _ _ _ _).inter (measurableSet_log_add_log _ _ _))
+    ((measurableSet_sinr_add_linear ((1 - alloc.alpha ^ 2) * params.power)
+        (alloc.alpha ^ 2 * params.power) params.power alloc.r21).inter
+      (measurableSet_log_add_log params.power (alloc.alpha ^ 2 * params.power) (2 * params.rate1)))
+    ((measurableSet_sinr_add_linear (alloc.alpha ^ 2 * params.power)
+        ((1 - alloc.alpha ^ 2) * params.power) params.power alloc.r12).inter
+      (measurableSet_log_add_log params.power ((1 - alloc.alpha ^ 2) * params.power)
+        (2 * params.rate2)))
 
 /-- Positive-association lower bound `η₁ γ₁ ≤ Pr(C₁ succeeds)` in Method 1. -/
 theorem eta1_mul_gamma1_le_method1Cache1Prob (params : CodedCachingParams)
-    (alloc : ResourceAllocation) {Ω : Type*} [MeasurableSpace Ω]
-    (net : RayleighFadingNetwork params Ω) :
+    (alloc : ResourceAllocation) (net : RayleighFadingNetwork params Ω) :
     eta1 params alloc net * gamma1 params alloc net ≤
       method1Cache1Prob params alloc net :=
   probReal_sinr_add_linear_mul_log_add_log_le net.indepFun_g1 net.measurable_g1LT
@@ -720,8 +728,7 @@ theorem eta1_mul_gamma1_le_method1Cache1Prob (params : CodedCachingParams)
 
 /-- Positive-association lower bound `η₂ γ₂ ≤ Pr(C₂ succeeds)` in Method 1. -/
 theorem eta2_mul_gamma2_le_method1Cache2Prob (params : CodedCachingParams)
-    (alloc : ResourceAllocation) {Ω : Type*} [MeasurableSpace Ω]
-    (net : RayleighFadingNetwork params Ω) :
+    (alloc : ResourceAllocation) (net : RayleighFadingNetwork params Ω) :
     eta2 params alloc net * gamma2 params alloc net ≤
       method1Cache2Prob params alloc net :=
   probReal_sinr_add_linear_mul_log_add_log_le net.indepFun_g2 net.measurable_g2LT
@@ -730,8 +737,7 @@ theorem eta2_mul_gamma2_le_method1Cache2Prob (params : CodedCachingParams)
 
 /-- Product approximation `(η₁ γ₁) (η₂ γ₂)` is a conservative lower bound on `method1JointStp`. -/
 theorem method1ProductStp_le_method1JointStp (params : CodedCachingParams)
-    (alloc : ResourceAllocation) {Ω : Type*} [MeasurableSpace Ω]
-    (net : RayleighFadingNetwork params Ω) :
+    (alloc : ResourceAllocation) (net : RayleighFadingNetwork params Ω) :
     method1ProductStp params alloc net ≤ method1JointStp params alloc net := by
   rw [method1ProductStp, method1JointStp_eq_mul]
   exact mul_le_mul (eta1_mul_gamma1_le_method1Cache1Prob params alloc net)
@@ -741,8 +747,7 @@ theorem method1ProductStp_le_method1JointStp (params : CodedCachingParams)
 
 /-- Exact integral representation for `η₁` when `0 < α < 1`. -/
 theorem eta1_eq_integral (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha0 : 0 < alloc.alpha) (halpha1 : alloc.alpha < 1)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
+    (halpha0 : 0 < alloc.alpha) (halpha1 : alloc.alpha < 1) (net : RayleighFadingNetwork params Ω) :
     eta1 params alloc net =
       Real.exp (-(params.lambda1 * (Real.exp alloc.r21 - 1) / params.power)) +
         ∫ y in max 0 (((Real.exp alloc.r21 - 1) - (1 - alloc.alpha ^ 2) / alloc.alpha ^ 2) /
@@ -758,8 +763,7 @@ theorem eta1_eq_integral (params : CodedCachingParams) (alloc : ResourceAllocati
 
 /-- Boundary formula for `η₁` at `α = 0`. -/
 theorem eta1_alpha_zero (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha : alloc.alpha = 0) {Ω : Type*} [MeasurableSpace Ω]
-    (net : RayleighFadingNetwork params Ω) :
+    (halpha : alloc.alpha = 0) (net : RayleighFadingNetwork params Ω) :
     eta1 params alloc net =
       Real.exp (-(params.lambda1 * ((Real.exp alloc.r21 - 1) / params.power))) *
         (1 + params.lambda1 * ((Real.exp alloc.r21 - 1) / params.power)) :=
@@ -769,8 +773,7 @@ theorem eta1_alpha_zero (params : CodedCachingParams) (alloc : ResourceAllocatio
 
 /-- Boundary formula for `η₁` at `α = 1`. -/
 theorem eta1_alpha_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha : alloc.alpha = 1) {Ω : Type*} [MeasurableSpace Ω]
-    (net : RayleighFadingNetwork params Ω) :
+    (halpha : alloc.alpha = 1) (net : RayleighFadingNetwork params Ω) :
     eta1 params alloc net =
       Real.exp (-(params.lambda1 * (Real.exp alloc.r21 - 1) / params.power)) :=
   probReal_le_log_one_add_mul_expMeasure' params.lambda1_pos params.power_pos
@@ -778,8 +781,7 @@ theorem eta1_alpha_one (params : CodedCachingParams) (alloc : ResourceAllocation
 
 /-- Exact integral representation for `η₂` when `0 < α < 1`. -/
 theorem eta2_eq_integral (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha0 : 0 < alloc.alpha) (halpha1 : alloc.alpha < 1)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
+    (halpha0 : 0 < alloc.alpha) (halpha1 : alloc.alpha < 1) (net : RayleighFadingNetwork params Ω) :
     eta2 params alloc net =
       Real.exp (-(params.lambda2 * (Real.exp alloc.r12 - 1) / params.power)) +
         ∫ y in max 0 (((Real.exp alloc.r12 - 1) - alloc.alpha ^ 2 / (1 - alloc.alpha ^ 2)) /
@@ -795,8 +797,7 @@ theorem eta2_eq_integral (params : CodedCachingParams) (alloc : ResourceAllocati
 
 /-- Boundary formula for `η₂` at `α = 0`. -/
 theorem eta2_alpha_zero (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha : alloc.alpha = 0) {Ω : Type*} [MeasurableSpace Ω]
-    (net : RayleighFadingNetwork params Ω) :
+    (halpha : alloc.alpha = 0) (net : RayleighFadingNetwork params Ω) :
     eta2 params alloc net =
       Real.exp (-(params.lambda2 * (Real.exp alloc.r12 - 1) / params.power)) :=
   probReal_le_log_one_add_mul_expMeasure' params.lambda2_pos params.power_pos
@@ -804,8 +805,7 @@ theorem eta2_alpha_zero (params : CodedCachingParams) (alloc : ResourceAllocatio
 
 /-- Boundary formula for `η₂` at `α = 1`. -/
 theorem eta2_alpha_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha : alloc.alpha = 1) {Ω : Type*} [MeasurableSpace Ω]
-    (net : RayleighFadingNetwork params Ω) :
+    (halpha : alloc.alpha = 1) (net : RayleighFadingNetwork params Ω) :
     eta2 params alloc net =
       Real.exp (-(params.lambda2 * ((Real.exp alloc.r12 - 1) / params.power))) *
         (1 + params.lambda2 * ((Real.exp alloc.r12 - 1) / params.power)) :=
@@ -815,8 +815,7 @@ theorem eta2_alpha_one (params : CodedCachingParams) (alloc : ResourceAllocation
 
 /-- Jensen upper bound on `γ₁` when `0 < α < 1`. -/
 theorem gamma1_le_jensen (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha0 : 0 < alloc.alpha) (halpha1 : alloc.alpha < 1)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
+    (halpha0 : 0 < alloc.alpha) (halpha1 : alloc.alpha < 1) (net : RayleighFadingNetwork params Ω) :
     let theta1 : ℝ := Real.exp params.rate1 - 1
     gamma1 params alloc net ≤
       Real.exp (-2 * params.lambda1 * theta1 / params.power) +
@@ -831,8 +830,7 @@ theorem gamma1_le_jensen (params : CodedCachingParams) (alloc : ResourceAllocati
 
 /-- Exact closed form for `γ₁` at `α = 0`. -/
 theorem gamma1_alpha_zero (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha : alloc.alpha = 0) {Ω : Type*} [MeasurableSpace Ω]
-    (net : RayleighFadingNetwork params Ω) :
+    (halpha : alloc.alpha = 0) (net : RayleighFadingNetwork params Ω) :
     gamma1 params alloc net =
       Real.exp (-(params.lambda1 * (Real.exp (2 * params.rate1) - 1) / params.power)) :=
   probReal_le_log_one_add_mul_expMeasure' params.lambda1_pos params.power_pos
@@ -840,8 +838,7 @@ theorem gamma1_alpha_zero (params : CodedCachingParams) (alloc : ResourceAllocat
 
 /-- Jensen upper bound on `γ₁` at `α = 1`. -/
 theorem gamma1_alpha_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha : alloc.alpha = 1) {Ω : Type*} [MeasurableSpace Ω]
-    (net : RayleighFadingNetwork params Ω) :
+    (halpha : alloc.alpha = 1) (net : RayleighFadingNetwork params Ω) :
     gamma1 params alloc net ≤
       Real.exp (-(params.lambda1 * (2 * (Real.exp params.rate1 - 1) / params.power))) *
         (1 + params.lambda1 * (2 * (Real.exp params.rate1 - 1) / params.power)) :=
@@ -851,8 +848,7 @@ theorem gamma1_alpha_one (params : CodedCachingParams) (alloc : ResourceAllocati
 
 /-- Jensen upper bound on `γ₂` when `0 < α < 1`. -/
 theorem gamma2_le_jensen (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha0 : 0 < alloc.alpha) (halpha1 : alloc.alpha < 1)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
+    (halpha0 : 0 < alloc.alpha) (halpha1 : alloc.alpha < 1) (net : RayleighFadingNetwork params Ω) :
     let theta2 : ℝ := Real.exp params.rate2 - 1
     gamma2 params alloc net ≤
       Real.exp (-2 * params.lambda2 * theta2 / params.power) +
@@ -879,8 +875,7 @@ theorem gamma2_le_jensen (params : CodedCachingParams) (alloc : ResourceAllocati
 
 /-- Jensen upper bound on `γ₂` at `α = 0`. -/
 theorem gamma2_alpha_zero (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha : alloc.alpha = 0) {Ω : Type*} [MeasurableSpace Ω]
-    (net : RayleighFadingNetwork params Ω) :
+    (halpha : alloc.alpha = 0) (net : RayleighFadingNetwork params Ω) :
     gamma2 params alloc net ≤
       Real.exp (-(params.lambda2 * (2 * (Real.exp params.rate2 - 1) / params.power))) *
         (1 + params.lambda2 * (2 * (Real.exp params.rate2 - 1) / params.power)) :=
@@ -890,8 +885,7 @@ theorem gamma2_alpha_zero (params : CodedCachingParams) (alloc : ResourceAllocat
 
 /-- Exact closed form for `γ₂` at `α = 1`. -/
 theorem gamma2_alpha_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha : alloc.alpha = 1) {Ω : Type*} [MeasurableSpace Ω]
-    (net : RayleighFadingNetwork params Ω) :
+    (halpha : alloc.alpha = 1) (net : RayleighFadingNetwork params Ω) :
     gamma2 params alloc net =
       Real.exp (-(params.lambda2 * (Real.exp (2 * params.rate2) - 1) / params.power)) :=
   probReal_le_log_one_add_mul_expMeasure' params.lambda2_pos params.power_pos
@@ -900,125 +894,142 @@ theorem gamma2_alpha_one (params : CodedCachingParams) (alloc : ResourceAllocati
 /-! ### Method 2: Joint decoding at HT treating interference as noise -/
 
 /-- Method 2 joint packet-decoding event at cache `C₁` treating HT interference as noise. -/
-def method2Cache1Event (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : Set Ω :=
+@[expose] def method2Cache1Event (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : Set Ω :=
   {ω | 2 * params.rate1 ≤ Real.log (1 + params.power * net.g1LT ω) +
     Real.log (1 + alloc.alpha ^ 2 * params.power * net.g1HT ω /
       (1 + (1 - alloc.alpha ^ 2) * params.power * net.g1HT ω))}
 
 /-- Method 2 joint packet-decoding event at cache `C₂` treating HT interference as noise. -/
-def method2Cache2Event (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : Set Ω :=
+@[expose] def method2Cache2Event (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : Set Ω :=
   {ω | 2 * params.rate2 ≤ Real.log (1 + params.power * net.g2LT ω) +
     Real.log (1 + (1 - alloc.alpha ^ 2) * params.power * net.g2HT ω /
       (1 + alloc.alpha ^ 2 * params.power * net.g2HT ω))}
 
 /-- Probability `γ̄₁` that cache `C₁` decodes `X` in Method 2. -/
-def barGamma1 (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def barGamma1 (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   net.prob.real (method2Cache1Event params alloc net)
 
 /-- Nonnegativity of `barGamma1`. -/
 theorem barGamma1_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ barGamma1 params alloc net := measureReal_nonneg
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ barGamma1 params alloc net :=
+  measureReal_nonneg (μ := net.prob) (s := method2Cache1Event params alloc net)
 
 /-- Upper bound `barGamma1 ≤ 1`. -/
 theorem barGamma1_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    barGamma1 params alloc net ≤ 1 := probReal_le_one' net.prob _
+    (net : RayleighFadingNetwork params Ω) : barGamma1 params alloc net ≤ 1 :=
+  probReal_le_one' net.prob (method2Cache1Event params alloc net)
 
 /-- Probability `γ̄₂` that cache `C₂` decodes `X̃` in Method 2. -/
-def barGamma2 (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def barGamma2 (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   net.prob.real (method2Cache2Event params alloc net)
 
 /-- Nonnegativity of `barGamma2`. -/
 theorem barGamma2_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ barGamma2 params alloc net := measureReal_nonneg
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ barGamma2 params alloc net :=
+  measureReal_nonneg (μ := net.prob) (s := method2Cache2Event params alloc net)
 
 /-- Upper bound `barGamma2 ≤ 1`. -/
 theorem barGamma2_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    barGamma2 params alloc net ≤ 1 := probReal_le_one' net.prob _
+    (net : RayleighFadingNetwork params Ω) : barGamma2 params alloc net ≤ 1 :=
+  probReal_le_one' net.prob (method2Cache2Event params alloc net)
 
 /-- Exact joint successful transmission probability under Method 2. -/
-def method2JointStp (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def method2JointStp (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   jointStpProb net.prob (method2Cache1Event params alloc net) (method2Cache2Event params alloc net)
 
 /-- Nonnegativity of `method2JointStp`. -/
 theorem method2JointStp_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ method2JointStp params alloc net := jointStpProb_nonneg _ _ _
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ method2JointStp params alloc net :=
+  jointStpProb_nonneg net.prob
+    (method2Cache1Event params alloc net) (method2Cache2Event params alloc net)
 
 /-- Upper bound `method2JointStp ≤ 1`. -/
 theorem method2JointStp_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    method2JointStp params alloc net ≤ 1 := jointStpProb_le_one _ _ _
+    (net : RayleighFadingNetwork params Ω) : method2JointStp params alloc net ≤ 1 :=
+  jointStpProb_le_one net.prob
+    (method2Cache1Event params alloc net) (method2Cache2Event params alloc net)
 
 /-- Average per-node STP `(γ̄₁ + γ̄₂) / 2` under Method 2. -/
-def method2AvgStp (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def method2AvgStp (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   avgPerNodeStpProb net.prob
     (method2Cache1Event params alloc net) (method2Cache2Event params alloc net)
 
 /-- Nonnegativity of `method2AvgStp`. -/
 theorem method2AvgStp_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ method2AvgStp params alloc net := avgPerNodeStpProb_nonneg _ _ _
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ method2AvgStp params alloc net :=
+  avgPerNodeStpProb_nonneg net.prob
+    (method2Cache1Event params alloc net) (method2Cache2Event params alloc net)
 
 /-- Upper bound `method2AvgStp ≤ 1`. -/
 theorem method2AvgStp_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    method2AvgStp params alloc net ≤ 1 := avgPerNodeStpProb_le_one _ _ _
+    (net : RayleighFadingNetwork params Ω) : method2AvgStp params alloc net ≤ 1 :=
+  avgPerNodeStpProb_le_one net.prob
+    (method2Cache1Event params alloc net) (method2Cache2Event params alloc net)
 
 /-- Factorization of `method2JointStp` across the independent link-1 and link-2 channels. -/
 theorem method2JointStp_eq_mul (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
+    (net : RayleighFadingNetwork params Ω) :
     method2JointStp params alloc net = barGamma1 params alloc net * barGamma2 params alloc net :=
-  net.probReal_inter_cache1_cache2 _ _ (measurableSet_log_add_sinr _ _ _ _)
-    (measurableSet_log_add_sinr _ _ _ _)
+  net.probReal_inter_cache1_cache2 _ _
+    (measurableSet_log_add_sinr (alloc.alpha ^ 2 * params.power)
+      ((1 - alloc.alpha ^ 2) * params.power) params.power (2 * params.rate1))
+    (measurableSet_log_add_sinr ((1 - alloc.alpha ^ 2) * params.power)
+      (alloc.alpha ^ 2 * params.power) params.power (2 * params.rate2))
 
 /-- Expansion of `method2AvgStp` as `(γ̄₁ + γ̄₂) / 2`. -/
 theorem method2AvgStp_eq (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    method2AvgStp params alloc net =
+    (net : RayleighFadingNetwork params Ω) : method2AvgStp params alloc net =
       (barGamma1 params alloc net + barGamma2 params alloc net) / 2 := rfl
 
 /-- Rate-split invariance of `γ̄₁`: `barGamma1` depends only on `α`. -/
 theorem barGamma1_eq_of_alpha_eq (params : CodedCachingParams)
     {alloc₁ alloc₂ : ResourceAllocation} (h : alloc₁.alpha = alloc₂.alpha)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    barGamma1 params alloc₁ net = barGamma1 params alloc₂ net := by
-  simp [barGamma1, method2Cache1Event, h]
+    (net : RayleighFadingNetwork params Ω) :
+    barGamma1 params alloc₁ net = barGamma1 params alloc₂ net :=
+  show net.prob.real (method2Cache1Event params alloc₁ net) =
+      net.prob.real (method2Cache1Event params alloc₂ net) from by
+    simp [method2Cache1Event, h]
 
 /-- Rate-split invariance of `γ̄₂`: `barGamma2` depends only on `α`. -/
 theorem barGamma2_eq_of_alpha_eq (params : CodedCachingParams)
     {alloc₁ alloc₂ : ResourceAllocation} (h : alloc₁.alpha = alloc₂.alpha)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    barGamma2 params alloc₁ net = barGamma2 params alloc₂ net := by
-  simp [barGamma2, method2Cache2Event, h]
+    (net : RayleighFadingNetwork params Ω) :
+    barGamma2 params alloc₁ net = barGamma2 params alloc₂ net :=
+  show net.prob.real (method2Cache2Event params alloc₁ net) =
+      net.prob.real (method2Cache2Event params alloc₂ net) from by
+    simp [method2Cache2Event, h]
 
 /-- Rate-split invariance of `method2JointStp`. -/
 theorem method2JointStp_eq_of_alpha_eq (params : CodedCachingParams)
     {alloc₁ alloc₂ : ResourceAllocation} (h : alloc₁.alpha = alloc₂.alpha)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    method2JointStp params alloc₁ net = method2JointStp params alloc₂ net := by
-  simp [method2JointStp, method2Cache1Event, method2Cache2Event, h]
+    (net : RayleighFadingNetwork params Ω) :
+    method2JointStp params alloc₁ net = method2JointStp params alloc₂ net :=
+  show jointStpProb net.prob
+        (method2Cache1Event params alloc₁ net) (method2Cache2Event params alloc₁ net) =
+      jointStpProb net.prob
+        (method2Cache1Event params alloc₂ net) (method2Cache2Event params alloc₂ net) from by
+    simp [method2Cache1Event, method2Cache2Event, h]
 
 /-- Rate-split invariance of `method2AvgStp`. -/
 theorem method2AvgStp_eq_of_alpha_eq (params : CodedCachingParams)
     {alloc₁ alloc₂ : ResourceAllocation} (h : alloc₁.alpha = alloc₂.alpha)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    method2AvgStp params alloc₁ net = method2AvgStp params alloc₂ net := by
-  simp [method2AvgStp, method2Cache1Event, method2Cache2Event, h]
+    (net : RayleighFadingNetwork params Ω) :
+    method2AvgStp params alloc₁ net = method2AvgStp params alloc₂ net :=
+  show avgPerNodeStpProb net.prob
+        (method2Cache1Event params alloc₁ net) (method2Cache2Event params alloc₁ net) =
+      avgPerNodeStpProb net.prob
+        (method2Cache1Event params alloc₂ net) (method2Cache2Event params alloc₂ net) from by
+    simp [method2Cache1Event, method2Cache2Event, h]
 
 /-- Jensen upper bound on `γ̄₁` when `0 < α < 1`. -/
 theorem barGamma1_le_jensen (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha0 : 0 < alloc.alpha) (halpha1 : alloc.alpha < 1)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
+    (halpha0 : 0 < alloc.alpha) (halpha1 : alloc.alpha < 1) (net : RayleighFadingNetwork params Ω) :
     let t1 : ℝ := 2 * (Real.exp params.rate1 - 1)
     barGamma1 params alloc net ≤
       Real.exp (-(params.lambda1 * t1 / params.power)) +
@@ -1033,8 +1044,7 @@ theorem barGamma1_le_jensen (params : CodedCachingParams) (alloc : ResourceAlloc
 
 /-- Jensen upper bound on `γ̄₂` when `0 < α < 1`. -/
 theorem barGamma2_le_jensen (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha0 : 0 < alloc.alpha) (halpha1 : alloc.alpha < 1)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
+    (halpha0 : 0 < alloc.alpha) (halpha1 : alloc.alpha < 1) (net : RayleighFadingNetwork params Ω) :
     let t2 : ℝ := 2 * (Real.exp params.rate2 - 1)
     barGamma2 params alloc net ≤
       Real.exp (-(params.lambda2 * t2 / params.power)) +
@@ -1050,122 +1060,123 @@ theorem barGamma2_le_jensen (params : CodedCachingParams) (alloc : ResourceAlloc
 /-! ### Method 3: Separate sub-packet decoding using MRC and SIC -/
 
 /-- Method 3 low-traffic sub-packet decoding event for `X₁` at cache `C₁`. -/
-def method3LtEvent1 (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : Set Ω :=
+@[expose] def method3LtEvent1 (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : Set Ω :=
   {ω | alloc.r11 ≤ Real.log (1 + params.power * net.g1LT ω)}
 
 /-- Method 3 high-traffic post-SIC sub-packet decoding event for `X₂` at cache `C₁`. -/
-def method3HtEvent1 (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : Set Ω :=
+@[expose] def method3HtEvent1 (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : Set Ω :=
   {ω | alloc.r12 ≤ Real.log (1 + alloc.alpha ^ 2 * params.power * net.g1HT ω)}
 
 /-- Method 3 high-traffic post-SIC sub-packet decoding event for `X̃₁` at cache `C₂`. -/
-def method3HtEvent2 (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : Set Ω :=
+@[expose] def method3HtEvent2 (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : Set Ω :=
   {ω | alloc.r21 ≤ Real.log (1 + (1 - alloc.alpha ^ 2) * params.power * net.g2HT ω)}
 
 /-- Method 3 low-traffic sub-packet decoding event for `X̃₂` at cache `C₂`. -/
-def method3LtEvent2 (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : Set Ω :=
+@[expose] def method3LtEvent2 (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : Set Ω :=
   {ω | alloc.r22 ≤ Real.log (1 + params.power * net.g2LT ω)}
 
 /-- Probability `γ̆₁₁` that cache `C₁` decodes `X₁` during the LT phase in Method 3. -/
-def breveGamma11 (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def breveGamma11 (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   net.prob.real (method3LtEvent1 params alloc net)
 
 /-- Nonnegativity of `breveGamma11`. -/
 theorem breveGamma11_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ breveGamma11 params alloc net := measureReal_nonneg
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ breveGamma11 params alloc net :=
+  measureReal_nonneg (μ := net.prob) (s := method3LtEvent1 params alloc net)
 
 /-- Upper bound `breveGamma11 ≤ 1`. -/
 theorem breveGamma11_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    breveGamma11 params alloc net ≤ 1 := probReal_le_one' net.prob _
+    (net : RayleighFadingNetwork params Ω) : breveGamma11 params alloc net ≤ 1 :=
+  probReal_le_one' net.prob (method3LtEvent1 params alloc net)
 
 /-- Probability `γ̆₁₂` that cache `C₁` decodes `X₂` during the HT phase in Method 3. -/
-def breveGamma12 (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def breveGamma12 (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   net.prob.real (method3HtEvent1 params alloc net)
 
 /-- Nonnegativity of `breveGamma12`. -/
 theorem breveGamma12_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ breveGamma12 params alloc net := measureReal_nonneg
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ breveGamma12 params alloc net :=
+  measureReal_nonneg (μ := net.prob) (s := method3HtEvent1 params alloc net)
 
 /-- Upper bound `breveGamma12 ≤ 1`. -/
 theorem breveGamma12_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    breveGamma12 params alloc net ≤ 1 := probReal_le_one' net.prob _
+    (net : RayleighFadingNetwork params Ω) : breveGamma12 params alloc net ≤ 1 :=
+  probReal_le_one' net.prob (method3HtEvent1 params alloc net)
 
 /-- Probability `γ̆₂₁` that cache `C₂` decodes `X̃₁` during the HT phase in Method 3. -/
-def breveGamma21 (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def breveGamma21 (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   net.prob.real (method3HtEvent2 params alloc net)
 
 /-- Nonnegativity of `breveGamma21`. -/
 theorem breveGamma21_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ breveGamma21 params alloc net := measureReal_nonneg
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ breveGamma21 params alloc net :=
+  measureReal_nonneg (μ := net.prob) (s := method3HtEvent2 params alloc net)
 
 /-- Upper bound `breveGamma21 ≤ 1`. -/
 theorem breveGamma21_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    breveGamma21 params alloc net ≤ 1 := probReal_le_one' net.prob _
+    (net : RayleighFadingNetwork params Ω) : breveGamma21 params alloc net ≤ 1 :=
+  probReal_le_one' net.prob (method3HtEvent2 params alloc net)
 
 /-- Probability `γ̆₂₂` that cache `C₂` decodes `X̃₂` during the LT phase in Method 3. -/
-def breveGamma22 (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def breveGamma22 (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   net.prob.real (method3LtEvent2 params alloc net)
 
 /-- Nonnegativity of `breveGamma22`. -/
 theorem breveGamma22_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ breveGamma22 params alloc net := measureReal_nonneg
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ breveGamma22 params alloc net :=
+  measureReal_nonneg (μ := net.prob) (s := method3LtEvent2 params alloc net)
 
 /-- Upper bound `breveGamma22 ≤ 1`. -/
 theorem breveGamma22_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    breveGamma22 params alloc net ≤ 1 := probReal_le_one' net.prob _
+    (net : RayleighFadingNetwork params Ω) : breveGamma22 params alloc net ≤ 1 :=
+  probReal_le_one' net.prob (method3LtEvent2 params alloc net)
 
 /-- Method 3 overall decoding success event at cache `C₁`. -/
-def method3Cache1Event (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : Set Ω :=
+@[expose] def method3Cache1Event (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : Set Ω :=
   method1MrcEvent1 params alloc net ∩
     (method3LtEvent1 params alloc net ∩ method3HtEvent1 params alloc net)
 
 /-- Method 3 overall decoding success event at cache `C₂`. -/
-def method3Cache2Event (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : Set Ω :=
+@[expose] def method3Cache2Event (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : Set Ω :=
   method1MrcEvent2 params alloc net ∩
     (method3HtEvent2 params alloc net ∩ method3LtEvent2 params alloc net)
 
 /-- Exact joint successful transmission probability under Method 3. -/
-def method3JointStp (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def method3JointStp (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   jointStpProb net.prob (method3Cache1Event params alloc net) (method3Cache2Event params alloc net)
 
 /-- Nonnegativity of `method3JointStp`. -/
 theorem method3JointStp_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ method3JointStp params alloc net := jointStpProb_nonneg _ _ _
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ method3JointStp params alloc net :=
+  jointStpProb_nonneg net.prob
+    (method3Cache1Event params alloc net) (method3Cache2Event params alloc net)
 
 /-- Upper bound `method3JointStp ≤ 1`. -/
 theorem method3JointStp_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    method3JointStp params alloc net ≤ 1 := jointStpProb_le_one _ _ _
+    (net : RayleighFadingNetwork params Ω) : method3JointStp params alloc net ≤ 1 :=
+  jointStpProb_le_one net.prob
+    (method3Cache1Event params alloc net) (method3Cache2Event params alloc net)
 
 /-- Product approximation `(η₁ γ̆₁₁ γ̆₁₂) (η₂ γ̆₂₁ γ̆₂₂)` under Method 3. -/
-def method3ProductStp (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def method3ProductStp (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   (eta1 params alloc net * breveGamma11 params alloc net * breveGamma12 params alloc net) *
     (eta2 params alloc net * breveGamma21 params alloc net * breveGamma22 params alloc net)
 
 /-- Nonnegativity of `method3ProductStp`. -/
 theorem method3ProductStp_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ method3ProductStp params alloc net :=
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ method3ProductStp params alloc net :=
   mul_nonneg (mul_nonneg (mul_nonneg (eta1_nonneg params alloc net)
       (breveGamma11_nonneg params alloc net)) (breveGamma12_nonneg params alloc net))
     (mul_nonneg (mul_nonneg (eta2_nonneg params alloc net) (breveGamma21_nonneg params alloc net))
@@ -1173,8 +1184,7 @@ theorem method3ProductStp_nonneg (params : CodedCachingParams) (alloc : Resource
 
 /-- Upper bound `method3ProductStp ≤ 1`. -/
 theorem method3ProductStp_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    method3ProductStp params alloc net ≤ 1 :=
+    (net : RayleighFadingNetwork params Ω) : method3ProductStp params alloc net ≤ 1 :=
   prod3_le_one (eta1_nonneg params alloc net) (eta1_le_one params alloc net)
     (breveGamma11_nonneg params alloc net) (breveGamma11_le_one params alloc net)
     (breveGamma12_nonneg params alloc net) (breveGamma12_le_one params alloc net)
@@ -1183,15 +1193,14 @@ theorem method3ProductStp_le_one (params : CodedCachingParams) (alloc : Resource
     (breveGamma22_le_one params alloc net)
 
 /-- Average product STP `(η₁ γ̆₁₁ γ̆₁₂ + η₂ γ̆₂₁ γ̆₂₂) / 2` under Method 3. -/
-def method3AvgProductStp (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def method3AvgProductStp (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   (eta1 params alloc net * breveGamma11 params alloc net * breveGamma12 params alloc net +
     eta2 params alloc net * breveGamma21 params alloc net * breveGamma22 params alloc net) / 2
 
 /-- Nonnegativity of `method3AvgProductStp`. -/
 theorem method3AvgProductStp_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ method3AvgProductStp params alloc net :=
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ method3AvgProductStp params alloc net :=
   div_nonneg (add_nonneg (mul_nonneg (mul_nonneg (eta1_nonneg params alloc net)
       (breveGamma11_nonneg params alloc net)) (breveGamma12_nonneg params alloc net))
     (mul_nonneg (mul_nonneg (eta2_nonneg params alloc net) (breveGamma21_nonneg params alloc net))
@@ -1199,8 +1208,7 @@ theorem method3AvgProductStp_nonneg (params : CodedCachingParams) (alloc : Resou
 
 /-- Upper bound `method3AvgProductStp ≤ 1`. -/
 theorem method3AvgProductStp_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    method3AvgProductStp params alloc net ≤ 1 :=
+    (net : RayleighFadingNetwork params Ω) : method3AvgProductStp params alloc net ≤ 1 :=
   avg3_le_one (eta1_nonneg params alloc net) (eta1_le_one params alloc net)
     (breveGamma11_nonneg params alloc net) (breveGamma11_le_one params alloc net)
     (breveGamma12_le_one params alloc net)
@@ -1210,16 +1218,14 @@ theorem method3AvgProductStp_le_one (params : CodedCachingParams) (alloc : Resou
 
 /-- Closed-form Rayleigh tail formula for `γ̆₁₁`. -/
 theorem breveGamma11_eq (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    breveGamma11 params alloc net =
+    (net : RayleighFadingNetwork params Ω) : breveGamma11 params alloc net =
       Real.exp (-(params.lambda1 * (Real.exp alloc.r11 - 1) / params.power)) :=
   probReal_le_log_one_add_mul_expMeasure params.lambda1_pos params.power_pos
     alloc.r11_nonneg net.law_g1LT
 
 /-- Closed-form Rayleigh tail formula for `γ̆₁₂` when `0 < α`. -/
 theorem breveGamma12_eq (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha : 0 < alloc.alpha) {Ω : Type*} [MeasurableSpace Ω]
-    (net : RayleighFadingNetwork params Ω) :
+    (halpha : 0 < alloc.alpha) (net : RayleighFadingNetwork params Ω) :
     breveGamma12 params alloc net =
       Real.exp (-(params.lambda1 * (Real.exp alloc.r12 - 1) /
         (alloc.alpha ^ 2 * params.power))) :=
@@ -1228,15 +1234,15 @@ theorem breveGamma12_eq (params : CodedCachingParams) (alloc : ResourceAllocatio
 
 /-- Boundary formula for `γ̆₁₂` at `α = 0`. -/
 theorem breveGamma12_alpha_zero (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha : alloc.alpha = 0) {Ω : Type*} [MeasurableSpace Ω]
-    (net : RayleighFadingNetwork params Ω) :
+    (halpha : alloc.alpha = 0) (net : RayleighFadingNetwork params Ω) :
     breveGamma12 params alloc net = if alloc.r12 = 0 then 1 else 0 :=
-  probReal_le_log_one_add_zero' net.prob alloc.r12_nonneg fun ω ↦ by simp [method3HtEvent1, halpha]
+  show net.prob.real (method3HtEvent1 params alloc net) = if alloc.r12 = 0 then 1 else 0 from
+    probReal_le_log_one_add_zero' net.prob alloc.r12_nonneg fun ω ↦ by
+      simp [method3HtEvent1, halpha]
 
 /-- Closed-form Rayleigh tail formula for `γ̆₂₁` when `α < 1`. -/
 theorem breveGamma21_eq (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha : alloc.alpha < 1) {Ω : Type*} [MeasurableSpace Ω]
-    (net : RayleighFadingNetwork params Ω) :
+    (halpha : alloc.alpha < 1) (net : RayleighFadingNetwork params Ω) :
     breveGamma21 params alloc net =
       Real.exp (-(params.lambda2 * (Real.exp alloc.r21 - 1) /
         ((1 - alloc.alpha ^ 2) * params.power))) :=
@@ -1246,35 +1252,37 @@ theorem breveGamma21_eq (params : CodedCachingParams) (alloc : ResourceAllocatio
 
 /-- Boundary formula for `γ̆₂₁` at `α = 1`. -/
 theorem breveGamma21_alpha_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha : alloc.alpha = 1) {Ω : Type*} [MeasurableSpace Ω]
-    (net : RayleighFadingNetwork params Ω) :
+    (halpha : alloc.alpha = 1) (net : RayleighFadingNetwork params Ω) :
     breveGamma21 params alloc net = if alloc.r21 = 0 then 1 else 0 :=
-  probReal_le_log_one_add_zero' net.prob alloc.r21_nonneg fun ω ↦ by simp [method3HtEvent2, halpha]
+  show net.prob.real (method3HtEvent2 params alloc net) = if alloc.r21 = 0 then 1 else 0 from
+    probReal_le_log_one_add_zero' net.prob alloc.r21_nonneg fun ω ↦ by
+      simp [method3HtEvent2, halpha]
 
 /-- Closed-form Rayleigh tail formula for `γ̆₂₂`. -/
 theorem breveGamma22_eq (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    breveGamma22 params alloc net =
+    (net : RayleighFadingNetwork params Ω) : breveGamma22 params alloc net =
       Real.exp (-(params.lambda2 * (Real.exp alloc.r22 - 1) / params.power)) :=
   probReal_le_log_one_add_mul_expMeasure params.lambda2_pos params.power_pos
     alloc.r22_nonneg net.law_g2LT
 
 /-- Factorization of `method3JointStp` across the independent link-1 and link-2 channels. -/
 theorem method3JointStp_eq_mul (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    method3JointStp params alloc net =
+    (net : RayleighFadingNetwork params Ω) : method3JointStp params alloc net =
       net.prob.real (method3Cache1Event params alloc net) *
         net.prob.real (method3Cache2Event params alloc net) :=
   net.probReal_inter_cache1_cache2 _ _
-    ((measurableSet_sinr_add_linear _ _ _ _).inter
-      ((measurableSet_log_one_add_mul_fst _ _).inter (measurableSet_log_one_add_mul_snd _ _)))
-    ((measurableSet_sinr_add_linear _ _ _ _).inter
-      ((measurableSet_log_one_add_mul_snd _ _).inter (measurableSet_log_one_add_mul_fst _ _)))
+    ((measurableSet_sinr_add_linear ((1 - alloc.alpha ^ 2) * params.power)
+        (alloc.alpha ^ 2 * params.power) params.power alloc.r21).inter
+      ((measurableSet_log_one_add_mul_fst params.power alloc.r11).inter
+        (measurableSet_log_one_add_mul_snd (alloc.alpha ^ 2 * params.power) alloc.r12)))
+    ((measurableSet_sinr_add_linear (alloc.alpha ^ 2 * params.power)
+        ((1 - alloc.alpha ^ 2) * params.power) params.power alloc.r12).inter
+      ((measurableSet_log_one_add_mul_snd ((1 - alloc.alpha ^ 2) * params.power) alloc.r21).inter
+        (measurableSet_log_one_add_mul_fst params.power alloc.r22)))
 
 /-- Three-event positive-association lower bound `method3ProductStp ≤ method3JointStp`. -/
 theorem method3ProductStp_le_method3JointStp (params : CodedCachingParams)
-    (alloc : ResourceAllocation) {Ω : Type*} [MeasurableSpace Ω]
-    (net : RayleighFadingNetwork params Ω) :
+    (alloc : ResourceAllocation) (net : RayleighFadingNetwork params Ω) :
     method3ProductStp params alloc net ≤ method3JointStp params alloc net := by
   have hc1 := probReal_mrc_mul_two_le_inter (r_mrc := alloc.r21) (r_lt := alloc.r11)
     (r_ht := alloc.r12) net.indepFun_g1 net.measurable_g1LT net.measurable_g1HT
@@ -1297,93 +1305,96 @@ theorem method3ProductStp_le_method3JointStp (params : CodedCachingParams)
 
 /-- Method 4 high-traffic sub-packet decoding event for `X₂` at cache `C₁` treating `X̃₁` as
 noise. -/
-def method4HtEvent1 (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : Set Ω :=
+@[expose] def method4HtEvent1 (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : Set Ω :=
   {ω | alloc.r12 ≤ Real.log (1 + alloc.alpha ^ 2 * params.power * net.g1HT ω /
     (1 + (1 - alloc.alpha ^ 2) * params.power * net.g1HT ω))}
 
 /-- Method 4 high-traffic sub-packet decoding event for `X̃₁` at cache `C₂` treating `X₂` as
 noise. -/
-def method4HtEvent2 (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : Set Ω :=
+@[expose] def method4HtEvent2 (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : Set Ω :=
   {ω | alloc.r21 ≤ Real.log (1 + (1 - alloc.alpha ^ 2) * params.power * net.g2HT ω /
     (1 + alloc.alpha ^ 2 * params.power * net.g2HT ω))}
 
 /-- Probability `γ̂₁₂` that cache `C₁` decodes `X₂` during the HT phase in Method 4. -/
-def hatGamma12 (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def hatGamma12 (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   net.prob.real (method4HtEvent1 params alloc net)
 
 /-- Nonnegativity of `hatGamma12`. -/
 theorem hatGamma12_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ hatGamma12 params alloc net := measureReal_nonneg
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ hatGamma12 params alloc net :=
+  measureReal_nonneg (μ := net.prob) (s := method4HtEvent1 params alloc net)
 
 /-- Upper bound `hatGamma12 ≤ 1`. -/
 theorem hatGamma12_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    hatGamma12 params alloc net ≤ 1 := probReal_le_one' net.prob _
+    (net : RayleighFadingNetwork params Ω) : hatGamma12 params alloc net ≤ 1 :=
+  probReal_le_one' net.prob (method4HtEvent1 params alloc net)
 
 /-- Probability `γ̂₂₁` that cache `C₂` decodes `X̃₁` during the HT phase in Method 4. -/
-def hatGamma21 (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def hatGamma21 (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   net.prob.real (method4HtEvent2 params alloc net)
 
 /-- Nonnegativity of `hatGamma21`. -/
 theorem hatGamma21_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ hatGamma21 params alloc net := measureReal_nonneg
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ hatGamma21 params alloc net :=
+  measureReal_nonneg (μ := net.prob) (s := method4HtEvent2 params alloc net)
 
 /-- Upper bound `hatGamma21 ≤ 1`. -/
 theorem hatGamma21_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    hatGamma21 params alloc net ≤ 1 := probReal_le_one' net.prob _
+    (net : RayleighFadingNetwork params Ω) : hatGamma21 params alloc net ≤ 1 :=
+  probReal_le_one' net.prob (method4HtEvent2 params alloc net)
 
 /-- Method 4 overall decoding success event at cache `C₁`. -/
-def method4Cache1Event (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : Set Ω :=
+@[expose] def method4Cache1Event (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : Set Ω :=
   method3LtEvent1 params alloc net ∩ method4HtEvent1 params alloc net
 
 /-- Method 4 overall decoding success event at cache `C₂`. -/
-def method4Cache2Event (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : Set Ω :=
+@[expose] def method4Cache2Event (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : Set Ω :=
   method4HtEvent2 params alloc net ∩ method3LtEvent2 params alloc net
 
 /-- Exact joint successful transmission probability under Method 4. -/
-def method4JointStp (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def method4JointStp (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   jointStpProb net.prob (method4Cache1Event params alloc net) (method4Cache2Event params alloc net)
 
 /-- Nonnegativity of `method4JointStp`. -/
 theorem method4JointStp_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ method4JointStp params alloc net := jointStpProb_nonneg _ _ _
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ method4JointStp params alloc net :=
+  jointStpProb_nonneg net.prob
+    (method4Cache1Event params alloc net) (method4Cache2Event params alloc net)
 
 /-- Upper bound `method4JointStp ≤ 1`. -/
 theorem method4JointStp_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    method4JointStp params alloc net ≤ 1 := jointStpProb_le_one _ _ _
+    (net : RayleighFadingNetwork params Ω) : method4JointStp params alloc net ≤ 1 :=
+  jointStpProb_le_one net.prob
+    (method4Cache1Event params alloc net) (method4Cache2Event params alloc net)
 
 /-- Average per-node STP `(γ̆₁₁ γ̂₁₂ + γ̂₂₁ γ̆₂₂) / 2` under Method 4. -/
-def method4AvgStp (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) : ℝ :=
+@[expose] def method4AvgStp (params : CodedCachingParams) (alloc : ResourceAllocation)
+    (net : RayleighFadingNetwork params Ω) : ℝ :=
   avgPerNodeStpProb net.prob
     (method4Cache1Event params alloc net) (method4Cache2Event params alloc net)
 
 /-- Nonnegativity of `method4AvgStp`. -/
 theorem method4AvgStp_nonneg (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    0 ≤ method4AvgStp params alloc net := avgPerNodeStpProb_nonneg _ _ _
+    (net : RayleighFadingNetwork params Ω) : 0 ≤ method4AvgStp params alloc net :=
+  avgPerNodeStpProb_nonneg net.prob
+    (method4Cache1Event params alloc net) (method4Cache2Event params alloc net)
 
 /-- Upper bound `method4AvgStp ≤ 1`. -/
 theorem method4AvgStp_le_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    method4AvgStp params alloc net ≤ 1 := avgPerNodeStpProb_le_one _ _ _
+    (net : RayleighFadingNetwork params Ω) : method4AvgStp params alloc net ≤ 1 :=
+  avgPerNodeStpProb_le_one net.prob
+    (method4Cache1Event params alloc net) (method4Cache2Event params alloc net)
 
 /-- Piecewise closed form for `γ̂₁₂` when `0 < α < 1`. -/
 theorem hatGamma12_eq (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha0 : 0 < alloc.alpha) (halpha1 : alloc.alpha < 1)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
+    (halpha0 : 0 < alloc.alpha) (halpha1 : alloc.alpha < 1) (net : RayleighFadingNetwork params Ω) :
     hatGamma12 params alloc net =
       if -Real.log (1 - alloc.alpha ^ 2) ≤ alloc.r12 then 0
       else Real.exp (-(params.lambda1 * (Real.exp alloc.r12 - 1) /
@@ -1394,15 +1405,15 @@ theorem hatGamma12_eq (params : CodedCachingParams) (alloc : ResourceAllocation)
 
 /-- Boundary formula for `γ̂₁₂` at `α = 0`. -/
 theorem hatGamma12_alpha_zero (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha : alloc.alpha = 0) {Ω : Type*} [MeasurableSpace Ω]
-    (net : RayleighFadingNetwork params Ω) :
+    (halpha : alloc.alpha = 0) (net : RayleighFadingNetwork params Ω) :
     hatGamma12 params alloc net = if alloc.r12 = 0 then 1 else 0 :=
-  probReal_le_log_one_add_zero' net.prob alloc.r12_nonneg fun ω ↦ by simp [method4HtEvent1, halpha]
+  show net.prob.real (method4HtEvent1 params alloc net) = if alloc.r12 = 0 then 1 else 0 from
+    probReal_le_log_one_add_zero' net.prob alloc.r12_nonneg fun ω ↦ by
+      simp [method4HtEvent1, halpha]
 
 /-- Boundary formula for `γ̂₁₂` at `α = 1`. -/
 theorem hatGamma12_alpha_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha : alloc.alpha = 1) {Ω : Type*} [MeasurableSpace Ω]
-    (net : RayleighFadingNetwork params Ω) :
+    (halpha : alloc.alpha = 1) (net : RayleighFadingNetwork params Ω) :
     hatGamma12 params alloc net =
       Real.exp (-(params.lambda1 * (Real.exp alloc.r12 - 1) / params.power)) :=
   probReal_le_log_one_add_mul_expMeasure' params.lambda1_pos params.power_pos
@@ -1410,8 +1421,7 @@ theorem hatGamma12_alpha_one (params : CodedCachingParams) (alloc : ResourceAllo
 
 /-- Piecewise closed form for `γ̂₂₁` when `0 < α < 1`. -/
 theorem hatGamma21_eq (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha0 : 0 < alloc.alpha) (halpha1 : alloc.alpha < 1)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
+    (halpha0 : 0 < alloc.alpha) (halpha1 : alloc.alpha < 1) (net : RayleighFadingNetwork params Ω) :
     hatGamma21 params alloc net =
       if -2 * Real.log alloc.alpha ≤ alloc.r21 then 0
       else Real.exp (-(params.lambda2 * (Real.exp alloc.r21 - 1) /
@@ -1426,8 +1436,7 @@ theorem hatGamma21_eq (params : CodedCachingParams) (alloc : ResourceAllocation)
 
 /-- Boundary formula for `γ̂₂₁` at `α = 0`. -/
 theorem hatGamma21_alpha_zero (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha : alloc.alpha = 0) {Ω : Type*} [MeasurableSpace Ω]
-    (net : RayleighFadingNetwork params Ω) :
+    (halpha : alloc.alpha = 0) (net : RayleighFadingNetwork params Ω) :
     hatGamma21 params alloc net =
       Real.exp (-(params.lambda2 * (Real.exp alloc.r21 - 1) / params.power)) :=
   probReal_le_log_one_add_mul_expMeasure' params.lambda2_pos params.power_pos
@@ -1435,23 +1444,22 @@ theorem hatGamma21_alpha_zero (params : CodedCachingParams) (alloc : ResourceAll
 
 /-- Boundary formula for `γ̂₂₁` at `α = 1`. -/
 theorem hatGamma21_alpha_one (params : CodedCachingParams) (alloc : ResourceAllocation)
-    (halpha : alloc.alpha = 1) {Ω : Type*} [MeasurableSpace Ω]
-    (net : RayleighFadingNetwork params Ω) :
+    (halpha : alloc.alpha = 1) (net : RayleighFadingNetwork params Ω) :
     hatGamma21 params alloc net = if alloc.r21 = 0 then 1 else 0 :=
-  probReal_le_log_one_add_zero' net.prob alloc.r21_nonneg fun ω ↦ by simp [method4HtEvent2, halpha]
+  show net.prob.real (method4HtEvent2 params alloc net) = if alloc.r21 = 0 then 1 else 0 from
+    probReal_le_log_one_add_zero' net.prob alloc.r21_nonneg fun ω ↦ by
+      simp [method4HtEvent2, halpha]
 
 /-- Factorization of cache-1 decoding probability `Pr(C₁ succeeds) = γ̆₁₁ γ̂₁₂` in Method 4. -/
 theorem method4Cache1Prob_eq_mul (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    net.prob.real (method4Cache1Event params alloc net) =
+    (net : RayleighFadingNetwork params Ω) : net.prob.real (method4Cache1Event params alloc net) =
       breveGamma11 params alloc net * hatGamma12 params alloc net :=
   probReal_inter_fst_sinr_eq_mul net.prob net.indepFun_g1
     params.power (alloc.alpha ^ 2) (1 - alloc.alpha ^ 2) alloc.r11 alloc.r12
 
 /-- Factorization of cache-2 decoding probability `Pr(C₂ succeeds) = γ̂₂₁ γ̆₂₂` in Method 4. -/
 theorem method4Cache2Prob_eq_mul (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    net.prob.real (method4Cache2Event params alloc net) =
+    (net : RayleighFadingNetwork params Ω) : net.prob.real (method4Cache2Event params alloc net) =
       hatGamma21 params alloc net * breveGamma22 params alloc net := by
   rw [method4Cache2Event, Set.inter_comm, method3LtEvent2, method4HtEvent2,
     probReal_inter_fst_sinr_eq_mul net.prob net.indepFun_g2
@@ -1460,8 +1468,7 @@ theorem method4Cache2Prob_eq_mul (params : CodedCachingParams) (alloc : Resource
 
 /-- Factorization of `method4JointStp` into the four sub-packet probabilities. -/
 theorem method4JointStp_eq_mul (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    method4JointStp params alloc net =
+    (net : RayleighFadingNetwork params Ω) : method4JointStp params alloc net =
       (breveGamma11 params alloc net * hatGamma12 params alloc net) *
         (hatGamma21 params alloc net * breveGamma22 params alloc net) := by
   have hinter : method4JointStp params alloc net =
@@ -1474,11 +1481,13 @@ theorem method4JointStp_eq_mul (params : CodedCachingParams) (alloc : ResourceAl
 
 /-- Expansion of `method4AvgStp` as `(γ̆₁₁ γ̂₁₂ + γ̂₂₁ γ̆₂₂) / 2`. -/
 theorem method4AvgStp_eq (params : CodedCachingParams) (alloc : ResourceAllocation)
-    {Ω : Type*} [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
-    method4AvgStp params alloc net =
+    (net : RayleighFadingNetwork params Ω) : method4AvgStp params alloc net =
       (breveGamma11 params alloc net * hatGamma12 params alloc net +
         hatGamma21 params alloc net * breveGamma22 params alloc net) / 2 := by
-  rw [method4AvgStp, avgPerNodeStpProb, method4Cache1Prob_eq_mul, method4Cache2Prob_eq_mul]
+  rw [method4AvgStp, avgPerNodeStpProb,
+    method4Cache1Prob_eq_mul params alloc net, method4Cache2Prob_eq_mul params alloc net]
+
+end
 
 end Papers.arxiv_2103_07234
 

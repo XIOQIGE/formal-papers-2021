@@ -146,6 +146,31 @@ theorem nilSasakianStructure_section_4_3_realization :
     corollary_4_2 hTS hdim isEtaEinsteinSoliton_nilSasakianStructure
       hasCyclicParallelRicciTensor_nil (by norm_num) (by norm_num)⟩
 
+/-- Positive intended-domain witness for `theorem_3_2` on preconnected `TauCeti.Nil`
+(`a = 1/2 ≠ 0, b = 0, fn = 1`). -/
+theorem nilSasakianStructure_theorem_3_2_witness :
+    ∃ c : ℝ,
+      (∀ _ : TauCeti.Nil, (1 : ℝ) = c) ∧
+      TauCeti.Manifold.IsEtaEinstein 𝓘(ℝ, ℝ × ℝ × ℝ)
+        (fun p u ↦ TauCeti.Manifold.nilSasakianStructure.η p u)
+        (fun _ ↦ (2 * (1 / 4 : ℝ) + 2 * (-1) + 4 * ((1 / 2) ^ 2 - 0 ^ 2)) / 2 -
+          (1 / 4) - c * 0)
+        (fun _ ↦ c * 0 - (-1)) ∧
+      (∀ p : TauCeti.Nil,
+        (leviCivitaConnection 𝓘(ℝ, ℝ × ℝ × ℝ) TauCeti.Nil).scalarCurvature p =
+          2 * (1 / 4 : ℝ) + 2 * (-1) + 4 * ((1 / 2 : ℝ) ^ 2 - 0 ^ 2)) := by
+  have hdim : Module.finrank ℝ (ℝ × ℝ × ℝ) = 3 := by simp [Module.finrank_prod]
+  have hξ_eq : ((fun _ : TauCeti.Nil ↦ (1 : ℝ)) • TauCeti.Manifold.nilSasakianStructure.ξ) =
+      TauCeti.Manifold.nilSasakianStructure.ξ := by
+    ext p; simp
+  have hsol : IsEtaEinsteinSoliton 𝓘(ℝ, ℝ × ℝ × ℝ) TauCeti.Manifold.nilSasakianStructure
+      ((fun _ : TauCeti.Nil ↦ (1 : ℝ)) • TauCeti.Manifold.nilSasakianStructure.ξ)
+      (1 / 4) (-1) := by
+    rw [hξ_eq]
+    exact isEtaEinsteinSoliton_nilSasakianStructure
+  exact theorem_3_2 TauCeti.Manifold.isTransSasakian_nilSasakianStructure hdim
+    contMDiff_const hsol (by norm_num)
+
 end NilWitness
 
 /-! ### 2. Theorem 3.2 Counterexample on Flat Cosymplectic `ℝ³` -/
@@ -153,7 +178,7 @@ end NilWitness
 section FlatCounterexample
 
 /-- The non-constant collinear vector field `V(x) = η₀(x) ξ(x)` on flat cosymplectic `ℝ³`. -/
-def linearCollinearField (x : EuclideanSpace ℝ (Fin 3)) :
+@[nolint defsWithUnderscore] def linearCollinearField (x : EuclideanSpace ℝ (Fin 3)) :
     TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)) x :=
   TauCeti.Manifold.standardCosymplecticR3.η 0 x • TauCeti.Manifold.standardCosymplecticR3.ξ x
 
@@ -375,7 +400,7 @@ private theorem inner_h3Phi (x : H3) (u v : TangentSpace IH3 x) :
 /-- The standard `(-1)`-Kenmotsu (`α = 0, β = -1`) almost contact metric structure on hyperbolic
 `3`-space `ℍ³ = TauCeti.UpperHalfSpace (EuclideanSpace ℝ (Fin 2))` with
 `ξ(x) = height(x) • ∂_t`. -/
-def upperHalfSpaceKenmotsu :
+@[nolint defsWithUnderscore] def upperHalfSpaceKenmotsu :
     TauCeti.Manifold.AlmostContactMetricStructure
       𝓘(ℝ, WithLp 2 (EuclideanSpace ℝ (Fin 2) × ℝ))
       (TauCeti.UpperHalfSpace (EuclideanSpace ℝ (Fin 2))) where
@@ -625,6 +650,32 @@ theorem theorem_8_1_counterexample (x : TauCeti.UpperHalfSpace (EuclideanSpace �
   refine ⟨isEtaEinsteinSoliton_upperHalfSpaceKenmotsu, scalarCurvature_upperHalfSpace x, ?_⟩
   rw [scalarCurvature_upperHalfSpace x]; norm_num
 
+/-- Positive intended-domain witness for `theorem_5_1` on `ℍ³`
+(`a = 0, b = -1, a² ≠ b², R(ξ, u) · S = 0`). -/
+theorem upperHalfSpaceKenmotsu_theorem_5_1_witness :
+    (leviCivitaConnection 𝓘(ℝ, WithLp 2 (EuclideanSpace ℝ (Fin 2) × ℝ))
+      (TauCeti.UpperHalfSpace (EuclideanSpace ℝ (Fin 2)))).IsEinstein ∧
+    ∀ x : TauCeti.UpperHalfSpace (EuclideanSpace ℝ (Fin 2)),
+      (leviCivitaConnection 𝓘(ℝ, WithLp 2 (EuclideanSpace ℝ (Fin 2) × ℝ))
+        (TauCeti.UpperHalfSpace (EuclideanSpace ℝ (Fin 2)))).scalarCurvature x =
+        6 * (0 : ℝ) + 6 * (-1) := by
+  have hdim : Module.finrank ℝ P3 = 3 := by
+    rw [(WithLp.linearEquiv 2 ℝ (H2 × ℝ)).finrank_eq, Module.finrank_prod, Module.finrank_self]
+    simp
+  have hRS : ∀ (x : H3) (u p q : TangentSpace IH3 x),
+      (leviCivitaConnection IH3 H3).ricciTensor x
+          ((leviCivitaConnection IH3 H3).curvatureTensor x (upperHalfSpaceKenmotsu.ξ x) u p) q +
+        (leviCivitaConnection IH3 H3).ricciTensor x p
+          ((leviCivitaConnection IH3 H3).curvatureTensor x
+            (upperHalfSpaceKenmotsu.ξ x) u q) = 0 := by
+    intro x u p q
+    simp only [ricciTensor_upperHalfSpace, TauCeti.UpperHalfSpace.curvatureTensor_eq,
+      inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right,
+      RCLike.conj_to_real, real_inner_comm]
+    ring
+  exact theorem_5_1 isTransSasakian_upperHalfSpaceKenmotsu hdim
+    isEtaEinsteinSoliton_upperHalfSpaceKenmotsu hRS (by norm_num)
+
 end HyperbolicCounterexample
 
 /-! ### 4. Example 3.1 & Theorem 9.1 Counterexample on Rescaled `ℍ³` (`c = 1/4`, type `(0, -2)`) -/
@@ -633,10 +684,13 @@ section RescaledHyperbolicExample31
 
 /-- Hyperbolic `3`-space `ℍ³` equipped with the constantly rescaled metric `(1 / 4) g_{ℍ³}`,
 isometric to Example 3.1's `ds² = e^{-4w}(du² + dv²) + dw²` via `t = e^{2w}`. -/
+@[nolint defsWithUnderscore]
 def RescaledUpperHalfSpace : Type := TauCeti.UpperHalfSpace (EuclideanSpace ℝ (Fin 2))
 
+@[nolint defsWithUnderscore]
 instance : TopologicalSpace RescaledUpperHalfSpace :=
   inferInstanceAs (TopologicalSpace (TauCeti.UpperHalfSpace (EuclideanSpace ℝ (Fin 2))))
+@[nolint defsWithUnderscore]
 instance : ChartedSpace (WithLp 2 (EuclideanSpace ℝ (Fin 2) × ℝ)) RescaledUpperHalfSpace :=
   inferInstanceAs
     (ChartedSpace (WithLp 2 (EuclideanSpace ℝ (Fin 2) × ℝ))
@@ -661,7 +715,7 @@ private def rescaledH3MetricOnH3 :
 
 /-- The constantly rescaled smooth Riemannian metric `(1 / 4) g_{ℍ³}` on
 `RescaledUpperHalfSpace`. -/
-def rescaledH3Metric :
+@[nolint defsWithUnderscore] def rescaledH3Metric :
     Bundle.ContMDiffRiemannianMetric 𝓘(ℝ, WithLp 2 (EuclideanSpace ℝ (Fin 2) × ℝ)) ∞
       (WithLp 2 (EuclideanSpace ℝ (Fin 2) × ℝ))
       (fun x : RescaledUpperHalfSpace ↦
@@ -669,7 +723,7 @@ def rescaledH3Metric :
   rescaledH3MetricOnH3
 
 /-- The constantly rescaled metric `(1 / 4) g_{ℍ³}` on `RescaledUpperHalfSpace`. -/
-instance instRiemannianBundleRescaledUpperHalfSpace :
+@[nolint defsWithUnderscore] instance instRiemannianBundleRescaledUpperHalfSpace :
     RiemannianBundle
       (fun x : RescaledUpperHalfSpace ↦
         TangentSpace 𝓘(ℝ, WithLp 2 (EuclideanSpace ℝ (Fin 2) × ℝ)) x) :=
@@ -742,7 +796,7 @@ private theorem inner_h3BasisVec (i j : Fin 3) :
 
 /-- Orthonormal frame `{e₁, e₂, e₃}` on `(ℍ³, (1 / 4) g)` corresponding to Example 3.1's frame
 `e₁ = e^{2w} ∂_u`, `e₂ = e^{2w} ∂_v`, `e₃ = ∂_w` under `t = e^{2w}`. -/
-def example31Frame (i : Fin 3) (x : RescaledUpperHalfSpace) :
+@[nolint defsWithUnderscore] def example31Frame (i : Fin 3) (x : RescaledUpperHalfSpace) :
     TangentSpace 𝓘(ℝ, WithLp 2 (EuclideanSpace ℝ (Fin 2) × ℝ)) x :=
   tangentFromH3 ((2 * TauCeti.UpperHalfSpace.height (toH3 x)) •
     TauCeti.UpperHalfSpace.constantField (h3BasisVec i) (toH3 x))
@@ -764,7 +818,7 @@ theorem orthonormal_example31Frame (x : RescaledUpperHalfSpace) :
 
 /-- The `(-2)`-Kenmotsu (`α = 0, β = -2`) almost contact metric structure on `(ℍ³, (1 / 4) g)`
 modeling Example 3.1 of `arXiv:2104.04791`. -/
-def example31Structure :
+@[nolint defsWithUnderscore] def example31Structure :
     TauCeti.Manifold.AlmostContactMetricStructure
       𝓘(ℝ, WithLp 2 (EuclideanSpace ℝ (Fin 2) × ℝ)) RescaledUpperHalfSpace where
   toAlmostContact x :=
@@ -999,14 +1053,36 @@ theorem example31_curvature_and_errata (x : RescaledUpperHalfSpace) :
   · rw [scalarCurvature_eq_six_mul_of_reeb_soliton isTransSasakian_example31Structure hdim
       isEtaEinsteinSoliton_example31Structure x]; norm_num
 
+/-- On `(ℍ³, (1 / 4) g)` with `example31Structure`, the printed parameters `(λ, μ) = (-2, 6)`
+in Example 3.1 (`main.tex:318`) do not satisfy the $\eta$-Einstein soliton equation. -/
+theorem not_isEtaEinsteinSoliton_example31Structure_printed :
+    ¬ IsEtaEinsteinSoliton 𝓘(ℝ, WithLp 2 (EuclideanSpace ℝ (Fin 2) × ℝ))
+      example31Structure example31Structure.ξ (-2) 6 := by
+  intro hsol
+  have hdim : Module.finrank ℝ P3 = 3 := by
+    rw [(WithLp.linearEquiv 2 ℝ (H2 × ℝ)).finrank_eq, Module.finrank_prod, Module.finrank_self]
+    simp
+  have x₀ : RescaledUpperHalfSpace :=
+    TauCeti.UpperHalfSpace.mk (WithLp.toLp 2 (0, 1)) zero_lt_one
+  have h6 := scalarCurvature_eq_six_mul_of_reeb_soliton isTransSasakian_example31Structure hdim
+    hsol x₀
+  have hex := (example31_curvature_and_errata x₀).2.2.2.1
+  linarith
+
 /-- On `(ℍ³, (1 / 4) g)` with `example31Structure` (`α = 0, β = -2`), the Reeb vector field `ξ`
 is torse-forming (`∇_u ξ = -2 u + 2 η(u) ξ`) with potential `f = -2` and `1`-form `γ = 2 η`. -/
 theorem isTorseFormingField_example31Structure :
     IsTorseFormingField 𝓘(ℝ, WithLp 2 (EuclideanSpace ℝ (Fin 2) × ℝ))
-      example31Structure.ξ (fun _ ↦ -2) (fun x u ↦ 2 * example31Structure.η x u) :=
-  ⟨example31Structure.contMDiff_ξ, contMDiff_const, fun x u ↦ by
+      example31Structure.ξ (fun _ ↦ -2)
+      (fun x ↦ (2 : ℝ) • (example31Structure.η x).toContinuousLinearMap) where
+  toManifold := (Manifold.isTorseFormingField_iff _ _ _ _).mpr fun x u ↦ by
     rw [isTransSasakian_example31Structure.covDeriv_ξ x u]
-    simp only [neg_zero, zero_smul, zero_add]; module⟩
+    simp only [neg_zero, zero_smul, zero_add, smul_apply,
+      LinearMap.coe_toContinuousLinearMap', smul_eq_mul]
+    module
+  contMDiff_V := example31Structure.contMDiff_ξ
+  contMDiff_f := contMDiff_const
+  contMDiff_gamma_apply _ hX := contMDiff_const.mul (example31Structure.contMDiff_η_apply hX)
 
 /-- **Theorem 9.1 counterexample**: on `(ℍ³, (1 / 4) g)` with `example31Structure`, the Reeb field
 `ξ` is torse-forming (`IsTorseFormingField`, `∇_X ξ = -2 X + 2 η(X) ξ`) with
@@ -1014,7 +1090,8 @@ theorem isTorseFormingField_example31Structure :
 (`¬ IsExpandingSoliton (-2)`). -/
 theorem torseForming_and_theorem_9_1_counterexample :
     IsTorseFormingField 𝓘(ℝ, WithLp 2 (EuclideanSpace ℝ (Fin 2) × ℝ))
-      example31Structure.ξ (fun _ ↦ -2) (fun x u ↦ 2 * example31Structure.η x u) ∧
+      example31Structure.ξ (fun _ ↦ -2)
+      (fun x ↦ (2 : ℝ) • (example31Structure.η x).toContinuousLinearMap) ∧
     (-2 : ℝ) > (0 : ℝ) ^ 2 - (-2 : ℝ) ^ 2 ∧
     IsEtaEinsteinSoliton 𝓘(ℝ, WithLp 2 (EuclideanSpace ℝ (Fin 2) × ℝ))
       example31Structure example31Structure.ξ (-2) (-2) ∧
@@ -1032,11 +1109,11 @@ section RescaledNilTheorem71Counterexample
 /-- Thurston's `3`-dimensional `Nil` manifold equipped with the constantly rescaled metric
 `(1 / 4) g_{Nil}`, turning the `(1/2)`-Sasakian structure into a `1`-Sasakian manifold
 (`a = 1, b = 0`) with `B(ξ, X) · S = 0`, `λ = 1`, `μ = -4`, and `r = -2 ≠ -6`. -/
-def RescaledNil : Type := TauCeti.Nil
+@[nolint defsWithUnderscore] def RescaledNil : Type := TauCeti.Nil
 
-instance : TopologicalSpace RescaledNil :=
+@[nolint defsWithUnderscore] instance : TopologicalSpace RescaledNil :=
   inferInstanceAs (TopologicalSpace TauCeti.Nil)
-instance : ChartedSpace (ℝ × ℝ × ℝ) RescaledNil :=
+@[nolint defsWithUnderscore] instance : ChartedSpace (ℝ × ℝ × ℝ) RescaledNil :=
   inferInstanceAs (ChartedSpace (ℝ × ℝ × ℝ) TauCeti.Nil)
 instance : T2Space RescaledNil :=
   inferInstanceAs (T2Space TauCeti.Nil)
@@ -1056,13 +1133,13 @@ private def rescaledNilMetricOnNil :
     (fun _ ↦ (1 / 4 : ℝ)) contMDiff_const (fun _ ↦ by norm_num)
 
 /-- The constantly rescaled smooth Riemannian metric `(1 / 4) g_{Nil}` on `RescaledNil`. -/
-def rescaledNilMetric :
+@[nolint defsWithUnderscore] def rescaledNilMetric :
     Bundle.ContMDiffRiemannianMetric 𝓘(ℝ, ℝ × ℝ × ℝ) ∞ (ℝ × ℝ × ℝ)
       (fun p : RescaledNil ↦ TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) p) :=
   rescaledNilMetricOnNil
 
 /-- The constantly rescaled metric `(1 / 4) g_{Nil}` on `RescaledNil`. -/
-instance instRiemannianBundleRescaledNil :
+@[nolint defsWithUnderscore] instance instRiemannianBundleRescaledNil :
     RiemannianBundle (fun p : RescaledNil ↦ TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) p) :=
   ⟨rescaledNilMetric.toRiemannianMetric⟩
 
@@ -1108,7 +1185,7 @@ private theorem leviCivitaConnection_rescaledNil_apply
 
 /-- The `1`-Sasakian (`α = 1, β = 0`) almost contact metric structure on `(Nil, (1 / 4) g_{Nil})`
 obtained by rescaling `TauCeti.Manifold.nilSasakianStructure`. -/
-def rescaledNilStructure :
+@[nolint defsWithUnderscore] def rescaledNilStructure :
     TauCeti.Manifold.AlmostContactMetricStructure 𝓘(ℝ, ℝ × ℝ × ℝ) RescaledNil where
   toAlmostContact p :=
     { φ :=

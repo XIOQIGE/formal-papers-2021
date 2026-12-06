@@ -35,9 +35,12 @@ proving the explicit and asymptotic formulas for the short-interval `2k`-th powe
   main theorem with error `O_{k,ε}(q^{2k + 1/2 + ε})` for all `Odd q ≥ 3`, `0 ≤ x ≤ 1`, and
   `k : ℕ`.
 - `Papers.arxiv_2104_00216.exists_abs_lehmerShortIntervalSum_sub_linear_le_at_one`,
+  `Papers.arxiv_2104_00216.abs_lehmerShortIntervalSum_sub_linear_le_at_half`,
+  `Papers.arxiv_2104_00216.exists_abs_lehmerShortIntervalSum_sub_linear_le_at_half`,
   `Papers.arxiv_2104_00216.exists_abs_lehmerShortIntervalSum_sub_linear_le_at_half_one`,
   `Papers.arxiv_2104_00216.exists_abs_lehmerShortIntervalSum_sub_linear_le_at_zero`: exact
-  specializations (`x = 1`, `(k, x) = (1, 1/2)`, and `k = 0`) where the main term reduces to
+  specializations (`x = 1` for all `k : ℕ`, `x = 1/2` for all `k : ℕ`, `(k, x) = (1, 1/2)`,
+  and `k = 0` for all `0 ≤ x ≤ 1`) where the main term reduces to
   `x φ(q) q^{2k} / ((2k + 1)(2k + 2))`.
 - `Papers.arxiv_2104_00216.exists_abs_lehmerFullSum_sub_le`,
   `Papers.arxiv_2104_00216.exists_abs_lehmerCount_sub_le`, and
@@ -64,7 +67,7 @@ for `k ≥ 1` and `x ∈ (0, 1) \ {1/2}`. A compiling counterexample is proved i
 `Papers/arxiv_2104_00216/Errata.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_00216
 
@@ -341,6 +344,43 @@ theorem exists_abs_lehmerShortIntervalSum_sub_linear_le_at_one {ε : ℝ} (hε :
     ring
   rwa [hcoeff] at h1
 
+private lemma half_main_coeff_eq (k : ℕ) :
+    (1 - (1 - (1 / 2 : ℝ)) ^ (2 * k + 2) + (1 / 2 : ℝ) ^ (2 * k + 2)) /
+        (2 * ((2 * k : ℝ) + 1) * ((2 * k : ℝ) + 2)) =
+      (1 / 2 : ℝ) / (((2 * k : ℝ) + 1) * ((2 * k : ℝ) + 2)) := by
+  have hhalf : 1 - (1 / 2 : ℝ) = 1 / 2 := by norm_num
+  rw [hhalf, sub_add_cancel]
+  have h2k1 : ((2 * k : ℝ) + 1) ≠ 0 := by positivity
+  have h2k2 : ((2 * k : ℝ) + 2) ≠ 0 := by positivity
+  field_simp [h2k1, h2k2]
+
+/-- Explicit specialization at `x = 1 / 2` for every `k : ℕ`:
+`|M(1/2, q, k) - (1/2) φ(q) q^{2k} / ((2k + 1)(2k + 2))| ≤
+6 * 4^k * τ(q)^2 * q^{2k + 1/2} * (log q + 2)^3`. -/
+theorem abs_lehmerShortIntervalSum_sub_linear_le_at_half {q : ℕ} (hodd : Odd q) (hq : 3 ≤ q)
+    (k : ℕ) :
+    |lehmerShortIntervalSum (1 / 2) q k -
+      (1 / 2 : ℝ) / (((2 * k : ℝ) + 1) * ((2 * k : ℝ) + 2)) *
+        (q.totient : ℝ) * (q : ℝ) ^ (2 * k)| ≤
+      6 * (4 : ℝ) ^ k * (q.divisors.card : ℝ) ^ 2 *
+        (q : ℝ) ^ (2 * (k : ℝ) + 1 / 2) * (Real.log q + 2) ^ 3 := by
+  have h1 := abs_lehmerShortIntervalSum_sub_le (by norm_num : (0 : ℝ) ≤ 1 / 2)
+    (by norm_num : (1 / 2 : ℝ) ≤ 1) hodd hq k
+  rwa [half_main_coeff_eq k] at h1
+
+/-- Exact specialization at `x = 1 / 2` for every `k : ℕ`:
+`M(1/2, q, k) = (1/2) φ(q) q^{2k} / ((2k + 1)(2k + 2)) + O_{k,ε}(q^{2k + 1/2 + ε})`. -/
+theorem exists_abs_lehmerShortIntervalSum_sub_linear_le_at_half {ε : ℝ} (hε : 0 < ε) (k : ℕ) :
+    ∃ C > 0, ∀ q : ℕ, Odd q → 3 ≤ q →
+      |lehmerShortIntervalSum (1 / 2) q k -
+        (1 / 2 : ℝ) / (((2 * k : ℝ) + 1) * ((2 * k : ℝ) + 2)) *
+          (q.totient : ℝ) * (q : ℝ) ^ (2 * k)| ≤
+        C * (q : ℝ) ^ (2 * (k : ℝ) + 1 / 2 + ε) := by
+  obtain ⟨C, hC, hbound⟩ := exists_abs_lehmerShortIntervalSum_sub_le hε k
+  refine ⟨C, hC, fun q hodd hq ↦ ?_⟩
+  have h1 := hbound q hodd hq (1 / 2) (by norm_num) (by norm_num)
+  rwa [half_main_coeff_eq k] at h1
+
 /-- Exact specialization at `(k, x) = (1, 1/2)`:
 `M(1/2, q, 1) = (1/2) φ(q) q^2 / ((2 * 1 + 1)(2 * 1 + 2)) + O_ε(q^{2 + 1/2 + ε})`. -/
 theorem exists_abs_lehmerShortIntervalSum_sub_linear_le_at_half_one {ε : ℝ} (hε : 0 < ε) :
@@ -349,15 +389,7 @@ theorem exists_abs_lehmerShortIntervalSum_sub_linear_le_at_half_one {ε : ℝ} (
         (1 / 2 : ℝ) / (((2 * (1 : ℕ) : ℝ) + 1) * ((2 * (1 : ℕ) : ℝ) + 2)) *
           (q.totient : ℝ) * (q : ℝ) ^ (2 * 1)| ≤
         C * (q : ℝ) ^ (2 * (1 : ℝ) + 1 / 2 + ε) := by
-  obtain ⟨C, hC, hbound⟩ := exists_abs_lehmerShortIntervalSum_sub_le hε 1
-  refine ⟨C, hC, fun q hodd hq ↦ ?_⟩
-  have h1 := hbound q hodd hq (1 / 2) (by norm_num) (by norm_num)
-  have hcoeff : (1 - (1 - (1 / 2 : ℝ)) ^ (2 * 1 + 2) + (1 / 2 : ℝ) ^ (2 * 1 + 2)) /
-      (2 * ((2 * (1 : ℕ) : ℝ) + 1) * ((2 * (1 : ℕ) : ℝ) + 2)) =
-      (1 / 2 : ℝ) / (((2 * (1 : ℕ) : ℝ) + 1) * ((2 * (1 : ℕ) : ℝ) + 2)) := by
-    norm_num
-  rw [hcoeff] at h1
-  simpa using h1
+  simpa using exists_abs_lehmerShortIntervalSum_sub_linear_le_at_half hε 1
 
 /-- Exact specialization at `k = 0` for all `0 ≤ x ≤ 1`:
 `M(x, q, 0) = x φ(q) / 2 + O_ε(q^{1/2 + ε})`. -/

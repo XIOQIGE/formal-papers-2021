@@ -161,13 +161,13 @@ lemma p2MatXi_def (sys : ActiveRISSystem) :
 
 /-- Effective RIS signal power budget `P_m^max = P_A^max - ||Ψ||_F^2 σ_v^2`. -/
 def p2MaxPower (sys : ActiveRISSystem) (Ψ : Matrix (Fin sys.N) (Fin sys.N) ℂ) : ℝ :=
-  sys.P_a_max - frobNormSq Ψ * sys.σvsq
+  sys.pAMax - frobNormSq Ψ * sys.σvsq
 
 lemma p2MaxPower_def (sys : ActiveRISSystem) :
-    p2MaxPower sys = fun Ψ ↦ sys.P_a_max - frobNormSq Ψ * sys.σvsq := by rfl
+    p2MaxPower sys = fun Ψ ↦ sys.pAMax - frobNormSq Ψ * sys.σvsq := by rfl
 
 @[simp] lemma p2MaxPower_apply (sys : ActiveRISSystem) (Ψ : Matrix (Fin sys.N) (Fin sys.N) ℂ) :
-    p2MaxPower sys Ψ = sys.P_a_max - frobNormSq Ψ * sys.σvsq := by rfl
+    p2MaxPower sys Ψ = sys.pAMax - frobNormSq Ψ * sys.σvsq := by rfl
 
 /-- KKT system matrix `A + λ₁ I_{KM} + λ₂ Ξ` for subproblem `(P_2)`. -/
 def p2SystemMatrix (sys : ActiveRISSystem) (Ψ : Matrix (Fin sys.N) (Fin sys.N) ℂ)
@@ -258,7 +258,7 @@ theorem risPower_eq_re_dotProduct_add (sys : ActiveRISSystem)
 -/
 theorem risPower_le_iff_p2MaxPower (sys : ActiveRISSystem)
     (Ψ : Matrix (Fin sys.N) (Fin sys.N) ℂ) (w : Fin sys.K → Fin sys.M → ℂ) :
-    risPower sys Ψ w ≤ sys.P_a_max ↔
+    risPower sys Ψ w ≤ sys.pAMax ↔
       (star (stackVec w) ⬝ᵥ (p2MatXi sys Ψ *ᵥ stackVec w)).re ≤ p2MaxPower sys Ψ := by
   rw [risPower_eq_re_dotProduct_add, p2MaxPower_apply]
   constructor <;> intro h <;> linarith
@@ -350,21 +350,21 @@ theorem p2_kkt_optimal (sys : ActiveRISSystem) (Ψ : Matrix (Fin sys.N) (Fin sys
     (rho : Fin sys.K → ℝ) (varpi : Fin sys.K → ℂ) {w₀ : Fin sys.K → Fin sys.M → ℂ}
     (hfeas : IsFeasible sys Ψ w₀) {lam1 lam2 : ℝ} (hlam1 : 0 ≤ lam1) (hlam2 : 0 ≤ lam2)
     (hstat : p2SystemMatrix sys Ψ varpi lam1 lam2 *ᵥ stackVec w₀ = p2VecB sys Ψ rho varpi)
-    (hcs₁ : lam1 * (bsPower sys w₀ - sys.P_bs_max) = 0)
-    (hcs₂ : lam2 * (risPower sys Ψ w₀ - sys.P_a_max) = 0) :
+    (hcs₁ : lam1 * (bsPower sys w₀ - sys.pBsMax) = 0)
+    (hcs₂ : lam2 * (risPower sys Ψ w₀ - sys.pAMax) = 0) :
     IsFeasible sys Ψ w₀ ∧
       IsMaxOn (fun w ↦ Optimization.hermitianQuadraticObj (p2MatA sys Ψ varpi)
           (p2VecB sys Ψ rho varpi) (stackVec w))
           {w | IsFeasible sys Ψ w} w₀ ∧
         IsMaxOn (fun w ↦ fpSumRate sys Ψ w rho varpi) {w | IsFeasible sys Ψ w} w₀ := by
-  have hcs₁' : lam1 * ((star (stackVec w₀) ⬝ᵥ stackVec w₀).re - sys.P_bs_max) = 0 := by
+  have hcs₁' : lam1 * ((star (stackVec w₀) ⬝ᵥ stackVec w₀).re - sys.pBsMax) = 0 := by
     rwa [← bsPower_eq_re_dotProduct]
   have hcs₂' :
       lam2 * ((star (stackVec w₀) ⬝ᵥ (p2MatXi sys Ψ *ᵥ stackVec w₀)).re -
         p2MaxPower sys Ψ) = 0 := by
     have hsub :
         (star (stackVec w₀) ⬝ᵥ (p2MatXi sys Ψ *ᵥ stackVec w₀)).re - p2MaxPower sys Ψ =
-          risPower sys Ψ w₀ - sys.P_a_max := by
+          risPower sys Ψ w₀ - sys.pAMax := by
       rw [risPower_eq_re_dotProduct_add, p2MaxPower_apply]
       ring
     rwa [hsub]
@@ -395,17 +395,17 @@ and `hcs₁`). -/
 theorem p2OptW_kkt_optimal (sys : ActiveRISSystem) (Ψ : Matrix (Fin sys.N) (Fin sys.N) ℂ)
     (rho : Fin sys.K → ℝ) (varpi : Fin sys.K → ℂ) {lam1 lam2 : ℝ}
     (hlam1 : 0 < lam1) (hlam2 : 0 ≤ lam2)
-    (hris : risPower sys Ψ (p2OptW sys Ψ rho varpi lam1 lam2) ≤ sys.P_a_max)
-    (hcs₁ : lam1 * (bsPower sys (p2OptW sys Ψ rho varpi lam1 lam2) - sys.P_bs_max) = 0)
-    (hcs₂ : lam2 * (risPower sys Ψ (p2OptW sys Ψ rho varpi lam1 lam2) - sys.P_a_max) = 0) :
+    (hris : risPower sys Ψ (p2OptW sys Ψ rho varpi lam1 lam2) ≤ sys.pAMax)
+    (hcs₁ : lam1 * (bsPower sys (p2OptW sys Ψ rho varpi lam1 lam2) - sys.pBsMax) = 0)
+    (hcs₂ : lam2 * (risPower sys Ψ (p2OptW sys Ψ rho varpi lam1 lam2) - sys.pAMax) = 0) :
     IsFeasible sys Ψ (p2OptW sys Ψ rho varpi lam1 lam2) ∧
       IsMaxOn (fun w ↦ Optimization.hermitianQuadraticObj (p2MatA sys Ψ varpi)
           (p2VecB sys Ψ rho varpi) (stackVec w))
           {w | IsFeasible sys Ψ w} (p2OptW sys Ψ rho varpi lam1 lam2) ∧
         IsMaxOn (fun w ↦ fpSumRate sys Ψ w rho varpi) {w | IsFeasible sys Ψ w}
           (p2OptW sys Ψ rho varpi lam1 lam2) := by
-  have hbs_eq : bsPower sys (p2OptW sys Ψ rho varpi lam1 lam2) = sys.P_bs_max := by
-    have hsub : bsPower sys (p2OptW sys Ψ rho varpi lam1 lam2) - sys.P_bs_max = 0 :=
+  have hbs_eq : bsPower sys (p2OptW sys Ψ rho varpi lam1 lam2) = sys.pBsMax := by
+    have hsub : bsPower sys (p2OptW sys Ψ rho varpi lam1 lam2) - sys.pBsMax = 0 :=
       (mul_eq_zero.mp hcs₁).resolve_left hlam1.ne'
     linarith
   have hfeas : IsFeasible sys Ψ (p2OptW sys Ψ rho varpi lam1 lam2) :=

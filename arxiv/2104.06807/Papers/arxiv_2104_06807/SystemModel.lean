@@ -68,7 +68,7 @@ Vandendorpe, *"Stochastic geometry analysis of a distance-based JT scheme in C-R
 
 ## Source correspondence
 
-* Section II-A (`\label{sect:system}`, equation (1)): `CRANParameters`, `rrhExclusionUnion`,
+* Section II-A (`main.tex` line 126, equation (1)): `CRANParameters`, `rrhExclusionUnion`,
   `userDeploymentArea`, `isOpen_userDeploymentArea`, `measurableSet_userDeploymentArea`,
   `rrhPointProcessLaw`, `userPointProcessLaw`.
 * Section II-B (equation (2), corrected amplitude scaling $r_{ij}^{-\alpha/2}$) & Appendix D
@@ -107,7 +107,7 @@ Vandendorpe, *"Stochastic geometry analysis of a distance-based JT scheme in C-R
   channel vector by $i$ rather than $j$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_06807
 
@@ -166,8 +166,7 @@ noncomputable def CRANParameters.annulusArea (p : CRANParameters) : ℝ :=
 
 /-- Definitional unfolding of `CRANParameters.annulusArea`. -/
 theorem CRANParameters.annulusArea_def (p : CRANParameters) :
-    p.annulusArea = Real.pi * (p.coopRadius ^ 2 - p.exclRadius ^ 2) :=
-  rfl
+    p.annulusArea = Real.pi * (p.coopRadius ^ 2 - p.exclRadius ^ 2) := by rfl
 
 /-- Strict positivity of the cooperative annulus area $\pi (r_1^2 - r_0^2) > 0$. -/
 theorem CRANParameters.annulusArea_pos (p : CRANParameters) : 0 < p.annulusArea := by
@@ -182,8 +181,7 @@ noncomputable def CRANParameters.rrhMeanCount (p : CRANParameters) : ℝ :=
 
 /-- Definitional unfolding of `CRANParameters.rrhMeanCount`. -/
 theorem CRANParameters.rrhMeanCount_def (p : CRANParameters) :
-    p.rrhMeanCount = p.lambdaR * p.annulusArea :=
-  rfl
+    p.rrhMeanCount = p.lambdaR * p.annulusArea := by rfl
 
 /-- Strict positivity of `CRANParameters.rrhMeanCount`. -/
 theorem CRANParameters.rrhMeanCount_pos (p : CRANParameters) : 0 < p.rrhMeanCount :=
@@ -195,8 +193,7 @@ noncomputable def CRANParameters.userMeanCount (p : CRANParameters) : ℝ :=
 
 /-- Definitional unfolding of `CRANParameters.userMeanCount`. -/
 theorem CRANParameters.userMeanCount_def (p : CRANParameters) :
-    p.userMeanCount = p.lambdaU * p.annulusArea :=
-  rfl
+    p.userMeanCount = p.lambdaU * p.annulusArea := by rfl
 
 /-- Strict positivity of `CRANParameters.userMeanCount`. -/
 theorem CRANParameters.userMeanCount_pos (p : CRANParameters) : 0 < p.userMeanCount :=
@@ -210,8 +207,7 @@ noncomputable def rrhExclusionUnion (r₀ : ℝ) (ψR : Set (EuclideanSpace ℝ 
 
 /-- Definitional unfolding of `rrhExclusionUnion`. -/
 theorem rrhExclusionUnion_def (r₀ : ℝ) (ψR : Set (EuclideanSpace ℝ (Fin 2))) :
-    rrhExclusionUnion r₀ ψR = ⋃ x ∈ ψR, Metric.closedBall x r₀ :=
-  rfl
+    rrhExclusionUnion r₀ ψR = ⋃ x ∈ ψR, Metric.closedBall x r₀ := by rfl
 
 /-- User deployment region $\mathcal{A} = \mathbb{R}^2 \setminus \bigcup_{i \in \Psi_R}
 \mathcal{D}(\mathbf{x}_i, r_0)$ (equation (1) of `arXiv:2104.06807v1`). -/
@@ -221,8 +217,7 @@ noncomputable def userDeploymentArea (r₀ : ℝ) (ψR : Set (EuclideanSpace ℝ
 
 /-- Definitional unfolding of `userDeploymentArea`. -/
 theorem userDeploymentArea_def (r₀ : ℝ) (ψR : Set (EuclideanSpace ℝ (Fin 2))) :
-    userDeploymentArea r₀ ψR = (rrhExclusionUnion r₀ ψR)ᶜ :=
-  rfl
+    userDeploymentArea r₀ ψR = (rrhExclusionUnion r₀ ψR)ᶜ := by rfl
 
 /-- Pointwise membership in $\mathcal{A}$: a point $y \in \mathbb{R}^2$ lies in
 `userDeploymentArea r₀ ψR` if and only if $r_0 < \mathrm{dist}(y, x)$
@@ -308,8 +303,7 @@ noncomputable def rrhPointProcessLaw (p : CRANParameters) :
 
 /-- Definitional unfolding of `rrhPointProcessLaw`. -/
 theorem rrhPointProcessLaw_def (p : CRANParameters) :
-    rrhPointProcessLaw p = poissonConfigMeasure p.lambdaR.toNNReal volume :=
-  rfl
+    rrhPointProcessLaw p = poissonConfigMeasure p.lambdaR.toNNReal volume := by rfl
 
 /-- `rrhPointProcessLaw p` is a probability measure. -/
 instance isProbabilityMeasure_rrhPointProcessLaw (p : CRANParameters) :
@@ -336,8 +330,7 @@ theorem userPointProcessLaw_def (p : CRANParameters)
     (ψR : PointConfig (EuclideanSpace ℝ (Fin 2))) :
     userPointProcessLaw p ψR =
       windowPoissonConfigMeasure p.lambdaU.toNNReal volume
-        (userDeploymentArea p.exclRadius ψR.pts) :=
-  rfl
+        (userDeploymentArea p.exclRadius ψR.pts) := by rfl
 
 /-- `userPointProcessLaw p ψR` is a probability measure for every RRH configuration $\Psi_R$. -/
 instance isProbabilityMeasure_userPointProcessLaw (p : CRANParameters)
@@ -366,8 +359,7 @@ noncomputable def pathLossPower (α r : ℝ) : ℝ :=
   r ^ (-α)
 
 /-- Definitional unfolding of `pathLossPower`. -/
-theorem pathLossPower_def (α r : ℝ) : pathLossPower α r = r ^ (-α) :=
-  rfl
+theorem pathLossPower_def (α r : ℝ) : pathLossPower α r = r ^ (-α) := by rfl
 
 /-- Amplitude path-loss attenuation $r^{-\alpha / 2}$ at Euclidean distance $r$ with exponent
 $\alpha$. -/
@@ -375,8 +367,7 @@ noncomputable def pathLossAmp (α r : ℝ) : ℝ :=
   r ^ (-α / 2)
 
 /-- Definitional unfolding of `pathLossAmp`. -/
-theorem pathLossAmp_def (α r : ℝ) : pathLossAmp α r = r ^ (-α / 2) :=
-  rfl
+theorem pathLossAmp_def (α r : ℝ) : pathLossAmp α r = r ^ (-α / 2) := by rfl
 
 /-- Positivity of `pathLossPower α r` for $r > 0$. -/
 theorem pathLossPower_pos (α : ℝ) {r : ℝ} (hr : 0 < r) : 0 < pathLossPower α r :=
@@ -410,8 +401,7 @@ noncomputable def rayleighFadingLaw (M : ℕ) : Measure (Fin M → ℂ) :=
 
 /-- Definitional unfolding of `rayleighFadingLaw`. -/
 theorem rayleighFadingLaw_def (M : ℕ) :
-    rayleighFadingLaw M = properComplexGaussianMeasure 0 (1 : Matrix (Fin M) (Fin M) ℂ) :=
-  rfl
+    rayleighFadingLaw M = properComplexGaussianMeasure 0 (1 : Matrix (Fin M) (Fin M) ℂ) := by rfl
 
 /-- `rayleighFadingLaw M` is a probability measure. -/
 instance isProbabilityMeasure_rayleighFadingLaw (M : ℕ) :
@@ -466,8 +456,7 @@ noncomputable def vecNormSq {M : ℕ} (v : Fin M → ℂ) : ℝ :=
 
 /-- Definitional unfolding of `vecNormSq`. -/
 theorem vecNormSq_def {M : ℕ} (v : Fin M → ℂ) :
-    vecNormSq v = ∑ k : Fin M, ‖v k‖ ^ 2 :=
-  rfl
+    vecNormSq v = ∑ k : Fin M, ‖v k‖ ^ 2 := by rfl
 
 /-- Nonnegativity of `vecNormSq v`. -/
 theorem vecNormSq_nonneg {M : ℕ} (v : Fin M → ℂ) : 0 ≤ vecNormSq v :=
@@ -535,8 +524,7 @@ def antennaInner {M : ℕ} (u v : Fin M → ℂ) : ℂ :=
 
 /-- Definitional unfolding of `antennaInner`. -/
 theorem antennaInner_def {M : ℕ} (u v : Fin M → ℂ) :
-    antennaInner u v = ∑ k : Fin M, star (u k) * v k :=
-  rfl
+    antennaInner u v = ∑ k : Fin M, star (u k) * v k := by rfl
 
 /-- Self inner product $\mathbf{v}^H \mathbf{v}$ equals the real squared norm `vecNormSq v`. -/
 theorem antennaInner_self {M : ℕ} (v : Fin M → ℂ) :
@@ -554,8 +542,7 @@ noncomputable def channelVec (α : ℝ) (M : ℕ) (h : Fin M → ℂ)
 /-- Definitional unfolding of `channelVec`. -/
 theorem channelVec_def (α : ℝ) (M : ℕ) (h : Fin M → ℂ)
     (x y : EuclideanSpace ℝ (Fin 2)) :
-    channelVec α M h x y = fun k ↦ (pathLossAmp α (dist x y) : ℂ) * h k :=
-  rfl
+    channelVec α M h x y = fun k ↦ (pathLossAmp α (dist x y) : ℂ) * h k := by rfl
 
 /-- Squared norm identity $\|\mathbf{g}_{ij}\|^2 = \|\mathbf{h}_{ij}\|^2 r_{ij}^{-\alpha}$
 for positive link distance $r_{ij} > 0$. -/
@@ -616,14 +603,13 @@ noncomputable def CRANNetwork.coopSetUser (net : CRANNetwork p nR nU) (j : Fin n
 /-- Definitional unfolding of `CRANNetwork.coopSetUser`. -/
 theorem CRANNetwork.coopSetUser_def (net : CRANNetwork p nR nU) (j : Fin nU) :
     net.coopSetUser j =
-      Finset.univ.filter fun i ↦ dist (net.rrhPos i) (net.userPos j) ≤ p.coopRadius :=
-  rfl
+      Finset.univ.filter fun i ↦ dist (net.rrhPos i) (net.userPos j) ≤ p.coopRadius := by rfl
 
 /-- Membership characterization for `CRANNetwork.coopSetUser`. -/
 @[simp, grind =]
 theorem CRANNetwork.mem_coopSetUser_iff (net : CRANNetwork p nR nU) {i : Fin nR} {j : Fin nU} :
     i ∈ net.coopSetUser j ↔ dist (net.rrhPos i) (net.userPos j) ≤ p.coopRadius := by
-  simp [CRANNetwork.coopSetUser_def]
+  simp [net.coopSetUser_def]
 
 /-- Cooperative set
 $\mathcal{C}_{j^*} = \{i \mid \mathrm{dist}(\mathbf{x}_i, \mathbf{y}_{j^*}) \le r_1\}$
@@ -635,14 +621,13 @@ noncomputable def CRANNetwork.coopSetCentric (net : CRANNetwork p nR nU) :
 /-- Definitional unfolding of `CRANNetwork.coopSetCentric`. -/
 theorem CRANNetwork.coopSetCentric_def (net : CRANNetwork p nR nU) :
     net.coopSetCentric =
-      Finset.univ.filter fun i ↦ dist (net.rrhPos i) net.centricUser ≤ p.coopRadius :=
-  rfl
+      Finset.univ.filter fun i ↦ dist (net.rrhPos i) net.centricUser ≤ p.coopRadius := by rfl
 
 /-- Membership characterization for `CRANNetwork.coopSetCentric`. -/
 @[simp, grind =]
 theorem CRANNetwork.mem_coopSetCentric_iff (net : CRANNetwork p nR nU) {i : Fin nR} :
     i ∈ net.coopSetCentric ↔ dist (net.rrhPos i) net.centricUser ≤ p.coopRadius := by
-  simp [CRANNetwork.coopSetCentric_def]
+  simp [net.coopSetCentric_def]
 
 /-- Set $\mathcal{B}_i = \{j \mid \mathrm{dist}(\mathbf{x}_i, \mathbf{y}_j) \le r_1\}$ of
 non-centric users served by RRH $i$ (Section III, Proposition 1). -/
@@ -653,14 +638,13 @@ noncomputable def CRANNetwork.servedUsers (net : CRANNetwork p nR nU) (i : Fin n
 /-- Definitional unfolding of `CRANNetwork.servedUsers`. -/
 theorem CRANNetwork.servedUsers_def (net : CRANNetwork p nR nU) (i : Fin nR) :
     net.servedUsers i =
-      Finset.univ.filter fun j ↦ dist (net.rrhPos i) (net.userPos j) ≤ p.coopRadius :=
-  rfl
+      Finset.univ.filter fun j ↦ dist (net.rrhPos i) (net.userPos j) ≤ p.coopRadius := by rfl
 
 /-- Membership characterization for `CRANNetwork.servedUsers`. -/
 @[simp, grind =]
 theorem CRANNetwork.mem_servedUsers_iff (net : CRANNetwork p nR nU) {i : Fin nR} {j : Fin nU} :
     j ∈ net.servedUsers i ↔ dist (net.rrhPos i) (net.userPos j) ≤ p.coopRadius := by
-  simp [CRANNetwork.servedUsers_def]
+  simp [net.servedUsers_def]
 
 /-- Bipartite association duality: user $j$ belongs to $\mathcal{B}_i$ if and only if RRH $i$
 belongs to $\mathcal{C}_j$. -/
@@ -681,8 +665,7 @@ theorem CRANNetwork.userChannelNormSq_def (net : CRANNetwork p nR nU) (j : Fin n
     net.userChannelNormSq j =
       ∑ i ∈ net.coopSetUser j,
         vecNormSq (channelVec p.pathLossExp p.numAntennas (net.fadingOther i j)
-          (net.rrhPos i) (net.userPos j)) :=
-  rfl
+          (net.rrhPos i) (net.userPos j)) := by rfl
 
 /-- Concatenated cooperative channel squared norm $\|\mathbf{g}_{j^*}\|^2 =
 \sum_{i \in \mathcal{C}_{j^*}} \|\mathbf{g}_{ij^*}\|^2$ for the centric user $j^*$. -/
@@ -696,8 +679,7 @@ theorem CRANNetwork.centricChannelNormSq_def (net : CRANNetwork p nR nU) :
     net.centricChannelNormSq =
       ∑ i ∈ net.coopSetCentric,
         vecNormSq (channelVec p.pathLossExp p.numAntennas (net.fadingCentric i)
-          (net.rrhPos i) net.centricUser) :=
-  rfl
+          (net.rrhPos i) net.centricUser) := by rfl
 
 /-- Maximum ratio transmission (MRT) beamforming vector $\mathbf{w}_{ij} = \mathbf{g}_{ij} /
 \|\mathbf{g}_j\|$ (represented as a column vector in $\mathbb{C}^M$, so $\mathbf{w}_{ij}^H
@@ -713,8 +695,7 @@ theorem CRANNetwork.mrtBeamformer_def (net : CRANNetwork p nR nU) (i : Fin nR) (
     net.mrtBeamformer i j =
       fun k ↦ (((Real.sqrt (net.userChannelNormSq j))⁻¹ : ℝ) : ℂ) *
         channelVec p.pathLossExp p.numAntennas (net.fadingOther i j)
-          (net.rrhPos i) (net.userPos j) k :=
-  rfl
+          (net.rrhPos i) (net.userPos j) k := by rfl
 
 /-- MRT beamforming vector $\mathbf{w}_{ij^*} = \mathbf{g}_{ij^*} / \|\mathbf{g}_{j^*}\|$
 for the centric user $j^*$. -/
@@ -728,8 +709,7 @@ theorem CRANNetwork.centricBeamformer_def (net : CRANNetwork p nR nU) (i : Fin n
     net.centricBeamformer i =
       fun k ↦ (((Real.sqrt net.centricChannelNormSq)⁻¹ : ℝ) : ℂ) *
         channelVec p.pathLossExp p.numAntennas (net.fadingCentric i)
-          (net.rrhPos i) net.centricUser k :=
-  rfl
+          (net.rrhPos i) net.centricUser k := by rfl
 
 /-- **Unit per-user transmit power budget** (equation (6) of `arXiv:2104.06807v1`): whenever
 $\|\mathbf{g}_j\|^2 > 0$, the total power $\sum_{i \in \mathcal{C}_j} \|\mathbf{w}_{ij}\|^2$
@@ -761,8 +741,7 @@ noncomputable def CRANNetwork.perRRHUserPower (net : CRANNetwork p nR nU) (i : F
 
 /-- Definitional unfolding of `CRANNetwork.perRRHUserPower`. -/
 theorem CRANNetwork.perRRHUserPower_def (net : CRANNetwork p nR nU) (i : Fin nR) (j : Fin nU) :
-    net.perRRHUserPower i j = vecNormSq (net.mrtBeamformer i j) :=
-  rfl
+    net.perRRHUserPower i j = vecNormSq (net.mrtBeamformer i j) := by rfl
 
 /-- Under MRT beamforming, whenever $\|\mathbf{g}_j\|^2 > 0$, the per-RRH power allocated to RRH $i$
 for user $j$ equals $\|\mathbf{g}_{ij}\|^2 / \|\mathbf{g}_j\|^2$ (`main.tex` line 218). -/
@@ -804,8 +783,7 @@ theorem CRANNetwork.basebandSignal_def (net : CRANNetwork p nR nU) (sCentric : �
         (∑ i ∈ net.coopSetUser j,
           antennaInner (net.mrtBeamformer i j)
             (channelVec p.pathLossExp p.numAntennas (net.fadingCentric i)
-              (net.rrhPos i) net.centricUser)) * sOther j) + noise :=
-  rfl
+              (net.rrhPos i) net.centricUser)) * sOther j) + noise := by rfl
 
 private lemma sum_antennaInner_centricBeamformer_eq_sqrt (net : CRANNetwork p nR nU) :
     ∑ i ∈ net.coopSetCentric,
@@ -890,8 +868,7 @@ theorem CRANNetwork.usefulSignalPower_def (net : CRANNetwork p nR nU) :
       ‖∑ i ∈ net.coopSetCentric,
         antennaInner (net.centricBeamformer i)
           (channelVec p.pathLossExp p.numAntennas (net.fadingCentric i)
-            (net.rrhPos i) net.centricUser)‖ ^ 2 :=
-  rfl
+            (net.rrhPos i) net.centricUser)‖ ^ 2 := by rfl
 
 /-- **Exact useful signal power formula** (equation (32), Appendix D): under MRT beamforming,
 $P_U = \sum_{i \in \mathcal{C}_{j^*}} \|\mathbf{h}_{ij^*}\|^2 r_{ij^*}^{-\alpha}$. -/
@@ -930,8 +907,7 @@ theorem CRANNetwork.interferencePower_def (net : CRANNetwork p nR nU) :
         ‖∑ i ∈ net.coopSetUser j,
           antennaInner (net.mrtBeamformer i j)
             (channelVec p.pathLossExp p.numAntennas (net.fadingCentric i)
-              (net.rrhPos i) net.centricUser)‖ ^ 2 :=
-  rfl
+              (net.rrhPos i) net.centricUser)‖ ^ 2 := by rfl
 
 /-- **Expanded aggregate interference formula** (equation (21), Appendix A):
 $P_I = \sum_{j} \frac{1}{\|\mathbf{g}_j\|^2} \left|\sum_{i \in \mathcal{C}_j}
@@ -975,14 +951,13 @@ theorem CRANNetwork.interferencePower_eq_sum (net : CRANNetwork p nR nU)
     simp [hemp]
 
 /-- Total received power $P_{j^*} = P_U + P_I + N_0$ at the centric user $j^*$ (equation (4),
-`\label{eqn_power}`, `main.tex` line 199). -/
+`main.tex` line 199). -/
 noncomputable def CRANNetwork.totalReceivedPower (net : CRANNetwork p nR nU) : ℝ :=
   net.usefulSignalPower + net.interferencePower + p.noisePower
 
 /-- Definitional unfolding of `CRANNetwork.totalReceivedPower`. -/
 theorem CRANNetwork.totalReceivedPower_def (net : CRANNetwork p nR nU) :
-    net.totalReceivedPower = net.usefulSignalPower + net.interferencePower + p.noisePower :=
-  rfl
+    net.totalReceivedPower = net.usefulSignalPower + net.interferencePower + p.noisePower := by rfl
 
 /-- Nonnegativity of `CRANNetwork.totalReceivedPower`. -/
 theorem CRANNetwork.totalReceivedPower_nonneg (net : CRANNetwork p nR nU) :
@@ -998,8 +973,7 @@ noncomputable def CRANNetwork.sinr (net : CRANNetwork p nR nU) : ℝ :=
 
 /-- Definitional unfolding of `CRANNetwork.sinr`. -/
 theorem CRANNetwork.sinr_def (net : CRANNetwork p nR nU) :
-    net.sinr = net.usefulSignalPower / (net.interferencePower + p.noisePower) :=
-  rfl
+    net.sinr = net.usefulSignalPower / (net.interferencePower + p.noisePower) := by rfl
 
 /-- Nonnegativity of `CRANNetwork.sinr`. -/
 theorem CRANNetwork.sinr_nonneg (net : CRANNetwork p nR nU) : 0 ≤ net.sinr := by
@@ -1011,7 +985,7 @@ theorem CRANNetwork.sinr_nonneg (net : CRANNetwork p nR nU) : 0 ≤ net.sinr := 
 
 /-- Canonical intended-domain parameters ($M = 2$, $r_0 = 1\,\mathrm{m}$, $r_1 = 100\,\mathrm{m}$,
 $\alpha = 3$, $N_0 = 1$, $\lambda_R = 10^{-4}$, $\lambda_U = 10^{-4}$). -/
-noncomputable def benchmarkCRANParameters : CRANParameters where
+@[expose] noncomputable def benchmarkCRANParameters : CRANParameters where
   lambdaR := 1e-4
   lambdaU := 1e-4
   numAntennas := 2

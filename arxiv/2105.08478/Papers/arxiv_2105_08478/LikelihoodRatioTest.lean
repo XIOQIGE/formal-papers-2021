@@ -11,12 +11,12 @@ module
 -/
 
 public import PaperLib.InformationTheory.KullbackLeibler.DivergenceBounds
-public import PaperLib.InformationTheory.KullbackLeibler.ProductTotalVariation
 public import Mathlib.Probability.Distributions.Binomial
 public import Papers.arxiv_2105_08478.AffinityBounds
 public import Papers.arxiv_2105_08478.GraphLaw
 public import Papers.arxiv_2105_08478.ParamSpace
 
+import PaperLib.InformationTheory.KullbackLeibler.ProductTotalVariation
 import Mathlib.MeasureTheory.Measure.Prod
 
 /-!
@@ -45,8 +45,7 @@ for `arXiv:2105.08478v1`, proved under standard Lean axioms.
 ## Source correspondence
 
 - Disagreement edge counts, joint Binomial laws, likelihood ratio, and pairwise testing power
-  (Appendix B): `\label{app:PBMtests}`, and
-  `\label{lem:testingpower}`.
+  (Appendix B, `withmorepriors.tex:1501-1570`, and Lemma B.1, `withmorepriors.tex:1561-1569`).
 -/
 
 public section

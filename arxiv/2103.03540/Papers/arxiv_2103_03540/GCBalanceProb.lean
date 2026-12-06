@@ -57,32 +57,32 @@ uniform probability measures:
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.03540».sixTupleGCCountFreq`, `Papers.«arxiv-2103.03540».sixTupleGCProb`,
-  `Papers.«arxiv-2103.03540».sixTupleGCPolynomial`, `Papers.«arxiv-2103.03540».strandGCDistPoly`,
-  `Papers.«arxiv-2103.03540».strandGCProbCoeff`,
-  `Papers.«arxiv-2103.03540».singleIterGCBalanceProb`,
-  `Papers.«arxiv-2103.03540».multiIterGCBalanceProb`,
-  `Papers.«arxiv-2103.03540».exactStrandGCDistPoly`,
-  `Papers.«arxiv-2103.03540».exactSingleIterGCBalanceProb`,
-  `Papers.«arxiv-2103.03540».centeredSingleIterGCBalanceProb`,
-  `Papers.«arxiv-2103.03540».centeredMultiIterGCBalanceProb`,
-  `Papers.«arxiv-2103.03540».exactSingleIterGCBalanceProb_eq_singleIterGCBalanceProb_of_dvd`,
-  `Papers.«arxiv-2103.03540».centeredSingleIterGCBalanceProb_eq_singleIterGCBalanceProb_of_dvd`
-- `Papers.«arxiv-2103.03540».uniformBlock11Measure`,
-  `Papers.«arxiv-2103.03540».encodeBlocks11`,
-  `Papers.«arxiv-2103.03540».strandGCCount`,
-  `Papers.«arxiv-2103.03540».strandPrefix`,
-  `Papers.«arxiv-2103.03540».pgf_strandGCCount`,
-  `Papers.«arxiv-2103.03540».prob_strandGCCount_eq_coeff`,
-  `Papers.«arxiv-2103.03540».prob_isGCBalanced_blocks11_eq`,
-  `Papers.«arxiv-2103.03540».prob_strandPrefix_gcCount_eq_coeff`,
-  `Papers.«arxiv-2103.03540».prob_isGCBalanced_strandPrefix_eq`,
-  `Papers.«arxiv-2103.03540».prob_exists_multiTrial_eq`
+- `Papers.arxiv_2103_03540.sixTupleGCCountFreq`, `Papers.arxiv_2103_03540.sixTupleGCProb`,
+  `Papers.arxiv_2103_03540.sixTupleGCPolynomial`, `Papers.arxiv_2103_03540.strandGCDistPoly`,
+  `Papers.arxiv_2103_03540.strandGCProbCoeff`,
+  `Papers.arxiv_2103_03540.singleIterGCBalanceProb`,
+  `Papers.arxiv_2103_03540.multiIterGCBalanceProb`,
+  `Papers.arxiv_2103_03540.exactStrandGCDistPoly`,
+  `Papers.arxiv_2103_03540.exactSingleIterGCBalanceProb`,
+  `Papers.arxiv_2103_03540.centeredSingleIterGCBalanceProb`,
+  `Papers.arxiv_2103_03540.centeredMultiIterGCBalanceProb`,
+  `Papers.arxiv_2103_03540.exactSingleIterGCBalanceProb_eq_singleIterGCBalanceProb_of_dvd`,
+  `Papers.arxiv_2103_03540.centeredSingleIterGCBalanceProb_eq_singleIterGCBalanceProb_of_dvd`
+- `Papers.arxiv_2103_03540.uniformBlock11Measure`,
+  `Papers.arxiv_2103_03540.encodeBlocks11`,
+  `Papers.arxiv_2103_03540.strandGCCount`,
+  `Papers.arxiv_2103_03540.strandPrefix`,
+  `Papers.arxiv_2103_03540.pgf_strandGCCount`,
+  `Papers.arxiv_2103_03540.prob_strandGCCount_eq_coeff`,
+  `Papers.arxiv_2103_03540.prob_isGCBalanced_blocks11_eq`,
+  `Papers.arxiv_2103_03540.prob_strandPrefix_gcCount_eq_coeff`,
+  `Papers.arxiv_2103_03540.prob_isGCBalanced_strandPrefix_eq`,
+  `Papers.arxiv_2103_03540.prob_exists_multiTrial_eq`
 
 ## Source correspondence
 
-- `arXiv:2103.03540v1`, Section III-C (`\label{section_verification}`), Equations (2)–(4)
-  (`\label{equ_pgc}`, `\label{equ_aj}`, `\label{equ_p}`, lines 853–895) — `sixTupleGCCountFreq`,
+- `arXiv:2103.03540v1`, Section III-C (`main.tex:824–895`), Equations (2)–(4)
+  (`main.tex:853–867`, `main.tex:893–895`) — `sixTupleGCCountFreq`,
   `sixTupleGCProb`, `sixTupleGCPolynomial`, `strandGCDistPoly`, `strandGCProbCoeff`,
   `singleIterGCBalanceProb`, `multiIterGCBalanceProb`, `uniformBlock11Measure`,
   `pgf_strandGCCount`, `prob_strandGCCount_eq_coeff`, `prob_isGCBalanced_blocks11_eq`,
@@ -94,7 +94,7 @@ uniform probability measures:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_03540
 
@@ -104,12 +104,12 @@ open scoped BigOperators Matrix
 
 /-- Number of 11-bit blocks $v \in \{0, \dots, 2047\}$ whose 6-nt image `block11ToDNA6 v` has
 exactly `l` GC bases ($C$ or $G$). -/
-def sixTupleGCCountFreq (l : ℕ) : ℕ :=
+@[expose] def sixTupleGCCountFreq (l : ℕ) : ℕ :=
   (Finset.univ.filter fun v : Fin 2048 ↦ tupleGCCount (block11ToDNA6 v) = l).card
 
 lemma sixTupleGCCountFreq_def (l : ℕ) :
     sixTupleGCCountFreq l =
-      (Finset.univ.filter fun v : Fin 2048 ↦ tupleGCCount (block11ToDNA6 v) = l).card := rfl
+      (Finset.univ.filter fun v : Fin 2048 ↦ tupleGCCount (block11ToDNA6 v) = l).card := by rfl
 
 /-- The GC count of a 6-nt block `block11ToDNA6 v` equals the sum of the GC counts of the two 3-nt
 blocks associated with `(block11ToSymbolPair v).1` and `(block11ToSymbolPair v).2`. -/
@@ -163,7 +163,7 @@ def sixTupleGCProb (l : ℕ) : ℚ :=
   (sixTupleGCCountFreq l : ℚ) / 2048
 
 lemma sixTupleGCProb_def (l : ℕ) :
-    sixTupleGCProb l = (sixTupleGCCountFreq l : ℚ) / 2048 := rfl
+    sixTupleGCProb l = (sixTupleGCCountFreq l : ℚ) / 2048 := by rfl
 
 lemma sixTupleGCCountFreq_nonneg (l : ℕ) : 0 ≤ sixTupleGCProb l := by
   unfold sixTupleGCProb
@@ -218,7 +218,7 @@ noncomputable def sixTupleGCPolynomial : Polynomial ℚ :=
 
 lemma sixTupleGCPolynomial_def :
     sixTupleGCPolynomial =
-      ∑ l ∈ Finset.range 7, Polynomial.C (sixTupleGCProb l) * Polynomial.X ^ l := rfl
+      ∑ l ∈ Finset.range 7, Polynomial.C (sixTupleGCProb l) * Polynomial.X ^ l := by rfl
 
 /-- Generating polynomial $(\sum_{l=0}^6 p_l x^l)^{n/6} = \sum_{j=0}^n a_j x^j$ of the total GC
 base count across $n / 6$ independent 6-nt blocks in a length-$n$ DNA strand (Equation (3)). -/
@@ -226,7 +226,7 @@ noncomputable def strandGCDistPoly (n : ℕ) : Polynomial ℚ :=
   sixTupleGCPolynomial ^ (n / 6)
 
 lemma strandGCDistPoly_def (n : ℕ) :
-    strandGCDistPoly n = sixTupleGCPolynomial ^ (n / 6) := rfl
+    strandGCDistPoly n = sixTupleGCPolynomial ^ (n / 6) := by rfl
 
 /-- Coefficient $a_j = [x^j](\sum_{l=0}^6 p_l x^l)^{n/6}$ representing the probability that the
 total number of GC bases across $n / 6$ independent 6-nt blocks equals $j$ (Equation (3)). -/
@@ -234,7 +234,7 @@ noncomputable def strandGCProbCoeff (n j : ℕ) : ℚ :=
   (strandGCDistPoly n).coeff j
 
 lemma strandGCProbCoeff_def (n j : ℕ) :
-    strandGCProbCoeff n j = (strandGCDistPoly n).coeff j := rfl
+    strandGCProbCoeff n j = (strandGCDistPoly n).coeff j := by rfl
 
 /-- Single-iteration GC-balance probability
 $p(\alpha, n) = \sum_{(1/2 - \alpha) n \le j \le (1/2 + \alpha) n} a_j$ (Equation (4)). -/
@@ -247,7 +247,7 @@ lemma singleIterGCBalanceProb_def (α : ℚ) (n : ℕ) :
     singleIterGCBalanceProb α n =
       ∑ j ∈ (Finset.range (n + 1)).filter
         (fun j : ℕ ↦ (1 / 2 - α) * (n : ℚ) ≤ (j : ℚ) ∧ (j : ℚ) ≤ (1 / 2 + α) * (n : ℚ)),
-        strandGCProbCoeff n j := rfl
+        strandGCProbCoeff n j := by rfl
 
 /-- Cumulative $I$-iteration GC-balance success probability
 $p_{GC}(\alpha, n, I) = 1 - (1 - p(\alpha, n))^I$ (Equation (2)). -/
@@ -255,14 +255,14 @@ noncomputable def multiIterGCBalanceProb (α : ℚ) (n I : ℕ) : ℚ :=
   1 - (1 - singleIterGCBalanceProb α n) ^ I
 
 lemma multiIterGCBalanceProb_def (α : ℚ) (n I : ℕ) :
-    multiIterGCBalanceProb α n I = 1 - (1 - singleIterGCBalanceProb α n) ^ I := rfl
+    multiIterGCBalanceProb α n I = 1 - (1 - singleIterGCBalanceProb α n) ^ I := by rfl
 
 /-- GC count of the first `r` nucleotides of a 6-nt block `block11ToDNA6 v`. -/
 def prefixGCCount (r : ℕ) (v : Fin 2048) : ℕ :=
   gcCount ((List.ofFn (block11ToDNA6 v)).take r)
 
 lemma prefixGCCount_def (r : ℕ) (v : Fin 2048) :
-    prefixGCCount r v = gcCount ((List.ofFn (block11ToDNA6 v)).take r) := rfl
+    prefixGCCount r v = gcCount ((List.ofFn (block11ToDNA6 v)).take r) := by rfl
 
 /-- Exact frequency of 11-bit blocks `v : Fin 2048` whose first `r` nucleotides contain `l` GC
 bases. -/
@@ -271,7 +271,7 @@ def prefixGCCountFreq (r l : ℕ) : ℕ :=
 
 lemma prefixGCCountFreq_def (r l : ℕ) :
     prefixGCCountFreq r l =
-      (Finset.univ.filter fun v : Fin 2048 ↦ prefixGCCount r v = l).card := rfl
+      (Finset.univ.filter fun v : Fin 2048 ↦ prefixGCCount r v = l).card := by rfl
 
 /-- Generating polynomial of the GC count in the first `r` nucleotides of a uniform 11-bit block. -/
 noncomputable def prefixGCPolynomial (r : ℕ) : Polynomial ℚ :=
@@ -280,7 +280,7 @@ noncomputable def prefixGCPolynomial (r : ℕ) : Polynomial ℚ :=
 lemma prefixGCPolynomial_def (r : ℕ) :
     prefixGCPolynomial r =
       ∑ l ∈ Finset.range (r + 1),
-        Polynomial.C ((prefixGCCountFreq r l : ℚ) / 2048) * Polynomial.X ^ l := rfl
+        Polynomial.C ((prefixGCCountFreq r l : ℚ) / 2048) * Polynomial.X ^ l := by rfl
 
 /-- Exact length-$n$ GC-count generating polynomial
 $(\sum_{l=0}^6 p_l x^l)^{\lfloor n/6 \rfloor} \cdot P_{n \bmod 6}(x)$ for a length-$n$ strand
@@ -290,7 +290,7 @@ noncomputable def exactStrandGCDistPoly (n : ℕ) : Polynomial ℚ :=
   sixTupleGCPolynomial ^ (n / 6) * prefixGCPolynomial (n % 6)
 
 lemma exactStrandGCDistPoly_def (n : ℕ) :
-    exactStrandGCDistPoly n = sixTupleGCPolynomial ^ (n / 6) * prefixGCPolynomial (n % 6) := rfl
+    exactStrandGCDistPoly n = sixTupleGCPolynomial ^ (n / 6) * prefixGCPolynomial (n % 6) := by rfl
 
 /-- Exact single-iteration GC-balance probability for an exact length-$n$ strand prefix. -/
 noncomputable def exactSingleIterGCBalanceProb (α : ℚ) (n : ℕ) : ℚ :=
@@ -302,14 +302,14 @@ lemma exactSingleIterGCBalanceProb_def (α : ℚ) (n : ℕ) :
     exactSingleIterGCBalanceProb α n =
       ∑ j ∈ (Finset.range (n + 1)).filter
         (fun j : ℕ ↦ (1 / 2 - α) * (n : ℚ) ≤ (j : ℚ) ∧ (j : ℚ) ≤ (1 / 2 + α) * (n : ℚ)),
-        (exactStrandGCDistPoly n).coeff j := rfl
+        (exactStrandGCDistPoly n).coeff j := by rfl
 
 /-- Exact cumulative $I$-iteration GC-balance probability for an exact length-$n$ strand prefix. -/
 noncomputable def exactMultiIterGCBalanceProb (α : ℚ) (n I : ℕ) : ℚ :=
   1 - (1 - exactSingleIterGCBalanceProb α n) ^ I
 
 lemma exactMultiIterGCBalanceProb_def (α : ℚ) (n I : ℕ) :
-    exactMultiIterGCBalanceProb α n I = 1 - (1 - exactSingleIterGCBalanceProb α n) ^ I := rfl
+    exactMultiIterGCBalanceProb α n I = 1 - (1 - exactSingleIterGCBalanceProb α n) ^ I := by rfl
 
 /-- Centered single-iteration GC-balance probability over the $k = \lfloor n / 6 \rfloor$ full
 6-tuples, summing $[3k - \alpha n, 3k + \alpha n]$ (which coincides identically with
@@ -328,7 +328,7 @@ lemma centeredSingleIterGCBalanceProb_def (α : ℚ) (n : ℕ) :
         (fun j : ℕ ↦
           ((3 * (n / 6) : ℕ) : ℚ) - α * (n : ℚ) ≤ (j : ℚ) ∧
             (j : ℚ) ≤ ((3 * (n / 6) : ℕ) : ℚ) + α * (n : ℚ)),
-        strandGCProbCoeff n j := rfl
+        strandGCProbCoeff n j := by rfl
 
 /-- Cumulative $I$-iteration centered GC-balance probability. -/
 noncomputable def centeredMultiIterGCBalanceProb (α : ℚ) (n I : ℕ) : ℚ :=
@@ -336,7 +336,7 @@ noncomputable def centeredMultiIterGCBalanceProb (α : ℚ) (n I : ℕ) : ℚ :=
 
 lemma centeredMultiIterGCBalanceProb_def (α : ℚ) (n I : ℕ) :
     centeredMultiIterGCBalanceProb α n I =
-      1 - (1 - centeredSingleIterGCBalanceProb α n) ^ I := rfl
+      1 - (1 - centeredSingleIterGCBalanceProb α n) ^ I := by rfl
 
 /-- For prefix length $r = 0$, the prefix GC-count generating polynomial is identically $1$. -/
 lemma prefixGCPolynomial_zero : prefixGCPolynomial 0 = 1 := by
@@ -346,7 +346,7 @@ lemma prefixGCPolynomial_zero : prefixGCPolynomial 0 = 1 := by
     have hfilt :
         (Finset.univ.filter fun v : Fin 2048 ↦ prefixGCCount 0 v = 0) = Finset.univ := by
       ext v
-      have hv : prefixGCCount 0 v = 0 := rfl
+      have hv : prefixGCCount 0 v = 0 := by rfl
       simp [hv]
     rw [hfilt, Finset.card_univ, Fintype.card_fin]
   rw [hfreq]
@@ -411,7 +411,7 @@ noncomputable def uniformBlock11Measure (k : ℕ) :
 
 lemma uniformBlock11Measure_def (k : ℕ) :
     uniformBlock11Measure k =
-      MeasureTheory.Measure.uniformOfFinset (Finset.univ : Finset (Fin k → Fin 2048)) := rfl
+      MeasureTheory.Measure.uniformOfFinset (Finset.univ : Finset (Fin k → Fin 2048)) := by rfl
 
 /-- The $6k$-nt DNA strand obtained by encoding `k` 11-bit blocks via `block11ToDNA6`. -/
 def encodeBlocks11 {k : ℕ} (vs : Fin k → Fin 2048) : List Nucleotide :=

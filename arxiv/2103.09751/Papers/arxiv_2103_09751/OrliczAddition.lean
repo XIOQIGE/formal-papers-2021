@@ -96,7 +96,7 @@ This module formalizes Sections 3 and 4 of *Orlicz version of the mixed width in
   (`exists_sl2_orliczMixedWidthIntegral_ne`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Bornology Filter MeasureTheory Metric Real Set
@@ -244,6 +244,7 @@ private lemma tendstoUniformly_pow_of_bdd {α ι : Type*} {l : Filter ι}
 /-- The $1$-homogeneous directional extension of the Orlicz width addition of $K_1, \dots, K_m$
 under $\varphi : (\mathrm{Fin}\, m \to \mathbb{R}) \to \mathbb{R}$, given by
 `orliczRayRoot φ (fun j ↦ halfWidth (K j) x)`. -/
+@[expose, nolint defsWithUnderscore]
 def orliczWidthExt {n m : ℕ} (φ : (Fin m → ℝ) → ℝ)
     (K : Fin m → Set (EuclideanSpace ℝ (Fin n))) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   orliczRayRoot φ (fun j ↦ halfWidth (K j) x)
@@ -270,6 +271,7 @@ theorem orliczWidthExt_neg {n m : ℕ} (φ : (Fin m → ℝ) → ℝ)
 
 /-- The spherical Orlicz width profile of $K_1, \dots, K_m$ under $\varphi$ on the unit sphere
 $S^{n-1}$. -/
+@[expose, nolint defsWithUnderscore]
 def orliczWidthProfile {n m : ℕ} (φ : (Fin m → ℝ) → ℝ)
     (K : Fin m → Set (EuclideanSpace ℝ (Fin n)))
     (u : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) : ℝ :=
@@ -327,6 +329,7 @@ theorem continuous_orliczWidthProfile {n m : ℕ} {φ : (Fin m → ℝ) → ℝ}
 
 /-- The star-shaped set in $\mathbb{R}^n$ whose radial function on $S^{n-1}$ is
 `orliczWidthProfile φ K`. -/
+@[expose, nolint defsWithUnderscore]
 def orliczWidthStarBody {n m : ℕ} (φ : (Fin m → ℝ) → ℝ)
     (K : Fin m → Set (EuclideanSpace ℝ (Fin n))) : Set (EuclideanSpace ℝ (Fin n)) :=
   Convex.starSetOfSphereFun (orliczWidthProfile φ K)
@@ -352,6 +355,7 @@ theorem radialFun_orliczWidthStarBody {n m : ℕ} {φ : (Fin m → ℝ) → ℝ}
   Convex.radialFun_starSetOfSphereFun (fun v ↦ (orliczWidthProfile_pos hφ hK v).le) u
 
 /-- Separable Orlicz width addition profile corresponding to $\sum_{j=1}^m \varphi_j(x_j)$. -/
+@[expose, nolint defsWithUnderscore]
 def orliczWidthSumProfile {n m : ℕ} (φ : Fin m → ℝ → ℝ)
     (K : Fin m → Set (EuclideanSpace ℝ (Fin n)))
     (u : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) : ℝ :=
@@ -648,6 +652,7 @@ theorem tendstoUniformly_orliczWidthProfile_of_hausdorffDist {n m : ℕ} {φ : (
     exact hη a ha_mem b hb_mem hdist_ab
 
 /-- Orlicz width linear combination profile $b(+_\phi(K, L, \alpha, \beta), u)$ on $S^{n-1}$. -/
+@[expose, nolint defsWithUnderscore]
 def orliczWidthLinearProfile {n : ℕ} (φ₁ φ₂ : ℝ → ℝ) (α β : ℝ)
     (K L : Set (EuclideanSpace ℝ (Fin n)))
     (u : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) : ℝ :=
@@ -695,6 +700,7 @@ theorem continuous_orliczWidthLinearProfile {n : ℕ} {φ₁ φ₂ : ℝ → ℝ
 
 /-- Binary Orlicz width addition profile on $S^{n-1}$, defined as
 `orliczWidthLinearProfile φ₁ φ₂ 1 1 K L u`. -/
+@[expose, nolint defsWithUnderscore]
 def orliczWidthAddProfile {n : ℕ} (φ₁ φ₂ : ℝ → ℝ)
     (K L : Set (EuclideanSpace ℝ (Fin n)))
     (u : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) : ℝ :=
@@ -710,6 +716,7 @@ theorem orliczWidthAddProfile_def {n : ℕ} (φ₁ φ₂ : ℝ → ℝ)
 \varepsilon\, b(K, u)\, b(L, u)$ on $S^{n-1}$, agreeing with
 `orliczWidthLinearProfile φ₁ φ₂ 1 ε K L u` for $\varepsilon > 0$ and `halfWidth K u.1` for
 $\varepsilon \le 0$. -/
+@[expose, nolint defsWithUnderscore]
 def orliczWidthPerturbProfile {n : ℕ} (φ₁ φ₂ : ℝ → ℝ) (ε : ℝ)
     (K L : Set (EuclideanSpace ℝ (Fin n)))
     (u : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) : ℝ :=
@@ -1092,6 +1099,7 @@ theorem hasDerivWithinAt_orliczWidthPerturbProfile_pow {n i : ℕ} (hi : i < n)
 /-- The Orlicz mixed width integral
 $A_{\varphi, i}(K, L) = \frac{1}{n} \int_{S^{n-1}} \varphi\left(\frac{b(L, u)}{b(K, u)}\right)
 b(K, u)^{n - i} \, dS(u)$ of two subsets $K, L \subseteq \mathbb{R}^n$. -/
+@[expose, nolint defsWithUnderscore]
 def orliczMixedWidthIntegral {n : ℕ} (φ : ℝ → ℝ) (i : ℕ)
     (K L : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
   (n : ℝ)⁻¹ * ∫ u : sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
@@ -1272,6 +1280,7 @@ theorem tendsto_widthIntegral_orliczWidthPerturb_of_realizes {n i : ℕ} (hi : i
 
 /-- The $1$-homogeneous directional extension of the perturbed Orlicz width addition of $K$ and $L$,
 defined by `orliczPerturbRoot φ₁ φ₂ ε (halfWidth K x) (halfWidth L x)`. -/
+@[expose, nolint defsWithUnderscore]
 def orliczWidthPerturbExt {n : ℕ} (φ₁ φ₂ : ℝ → ℝ) (ε : ℝ)
     (K L : Set (EuclideanSpace ℝ (Fin n))) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   orliczPerturbRoot φ₁ φ₂ ε (halfWidth K x) (halfWidth L x)

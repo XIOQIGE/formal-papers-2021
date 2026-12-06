@@ -23,7 +23,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 
 This module establishes continuity and global existence of optimal horizontal placements for the
 reduced SNR objective $G(r_{1,h})$, proves the repaired Appendix Lagrangian first-order
-stationarity characterization (``), and proves strict
+stationarity characterization (Eq. (19)), and proves strict
 SNR improvement under excess harvested power together with tightness of the inequality-constrained
 energy-harvesting formulation (`arXiv:2105.00163v1`, Section IV.C and Appendix).
 
@@ -48,14 +48,14 @@ energy-harvesting formulation (`arXiv:2105.00163v1`, Section IV.C and Appendix).
 
 Anchored to `Paper.tex` (`arXiv:2105.00163v1`):
 - Section IV.C (`exists_isMaxOn_reducedSnrFactor_Icc`, `exists_isMaxOn_reducedSnrFactor_univ`,
-  `exists_global_optimal_config` ``).
+  `exists_global_optimal_config`, Proposition 1).
 - Appendix (`risLagrangian`, `hasDerivAt_risLagrangian`, `eq_optAmp_of_lagrangian_stationary`,
   `exists_lagrange_multiplier_optAmp`, `exists_strictly_larger_snr_of_harvestedPower_gt`,
-  `harvestedPower_eq_of_isMax_inequality_constrained` ``).
+  `harvestedPower_eq_of_isMax_inequality_constrained`, Eq. (18)–(19)).
 
 ## Formalization notes
 
-In the Appendix reformulation (`Paper.tex`, ``,
+In the Appendix reformulation (`Paper.tex`, Eq. (18),
 lines 874–878), the harvested-power constraint prints $H(r_{1,h}) \sum_{p,l} A_{p,l}^2 =
 P_{\mathrm{RIS}}$ rather than $H(r_{1,h}) \sum_{p,l} (1 - A_{p,l}^2) = P_{\mathrm{RIS}}$.
 Here `risLagrangian` uses the repaired $(1 - A_{p,l}^2)$ term, and a counterexample to the
@@ -259,7 +259,7 @@ private lemma sq_sum_prod_le_card_mul_sum_sq {mx my : ℕ} (f : Fin mx → Fin m
   rw [Finset.card_univ, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin] at hcs
   simpa only [Fintype.sum_prod_type] using hcs
 
-/-- Repaired Appendix Lagrangian (``):
+/-- Repaired Appendix Lagrangian (Eq. (19)):
 $\Lambda(r_{1,h}, \mathbf{A}, \mu) = F(r_{1,h})\left(\sum_{p,l} A_{p,l}\right)^2 -
 \mu\left(H(r_{1,h})\sum_{p,l}(1 - A_{p,l}^2) - P_{\mathrm{RIS}}\right)$. -/
 noncomputable def AutonomousRISLink.risLagrangian (r1h : ℝ)

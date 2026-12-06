@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xin-long Luo, Hang Xiao, "Generalized
    Continuation Newton Methods and the Trust-Region Updating Strategy for the Underdetermined
-   System", arXiv:2103.05829, https://arxiv.org/abs/2103.05829, DOI:
+   System", arXiv:2103.05829v2, https://arxiv.org/abs/2103.05829, DOI:
    https://doi.org/10.1007/s10915-021-01566-0. Original paper copyright (c) 2021 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,9 +23,9 @@ import Mathlib.Tactic.SplitIfs
 /-!
 # Local Q-Superlinear and Q-Linear Convergence Rates (Theorem 3.2)
 
-Formalization of Section 3 Theorem 3.2 (`\label{LOCSCON}`) from Xin-long Luo and Hang Xiao,
-*Generalized Continuation Newton Methods and the Trust-Region Updating Strategy for the
-Underdetermined System* (`arXiv:2103.05829`), under standard Lean axioms:
+Formalization of Section 3 Theorem 3.2 (`ptctrunle_R1.tex:1176--1184`) from Xin-long Luo and
+Hang Xiao, *Generalized Continuation Newton Methods and the Trust-Region Updating Strategy for the
+Underdetermined System* (`arXiv:2103.05829v2`), under standard Lean axioms:
 
 * **Finite rejected steps**: along any converging trajectory in `Metric.closedBall xStar δ`, both
   `exactJacIter` and `updjk1Iter` accept every step after a finite index `K`.
@@ -35,54 +35,54 @@ Underdetermined System* (`arXiv:2103.05829`), under standard Lean axioms:
   `xHat ∈ B_δ(xStar)` for general `m ≤ n`, and to `xStar` when `m = n` (including `ContDiff ℝ 1`
   specializations).
 * **Local Q-linear convergence for `updjk1Iter` and `alg1LiteralIter`**: under the fixed-threshold
-  rule `\eqref{UPDJK1}`, for every `ρ ∈ (0, 1)` there is a neighborhood `B_r(xStar)` on which
-  `updjk1Iter` and `alg1LiteralIter` converge Q-linearly (`Optimization.ConvergesQLinearlyTo`) to
-  `xHat` (`m ≤ n`) or `xStar` (`m = n`).
+  rule Eq. (28) (`ptctrunle_R1.tex:620--624`), for every `ρ ∈ (0, 1)` there is a neighborhood
+  `B_r(xStar)` on which `updjk1Iter` and `alg1LiteralIter` converge Q-linearly
+  (`Optimization.ConvergesQLinearlyTo`) to `xHat` (`m ≤ n`) or `xStar` (`m = n`).
 * **Local curved-manifold non-vacuity**: a concrete nonlinear smooth system `ℝ² → ℝ¹` with curved
   parabolic zero set exhibiting all standing local assumptions and both convergence rates.
 
 ## Main declarations
 
 * Finite rejected steps:
-  `Papers.«arxiv-2103.05829».exactJacIter_eventually_accepted_of_tendsto_zero`,
-  `Papers.«arxiv-2103.05829».updjk1Iter_eventually_accepted_of_tendsto`.
+  `Papers.arxiv_2103_05829.exactJacIter_eventually_accepted_of_tendsto_zero`,
+  `Papers.arxiv_2103_05829.updjk1Iter_eventually_accepted_of_tendsto`.
 * `exactJacIter` Q-superlinear convergence (trajectory, `m ≤ n`, `m = n`, and `ContDiff ℝ 1`):
-  `Papers.«arxiv-2103.05829».exactJacIter_convergesQSuperlinearlyTo_of_tendsto_zero`,
-  `Papers.«arxiv-2103.05829».exactJacIter_local_superlinear_convergence`,
-  `Papers.«arxiv-2103.05829».exactJacIter_local_superlinear_convergence_square`,
-  `Papers.«arxiv-2103.05829».exactJacIter_local_superlinear_convergence_of_contDiff`,
-  `Papers.«arxiv-2103.05829».exactJacIter_local_superlinear_convergence_square_of_contDiff`.
+  `Papers.arxiv_2103_05829.exactJacIter_convergesQSuperlinearlyTo_of_tendsto_zero`,
+  `Papers.arxiv_2103_05829.exactJacIter_local_superlinear_convergence`,
+  `Papers.arxiv_2103_05829.exactJacIter_local_superlinear_convergence_square`,
+  `Papers.arxiv_2103_05829.exactJacIter_local_superlinear_convergence_of_contDiff`,
+  `Papers.arxiv_2103_05829.exactJacIter_local_superlinear_convergence_square_of_contDiff`.
 * `updjk1Iter` and `alg1LiteralIter` Q-linear convergence (`m ≤ n`, `m = n`, and `ContDiff ℝ 1`):
-  `Papers.«arxiv-2103.05829».updjk1Iter_local_qLinear_convergence`,
-  `Papers.«arxiv-2103.05829».updjk1Iter_local_qLinear_convergence_of_contDiff`,
-  `Papers.«arxiv-2103.05829».updjk1Iter_local_qLinear_convergence_square`,
-  `Papers.«arxiv-2103.05829».updjk1Iter_local_qLinear_convergence_square_of_contDiff`,
-  `Papers.«arxiv-2103.05829».alg1LiteralIter_local_qLinear_convergence`,
-  `Papers.«arxiv-2103.05829».alg1LiteralIter_local_qLinear_convergence_of_contDiff`,
-  `Papers.«arxiv-2103.05829».alg1LiteralIter_local_qLinear_convergence_square`,
-  `Papers.«arxiv-2103.05829».alg1LiteralIter_local_qLinear_convergence_square_of_contDiff`.
+  `Papers.arxiv_2103_05829.updjk1Iter_local_qLinear_convergence`,
+  `Papers.arxiv_2103_05829.updjk1Iter_local_qLinear_convergence_of_contDiff`,
+  `Papers.arxiv_2103_05829.updjk1Iter_local_qLinear_convergence_square`,
+  `Papers.arxiv_2103_05829.updjk1Iter_local_qLinear_convergence_square_of_contDiff`,
+  `Papers.arxiv_2103_05829.alg1LiteralIter_local_qLinear_convergence`,
+  `Papers.arxiv_2103_05829.alg1LiteralIter_local_qLinear_convergence_of_contDiff`,
+  `Papers.arxiv_2103_05829.alg1LiteralIter_local_qLinear_convergence_square`,
+  `Papers.arxiv_2103_05829.alg1LiteralIter_local_qLinear_convergence_square_of_contDiff`.
 * Curved underdetermined non-vacuity witness (`m = 1 < n = 2`):
-  `Papers.«arxiv-2103.05829».exists_curved_underdetermined_local_convergence_witness`.
+  `Papers.arxiv_2103_05829.exists_curved_underdetermined_local_convergence_witness`.
 
 ## Source correspondence
 
-`ptctrunle_R1.tex` (Section 3, lines 1176--1259): `\label{LOCSCON}`,
-`\label{FXKLENA}`, `\label{CAUCHYSQ}`, `\label{RHOUALK}`, `\label{RHOKNALE}`, `\label{EK1VSEK}`.
+`ptctrunle_R1.tex` (Section 3, lines 1176--1259): Theorem 3.2 and Eqs. (59)--(63)
+(`ptctrunle_R1.tex:1176--1259`).
 
 ## Formalization notes
 
-Theorem 3.2 (`\label{LOCSCON}`) in `ptctrunle_R1.tex` claims Q-superlinear convergence to a
-pre-fixed zero `x^*` for Algorithm 1 (`UPDJK1`) when `m ≤ n`. That statement fails in three
-ways formalized in `Counterexamples.lean`: (1) for `m < n`, trajectories converge to an adjacent
-zero `\hat{x} ≠ x^*` on the zero manifold; (2) fixed-threshold Jacobian freezing (`η_1 > 0`)
-reduces `updjk1Iter`/`alg1LiteralIter` to a chord method with strictly positive asymptotic error
-ratio on both `m = n = 1` and `m = 1 < n = 2`; (3) the bound `\eqref{EK1VSEK}` relies on
-`J_k^+ J_k = I`, which holds when `m = n` (not `m < n`) and fails when `J_k ≠ J(x_k)`. Here
-`exactJacIter` (exact Jacobian refresh at every step) achieves Q-superlinear convergence to
+Theorem 3.2 (`ptctrunle_R1.tex:1176--1184`) claims Q-superlinear convergence to a pre-fixed zero
+`x^*` for Algorithm 1 (with Eq. (28)) when `m ≤ n`. That statement fails in three ways
+formalized in `Counterexamples.lean`: (1) for `m < n`, trajectories converge to an adjacent zero
+`\hat{x} ≠ x^*` on the zero manifold; (2) fixed-threshold Jacobian freezing (`η_1 > 0`) reduces
+`updjk1Iter` and `alg1LiteralIter` to a chord method with strictly positive asymptotic error ratio
+on both `m = n = 1` and `m = 1 < n = 2`; (3) the bound Eq. (63) (`ptctrunle_R1.tex:1246--1250`)
+relies on `J_k^+ J_k = I`, which holds when `m = n` (not `m < n`) and fails when `J_k ≠ J(x_k)`.
+Here `exactJacIter` (exact Jacobian refresh at every step) achieves Q-superlinear convergence to
 `\hat{x}` (for `m ≤ n`, via superlinear residual decay and geometric step tails) and to `x^*`
 (for `m = n`), while `updjk1Iter` and `alg1LiteralIter` achieve Q-linear convergence with any
-prescribed rate `ρ ∈ (0, 1)` on a sufficiently small neighborhood. See `Counterexamples.lean`
-and `README.md#formalization-notes`.
+prescribed rate `ρ ∈ (0, 1)` on a sufficiently small neighborhood. See `Counterexamples.lean` and
+`README.md#formalization-notes`.
 -/
 
 public section

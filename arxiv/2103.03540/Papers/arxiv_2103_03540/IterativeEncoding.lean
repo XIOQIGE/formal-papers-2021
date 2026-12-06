@@ -53,46 +53,55 @@ and Algorithm 1), and Section III-D:
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.03540».verifyDNA`, `Papers.«arxiv-2103.03540».AvoidsPrimerPattern`,
-  `Papers.«arxiv-2103.03540».SatisfiesBiochemicalConstraints`
-- `Papers.«arxiv-2103.03540».xorBitList`, `Papers.«arxiv-2103.03540».xorBitListCyclic`,
-  `Papers.«arxiv-2103.03540».xorBlock11`, `Papers.«arxiv-2103.03540».randomizeBlocks11`
-- `Papers.«arxiv-2103.03540».encodeWithSeed11`,
-  `Papers.«arxiv-2103.03540».satisfiesMaxRunLength_three_encodeWithSeed11`,
-  `Papers.«arxiv-2103.03540».iterativeEncodeWithBound`,
-  `Papers.«arxiv-2103.03540».iterativeEncodeWithBound_seed_minimal`,
-  `Papers.«arxiv-2103.03540».iterativeEncode11`,
-  `Papers.«arxiv-2103.03540».iterativeEncode11_satisfies_constraint`,
-  `Papers.«arxiv-2103.03540».iterativeEncode11_seed_minimal`
-- `Papers.«arxiv-2103.03540».decodeDNA3ToSymbol`, `Papers.«arxiv-2103.03540».decodeDNA6ToBlock11`,
-  `Papers.«arxiv-2103.03540».chunkDNA6`, `Papers.«arxiv-2103.03540».decodeSeededDNA11`,
-  `Papers.«arxiv-2103.03540».decodeSeededDNA11_encodeWithSeed11`,
-  `Papers.«arxiv-2103.03540».decodeSeededDNA11_iterativeEncode11`,
-  `Papers.«arxiv-2103.03540».decodeWholeBaseM_encodeWholeBaseM`
+- `Papers.arxiv_2103_03540.verifyDNA`, `Papers.arxiv_2103_03540.AvoidsPrimerPattern`,
+  `Papers.arxiv_2103_03540.SatisfiesBiochemicalConstraints`
+- `Papers.arxiv_2103_03540.xorBitList`, `Papers.arxiv_2103_03540.xorBitListCyclic`,
+  `Papers.arxiv_2103_03540.xorBlock11`, `Papers.arxiv_2103_03540.randomizeBlocks11`
+- `Papers.arxiv_2103_03540.encodeWithSeed11`,
+  `Papers.arxiv_2103_03540.satisfiesMaxRunLength_three_encodeWithSeed11`,
+  `Papers.arxiv_2103_03540.iterativeEncodeWithBound`,
+  `Papers.arxiv_2103_03540.iterativeEncodeWithBound_seed_minimal`,
+  `Papers.arxiv_2103_03540.iterativeEncodeUnbounded`,
+  `Papers.arxiv_2103_03540.iterativeEncodeWithBound_eq_some_iterativeEncodeUnbounded`,
+  `Papers.arxiv_2103_03540.iterativeEncode11`,
+  `Papers.arxiv_2103_03540.iterativeEncode11_satisfies_constraint`,
+  `Papers.arxiv_2103_03540.iterativeEncode11_seed_minimal`
+- `Papers.arxiv_2103_03540.decodeDNA3ToSymbol`, `Papers.arxiv_2103_03540.decodeDNA6ToBlock11`,
+  `Papers.arxiv_2103_03540.chunkDNA6`, `Papers.arxiv_2103_03540.decodeSeededDNA11`,
+  `Papers.arxiv_2103_03540.decodeSeededDNA11_encodeWithSeed11`,
+  `Papers.arxiv_2103_03540.decodeSeededDNA11_iterativeEncode11`,
+  `Papers.arxiv_2103_03540.decodeWholeBaseM_encodeWholeBaseM`
 
 ## Source correspondence
 
-- `arXiv:2103.03540v1`, Section III-A (`\label{randomization}`, lines 656–659) — `xorBitList`,
+- `arXiv:2103.03540v1`, Section III-A (`main.tex:656–659`) — `xorBitList`,
   `xorBitList_self_inverse`, `xorBitListCyclic`, `xorBitListCyclic_self_inverse`, `xorBlock11`,
   `xorBlock11_self_inverse`, `randomizeBlocks11`, `randomizeBlocks11_self_inverse`.
-- `arXiv:2103.03540v1`, Section III-C (`\label{section_verification}`), Definition 3
-  (lines 828–830), Algorithm 1 (`\label{alg_verification}`, lines 832–849), and lines 898–904 —
-  `verifyDNA`, `AvoidsPrimerPattern`, `SatisfiesBiochemicalConstraints`, `encodeWithSeed11`,
+- `arXiv:2103.03540v1`, Section III-C (`main.tex:824–905`), Definition 3 (`main.tex:828–830`),
+  Algorithm 1 (`main.tex:832–849`), and `main.tex:898–904` — `verifyDNA`,
+  `AvoidsPrimerPattern`, `SatisfiesBiochemicalConstraints`, `encodeWithSeed11`,
   `satisfiesMaxRunLength_three_encodeWithSeed11`, `iterativeEncodeWithBound`,
-  `iterativeEncodeWithBound_seed_minimal`, `iterativeEncode11`,
+  `iterativeEncodeWithBound_seed_minimal`, `iterativeEncodeUnbounded`,
+  `iterativeEncodeWithBound_eq_some_iterativeEncodeUnbounded`, `iterativeEncode11`,
   `iterativeEncode11_satisfies_constraint`, `iterativeEncode11_seed_minimal`,
   `exists_iterativeEncode11_biochemical_and_primer`.
-- `arXiv:2103.03540v1`, Section III-D (`\label{section_decoding}`, lines 909–923) —
-  `decodeDNA3ToSymbol`, `decodeDNA6ToBlock11`, `chunkDNA6`, `decodeSeededDNA11`,
+- `arXiv:2103.03540v1`, Section III-D (`main.tex:909–923`) — `decodeDNA3ToSymbol`,
+  `decodeDNA6ToBlock11`, `chunkDNA6`, `decodeSeededDNA11`,
   `decodeSeededDNA11_encodeWithSeed11`, `decodeSeededDNA11_iterativeEncode11`,
   `decodeSeededDNA11WithSource_encodeWithSeed11`, `decodeWholeBaseM_encodeWholeBaseM`.
 
 ## Formalization notes
 
-None.
+In Algorithm 1 (`main.tex:832–849`, `arXiv:2103.03540v1`), the paper writes an unbounded
+`while true` loop incrementing `r ← r + 1` until `Verification(U, (F_partitioned | r))` succeeds,
+while its probabilistic analysis and single-nucleotide seed encoding fix a finite iteration cap `I`
+(specifically `I = 4` in `main.tex:853, 898`). `iterativeEncodeWithBound` models the computable
+`I`-bounded search, `iterativeEncode11` models the practical `I = 4` single-nucleotide seed
+search, and `iterativeEncodeUnbounded` captures terminating runs of the unbounded `while true` loop
+via `Nat.find` (`iterativeEncodeWithBound_eq_some_iterativeEncodeUnbounded`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_03540
 
@@ -100,23 +109,23 @@ open scoped BigOperators Matrix
 
 /-! ## Section III-C: Verification (Definition 3) and Biochemical/Pattern Constraints -/
 
-/-- Verification function checking whether a DNA strand `v` satisfies a decidable constraint
-predicate `U` (Definition 3, lines 828–830). -/
+/-- Definition 3 (`main.tex:828–830`): verification function checking whether a DNA strand `v`
+satisfies a decidable constraint predicate `U`. -/
 def verifyDNA (U : List Nucleotide → Prop) [DecidablePred U] (v : List Nucleotide) : Bool :=
   decide (U v)
 
 lemma verifyDNA_def (U : List Nucleotide → Prop) [DecidablePred U] (v : List Nucleotide) :
-    verifyDNA U v = decide (U v) := rfl
+    verifyDNA U v = decide (U v) := by rfl
 
 @[simp, grind =] lemma verifyDNA_eq_true_iff (U : List Nucleotide → Prop) [DecidablePred U]
     (v : List Nucleotide) :
-    verifyDNA U v = true ↔ U v :=
-  decide_eq_true_iff
+    verifyDNA U v = true ↔ U v := by
+  exact decide_eq_true_iff
 
 @[simp, grind =] lemma verifyDNA_eq_false_iff (U : List Nucleotide → Prop) [DecidablePred U]
     (v : List Nucleotide) :
-    verifyDNA U v = false ↔ ¬ U v :=
-  decide_eq_false_iff_not
+    verifyDNA U v = false ↔ ¬ U v := by
+  exact decide_eq_false_iff_not
 
 /-- Predicate asserting that a DNA payload strand avoids an undesired primer or subpattern
 `primer` as a contiguous infix (Section III-C, lines 903–904). -/
@@ -124,7 +133,8 @@ def AvoidsPrimerPattern (primer payload : List Nucleotide) : Prop :=
   ¬ primer <:+: payload
 
 lemma avoidsPrimerPattern_def (primer payload : List Nucleotide) :
-    AvoidsPrimerPattern primer payload ↔ ¬ primer <:+: payload := Iff.rfl
+    AvoidsPrimerPattern primer payload ↔ ¬ primer <:+: payload := by
+  exact Iff.rfl
 
 /-- Decidability of `AvoidsPrimerPattern`. -/
 instance instDecidableAvoidsPrimerPattern (primer payload : List Nucleotide) :
@@ -137,7 +147,8 @@ def SatisfiesBiochemicalConstraints (α : ℝ) (m : ℕ) (v : List Nucleotide) :
 
 lemma satisfiesBiochemicalConstraints_def (α : ℝ) (m : ℕ) (v : List Nucleotide) :
     SatisfiesBiochemicalConstraints α m v ↔
-      IsGCBalanced α v ∧ SatisfiesMaxRunLength m v := Iff.rfl
+      IsGCBalanced α v ∧ SatisfiesMaxRunLength m v := by
+  exact Iff.rfl
 
 /-! ## Section III-A: Bitwise XOR Randomization -/
 
@@ -146,11 +157,11 @@ def xorBitList (data mask : List Bool) : List Bool :=
   List.zipWith Bool.xor data mask
 
 lemma xorBitList_def (data mask : List Bool) :
-    xorBitList data mask = List.zipWith Bool.xor data mask := rfl
+    xorBitList data mask = List.zipWith Bool.xor data mask := by rfl
 
 @[simp, grind =] lemma length_xorBitList (data mask : List Bool) :
-    (xorBitList data mask).length = min data.length mask.length :=
-  List.length_zipWith
+    (xorBitList data mask).length = min data.length mask.length := by
+  exact List.length_zipWith
 
 /-- Bitwise XOR with a mask of length at least `data.length` is its own inverse. -/
 theorem xorBitList_self_inverse {data mask : List Bool} (h : data.length ≤ mask.length) :
@@ -192,11 +203,11 @@ def xorBlock11 (v mask : Fin 2048) : Fin 2048 :=
   ⟨v.val ^^^ mask.val, Nat.xor_lt_two_pow (n := 11) v.isLt mask.isLt⟩
 
 lemma xorBlock11_def (v mask : Fin 2048) :
-    xorBlock11 v mask = ⟨v.val ^^^ mask.val, Nat.xor_lt_two_pow (n := 11) v.isLt mask.isLt⟩ :=
+    xorBlock11 v mask = ⟨v.val ^^^ mask.val, Nat.xor_lt_two_pow (n := 11) v.isLt mask.isLt⟩ := by
   rfl
 
 @[simp, grind =] lemma val_xorBlock11 (v mask : Fin 2048) :
-    (xorBlock11 v mask).val = v.val ^^^ mask.val := rfl
+    (xorBlock11 v mask).val = v.val ^^^ mask.val := by rfl
 
 /-- Bitwise XOR on 11-bit blocks is an involution for every fixed mask. -/
 @[simp, grind =] lemma xorBlock11_self_inverse (v mask : Fin 2048) :
@@ -207,19 +218,19 @@ lemma xorBlock11_def (v mask : Fin 2048) :
 /-- For any fixed 11-bit mask `mask`, `fun v ↦ xorBlock11 v mask` is a bijection on `Fin 2048`
 (preserving uniform distribution over $\{0, \dots, 2047\}$). -/
 lemma xorBlock11_bijective (mask : Fin 2048) :
-    Function.Bijective (fun v ↦ xorBlock11 v mask) :=
-  Function.Involutive.bijective (fun v ↦ xorBlock11_self_inverse v mask)
+    Function.Bijective (fun v ↦ xorBlock11 v mask) := by
+  exact Function.Involutive.bijective (fun v ↦ xorBlock11_self_inverse v mask)
 
 /-- Blockwise XOR randomization of a sequence of 11-bit blocks against a mask sequence. -/
 def randomizeBlocks11 (blocks masks : List (Fin 2048)) : List (Fin 2048) :=
   List.zipWith xorBlock11 blocks masks
 
 lemma randomizeBlocks11_def (blocks masks : List (Fin 2048)) :
-    randomizeBlocks11 blocks masks = List.zipWith xorBlock11 blocks masks := rfl
+    randomizeBlocks11 blocks masks = List.zipWith xorBlock11 blocks masks := by rfl
 
 @[simp, grind =] lemma length_randomizeBlocks11 (blocks masks : List (Fin 2048)) :
-    (randomizeBlocks11 blocks masks).length = min blocks.length masks.length :=
-  List.length_zipWith
+    (randomizeBlocks11 blocks masks).length = min blocks.length masks.length := by
+  exact List.length_zipWith
 
 /-- Blockwise 11-bit XOR randomization is self-inverse whenever `blocks.length ≤ masks.length`. -/
 theorem randomizeBlocks11_self_inverse {blocks masks : List (Fin 2048)}
@@ -284,16 +295,16 @@ def encodeWithSeed11 (masks : Fin 4 → List (Fin 2048)) (blocks : List (Fin 204
 lemma encodeWithSeed11_def (masks : Fin 4 → List (Fin 2048)) (blocks : List (Fin 2048))
     (r : Fin 4) :
     encodeWithSeed11 masks blocks r =
-      r :: concatBlocks ((randomizeBlocks11 blocks (masks r)).map block11ToDNA6) := rfl
+      r :: concatBlocks ((randomizeBlocks11 blocks (masks r)).map block11ToDNA6) := by rfl
 
 @[simp, grind =] lemma head_encodeWithSeed11 (masks : Fin 4 → List (Fin 2048))
     (blocks : List (Fin 2048)) (r : Fin 4) :
-    (encodeWithSeed11 masks blocks r).head (by simp [encodeWithSeed11]) = r := rfl
+    (encodeWithSeed11 masks blocks r).head (by simp [encodeWithSeed11]) = r := by rfl
 
 @[simp, grind =] lemma tail_encodeWithSeed11 (masks : Fin 4 → List (Fin 2048))
     (blocks : List (Fin 2048)) (r : Fin 4) :
     (encodeWithSeed11 masks blocks r).tail =
-      concatBlocks ((randomizeBlocks11 blocks (masks r)).map block11ToDNA6) := rfl
+      concatBlocks ((randomizeBlocks11 blocks (masks r)).map block11ToDNA6) := by rfl
 
 @[simp, grind =] lemma length_encodeWithSeed11 (masks : Fin 4 → List (Fin 2048))
     (blocks : List (Fin 2048)) (r : Fin 4) :
@@ -319,16 +330,16 @@ theorem satisfiesMaxRunLength_three_tail_encodeWithSeed11 (masks : Fin 4 → Lis
   rw [tail_encodeWithSeed11]
   exact satisfiesMaxRunLength_three_block11ToDNA6 _
 
-/-- General bounded-iteration Algorithm 1 (`\label{alg_verification}`, lines 832–849):
-starting from $r = 0$, test candidate strands `encodeSeed r` for $r = 0, 1, \dots, I - 1$ using
-`verifyDNA U` and return the first `(r, dna)` satisfying `U`. -/
+/-- Algorithm 1 (`main.tex:832–849`), bounded-iteration form: starting from $r = 0$, test
+candidate strands `encodeSeed r` for $r = 0, 1, \dots, I - 1$ using `verifyDNA U` and return the
+first `(r, dna)` satisfying `U`. -/
 def iterativeEncodeWithBound (U : List Nucleotide → Prop) [DecidablePred U]
     (encodeSeed : ℕ → List Nucleotide) (I : ℕ) : Option (ℕ × List Nucleotide) :=
   (List.range I).findSome? fun r ↦
     let dna := encodeSeed r
     if verifyDNA U dna then some (r, dna) else none
 
-/-- Soundness of general Algorithm 1 (`iterativeEncodeWithBound`): any returned pair `(r, dna)`
+/-- Soundness of bounded Algorithm 1 (`iterativeEncodeWithBound`): any returned pair `(r, dna)`
 satisfies `r < I`, `dna = encodeSeed r`, and `U dna`. -/
 theorem iterativeEncodeWithBound_sound {U : List Nucleotide → Prop} [DecidablePred U]
     {encodeSeed : ℕ → List Nucleotide} {I r : ℕ} {dna : List Nucleotide}
@@ -365,7 +376,7 @@ private lemma findSome?_eq_some_minimal {α β : Type*} {f : α → Option β} {
       | zero => exact ha
       | succ j' => exact hprev j' (by omega)
 
-/-- Completeness of general Algorithm 1 (`iterativeEncodeWithBound`): it returns `none` if and
+/-- Completeness of bounded Algorithm 1 (`iterativeEncodeWithBound`): it returns `none` if and
 only if no seed $r < I$ satisfies `U (encodeSeed r)`. -/
 theorem iterativeEncodeWithBound_eq_none_iff (U : List Nucleotide → Prop) [DecidablePred U]
     (encodeSeed : ℕ → List Nucleotide) (I : ℕ) :
@@ -384,7 +395,7 @@ theorem iterativeEncodeWithBound_eq_none_iff (U : List Nucleotide → Prop) [Dec
       (verifyDNA_eq_false_iff U _).mpr (h r (List.mem_range.mp hr))
     simp [hf]
 
-/-- Minimality of the returned seed in general Algorithm 1 (`iterativeEncodeWithBound`): because
+/-- Minimality of the returned seed in bounded Algorithm 1 (`iterativeEncodeWithBound`): because
 Algorithm 1 starts at $r = 0$ and increments $r \leftarrow r + 1$, every strictly smaller seed
 $r' < r$ fails verification `U (encodeSeed r')`. -/
 theorem iterativeEncodeWithBound_seed_minimal {U : List Nucleotide → Prop} [DecidablePred U]
@@ -409,9 +420,60 @@ theorem iterativeEncodeWithBound_seed_minimal {U : List Nucleotide → Prop} [De
   split_ifs at hnone with hU
   exact (verifyDNA_eq_true_iff U _).not.mp hU
 
+/-- Unbounded `while true` specification of Algorithm 1 (`main.tex:832–849`): for any
+terminating input witnessing `h : ∃ r : ℕ, U (encodeSeed r)`, returns the first valid seed
+`r = Nat.find h` and its DNA strand `encodeSeed r`. -/
+noncomputable def iterativeEncodeUnbounded (U : List Nucleotide → Prop) [DecidablePred U]
+    (encodeSeed : ℕ → List Nucleotide) (h : ∃ r : ℕ, U (encodeSeed r)) :
+    ℕ × List Nucleotide :=
+  let r := Nat.find h
+  (r, encodeSeed r)
+
+/-- Soundness of the unbounded Algorithm 1 specification (`iterativeEncodeUnbounded`). -/
+theorem iterativeEncodeUnbounded_sound {U : List Nucleotide → Prop} [DecidablePred U]
+    {encodeSeed : ℕ → List Nucleotide} (h : ∃ r : ℕ, U (encodeSeed r)) :
+    (iterativeEncodeUnbounded U encodeSeed h).2 =
+        encodeSeed (iterativeEncodeUnbounded U encodeSeed h).1 ∧
+      U (iterativeEncodeUnbounded U encodeSeed h).2 := by
+  exact ⟨rfl, Nat.find_spec h⟩
+
+/-- Seed minimality of the unbounded Algorithm 1 specification (`iterativeEncodeUnbounded`). -/
+theorem iterativeEncodeUnbounded_seed_minimal {U : List Nucleotide → Prop} [DecidablePred U]
+    {encodeSeed : ℕ → List Nucleotide} (h : ∃ r : ℕ, U (encodeSeed r)) :
+    ∀ r' < (iterativeEncodeUnbounded U encodeSeed h).1, ¬ U (encodeSeed r') := by
+  exact fun _ hr' ↦ Nat.find_min h hr'
+
+/-- Exact agreement between `iterativeEncodeWithBound` and the unbounded `while true` loop
+`iterativeEncodeUnbounded`: for every terminating input `h : ∃ r, U (encodeSeed r)` and every
+iteration cap `I` exceeding the minimal valid seed, `iterativeEncodeWithBound` returns
+`some (iterativeEncodeUnbounded U encodeSeed h)`. -/
+theorem iterativeEncodeWithBound_eq_some_iterativeEncodeUnbounded
+    {U : List Nucleotide → Prop} [DecidablePred U]
+    {encodeSeed : ℕ → List Nucleotide} (h : ∃ r : ℕ, U (encodeSeed r))
+    {I : ℕ} (hI : (iterativeEncodeUnbounded U encodeSeed h).1 < I) :
+    iterativeEncodeWithBound U encodeSeed I =
+      some (iterativeEncodeUnbounded U encodeSeed h) := by
+  have hnotnone : iterativeEncodeWithBound U encodeSeed I ≠ none := by
+    rw [ne_eq, iterativeEncodeWithBound_eq_none_iff]
+    push Not
+    exact ⟨_, hI, (iterativeEncodeUnbounded_sound h).2⟩
+  cases hres : iterativeEncodeWithBound U encodeSeed I with
+  | none => exact absurd hres hnotnone
+  | some p =>
+    rcases p with ⟨r, dna⟩
+    obtain ⟨_, rfl, hU⟩ := iterativeEncodeWithBound_sound hres
+    have hmin1 := iterativeEncodeWithBound_seed_minimal hres
+    have hmin2 := iterativeEncodeUnbounded_seed_minimal h
+    have hr_eq : r = (iterativeEncodeUnbounded U encodeSeed h).1 := by
+      by_contra hne
+      rcases lt_or_gt_of_ne hne with hlt | hgt
+      · exact hmin2 r hlt hU
+      · exact hmin1 _ hgt (iterativeEncodeUnbounded_sound h).2
+    simp [iterativeEncodeUnbounded, hr_eq]
+
 /-- Iterative encoding search over the four single-nucleotide seeds $r \in \{0, 1, 2, 3\}$
-(Algorithm 1 with $I = 4$), returning the first seed and encoded DNA strand that passes
-`verifyDNA U`. -/
+(Algorithm 1, `main.tex:832–849`, with $I = 4$ as in `main.tex:853, 898`), returning the first
+seed and encoded DNA strand that passes `verifyDNA U`. -/
 def iterativeEncode11 (U : List Nucleotide → Prop) [DecidablePred U]
     (masks : Fin 4 → List (Fin 2048)) (blocks : List (Fin 2048)) :
     Option (Fin 4 × List Nucleotide) :=
@@ -424,7 +486,7 @@ lemma iterativeEncode11_def (U : List Nucleotide → Prop) [DecidablePred U]
     iterativeEncode11 U masks blocks =
       (List.finRange 4).findSome? fun r ↦
         let dna := encodeWithSeed11 masks blocks r
-        if verifyDNA U dna then some (r, dna) else none := rfl
+        if verifyDNA U dna then some (r, dna) else none := by rfl
 
 /-- Soundness of Algorithm 1 (`iterativeEncode11`): whenever `iterativeEncode11` returns
 `some (r, dna)`, `dna` is the encoding of `blocks` under seed `r`, satisfies the target constraint
@@ -509,12 +571,13 @@ def decodeDNA3ToSymbol (w : Fin 3 → Nucleotide) : Option Symbol48 :=
   (List.finRange 48).find? (fun s ↦ decide (greedyDNAMap s = w))
 
 lemma decodeDNA3ToSymbol_def (w : Fin 3 → Nucleotide) :
-    decodeDNA3ToSymbol w = (List.finRange 48).find? (fun s ↦ decide (greedyDNAMap s = w)) := rfl
+    decodeDNA3ToSymbol w = (List.finRange 48).find? (fun s ↦ decide (greedyDNAMap s = w)) := by rfl
 
 /-- `decodeDNA3ToSymbol` is a left inverse of `greedyDNAMap`. -/
 @[simp, grind =] lemma decodeDNA3ToSymbol_greedyDNAMap (s : Symbol48) :
-    decodeDNA3ToSymbol (greedyDNAMap s) = some s :=
-  find?_eq_some_of_injective greedyDNAMap_injective (List.nodup_finRange 48) (List.mem_finRange s)
+    decodeDNA3ToSymbol (greedyDNAMap s) = some s := by
+  exact find?_eq_some_of_injective greedyDNAMap_injective (List.nodup_finRange 48)
+    (List.mem_finRange s)
 
 /-- Inverse lookup decoding a 6-nt block `w : Fin 6 → Nucleotide` back to its 11-bit block value
 `Fin 2048` under `block11ToDNA6`. -/
@@ -523,12 +586,12 @@ def decodeDNA6ToBlock11 (w : Fin 6 → Nucleotide) : Option (Fin 2048) :=
 
 lemma decodeDNA6ToBlock11_def (w : Fin 6 → Nucleotide) :
     decodeDNA6ToBlock11 w =
-      (List.finRange 2048).find? (fun v ↦ decide (block11ToDNA6 v = w)) := rfl
+      (List.finRange 2048).find? (fun v ↦ decide (block11ToDNA6 v = w)) := by rfl
 
 /-- `decodeDNA6ToBlock11` is a left inverse of `block11ToDNA6`. -/
 @[simp, grind =] lemma decodeDNA6ToBlock11_block11ToDNA6 (v : Fin 2048) :
-    decodeDNA6ToBlock11 (block11ToDNA6 v) = some v :=
-  find?_eq_some_of_injective block11ToDNA6_injective
+    decodeDNA6ToBlock11 (block11ToDNA6 v) = some v := by
+  exact find?_eq_some_of_injective block11ToDNA6_injective
     (List.nodup_finRange 2048) (List.mem_finRange v)
 
 /-- Partitioning a DNA strand into 6-nucleotide blocks `Fin 6 → Nucleotide` (returning `none` if
@@ -539,12 +602,12 @@ def chunkDNA6 : List Nucleotide → Option (List (Fin 6 → Nucleotide))
     (chunkDNA6 rest).map (fun ws ↦ ![b₀, b₁, b₂, b₃, b₄, b₅] :: ws)
   | _ => none
 
-@[simp, grind =] lemma chunkDNA6_nil : chunkDNA6 [] = some [] := rfl
+@[simp, grind =] lemma chunkDNA6_nil : chunkDNA6 [] = some [] := by rfl
 
 @[simp, grind =] lemma chunkDNA6_cons6 (b₀ b₁ b₂ b₃ b₄ b₅ : Nucleotide)
     (rest : List Nucleotide) :
     chunkDNA6 (b₀ :: b₁ :: b₂ :: b₃ :: b₄ :: b₅ :: rest) =
-      (chunkDNA6 rest).map (fun ws ↦ ![b₀, b₁, b₂, b₃, b₄, b₅] :: ws) := rfl
+      (chunkDNA6 rest).map (fun ws ↦ ![b₀, b₁, b₂, b₃, b₄, b₅] :: ws) := by rfl
 
 /-- `chunkDNA6` recovers the original list of 6-nt blocks from `concatBlocks ws`. -/
 @[simp, grind =] theorem chunkDNA6_concatBlocks (ws : List (Fin 6 → Nucleotide)) :
@@ -552,7 +615,7 @@ def chunkDNA6 : List Nucleotide → Option (List (Fin 6 → Nucleotide))
   induction ws with
   | nil => rfl
   | cons w ws ih =>
-    have hw : List.ofFn w = [w 0, w 1, w 2, w 3, w 4, w 5] := rfl
+    have hw : List.ofFn w = [w 0, w 1, w 2, w 3, w 4, w 5] := by rfl
     have htuple : ![w 0, w 1, w 2, w 3, w 4, w 5] = w := by
       ext i
       fin_cases i <;> rfl
@@ -587,10 +650,10 @@ lemma decodeSeededDNA11_def (masks : Fin 4 → List (Fin 2048)) (dna : List Nucl
       | r :: payload =>
         (chunkDNA6 payload).bind fun chunks ↦
           (chunks.mapM decodeDNA6ToBlock11).map fun randBlocks ↦
-            randomizeBlocks11 randBlocks (masks r) := rfl
+            randomizeBlocks11 randBlocks (masks r) := by rfl
 
 @[simp, grind =] lemma decodeSeededDNA11_nil (masks : Fin 4 → List (Fin 2048)) :
-    decodeSeededDNA11 masks [] = none := rfl
+    decodeSeededDNA11 masks [] = none := by rfl
 
 /-- Unique decodability of `encodeWithSeed11` (Section III-D, Steps 1–4): whenever the mask
 sequence `masks r` has length at least `blocks.length`, `decodeSeededDNA11` uniquely recovers

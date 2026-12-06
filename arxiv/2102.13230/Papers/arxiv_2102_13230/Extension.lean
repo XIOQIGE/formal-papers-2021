@@ -58,24 +58,23 @@ singleton for every vertex $v \in V$.
     `facetExtension_subset_of_mem`.
   - Observation 2.2: `iInter_facets_containing_eq_singleton`.
   - Lemma 2.3: `facetExtension_singleton_eq_of_extendsToIso`.
-  - Theorem 2.4 (``): `exists_simplicialIso_of_singleton_facetExtension`,
+  - Theorem 2.4: `exists_simplicialIso_of_singleton_facetExtension`,
     `extendsToIso_of_singleton_facetExtension`.
-  - Lemma 2.5 (``):
-    `card_facetExtension_singleton_eq_one_of_bijective_faces`.
-  - Lemma 2.6 (``): `facetExtension_singleton_eq_iInter_triangles`.
-  - Lemma 2.7 (``): `card_iInter_triangles_in_facet_eq_one`.
-  - Lemma 2.8 (``): `card_iInter_edges_in_triangle_eq_one`.
-  - Lemma 2.9 (``): `iInter_triangles_in_facet_eq_iInter_edges_in_triangle`.
+  - Lemma 2.5: `card_facetExtension_singleton_eq_one_of_bijective_faces`.
+  - Lemma 2.6: `facetExtension_singleton_eq_iInter_triangles`.
+  - Lemma 2.7: `card_iInter_triangles_in_facet_eq_one`.
+  - Lemma 2.8: `card_iInter_edges_in_triangle_eq_one`.
+  - Lemma 2.9 (Eq. (2.1)): `iInter_triangles_in_facet_eq_iInter_edges_in_triangle`.
   - Corollary 2.10: `iInter_triangles_in_facet_eq_of_inter_card_three`.
   - Observation 2.11: `exists_ridgeAdjacent_chain_facets_containing`.
-  - Corollary 2.12 (``): `iInter_triangles_in_facet_eq_of_mem`.
+  - Corollary 2.12: `iInter_triangles_in_facet_eq_of_mem`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2102_13230
 
@@ -122,7 +121,8 @@ variable {V : Type*} [DecidableEq V] {K : AbstractSimplicialComplex V}
 /-- In a closed $3$-manifold triangulation, every vertex belongs to at least one $3$-simplex. -/
 theorem exists_facet_mem_of_isThreeManifoldTriangulation (hK : IsThreeManifoldTriangulation K)
     (v : V) : ∃ X : SimplexOfDim K 3, v ∈ X.1 := by
-  have hlink : (link K.toPreAbstractSimplicialComplex {v}).IsCombinatorialSphere 2 := hK.2 v
+  have hlink : (link K.toPreAbstractSimplicialComplex {v}).IsCombinatorialSphere 2 :=
+    (isThreeManifoldTriangulation_iff.mp hK).2 v
   obtain ⟨σ, hσL, hσc⟩ := exists_face_card_eq_of_dimension_eq
     (by rw [hlink.dimension_eq]; rfl : dimension (link K.toPreAbstractSimplicialComplex {v}) =
       (2 : WithBot ℕ∞))
@@ -137,7 +137,7 @@ theorem exists_pair_facets_inter_eq_triangle (hK : IsThreeManifoldTriangulation 
     {Y : SimplexOfDim K 2} {v : V} (hvY : v ∈ Y.1) :
     ∃ X₁ X₂ : SimplexOfDim K 3, v ∈ X₁.1 ∧ v ∈ X₂.1 ∧ X₁.1 ∩ X₂.1 = Y.1 := by
   let L := link K.toPreAbstractSimplicialComplex {v}
-  have hL : L.IsCombinatorialSphere 2 := hK.2 v
+  have hL : L.IsCombinatorialSphere 2 := (isThreeManifoldTriangulation_iff.mp hK).2 v
   have hLcwp : L.IsClosedWeakPseudomanifold 2 := hL.isClosedWeakPseudomanifold
   let ρ := Y.1.erase v
   have hvρ : v ∉ ρ := notMem_erase v Y.1
@@ -235,8 +235,9 @@ theorem facetExtension_singleton_eq_of_extendsToIso (hK : IsThreeManifoldTriangu
   rw [hobs]
   exact ⟨fun h ↦ (h ▸ φ.apply_symm_apply w).symm, fun h ↦ h ▸ φ.symm_apply_apply v⟩
 
-/-- If $F(\{v\})$ and $F^{-1}(\{v'\})$ are singletons for all $v \in V$ and $v' \in V'$, then they
-define mutually inverse simplicial isomorphisms extending $f$. -/
+/-- **Theorem 2.4**: If $F(\{v\})$ and $F^{-1}(\{v'\})$ are singletons for
+all $v \in V$ and $v' \in V'$, then they define mutually inverse simplicial isomorphisms extending
+$f$. -/
 theorem exists_simplicialIso_of_singleton_facetExtension
     (hK : IsThreeManifoldTriangulation K) (hK' : IsThreeManifoldTriangulation K')
     {f : SimplexOfDim K 3 → SimplexOfDim K' 3} (hf : Function.Bijective f)
@@ -294,14 +295,16 @@ theorem exists_simplicialIso_of_singleton_facetExtension
   have hmap_iff : ∀ τ : Finset V, τ.image e ∈ K' ↔ τ ∈ K := by
     intro τ
     refine ⟨fun hτK' ↦ ?_, fun hτK ↦ ?_⟩
-    · obtain ⟨Y', hY'K', hsubY', hY'c⟩ := hK'.1.exists_coface hτK'
+    · obtain ⟨Y', hY'K', hsubY', hY'c⟩ :=
+        (isThreeManifoldTriangulation_iff.mp hK').1.exists_coface hτK'
       let Y : SimplexOfDim K' 3 := ⟨Y', hY'K', hY'c⟩
       have hsubX : τ ⊆ (g Y).1 := by
         rw [← image_subset_image_iff e.injective, himg_facet (g Y), hfg Y]
         exact hsubY'
       exact (K.isRelLowerSet_faces (g Y).2.1).2 hsubX
         (image_nonempty.mp (K'.isRelLowerSet_faces hτK').1)
-    · obtain ⟨X, hXK, hsubX, hXc⟩ := hK.1.exists_coface hτK
+    · obtain ⟨X, hXK, hsubX, hXc⟩ :=
+        (isThreeManifoldTriangulation_iff.mp hK).1.exists_coface hτK
       let X₃ : SimplexOfDim K 3 := ⟨X, hXK, hXc⟩
       have hsubf : τ.image e ⊆ (f X₃).1 := by
         rw [← himg_facet X₃]
@@ -313,9 +316,9 @@ theorem exists_simplicialIso_of_singleton_facetExtension
       map_mem_iff' := fun τ ↦ by simpa [Finset.map_eq_image] using hmap_iff τ }
   exact ⟨φ, hφ₀_eq, hσ₀_eq, himg_facet⟩
 
-/-- A bijection $f : \Delta_3 \to \Delta'_3$ between closed $3$-manifold triangulations extends
-to a simplicial isomorphism whenever $F(\{v\})$ and $F^{-1}(\{v'\})$ are singletons for all
-$v \in V$ and $v' \in V'$. -/
+/-- **Theorem 2.4**: A bijection $f : \Delta_3 \to \Delta'_3$ between closed
+$3$-manifold triangulations extends to a simplicial isomorphism whenever $F(\{v\})$ and
+$F^{-1}(\{v'\})$ are singletons for all $v \in V$ and $v' \in V'$. -/
 theorem extendsToIso_of_singleton_facetExtension
     (hK : IsThreeManifoldTriangulation K) (hK' : IsThreeManifoldTriangulation K')
     {f : SimplexOfDim K 3 → SimplexOfDim K' 3} (hf : Function.Bijective f)
@@ -324,7 +327,7 @@ theorem extendsToIso_of_singleton_facetExtension
     ExtendsToIso f := by
   obtain ⟨φ, _, _, himg⟩ :=
     exists_simplicialIso_of_singleton_facetExtension hK hK' hf hF hFinv
-  exact ⟨φ, himg⟩
+  exact extendsToIso_iff.mpr ⟨φ, himg⟩
 
 end IsomorphismExtension
 
@@ -339,7 +342,15 @@ variable {V V' : Type*} [Fintype V] [DecidableEq V] [Fintype V'] [DecidableEq V'
 $i$-simplices of $K'$ and induces a bijection `SimplexOfDim K i → SimplexOfDim K' i`. -/
 def MapsSimplicesBijectively (f : SimplexOfDim K 3 → SimplexOfDim K' 3) (i : ℕ) : Prop :=
   ∃ h : ∀ X : SimplexOfDim K i, facetExtension f X.1 ∈ simplicesOfDim K' i,
-    Function.Bijective fun X : SimplexOfDim K i ↦ (⟨facetExtension f X.1, h X⟩ : SimplexOfDim K' i)
+    Function.Bijective fun X : SimplexOfDim K i ↦
+      (⟨facetExtension f X.1, mem_simplicesOfDim_iff.mp (h X)⟩ : SimplexOfDim K' i)
+
+theorem mapsSimplicesBijectively_iff (f : SimplexOfDim K 3 → SimplexOfDim K' 3) (i : ℕ) :
+    MapsSimplicesBijectively f i ↔
+      ∃ h : ∀ X : SimplexOfDim K i, facetExtension f X.1 ∈ simplicesOfDim K' i,
+        Function.Bijective fun X : SimplexOfDim K i ↦
+          (⟨facetExtension f X.1, mem_simplicesOfDim_iff.mp (h X)⟩ : SimplexOfDim K' i) := by
+  rfl
 
 /-- Intersection of $F(Y)$ over all $2$-simplices $Y \in \Delta_2$ containing $v$. -/
 noncomputable def triangleInter (f : SimplexOfDim K 3 → SimplexOfDim K' 3) (v : V) : Finset V' := by
@@ -394,8 +405,8 @@ theorem mem_triangleEdgeInter_iff {f : SimplexOfDim K 3 → SimplexOfDim K' 3}
   convert Finset.mem_inf using 1
   simp only [mem_filter, mem_univ, true_and, and_imp]
 
-/-- For every vertex $v \in V$, $F(\{v\})$ equals the intersection of $F(Y)$ over all
-$2$-simplices $Y \in \Delta_2$ containing $v$. -/
+/-- **Lemma 2.6**: For every vertex $v \in V$, $F(\{v\})$ equals the
+intersection of $F(Y)$ over all $2$-simplices $Y \in \Delta_2$ containing $v$. -/
 theorem facetExtension_singleton_eq_iInter_triangles
     (f : SimplexOfDim K 3 → SimplexOfDim K' 3) (v : V) :
     facetExtension f {v} = triangleInter f v := by
@@ -495,9 +506,9 @@ private lemma card_inter_two_triangles_in_four {α : Type*} [DecidableEq α] {S 
     · exact hx₁S
     · exact mem_singleton.mp hy' ▸ hx₂S
 
-/-- When $F$ maps $\Delta_2$ bijectively onto $\Delta'_2$, for any $X \in \Delta_3$ and $v \in X$,
-the intersection of $F(Y)$ over all triangles $Y \in \Delta_2$ with $v \in Y \subseteq X$ has
-cardinality $1$. -/
+/-- **Lemma 2.7**: When $F$ maps $\Delta_2$ bijectively onto $\Delta'_2$, for
+any $X \in \Delta_3$ and $v \in X$, the intersection of $F(Y)$ over all triangles $Y \in \Delta_2$
+with $v \in Y \subseteq X$ has cardinality $1$. -/
 theorem card_iInter_triangles_in_facet_eq_one
     {f : SimplexOfDim K 3 → SimplexOfDim K' 3} (h2 : MapsSimplicesBijectively f 2)
     (X : SimplexOfDim K 3) {v : V} (hvX : v ∈ X.1) :
@@ -547,14 +558,15 @@ theorem card_iInter_triangles_in_facet_eq_one
     (facetExtension_subset_of_mem f (erase_subset a X.1))
     (facetExtension_subset_of_mem f (erase_subset b X.1))
     (facetExtension_subset_of_mem f (erase_subset c X.1))
-    (h2_mem Y₁).2 (h2_mem Y₂).2 (h2_mem Y₃).2
+    (mem_simplicesOfDim_iff.mp (h2_mem Y₁)).2 (mem_simplicesOfDim_iff.mp (h2_mem Y₂)).2
+    (mem_simplicesOfDim_iff.mp (h2_mem Y₃)).2
     (fun h ↦ hY₁₂ (h2_bij.1 (Subtype.ext h)))
     (fun h ↦ hY₁₃ (h2_bij.1 (Subtype.ext h)))
     (fun h ↦ hY₂₃ (h2_bij.1 (Subtype.ext h)))
 
-/-- When $F$ maps $\Delta_1$ and $\Delta_2$ bijectively onto $\Delta'_1$ and $\Delta'_2$, for any
-$Y \in \Delta_2$ and $v \in Y$, the intersection of $F(Z)$ over all edges $Z \in \Delta_1$ with
-$v \in Z \subseteq Y$ has cardinality $1$. -/
+/-- **Lemma 2.8**: When $F$ maps $\Delta_1$ and $\Delta_2$ bijectively onto
+$\Delta'_1$ and $\Delta'_2$, for any $Y \in \Delta_2$ and $v \in Y$, the intersection of $F(Z)$
+over all edges $Z \in \Delta_1$ with $v \in Z \subseteq Y$ has cardinality $1$. -/
 theorem card_iInter_edges_in_triangle_eq_one
     {f : SimplexOfDim K 3 → SimplexOfDim K' 3}
     (h1 : MapsSimplicesBijectively f 1) (h2 : MapsSimplicesBijectively f 2)
@@ -593,15 +605,16 @@ theorem card_iInter_edges_in_triangle_eq_one
     · exact (show Z = Z₁ from Subtype.ext hZ_eq) ▸ hw₁
     · exact (show Z = Z₂ from Subtype.ext (by rw [hZ_eq, mem_singleton.mp hx'])) ▸ hw₂
   rw [heq]
-  exact card_inter_two_facets_in_three (h2_mem Y).2
+  exact card_inter_two_facets_in_three (mem_simplicesOfDim_iff.mp (h2_mem Y)).2
     (facetExtension_mono f (erase_subset a Y.1))
     (facetExtension_mono f (erase_subset b Y.1))
-    (h1_mem Z₁).2 (h1_mem Z₂).2
+    (mem_simplicesOfDim_iff.mp (h1_mem Z₁)).2 (mem_simplicesOfDim_iff.mp (h1_mem Z₂)).2
     (fun h ↦ hZ₁₂ (h1_bij.1 (Subtype.ext h)))
 
-/-- For $v \in Y \subseteq X$ with $Y \in \Delta_2$ and $X \in \Delta_3$, the intersection of
-$F(Z)$ over triangles $Z \in \Delta_2$ ($v \in Z \subseteq X$) equals the intersection of $F(Z)$
-over edges $Z \in \Delta_1$ ($v \in Z \subseteq Y$). -/
+/-- **Lemma 2.9 (Eq. (2.1))**: For $v \in Y \subseteq X$ with
+$Y \in \Delta_2$ and $X \in \Delta_3$, the intersection of $F(Z)$ over triangles $Z \in \Delta_2$
+($v \in Z \subseteq X$) equals the intersection of $F(Z)$ over edges $Z \in \Delta_1$
+($v \in Z \subseteq Y$). -/
 theorem iInter_triangles_in_facet_eq_iInter_edges_in_triangle
     {f : SimplexOfDim K 3 → SimplexOfDim K' 3}
     (h1 : MapsSimplicesBijectively f 1) (h2 : MapsSimplicesBijectively f 2)
@@ -633,10 +646,11 @@ theorem iInter_triangles_in_facet_eq_iInter_edges_in_triangle
     have hFZ_eq : facetExtension f Z.1 = facetExtension f W₁.1 ∩ facetExtension f W₂.1 := by
       refine eq_of_subset_of_card_le
         (subset_inter (facetExtension_mono f hZW₁) (facetExtension_mono f hZW₂)) ?_
-      rw [(h1_mem Z).2, card_inter_two_triangles_in_four (f X).2.2
+      rw [(mem_simplicesOfDim_iff.mp (h1_mem Z)).2, card_inter_two_triangles_in_four (f X).2.2
         (facetExtension_subset_of_mem f (erase_subset p X.1))
         (facetExtension_subset_of_mem f (erase_subset q X.1))
-        (h2_mem W₁).2 (h2_mem W₂).2
+        (mem_simplicesOfDim_iff.mp (h2_mem W₁)).2
+        (mem_simplicesOfDim_iff.mp (h2_mem W₂)).2
         (fun h ↦ hW₁₂ (h2_bij.1 (Subtype.ext h)))]
     rw [hFZ_eq, mem_inter]
     exact ⟨hw W₁ (hZW₁ hvZ) (erase_subset p X.1), hw W₂ (hZW₂ hvZ) (erase_subset q X.1)⟩
@@ -668,7 +682,7 @@ theorem exists_ridgeAdjacent_chain_facets_containing {W : Type*} [DecidableEq W]
     Relation.ReflTransGen
       (fun A B : SimplexOfDim M 3 ↦ v ∈ A.1 ∧ v ∈ B.1 ∧ (A.1 ∩ B.1).card = 3) X Y := by
   let L := link M.toPreAbstractSimplicialComplex {v}
-  have hLp : L.IsPseudomanifold 2 := (hM.2 v).isPseudomanifold
+  have hLp : L.IsPseudomanifold 2 := ((isThreeManifoldTriangulation_iff.mp hM).2 v).isPseudomanifold
   let toL : ∀ Z : SimplexOfDim M 3, v ∈ Z.1 → {σ : Finset W // σ ∈ L ∧ σ.card = 3} :=
     fun Z hvZ ↦
       ⟨Z.1.erase v, mem_link_nonempty.mpr
@@ -705,8 +719,8 @@ theorem exists_ridgeAdjacent_chain_facets_containing {W : Type*} [DecidableEq W]
       rw [hinter, card_insert_of_notMem (fun hv ↦ hv₂ (mem_inter.mp hv).1), hcard2]
   simpa only [hfrom_to X hvX, hfrom_to Y hvY] using hlift _ _ hchain
 
-/-- In a closed $3$-manifold triangulation, the triangle intersection at $v$ is independent of the
-choice of $3$-simplex $X \in \Delta_3$ containing $v$. -/
+/-- **Corollary 2.12**: In a closed $3$-manifold triangulation, the triangle
+intersection at $v$ is independent of the choice of $3$-simplex $X \in \Delta_3$ containing $v$. -/
 theorem iInter_triangles_in_facet_eq_of_mem (hK : IsThreeManifoldTriangulation K)
     {f : SimplexOfDim K 3 → SimplexOfDim K' 3}
     (h1 : MapsSimplicesBijectively f 1) (h2 : MapsSimplicesBijectively f 2)
@@ -719,9 +733,9 @@ theorem iInter_triangles_in_facet_eq_of_mem (hK : IsThreeManifoldTriangulation K
     exact (ih hAB.1).trans
       (iInter_triangles_in_facet_eq_of_inter_card_three h1 h2 hAB.1 hAB.2.1 hAB.2.2)
 
-/-- If $f : \Delta_3 \to \Delta'_3$ is an intersection-preserving map between closed $3$-manifold
-triangulations such that $F$ induces bijections $\Delta_i \to \Delta'_i$ for $1 \le i \le 3$, then
-$F(\{v\})$ is a singleton for every $v \in V$. -/
+/-- **Lemma 2.5**: If $f : \Delta_3 \to \Delta'_3$ is an intersection-preserving
+map between closed $3$-manifold triangulations such that $F$ induces bijections
+$\Delta_i \to \Delta'_i$ for $1 \le i \le 3$, then $F(\{v\})$ is a singleton for every $v \in V$. -/
 theorem card_facetExtension_singleton_eq_one_of_bijective_faces
     (hK : IsThreeManifoldTriangulation K) (_hK' : IsThreeManifoldTriangulation K')
     {f : SimplexOfDim K 3 → SimplexOfDim K' 3} (_hf : IsIntersectionPreserving K K' f)
@@ -736,7 +750,7 @@ theorem card_facetExtension_singleton_eq_one_of_bijective_faces
   rw [facetExtension_singleton_eq_iInter_triangles, mem_triangleInter_iff,
     mem_facetTriangleInter_iff]
   refine ⟨fun hw Y hvY _ ↦ hw Y hvY, fun hw Y hvY ↦ ?_⟩
-  obtain ⟨X, hXK, hYX, hXc⟩ := hK.1.exists_coface Y.2.1
+  obtain ⟨X, hXK, hYX, hXc⟩ := (isThreeManifoldTriangulation_iff.mp hK).1.exists_coface Y.2.1
   let X' : SimplexOfDim K 3 := ⟨X, hXK, hXc⟩
   have hvX' : v ∈ X'.1 := hYX hvY
   have hwX' : w ∈ facetTriangleInter f X' v :=

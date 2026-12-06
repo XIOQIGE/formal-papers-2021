@@ -28,6 +28,10 @@ boundedness of finite convex hulls cited in Section 4.2) of Allamigeon, Katz, an
 
 - `Papers.arxiv_2104_15021.proj0Base`, `proj0`, `proj0P`: Fourier–Motzkin elimination of the
   first coordinate on finite inequality bases and on `Polyhedron R (n + 1)`
+- `Papers.arxiv_2104_15021.polyOfBaseNonemptyBool`, `polySubsetBool`, `polyEquivBool`:
+  computable Fourier–Motzkin decision procedures for `HPoly` inclusion (`poly_subset_boolP`,
+  `poly_subset_boolPn`) and equivalence (`poly_equiv_boolP`), with computable `Decidable`
+  instances `instDecidablePolySubset` and `instDecidablePolyEquiv`
 - `Papers.arxiv_2104_15021.mapPoly`, `in_map_polyP`, `IsBoundedPoly.mapPoly`: image of a
   polyhedron under a linear map `A *ᵥ ·`, constructed via graph embedding and iterated `proj0`
 - `Papers.arxiv_2104_15021.simplexPoly`, `conv`, `in_convP`, `coe_conv`, `compact_conv`:
@@ -38,6 +42,8 @@ boundedness of finite convex hulls cited in Section 4.2) of Allamigeon, Katz, an
 
 ## Source correspondence
 
+- `journalR.tex` lines 172–186 (`poly_subset`, `poly_subsetP`, `poly_subsetPn`, `poly_equiv`,
+  `poly_equivP`)
 - `journalR.tex` lines 222–227 (`proj0`, `Theorem proj0P`)
 - `journalR.tex` lines 229–233 (`map_poly`, `Lemma in_map_polyP`)
 - `journalR.tex` lines 235–236, 754 (`conv`, `Lemma in_convP`, `[segm x & y]`,
@@ -94,8 +100,7 @@ noncomputable def proj0 {R : Type*} [Field R] [LinearOrder R] {n : ℕ}
 
 /-- Defining formula for `proj0`. -/
 theorem proj0_def {R : Type*} [Field R] [LinearOrder R] {n : ℕ} (Q : Polyhedron R (n + 1)) :
-    proj0 Q = polyOfBase (proj0Base (exists_finset_polyOfBase Q).choose) := by
-  rfl
+    proj0 Q = polyOfBase (proj0Base (exists_finset_polyOfBase Q).choose) := by rfl
 
 variable {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R] {n : ℕ}
 
@@ -180,7 +185,7 @@ theorem proj0P (Q : Polyhedron R (n + 1)) (x : Fin n → R) :
 theorem coe_proj0 (Q : Polyhedron R (n + 1)) :
     (proj0 Q : Set (Fin n → R)) = Fin.tail '' (Q : Set (Fin (n + 1) → R)) := by
   ext x
-  simp [proj0P, Set.mem_image]
+  simp [proj0P Q, Set.mem_image]
 
 /-- Monotonicity of `proj0` with respect to polyhedron inclusion. -/
 theorem proj0_mono {Q₁ Q₂ : Polyhedron R (n + 1)} (h : Q₁ ≤ Q₂) :
@@ -191,6 +196,162 @@ theorem proj0_mono {Q₁ Q₂ : Polyhedron R (n + 1)} (h : Q₁ ≤ Q₂) :
   exact ⟨y, h hy, rfl⟩
 
 end Projection
+
+/-! ### Computable Fourier–Motzkin Decision Procedures for `HPoly` -/
+
+section HPolyDecidability
+
+/-- Computable Fourier–Motzkin nonemptiness test for a finite inequality base `B`. -/
+def polyOfBaseNonemptyBool {R : Type*} [Field R] [LinearOrder R] :
+    {k : ℕ} → Finset (LRel R k) → Bool
+  | 0, B => decide (∀ e ∈ B, e.2 ≤ 0)
+  | _ + 1, B => polyOfBaseNonemptyBool (proj0Base B)
+
+/-- Homogenized finite inequality system in `Fin (n + 1) → R` whose feasibility witnesses
+`∃ x ∈ P.toSet, e.1 ⬝ᵥ x < e.2`. -/
+def hpolyWitnessNegBase {R : Type*} [Ring R] [DecidableEq R] {n : ℕ}
+    (P : HPoly R n) (e : LRel R n) : Finset (LRel R (n + 1)) :=
+  insert (Pi.single 0 1, 1)
+    (insert (Fin.cons e.2 (-e.1), 1)
+      ((Finset.univ : Finset (Fin P.m)).image fun i ↦ (Fin.cons (-P.b i) (P.A i), 0)))
+
+/-- Computable Boolean inclusion test on `HPoly R n` via Fourier–Motzkin elimination
+(`poly_subset` in `journalR.tex` line 172). -/
+def polySubsetBool {R : Type*} [Field R] [LinearOrder R] {n : ℕ} (P Q : HPoly R n) : Bool :=
+  decide (∀ i : Fin Q.m, polyOfBaseNonemptyBool (hpolyWitnessNegBase P (Q.A i, Q.b i)) = false)
+
+/-- Computable Boolean equivalence test on `HPoly R n` (`poly_equiv` in `journalR.tex` line 183).
+-/
+def polyEquivBool {R : Type*} [Field R] [LinearOrder R] {n : ℕ} (P Q : HPoly R n) : Bool :=
+  polySubsetBool P Q && polySubsetBool Q P
+
+variable {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R] {n : ℕ}
+
+/-- Exactness of `polyOfBaseNonemptyBool`. -/
+theorem polyOfBaseNonemptyBool_iff :
+    ∀ {k : ℕ} (B : Finset (LRel R k)),
+      polyOfBaseNonemptyBool B = true ↔ (polyOfBase B : Set (Fin k → R)).Nonempty
+  | 0, B => by
+    simp only [polyOfBaseNonemptyBool, decide_eq_true_eq, Set.Nonempty, SetLike.mem_coe,
+      mem_polyOfBase_iff]
+    constructor
+    · intro h
+      refine ⟨0, fun e he ↦ ?_⟩
+      simpa [dotProduct] using h e he
+    · rintro ⟨x, hx⟩ e he
+      have hx0 : x = 0 := Subsingleton.elim x 0
+      simpa [hx0, dotProduct] using hx e he
+  | k + 1, B => by
+    rw [polyOfBaseNonemptyBool, polyOfBaseNonemptyBool_iff (proj0Base B)]
+    constructor
+    · rintro ⟨x, hx⟩
+      obtain ⟨y, hy, _⟩ := (mem_polyOfBase_proj0Base_iff B x).mp hx
+      exact ⟨y, hy⟩
+    · rintro ⟨y, hy⟩
+      exact ⟨Fin.tail y, (mem_polyOfBase_proj0Base_iff B (Fin.tail y)).mpr ⟨y, hy, rfl⟩⟩
+
+private lemma mem_hpolyWitnessNegBase_iff (P : HPoly R n) (e : LRel R n)
+    (y : Fin (n + 1) → R) :
+    y ∈ polyOfBase (hpolyWitnessNegBase P e) ↔
+      1 ≤ y 0 ∧ 1 ≤ e.2 * y 0 - e.1 ⬝ᵥ Fin.tail y ∧
+        ∀ i : Fin P.m, P.b i * y 0 ≤ P.A i ⬝ᵥ Fin.tail y := by
+  rw [mem_polyOfBase_iff]
+  simp only [hpolyWitnessNegBase, Finset.mem_insert, Finset.mem_image, Finset.mem_univ,
+    true_and]
+  constructor
+  · intro hy
+    refine ⟨?_, ?_, fun i ↦ ?_⟩
+    · have h0 := hy _ (Or.inl rfl)
+      simpa [dotProduct_single] using h0
+    · have h1 := hy _ (Or.inr (Or.inl rfl))
+      dsimp only at h1
+      rw [dotProduct_fin_succ, Fin.cons_zero, Fin.tail_cons, neg_dotProduct] at h1
+      linarith
+    · have hi := hy _ (Or.inr (Or.inr ⟨i, rfl⟩))
+      dsimp only at hi
+      rw [dotProduct_fin_succ, Fin.cons_zero, Fin.tail_cons] at hi
+      linarith
+  · rintro ⟨hy0, hy1, hyi⟩ f (rfl | rfl | ⟨i, rfl⟩)
+    · simpa [dotProduct_single] using hy0
+    · dsimp only
+      rw [dotProduct_fin_succ, Fin.cons_zero, Fin.tail_cons, neg_dotProduct]
+      linarith
+    · dsimp only
+      rw [dotProduct_fin_succ, Fin.cons_zero, Fin.tail_cons]
+      have := hyi i
+      linarith
+
+/-- Feasibility of `hpolyWitnessNegBase P e` characterizes `∃ x ∈ P.toSet, e.1 ⬝ᵥ x < e.2`. -/
+theorem nonempty_hpolyWitnessNegBase_iff (P : HPoly R n) (e : LRel R n) :
+    (polyOfBase (hpolyWitnessNegBase P e) : Set (Fin (n + 1) → R)).Nonempty ↔
+      ∃ x ∈ P.toSet, e.1 ⬝ᵥ x < e.2 := by
+  constructor
+  · rintro ⟨y, hy⟩
+    rw [SetLike.mem_coe, mem_hpolyWitnessNegBase_iff] at hy
+    obtain ⟨hy0, hy1, hyi⟩ := hy
+    have ht : 0 < y 0 := lt_of_lt_of_le zero_lt_one hy0
+    refine ⟨(y 0)⁻¹ • Fin.tail y, HPoly.mem_toSet_iff.mpr fun i ↦ ?_, ?_⟩
+    · have hmul : P.A i ⬝ᵥ ((y 0)⁻¹ • Fin.tail y) = (y 0)⁻¹ * (P.A i ⬝ᵥ Fin.tail y) := by
+        rw [dotProduct_smul, smul_eq_mul]
+      have hrow : (P.A *ᵥ ((y 0)⁻¹ • Fin.tail y)) i = (y 0)⁻¹ * (P.A i ⬝ᵥ Fin.tail y) := by
+        simp [Matrix.mulVec]
+      rw [hrow]
+      have hle := mul_le_mul_of_nonneg_left (hyi i) (inv_nonneg.mpr ht.le)
+      rwa [mul_left_comm, inv_mul_cancel₀ ht.ne', mul_one] at hle
+    · rw [dotProduct_smul, smul_eq_mul]
+      have hlt : (y 0)⁻¹ * (e.1 ⬝ᵥ Fin.tail y) < (y 0)⁻¹ * (e.2 * y 0) :=
+        mul_lt_mul_of_pos_left (by linarith) (inv_pos.mpr ht)
+      rwa [mul_left_comm, inv_mul_cancel₀ ht.ne', mul_one] at hlt
+  · rintro ⟨x, hx, hlt⟩
+    let δ : R := e.2 - e.1 ⬝ᵥ x
+    have hδ : 0 < δ := sub_pos.mpr hlt
+    let t : R := max 1 δ⁻¹
+    have ht1 : 1 ≤ t := le_max_left 1 δ⁻¹
+    have htδ : δ⁻¹ ≤ t := le_max_right 1 δ⁻¹
+    refine ⟨Fin.cons t (t • x), ?_⟩
+    rw [SetLike.mem_coe, mem_hpolyWitnessNegBase_iff, Fin.cons_zero, Fin.tail_cons]
+    refine ⟨ht1, ?_, fun i ↦ ?_⟩
+    · rw [dotProduct_smul, smul_eq_mul]
+      have hmul : 1 ≤ t * δ := by
+        calc
+          1 = δ⁻¹ * δ := (inv_mul_cancel₀ hδ.ne').symm
+          _ ≤ t * δ := mul_le_mul_of_nonneg_right htδ hδ.le
+      dsimp [δ] at hmul
+      linarith
+    · rw [dotProduct_smul, smul_eq_mul]
+      have hx' := HPoly.mem_toSet_iff.mp hx i
+      have hmul := mul_le_mul_of_nonneg_left hx' (zero_le_one.trans ht1)
+      simpa [Matrix.mulVec, mul_comm] using hmul
+
+/-- Soundness and completeness of `polySubsetBool` (`poly_subsetP`). -/
+theorem poly_subset_boolP (P Q : HPoly R n) : polySubsetBool P Q = true ↔ polySubset P Q := by
+  rw [polySubsetBool, decide_eq_true_eq, poly_subsetP]
+  simp only [Bool.eq_false_iff, ne_eq, polyOfBaseNonemptyBool_iff,
+    nonempty_hpolyWitnessNegBase_iff, not_exists, not_and, not_lt]
+  constructor
+  · intro h x hx
+    exact HPoly.mem_toSet_iff.mpr fun i ↦ by simpa [Matrix.mulVec] using h i x hx
+  · intro h i x hx
+    simpa [Matrix.mulVec] using HPoly.mem_toSet_iff.mp (h x hx) i
+
+/-- Negated soundness and completeness of `polySubsetBool` (`poly_subsetPn`). -/
+theorem poly_subset_boolPn (P Q : HPoly R n) :
+    polySubsetBool P Q = false ↔ ∃ x, x ∈ P.toSet ∧ x ∉ Q.toSet := by
+  rw [← Bool.not_eq_true, poly_subset_boolP, poly_subsetPn]
+
+/-- Soundness and completeness of `polyEquivBool` (`poly_equivP`). -/
+theorem poly_equiv_boolP (P Q : HPoly R n) : polyEquivBool P Q = true ↔ polyEquiv P Q := by
+  rw [polyEquivBool, Bool.and_eq_true, poly_subset_boolP, poly_subset_boolP, polyEquiv_def]
+
+/-- Computable decidability of H-polyhedron inclusion `polySubset P Q`. -/
+instance instDecidablePolySubset (P Q : HPoly R n) : Decidable (polySubset P Q) :=
+  decidable_of_bool (polySubsetBool P Q) (poly_subset_boolP P Q)
+
+/-- Computable decidability of H-polyhedron equivalence `polyEquiv P Q`. -/
+instance instDecidablePolyEquiv (P Q : HPoly R n) : Decidable (polyEquiv P Q) :=
+  decidable_of_bool (polyEquivBool P Q) (poly_equiv_boolP P Q)
+
+end HPolyDecidability
 
 /-! ### Linear Images `mapPoly` -/
 
@@ -321,7 +482,7 @@ theorem in_map_polyP {k n : ℕ} (A : Matrix (Fin k) (Fin n) R) (P : Polyhedron 
 theorem coe_mapPoly {k n : ℕ} (A : Matrix (Fin k) (Fin n) R) (P : Polyhedron R n) :
     (mapPoly A P : Set (Fin k → R)) = (A *ᵥ ·) '' (P : Set (Fin n → R)) := by
   ext y
-  simp only [SetLike.mem_coe, in_map_polyP, Set.mem_image, eq_comm]
+  simp only [SetLike.mem_coe, in_map_polyP A P, Set.mem_image, eq_comm]
 
 /-- Monotonicity of `mapPoly A` with respect to polyhedron inclusion. -/
 theorem mapPoly_mono {k n : ℕ} (A : Matrix (Fin k) (Fin n) R) {P₁ P₂ : Polyhedron R n}

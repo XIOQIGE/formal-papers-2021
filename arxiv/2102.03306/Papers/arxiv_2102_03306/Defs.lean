@@ -51,17 +51,8 @@ splines and Gaussian processes* (`arXiv:2102.03306`).
 
 ## Source correspondence
 
-* `1note.tex`, lines 105–874 (``,
-  ``, ``, ``,
-  ``, ``, ``, ``,
-  ``, ``, ``,
-  ``, ``, ``,
-  ``, ``, ``,
-  ``, ``, ``,
-  ``, ``, ``,
-  ``, ``, ``, ``,
-  ``, ``, ``,
-  ``, ``, ``).
+* `1note.tex`, lines 105–874 (Eq. (1)–Eq. (15), Eq. (17)–Eq. (27), Example 2.1–Example 2.18,
+  Example 3.1, and Example 4.1–Example 4.4).
 
 ## Formalization Notes
 
@@ -87,7 +78,7 @@ open MeasureTheory Set Real Matrix
 /-! ### 1. Differential Operators and Boundary Conditions (Sections 2.1–2.2) -/
 
 /-- The one-dimensional Laplace differential operator $\mathscr{L} f(t) = -\partial_t^2 f(t) =
--f''(t)$ from Eq. (3) (``, `1note.tex:121`). -/
+-f''(t)$ from Eq. (3) (`1note.tex:121`). -/
 noncomputable def laplaceOp (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   -deriv (deriv f) t
 
@@ -109,8 +100,7 @@ theorem doubleIntegralSolution_apply (a₁ a₂ : ℝ) (h : ℝ → ℝ) (t : �
     doubleIntegralSolution a₁ a₂ h t = -∫ s₁ in a₁..t, ∫ s₂ in a₂..s₁, h s₂ := by rfl
 
 /-- The integral operator $(\mathscr{G} f)(t) = \int_0^1 \mathcal{G}(s, t) f(s)\,\mathrm{d}s$
-associated with a Green's function kernel $\mathcal{G}$ from Eq. (4) (``,
-`1note.tex:136`). -/
+associated with a Green's function kernel $\mathcal{G}$ from Eq. (4) (`1note.tex:136`). -/
 noncomputable def greenIntegralOp (G : ℝ → ℝ → ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..1, G s t * f s
 
@@ -161,8 +151,8 @@ def SatisfiesEqualEndpointDeriv (f : ℝ → ℝ) : Prop :=
 theorem satisfiesEqualEndpointDeriv_iff (f : ℝ → ℝ) :
     SatisfiesEqualEndpointDeriv f ↔ deriv f 0 = deriv f 1 := by rfl
 
-/-- Mixed Dirichlet-Neumann boundary conditions $f(0) = 0 \land f'(1) = 0$ (``,
-`1note.tex:258`). -/
+/-- Mixed Dirichlet-Neumann boundary conditions $f(0) = 0 \land f'(1) = 0$
+(Example 2.7, `1note.tex:258`). -/
 def SatisfiesMixedBoundary (f : ℝ → ℝ) : Prop :=
   f 0 = 0 ∧ deriv f 1 = 0
 
@@ -206,7 +196,7 @@ theorem isOddAboutHalf_iff (f : ℝ → ℝ) :
 /-! ### 2. Explicit Green's Function Kernels (Sections 2.1–2.5 & Section 5) -/
 
 /-- The indicator step kernel $\mathbf{1}_{[s, 1]}(t)$ from Examples 2.1 and 2.2
-(``, `1note.tex:147, 172`). -/
+(`1note.tex:144-174`). -/
 noncomputable def indicatorKernel (s t : ℝ) : ℝ :=
   if s ≤ t ∧ t ≤ 1 then 1 else 0
 
@@ -225,8 +215,8 @@ theorem indicatorKernel_of_lt {s t : ℝ} (hts : t < s) :
   simp [indicatorKernel, h]
 
 /-- The general piecewise-affine Green's function candidate
-$\mathcal{G}(s, t) = -(t - s)\mathbf{1}_{[s, 1]}(t) + a_1(s) t + a_0(s)$ from Example 2.4
-(``, ``, `1note.tex:212`). -/
+$\mathcal{G}(s, t) = -(t - s)\mathbf{1}_{[s, 1]}(t) + a_1(s) t + a_0(s)$ from Example 2.4,
+Eq. (7) (`1note.tex:197-216`). -/
 noncomputable def affineGreenCandidate (a₁ a₀ : ℝ → ℝ) (s t : ℝ) : ℝ :=
   -(t - s) * indicatorKernel s t + a₁ s * t + a₀ s
 
@@ -238,8 +228,7 @@ theorem affineGreenCandidate_apply (a₁ a₀ : ℝ → ℝ) (s t : ℝ) :
     affineGreenCandidate a₁ a₀ s t = -(t - s) * indicatorKernel s t + a₁ s * t + a₀ s := by rfl
 
 /-- The homogeneous Dirichlet Green's function (Brownian bridge covariance)
-$\mathcal{G}(s, t) = \min(s, t) - s t$ from Example 2.5 (``,
-``, `1note.tex:246`). -/
+$\mathcal{G}(s, t) = \min(s, t) - s t$ from Example 2.5, Eq. (8) (`1note.tex:233-250`). -/
 def dirichletGreen (s t : ℝ) : ℝ :=
   min s t - s * t
 
@@ -272,8 +261,7 @@ theorem dirichletGreen_one_left {t : ℝ} (ht : t ≤ 1) : dirichletGreen 1 t = 
   simp [dirichletGreen, min_eq_right ht]
 
 /-- The mixed-boundary Green's function (standard Brownian motion covariance)
-$\mathcal{G}(s, t) = \min(s, t)$ from Example 2.7 (``, ``,
-`1note.tex:268`). -/
+$\mathcal{G}(s, t) = \min(s, t)$ from Example 2.7, Eq. (9) (`1note.tex:257-272`). -/
 def mixedGreen (s t : ℝ) : ℝ :=
   min s t
 
@@ -288,7 +276,7 @@ theorem mixedGreen_comm (s t : ℝ) : mixedGreen s t = mixedGreen t s := by
 
 /-- The balanced periodic Green's function
 $\mathcal{G}(s, t) = \frac{1}{2}|s - t|^2 - \frac{1}{2}|s - t| + \frac{1}{12}$ from Example 2.13
-(``, `1note.tex:479`). -/
+(`1note.tex:463-483`). -/
 noncomputable def balancedPeriodicGreen (s t : ℝ) : ℝ :=
   (1 / 2 : ℝ) * |s - t| ^ 2 - (1 / 2 : ℝ) * |s - t| + 1 / 12
 
@@ -344,8 +332,8 @@ theorem mixedZeroMeanGreen_comm (s t : ℝ) :
   ring
 
 /-- The Dirichlet zero-integral Green's function
-$\mathcal{G}(s, t) = \min(s, t) - s t - 3(1 - s)s(1 - t)t$ from Example 2.16
-(``, `1note.tex:554`). -/
+$\mathcal{G}(s, t) = \min(s, t) - s t - 3(1 - s)s(1 - t)t$ from Example 2.16, Eq. (19)
+(`1note.tex:531-557`). -/
 def dirichletZeroMeanGreen (s t : ℝ) : ℝ :=
   min s t - s * t - 3 * (1 - s) * s * (1 - t) * t
 
@@ -363,8 +351,7 @@ theorem dirichletZeroMeanGreen_comm (s t : ℝ) :
   ring
 
 /-- The second-order polynomial motion Green's function
-$\mathcal{G}(s, t) = \frac{3}{4}(s - 2)s(t - 2)t$ from Example 2.17 (``,
-`1note.tex:579`). -/
+$\mathcal{G}(s, t) = \frac{3}{4}(s - 2)s(t - 2)t$ from Example 2.17 (`1note.tex:560-582`). -/
 noncomputable def polyMotionGreen (s t : ℝ) : ℝ :=
   (3 / 4 : ℝ) * (s - 2) * s * (t - 2) * t
 
@@ -513,8 +500,7 @@ theorem cosineGreenPaperFormula_def (s t : ℝ) :
 
 /-- The general Fourier Green's function series
 $\sum_{i=1}^\infty \frac{1}{2 i^2 \pi^2}(\cos(2 i \pi s)\cos(2 i \pi t) +
-\sin(2 i \pi s)\sin(2 i \pi t))$ from Eq. (13) and Eq. (18) (``,
-``, `1note.tex:328, 471`). -/
+\sin(2 i \pi s)\sin(2 i \pi t))$ from Eq. (13) and Eq. (18) (`1note.tex:328, 471`). -/
 noncomputable def fourierGreenSeries (s t : ℝ) : ℝ :=
   ∑' i : ℕ, (1 / (2 * ((i + 1 : ℕ) : ℝ) ^ 2 * Real.pi ^ 2)) *
     (fourierCosBasis (i + 1) s * fourierCosBasis (i + 1) t +
@@ -528,7 +514,7 @@ theorem fourierGreenSeries_def (s t : ℝ) :
 
 /-- The Dirichlet Fourier Green's function series
 $\sum_{i=1}^\infty \frac{1}{2 i^2 \pi^2}((\cos(2 i \pi s) - 1)(\cos(2 i \pi t) - 1) +
-\sin(2 i \pi s)\sin(2 i \pi t))$ from Example 2.10 (``, `1note.tex:402`). -/
+\sin(2 i \pi s)\sin(2 i \pi t))$ from Example 2.10 (`1note.tex:402`). -/
 noncomputable def dirichletFourierGreenSeries (s t : ℝ) : ℝ :=
   ∑' i : ℕ, (1 / (2 * ((i + 1 : ℕ) : ℝ) ^ 2 * Real.pi ^ 2)) *
     ((fourierCosBasis (i + 1) s - 1) * (fourierCosBasis (i + 1) t - 1) +
@@ -556,7 +542,7 @@ theorem sineGreenSeries_def (s t : ℝ) :
 
 /-- The classical second-order smoothing spline objective functional
 $\sum_{i=1}^m (y_i - \theta(t_i))^2 + \lambda \int_0^1 (\theta''(t))^2\,\mathrm{d}t$ from Eq. (1)
-(``, `1note.tex:106`). -/
+(`1note.tex:106`). -/
 noncomputable def classicalSplineObjective {m : ℕ} (t y : Fin m → ℝ) (lam : ℝ)
     (theta : ℝ → ℝ) : ℝ :=
   (∑ i : Fin m, (y i - theta (t i)) ^ 2) +
@@ -598,8 +584,7 @@ theorem roughnessPenalty_apply (theta : ℝ → ℝ) :
     roughnessPenalty theta = ∫ s in (0 : ℝ)..1, (deriv theta s) ^ 2 := by rfl
 
 /-- The negative log-likelihood $\ell(\theta, \sigma^2) = \frac{m}{2}\log(\sigma^2) +
-\frac{1}{2\sigma^2}\sum_{i=1}^m (y_i - \theta(t_i))^2$ from Eq. (21) (``,
-`1note.tex:622`). -/
+\frac{1}{2\sigma^2}\sum_{i=1}^m (y_i - \theta(t_i))^2$ from Eq. (21) (`1note.tex:622`). -/
 noncomputable def negLogLikelihood {m : ℕ} (t y : Fin m → ℝ) (theta : ℝ → ℝ) (sigmaSq : ℝ) : ℝ :=
   ((m : ℝ) / 2) * Real.log sigmaSq + (1 / (2 * sigmaSq)) * dataFidelity t y theta
 
@@ -614,7 +599,7 @@ theorem negLogLikelihood_apply {m : ℕ} (t y : Fin m → ℝ) (theta : ℝ → 
 
 /-- The first-order penalized log-likelihood functional
 $\ell_\lambda(\theta) = \sum_{i=1}^m (y_i - \theta(t_i))^2 + \lambda P(\theta)$ from Eq. (2) and
-Eq. (22) (``, ``, `1note.tex:112, 630`). -/
+Eq. (22) (`1note.tex:112, 630`). -/
 noncomputable def penalizedLogLikelihood {m : ℕ} (t y : Fin m → ℝ) (lam : ℝ)
     (theta : ℝ → ℝ) : ℝ :=
   dataFidelity t y theta + lam * roughnessPenalty theta
@@ -667,7 +652,7 @@ theorem greenEvalVec_apply {m : ℕ} (G : ℝ → ℝ → ℝ) (t : Fin m → �
     greenEvalVec G t u i = G (t i) u := by rfl
 
 /-- The smoothing spline coefficient vector $\boldsymbol{c} = (G + \lambda I_m)^{-1}\boldsymbol{y}$
-solving Eq. (25) (``, `1note.tex:701`). -/
+solving Eq. (25) (`1note.tex:685, 701`). -/
 noncomputable def smoothingSplineCoeffs {m : ℕ} (G : ℝ → ℝ → ℝ) (t y : Fin m → ℝ) (lam : ℝ) :
     Fin m → ℝ :=
   (greenMatrix G t + lam • (1 : Matrix (Fin m) (Fin m) ℝ))⁻¹ *ᵥ y
@@ -677,8 +662,7 @@ theorem smoothingSplineCoeffs_def {m : ℕ} (G : ℝ → ℝ → ℝ) (t y : Fin
       (greenMatrix G t + lam • (1 : Matrix (Fin m) (Fin m) ℝ))⁻¹ *ᵥ y := by rfl
 
 /-- The smoothing spline estimator $\hat\theta(u) = G(u)^\top (G + \lambda I_m)^{-1}\boldsymbol{y}
-= \sum_{i=1}^m c_i \mathcal{G}(t_i, u)$ from Eq. (26) (``,
-`1note.tex:677, 714`). -/
+= \sum_{i=1}^m c_i \mathcal{G}(t_i, u)$ from Eq. (26) (`1note.tex:677, 714`). -/
 noncomputable def smoothingSplineEstimator {m : ℕ} (G : ℝ → ℝ → ℝ) (t y : Fin m → ℝ) (lam : ℝ)
     (u : ℝ) : ℝ :=
   greenEvalVec G t u ⬝ᵥ smoothingSplineCoeffs G t y lam
@@ -741,7 +725,7 @@ theorem schurCondCov_apply {n₁ n₂ : ℕ} (Sigma₁₁ : Matrix (Fin n₁) (F
 /-- The Bayesian maximum a posteriori (MAP) estimator
 $\hat{\boldsymbol{\theta}}_{\mathrm{MAP}} = G(\boldsymbol{s}, \boldsymbol{t})
 (G(\boldsymbol{t}, \boldsymbol{t}) + \tau^{-2} I_m)^{-1}\boldsymbol{y}$ from Eq. (27)
-(``, `1note.tex:820`). -/
+(`1note.tex:820`). -/
 noncomputable def mapEstimator {l m : ℕ} (G : ℝ → ℝ → ℝ) (s : Fin l → ℝ) (t y : Fin m → ℝ)
     (tau : ℝ) : Fin l → ℝ :=
   greenCrossMatrix G s t *ᵥ
@@ -762,7 +746,7 @@ theorem mapEstimator_apply {l m : ℕ} (G : ℝ → ℝ → ℝ) (s : Fin l → 
 
 /-- The finite-difference derivative covariance term
 $\mathcal{G}_\epsilon'(s, 1) = \frac{\mathcal{G}(s, 1) - \mathcal{G}(s, 1 - \epsilon)}{\epsilon}$
-from Example 4.2 (``, `1note.tex:850`). -/
+from Example 4.2 (`1note.tex:827-852`). -/
 noncomputable def finiteDiffDerivKernel (G : ℝ → ℝ → ℝ) (eps s : ℝ) : ℝ :=
   (G s 1 - G s (1 - eps)) / eps
 
@@ -774,8 +758,7 @@ theorem finiteDiffDerivKernel_apply (G : ℝ → ℝ → ℝ) (eps s : ℝ) :
     finiteDiffDerivKernel G eps s = (G s 1 - G s (1 - eps)) / eps := by rfl
 
 /-- The $2 \times 2$ conditional covariance matrix of $(x(s), x(t))$ given
-$(x(1) - x(1 - \epsilon)) / \epsilon = 0$ from Example 4.2 (``,
-`1note.tex:838-849`). -/
+$(x(1) - x(1 - \epsilon)) / \epsilon = 0$ from Example 4.2 (`1note.tex:827-852`). -/
 noncomputable def neumannCondCovMatrix (G : ℝ → ℝ → ℝ) (eps s t : ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ :=
   let pts : Fin 2 → ℝ := ![s, t]

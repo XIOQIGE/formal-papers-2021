@@ -83,7 +83,7 @@ and symmetric label noise twists from Sypherd, Nock, and Sankar, *Being Properly
 
 ## Source correspondence
 
-* Section 3 (`\label{lemUstar}`, Appendix A.1 `\label{app-proof-lemUstar}`):
+* Section 3 (Lemma 1, `main.tex:309–311`, and Appendix A.1, `main.tex:957–985`):
   `concaveOn_bayesRisk`, `continuousOn_bayesRisk`, `abs_bayesRisk_sub_le`,
   `convexOn_surrogateLoss`, `continuous_surrogateLoss`, `antitone_surrogateLoss`,
   `coe_surrogateLoss_eq_fenchelConjugate`.
@@ -91,7 +91,7 @@ and symmetric label noise twists from Sypherd, Nock, and Sankar, *Being Properly
   `ncard_bayesTiltedEstimate_ofReal_eq_one`, `ncard_bayesTiltedEstimate_eq_one`.
 * Section 4: `slnPosterior_mem_Icc`, `isBayesBlunting_slnPosterior`,
   `isStrictlyBayesBlunting_slnPosterior`, `isInteriorStrictlyBayesBlunting_slnPosterior`.
-* Appendix A.2 (`\label{proptilt}`, and closing remark):
+* Appendix A.2 (Lemma 12, `main.tex:994–1000`, and closing remark, `main.tex:1061–1062`):
   `SetLe`, `bayesTiltedEstimate_inter_subset`, `bayesTiltedEstimate_setLe`,
   `bayesTiltedEstimate_one_sub`, `bayesTiltedEstimate_one_sub_pointwise`,
   `zero_mem_bayesTiltedEstimate_zero`, `one_mem_bayesTiltedEstimate_one`,
@@ -1050,9 +1050,9 @@ private lemma fourThirdsAbsDeriv_cube (c : ℝ) :
     rw [← Real.rpow_natCast (-c) 3, ← Real.rpow_mul hnc]
     norm_num
 
-/-- Genuine smooth symmetric strictly convex monotone counterexample showing that when the second
-derivative of `L(·, u)` vanishes at a stationary point (`u = 1 / 2`), `t'(1 / 2) = 0 ≥ 0` can
-hold simultaneously with `ℓ₁'(t(1 / 2)) > ℓ₂'(t(1 / 2))`. -/
+/-- Genuine `C^1` (non-`C^2`) symmetric strictly convex monotone counterexample showing that when
+`t'(1 / 2) = 0` and the partial losses' second derivative diverges at `1 / 2`, `t'(1 / 2) = 0 ≥ 0`
+can hold simultaneously with `ℓ₁'(t(1 / 2)) > ℓ₂'(t(1 / 2))`. -/
 theorem counterexample_proptilt_caseD :
     ∃ (ℓ₁ ℓ₂ t : ℝ → ℝ),
       (CPELoss.ofReal ℓ₁ ℓ₂).IsWellBehaved ∧

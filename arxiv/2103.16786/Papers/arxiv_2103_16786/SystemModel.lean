@@ -12,15 +12,15 @@ module
 -/
 
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.InformationTheory.KullbackLeibler.Basic
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.MeasureTheory.Measure.TotalVariation.Defs
 public import Mathlib.Probability.Distributions.Gaussian.Real
-public import PaperLib.InformationTheory.KullbackLeibler.Gaussian
-public import TauCeti.InformationTheory.KullbackLeibler.Pinsker
 
+import PaperLib.InformationTheory.KullbackLeibler.Gaussian
+import TauCeti.InformationTheory.KullbackLeibler.Pinsker
 import TauCeti.MeasureTheory.Measure.TotalVariation.Basic
 
 /-!
@@ -50,19 +50,17 @@ product characterization for semidefinite relaxation.
 
 ## Source correspondence
 
-- `Robust_covert.tex`, Section II (``, ``, ``, ``,
-  ``, ``, ``, ``, ``, ``,
-  ``, ``, ``).
-- `Robust_covert.tex`, Section III-A (``).
+- `Robust_covert.tex`, Section II (`Robust_covert.tex:384-526`).
+- `Robust_covert.tex`, Section III-A (`Robust_covert.tex:575-580`).
 
 ## Formalization Notes
 
-None in this module; see `README.md#formalization-notes` for Section III-B.
+None in this module; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
-open scoped ComplexOrder ENNReal Matrix MatrixOrder
+open scoped ComplexOrder ENNReal Matrix
 
 namespace Papers.arxiv_2103_16786
 
@@ -74,7 +72,7 @@ variable {N : ℕ}
 
 /-- Complex Hermitian inner product $\mathbf{h}^H \mathbf{w}$ of a channel vector `h` and a
 beamforming vector `w` in $\mathbb{C}^N$. -/
-def channelInner (h w : Fin N → ℂ) : ℂ :=
+@[expose] def channelInner (h w : Fin N → ℂ) : ℂ :=
   star h ⬝ᵥ w
 
 /-- Definitional expansion of `channelInner`. -/
@@ -83,13 +81,12 @@ lemma channelInner_def (h w : Fin N → ℂ) :
   rfl
 
 /-- Entrywise sum expansion of `channelInner`. -/
-@[simp]
 lemma channelInner_apply (h w : Fin N → ℂ) :
     channelInner h w = ∑ i, star (h i) * w i :=
   rfl
 
 /-- Effective channel power gain $|\mathbf{h}^H \mathbf{w}|^2$. -/
-def channelGain (h w : Fin N → ℂ) : ℝ :=
+@[expose] def channelGain (h w : Fin N → ℂ) : ℝ :=
   Complex.normSq (channelInner h w)
 
 /-- Definitional expansion of `channelGain`. -/
@@ -102,7 +99,7 @@ lemma channelGain_nonneg (h w : Fin N → ℂ) : 0 ≤ channelGain h w :=
   Complex.normSq_nonneg _
 
 /-- Squared Euclidean norm $\|\mathbf{w}\|^2 = \sum_i |w_i|^2$ of a complex beamforming vector. -/
-def vecNormSq (w : Fin N → ℂ) : ℝ :=
+@[expose] def vecNormSq (w : Fin N → ℂ) : ℝ :=
   ∑ i, Complex.normSq (w i)
 
 /-- Definitional expansion of `vecNormSq`. -/
@@ -121,8 +118,8 @@ lemma vecNormSq_eq_zero_iff {w : Fin N → ℂ} : vecNormSq w = 0 ↔ w = 0 := b
   simp [funext_iff]
 
 /-- Instantaneous achievable rate $R_{c,0}(\mathbf{w}_{c,0})$ at Carol under hypothesis
-$\mathcal{H}_0$ (`\eqref{ratec}`a). -/
-noncomputable def rateCarolH0 (hc wc0 : Fin N → ℂ) (σcSq : ℝ) : ℝ :=
+$\mathcal{H}_0$ (`Robust_covert.tex:421-426`). -/
+@[expose] noncomputable def rateCarolH0 (hc wc0 : Fin N → ℂ) (σcSq : ℝ) : ℝ :=
   Real.logb 2 (1 + channelGain hc wc0 / σcSq)
 
 /-- Definitional expansion of `rateCarolH0`. -/
@@ -131,8 +128,8 @@ lemma rateCarolH0_def (hc wc0 : Fin N → ℂ) (σcSq : ℝ) :
   rfl
 
 /-- Instantaneous achievable rate $R_{c,1}(\mathbf{w}_{c,1}, \mathbf{w}_b)$ at Carol under
-hypothesis $\mathcal{H}_1$ (`\eqref{ratec}`b). -/
-noncomputable def rateCarolH1 (hc wc1 wb : Fin N → ℂ) (σcSq : ℝ) : ℝ :=
+hypothesis $\mathcal{H}_1$ (`Robust_covert.tex:421-426`). -/
+@[expose] noncomputable def rateCarolH1 (hc wc1 wb : Fin N → ℂ) (σcSq : ℝ) : ℝ :=
   Real.logb 2 (1 + channelGain hc wc1 / (channelGain hc wb + σcSq))
 
 /-- Definitional expansion of `rateCarolH1`. -/
@@ -142,8 +139,8 @@ lemma rateCarolH1_def (hc wc1 wb : Fin N → ℂ) (σcSq : ℝ) :
   rfl
 
 /-- Instantaneous achievable rate $R_b(\mathbf{w}_{c,1}, \mathbf{w}_b)$ at Bob under hypothesis
-$\mathcal{H}_1$ (`\eqref{rateb}`). -/
-noncomputable def rateBob (hb wc1 wb : Fin N → ℂ) (σbSq : ℝ) : ℝ :=
+$\mathcal{H}_1$ (`Robust_covert.tex:429-431`). -/
+@[expose] noncomputable def rateBob (hb wc1 wb : Fin N → ℂ) (σbSq : ℝ) : ℝ :=
   Real.logb 2 (1 + channelGain hb wb / (channelGain hb wc1 + σbSq))
 
 /-- Definitional expansion of `rateBob`. -/
@@ -185,8 +182,8 @@ section WillieLikelihoodAndKL
 variable {N : ℕ}
 
 /-- Willie's received signal variance $\lambda_0 = |\mathbf{h}_w^H \mathbf{w}_{c,0}|^2 + \sigma_w^2$
-under hypothesis $\mathcal{H}_0$ (`\eqref{C_8}`). -/
-def willieVarH0 (hw wc0 : Fin N → ℂ) (σwSq : ℝ) : ℝ :=
+under hypothesis $\mathcal{H}_0$ (`Robust_covert.tex:442-449`). -/
+@[expose] def willieVarH0 (hw wc0 : Fin N → ℂ) (σwSq : ℝ) : ℝ :=
   channelGain hw wc0 + σwSq
 
 /-- Definitional expansion of `willieVarH0`. -/
@@ -201,8 +198,8 @@ lemma willieVarH0_pos (hw wc0 : Fin N → ℂ) {σwSq : ℝ} (hσ : 0 < σwSq) :
 
 /-- Willie's received signal variance
 $\lambda_1 = |\mathbf{h}_w^H \mathbf{w}_{c,1}|^2 + |\mathbf{h}_w^H \mathbf{w}_b|^2 + \sigma_w^2$
-under hypothesis $\mathcal{H}_1$ (`\eqref{C_8}`). -/
-def willieVarH1 (hw wc1 wb : Fin N → ℂ) (σwSq : ℝ) : ℝ :=
+under hypothesis $\mathcal{H}_1$ (`Robust_covert.tex:442-449`). -/
+@[expose] def willieVarH1 (hw wc1 wb : Fin N → ℂ) (σwSq : ℝ) : ℝ :=
   channelGain hw wc1 + channelGain hw wb + σwSq
 
 /-- Definitional expansion of `willieVarH1`. -/
@@ -217,8 +214,9 @@ lemma willieVarH1_pos (hw wc1 wb : Fin N → ℂ) {σwSq : ℝ} (hσ : 0 < σwSq
     (add_nonneg (channelGain_nonneg hw wc1) (channelGain_nonneg hw wb)) hσ
 
 /-- Circularly symmetric complex Gaussian likelihood function
-$p(y_w) = \frac{1}{\pi \lambda} \exp(-|y_w|^2 / \lambda)$ on $\mathbb{C}$ (`\eqref{C_8}`). -/
-noncomputable def williePdf (lam : ℝ) (y : ℂ) : ℝ :=
+$p(y_w) = \frac{1}{\pi \lambda} \exp(-|y_w|^2 / \lambda)$ on $\mathbb{C}$
+(`Robust_covert.tex:442-447`). -/
+@[expose] noncomputable def williePdf (lam : ℝ) (y : ℂ) : ℝ :=
   (1 / (Real.pi * lam)) * Real.exp (-Complex.normSq y / lam)
 
 /-- Definitional expansion of `williePdf`. -/
@@ -235,7 +233,7 @@ lemma williePdf_pos {lam : ℝ} (hlam : 0 < lam) (y : ℂ) :
 /-- Probability measure on $\mathbb{R}^2 \simeq \mathbb{C}$ representing
 $\mathcal{CN}(0, \lambda)$, whose real and imaginary components are independent
 $\mathcal{N}(0, \lambda/2)$ random variables. -/
-noncomputable def willieMeasure (lam : ℝ) : Measure (Fin 2 → ℝ) :=
+@[expose] noncomputable def willieMeasure (lam : ℝ) : Measure (Fin 2 → ℝ) :=
   Measure.pi fun _ : Fin 2 ↦ gaussianReal 0 (Real.toNNReal (lam / 2))
 
 /-- Definitional expansion of `willieMeasure`. -/
@@ -251,8 +249,8 @@ instance instIsProbabilityMeasureWillieMeasure (lam : ℝ) :
 
 /-- Closed-form Kullback-Leibler divergence expression
 $D(\mathcal{CN}(0, \lambda_0) \| \mathcal{CN}(0, \lambda_1)) =
-\ln(\lambda_1/\lambda_0) + \lambda_0/\lambda_1 - 1$ (`\eqref{C_5}`, `\eqref{C_6}`). -/
-noncomputable def klDivReal (lam0 lam1 : ℝ) : ℝ :=
+\ln(\lambda_1/\lambda_0) + \lambda_0/\lambda_1 - 1$ (`Robust_covert.tex:477-481`). -/
+@[expose] noncomputable def klDivReal (lam0 lam1 : ℝ) : ℝ :=
   Real.log (lam1 / lam0) + lam0 / lam1 - 1
 
 /-- Definitional expansion of `klDivReal`. -/
@@ -262,7 +260,7 @@ lemma klDivReal_def (lam0 lam1 : ℝ) :
 
 /-- Exact Kullback-Leibler divergence $D(p_0 \| p_1)$ between two circularly symmetric complex
 Gaussian distributions $\mathcal{CN}(0, \lambda_0)$ and $\mathcal{CN}(0, \lambda_1)$ with
-$\lambda_0, \lambda_1 > 0$ (`\eqref{C_5}`). -/
+$\lambda_0, \lambda_1 > 0$ (`Robust_covert.tex:478`). -/
 theorem toReal_klDiv_willieMeasure_eq {lam0 lam1 : ℝ} (h0 : 0 < lam0) (h1 : 0 < lam1) :
     (klDiv (willieMeasure lam0) (willieMeasure lam1)).toReal = klDivReal lam0 lam1 := by
   have hv0 : ∀ _ : Fin 2, Real.toNNReal (lam0 / 2) ≠ 0 := fun _ ↦
@@ -330,8 +328,8 @@ variable {α : Type*} [MeasurableSpace α]
 
 /-- Willie's total detection error probability
 $\xi = \Pr(\mathcal{D}_1 \mid \mathcal{H}_0) + \Pr(\mathcal{D}_0 \mid \mathcal{H}_1)$
-for a measurable decision region $D_1$ (`\eqref{xi}`). -/
-noncomputable def detectionErrorProb (μ ν : Measure α) (D₁ : Set α) : ℝ :=
+for a measurable decision region $D_1$ (`Robust_covert.tex:227-230`). -/
+@[expose] noncomputable def detectionErrorProb (μ ν : Measure α) (D₁ : Set α) : ℝ :=
   μ.real D₁ + ν.real D₁ᶜ
 
 /-- Definitional expansion of `detectionErrorProb`. -/
@@ -339,7 +337,8 @@ lemma detectionErrorProb_def (μ ν : Measure α) (D₁ : Set α) :
     detectionErrorProb μ ν D₁ = μ.real D₁ + ν.real D₁ᶜ :=
   rfl
 
-/-- Identity $\xi = 1 - (\nu(D_1) - \mu(D_1))$ for probability measures (`\eqref{C_7}`). -/
+/-- Identity $\xi = 1 - (\nu(D_1) - \mu(D_1))$ for probability measures
+(`Robust_covert.tex:456-459`). -/
 lemma detectionErrorProb_eq_one_sub (μ ν : Measure α) [IsProbabilityMeasure ν]
     {D₁ : Set α} (hD : MeasurableSet D₁) :
     detectionErrorProb μ ν D₁ = 1 - (ν.real D₁ - μ.real D₁) := by
@@ -349,8 +348,9 @@ lemma detectionErrorProb_eq_one_sub (μ ν : Measure α) [IsProbabilityMeasure �
   linarith
 
 /-- Statistical total variation distance $V_T(p_0, p_1) = \frac{1}{2} \|p_0 - p_1\|_1 \in [0, 1]$
-(`Cover_2003_Elements`, `\eqref{C_7}`); Mathlib's `MeasureTheory.tvDist` is $2 V_T$. -/
-noncomputable def totalVarDist (μ ν : Measure α) : ℝ :=
+(`Cover_2003_Elements`, `Robust_covert.tex:456-461`); Mathlib's `MeasureTheory.tvDist` is
+$2 V_T$. -/
+@[expose] noncomputable def totalVarDist (μ ν : Measure α) : ℝ :=
   (1 / 2 : ℝ) * tvDist μ ν
 
 /-- Definitional expansion of `totalVarDist`. -/
@@ -359,7 +359,7 @@ lemma totalVarDist_def (μ ν : Measure α) :
   rfl
 
 /-- Total variation lower bound $\xi \ge 1 - V_T(p_0, p_1)$ for any measurable detector
-(`\eqref{C_7}`). -/
+(`Robust_covert.tex:456-461`). -/
 theorem one_sub_totalVarDist_le_detectionErrorProb (μ ν : Measure α)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     {D₁ : Set α} (hD : MeasurableSet D₁) :
@@ -382,7 +382,8 @@ theorem one_sub_totalVarDist_le_detectionErrorProb (μ ν : Measure α)
       ENNReal.toReal_ofReal hnn] at hto
   linarith
 
-/-- Pinsker's inequality $V_T(p_0, p_1) \le \sqrt{\frac{1}{2} D(p_0 \| p_1)}$ (`\eqref{C_3}`). -/
+/-- Pinsker's inequality $V_T(p_0, p_1) \le \sqrt{\frac{1}{2} D(p_0 \| p_1)}$
+(`Robust_covert.tex:465-470`). -/
 theorem totalVarDist_le_sqrt_half_klDiv (μ ν : Measure α)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hfin : klDiv μ ν ≠ ∞) :
     totalVarDist μ ν ≤ Real.sqrt (2⁻¹ * (klDiv μ ν).toReal) := by
@@ -401,7 +402,7 @@ theorem totalVarDist_le_sqrt_half_klDiv (μ ν : Measure α)
     _ ≤ Real.sqrt (2⁻¹ * (klDiv μ ν).toReal) := Real.sqrt_le_sqrt hsq
 
 /-- Symmetric Pinsker inequality $V_T(p_0, p_1) \le \sqrt{\frac{1}{2} D(p_1 \| p_0)}$
-(`\eqref{C_4}`). -/
+(`Robust_covert.tex:465-470`). -/
 theorem totalVarDist_le_sqrt_half_klDiv_symm (μ ν : Measure α)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hfin : klDiv ν μ ≠ ∞) :
     totalVarDist μ ν ≤ Real.sqrt (2⁻¹ * (klDiv ν μ).toReal) := by
@@ -409,7 +410,7 @@ theorem totalVarDist_le_sqrt_half_klDiv_symm (μ ν : Measure α)
   exact totalVarDist_le_sqrt_half_klDiv ν μ hfin
 
 /-- Pinsker lower bound $\xi \ge 1 - \sqrt{\frac{1}{2} D(p_0 \| p_1)}$ for any measurable
-detector (`\eqref{C_7}`, `\eqref{C_3}`). -/
+detector (`Robust_covert.tex:456-470`). -/
 theorem one_sub_sqrt_half_klDiv_le_detectionErrorProb (μ ν : Measure α)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hfin : klDiv μ ν ≠ ∞)
     {D₁ : Set α} (hD : MeasurableSet D₁) :
@@ -428,7 +429,7 @@ theorem one_sub_sqrt_half_klDiv_le_detectionErrorProb (μ ν : Measure α)
   linarith
 
 /-- Symmetric Pinsker lower bound $\xi \ge 1 - \sqrt{\frac{1}{2} D(p_1 \| p_0)}$ for any
-measurable detector (`\eqref{C_7}`, `\eqref{C_4}`). -/
+measurable detector (`Robust_covert.tex:456-470`). -/
 theorem one_sub_sqrt_half_klDiv_symm_le_detectionErrorProb (μ ν : Measure α)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hfin : klDiv ν μ ≠ ∞)
     {D₁ : Set α} (hD : MeasurableSet D₁) :
@@ -445,7 +446,7 @@ theorem one_sub_sqrt_half_klDiv_symm_le_detectionErrorProb (μ ν : Measure α)
   linarith
 
 /-- Covertness guarantee $\xi \ge 1 - \varepsilon$ from $D(p_0 \| p_1) \le 2\varepsilon^2$
-(`\eqref{Dp0p1}`a). -/
+(`Robust_covert.tex:485-490`). -/
 theorem covertness_of_klDiv_le (μ ν : Measure α)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hfin : klDiv μ ν ≠ ∞)
     {ε : ℝ} (hε : 0 ≤ ε) (hkl : (klDiv μ ν).toReal ≤ 2 * ε ^ 2)
@@ -459,7 +460,7 @@ theorem covertness_of_klDiv_le (μ ν : Measure α)
   linarith
 
 /-- Covertness guarantee $\xi \ge 1 - \varepsilon$ from $D(p_1 \| p_0) \le 2\varepsilon^2$
-(`\eqref{Dp0p1}`b). -/
+(`Robust_covert.tex:485-490`). -/
 theorem covertness_of_klDiv_symm_le (μ ν : Measure α)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hfin : klDiv ν μ ≠ ∞)
     {ε : ℝ} (hε : 0 ≤ ε) (hkl : (klDiv ν μ).toReal ≤ 2 * ε ^ 2)
@@ -481,8 +482,8 @@ variable {N : ℕ}
 /-- Ellipsoidal CSI estimation error region
 $\mathcal{E}_w = \{ \Delta\mathbf{h}_w \in \mathbb{C}^N \mid
 \mathrm{Re}(\Delta\mathbf{h}_w^H \mathbf{C}_w \Delta\mathbf{h}_w) \le v_w \}$
-(`\eqref{C_25}`). -/
-def ellipsoidalUncertaintySet (Cw : Matrix (Fin N) (Fin N) ℂ) (vw : ℝ) :
+(`Robust_covert.tex:523-526`). -/
+@[expose] def ellipsoidalUncertaintySet (Cw : Matrix (Fin N) (Fin N) ℂ) (vw : ℝ) :
     Set (Fin N → ℂ) :=
   {dhw | (star dhw ⬝ᵥ Cw *ᵥ dhw).re ≤ vw}
 
@@ -495,7 +496,7 @@ lemma mem_ellipsoidalUncertaintySet_iff (Cw : Matrix (Fin N) (Fin N) ℂ) (vw : 
 
 /-- Real part of the quadratic form $\mathbf{h}^H \mathbf{W} \mathbf{h} =
 \mathrm{Tr}(\mathbf{h}^H \mathbf{W} \mathbf{h})$ used in semidefinite relaxations. -/
-def quadFormTrace (h : Fin N → ℂ) (W : Matrix (Fin N) (Fin N) ℂ) : ℝ :=
+@[expose] def quadFormTrace (h : Fin N → ℂ) (W : Matrix (Fin N) (Fin N) ℂ) : ℝ :=
   (star h ⬝ᵥ W *ᵥ h).re
 
 /-- Definitional expansion of `quadFormTrace`. -/
@@ -511,7 +512,7 @@ lemma quadFormTrace_nonneg (h : Fin N → ℂ) {W : Matrix (Fin N) (Fin N) ℂ} 
 
 /-- Rank-one lifting identity
 $\mathrm{Tr}(\mathbf{h}^H (\mathbf{w}\mathbf{w}^H) \mathbf{h}) = |\mathbf{h}^H \mathbf{w}|^2$
-(`\eqref{C_15}`). -/
+(`Robust_covert.tex:582-591`). -/
 @[simp]
 theorem quadFormTrace_vecMulVec (h w : Fin N → ℂ) :
     quadFormTrace h (Matrix.vecMulVec w (star w)) = channelGain h w := by
@@ -533,7 +534,7 @@ theorem trace_vecMulVec_self_star (w : Fin N → ℂ) :
   simp [Matrix.trace, Matrix.vecMulVec_apply, Complex.mul_conj, vecNormSq_def]
 
 /-- Every rank-one outer product $\mathbf{W} = \mathbf{w}\mathbf{w}^H$ is positive semidefinite
-and has matrix rank at most $1$ (`\eqref{SDR1}`). -/
+and has matrix rank at most $1$ (`Robust_covert.tex:575-580`). -/
 theorem outerSelf_posSemidef_and_rank_le_one (w : Fin N → ℂ) :
     (Matrix.vecMulVec w (star w)).PosSemidef ∧ (Matrix.vecMulVec w (star w)).rank ≤ 1 := by
   refine ⟨Matrix.posSemidef_vecMulVec_self_star w, ?_⟩
@@ -548,9 +549,9 @@ theorem outerSelf_posSemidef_and_rank_le_one (w : Fin N → ℂ) :
           Finset.mul_sum]
     _ ≤ 1 := by simpa using finrank_span_le_card ({w} : Set (Fin N → ℂ))
 
-/-- Rank-one recovery for semidefinite relaxation (`\eqref{SDR1}`): any positive semidefinite
-matrix $\mathbf{W} \succeq \mathbf{0}$ of rank $1$ factors as $\mathbf{W} = \mathbf{w}\mathbf{w}^H$
-for some $\mathbf{w} \in \mathbb{C}^N$. -/
+/-- Rank-one recovery for semidefinite relaxation (`Robust_covert.tex:575-580`): any positive
+semidefinite matrix $\mathbf{W} \succeq \mathbf{0}$ of rank $1$ factors as
+$\mathbf{W} = \mathbf{w}\mathbf{w}^H$ for some $\mathbf{w} \in \mathbb{C}^N$. -/
 theorem exists_vec_outerSelf_of_posSemidef_rank_one {W : Matrix (Fin N) (Fin N) ℂ}
     (hW : W.PosSemidef) (hrank : W.rank = 1) :
     ∃ w : Fin N → ℂ, W = Matrix.vecMulVec w (star w) := by

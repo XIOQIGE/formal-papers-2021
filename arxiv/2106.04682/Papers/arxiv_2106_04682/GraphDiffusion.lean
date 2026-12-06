@@ -67,14 +67,14 @@ Lean axioms:
 ## Source correspondence
 
 * `files/technical_section.tex` (`arXiv:2106.04682v1`):
-  - Eq. (4.3) line 33 (``):
+  - Eq. (4.3) line 33:
     `Papers.arxiv_2106_04682.hasDerivAt_exp_smul_lapMatrix`,
     `Papers.arxiv_2106_04682.hasDerivAt_graphDiffusionMatrix`.
-  - Eq. (4.4)–(4.5) lines 40–41 (``):
+  - Eq. (4.4)–(4.5) lines 40–41:
     `Papers.arxiv_2106_04682.graphDiffusionMatrix`,
     `Papers.arxiv_2106_04682.graphDiffusionMatrix_spectral`,
     `Papers.arxiv_2106_04682.graphDiffusionMatrix_posDef`.
-  - Eq. (4.6) lines 50–56 (``):
+  - Eq. (4.6) lines 50–56:
     `Papers.arxiv_2106_04682.graphDiffusionMatrix_top_apply`,
     `Papers.arxiv_2106_04682.graphDiffusionMatrix_top_two_apply`,
     `Papers.arxiv_2106_04682.binary_dd_closed_form_erratum`,
@@ -83,7 +83,7 @@ Lean axioms:
 
 ## Formalization Notes
 
-* Eq. (4.6) lines 50–56 (``) omits the factor `1 / 2` from
+* Eq. (4.6) (`files/technical_section.tex:50-56`) omits the factor `1 / 2` from
   `exp (-β • L(K₂))`; witnessed for all `β : ℝ` by
   `Papers.arxiv_2106_04682.binary_dd_closed_form_erratum`.
 -/

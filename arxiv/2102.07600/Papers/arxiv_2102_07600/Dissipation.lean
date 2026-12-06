@@ -29,32 +29,30 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Smooth Energy Balance and Shock-Front Energy Dissipation
 
 Energy balance for smooth 3D motions of a uniform stretch-limited elastic string (`eq:energy`)
-and mechanical energy dissipation across a classical shock front (`Proposition 3.5`,
-`\label{p:diss}`).
+and mechanical energy dissipation across a classical shock front (Proposition 3.5, `p:diss`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2102.07600».kineticEnergy3D`,
-  `Papers.«arxiv-2102.07600».storedEnergy3D`,
-  `Papers.«arxiv-2102.07600».power3D`,
-  `Papers.«arxiv-2102.07600».smooth_energy_balance`: energy balance `K'(t) + E'(t) = P(t)`
+- `Papers.arxiv_2102_07600.kineticEnergy3D`,
+  `Papers.arxiv_2102_07600.storedEnergy3D`,
+  `Papers.arxiv_2102_07600.power3D`,
+  `Papers.arxiv_2102_07600.smooth_energy_balance`: energy balance `K'(t) + E'(t) = P(t)`
   for smooth 3D motions of a uniform stretch-limited elastic string with `N > η`.
-- `Papers.«arxiv-2102.07600».segmentKineticEnergy`,
-  `Papers.«arxiv-2102.07600».segmentStoredEnergy`,
-  `Papers.«arxiv-2102.07600».segmentTotalEnergy`,
-  `Papers.«arxiv-2102.07600».segmentPower`,
-  `Papers.«arxiv-2102.07600».heatPower`,
-  `Papers.«arxiv-2102.07600».dissipation_energy_balance`: Proposition 3.5 showing
+- `Papers.arxiv_2102_07600.segmentKineticEnergy`,
+  `Papers.arxiv_2102_07600.segmentStoredEnergy`,
+  `Papers.arxiv_2102_07600.segmentTotalEnergy`,
+  `Papers.arxiv_2102_07600.segmentPower`,
+  `Papers.arxiv_2102_07600.heatPower`,
+  `Papers.arxiv_2102_07600.dissipation_energy_balance`: Proposition 3.5 showing
   `K'(t) + E'(t) = P(t) + Q(t)` with `Q(t) < 0` for classical shock solutions.
 
 ## Source correspondence
 
 - Smooth 3D energy balance: `LongMotionSLStrings2.tex`,
-  Section 2.2 (`\label{eq:energy}`), using `storedEnergyDensity` (mutually exclusive
+  Section 2.2 (`eq:energy`), using `storedEnergyDensity` (mutually exclusive
   threshold `N ≤ N₁` vs `N > N₁` matching continuity at `N = N₁`) and zero body force `f = 0`.
 - Energy dissipation across the shock front:
-  `LongMotionSLStrings2.tex`, Section 3.3, Proposition 3.5
-  (`\label{p:diss}`).
+  `LongMotionSLStrings2.tex`, Section 3.3, Proposition 3.5 (`p:diss`).
 
 ## Formalization Notes
 
@@ -590,10 +588,10 @@ theorem neg_heatPower_eq_rankineHugoniot {p : StringParams} {χ₀ χ₁ N₀ : 
 
 end IsShockSolutionOn
 
-/-- Mechanical energy dissipation across a shock front: for any classical shock solution `(χ, N)`
-on `[0, T]` with shock front `σ` and any material segment `[a, b] ⊂ (0, ∞)` satisfying
-`a < σ(t) < b` for all `t ∈ [0, T]`, the total mechanical energy satisfies
-`K'(t) + E'(t) = P(t) + Q(t)` with
+/-- Proposition 3.5 (`p:diss`, `LongMotionSLStrings2.tex:1121-1136`): mechanical energy
+dissipation across a shock front; for any classical shock solution `(χ, N)` on `[0, T]` with shock
+front `σ` and any material segment `[a, b] ⊂ (0, ∞)` satisfying `a < σ(t) < b` for all
+`t ∈ [0, T]`, the total mechanical energy satisfies `K'(t) + E'(t) = P(t) + Q(t)` with
 `P(t) = N(b, t) χ_t(b, t) - N(a, t) χ_t(a, t) = N(b, t) χ_t(b, t)` and `Q(t) < 0`. -/
 theorem dissipation_energy_balance {p : StringParams} {χ₀ χ₁ N₀ : ℝ → ℝ} {σ₀ T a b : ℝ}
     {χ N : ℝ × ℝ → ℝ} {σ : ℝ → ℝ}

@@ -56,28 +56,29 @@ numerical example, and boundary-convention counterexamples.
 
 - `BalancedWords4.tex`, Section 1 (lines 66–98) and Section 2
   (lines 190–304):
-  - Total balanced word count `` (lines 66–71):
+  - Total balanced word count Eq. (1) (`BalancedWords4.tex:66-71`):
     `Papers.arxiv_2103_13619.balancedBoxCount_one_one`,
     `Papers.arxiv_2103_13619.card_balancedWords`.
-  - Box count $B(n, t, u)$ and Theorem 1 `` (lines 76–98):
+  - Box count $B(n, t, u)$ and Theorem 1 (`BalancedWords4.tex:76-98`):
     `Papers.arxiv_2103_13619.balancedWordsInRegion`,
     `Papers.arxiv_2103_13619.balancedBoxCount`,
     `Papers.arxiv_2103_13619.coprimeFracSumStrict`,
     `Papers.arxiv_2103_13619.balancedBoxCount_eq_one_add_sum_strict`,
     `Papers.arxiv_2103_13619.balancedBoxCount_eq_one_add_sum_of_not_farey`,
     `Papers.arxiv_2103_13619.abs_balancedBoxCount_sub_one_add_sum_le`.
-  - Yasutomi geometric dissection and $P(m) = Q(m)$ (Section 2, lines 190–270):
+  - Yasutomi geometric dissection and $P(m) = Q(m)$ (Section 2, `BalancedWords4.tex:190-270`,
+    including Eq. (4) at `BalancedWords4.tex:197-200`):
     `Papers.arxiv_2103_13619.yasutomiP`, `Papers.arxiv_2103_13619.yasutomiQ`,
     `Papers.arxiv_2103_13619.yasutomiP_eq_yasutomiQ`,
     `Papers.arxiv_2103_13619.lowerMechWord_eq_iff_cell`,
     `Papers.arxiv_2103_13619.balancedBoxCount_step`.
-  - Worked example `` (Section 2, lines 290–303):
+  - Worked Example 5 (`BalancedWords4.tex:290-303`):
     `Papers.arxiv_2103_13619.coprimeFracSum_example`,
     `Papers.arxiv_2103_13619.balancedBoxCount_example`.
 
 ## Formalization Notes
 
-1. **Boundary inequality in Theorem 1 (``, lines 81–95)**:
+1. **Boundary inequality in Theorem 1 (`BalancedWords4.tex:81-95`)**:
    When $t \in [0, 1]$ equals a Farey fraction $i / j$ with $0 \le i < j \le n$, $\gcd(i, j) = 1$,
    and $\langle m i / j \rangle < u$, the non-strict condition $i / j \le t$ in $A(m, t, u)$
    overcounts boundary points on the upper edge $y = t$ that do not split cells inside
@@ -102,7 +103,7 @@ numerical example, and boundary-convention counterexamples.
    restores $P(m) = Q(m)$ (`Papers.arxiv_2103_13619.yasutomiP_eq_yasutomiQ`).
 -/
 
-@[expose] public section
+public section
 
 open List Finset Set Real
 
@@ -120,6 +121,7 @@ private lemma box_subset_unitSquare {t u : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1)
 
 /-- The finite set of balanced binary words of length `n` realized as `lowerMechWord n p.2 p.1`
 for some parameter pair `p = (ρ, α) ∈ W` (intercept `ρ = p.1`, slope `α = p.2`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def balancedWordsInRegion (n : ℕ) (W : Set (ℝ × ℝ)) : Finset (List Bool) :=
   have := Classical.propDecidable
   (balancedWords n).filter fun w ↦ ∃ p ∈ W, lowerMechWord n p.2 p.1 = w
@@ -175,6 +177,7 @@ theorem balancedWordsInRegion_zero_of_nonempty {W : Set (ℝ × ℝ)}
 
 /-- The box-counting function $B(n, t, u)$: cardinality of balanced binary words of length `n`
 whose intercept lies in `[0, u)` and whose slope lies in `[1 - t, 1]`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def balancedBoxCount (n : ℕ) (t u : ℝ) : ℕ :=
   (balancedWordsInRegion n (Set.Ico (0 : ℝ) u ×ˢ Set.Icc (1 - t) 1)).card
 
@@ -198,6 +201,7 @@ theorem balancedBoxCount_one_one_eq_card_balancedWords (n : ℕ) :
 
 /-- Strict-inequality coprime fraction sum over `0 ≤ i < j ≤ m` with `Nat.Coprime i j`,
 `i / j < t`, and `Int.fract (m * i / j) < u`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def coprimeFracSumStrict (m : ℕ) (t u : ℝ) : ℕ :=
   ∑ j ∈ Finset.Icc 1 m,
     ((Finset.range j).filter fun i ↦
@@ -396,6 +400,7 @@ section YasutomiSets
 /-- Yasutomi's intersection-coordinate set $P(m)$ of $y$-coordinates where $x = m y - b$ meets
 $x = \ell y - c$ in $[0, u) \times [0, t]$ (including the $y$-axis $\ell = 0, c = 0$, encoded
 uniformly via $0 \le c \le \ell$). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def yasutomiP (m : ℕ) (t u : ℝ) : Set ℝ :=
   {y : ℝ | ∃ b ℓ c : ℕ, b < m ∧ ℓ < m ∧ c ≤ ℓ ∧
     y = ((b : ℝ) - (c : ℝ)) / ((m : ℝ) - (ℓ : ℝ)) ∧
@@ -412,6 +417,7 @@ theorem yasutomiP_def (m : ℕ) (t u : ℝ) :
 
 /-- Yasutomi's Farey-fraction set $Q(m)$: rationals $q \in \mathbb{Q} \cap [0, 1)$ with
 $q \le t$, $\{m q\} < u$, and $\mathrm{den}(q) \le m$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def yasutomiQ (m : ℕ) (t u : ℝ) : Set ℝ :=
   {y : ℝ | ∃ q : ℚ, (q : ℝ) = y ∧ 0 ≤ q ∧ q < 1 ∧ (q : ℝ) ≤ t ∧
     Int.fract ((m : ℝ) * (q : ℝ)) < u ∧ q.den ≤ m}
@@ -423,6 +429,7 @@ theorem yasutomiQ_def (m : ℕ) (t u : ℝ) :
         Int.fract ((m : ℝ) * (q : ℝ)) < u ∧ q.den ≤ m} := rfl
 
 /-- Strict-$t$ variant of `Papers.arxiv_2103_13619.yasutomiP` with $y < t$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def yasutomiPStrict (m : ℕ) (t u : ℝ) : Set ℝ :=
   {y : ℝ | ∃ b ℓ c : ℕ, b < m ∧ ℓ < m ∧ c ≤ ℓ ∧
     y = ((b : ℝ) - (c : ℝ)) / ((m : ℝ) - (ℓ : ℝ)) ∧
@@ -438,6 +445,7 @@ theorem yasutomiPStrict_def (m : ℕ) (t u : ℝ) :
         y < t ∧ ((ℓ : ℝ) * (b : ℝ) - (m : ℝ) * (c : ℝ)) / ((m : ℝ) - (ℓ : ℝ)) < u} := rfl
 
 /-- Strict-$t$ variant of `Papers.arxiv_2103_13619.yasutomiQ` with $q < t$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def yasutomiQStrict (m : ℕ) (t u : ℝ) : Set ℝ :=
   {y : ℝ | ∃ q : ℚ, (q : ℝ) = y ∧ 0 ≤ q ∧ q < 1 ∧ (q : ℝ) < t ∧
     Int.fract ((m : ℝ) * (q : ℝ)) < u ∧ q.den ≤ m}
@@ -565,7 +573,8 @@ private lemma yasutomi_equiv_core (m : ℕ) (u : ℝ) (y : ℝ) :
       (div_le_iff₀ hmR).mpr (by linarith), (lt_div_iff₀ hmR).mpr (by linarith),
       hfr_eq.symm ▸ hfr_lt⟩
 
-/-- Yasutomi's set identity `P(m) = Q(m)` for all `m : ℕ` and `t, u : ℝ`. -/
+/-- **Section 2 (`BalancedWords4.tex:250-268`)**: Yasutomi's set identity `P(m) = Q(m)` for all
+`m : ℕ` and `t, u : ℝ`. -/
 theorem yasutomiP_eq_yasutomiQ (m : ℕ) (t u : ℝ) : yasutomiP m t u = yasutomiQ m t u := by
   ext y
   rw [yasutomiP_def, yasutomiQ_def, Set.mem_ofPred_eq, Set.mem_ofPred_eq]
@@ -578,8 +587,8 @@ theorem yasutomiP_eq_yasutomiQ (m : ℕ) (t u : ℝ) : yasutomiP m t u = yasutom
     obtain ⟨b, ℓ, c, h1, h2, h3, h4, h5, h6, h7⟩ := h.mpr ⟨q, rfl, hq0, hq1, hfr, hden⟩
     exact ⟨b, ℓ, c, h1, h2, h3, h4, h5, h6, hle, h7⟩
 
-/-- Strict-$t$ version of Yasutomi's set identity: `yasutomiPStrict m t u = yasutomiQStrict m t u`.
--/
+/-- **Section 2 (`BalancedWords4.tex:250-268`)**: strict-$t$ version of Yasutomi's set identity:
+`yasutomiPStrict m t u = yasutomiQStrict m t u`. -/
 theorem yasutomiPStrict_eq_yasutomiQStrict (m : ℕ) (t u : ℝ) :
     yasutomiPStrict m t u = yasutomiQStrict m t u := by
   ext y
@@ -1192,8 +1201,8 @@ end CellAndRecurrence
 
 section MainCountingTheorems
 
-/-- **Universal exact box-counting identity**: for all `n : ℕ`, `t ∈ [0, 1]`, and `u ∈ (0, 1]`,
-`B(n, t, u) = 1 + ∑ m ∈ Icc 1 n, coprimeFracSumStrict m t u`. -/
+/-- **Theorem 1 (repaired strict identity, `BalancedWords4.tex:81-95`)**: for all `n : ℕ`,
+`t ∈ [0, 1]`, and `u ∈ (0, 1]`, `B(n, t, u) = 1 + ∑ m ∈ Icc 1 n, coprimeFracSumStrict m t u`. -/
 theorem balancedBoxCount_eq_one_add_sum_strict (n : ℕ) {t u : ℝ}
     (ht : t ∈ Set.Icc (0 : ℝ) 1) (hu : u ∈ Set.Ioc (0 : ℝ) 1) :
     balancedBoxCount n t u = 1 + ∑ m ∈ Finset.Icc 1 n, coprimeFracSumStrict m t u := by
@@ -1206,9 +1215,9 @@ theorem balancedBoxCount_eq_one_add_sum_strict (n : ℕ) {t u : ℝ}
       1 + (∑ m ∈ Finset.Icc 1 n, coprimeFracSumStrict m t u + coprimeFracSumStrict (n + 1) t u)
     omega
 
-/-- **Exact box-counting formula off Farey fractions of denominator `≤ n`**: if `t ∈ [0, 1]`,
-`u ∈ (0, 1]`, and `t` is not equal to any reduced fraction `i / j` with `0 ≤ i < j ≤ n`, then
-`B(n, t, u) = 1 + ∑ m ∈ Icc 1 n, A(m, t, u)`. -/
+/-- **Theorem 1 off Farey fractions of denominator `≤ n` (`BalancedWords4.tex:81-95`)**: if
+`t ∈ [0, 1]`, `u ∈ (0, 1]`, and `t` is not equal to any reduced fraction `i / j` with
+`0 ≤ i < j ≤ n`, then `B(n, t, u) = 1 + ∑ m ∈ Icc 1 n, A(m, t, u)`. -/
 theorem balancedBoxCount_eq_one_add_sum_of_not_farey (n : ℕ) {t u : ℝ}
     (ht : t ∈ Set.Icc (0 : ℝ) 1) (hu : u ∈ Set.Ioc (0 : ℝ) 1)
     (hnot : ∀ j ∈ Finset.Icc 1 n, ∀ i < j, Nat.Coprime i j → (i : ℝ) / (j : ℝ) ≠ t) :
@@ -1220,21 +1229,22 @@ theorem balancedBoxCount_eq_one_add_sum_of_not_farey (n : ℕ) {t u : ℝ}
       hnot j (Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hj).1,
         (Finset.mem_Icc.mp hj).2.trans (Finset.mem_Icc.mp hm).2⟩) i hij hcop
 
-/-- At `t = 1` and `u ∈ (0, 1]`, `B(n, 1, u) = 1 + ∑ m ∈ Icc 1 n, A(m, 1, u)` unconditionally. -/
+/-- **Theorem 1 at `t = 1` (`BalancedWords4.tex:81-95`)**: for `u ∈ (0, 1]`,
+`B(n, 1, u) = 1 + ∑ m ∈ Icc 1 n, A(m, 1, u)` unconditionally. -/
 theorem balancedBoxCount_one_eq_one_add_sum (n : ℕ) {u : ℝ} (hu : u ∈ Set.Ioc (0 : ℝ) 1) :
     balancedBoxCount n 1 u = 1 + ∑ m ∈ Finset.Icc 1 n, coprimeFracSum m 1 u := by
   rw [balancedBoxCount_eq_one_add_sum_strict n ⟨zero_le_one, le_rfl⟩ hu]
   simp
 
-/-- For any irrational `t ∈ [0, 1]` and `u ∈ (0, 1]`,
-`B(n, t, u) = 1 + ∑ m ∈ Icc 1 n, A(m, t, u)` holds for every `n : ℕ`. -/
+/-- **Theorem 1 for irrational slope (`BalancedWords4.tex:81-95`)**: for any irrational
+`t ∈ [0, 1]` and `u ∈ (0, 1]`, `B(n, t, u) = 1 + ∑ m ∈ Icc 1 n, A(m, t, u)` for every `n : ℕ`. -/
 theorem balancedBoxCount_eq_one_add_sum_of_irrational (n : ℕ) {t u : ℝ}
     (ht : t ∈ Set.Icc (0 : ℝ) 1) (hirr : Irrational t) (hu : u ∈ Set.Ioc (0 : ℝ) 1) :
     balancedBoxCount n t u = 1 + ∑ m ∈ Finset.Icc 1 n, coprimeFracSum m t u :=
   balancedBoxCount_eq_one_add_sum_of_not_farey n ht hu fun j _ i _ _ heq ↦
     hirr.ne_rat ((i : ℚ) / (j : ℚ)) (by simpa using heq.symm)
 
-/-- Total balanced-word box count at `t = 1, u = 1`:
+/-- **Eq. (1) (`BalancedWords4.tex:68-71`)**: total balanced-word box count at `t = 1, u = 1`:
 `B(n, 1, 1) = 1 + ∑ k ∈ Icc 1 n, (n + 1 - k) * φ(k)`. -/
 theorem balancedBoxCount_one_one (n : ℕ) :
     balancedBoxCount n 1 1 = 1 + ∑ k ∈ Finset.Icc 1 n, (n + 1 - k) * Nat.totient k := by
@@ -1242,14 +1252,14 @@ theorem balancedBoxCount_one_one (n : ℕ) :
   simp_rw [coprimeFracSum_one_one]
   exact one_add_sum_totientSummatory n
 
-/-- Exact formula for the number of balanced binary words of length `n`:
-`#(balancedWords n) = 1 + ∑ k ∈ Icc 1 n, (n + 1 - k) * φ(k)`. -/
+/-- **Eq. (1) (`BalancedWords4.tex:68-71`)**: exact formula for the number of balanced binary words
+of length `n`: `#(balancedWords n) = 1 + ∑ k ∈ Icc 1 n, (n + 1 - k) * φ(k)`. -/
 theorem card_balancedWords (n : ℕ) :
     (balancedWords n).card = 1 + ∑ k ∈ Finset.Icc 1 n, (n + 1 - k) * Nat.totient k := by
   rw [← balancedBoxCount_one_one_eq_card_balancedWords, balancedBoxCount_one_one]
 
-/-- **Universal error bound**: for all `n : ℕ`, `t ∈ [0, 1]`, and `u ∈ (0, 1]`,
-`|B(n, t, u) - (1 + ∑ m ∈ Icc 1 n, A(m, t, u))| ≤ n`. -/
+/-- **Universal error bound for Theorem 1 (`BalancedWords4.tex:81-95`)**: for all `n : ℕ`,
+`t ∈ [0, 1]`, and `u ∈ (0, 1]`, `|B(n, t, u) - (1 + ∑ m ∈ Icc 1 n, A(m, t, u))| ≤ n`. -/
 theorem abs_balancedBoxCount_sub_one_add_sum_le (n : ℕ) {t u : ℝ}
     (ht : t ∈ Set.Icc (0 : ℝ) 1) (hu : u ∈ Set.Ioc (0 : ℝ) 1) :
     |(balancedBoxCount n t u : ℝ) -
@@ -1295,22 +1305,23 @@ private lemma not_farey_seven_tenths {n : ℕ} (hn : n ≤ 8) :
   have hcross : i * 10 = 7 * j := by exact_mod_cast hcrossR
   omega
 
-/-- Worked numerical values of `A(m, 7/10, 59/100)` for `m = 1, ..., 8`:
-`[1, 2, 4, 4, 7, 8, 10, 13]`. -/
+/-- **Example 5 (`BalancedWords4.tex:290-303`)**: worked numerical values of `A(m, 7/10, 59/100)`
+for `m = 1, ..., 8`: `[1, 2, 4, 4, 7, 8, 10, 13]`. -/
 theorem coprimeFracSum_example :
     (List.range 8).map (fun k ↦ coprimeFracSum (k + 1) (7 / 10 : ℝ) (59 / 100 : ℝ)) =
       [1, 2, 4, 4, 7, 8, 10, 13] := by
   simp only [coprimeFracSum_example_eq]; decide
 
-/-- Worked example value: `B(8, 7/10, 59/100) = 50`. -/
+/-- **Example 5 (`BalancedWords4.tex:290-303`)**: worked value `B(8, 7/10, 59/100) = 50`. -/
 theorem balancedBoxCount_example :
     balancedBoxCount 8 (7 / 10 : ℝ) (59 / 100 : ℝ) = 50 := by
   rw [balancedBoxCount_eq_one_add_sum_of_not_farey 8 (by norm_num) (by norm_num)
     (not_farey_seven_tenths le_rfl)]
   simp only [coprimeFracSum_example_eq]; decide
 
-/-- Boundary-convention counterexample at `n = 2, t = 1/2, u = 1/2`:
-`B(2, 1/2, 1/2) = 3`, whereas `1 + ∑ m ∈ Icc 1 2, A(m, 1/2, 1/2) = 4`. -/
+/-- **Counterexample to non-strict `i/j ≤ t` in Theorem 1 (`BalancedWords4.tex:81-95`)**:
+at `n = 2, t = 1/2, u = 1/2`, `B(2, 1/2, 1/2) = 3`, whereas
+`1 + ∑ m ∈ Icc 1 2, A(m, 1/2, 1/2) = 4`. -/
 theorem balancedBoxCount_two_half_half_ne :
     balancedBoxCount 2 (1 / 2 : ℝ) (1 / 2 : ℝ) = 3 ∧
       1 + ∑ m ∈ Finset.Icc 1 2, coprimeFracSum m (1 / 2 : ℝ) (1 / 2 : ℝ) = 4 := by
@@ -1326,8 +1337,9 @@ theorem balancedBoxCount_two_half_half_ne :
             simp only [hs]; decide,
          by simp only [hns]; decide⟩
 
-/-- Boundary-convention counterexample at `n = 1, t = 0, u = 1/2`:
-`B(1, 0, 1/2) = 1`, whereas `1 + ∑ m ∈ Icc 1 1, A(m, 0, 1/2) = 2`. -/
+/-- **Counterexample to non-strict `i/j ≤ t` in Theorem 1 (`BalancedWords4.tex:81-95`)**:
+at `n = 1, t = 0, u = 1/2`, `B(1, 0, 1/2) = 1`, whereas
+`1 + ∑ m ∈ Icc 1 1, A(m, 0, 1/2) = 2`. -/
 theorem balancedBoxCount_one_zero_half_ne :
     balancedBoxCount 1 (0 : ℝ) (1 / 2 : ℝ) = 1 ∧
       1 + ∑ m ∈ Finset.Icc 1 1, coprimeFracSum m (0 : ℝ) (1 / 2 : ℝ) = 2 := by
@@ -1345,6 +1357,7 @@ theorem balancedBoxCount_one_zero_half_ne :
 
 /-- The finite set of balanced binary words of length `n` realized by the 1-indexed shifted coding
 `(s_k(1 - α, ρ))_{k=1}^n = lowerMechWordShift n (1 - p.2) p.1` for `p = (ρ, α) ∈ W`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def balancedWordsInRegionShift (n : ℕ) (W : Set (ℝ × ℝ)) : Finset (List Bool) :=
   have := Classical.propDecidable
   (balancedWords n).filter fun w ↦ ∃ p ∈ W, lowerMechWordShift n (1 - p.2) p.1 = w
@@ -1386,9 +1399,9 @@ private lemma mem_shifted_four (ρ α : ℝ) (f₁ f₂ f₃ f₄ f₅ : ℤ) {w
   have hf5 : ⌊(1 - α) * ((5 : ℕ) : ℝ) + ρ⌋ = f₅ := by simpa using Int.floor_eq_iff.mpr h5
   rw [hf1, hf2, hf3, hf4, hf5]
 
-/-- Counterexample for the 1-indexed `(s_k(1 - α, ρ))_{k=1}^m` coding: at `m = 4`, `t = 7/10`,
-`u = 59/100`, the shifted map produces `13` balanced words on `[0, 59/100) × [1 - 7/10, 1]`,
-whereas `B(4, 7/10, 59/100) = 12`. -/
+/-- **Counterexample for the 1-indexed `(s_k(1 - α, ρ))_{k=1}^m` coding
+(`BalancedWords4.tex:195`)**: at `m = 4`, `t = 7/10`, `u = 59/100`, the shifted map produces `13`
+balanced words on `[0, 59/100) × [1 - 7/10, 1]`, whereas `B(4, 7/10, 59/100) = 12`. -/
 theorem balancedBoxCount_shifted_example_ne :
     (balancedWordsInRegionShift 4
         (Set.Ico (0 : ℝ) (59 / 100) ×ˢ Set.Icc (1 - 7 / 10 : ℝ) 1)).card = 13 ∧
@@ -1453,9 +1466,9 @@ theorem balancedBoxCount_shifted_example_ne :
       (not_farey_seven_tenths (by decide))]
     simp only [coprimeFracSum_example_eq]; decide
 
-/-- Counterexample for the strict `0 ≤ c < ℓ` condition in Yasutomi's intersection set:
-`(1 / 2 : ℝ) ∈ yasutomiQ 2 1 1`, yet no `b, ℓ, c : ℕ` with `b < 2`, `ℓ < 2`, `c < ℓ` satisfies
-`((b : ℝ) - (c : ℝ)) / ((2 : ℝ) - (ℓ : ℝ)) = 1 / 2`. -/
+/-- **Counterexample for the strict `0 ≤ c < ℓ` condition in Yasutomi's set `P(m)`
+(`BalancedWords4.tex:253-256`)**: `(1 / 2 : ℝ) ∈ yasutomiQ 2 1 1`, yet no `b, ℓ, c : ℕ` with
+`b < 2`, `ℓ < 2`, `c < ℓ` satisfies `((b : ℝ) - (c : ℝ)) / ((2 : ℝ) - (ℓ : ℝ)) = 1 / 2`. -/
 theorem yasutomiP_strict_c_omits_half :
     (1 / 2 : ℝ) ∈ yasutomiQ 2 1 1 ∧
       ¬ ∃ b ℓ c : ℕ, b < 2 ∧ ℓ < 2 ∧ c < ℓ ∧

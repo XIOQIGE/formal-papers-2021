@@ -43,20 +43,20 @@ non-complete-tripartite family from two paths and a universal vertex.
 Corresponds to `QT2EC_Publication_ArXiV_May_18,_2021.tex`:
 - Section 3 (lines 855–887): `exists_mem_edgeVertices_inter_of_nontrivial`,
   `exists_mem_edgeVertices_inter_of_two_le_card`, `not_mem_minClosedEdges_of_mem_sdiff`.
-- Section 3, Figure `\label{fig:K4-e}` (888–924): `k4MinusE`, `connected_k4MinusE`,
+- Section 3, Figure 6 (888–924): `k4MinusE`, `connected_k4MinusE`,
   `isCompleteTripartite_k4MinusE`, `card_colorEquivClass_k4MinusE`,
   `edgeVertices_k4MinusE_01_inter_03`, `edgeVertices_k4MinusE_01_inter_31`.
-- Section 3, `\label{lem:tinylemma}` (928–994): `adj_of_mem_minClosedEdges_of_not_mem`
+- Section 3, Lemma 3.1 (928–994): `adj_of_mem_minClosedEdges_of_not_mem`
   (sharpened by omitting redundant connectedness and `V(S_e) \setminus V(S_f)` hypotheses).
-- Section 3, `\label{thm:redmiddle}` (996–1034): `not_mem_minClosedEdges_of_mem_inter`.
-- Section 3, `\label{lem:allred}` (1038–1118): `adj_of_inter_and_sdiff_nonempty`.
-- Section 3, `\label{cor:allcross}` (1120–1133): `exists_mem_inter_of_mem_minClosedEdges`.
-- Section 3, `\label{lem:notajoin}` (1136–1162): `not_isInducedJoin_sdiff_and_inter`.
-- Section 3, `\label{lem:allblack}` (1164–1187): `minClosedEdges_eq_of_mem_sdiff`,
+- Section 3, Theorem 3.2 (996–1034): `not_mem_minClosedEdges_of_mem_inter`.
+- Section 3, Lemma 3.3 (1038–1118): `adj_of_inter_and_sdiff_nonempty`.
+- Section 3, Corollary 3.4 (1120–1133): `exists_mem_inter_of_mem_minClosedEdges`.
+- Section 3, Lemma 3.5 (1136–1162): `not_isInducedJoin_sdiff_and_inter`.
+- Section 3, Lemma 3.6 (1164–1187): `minClosedEdges_eq_of_mem_sdiff`,
   `exists_minClosedEdges_between_sdiff` (proved on arbitrary vertex types).
-- Section 3, `\label{thm:completetripartite}` (1194–1222):
+- Section 3, Theorem 3.7 (1194–1222):
   `isCompleteTripartite_of_nonempty_sdiff_inter`.
-- Section 3, `\label{thm:3Equiv}` (1227–1242):
+- Section 3, Theorem 3.8 (1227–1242):
   `exists_edgeVertices_minClosedEdges_eq_univ_of_card_three`.
 - Section 3 (1244–1258): `twoPathsUniversal`, `card_colorEquivClass_twoPathsUniversal`,
   `not_isCompleteTripartite_twoPathsUniversal`,

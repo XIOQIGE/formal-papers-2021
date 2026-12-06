@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xin-long Luo, Hang Xiao, "Generalized
    Continuation Newton Methods and the Trust-Region Updating Strategy for the Underdetermined
-   System", arXiv:2103.05829, https://arxiv.org/abs/2103.05829, DOI:
+   System", arXiv:2103.05829v2, https://arxiv.org/abs/2103.05829, DOI:
    https://doi.org/10.1007/s10915-021-01566-0. Original paper copyright (c) 2021 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import Mathlib.Tactic.SplitIfs
 
 Concrete smooth Euclidean counterexamples documenting three statement discrepancies in Xin-long
 Luo and Hang Xiao, *Generalized Continuation Newton Methods and the Trust-Region Updating Strategy
-for the Underdetermined System* (`arXiv:2103.05829`), proved under standard Lean axioms:
+for the Underdetermined System* (`arXiv:2103.05829v2`), proved under standard Lean axioms:
 
 1. **Nested Jacobian refresh on rejected steps (`alg1LiteralIter`)**: on a smooth rational
    underdetermined system `F : ℝ² → ℝ¹` satisfying existence of a zero, global Lipschitz continuity
@@ -49,40 +49,39 @@ for the Underdetermined System* (`arXiv:2103.05829`), proved under standard Lean
 ## Main declarations
 
 * Rejected-frozen step stagnation of `alg1LiteralIter` (`m = 1 < n = 2`):
-  `Papers.«arxiv-2103.05829».exists_alg1Literal_dt_tendsto_zero_and_liminf_pos`.
+  `Papers.arxiv_2103_05829.exists_alg1Literal_not_dt_bounded_and_liminf_pos`.
 * Non-convergence to a pre-fixed zero on an underdetermined manifold (`m = 1 < n = 2`):
-  `Papers.«arxiv-2103.05829».exists_underdetermined_not_tendsto_prefixed_zero`.
+  `Papers.arxiv_2103_05829.exists_underdetermined_not_tendsto_prefixed_zero`.
 * Chord-method asymptotic error ratio under fixed-threshold Jacobian freezing (`m = n = 1` and
   `m = 1 < n = 2`):
-  `Papers.«arxiv-2103.05829».exists_square_updjk1_not_superlinear`,
-  `Papers.«arxiv-2103.05829».exists_underdetermined_updjk1_not_superlinear`.
+  `Papers.arxiv_2103_05829.exists_square_updjk1_not_superlinear`,
+  `Papers.arxiv_2103_05829.exists_underdetermined_updjk1_not_superlinear`.
 
 ## Source correspondence
 
 `ptctrunle_R1.tex` (Sections 2.4 and 3):
-* `\label{ALGGCNMTR}`, `\label{UPDJK1}`, `\label{DTBOUND}`, `\label{THECOVFXK}`:
-  `exists_alg1Literal_dt_tendsto_zero_and_liminf_pos`.
-* `\label{LEMCONL}`, `\label{LEMTSTI}`, `\label{LOCSCON}`:
+* Algorithm 1, Eq. (28), Lemma 2, Theorem 3.1 (`ptctrunle_R1.tex:620--624,658--723,787--893`):
+  `exists_alg1Literal_not_dt_bounded_and_liminf_pos`.
+* Lemma 3, Lemma 4, Theorem 3.2 (`ptctrunle_R1.tex:952--960,1050--1058,1176--1184`):
   `exists_underdetermined_not_tendsto_prefixed_zero`.
-* `\label{UPDJK1}`, `\label{ALGGCNMTR}`, `\label{LOCSCON}`:
+* Eq. (28), Algorithm 1, Theorem 3.2 (`ptctrunle_R1.tex:620--624,688,1176--1184`):
   `exists_square_updjk1_not_superlinear`, `exists_underdetermined_updjk1_not_superlinear`.
 
 ## Formalization notes
 
-1. In Algorithm 1 (`\label{ALGGCNMTR}`), the Jacobian refresh test `|1 - \rho_k| > \eta_1` is
-   placed inside `if (flag_success_trialstep == 1)`, whereas Eq. `\eqref{UPDJK1}` updates
-   `J_{k+1} = J(x_{k+1})` unconditionally whenever `|1 - \rho_k| > \eta_1`. Under the nested test
-   (`alg1LiteralIter`), a rejected step using a frozen Jacobian never refreshes `J_k`, allowing
-   `\Delta t_k \to 0` and `\liminf_{k \to \infty} \|F(x_k)\| > 0` under all assumptions of
-   `\label{DTBOUND}` and `\label{THECOVFXK}`.
-2. In `\label{LEMCONL}`, `\label{LEMTSTI}`, and `\label{LOCSCON}`, fixing a zero `x^*` in advance
-   on an underdetermined system (`m < n`) overlooks nearby zeros on the `(n - m)`-dimensional
-   solution manifold `F^{-1}(0)`: trajectories starting arbitrarily close to `x^*` converge to an
-   adjacent zero `\hat{x} \neq x^*`.
-3. Under the fixed-threshold rule `\eqref{UPDJK1}` (`\eta_1 > 0`), once iterates enter a small
-   neighborhood of `x^*`, `|1 - \rho_k| \le \eta_1` can hold for all subsequent iterations so the
-   Jacobian remains frozen at `J(x_0)` and the error ratio converges to a positive limit rather
-   than `0` (Q-linear rather than Q-superlinear convergence in `\label{LOCSCON}`).
+1. In Algorithm 1 (`ptctrunle_R1.tex:682--695`), the Jacobian refresh test `|1 - ρ_k| > η_1` is
+   placed inside `if (flag_success_trialstep == 1)`, whereas Eq. (28) (`ptctrunle_R1.tex:620--624`)
+   updates `J_{k+1} = J(x_{k+1})` unconditionally whenever `|1 - ρ_k| > η_1`. Under the nested
+   test (`alg1LiteralIter`), a rejected step using a frozen Jacobian never refreshes `J_k`, allowing
+   `Δt_k → 0` and `liminf_{k → ∞} ‖F(x_k)‖ > 0` under all assumptions of Lemma 2 and Theorem 3.1.
+2. In Lemma 3, Lemma 4, and Theorem 3.2 (`ptctrunle_R1.tex:952--960,1050--1058,1176--1184`), fixing
+   a zero `x^*` in advance on an underdetermined system (`m < n`) overlooks nearby zeros on the
+   `(n - m)`-dimensional solution manifold `F^{-1}(0)`: trajectories starting arbitrarily close to
+   `x^*` converge to an adjacent zero `\hat{x} ≠ x^*`.
+3. Under the fixed-threshold rule Eq. (28) (`η_1 > 0`), once iterates enter a small neighborhood of
+   `x^*`, `|1 - ρ_k| ≤ η_1` can hold for all subsequent iterations so the Jacobian remains frozen at
+   `J(x_0)` and the error ratio converges to a positive limit rather than `0` (Q-linear rather than
+   Q-superlinear convergence in Theorem 3.2).
 -/
 
 public section

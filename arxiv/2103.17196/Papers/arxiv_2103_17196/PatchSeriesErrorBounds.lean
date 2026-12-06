@@ -24,10 +24,11 @@ import TauCeti.Analysis.Normed.Module.FilledHull
 Formalizes explicit factorial remainder bounds for the $p$-term truncated Helmholtz layer
 potential series (`patchSingleLayerSeries`, `patchDoubleLayerSeriesPos`/`Neg`,
 `patchGradSingleLayerSeriesPos`/`Neg`, `patchGradDoubleLayerSeriesPos`/`Neg`) with canonical
-vertex reference distances $r_{0, j} = \|\mathbf{r} - \mathbf{v}_j\|$, together with unit-square
+vertex reference distances $r_{0, j} = \|\mathbf{r} - \mathbf{v}_j\|$, including off-patch
+in-plane evaluation ($h = 0$, $\mathbf{r} \notin \overline{\Delta}$), together with unit-square
 convergence witnesses (off-plane, off-patch in-plane, and singular self-panel center), for
-`arXiv:2103.17196v1` (`BEM_Helmholtz_integrals.tex`,
-Eqs. `(4.1)`–`(4.4)`, `(5)`–`(6)`, `(H4.3)`–`(H4.8)`).
+`arXiv:2103.17196v1` (`BEM_Helmholtz_integrals.tex`, Eqs. `(8)`–`(11)`, `(12)`–`(13)`,
+`(14)`–`(19)`).
 -/
 
 public section
@@ -129,8 +130,9 @@ private lemma norm_segDy'2H_sub_le (p : ℕ) (k x₁ x₂ y' z' r₀ M : ℝ)
 
 private lemma norm_edge_gradI_sub_le (p : ℕ) {n : ℕ} [NeZero n]
     (P : BoundaryElement.FlatPolygonPatch n) (j : Fin n) (k : ℝ) (r : Vec3)
-    {y' : ℝ} (hy_pos : 0 < y') (hy_abs : |patchHeight P r| = y') {sy : ℂ} (hsy : ‖sy‖ = 1)
-    (hsmall : |k| * P.edgeLength j / (p.succ : ℝ) ≤ 1 / 2) :
+    {y' : ℝ} (hy_nonneg : 0 ≤ y') (hy_abs : |patchHeight P r| = y')
+    (hyz : y' ^ 2 + localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r ^ 2 ≠ 0)
+    {sy : ℂ} (hsy : ‖sy‖ = 1) (hsmall : |k| * P.edgeLength j / (p.succ : ℝ) ≤ 1 / 2) :
     let l := P.edgeLength j; let x' := localX (P.vertex3D j) (P.vertex3D (j + 1)) r
     let z' := localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r
     ‖((-(exactDxH k (l - x') y' z' - exactDxH k (-x') y' z')) • toCVec3 (P.edgeUnitTangent j) +
@@ -154,20 +156,19 @@ private lemma norm_edge_gradI_sub_le (p : ℕ) {n : ℕ} [NeZero n]
       |r3D t y' (localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r) -
         ‖r - P.vertex3D j‖| ≤ P.edgeLength j :=
     fun _ ht ↦ hy_abs ▸ abs_r3D_sub_vertex3D_le P j r ht
-  have hyz : y' ^ 2 + localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r ^ 2 ≠ 0 := by
-    linarith [sq_pos_of_pos hy_pos,
-      sq_nonneg (localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r)]
   refine add_le_add ?_ ?_
   · have hb := norm_segDy'H_sub_le p k _ _ y' _ ‖r - P.vertex3D j‖ (P.edgeLength j) hM hsmall
-    rwa [abs_sub_edge_coords (P.edgeLength j) _ (P.edgeLength_pos j), abs_of_pos hy_pos] at hb
+    rwa [abs_sub_edge_coords (P.edgeLength j) _ (P.edgeLength_pos j), abs_of_nonneg hy_nonneg]
+      at hb
   · have hb := norm_seriesDz'H_sub_le p k _ _ y' _ hyz ‖r - P.vertex3D j‖ (P.edgeLength j) hM
       hsmall
     rwa [abs_sub_edge_coords (P.edgeLength j) _ (P.edgeLength_pos j)] at hb
 
 private lemma norm_edge_gradJ_sub_le (p : ℕ) {n : ℕ} [NeZero n]
     (P : BoundaryElement.FlatPolygonPatch n) (j : Fin n) (k : ℝ) (r : Vec3)
-    {y' : ℝ} (hy_pos : 0 < y') (hy_abs : |patchHeight P r| = y') {sx sz : ℂ} (hsz : ‖sz‖ = 1)
-    (hsmall : |k| * P.edgeLength j / (p.succ : ℝ) ≤ 1 / 2) :
+    {y' : ℝ} (hy_nonneg : 0 ≤ y') (hy_abs : |patchHeight P r| = y')
+    (hyz : y' ^ 2 + localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r ^ 2 ≠ 0)
+    {sx sz : ℂ} (hsz : ‖sz‖ = 1) (hsmall : |k| * P.edgeLength j / (p.succ : ℝ) ≤ 1 / 2) :
     let l := P.edgeLength j; let x' := localX (P.vertex3D j) (P.vertex3D (j + 1)) r
     let z' := localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r
     let ρ := Real.sqrt (y' ^ 2 + z' ^ 2)
@@ -195,15 +196,13 @@ private lemma norm_edge_gradJ_sub_le (p : ℕ) {n : ℕ} [NeZero n]
       |r3D t y' (localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r) -
         ‖r - P.vertex3D j‖| ≤ P.edgeLength j :=
     fun _ ht ↦ hy_abs ▸ abs_r3D_sub_vertex3D_le P j r ht
-  have hyz : y' ^ 2 + localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r ^ 2 ≠ 0 := by
-    linarith [sq_pos_of_pos hy_pos,
-      sq_nonneg (localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r)]
   refine add_le_add ?_ ?_
   · have hb := norm_segDy'2H_sub_le p k _ _ y' _ ‖r - P.vertex3D j‖ (P.edgeLength j) hM hsmall
     rwa [abs_sub_edge_coords (P.edgeLength j) _ (P.edgeLength_pos j)] at hb
   · have hb := norm_seriesDz'y'H_sub_le p k _ _ y' _ hyz ‖r - P.vertex3D j‖ (P.edgeLength j) hM
       hsmall
-    rwa [abs_sub_edge_coords (P.edgeLength j) _ (P.edgeLength_pos j), abs_of_pos hy_pos] at hb
+    rwa [abs_sub_edge_coords (P.edgeLength j) _ (P.edgeLength_pos j), abs_of_nonneg hy_nonneg]
+      at hb
 
 /-! ### Explicit quantitative factorial error bounds for `r₀ j = ‖r - P.vertex3D j‖` -/
 
@@ -249,6 +248,54 @@ theorem norm_patchDoubleLayerSeriesPos_sub_le (p : ℕ) {n : ℕ} [NeZero n]
     (fun _ ht ↦ abs_of_pos hpos ▸ abs_r3D_sub_vertex3D_le P j r ht) (hsmall j)
   rwa [abs_sub_edge_coords (P.edgeLength j) _ (P.edgeLength_pos j), abs_of_pos hpos] at hb
 
+/-- Explicit factorial error bound for `patchDoubleLayerSeriesPos` at $h = 0$ away from the patch
+closure ($\mathbf{r} \notin \overline{\Delta}$). -/
+theorem norm_patchDoubleLayerSeriesPos_sub_le_zero_offPatch (p : ℕ) {n : ℕ} [NeZero n]
+    (P : BoundaryElement.FlatPolygonPatch n) {k : ℝ} (hk : k ≠ 0) (r : Vec3)
+    (hh : patchHeight P r = 0)
+    (hout : patchOriginW P r ∉ TauCeti.filledHull
+      (BoundaryElement.polygonalLoop n P.hn P.vertices2D '' Set.Icc 0 (n : ℝ))) :
+    ‖patchDoubleLayer P k r -
+        patchDoubleLayerSeriesPos p P k r (fun j ↦ ‖r - P.vertex3D j‖)‖ ≤ 0 := by
+  rw [patchDoubleLayer_eq_sum_zero_offPatch P hk r hh hout, patchDoubleLayerSeriesPos_def, hh]
+  have heq : ∀ j : Fin n, ∀ x z' : ℝ,
+      exactDy'H k x 0 z' = seriesDy'H p k x 0 z' ‖r - P.vertex3D j‖ := fun j x z' ↦ by
+    simp [exactDy'H_def, seriesDy'H_def, auxV_def]
+  have hsum : (∑ j : Fin n, segmentJPos
+      (exactDy'H k (P.edgeLength j - localX (P.vertex3D j) (P.vertex3D (j + 1)) r) 0
+        (localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r))
+      (exactDy'H k (-localX (P.vertex3D j) (P.vertex3D (j + 1)) r) 0
+        (localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r))) =
+      ∑ j : Fin n, segmentJPos
+      (seriesDy'H p k (P.edgeLength j - localX (P.vertex3D j) (P.vertex3D (j + 1)) r) 0
+        (localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r) ‖r - P.vertex3D j‖)
+      (seriesDy'H p k (-localX (P.vertex3D j) (P.vertex3D (j + 1)) r) 0
+        (localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r) ‖r - P.vertex3D j‖) :=
+    Finset.sum_congr rfl fun j _ ↦ by rw [heq j, heq j]
+  rw [hsum, sub_self, norm_zero]
+
+/-- Explicit factorial error bound for `patchDoubleLayerSeriesPos` ($h \ge 0$ away from the patch
+closure) with $r_{0, j} = \|\mathbf{r} - \mathbf{v}_j\|$. -/
+theorem norm_patchDoubleLayerSeriesPos_sub_le_nonneg (p : ℕ) {n : ℕ} [NeZero n]
+    (P : BoundaryElement.FlatPolygonPatch n) {k : ℝ} (hk : k ≠ 0) (r : Vec3)
+    (hnonneg : 0 ≤ patchHeight P r)
+    (hdom : patchHeight P r ≠ 0 ∨ patchOriginW P r ∉ TauCeti.filledHull
+      (BoundaryElement.polygonalLoop n P.hn P.vertices2D '' Set.Icc 0 (n : ℝ)))
+    (hsmall : ∀ j : Fin n, |k| * P.edgeLength j / (p.succ : ℝ) ≤ 1 / 2) :
+    ‖patchDoubleLayer P k r -
+        patchDoubleLayerSeriesPos p P k r (fun j ↦ ‖r - P.vertex3D j‖)‖ ≤
+      ∑ j : Fin n,
+        let z' := localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r
+        (if z' = 0 then 0 else patchHeight P r * P.edgeLength j / (2 * Real.pi * z' ^ 2)) *
+          ((|k| * P.edgeLength j) ^ p / (p.factorial : ℝ)) := by
+  rcases eq_or_lt_of_le hnonneg with hh0 | hpos
+  · rcases hdom with hne | hout
+    · exact absurd hh0.symm hne
+    · refine (norm_patchDoubleLayerSeriesPos_sub_le_zero_offPatch p P hk r hh0.symm hout).trans ?_
+      rw [← hh0]
+      simp
+  · exact norm_patchDoubleLayerSeriesPos_sub_le p P hk r hpos hsmall
+
 /-- Explicit factorial error bound for `patchDoubleLayerSeriesNeg` ($h < 0$) with
 $r_{0, j} = \|\mathbf{r} - \mathbf{v}_j\|$. -/
 theorem norm_patchDoubleLayerSeriesNeg_sub_le (p : ℕ) {n : ℕ} [NeZero n]
@@ -285,8 +332,62 @@ theorem norm_patchGradSingleLayerSeriesPos_sub_le (p : ℕ) {n : ℕ} [NeZero n]
   rw [patchGradSingleLayer_eq_sum_pos P hk r hpos, patchGradSingleLayerSeriesPos_def,
     ← Finset.sum_sub_distrib]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
+  have hyz : patchHeight P r ^ 2 +
+      localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r ^ 2 ≠ 0 :=
+    (add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero hpos.ne') (sq_nonneg _)).ne'
   simpa only [segmentGradI'Pos_eq, one_smul] using
-    norm_edge_gradI_sub_le p P j k r hpos (abs_of_pos hpos) norm_one (hsmall j)
+    norm_edge_gradI_sub_le p P j k r hpos.le (abs_of_pos hpos) hyz norm_one (hsmall j)
+
+/-- Explicit factorial error bound for `patchGradSingleLayerSeriesPos` at $h = 0$ away from the
+patch closure and extended edge lines ($\mathbf{r} \notin \overline{\Delta}$ and
+$\forall j, z_j' \ne 0$). -/
+theorem norm_patchGradSingleLayerSeriesPos_sub_le_zero_offPatch (p : ℕ) {n : ℕ} [NeZero n]
+    (P : BoundaryElement.FlatPolygonPatch n) {k : ℝ} (hk : k ≠ 0) (r : Vec3)
+    (hh : patchHeight P r = 0)
+    (hout : patchOriginW P r ∉ TauCeti.filledHull
+      (BoundaryElement.polygonalLoop n P.hn P.vertices2D '' Set.Icc 0 (n : ℝ)))
+    (hz : ∀ j : Fin n, localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r ≠ 0)
+    (hsmall : ∀ j : Fin n, |k| * P.edgeLength j / (p.succ : ℝ) ≤ 1 / 2) :
+    ‖patchGradSingleLayer P k r -
+        patchGradSingleLayerSeriesPos p P k r (fun j ↦ ‖r - P.vertex3D j‖)‖ ≤
+      ∑ j : Fin n,
+        let z' := localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r
+        ((if z' = 0 then 0 else patchHeight P r * P.edgeLength j / (2 * Real.pi * z' ^ 2)) +
+          P.edgeLength j / (2 * Real.pi * Real.sqrt (patchHeight P r ^ 2 + z' ^ 2))) *
+          ((|k| * P.edgeLength j) ^ p / (p.factorial : ℝ)) := by
+  rw [patchGradSingleLayer_eq_sum_zero_offPatch P hk r hh hout hz,
+    patchGradSingleLayerSeriesPos_def, ← Finset.sum_sub_distrib]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
+  have hyz : patchHeight P r ^ 2 +
+      localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r ^ 2 ≠ 0 :=
+    (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_ne_zero (hz j))).ne'
+  simpa only [segmentGradI'Pos_eq, one_smul] using
+    norm_edge_gradI_sub_le p P j k r hh.symm.le (by rw [hh, abs_zero]) hyz norm_one (hsmall j)
+
+/-- Explicit factorial error bound for `patchGradSingleLayerSeriesPos` for $h \ge 0$ away from the
+patch closure and extended edge lines ($h > 0$, or $h = 0$ with
+$\mathbf{r} \notin \overline{\Delta}$ and $\forall j, z_j' \ne 0$). -/
+theorem norm_patchGradSingleLayerSeriesPos_sub_le_nonneg (p : ℕ) {n : ℕ} [NeZero n]
+    (P : BoundaryElement.FlatPolygonPatch n) {k : ℝ} (hk : k ≠ 0) (r : Vec3)
+    (hnonneg : 0 ≤ patchHeight P r)
+    (hdom : patchHeight P r ≠ 0 ∨
+      (patchOriginW P r ∉ TauCeti.filledHull
+        (BoundaryElement.polygonalLoop n P.hn P.vertices2D '' Set.Icc 0 (n : ℝ)) ∧
+       ∀ j : Fin n, localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r ≠ 0))
+    (hsmall : ∀ j : Fin n, |k| * P.edgeLength j / (p.succ : ℝ) ≤ 1 / 2) :
+    ‖patchGradSingleLayer P k r -
+        patchGradSingleLayerSeriesPos p P k r (fun j ↦ ‖r - P.vertex3D j‖)‖ ≤
+      ∑ j : Fin n,
+        let z' := localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r
+        ((if z' = 0 then 0 else patchHeight P r * P.edgeLength j / (2 * Real.pi * z' ^ 2)) +
+          P.edgeLength j / (2 * Real.pi * Real.sqrt (patchHeight P r ^ 2 + z' ^ 2))) *
+          ((|k| * P.edgeLength j) ^ p / (p.factorial : ℝ)) := by
+  rcases eq_or_lt_of_le hnonneg with hh0 | hpos
+  · rcases hdom with hne | ⟨hout, hz⟩
+    · exact absurd hh0.symm hne
+    · exact norm_patchGradSingleLayerSeriesPos_sub_le_zero_offPatch p P hk r hh0.symm hout hz
+        hsmall
+  · exact norm_patchGradSingleLayerSeriesPos_sub_le p P hk r hpos hsmall
 
 /-- Explicit factorial error bound for `patchGradSingleLayerSeriesNeg` ($h < 0$) with
 $r_{0, j} = \|\mathbf{r} - \mathbf{v}_j\|$. -/
@@ -304,8 +405,11 @@ theorem norm_patchGradSingleLayerSeriesNeg_sub_le (p : ℕ) {n : ℕ} [NeZero n]
   rw [patchGradSingleLayer_eq_sum_neg P hk r hneg, patchGradSingleLayerSeriesNeg_def,
     ← Finset.sum_sub_distrib]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
+  have hyz : |patchHeight P r| ^ 2 +
+      localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r ^ 2 ≠ 0 :=
+    (add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero (abs_ne_zero.mpr hneg.ne)) (sq_nonneg _)).ne'
   simpa only [segmentGradI'Neg_eq, neg_one_smul, one_smul, sub_eq_add_neg] using
-    norm_edge_gradI_sub_le p P j k r (abs_pos.mpr hneg.ne) rfl (by simp : ‖(-1 : ℂ)‖ = 1) (hsmall j)
+    norm_edge_gradI_sub_le p P j k r (abs_nonneg _) rfl hyz (by simp : ‖(-1 : ℂ)‖ = 1) (hsmall j)
 
 /-- Explicit factorial error bound for `patchGradDoubleLayerSeriesPos` ($h > 0$) with
 $r_{0, j} = \|\mathbf{r} - \mathbf{v}_j\|$. -/
@@ -325,9 +429,73 @@ theorem norm_patchGradDoubleLayerSeriesPos_sub_le (p : ℕ) {n : ℕ} [NeZero n]
   rw [patchGradDoubleLayer_eq_sum_pos P hk r hpos, patchGradDoubleLayerSeriesPos_def,
     ← Finset.sum_sub_distrib]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
+  have hyz : patchHeight P r ^ 2 +
+      localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r ^ 2 ≠ 0 :=
+    (add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero hpos.ne') (sq_nonneg _)).ne'
   simpa only [segmentGradJ'Pos_eq, one_mul, neg_one_smul, sub_eq_add_neg] using
-    norm_edge_gradJ_sub_le p P j k r hpos (abs_of_pos hpos) (sx := 1) (by simp : ‖(-1 : ℂ)‖ = 1)
-      (hsmall j)
+    norm_edge_gradJ_sub_le p P j k r hpos.le (abs_of_pos hpos) hyz (sx := 1)
+      (by simp : ‖(-1 : ℂ)‖ = 1) (hsmall j)
+
+/-- Explicit factorial error bound for `patchGradDoubleLayerSeriesPos` at $h = 0$ away from the
+patch closure and extended edge lines ($\mathbf{r} \notin \overline{\Delta}$ and
+$\forall j, z_j' \ne 0$). -/
+theorem norm_patchGradDoubleLayerSeriesPos_sub_le_zero_offPatch (p : ℕ) {n : ℕ} [NeZero n]
+    (P : BoundaryElement.FlatPolygonPatch n) {k : ℝ} (hk : k ≠ 0) (r : Vec3)
+    (hh : patchHeight P r = 0)
+    (hout : patchOriginW P r ∉ TauCeti.filledHull
+      (BoundaryElement.polygonalLoop n P.hn P.vertices2D '' Set.Icc 0 (n : ℝ)))
+    (hz : ∀ j : Fin n, localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r ≠ 0)
+    (hsmall : ∀ j : Fin n, |k| * P.edgeLength j / (p.succ : ℝ) ≤ 1 / 2) :
+    ‖patchGradDoubleLayer P k r -
+        patchGradDoubleLayerSeriesPos p P k r (fun j ↦ ‖r - P.vertex3D j‖)‖ ≤
+      ∑ j : Fin n,
+        let z' := localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r
+        ((|k| / (2 * Real.pi * |z'|) + |z'| * (|k| / z' ^ 2 + 1 / |z'| ^ 3) / (2 * Real.pi)) *
+            P.edgeLength j) *
+          ((|k| * P.edgeLength j) ^ p / (p.factorial : ℝ)) := by
+  rw [patchGradDoubleLayer_eq_sum_zero_offPatch P hk r hh hout hz,
+    patchGradDoubleLayerSeriesPos_def, ← Finset.sum_sub_distrib]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
+  have hyz : patchHeight P r ^ 2 +
+      localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r ^ 2 ≠ 0 :=
+    (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_ne_zero (hz j))).ne'
+  have hb := norm_edge_gradJ_sub_le p P j k r hh.symm.le (by rw [hh, abs_zero]) hyz (sx := 1)
+    (by simp : ‖(-1 : ℂ)‖ = 1) (hsmall j)
+  dsimp only at hb
+  simp only [hh, hz j, ↓reduceIte, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+    zero_add, Real.sqrt_sq_eq_abs, sq_abs, zero_mul, zero_div, add_zero] at hb
+  simpa only [hh, segmentGradJ'Pos_eq, one_mul, neg_one_smul, sub_eq_add_neg] using hb
+
+/-- Explicit factorial error bound for `patchGradDoubleLayerSeriesPos` for $h \ge 0$ away from the
+patch closure and extended edge lines ($h > 0$, or $h = 0$ with
+$\mathbf{r} \notin \overline{\Delta}$ and $\forall j, z_j' \ne 0$). -/
+theorem norm_patchGradDoubleLayerSeriesPos_sub_le_nonneg (p : ℕ) {n : ℕ} [NeZero n]
+    (P : BoundaryElement.FlatPolygonPatch n) {k : ℝ} (hk : k ≠ 0) (r : Vec3)
+    (hnonneg : 0 ≤ patchHeight P r)
+    (hdom : patchHeight P r ≠ 0 ∨
+      (patchOriginW P r ∉ TauCeti.filledHull
+        (BoundaryElement.polygonalLoop n P.hn P.vertices2D '' Set.Icc 0 (n : ℝ)) ∧
+       ∀ j : Fin n, localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r ≠ 0))
+    (hsmall : ∀ j : Fin n, |k| * P.edgeLength j / (p.succ : ℝ) ≤ 1 / 2) :
+    ‖patchGradDoubleLayer P k r -
+        patchGradDoubleLayerSeriesPos p P k r (fun j ↦ ‖r - P.vertex3D j‖)‖ ≤
+      ∑ j : Fin n,
+        let z' := localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r
+        let ρ := Real.sqrt (patchHeight P r ^ 2 + z' ^ 2)
+        ((if z' = 0 then 0 else (|k| / (2 * Real.pi * |z'|) + |z'| * (|k| / ρ ^ 2 + 1 / ρ ^ 3) /
+            (2 * Real.pi)) * P.edgeLength j) +
+          patchHeight P r * (|k| / ρ ^ 2 + 1 / ρ ^ 3) * P.edgeLength j / (2 * Real.pi)) *
+          ((|k| * P.edgeLength j) ^ p / (p.factorial : ℝ)) := by
+  rcases eq_or_lt_of_le hnonneg with hh0 | hpos
+  · rcases hdom with hne | ⟨hout, hz⟩
+    · exact absurd hh0.symm hne
+    · refine (norm_patchGradDoubleLayerSeriesPos_sub_le_zero_offPatch p P hk r hh0.symm hout hz
+        hsmall).trans_eq ?_
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      dsimp only
+      simp only [← hh0, hz j, ↓reduceIte, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+        zero_add, Real.sqrt_sq_eq_abs, sq_abs, zero_mul, zero_div, add_zero]
+  · exact norm_patchGradDoubleLayerSeriesPos_sub_le p P hk r hpos hsmall
 
 /-- Explicit factorial error bound for `patchGradDoubleLayerSeriesNeg` ($h < 0$) with
 $r_{0, j} = \|\mathbf{r} - \mathbf{v}_j\|$. -/
@@ -347,8 +515,11 @@ theorem norm_patchGradDoubleLayerSeriesNeg_sub_le (p : ℕ) {n : ℕ} [NeZero n]
   rw [patchGradDoubleLayer_eq_sum_neg P hk r hneg, patchGradDoubleLayerSeriesNeg_def,
     ← Finset.sum_sub_distrib]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
+  have hyz : |patchHeight P r| ^ 2 +
+      localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r ^ 2 ≠ 0 :=
+    (add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero (abs_ne_zero.mpr hneg.ne)) (sq_nonneg _)).ne'
   simpa only [segmentGradJ'Neg_eq, neg_one_mul, neg_one_smul, one_smul, sub_eq_add_neg] using
-    norm_edge_gradJ_sub_le p P j k r (abs_pos.mpr hneg.ne) rfl (sx := -1) norm_one (hsmall j)
+    norm_edge_gradJ_sub_le p P j k r (abs_nonneg _) rfl hyz (sx := -1) norm_one (hsmall j)
 
 /-! ### Non-vacuity witness on the unit square -/
 
@@ -408,6 +579,56 @@ theorem unitSquare_patchSeries_convergence_witness {k : ℝ} (hk : k ≠ 0) :
       norm_patchGradSingleLayerSeriesPos_sub_le p P hk r hpos hp,
       norm_patchDoubleLayerSeriesPos_sub_le p P hk r hpos hp,
       norm_patchGradDoubleLayerSeriesPos_sub_le p P hk r hpos hp⟩⟩
+
+/-- Non-vacuity off-patch in-plane witness on `[0, 1] × [0, 1]` at `r = (2, 3, 0)` ($h = 0$,
+$\mathbf{r} \notin \overline{\Delta}$, $\forall j, z_j' \ne 0$) proving $p \to \infty$ convergence
+and explicit factorial error bounds for all four series layer potentials with
+$r_{0, j} = \|\mathbf{r} - \mathbf{v}_j\|$. -/
+theorem unitSquare_patchSeries_inPlane_witness {k : ℝ} (hk : k ≠ 0) :
+    ∃ P : BoundaryElement.FlatPolygonPatch 4,
+      let r : Vec3 := WithLp.toLp 2 ![2, 3, 0]
+      let r₀ : Fin 4 → ℝ := fun j ↦ ‖r - P.vertex3D j‖
+      patchHeight P r = 0 ∧
+      patchOriginW P r ∉ TauCeti.filledHull
+        (BoundaryElement.polygonalLoop 4 P.hn P.vertices2D '' Set.Icc 0 (4 : ℝ)) ∧
+      (∀ j : Fin 4, localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r ≠ 0) ∧
+      Tendsto (fun p : ℕ ↦ patchSingleLayerSeries p P k r r₀) atTop
+        (nhds (patchSingleLayer P k r)) ∧
+      Tendsto (fun p : ℕ ↦ patchGradSingleLayerSeriesPos p P k r r₀) atTop
+        (nhds (patchGradSingleLayer P k r)) ∧
+      Tendsto (fun p : ℕ ↦ patchDoubleLayerSeriesPos p P k r r₀) atTop
+        (nhds (patchDoubleLayer P k r)) ∧
+      Tendsto (fun p : ℕ ↦ patchGradDoubleLayerSeriesPos p P k r r₀) atTop
+        (nhds (patchGradDoubleLayer P k r)) ∧
+      (∀ p : ℕ, (∀ j : Fin 4, |k| * P.edgeLength j / (p.succ : ℝ) ≤ 1 / 2) →
+        ‖patchSingleLayer P k r - patchSingleLayerSeries p P k r r₀‖ ≤
+          (∑ j : Fin 4,
+            let z' := localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r
+            (if z' = 0 then 0 else P.edgeLength j / (2 * Real.pi * |k| * |z'|)) *
+              ((|k| * P.edgeLength j) ^ p / (p.factorial : ℝ))) ∧
+        ‖patchGradSingleLayer P k r - patchGradSingleLayerSeriesPos p P k r r₀‖ ≤
+          (∑ j : Fin 4,
+            let z' := localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r
+            ((if z' = 0 then 0 else patchHeight P r * P.edgeLength j / (2 * Real.pi * z' ^ 2)) +
+              P.edgeLength j / (2 * Real.pi * Real.sqrt (patchHeight P r ^ 2 + z' ^ 2))) *
+              ((|k| * P.edgeLength j) ^ p / (p.factorial : ℝ))) ∧
+        ‖patchDoubleLayer P k r - patchDoubleLayerSeriesPos p P k r r₀‖ ≤ 0 ∧
+        ‖patchGradDoubleLayer P k r - patchGradDoubleLayerSeriesPos p P k r r₀‖ ≤
+          (∑ j : Fin 4,
+            let z' := localZ' P.frame.normal (P.vertex3D j) (P.vertex3D (j + 1)) r
+            ((|k| / (2 * Real.pi * |z'|) + |z'| * (|k| / z' ^ 2 + 1 / |z'| ^ 3) /
+                (2 * Real.pi)) * P.edgeLength j) *
+              ((|k| * P.edgeLength j) ^ p / (p.factorial : ℝ)))) := by
+  obtain ⟨P, hh, hout, hz, _⟩ := unitSquare_layerPotentials_inPlane_witness hk
+  let r : Vec3 := WithLp.toLp 2 ![2, 3, 0]
+  exact ⟨P, hh, hout, hz, tendsto_patchSingleLayerSeries_atTop P hk r _,
+    tendsto_patchGradSingleLayerSeriesPos_zero_offPatch_atTop P hk r hh hout hz _,
+    tendsto_patchDoubleLayerSeriesPos_zero_offPatch_atTop P hk r hh hout _,
+    tendsto_patchGradDoubleLayerSeriesPos_zero_offPatch_atTop P hk r hh hout hz _,
+    fun p hp ↦ ⟨norm_patchSingleLayerSeries_sub_le p P hk r hp,
+      norm_patchGradSingleLayerSeriesPos_sub_le_zero_offPatch p P hk r hh hout hz hp,
+      norm_patchDoubleLayerSeriesPos_sub_le_zero_offPatch p P hk r hh hout,
+      norm_patchGradDoubleLayerSeriesPos_sub_le_zero_offPatch p P hk r hh hout hz hp⟩⟩
 
 /-- Non-vacuity off-patch in-plane witness on `[0, 1] × [0, 1]` at `r = (2, 3, 0)` ($h = 0$,
 `patchOriginW P r ∉ filledHull`) proving $p \to \infty$ convergence and the explicit factorial

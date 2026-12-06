@@ -66,7 +66,7 @@ witnesses for all five Lamé types of `arXiv:2104.11131v1`.
   (`oneThree_limit_barotropic_at_half`, `threeOne_limit_barotropic_at_half`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_11131
 
@@ -84,7 +84,7 @@ theorem det222_def (θ₁ θ₂ θ₃ β₁₁ β₂₁ β₁₂ β₂₂ β₁�
     det222 θ₁ θ₂ θ₃ β₁₁ β₂₁ β₁₂ β₂₂ β₁₃ β₂₃ =
       θ₁ * θ₂ * (θ₁ - θ₂) * (β₁₃ - θ₃) * (β₂₃ - θ₃) +
         θ₂ * θ₃ * (θ₂ - θ₃) * (β₁₁ - θ₁) * (β₂₁ - θ₁) +
-        θ₁ * θ₃ * (θ₃ - θ₁) * (β₁₂ - θ₂) * (β₂₂ - θ₂) := rfl
+        θ₁ * θ₃ * (θ₃ - θ₁) * (β₁₂ - θ₂) * (β₂₂ - θ₂) := by rfl
 
 /-- Explicit coefficient formula (lines 325–328) for type `(2, 2, 2)`, written with the
 $(\theta_j - \beta_{2j})$ factor cancelled in the $i = 1$ entries so the formula remains valid
@@ -493,7 +493,7 @@ theorem collapseTwoBlockAlpha_def (e e' : PowerLawExponents) (hm : e'.m = e.m) (
       if hj : (⟨j'.val, by omega⟩ : Fin e.m) = j₀ then
         α j₀ ⟨k.val, by omega⟩
       else
-        α ⟨j'.val, by omega⟩ ⟨i.val, lt_of_lt_of_eq i.isLt (hn_other ⟨j'.val, by omega⟩ hj)⟩ :=
+        α ⟨j'.val, by omega⟩ ⟨i.val, lt_of_lt_of_eq i.isLt (hn_other ⟨j'.val, by omega⟩ hj)⟩ := by
   rfl
 
 /-- General size-2-block collapse theorem covering every non-$\nu$ arrow of Figure 1
@@ -1007,8 +1007,9 @@ private lemma isLameType_of_witness (e : PowerLawExponents) (V : Set ℝ)
     (α : ℝ → (j : Fin e.m) → Fin (e.n j) → ℝ)
     (hsol : ∀ ν ∈ V, (∀ j i, α ν j i ≠ 0) ∧ PowerLawLinearSystem e ν (α ν) ∧
       (∀ α', PowerLawLinearSystem e ν α' → α' = α ν)) :
-    IsLameType e :=
-  ⟨⟨V, hV, fun ν hν ↦ ⟨α ν, (hsol ν hν).1, (hsol ν hν).2.1⟩⟩,
+    IsLameType e := by
+  rw [isLameType_def]
+  exact ⟨isAdmissiblePowerLaw_iff.mpr ⟨V, hV, fun ν hν ↦ ⟨α ν, (hsol ν hν).1, (hsol ν hν).2.1⟩⟩,
     V, hV, fun ν hν ↦ ⟨α ν, ⟨(hsol ν hν).1, (hsol ν hν).2.1⟩,
       fun α' hα' ↦ (hsol ν hν).2.2 α' hα'.2⟩⟩
 

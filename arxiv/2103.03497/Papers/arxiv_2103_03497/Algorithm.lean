@@ -34,8 +34,10 @@ examples on `EuclideanSpace ℝ (Fin 2)`.
   `greedyStaRotationPopStep`, `greedyMastaRotationPopStep`: greedy $SE$-sample candidate selection
   updating each agent only on strict/weak improvement, instantiated on `Basic.staRotationOp` and
   `Operators.rotationStep`, with unconditional `bestFitness` non-increase.
-* `Papers.«arxiv-2103.03497».mastaCommStep` and `mastaCommLoop`: multiagent communication update
-  and $CF$-fold communication iteration preserving or improving best fitness.
+* `Papers.«arxiv-2103.03497».mastaCommStep`, `mastaCommLoop`,
+  `tendsto_mastaCommLoop_exam_fixed`, and `tendsto_mastaCommLoop_exam_varying`: multiagent
+  communication update, $CF$-fold communication iteration preserving or improving best fitness,
+  and dynamic-leader population convergence for Examples 1–2.
 * `Papers.«arxiv-2103.03497».expDecayParam`, `stagnantCount`, and `hasNoImprovementAfter`:
   exponential decay schedule `α_0 / b^t` (`b = 2` in Section IV.B) and stagnation stopping
   predicate.
@@ -44,16 +46,22 @@ examples on `EuclideanSpace ℝ (Fin 2)`.
   multi-generation MASTA trajectory combining greedy normalized-rotation STA sampling scaled by
   `expDecayParam` with $CF$ inner communication steps, and unconditional monotone best-fitness
   convergence.
-* `Papers.«arxiv-2103.03497».examNonOptimalPop` and
-  `mastaTrajectory_examNonOptimalPop_strict_improve`: concrete non-optimal initial population
-  (`bestFitness = 1 > 0`) on `EuclideanSpace ℝ (Fin 2)` achieving strict best-fitness descent
-  under `expDecayParam 1 2` and `CF = 50`.
+* `Papers.«arxiv-2103.03497».MASTAState`, `mastaStagnationStep`,
+  `mastaStagnationTrajectory`, `antitone_bestFitness_mastaStagnationTrajectory`,
+  `tendsto_bestFitness_mastaStagnationTrajectory`, and
+  `tendsto_alpha_mastaStagnationTrajectory_zero_of_no_improvement`: stagnation-triggered
+  parameter decay MASTA trajectory faithfully modeling Section III.C.1 (`MASTA.tex:896–898`).
+* `Papers.«arxiv-2103.03497».examNonOptimalPop`,
+  `mastaTrajectory_examNonOptimalPop_strict_improve`, and
+  `mastaStagnationTrajectory_examNonOptimalPop_strict_improve`: concrete non-optimal initial
+  population (`bestFitness = 1 > 0`) on `EuclideanSpace ℝ (Fin 2)` achieving strict best-fitness
+  descent under both schedules with `CF = 50`.
 
 ## Source correspondence
 
-* `MASTA.tex` (`arXiv:2103.03497v1`, Section II.A candidate
-  sampling `MASTA.tex:542`, Section III.C lines 892–901, Section III.D `fig:flowchartalgorithm`
-  lines 902–913, and Section IV.B parameter decay `MASTA.tex:1421`).
+* `MASTA.tex` (`arXiv:2103.03497v1`, Section II.A candidate sampling `MASTA.tex:542`,
+  Section III.A.1–2 Examples 1–2 lines 628–678, Section III.C lines 892–901,
+  Section III.D flowchart lines 902–913, and Section IV.B parameter decay `MASTA.tex:1421`).
 
 ## Formalization notes
 
@@ -498,6 +506,408 @@ theorem tendsto_bestFitness_mastaTrajectory {n N SE : ℕ} [NeZero N]
 
 end FullMASTATrajectory
 
+section DynamicLeaderExamples
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+/-- If `xStar` is the unique global minimizer of `f` and appears in `pop`, then `bestAgent f pop`
+equals `xStar`. -/
+theorem bestAgent_eq_of_unique_isMinOn {N : ℕ} [NeZero N] {f : E → ℝ} {xStar : E}
+    (huniq : ∀ x, f x ≤ f xStar → x = xStar) {pop : Fin N → E} (hmem : ∃ i : Fin N, pop i = xStar) :
+    bestAgent f pop = xStar := by
+  obtain ⟨i, hi⟩ := hmem
+  refine huniq (bestAgent f pop) ?_
+  rw [← hi, bestAgent_def]
+  exact bestAgentIndex_le f pop i
+
+/-- Under a unique global minimizer `xStar` present in `pop`, one communication step preserves
+`xStar` in the population and updates every coordinate via `η i • pop i + (1 - η i) • xStar`. -/
+theorem mastaCommStep_of_unique_isMinOn {N : ℕ} [NeZero N] {f : E → ℝ} {xStar : E}
+    (huniq : ∀ x, f x ≤ f xStar → x = xStar) (η : Fin N → ℝ) {pop : Fin N → E}
+    (hmem : ∃ i : Fin N, pop i = xStar) :
+    bestAgent f (mastaCommStep f η pop) = xStar ∧
+      ∀ i : Fin N, mastaCommStep f η pop i = η i • pop i + (1 - η i) • xStar := by
+  have hbest : bestAgent f pop = xStar := bestAgent_eq_of_unique_isMinOn huniq hmem
+  have hmem' : ∃ j : Fin N, mastaCommStep f η pop j = xStar :=
+    ⟨bestAgentIndex f pop, by rw [mastaCommStep_apply_best, hbest]⟩
+  refine ⟨bestAgent_eq_of_unique_isMinOn huniq hmem', fun i ↦ ?_⟩
+  by_cases hi : i = bestAgentIndex f pop
+  · subst hi
+    rw [mastaCommStep_apply_best, hbest]
+    change xStar =
+      η (bestAgentIndex f pop) • bestAgent f pop + (1 - η (bestAgentIndex f pop)) • xStar
+    rw [hbest]
+    module
+  · rw [mastaCommStep_apply_of_ne f η pop hi, hbest]
+
+/-- Across all iterations of `mastaCommLoop`, a unique global minimizer `xStar` present in `pop₀`
+remains the incumbent leader and every agent follows `varyingRateSeq` around `xStar`. -/
+theorem mastaCommLoop_eq_varyingRateSeq_of_unique_isMinOn {N : ℕ} [NeZero N] {f : E → ℝ} {xStar : E}
+    (huniq : ∀ x, f x ≤ f xStar → x = xStar) (η : ℕ → Fin N → ℝ) {pop₀ : Fin N → E}
+    (hmem : ∃ i : Fin N, pop₀ i = xStar) (cf : ℕ) :
+    (∃ i : Fin N, mastaCommLoop f η cf pop₀ i = xStar) ∧
+      bestAgent f (mastaCommLoop f η cf pop₀) = xStar ∧
+      ∀ i : Fin N,
+        mastaCommLoop f η cf pop₀ i = varyingRateSeq (fun k ↦ η k i) xStar (pop₀ i) cf := by
+  induction cf with
+  | zero =>
+      refine ⟨hmem, bestAgent_eq_of_unique_isMinOn huniq hmem, fun i ↦ ?_⟩
+      simp
+  | succ cf ih =>
+      obtain ⟨hmem_cf, hbest_cf, hseq_cf⟩ := ih
+      have hstep := mastaCommStep_of_unique_isMinOn huniq (η cf) hmem_cf
+      have hmem_succ : ∃ j : Fin N, mastaCommLoop f η (cf + 1) pop₀ j = xStar := by
+        refine ⟨bestAgentIndex f (mastaCommLoop f η cf pop₀), ?_⟩
+        rw [mastaCommLoop_succ, mastaCommStep_apply_best]
+        exact hbest_cf
+      refine ⟨hmem_succ, ?_, fun i ↦ ?_⟩
+      · rw [mastaCommLoop_succ]
+        exact hstep.1
+      · rw [mastaCommLoop_succ, hstep.2 i, hseq_cf i, varyingRateSeq_succ]
+
+/-- Dynamic-leader population convergence for Example 1 (`MASTA.tex:628–647`): for any
+population containing `examBest`, under `η = -0.5` the leader remains `examBest` at every
+communication iteration and every agent converges to `examBest`. -/
+theorem tendsto_mastaCommLoop_exam_fixed {N : ℕ} [NeZero N]
+    {pop₀ : Fin N → EuclideanSpace ℝ (Fin 2)} (hmem : ∃ i : Fin N, pop₀ i = examBest) :
+    (∀ cf,
+      bestAgent examObjective (mastaCommLoop examObjective (fun _ _ ↦ (-1 / 2 : ℝ)) cf pop₀) =
+        examBest) ∧
+    ∀ i : Fin N,
+      Tendsto (fun cf ↦ mastaCommLoop examObjective (fun _ _ ↦ (-1 / 2 : ℝ)) cf pop₀ i)
+        atTop (𝓝 examBest) := by
+  have huniq : ∀ x, examObjective x ≤ examObjective examBest → x = examBest := by
+    intro x hx
+    rw [examObjective_examBest] at hx
+    exact (examObjective_eq_zero_iff x).mp (le_antisymm hx (examObjective_nonneg x))
+  refine ⟨fun cf ↦ (mastaCommLoop_eq_varyingRateSeq_of_unique_isMinOn huniq _ hmem cf).2.1, ?_⟩
+  intro i
+  have hcongr : ∀ cf,
+      mastaCommLoop examObjective (fun _ _ ↦ (-1 / 2 : ℝ)) cf pop₀ i =
+        fixedRateSeq (-1 / 2 : ℝ) examBest (pop₀ i) cf := by
+    intro cf
+    rw [(mastaCommLoop_eq_varyingRateSeq_of_unique_isMinOn huniq _ hmem cf).2.2 i]
+    induction cf with
+    | zero => simp
+    | succ cf ih => rw [varyingRateSeq_succ, fixedRateSeq_succ, ih]
+  exact (tendsto_fixedRateSeq_exam (pop₀ i)).congr (fun cf ↦ (hcongr cf).symm)
+
+/-- Dynamic-leader population convergence for Example 2 (`MASTA.tex:664–678`): for any
+population containing `examBest`, under the linearly increasing schedule `linearVaryingSchedule K`
+the leader remains `examBest` at every iteration and every agent converges to `examBest`. -/
+theorem tendsto_mastaCommLoop_exam_varying {N : ℕ} [NeZero N] (K : ℕ)
+    {pop₀ : Fin N → EuclideanSpace ℝ (Fin 2)} (hmem : ∃ i : Fin N, pop₀ i = examBest) :
+    (∀ cf,
+      bestAgent examObjective
+        (mastaCommLoop examObjective (fun k _ ↦ linearVaryingSchedule K k) cf pop₀) = examBest) ∧
+    ∀ i : Fin N,
+      Tendsto (fun cf ↦ mastaCommLoop examObjective (fun k _ ↦ linearVaryingSchedule K k) cf pop₀ i)
+        atTop (𝓝 examBest) := by
+  have huniq : ∀ x, examObjective x ≤ examObjective examBest → x = examBest := by
+    intro x hx
+    rw [examObjective_examBest] at hx
+    exact (examObjective_eq_zero_iff x).mp (le_antisymm hx (examObjective_nonneg x))
+  refine ⟨fun cf ↦ (mastaCommLoop_eq_varyingRateSeq_of_unique_isMinOn huniq _ hmem cf).2.1, ?_⟩
+  intro i
+  have hcongr : ∀ cf,
+      mastaCommLoop examObjective (fun k _ ↦ linearVaryingSchedule K k) cf pop₀ i =
+        varyingRateSeq (linearVaryingSchedule K) examBest (pop₀ i) cf :=
+    fun cf ↦ (mastaCommLoop_eq_varyingRateSeq_of_unique_isMinOn huniq _ hmem cf).2.2 i
+  exact (tendsto_varyingRateSeq_exam K (pop₀ i)).congr (fun cf ↦ (hcongr cf).symm)
+
+end DynamicLeaderExamples
+
+section StagnationTriggeredTrajectory
+
+/-- State of the MASTA algorithm with stagnation-triggered parameter decay (`MASTA.tex`,
+Section III.C.1 `MASTA.tex:896–898`, Section III.D): holds the population `pop`, current rotation
+step-size parameter `alpha`, and consecutive non-improvement counter `stagnant`. -/
+@[ext]
+structure MASTAState (n N : ℕ) where
+  /-- Current population of `N` candidate-solution agents. -/
+  pop : Fin N → EuclideanSpace ℝ (Fin n)
+  /-- Current rotation step-size parameter `α`. -/
+  alpha : ℝ
+  /-- Consecutive generations without strict `bestFitness` improvement. -/
+  stagnant : ℕ
+
+/-- One outer generation of MASTA with stagnation-triggered exponential parameter decay
+(`MASTA.tex`, Section III.C.1–2, Section III.D): advances `pop` via `mastaGenerationStep`; if
+`bestFitness` strictly improves, `stagnant` resets to `0` and `alpha` stays unchanged; otherwise
+`stagnant` increments by `1` and once `T ≤ stagnant + 1`, `alpha` decays to `alpha / b`. -/
+def mastaStagnationStep {n N SE : ℕ} [NeZero N] (f : EuclideanSpace ℝ (Fin n) → ℝ)
+    (b : ℝ) (T : ℕ) (R : Fin N → Fin SE → Matrix (Fin n) (Fin n) ℝ)
+    (commRate : ℕ → Fin N → ℝ) (cf : ℕ) (s : MASTAState n N) : MASTAState n N :=
+  let pop' := mastaGenerationStep f s.alpha R commRate cf s.pop
+  if bestFitness f pop' < bestFitness f s.pop then
+    ⟨pop', s.alpha, 0⟩
+  else
+    let stag' := s.stagnant + 1
+    ⟨pop', if T ≤ stag' then s.alpha / b else s.alpha, stag'⟩
+
+theorem mastaStagnationStep_def {n N SE : ℕ} [NeZero N] (f : EuclideanSpace ℝ (Fin n) → ℝ)
+    (b : ℝ) (T : ℕ) (R : Fin N → Fin SE → Matrix (Fin n) (Fin n) ℝ)
+    (commRate : ℕ → Fin N → ℝ) (cf : ℕ) (s : MASTAState n N) :
+    mastaStagnationStep f b T R commRate cf s =
+      let pop' := mastaGenerationStep f s.alpha R commRate cf s.pop
+      if bestFitness f pop' < bestFitness f s.pop then
+        ⟨pop', s.alpha, 0⟩
+      else
+        let stag' := s.stagnant + 1
+        ⟨pop', if T ≤ stag' then s.alpha / b else s.alpha, stag'⟩ := by
+  rw [mastaStagnationStep]
+
+@[simp]
+theorem mastaStagnationStep_pop {n N SE : ℕ} [NeZero N] (f : EuclideanSpace ℝ (Fin n) → ℝ)
+    (b : ℝ) (T : ℕ) (R : Fin N → Fin SE → Matrix (Fin n) (Fin n) ℝ)
+    (commRate : ℕ → Fin N → ℝ) (cf : ℕ) (s : MASTAState n N) :
+    (mastaStagnationStep f b T R commRate cf s).pop =
+      mastaGenerationStep f s.alpha R commRate cf s.pop := by
+  rw [mastaStagnationStep_def f b T R commRate cf s]
+  dsimp only
+  split_ifs <;> rfl
+
+theorem mastaStagnationStep_of_lt {n N SE : ℕ} [NeZero N] {f : EuclideanSpace ℝ (Fin n) → ℝ}
+    (b : ℝ) (T : ℕ) {R : Fin N → Fin SE → Matrix (Fin n) (Fin n) ℝ}
+    {commRate : ℕ → Fin N → ℝ} {cf : ℕ} {s : MASTAState n N}
+    (hlt : bestFitness f (mastaGenerationStep f s.alpha R commRate cf s.pop) <
+      bestFitness f s.pop) :
+    mastaStagnationStep f b T R commRate cf s =
+      ⟨mastaGenerationStep f s.alpha R commRate cf s.pop, s.alpha, 0⟩ := by
+  rw [mastaStagnationStep_def]
+  dsimp only
+  split_ifs
+  rfl
+
+theorem mastaStagnationStep_of_not_lt_of_le {n N SE : ℕ} [NeZero N]
+    {f : EuclideanSpace ℝ (Fin n) → ℝ} (b : ℝ) {T : ℕ}
+    {R : Fin N → Fin SE → Matrix (Fin n) (Fin n) ℝ} {commRate : ℕ → Fin N → ℝ} {cf : ℕ}
+    {s : MASTAState n N}
+    (hnot : ¬ (bestFitness f (mastaGenerationStep f s.alpha R commRate cf s.pop) <
+      bestFitness f s.pop))
+    (hle : T ≤ s.stagnant + 1) :
+    mastaStagnationStep f b T R commRate cf s =
+      ⟨mastaGenerationStep f s.alpha R commRate cf s.pop, s.alpha / b, s.stagnant + 1⟩ := by
+  rw [mastaStagnationStep_def]
+  dsimp only
+  split_ifs
+  rfl
+
+theorem mastaStagnationStep_of_not_lt_of_lt {n N SE : ℕ} [NeZero N]
+    {f : EuclideanSpace ℝ (Fin n) → ℝ} (b : ℝ) {T : ℕ}
+    {R : Fin N → Fin SE → Matrix (Fin n) (Fin n) ℝ} {commRate : ℕ → Fin N → ℝ} {cf : ℕ}
+    {s : MASTAState n N}
+    (hnot : ¬ (bestFitness f (mastaGenerationStep f s.alpha R commRate cf s.pop) <
+      bestFitness f s.pop))
+    (hlt : s.stagnant + 1 < T) :
+    mastaStagnationStep f b T R commRate cf s =
+      ⟨mastaGenerationStep f s.alpha R commRate cf s.pop, s.alpha, s.stagnant + 1⟩ := by
+  rw [mastaStagnationStep_def]
+  dsimp only
+  split_ifs
+  · exact absurd hlt (not_lt_of_ge ‹_›)
+  · rfl
+
+theorem bestFitness_mastaStagnationStep_le {n N SE : ℕ} [NeZero N]
+    (f : EuclideanSpace ℝ (Fin n) → ℝ) (b : ℝ) (T : ℕ)
+    (R : Fin N → Fin SE → Matrix (Fin n) (Fin n) ℝ)
+    (commRate : ℕ → Fin N → ℝ) (cf : ℕ) (s : MASTAState n N) :
+    bestFitness f (mastaStagnationStep f b T R commRate cf s).pop ≤ bestFitness f s.pop := by
+  rw [mastaStagnationStep_pop]
+  exact bestFitness_mastaGenerationStep_le f s.alpha R commRate cf s.pop
+
+/-- Multi-generation MASTA trajectory with stagnation-triggered parameter decay
+(`MASTA.tex`, Sections III.C.1–2, III.D, and IV.B). -/
+def mastaStagnationTrajectory {n N SE : ℕ} [NeZero N] (f : EuclideanSpace ℝ (Fin n) → ℝ)
+    (α₀ b : ℝ) (T : ℕ) (R : ℕ → Fin N → Fin SE → Matrix (Fin n) (Fin n) ℝ)
+    (commRate : ℕ → ℕ → Fin N → ℝ) (cf : ℕ)
+    (pop₀ : Fin N → EuclideanSpace ℝ (Fin n)) : ℕ → MASTAState n N
+  | 0 => ⟨pop₀, α₀, 0⟩
+  | g + 1 =>
+      mastaStagnationStep f b T (R g) (commRate g) cf
+        (mastaStagnationTrajectory f α₀ b T R commRate cf pop₀ g)
+
+@[simp]
+theorem mastaStagnationTrajectory_zero {n N SE : ℕ} [NeZero N] (f : EuclideanSpace ℝ (Fin n) → ℝ)
+    (α₀ b : ℝ) (T : ℕ) (R : ℕ → Fin N → Fin SE → Matrix (Fin n) (Fin n) ℝ)
+    (commRate : ℕ → ℕ → Fin N → ℝ) (cf : ℕ)
+    (pop₀ : Fin N → EuclideanSpace ℝ (Fin n)) :
+    mastaStagnationTrajectory f α₀ b T R commRate cf pop₀ 0 = ⟨pop₀, α₀, 0⟩ := by
+  rw [mastaStagnationTrajectory]
+
+@[simp]
+theorem mastaStagnationTrajectory_succ {n N SE : ℕ} [NeZero N] (f : EuclideanSpace ℝ (Fin n) → ℝ)
+    (α₀ b : ℝ) (T : ℕ) (R : ℕ → Fin N → Fin SE → Matrix (Fin n) (Fin n) ℝ)
+    (commRate : ℕ → ℕ → Fin N → ℝ) (cf : ℕ)
+    (pop₀ : Fin N → EuclideanSpace ℝ (Fin n)) (g : ℕ) :
+    mastaStagnationTrajectory f α₀ b T R commRate cf pop₀ (g + 1) =
+      mastaStagnationStep f b T (R g) (commRate g) cf
+        (mastaStagnationTrajectory f α₀ b T R commRate cf pop₀ g) := by
+  rw [mastaStagnationTrajectory]
+
+/-- The `stagnant` field of `mastaStagnationTrajectory` matches `stagnantCount` of the
+best-fitness sequence at every generation `g`. -/
+theorem stagnant_mastaStagnationTrajectory_eq {n N SE : ℕ} [NeZero N]
+    (f : EuclideanSpace ℝ (Fin n) → ℝ) (α₀ b : ℝ) (T : ℕ)
+    (R : ℕ → Fin N → Fin SE → Matrix (Fin n) (Fin n) ℝ)
+    (commRate : ℕ → ℕ → Fin N → ℝ) (cf : ℕ)
+    (pop₀ : Fin N → EuclideanSpace ℝ (Fin n)) (g : ℕ) :
+    (mastaStagnationTrajectory f α₀ b T R commRate cf pop₀ g).stagnant =
+      stagnantCount
+        (fun k ↦ bestFitness f (mastaStagnationTrajectory f α₀ b T R commRate cf pop₀ k).pop)
+        g := by
+  induction g with
+  | zero => simp
+  | succ g ih =>
+      rw [mastaStagnationTrajectory_succ, stagnantCount_succ]
+      conv_rhs => rw [mastaStagnationTrajectory_succ, mastaStagnationStep_pop]
+      rw [mastaStagnationStep_def]
+      dsimp only
+      split_ifs <;> first | rfl | exact congrArg (· + 1) ih
+
+/-- Unconditional monotone non-increasing best-fitness theorem for `mastaStagnationTrajectory`. -/
+theorem antitone_bestFitness_mastaStagnationTrajectory {n N SE : ℕ} [NeZero N]
+    (f : EuclideanSpace ℝ (Fin n) → ℝ) (α₀ b : ℝ) (T : ℕ)
+    (R : ℕ → Fin N → Fin SE → Matrix (Fin n) (Fin n) ℝ)
+    (commRate : ℕ → ℕ → Fin N → ℝ) (cf : ℕ)
+    (pop₀ : Fin N → EuclideanSpace ℝ (Fin n)) :
+    Antitone
+      (fun g ↦ bestFitness f (mastaStagnationTrajectory f α₀ b T R commRate cf pop₀ g).pop) := by
+  refine antitone_nat_of_succ_le fun g ↦ ?_
+  rw [mastaStagnationTrajectory_succ]
+  exact bestFitness_mastaStagnationStep_le f b T (R g) (commRate g) cf _
+
+/-- Unconditional best-fitness convergence theorem for `mastaStagnationTrajectory` when `f` is
+bounded below by `fMin`. -/
+theorem tendsto_bestFitness_mastaStagnationTrajectory {n N SE : ℕ} [NeZero N]
+    (f : EuclideanSpace ℝ (Fin n) → ℝ) {fMin : ℝ}
+    (hlow : ∀ x : EuclideanSpace ℝ (Fin n), fMin ≤ f x)
+    (α₀ b : ℝ) (T : ℕ) (R : ℕ → Fin N → Fin SE → Matrix (Fin n) (Fin n) ℝ)
+    (commRate : ℕ → ℕ → Fin N → ℝ) (cf : ℕ)
+    (pop₀ : Fin N → EuclideanSpace ℝ (Fin n)) :
+    ∃ L : ℝ, fMin ≤ L ∧
+      Tendsto
+        (fun g ↦ bestFitness f (mastaStagnationTrajectory f α₀ b T R commRate cf pop₀ g).pop)
+        atTop (𝓝 L) := by
+  have hant := antitone_bestFitness_mastaStagnationTrajectory f α₀ b T R commRate cf pop₀
+  have hbdd :
+      BddBelow
+        (Set.range
+          (fun g ↦ bestFitness f (mastaStagnationTrajectory f α₀ b T R commRate cf pop₀ g).pop)) :=
+    ⟨fMin, by rintro _ ⟨g, rfl⟩; exact hlow _⟩
+  refine ⟨⨅ g, bestFitness f (mastaStagnationTrajectory f α₀ b T R commRate cf pop₀ g).pop, ?_,
+    tendsto_atTop_ciInf hant hbdd⟩
+  exact le_ciInf fun g ↦ hlow _
+
+theorem alpha_mastaStagnationTrajectory_nonneg {n N SE : ℕ} [NeZero N]
+    (f : EuclideanSpace ℝ (Fin n) → ℝ) {α₀ b : ℝ} (hα : 0 ≤ α₀) (hb : 0 ≤ b) (T : ℕ)
+    (R : ℕ → Fin N → Fin SE → Matrix (Fin n) (Fin n) ℝ)
+    (commRate : ℕ → ℕ → Fin N → ℝ) (cf : ℕ)
+    (pop₀ : Fin N → EuclideanSpace ℝ (Fin n)) (g : ℕ) :
+    0 ≤ (mastaStagnationTrajectory f α₀ b T R commRate cf pop₀ g).alpha := by
+  induction g with
+  | zero => simp [hα]
+  | succ g ih =>
+      rw [mastaStagnationTrajectory_succ, mastaStagnationStep_def]
+      dsimp only
+      split_ifs
+      · exact ih
+      · exact div_nonneg ih hb
+      · exact ih
+
+theorem antitone_alpha_mastaStagnationTrajectory {n N SE : ℕ} [NeZero N]
+    (f : EuclideanSpace ℝ (Fin n) → ℝ) {α₀ b : ℝ} (hα : 0 ≤ α₀) (hb : 1 ≤ b) (T : ℕ)
+    (R : ℕ → Fin N → Fin SE → Matrix (Fin n) (Fin n) ℝ)
+    (commRate : ℕ → ℕ → Fin N → ℝ) (cf : ℕ)
+    (pop₀ : Fin N → EuclideanSpace ℝ (Fin n)) :
+    Antitone (fun g ↦ (mastaStagnationTrajectory f α₀ b T R commRate cf pop₀ g).alpha) := by
+  refine antitone_nat_of_succ_le fun g ↦ ?_
+  have hnonneg : 0 ≤ (mastaStagnationTrajectory f α₀ b T R commRate cf pop₀ g).alpha :=
+    alpha_mastaStagnationTrajectory_nonneg f hα (zero_le_one.trans hb) T R commRate cf pop₀ g
+  rw [mastaStagnationTrajectory_succ, mastaStagnationStep_def]
+  dsimp only
+  split_ifs
+  · exact le_rfl
+  · exact div_le_self hnonneg hb
+  · exact le_rfl
+
+/-- Once stagnation reaches threshold `T` at generation `g₀` and no improvement occurs for `M`
+consecutive generations, the parameter `alpha` decays geometrically by `b` at each step. -/
+theorem alpha_mastaStagnationTrajectory_decay_of_hasNoImprovementAfter {n N SE : ℕ} [NeZero N]
+    (f : EuclideanSpace ℝ (Fin n) → ℝ) (α₀ b : ℝ) (T : ℕ)
+    (R : ℕ → Fin N → Fin SE → Matrix (Fin n) (Fin n) ℝ)
+    (commRate : ℕ → ℕ → Fin N → ℝ) (cf : ℕ)
+    (pop₀ : Fin N → EuclideanSpace ℝ (Fin n)) {g₀ M : ℕ}
+    (hstag : T ≤ (mastaStagnationTrajectory f α₀ b T R commRate cf pop₀ g₀).stagnant)
+    (hno :
+      hasNoImprovementAfter
+        (fun k ↦ bestFitness f (mastaStagnationTrajectory f α₀ b T R commRate cf pop₀ k).pop)
+        g₀ M) :
+    ∀ m ≤ M,
+      (mastaStagnationTrajectory f α₀ b T R commRate cf pop₀ (g₀ + m)).alpha =
+        (mastaStagnationTrajectory f α₀ b T R commRate cf pop₀ g₀).alpha / b ^ m := by
+  let traj := mastaStagnationTrajectory f α₀ b T R commRate cf pop₀
+  have hstag_eq := stagnant_mastaStagnationTrajectory_eq f α₀ b T R commRate cf pop₀
+  intro m hm
+  induction m with
+  | zero => simp
+  | succ m ih =>
+      have hm_le : m ≤ M := Nat.le_of_succ_le hm
+      have hno_m : ¬ (bestFitness f (traj (g₀ + m + 1)).pop <
+          bestFitness f (traj (g₀ + m)).pop) := hno m hm
+      have hcnt : (traj (g₀ + m)).stagnant = (traj g₀).stagnant + m := by
+        rw [hstag_eq (g₀ + m), hstag_eq g₀]
+        exact stagnantCount_add_eq hno m hm_le
+      have heq : g₀ + (m + 1) = (g₀ + m) + 1 := by omega
+      have hnot : ¬ (bestFitness f (mastaGenerationStep f (traj (g₀ + m)).alpha (R (g₀ + m))
+          (commRate (g₀ + m)) cf (traj (g₀ + m)).pop) < bestFitness f (traj (g₀ + m)).pop) := by
+        simpa [traj, mastaStagnationTrajectory_succ] using hno_m
+      have hgeT :
+          T ≤ (mastaStagnationTrajectory f α₀ b T R commRate cf pop₀ (g₀ + m)).stagnant + 1 := by
+        dsimp only [traj] at hcnt
+        omega
+      dsimp only [traj] at hnot ⊢
+      rw [heq, mastaStagnationTrajectory_succ, mastaStagnationStep_of_not_lt_of_le b hnot hgeT]
+      dsimp only
+      rw [ih hm_le, div_div, pow_succ]
+
+/-- Whenever `1 < b` and no strict improvement occurs from generation `g₀` onward, the
+stagnation-triggered step-size parameter `alpha` converges to `0`. -/
+theorem tendsto_alpha_mastaStagnationTrajectory_zero_of_no_improvement {n N SE : ℕ} [NeZero N]
+    (f : EuclideanSpace ℝ (Fin n) → ℝ) (α₀ : ℝ) {b : ℝ} (hb : 1 < b) (T : ℕ)
+    (R : ℕ → Fin N → Fin SE → Matrix (Fin n) (Fin n) ℝ)
+    (commRate : ℕ → ℕ → Fin N → ℝ) (cf : ℕ)
+    (pop₀ : Fin N → EuclideanSpace ℝ (Fin n)) (g₀ : ℕ)
+    (hno : ∀ m : ℕ,
+      ¬ (bestFitness f (mastaStagnationTrajectory f α₀ b T R commRate cf pop₀ (g₀ + m + 1)).pop <
+        bestFitness f (mastaStagnationTrajectory f α₀ b T R commRate cf pop₀ (g₀ + m)).pop)) :
+    Tendsto (fun g ↦ (mastaStagnationTrajectory f α₀ b T R commRate cf pop₀ g).alpha)
+      atTop (𝓝 0) := by
+  let traj := mastaStagnationTrajectory f α₀ b T R commRate cf pop₀
+  have hstag_eq := stagnant_mastaStagnationTrajectory_eq f α₀ b T R commRate cf pop₀
+  have hno_all : ∀ M,
+      hasNoImprovementAfter (fun k ↦ bestFitness f (traj k).pop) g₀ M :=
+    fun M m _ ↦ hno m
+  have hT : T ≤ (traj (g₀ + T)).stagnant := by
+    rw [hstag_eq (g₀ + T), stagnantCount_add_eq (hno_all T) T le_rfl]
+    omega
+  have hno_T : ∀ M,
+      hasNoImprovementAfter (fun k ↦ bestFitness f (traj k).pop) (g₀ + T) M := by
+    intro M m _
+    simpa [Nat.add_assoc] using hno (T + m)
+  have hdecay : ∀ k, (traj (g₀ + T + k)).alpha = (traj (g₀ + T)).alpha / b ^ k := fun k ↦
+    alpha_mastaStagnationTrajectory_decay_of_hasNoImprovementAfter f α₀ b T R commRate cf pop₀
+      hT (hno_T k) k le_rfl
+  have hshift :
+      Tendsto (fun k ↦ (traj (g₀ + T + k)).alpha) atTop (𝓝 0) := by
+    refine (tendsto_expDecayParam_zero (traj (g₀ + T)).alpha hb).congr fun k ↦ ?_
+    rw [expDecayParam_def, hdecay k]
+  exact (tendsto_add_atTop_iff_nat (g₀ + T)).mp
+    (by simpa only [Nat.add_comm (g₀ + T)] using hshift)
+
+end StagnationTriggeredTrajectory
+
 section IntendedDomainWitness
 
 /-- Concrete non-optimal 3-agent initial population in `EuclideanSpace ℝ (Fin 2)` for
@@ -719,6 +1129,144 @@ theorem mastaTrajectory_examNonOptimalPop_strict_improve
       (mastaTrajectory examObjective 1 2 Rseq commRate 50 examNonOptimalPop (1 + m)) at hlt
   rw [hzero (1 + m + 1) (by omega), hzero (1 + m) (by omega)] at hlt
   exact lt_irrefl 0 hlt
+
+/-- Concrete intended-domain execution witness for `mastaStagnationTrajectory` (`MASTA.tex`,
+Sections III.C.1–2, III.D, and IV.B): starting from `examNonOptimalPop` (`bestFitness = 1 > 0`)
+with `α₀ = 1`, `b = 2`, `SE = 20`, `CF = 50`, and any stagnation threshold `1 ≤ T`, generation `1`
+discovers `examBest` (`bestFitness = 0`) without premature parameter decay (`alpha = 1`,
+`stagnant = 0`), after which `alpha` stays `1` for `T - 1` stagnant steps and then decays
+exponentially (`1 / 2^(k+1) → 0`). -/
+theorem mastaStagnationTrajectory_examNonOptimalPop_strict_improve
+    (commRate : ℕ → ℕ → Fin 3 → ℝ) {T : ℕ} (hT : 1 ≤ T) (M : ℕ) :
+    let Rseq : ℕ → Fin 3 → Fin 20 → Matrix (Fin 2) (Fin 2) ℝ :=
+      fun _ (_ : Fin 3) (_ : Fin 20) ↦ quarterTurnMatrix
+    let traj := mastaStagnationTrajectory examObjective 1 2 T Rseq commRate 50 examNonOptimalPop
+    bestFitness examObjective (traj 0).pop = 1 ∧
+    (∀ g ≥ 1, bestFitness examObjective (traj g).pop = 0) ∧
+    (traj 1).alpha = 1 ∧
+    (traj 1).stagnant = 0 ∧
+    hasNoImprovementAfter (fun g ↦ bestFitness examObjective (traj g).pop) 1 M ∧
+    (∀ k, (traj (1 + T + k)).alpha = 1 / (2 : ℝ) ^ (k + 1)) ∧
+    Tendsto (fun g ↦ (traj g).alpha) atTop (𝓝 0) := by
+  intro Rseq traj
+  have hmain := mastaTrajectory_examNonOptimalPop_strict_improve commRate M
+  have hpop1 :
+      (traj 1).pop =
+        mastaTrajectory examObjective 1 2 Rseq commRate 50 examNonOptimalPop 1 := by
+    simp [traj, Rseq, mastaStagnationTrajectory_succ, mastaStagnationTrajectory_zero,
+      mastaStagnationStep_pop, mastaTrajectory_succ, mastaTrajectory_zero, expDecayParam_zero_right]
+  have hfit1 : bestFitness examObjective (traj 1).pop = 0 := by
+    rw [hpop1]
+    exact hmain.2.1 1 le_rfl
+  have hzero : ∀ g ≥ 1, bestFitness examObjective (traj g).pop = 0 := by
+    intro g hg
+    refine le_antisymm ?_ ?_
+    · calc
+        bestFitness examObjective (traj g).pop
+          ≤ bestFitness examObjective (traj 1).pop :=
+            antitone_bestFitness_mastaStagnationTrajectory examObjective 1 2 T Rseq commRate 50
+              examNonOptimalPop hg
+        _ = 0 := hfit1
+    · rw [bestFitness_def]
+      exact examObjective_nonneg _
+  have hstep1 : (traj 1).alpha = 1 ∧ (traj 1).stagnant = 0 := by
+    have hlt : bestFitness examObjective
+        (mastaGenerationStep examObjective 1 (Rseq 0) (commRate 0) 50 examNonOptimalPop) <
+        bestFitness examObjective examNonOptimalPop := by
+      have heq_pop1 :
+          mastaGenerationStep examObjective 1 (Rseq 0) (commRate 0) 50 examNonOptimalPop =
+            (traj 1).pop := by
+        simp [traj, mastaStagnationTrajectory_succ, mastaStagnationTrajectory_zero,
+          mastaStagnationStep_pop]
+      rw [heq_pop1, hfit1, bestFitness_examNonOptimalPop]
+      norm_num
+    change (mastaStagnationStep examObjective 2 T (Rseq 0) (commRate 0) 50
+        ⟨examNonOptimalPop, 1, 0⟩).alpha = 1 ∧
+      (mastaStagnationStep examObjective 2 T (Rseq 0) (commRate 0) 50
+        ⟨examNonOptimalPop, 1, 0⟩).stagnant = 0
+    have hst := mastaStagnationStep_of_lt (s := ⟨examNonOptimalPop, 1, 0⟩) 2 T hlt
+    rw [hst]
+    exact ⟨rfl, rfl⟩
+  have hno_all :
+      ∀ k, hasNoImprovementAfter (fun g ↦ bestFitness examObjective (traj g).pop) 1 k := by
+    intro k m _ hlt
+    change bestFitness examObjective (traj (1 + m + 1)).pop <
+      bestFitness examObjective (traj (1 + m)).pop at hlt
+    rw [hzero (1 + m + 1) (by omega), hzero (1 + m) (by omega)] at hlt
+    exact lt_irrefl 0 hlt
+  have hpre : ∀ m ≤ T - 1, (traj (1 + m)).alpha = 1 ∧ (traj (1 + m)).stagnant = m := by
+    intro m hm
+    induction m with
+    | zero => simpa using hstep1
+    | succ m ih =>
+        obtain ⟨ih_a, ih_s⟩ := ih (Nat.le_of_succ_le hm)
+        have heq : 1 + (m + 1) = (1 + m) + 1 := by omega
+        have hpop_succ :
+            (traj ((1 + m) + 1)).pop =
+              mastaGenerationStep examObjective (traj (1 + m)).alpha (Rseq (1 + m))
+                (commRate (1 + m)) 50 (traj (1 + m)).pop := by
+          simp [traj, mastaStagnationTrajectory_succ, mastaStagnationStep_pop]
+        have hnot : ¬ (bestFitness examObjective
+            (mastaGenerationStep examObjective (traj (1 + m)).alpha (Rseq (1 + m))
+              (commRate (1 + m)) 50 (traj (1 + m)).pop) <
+            bestFitness examObjective (traj (1 + m)).pop) := by
+          rw [← hpop_succ, hzero ((1 + m) + 1) (by omega), hzero (1 + m) (by omega)]
+          exact lt_irrefl 0
+        have hltT : (traj (1 + m)).stagnant + 1 < T := by omega
+        dsimp only [traj] at hnot hltT ⊢
+        have hst := mastaStagnationStep_of_not_lt_of_lt (s := traj (1 + m)) 2 hnot hltT
+        rw [heq, mastaStagnationTrajectory_succ]
+        dsimp only [traj] at hst
+        rw [hst]
+        dsimp only [traj] at ih_s
+        rw [ih_s]
+        exact ⟨ih_a, rfl⟩
+  obtain ⟨hTm1_a, hTm1_s⟩ := hpre (T - 1) le_rfl
+  have hT_state : (traj (1 + T)).alpha = 1 / 2 ∧ (traj (1 + T)).stagnant = T := by
+    have heq : 1 + T = (1 + (T - 1)) + 1 := by omega
+    have hpop_T :
+        (traj ((1 + (T - 1)) + 1)).pop =
+          mastaGenerationStep examObjective (traj (1 + (T - 1))).alpha (Rseq (1 + (T - 1)))
+            (commRate (1 + (T - 1))) 50 (traj (1 + (T - 1))).pop := by
+      simp [traj, mastaStagnationTrajectory_succ, mastaStagnationStep_pop]
+    have hnot : ¬ (bestFitness examObjective
+        (mastaGenerationStep examObjective (traj (1 + (T - 1))).alpha (Rseq (1 + (T - 1)))
+          (commRate (1 + (T - 1))) 50 (traj (1 + (T - 1))).pop) <
+        bestFitness examObjective (traj (1 + (T - 1))).pop) := by
+      rw [← hpop_T, hzero ((1 + (T - 1)) + 1) (by omega), hzero (1 + (T - 1)) (by omega)]
+      exact lt_irrefl 0
+    have hgeT : T ≤ (traj (1 + (T - 1))).stagnant + 1 := by omega
+    dsimp only [traj] at hnot hgeT ⊢
+    have hst := mastaStagnationStep_of_not_lt_of_le (s := traj (1 + (T - 1))) 2 hnot hgeT
+    rw [heq, mastaStagnationTrajectory_succ]
+    dsimp only [traj] at hst
+    rw [hst]
+    dsimp only
+    rw [hTm1_a]
+    dsimp only [traj] at hTm1_s
+    rw [hTm1_s]
+    exact ⟨rfl, by omega⟩
+  have hdecay : ∀ k, (traj (1 + T + k)).alpha = 1 / (2 : ℝ) ^ (k + 1) := by
+    intro k
+    have hno_k : hasNoImprovementAfter (fun g ↦ bestFitness examObjective (traj g).pop)
+        (1 + T) k := by
+      intro m _ hlt
+      change bestFitness examObjective (traj (1 + T + m + 1)).pop <
+        bestFitness examObjective (traj (1 + T + m)).pop at hlt
+      rw [hzero (1 + T + m + 1) (by omega), hzero (1 + T + m) (by omega)] at hlt
+      exact lt_irrefl 0 hlt
+    have hd := alpha_mastaStagnationTrajectory_decay_of_hasNoImprovementAfter
+      examObjective 1 2 T Rseq commRate 50 examNonOptimalPop
+      (le_of_eq hT_state.2.symm) hno_k k le_rfl
+    rw [hd, hT_state.1, pow_succ']
+    ring
+  have htend : Tendsto (fun g ↦ (traj g).alpha) atTop (𝓝 0) := by
+    refine tendsto_alpha_mastaStagnationTrajectory_zero_of_no_improvement
+      examObjective 1 (by norm_num : (1 : ℝ) < 2) T Rseq commRate 50 examNonOptimalPop 1 ?_
+    intro m hlt
+    rw [hzero (1 + m + 1) (by omega), hzero (1 + m) (by omega)] at hlt
+    exact lt_irrefl 0 hlt
+  exact ⟨bestFitness_examNonOptimalPop, hzero, hstep1.1, hstep1.2, hno_all M, hdecay, htend⟩
 
 end IntendedDomainWitness
 

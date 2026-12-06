@@ -47,7 +47,7 @@ for the static self-gravitating elastic ball ODE `(1.3a)` of `arXiv:2104.11131v1
   same central density ratio $\delta_c$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_11131
 
@@ -129,14 +129,14 @@ noncomputable def qFn (aHat bHat : ℝ → ℝ → ℝ) (p : ℝ × ℝ) : ℝ :
   bHat p.1 p.2 / aHat p.1 p.2
 
 theorem qFn_def (aHat bHat : ℝ → ℝ → ℝ) (p : ℝ × ℝ) :
-    qFn aHat bHat p = bHat p.1 p.2 / aHat p.1 p.2 := rfl
+    qFn aHat bHat p = bHat p.1 p.2 / aHat p.1 p.2 := by rfl
 
 /-- Normalized gravity coefficient $C_{\mathrm{grav}}\eta\delta/\widehat{a}$ in `(1.3a)`. -/
 noncomputable def hFn (aHat : ℝ → ℝ → ℝ) (Cgrav : ℝ) (p : ℝ × ℝ) : ℝ :=
   Cgrav * p.2 * p.1 / aHat p.1 p.2
 
 theorem hFn_def (aHat : ℝ → ℝ → ℝ) (Cgrav : ℝ) (p : ℝ × ℝ) :
-    hFn aHat Cgrav p = Cgrav * p.2 * p.1 / aHat p.1 p.2 := rfl
+    hFn aHat Cgrav p = Cgrav * p.2 * p.1 / aHat p.1 p.2 := by rfl
 
 private lemma lipschitzOnWith_mul_of_bdd {α : Type*} [PseudoMetricSpace α] {s : Set α}
     {f g : α → ℝ} {Lf Lg Mf Mg : ℝ≥0}
@@ -539,7 +539,11 @@ theorem local_staticBall_exists
           hFn aHat Cgrav (δ r, meanDensityRatio δ r) * r) r) ∧
       HasDerivWithinAt δ
         (qFn aHat bHat (δ r₀, meanDensityRatio δ r₀) * (meanDensityRatio δ r₀ - δ r₀) / r₀ -
-          hFn aHat Cgrav (δ r₀, meanDensityRatio δ r₀) * r₀) (Set.Iic r₀) r₀ := by
+          hFn aHat Cgrav (δ r₀, meanDensityRatio δ r₀) * r₀) (Set.Iic r₀) r₀ ∧
+      HasDerivWithinAt δ 0 (Set.Ici 0) 0 ∧
+      ContinuousWithinAt (fun r ↦ if r = 0 then 0 else
+        qFn aHat bHat (δ r, meanDensityRatio δ r) * (meanDensityRatio δ r - δ r) / r -
+          hFn aHat Cgrav (δ r, meanDensityRatio δ r) * r) (Set.Icc 0 r₀) 0 := by
   set box := Set.Icc (δc - εc) (δc + εc) ×ˢ Set.Icc (δc - εc) (δc + εc)
   have hsub : box ⊆ Set.Icc a b ×ˢ Set.Icc a b :=
     Set.prod_mono (Set.Icc_subset_Icc hε_lo hε_hi) (Set.Icc_subset_Icc hε_lo hε_hi)
@@ -757,7 +761,7 @@ theorem local_staticBall_exists
       (Filter.eventually_of_mem (Icc_mem_nhds hr.1 hr.2) fun s hs ↦ hδ_eq_int s hs)
     rw [hd.deriv]; nlinarith [hG_neg r ⟨hr.1.le, hr.2.le⟩, hr.1]
   refine ⟨r₀, hr₀, δ, by simp [δ], hδ_cont.continuousOn, hanti, fun r hr ↦ ?_,
-    fun r hr ↦ ?_, ?_⟩
+    fun r hr ↦ ?_, ?_, ?_, ?_⟩
   · have hbox := hmem_box v hv_norm r hr
     have hle_δc : δ r ≤ δc := by simpa [δ] using hanti.antitoneOn ⟨le_rfl, hr₀.le⟩ hr hr.1
     have hη_le : meanDensityRatio δ r ≤ δc := by
@@ -781,6 +785,21 @@ theorem local_staticBall_exists
         self_mem_nhdsWithin] with s hs0 hsr
       exact hδ_eq_int s ⟨hs0.le, hsr⟩
     rwa [hderiv_Ioc r₀ ⟨hr₀, le_rfl⟩] at hd
+  · have hd0 : HasDerivWithinAt δ
+        (0 * centerGop aHat bHat Cgrav δc εc hr₀.le v 0) (Set.Ici 0) 0 := by
+      refine (hF_deriv 0).hasDerivWithinAt.congr_of_eventuallyEq ?_
+        (hδ_eq_int 0 ⟨le_rfl, hr₀.le⟩)
+      filter_upwards [nhdsWithin_le_nhds (isOpen_Iio.mem_nhds hr₀),
+        self_mem_nhdsWithin] with s hs0 hsge
+      exact hδ_eq_int s ⟨hsge, hs0.le⟩
+    simpa only [zero_mul] using hd0
+  · have hc0 : ContinuousWithinAt
+        (fun r ↦ r * centerGop aHat bHat Cgrav δc εc hr₀.le v r) (Set.Icc 0 r₀) 0 :=
+      (continuous_id.mul hG_cont).continuousWithinAt
+    refine hc0.congr (fun s hs ↦ ?_) (by simp)
+    by_cases hs0 : s = 0
+    · subst hs0; simp
+    · simp [hs0, (hderiv_Ioc s ⟨lt_of_le_of_ne hs.1 (Ne.symm hs0), hs.2⟩).symm]
 
 private lemma abs_le_half_mul_sq_of_deriv_le {f : ℝ → ℝ} {r₁ C : ℝ} (hr₁ : 0 < r₁)
     (hf0 : f 0 = 0) (hfc : ContinuousOn f (Set.Icc 0 r₁))

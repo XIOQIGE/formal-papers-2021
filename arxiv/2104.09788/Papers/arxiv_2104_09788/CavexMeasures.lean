@@ -34,17 +34,16 @@ Joseph Amal Nathan, *"$\pi$ and Arc-Length"* (`arXiv:2104.09788v1`).
 - `taxicabPolygonalLength_eq_of_monotoneOn`: Taxicab perimeter invariance (`Fig-2.pdf`).
 - `IsCavexOn`, `IsStrictCavexOn`: convex-or-concave ("cavex") and strictly cavex graph segments.
 - `tangentMeet`, `secantMeasure`, `tangentMeasure`: secant-measure $S(\Omega)$ and
-  tangent-measure $T(\Omega)$ (Equation `\eqref{stm}`).
-- `secantMeasure_le_tangentMeasure`, `secantMeasure_lt_tangentMeasure`: Lemma 2 (`\label{L2}`,
-  first assertion).
+  tangent-measure $T(\Omega)$ (Eq. (9)).
+- `secantMeasure_le_tangentMeasure`, `secantMeasure_lt_tangentMeasure`: Lemma 2 (first assertion).
 
 ## Source correspondence
 
 - Definitions 1–6 (`pi-rnl-rev_3.tex:93-101`).
 - Taxicab metric invariance (`pi-rnl-rev_3.tex:109`, `Fig-2.pdf`).
-- Cavex segment, secant-measure $S(\Omega_k)$, tangent-measure $T(\Omega_k)$, Equation `\eqref{stm}`
+- Cavex segment, secant-measure $S(\Omega_k)$, tangent-measure $T(\Omega_k)$, Eq. (9)
   (`pi-rnl-rev_3.tex:116-120`, `Fig-3.pdf`).
-- Lemma 2 (`\label{L2}`, `pi-rnl-rev_3.tex:122-126`).
+- Lemma 2 (`pi-rnl-rev_3.tex:122-126`).
 
 ## Formalization Notes
 
@@ -422,11 +421,11 @@ theorem IsCavexOn.isSmoothGraphCurve {f : ℝ → ℝ} {c d : ℝ} (hf : IsCavex
   dist (graphCurve f u) (tangentMeet f c d u v) +
     dist (tangentMeet f c d u v) (graphCurve f v)
 
-/-- Equation `\eqref{stm}`: secant-measure $S(\Omega) = \sum_{j=1}^k s_j(\Omega)$ on $[c, d]$. -/
+/-- Eq. (9): secant-measure $S(\Omega) = \sum_{j=1}^k s_j(\Omega)$ on $[c, d]$. -/
 @[expose] noncomputable def secantMeasure (f : ℝ → ℝ) {c d : ℝ} (Ω : IntervalPartition c d) : ℝ :=
   polygonalLength f Ω
 
-/-- Equation `\eqref{stm}`: tangent-measure $T(\Omega) = \sum_{j=1}^k t_j(\Omega)$ on $[c, d]$. -/
+/-- Eq. (9): tangent-measure $T(\Omega) = \sum_{j=1}^k t_j(\Omega)$ on $[c, d]$. -/
 @[expose] noncomputable def tangentMeasure (f : ℝ → ℝ) {c d : ℝ} (Ω : IntervalPartition c d) : ℝ :=
   ∑ j : Fin Ω.steps, tangentChordLen f c d (Ω.pts j.castSucc) (Ω.pts j.succ)
 

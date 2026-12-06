@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vojtech Dvorak, Ohad Klein, "Probability
-   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005,
+   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005v2,
    https://arxiv.org/abs/2104.10005, DOI: https://doi.org/10.1137/21m1428212. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Tactic
 # Three-Class Decomposition and Scaling Bounds for the Hard Subcase
 
 This module formalizes the hard subcase (`a₃ ≥ 0.325`, `a₁ + a₂ + a₃ ≤ 1`) of the sharp `3 / 32`
-Rademacher tail bound in `arXiv:2104.10005` under standard Lean axioms:
+Rademacher tail bound in `arXiv:2104.10005v2` under standard Lean axioms:
 
 - **Three-variable elimination and families**: `hardQ1`–`hardQ8`, `InHardFamilyA`,
   `InHardFamilyA1`, `InHardFamilyA2`, `InHardFamilyA3`, `hardQ_sum_le_cubeProb_ge_one`, and
@@ -35,15 +35,14 @@ Rademacher tail bound in `arXiv:2104.10005` under standard Lean axioms:
 ## Source correspondence
 
 - `editedarxivjune.tex`:
-  - Section 4.1.4 (`\label{hardsubsection}`, `\eqref{qcondition}`, lines 590–607):
+  - Section 4.1.4 (Eq. (18), lines 590–607):
     `hardQ1`–`hardQ8`, `hardQ_sum_le_cubeProb_ge_one`, `cubeProb_ge_one_eq_hardQ_sum`,
     `cubeProb_ge_one_of_hardQ_sum_ge`.
-  - Lemma 4.1 (`\label{intothreeclasses}`, lines 613–804): `InHardFamilyA`, `InHardFamilyA1`,
-    `InHardFamilyA2`, `InHardFamilyA3`, `eq_first3` (`\eqref{first3}`), `claim_firststep`,
+  - Lemma 4.1 (lines 613–804): `InHardFamilyA`, `InHardFamilyA1`,
+    `InHardFamilyA2`, `InHardFamilyA3`, `eq_first3` (Eq. (26)), `claim_firststep`,
     `claim_kislarge`, `claim_higherboundaries`, `claim_otherantichainused`,
     `claim_whatweconcludefrom`, `claim_manysmall`, and `lemma_intothreeclasses`.
-  - Parameter scaling and dynamic-programming reduction (`\eqref{scaling}`,
-    `\eqref{scalingleading}`, `\eqref{scalingboundary}`, `\eqref{scalingleadingnew}`, lines
+  - Parameter scaling and dynamic-programming reduction (Eqs. (32)–(34), Eq. (36), lines
     809–886): `residualStd3`, `sum_sq_first_three_le_scaling`, `sum_sq_drop3_ge_scaling`,
     `leading_div_residualStd3_lt_A1`, `leading_div_residualStd3_lt_A`,
     `threshold1_div_residualStd3_lt`–`threshold8_div_residualStd3_lt`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bo-Yan Xi, Fuzhen Zhang, "Some matrix
-   inequalities of log-majorization type", arXiv:2103.06174, https://arxiv.org/abs/2103.06174,
+   inequalities of log-majorization type", arXiv:2103.06174 (v1), https://arxiv.org/abs/2103.06174,
    DOI: https://doi.org/10.4153/s0008439521000102. Original paper copyright (c) 2021 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -31,12 +31,12 @@ field `𝕜`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2103.06174».IsContractive`: predicate `(1 - Aᴴ * A).PosSemidef`, characterized by
+* `Papers.arxiv_2103_06174.IsContractive`: predicate `(1 - Aᴴ * A).PosSemidef`, characterized by
   `‖A‖ ≤ 1` (`isContractive_iff_opNorm_le_one`) and invariant under conjugate transpose.
-* `Papers.«arxiv-2103.06174».IsStrictContractive`: predicate `(1 - Aᴴ * A).PosDef`, characterized by
+* `Papers.arxiv_2103_06174.IsStrictContractive`: predicate `(1 - Aᴴ * A).PosDef`, characterized by
   `‖A‖ < 1` (`isStrictContractive_iff_opNorm_lt_one`) and implying invertibility of both
   `1 - Aᴴ * A` and `1 - A * Aᴴ`.
-* `Papers.«arxiv-2103.06174».singularValue₀`: the `j`-th singular value
+* `Papers.arxiv_2103_06174.singularValue₀`: the `j`-th singular value
   `√((isHermitian_conjTranspose_mul_self A).eigenvalues₀ j)` indexed by `Fin (Fintype.card n)`,
   with `singularValue₀_def`, `singularValue₀_nonneg`, `singularValue₀_antitone`,
   `singularValue₀_sq`, `singularValue₀_eq_linearMap_singularValues`,
@@ -46,7 +46,7 @@ field `𝕜`.
 ## Source correspondence
 
 * `main.tex` (Section 1, lines 74–78; Section 4, lines 594–599) of
-  `arXiv:2103.06174`.
+  `arXiv:2103.06174v1`.
 
 ## Formalization notes
 

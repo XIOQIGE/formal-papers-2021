@@ -37,7 +37,7 @@ Sets* (`arXiv:2105.10710`).
   differences `f₂(x + 1) - f₂(x)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -49,20 +49,24 @@ open Set Filter
 /-! ### Sequences 4 & 5: `((x + 1)!)^(1/(x + 2))` and `((x + 2)!)^(1/(x + 2))` (Theorem 3.4) -/
 
 /-- The sequence `f₁(x) = ((x + 1)!)^(1/(x + 2))` (Theorem 3.4(i)). -/
+@[nolint defsWithUnderscore]
 def factorialAddOneRoot (x : ℕ) : ℝ :=
   ((x + 1)! : ℝ) ^ (1 / ((x : ℝ) + 2))
 
 /-- Definitional equation for `factorialAddOneRoot`. -/
 theorem factorialAddOneRoot_def (x : ℕ) :
-    factorialAddOneRoot x = ((x + 1)! : ℝ) ^ (1 / ((x : ℝ) + 2)) := rfl
+    factorialAddOneRoot x = ((x + 1)! : ℝ) ^ (1 / ((x : ℝ) + 2)) := by
+  rw [factorialAddOneRoot]
 
 /-- The sequence `f₂(x) = ((x + 2)!)^(1/(x + 2))` (Theorem 3.4(ii)). -/
+@[nolint defsWithUnderscore]
 def factorialAddTwoRoot (x : ℕ) : ℝ :=
   ((x + 2)! : ℝ) ^ (1 / ((x : ℝ) + 2))
 
 /-- Definitional equation for `factorialAddTwoRoot`. -/
 theorem factorialAddTwoRoot_def (x : ℕ) :
-    factorialAddTwoRoot x = ((x + 2)! : ℝ) ^ (1 / ((x : ℝ) + 2)) := rfl
+    factorialAddTwoRoot x = ((x + 2)! : ℝ) ^ (1 / ((x : ℝ) + 2)) := by
+  rw [factorialAddTwoRoot]
 
 private theorem differentiableAt_real_Gamma_of_pos {x : ℝ} (hx : 0 < x) :
     DifferentiableAt ℝ Real.Gamma x :=

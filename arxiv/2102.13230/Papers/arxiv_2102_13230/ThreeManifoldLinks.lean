@@ -50,11 +50,12 @@ triangulations in Arocha and Fernández-Hidalgo (`arXiv:2102.13230`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2102_13230
 
-open Finset PreAbstractSimplicialComplex AbstractSimplicialComplex TauCeti
+open Finset PreAbstractSimplicialComplex AbstractSimplicialComplex
+  PaperLib.PreAbstractSimplicialComplex PaperLib.AbstractSimplicialComplex TauCeti
 
 /-! ### 1. Triangle incidence, vertex intersections, and ridge-connected facet chains -/
 
@@ -80,7 +81,8 @@ theorem exists_two_facets_of_triangle {K : AbstractSimplicialComplex V}
   obtain ⟨hYK, hYcard⟩ := mem_simplicesOfDim_iff.mp hY
   obtain ⟨v, hvY⟩ := Finset.card_pos.mp (by omega : 0 < Y.card)
   let L := PreAbstractSimplicialComplex.link K.toPreAbstractSimplicialComplex {v}
-  have hLclosed : L.IsClosedWeakPseudomanifold 2 := (hK.2 v).isClosedWeakPseudomanifold
+  have hLclosed : L.IsClosedWeakPseudomanifold 2 :=
+    ((isThreeManifoldTriangulation_iff.mp hK).2 v).isClosedWeakPseudomanifold
   obtain ⟨hLw, hLbot⟩ := isClosedWeakPseudomanifold_iff.mp hLclosed
   let ρ := Y.erase v
   have hρcard : ρ.card = 2 := card_erase_of_mem_eq hvY hYcard
@@ -154,15 +156,17 @@ theorem exists_other_facet_of_triangle {K : AbstractSimplicialComplex V}
   have hY : Y ∈ simplicesOfDim K 2 := mem_simplicesOfDim_iff.mpr
     ⟨(K.isRelLowerSet_faces X₁.2.1).2 hYX₁ (Finset.card_pos.mp (by omega)), hYc⟩
   obtain ⟨A, hA, B, hB, hAB, hinter, hall⟩ := exists_two_facets_of_triangle hK hY
-  rcases hall X₁.1 X₁.2 hYX₁ with hX₁A | hX₁B
-  · refine ⟨⟨B, hB⟩, ⟨fun h ↦ hAB (hX₁A.symm.trans (congrArg Subtype.val h).symm),
-      (Finset.subset_inter_iff.mp hinter.symm.subset).2⟩, fun Z ⟨hZX₁, hYZ⟩ ↦ ?_⟩
-    rcases hall Z.1 Z.2 hYZ with h1 | h2
+  rcases hall X₁.1 (mem_simplicesOfDim_iff.mpr X₁.2) hYX₁ with hX₁A | hX₁B
+  · refine ⟨⟨B, mem_simplicesOfDim_iff.mp hB⟩,
+      ⟨fun h ↦ hAB (hX₁A.symm.trans (congrArg Subtype.val h).symm),
+        (Finset.subset_inter_iff.mp hinter.symm.subset).2⟩, fun Z ⟨hZX₁, hYZ⟩ ↦ ?_⟩
+    rcases hall Z.1 (mem_simplicesOfDim_iff.mpr Z.2) hYZ with h1 | h2
     · exact absurd (Subtype.ext (h1.trans hX₁A.symm)) hZX₁
     · exact Subtype.ext h2
-  · refine ⟨⟨A, hA⟩, ⟨fun h ↦ hAB ((congrArg Subtype.val h).trans hX₁B),
-      (Finset.subset_inter_iff.mp hinter.symm.subset).1⟩, fun Z ⟨hZX₁, hYZ⟩ ↦ ?_⟩
-    rcases hall Z.1 Z.2 hYZ with h1 | h2
+  · refine ⟨⟨A, mem_simplicesOfDim_iff.mp hA⟩,
+      ⟨fun h ↦ hAB ((congrArg Subtype.val h).trans hX₁B),
+        (Finset.subset_inter_iff.mp hinter.symm.subset).1⟩, fun Z ⟨hZX₁, hYZ⟩ ↦ ?_⟩
+    rcases hall Z.1 (mem_simplicesOfDim_iff.mpr Z.2) hYZ with h1 | h2
     · exact Subtype.ext h1
     · exact absurd (Subtype.ext (h2.trans hX₁B.symm)) hZX₁
 
@@ -176,7 +180,8 @@ theorem exists_facet_chain_of_mem_vertex {K : AbstractSimplicialComplex V}
       cs.head? = some X ∧ cs.getLast? = some Y ∧ (∀ Z ∈ cs, v ∈ Z.1) ∧
         ∀ (i : ℕ) (hi : i + 1 < cs.length), ((cs[i]).1 ∩ (cs[i + 1]).1).card = 3 := by
   let L := PreAbstractSimplicialComplex.link K.toPreAbstractSimplicialComplex {v}
-  have hLpm : L.IsPseudomanifold 2 := (hK.2 v).isPseudomanifold
+  have hLpm : L.IsPseudomanifold 2 :=
+    ((isThreeManifoldTriangulation_iff.mp hK).2 v).isPseudomanifold
   let Tri := {σ : Finset V // σ ∈ L ∧ σ.card = 3}
   let mkTri : ∀ Z : SimplexOfDim K 3, v ∈ Z.1 → Tri := fun Z hvZ ↦
     ⟨Z.1.erase v, by
@@ -338,17 +343,18 @@ private lemma boundary_apply_single_sum {ι R : Type*} [LinearOrder ι] [Ring R]
 combinatorial sphere triangulation (`IsSphereTriangulation`). -/
 theorem isSphereTriangulation_activeComplex_link {K : AbstractSimplicialComplex V}
     (hK : IsThreeManifoldTriangulation K) (v : V) :
-    (PreAbstractSimplicialComplex.link
-      K.toPreAbstractSimplicialComplex {v}).activeComplex.IsSphereTriangulation := by
+    (activeComplex (PreAbstractSimplicialComplex.link
+      K.toPreAbstractSimplicialComplex {v})).IsSphereTriangulation := by
   let M := PreAbstractSimplicialComplex.link K.toPreAbstractSimplicialComplex {v}
-  let A := M.activeComplex
+  let A := activeComplex M
   have hAsph : A.toPreAbstractSimplicialComplex.IsCombinatorialSphere 2 := by
     rw [← isCombinatorialSphere_map_iff Subtype.val_injective, map_val_activeComplex]
-    exact hK.2 v
+    exact (isThreeManifoldTriangulation_iff.mp hK).2 v
   have hApure := hAsph.isPure
   have _ : Nonempty {w : V // ({w} : Finset V) ∈ M} := by
     obtain ⟨σ, hσM, hσc⟩ := exists_face_card_eq_of_dimension_eq
-      (by rw [(hK.2 v).dimension_eq]; rfl : dimension M = (2 : WithBot ℕ∞))
+      (by rw [((isThreeManifoldTriangulation_iff.mp hK).2 v).dimension_eq]; rfl :
+        dimension M = (2 : WithBot ℕ∞))
     obtain ⟨w, hw⟩ := Finset.card_pos.mp (by omega : 0 < σ.card)
     exact ⟨⟨w, (M.isRelLowerSet_faces hσM).2
       (Finset.singleton_subset_iff.mpr hw) (Finset.singleton_nonempty w)⟩⟩
@@ -558,6 +564,16 @@ def complexCE6 : AbstractSimplicialComplex (Fin 6) where
     (PreAbstractSimplicialComplex.ofFacetFinset (Finset.univ.image facetsCE6)).isRelLowerSet_faces
   singleton_mem x := mem_ofFacetFinset_iff.mpr (by revert x; decide)
 
+theorem complexCE5_toPreAbstractSimplicialComplex :
+    complexCE5.toPreAbstractSimplicialComplex =
+      PreAbstractSimplicialComplex.ofFacetFinset (Finset.univ.image facetsCE5) := by
+  ext σ; rfl
+
+theorem complexCE6_toPreAbstractSimplicialComplex :
+    complexCE6.toPreAbstractSimplicialComplex =
+      PreAbstractSimplicialComplex.ofFacetFinset (Finset.univ.image facetsCE6) := by
+  ext σ; rfl
+
 private lemma mem_complexCE5_iff (σ : Finset (Fin 5)) :
     σ ∈ complexCE5 ↔ σ.Nonempty ∧ ∃ i : Fin 5, σ ⊆ facetsCE5 i := by
   rw [← mem_toPreAbstractSimplicialComplex]; exact mem_ofFacetFinset_iff.trans (by simp)
@@ -648,7 +664,8 @@ private lemma not_spans_lift_of_not_orientable {k m : ℕ} {K : AbstractSimplici
       PreAbstractSimplicialComplex.ofFacetFinset (Finset.univ.image M))
     (hnon : ¬ Lbase.IsCombinatoriallyOrientable) :
     ¬ SpansShell (fun i ↦ (H i).1) (liftFacets M) := by
-  rintro ⟨e⟩
+  rintro hspan
+  obtain ⟨e⟩ := spansShell_iff.mp hspan
   let PH := PreAbstractSimplicialComplex.ofFacetFinset (Finset.univ.image fun i ↦ (H i).1)
   let PM := PreAbstractSimplicialComplex.ofFacetFinset (Finset.univ.image (liftFacets M))
   have hnone_PM : ({(none : Option (Fin m))} : Finset (Option (Fin m))) ∈ PM :=
@@ -678,7 +695,7 @@ private lemma not_spans_lift_of_not_orientable {k m : ℕ} {K : AbstractSimplici
     obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hF
     let S_opt : Finset {y : Option (Fin m) // ({y} : Finset (Option (Fin m))) ∈ PM} :=
       insert ⟨none, hnone_PM⟩ (s.attach.image fun x ↦ ⟨some x.1, hsome_PM x.1⟩)
-    have hS_act : S_opt ∈ PM.activeComplex := by
+    have hS_act : S_opt ∈ activeComplex PM := by
       rw [mem_activeComplex_iff, mem_ofFacetFinset_iff]
       refine ⟨Finset.map_nonempty.mpr (Finset.insert_nonempty _ _), liftFacets M j,
         Finset.mem_image_of_mem _ (Finset.mem_univ j), fun y hy ↦ ?_⟩
@@ -710,7 +727,7 @@ private lemma not_spans_lift_of_not_orientable {k m : ℕ} {K : AbstractSimplici
       Subtype.ext (Subtype.mk.inj hxy)
     exact Option.some.inj (Subtype.mk.inj (EquivLike.injective e.symm h2))
   have htriple_mem : ∀ a b c : Fin m, ({a, b, c} : Finset (Fin m)) ∈ Lbase →
-      ({g a, g b, g c} : Finset {w : V // ({w} : Finset V) ∈ Lk}) ∈ Lk.activeComplex := by
+      ({g a, g b, g c} : Finset {w : V // ({w} : Finset V) ∈ Lk}) ∈ activeComplex Lk := by
     intro a b c habc
     rw [mem_activeComplex_iff, map_eq_image]
     convert hlift_Lk {a, b, c} (Finset.insert_nonempty a _) habc using 1
@@ -890,7 +907,7 @@ theorem exists_threeCW_of_edge {K : AbstractSimplicialComplex V}
     exact ⟨Finset.singleton_nonempty b, by simp [htb], htbK⟩
   let Ltb := Lt.link {b}
   have hLtb_cyc : Ltb.IsLinkCycle := isLinkCycle_of_isCombinatorialSphere_one
-    ((hK.2 t).link_isCombinatorialSphere hbLt (by simp))
+    (((isThreeManifoldTriangulation_iff.mp hK).2 t).link_isCombinatorialSphere hbLt (by simp))
   set k : ℕ := Ltb.vertices.ncard
   obtain ⟨c, hc_inj, hc_range, hc_adj⟩ :
       ∃ c : Fin k → V, Function.Injective c ∧ Ltb.vertices = Set.range c ∧
@@ -922,8 +939,8 @@ theorem exists_threeCW_of_edge {K : AbstractSimplicialComplex V}
     fun i ↦ ⟨{c i, c (cycNext hk0 i), t, b}, hface_K i, hcard_H i⟩
   have hH_val_inj := pair_cycNext_injective hk3 hc_inj hc_ne_t hc_ne_b
   have hH_inj : Function.Injective H := fun i j hij ↦ hH_val_inj (congrArg Subtype.val hij)
-  have hH_cyc : IsCyclicShellFacets 3 k (fun i ↦ (H i).1) := by
-    refine ⟨by omega, hk3, hH_val_inj, hcard_H, fun i j hij ↦ ?_⟩
+  have hH_cyc : IsCyclicShellFacets 3 k (fun i ↦ (H i).1) :=
+    isCyclicShellFacets_iff.mpr ⟨by omega, hk3, hH_val_inj, hcard_H, fun i j hij ↦ by
     have hinter_eq : (H i).1 ∩ (H j).1 =
         (({c i, c (cycNext hk0 i)} : Finset V) ∩ {c j, c (cycNext hk0 j)}) ∪ {t, b} := by
       ext x; simp only [H, Finset.mem_inter, Finset.mem_union, Finset.mem_insert,
@@ -972,7 +989,7 @@ theorem exists_threeCW_of_edge {K : AbstractSimplicialComplex V}
           hr2.elim (· ▸ Or.inl rfl) (· ▸ Or.inr rfl)⟩
     rw [hinter_eq, Finset.card_union_of_disjoint hdisj, Finset.card_pair htb, himg_inter,
       Finset.card_image_of_injective _ hc_inj, card_inter_fin_cycPair hk3 hij]
-    split_ifs <;> omega
+    split_ifs <;> omega⟩
   have hH_all : ∀ X : SimplexOfDim K 3, ({t, b} : Finset V) ⊆ X.1 ↔ ∃ i : Fin k, H i = X := by
     intro X; refine ⟨fun hsub ↦ ?_, fun ⟨i, hi⟩ ↦ by
       rw [← hi]; intro z hz; simp only [Finset.mem_insert, Finset.mem_singleton] at hz
@@ -1079,7 +1096,7 @@ theorem exists_threeCW_of_edge {K : AbstractSimplicialComplex V}
         exact ⟨m, Subtype.ext hm⟩⟩
     let eg : {x : V // ({x} : Finset V) ∈ PH} ≃ {m : Fin (k + 2) // ({m} : Finset _) ∈ PM} :=
       (Equiv.ofBijective g hg_bij).symm.trans (Equiv.subtypeUnivEquiv hm_PM).symm
-    refine ⟨⟨eg, fun σ ↦ ?_⟩⟩
+    refine spansShell_iff.mpr ⟨⟨eg, fun σ ↦ ?_⟩⟩
     rw [mem_toPreAbstractSimplicialComplex, mem_toPreAbstractSimplicialComplex,
       mem_activeComplex_iff, mem_activeComplex_iff, mem_ofFacetFinset_iff, mem_ofFacetFinset_iff]
     refine ⟨?_, ?_⟩
@@ -1121,7 +1138,7 @@ theorem exists_edge_of_spans_threeCW {K : AbstractSimplicialComplex V}
       (∀ X : SimplexOfDim K 3, ({t, b} : Finset V) ⊆ X.1 ↔ ∃ i : Fin k, H i = X) ∧
       ∀ (t' b' : V), t' ≠ b' → (∀ i : Fin k, ({t', b'} : Finset V) ⊆ (H i).1) →
         ({t', b'} : Finset V) = {t, b} := by
-  obtain ⟨e⟩ := hspan
+  obtain ⟨e⟩ := spansShell_iff.mp hspan
   have hk0 : 0 < k := by omega
   let PM := PreAbstractSimplicialComplex.ofFacetFinset (Finset.univ.image (facets3CW k))
   have hm_PM := singleton_mem_facets3CW hk0
@@ -1157,7 +1174,7 @@ theorem exists_edge_of_spans_threeCW {K : AbstractSimplicialComplex V}
     have hS_M_map : S_M.map (Function.Embedding.subtype _) = facets3CW k i := by
       ext m; simp only [S_M, Finset.mem_map]
       exact ⟨fun ⟨_, ⟨a, ha, rfl⟩, h⟩ ↦ h ▸ ha, fun hm ↦ ⟨_, ⟨m, hm, rfl⟩, rfl⟩⟩
-    have hS_M_act : S_M ∈ PM.activeComplex := by
+    have hS_M_act : S_M ∈ activeComplex PM := by
       rw [mem_activeComplex_iff, hS_M_map, mem_ofFacetFinset_iff]
       exact ⟨Finset.card_pos.mp (by rw [card_facets3CW hk i]; omega), facets3CW k i,
         Finset.mem_image_of_mem _ (Finset.mem_univ i), Finset.Subset.rfl⟩
@@ -1255,9 +1272,9 @@ theorem exists_edge_of_spans_threeCW {K : AbstractSimplicialComplex V}
         · simp [W]
       have hWa_mem : W a ∈ S := hW_eq_S ▸ Finset.mem_image_of_mem W (Finset.mem_univ a)
       have hWp_mem : W prev ∈ S := hW_eq_S ▸ Finset.mem_image_of_mem W (Finset.mem_univ prev)
-      rcases hall X.1 X.2 hsub with hX | hX <;>
-        rcases hall (W a).1 (W a).2 hWa_sub with h1 | h1 <;>
-        rcases hall (W prev).1 (W prev).2 hWp_sub with h2 | h2 <;>
+      rcases hall X.1 (mem_simplicesOfDim_iff.mpr X.2) hsub with hX | hX <;>
+        rcases hall (W a).1 (mem_simplicesOfDim_iff.mpr (W a).2) hWa_sub with h1 | h1 <;>
+        rcases hall (W prev).1 (mem_simplicesOfDim_iff.mpr (W prev).2) hWp_sub with h2 | h2 <;>
         first
         | exact absurd (Subtype.ext (h1.trans h2.symm)) (fun h ↦ hprev_ne (hW_inj h).symm)
         | exact (Subtype.ext (hX.trans h1.symm) : X = W a) ▸ hWa_mem
@@ -1268,12 +1285,12 @@ theorem exists_edge_of_spans_threeCW {K : AbstractSimplicialComplex V}
       have hcard_inter : ((H' r).1 ∩ (H' r').1).card = 3 := by
         by_cases hlast : r.1 + 1 = m
         · have hr'0 : r' = ⟨0, hm0⟩ := Fin.ext (by simp [r', hlast])
-          have h := hH'_cyc.2.2.2.2 ⟨0, hm0⟩ r (by dsimp only; omega)
+          have h := (isCyclicShellFacets_iff.mp hH'_cyc).2.2.2.2 ⟨0, hm0⟩ r (by dsimp only; omega)
           rw [ite_eq_left_iff.mpr (fun hn ↦ absurd (Or.inr ⟨rfl, by omega⟩) hn)] at h
           rw [hr'0, Finset.inter_comm]; exact h
         · have hrlt : r.1 < r'.1 := by
             simp only [r', cycNext_val, Nat.mod_eq_of_lt (by omega : r.1 + 1 < m)]; omega
-          have h := hH'_cyc.2.2.2.2 r r' hrlt
+          have h := (isCyclicShellFacets_iff.mp hH'_cyc).2.2.2.2 r r' hrlt
           rw [ite_eq_left_iff.mpr (fun hn ↦ absurd (Or.inl
             (by simp [r', cycNext_val, Nat.mod_eq_of_lt (by omega : r.1 + 1 < m)])) hn)] at h
           exact h

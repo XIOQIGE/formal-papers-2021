@@ -27,20 +27,20 @@ import Mathlib.Topology.Order.IntermediateValue
 # Inverted-Pendulum LTI Benchmark, Canonical GPR Law, and Multi-System Non-Vacuity
 
 Formalizes the four-dimensional linearized inverted-pendulum-on-a-cart benchmark of Section V
-(`\label{Sec5.Simulation_Results}`, `\label{eq66}`, lines 540–562) of `arXiv:2101.11647v1` under
+(Eq. (46), lines 540–562) of `arXiv:2101.11647v1` under
 standard Lean axioms, together with the infinite-horizon Kolmogorov Gaussian process realization
 of the composite squared-exponential plus periodic GPR kernel and end-to-end joint
 intended-domain non-vacuity across multi-plant wireless networked control systems ($M = 2, 20$):
 
-1. **Four-dimensional inverted-pendulum LTI plant and initial state** (`\label{eq66}`,
-   ll. 543–557): `pendulumA`, `pendulumB`, and `pendulumInitState` with definitional theorems.
+1. **Four-dimensional inverted-pendulum LTI plant and initial state** (Eq. (46),
+   lines 543–557): `pendulumA`, `pendulumB`, and `pendulumInitState` with definitional theorems.
 2. **Exact characteristic polynomial, four-eigenvalue localization, and open-loop instability**
-   (l. 559): exact factorization of $\det(\mu I_4 - A_i)$ into $(\mu - 1)$ times a cubic
+   (line 559): exact factorization of $\det(\mu I_4 - A_i)$ into $(\mu - 1)$ times a cubic
    polynomial, localization of all four distinct real eigenvalues in $(3.85, 3.86)$, $\{1\}$,
    $(0.92, 0.93)$, and $(0.24, 0.25)$ (both in `spectrum ℝ pendulumA` and `spectrum ℂ`), exclusion
    of $0.42$, `isOpenLoopUnstable_pendulumA`, and `not_isSchurStable_pendulumA`.
 3. **Kalman controllability, stabilizability, stabilizing DARE, and Stein Lyapunov matrix**
-   (ll. 545–560): `isControllable_pendulum`, `isStabilizable_pendulum`, and
+   (lines 545–560): `isControllable_pendulum`, `isStabilizable_pendulum`, and
    `pendulum_existsUnique_stabilizingDARE_and_stein`.
 4. **Canonical infinite-horizon GPR law and multi-system joint non-vacuity**: Mercer covariance
    kernel bridge `isCovarianceKernel_gprKernel`, projective-limit Gaussian process measure
@@ -52,16 +52,17 @@ intended-domain non-vacuity across multi-plant wireless networked control system
 
 ## Formalization notes
 
-- On line 318 (`\label{eq22.1}`–`\label{eq22.4}`) of `IEEE_TCOM_V2_JH.tex` (`arXiv:2101.11647v1`),
+- On line 318 (Eqs. (18)–(21)) of `IEEE_TCOM_V2_JH.tex` (`arXiv:2101.11647v1`),
   factoring $-B_i$ out of $B_i(-\Phi_i x^c + e^d)$ flips the sign of $B_i e^d$, instantiated on
   `(pendulumA, pendulumB)` in `pendulum_regime_sign_discrepancy`.
-- On line 559 (`\label{eq66}`), the approximate eigenvalue list $\{3.85, 0.42, 0.92, 1.00\}$ of
-  `pendulumA` transposes the digits of the fourth eigenvalue $0.2408\ldots \in (0.24, 0.25)$ as
-  $0.42$ (`pendulumA_four_real_eigenvalues`, `notMem_spectrum_pendulumA_42_div_100`). Since the
-  dominant eigenvalue lies in $(3.85, 3.86)$, open-loop spectral instability holds verbatim.
+- On line 559 (Section V, after Eq. (46)), the approximate eigenvalue list
+  $\{3.85, 0.42, 0.92, 1.00\}$ of `pendulumA` transposes the digits of the fourth eigenvalue
+  $0.2438\ldots \in (0.24, 0.25)$ as $0.42$ (`pendulumA_four_real_eigenvalues`,
+  `notMem_spectrum_pendulumA_42_div_100`). Since the dominant eigenvalue lies in $(3.85, 3.86)$,
+  open-loop spectral instability holds verbatim.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2101_11647
 
@@ -72,6 +73,7 @@ open scoped ENNReal NNReal Matrix Matrix.Norms.Frobenius Topology
 
 /-- Four-dimensional discrete-time state transition matrix $A_i \in \mathbb{R}^{4 \times 4}$ of
 the linearized inverted-pendulum-on-a-cart system sampled at $10\,\mathrm{ms}$. -/
+@[expose]
 noncomputable def pendulumA : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of ![![1, 0, 0, 0], ![0, 2055 / 1000, -722 / 1000, 4828 / 1000],
     ![0, 23 / 1000, 91 / 100, 37 / 1000], ![0, 677 / 1000, -453 / 1000, 2055 / 1000]]
@@ -83,6 +85,7 @@ theorem pendulumA_def :
 
 /-- Four-dimensional discrete-time input matrix $B_i \in \mathbb{R}^{4 \times 1}$ mapping
 horizontal cart force to state increments. -/
+@[expose]
 noncomputable def pendulumB : Matrix (Fin 4) (Fin 1) ℝ :=
   Matrix.of ![![34 / 1000], ![168 / 1000], ![19 / 1000], ![105 / 1000]]
 
@@ -91,6 +94,7 @@ theorem pendulumB_def :
     pendulumB = Matrix.of ![![34 / 1000], ![168 / 1000], ![19 / 1000], ![105 / 1000]] := rfl
 
 /-- Initial state vector $x^u_{i,0} = [0, 0, 0.1, 0]^\top$ of each inverted-pendulum plant. -/
+@[expose]
 noncomputable def pendulumInitState : Fin 4 → ℝ := ![0, 0, 1 / 10, 0]
 
 /-- Definitional formula for `pendulumInitState`. -/
@@ -104,6 +108,7 @@ theorem pendulumInitState_ne_zero : pendulumInitState ≠ 0 := by
 
 /-- Exact cubic factor of the characteristic polynomial of `pendulumA` on the velocity-angle
 subspace $\{1, 2, 3\}$. -/
+@[expose]
 noncomputable def pendulumCharCubic (μ : ℝ) : ℝ :=
   μ ^ 3 - (251 / 50) * μ ^ 2 + (73874 / 15625) * μ - 173749533 / 200000000
 
@@ -311,6 +316,7 @@ theorem isCovarianceKernel_gprKernel (hq hk ν : ℝ) :
 
 /-- Canonical infinite-index probability measure on $\mathbb{R}^{\mathbb{R}}$ with zero mean and
 covariance kernel `gprKernel hq hk ν`, constructed via `ProbabilityTheory.gaussianProcessLaw`. -/
+@[expose]
 noncomputable def gprCanonicalLaw (hq hk ν : ℝ) : Measure (ℝ → ℝ) :=
   ProbabilityTheory.gaussianProcessLaw 0 (gprKernel hq hk ν)
     (isCovarianceKernel_gprKernel hq hk ν)
@@ -321,7 +327,7 @@ theorem gprCanonicalLaw_def (hq hk ν : ℝ) :
       ProbabilityTheory.gaussianProcessLaw 0 (gprKernel hq hk ν)
         (isCovarianceKernel_gprKernel hq hk ν) := rfl
 
-instance instIsProbabilityMeasureGprCanonicalLaw (hq hk ν : ℝ) :
+scoped instance instIsProbabilityMeasureGprCanonicalLaw (hq hk ν : ℝ) :
     IsProbabilityMeasure (gprCanonicalLaw hq hk ν) := by rw [gprCanonicalLaw_def]; infer_instance
 
 /-- Coordinate evaluation on `gprCanonicalLaw` is a zero-mean `IsGaussianProcess` with covariance

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin M. Smith and Margaret P. Chapman,
    "On Exponential Utility and Conditional Value-at-Risk as Risk-Averse Performance Criteria",
-   arXiv:2108.01771 (v1, 2021), https://arxiv.org/abs/2108.01771.
+   arXiv:2108.01771 (v2, 2023), https://arxiv.org/abs/2108.01771.
    Original paper copyright (c) 2021 Kevin M. Smith and Margaret P. Chapman, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,32 +23,32 @@ This module formalizes Section II ("Quantification of Risk Aversion") and the Ac
 Supplementary Material ("Notes Regarding Exponential Utility") of Smith and Chapman
 (arXiv:2108.01771):
 
-1. **Section II-A Pedagogical Example** (`root.tex` lines 189–249):
+1. **Section II-A Pedagogical Example** (`main.tex` lines 143–190):
    quadratic disturbance cost `Papers.arxiv_2108_01771.pedagogicalCost`
    (`\phi(u, w) = u^2 + (w + u)^2`), its expected value under a zero-mean disturbance `W`,
    risk-neutral optimality at `u = 0`, and the certainty equivalent
-   `Papers.arxiv_2108_01771.certaintyEquivalent` (`\eqref{define_ce}`).
-2. **Section II-C Exponential Utility & Supplementary Material** (`root.tex` lines 44, 310–341,
-   1212; `supp_material.tex` lines 3–98):
+   `Papers.arxiv_2108_01771.certaintyEquivalent` (Eq. (1), `main.tex` line 159).
+2. **Section II-C Exponential Utility & Supplementary Material** (`main.tex` lines 227–242;
+   `supp_material.tex` lines 3–98):
    subjective utility mapping `Papers.arxiv_2108_01771.expUtilityMap`
    (`\varphi(y) = \exp((-\theta/2) y)`), Exponential Utility `Papers.arxiv_2108_01771.expUtility`
-   and translated form `Papers.arxiv_2108_01771.expUtilityTranslated` (`\eqref{exputility}`),
+   and translated form `Papers.arxiv_2108_01771.expUtilityTranslated` (Eq. (5)),
    bridge to `ProbabilityTheory.entropicRisk`, translation invariance, Jensen lower bound,
-   monotonicity, Supplementary Material Section 0.1 limit theorems (`\eqref{my55}`, `\eqref{my1}`,
-   `\eqref{my22}`, `\eqref{my33}`, `\lim_{\theta \to 0} \rho_\theta(Z') = E(Z')`), and Section 0.2
-   mean-variance series, Taylor derivative, and little-o remainder (`\eqref{expdef}`,
-   `\eqref{phitheta}`, `\eqref{my4}`–`\eqref{my7}`, `\eqref{approx2}`,
+   monotonicity, Supplementary Material Section 1.1 limit theorems (Eqs. (21)–(23), (25),
+   `\lim_{\theta \to 0} \rho_\theta(Z') = E(Z')`), and Section 1.2
+   mean-variance series, Taylor derivative, and little-o remainder (Eqs. (30), (32)–(36),
+   Eq. (6),
    `\frac{\mathrm{d}}{\mathrm{d}\theta}\big|_{\theta=0} \rho_\theta(Y) =
    -\frac{1}{4}\mathrm{var}(Y)`).
-3. **Section II-D Conditional Value-at-Risk** (`root.tex` lines 228, 343–373, 554, 635, 1060):
+3. **Section II-D Conditional Value-at-Risk** (`main.tex` lines 177, 243–264, 350, 409, 673):
    Value-at-Risk `Papers.arxiv_2108_01771.paperVaR`, Rockafellar–Uryasev objective
    `Papers.arxiv_2108_01771.paperCVaRObj`, and Conditional Value-at-Risk
-   `Papers.arxiv_2108_01771.paperCVaR` (`\eqref{cvardef}`), bridges to
+   `Papers.arxiv_2108_01771.paperCVaR` (Eq. (9)), bridges to
    `ProbabilityTheory.rvValueAtRisk`, `ProbabilityTheory.rockafellarUryasevObj`,
    `ProbabilityTheory.rvExpectedShortfall`, the average-quantile integral, conditional expectation
    representation at continuous CDFs (`\mathrm{CVaR}_\alpha(Z) =
    E[Z \mid Z \ge \mathrm{VaR}_\alpha(Z)]`),
-   attainment at `\mathrm{VaR}_\alpha(Z)` (`\eqref{howencoderiskcvar}`), `\mathrm{CVaR}_1(Z) =
+   attainment at `\mathrm{VaR}_\alpha(Z)` (Eq. (10)), `\mathrm{CVaR}_1(Z) =
    E(Z)`, cash-translation equivariance (Footnote 11), the nonnegative cost upper bound
    `\mathrm{CVaR}_\alpha(Z') \le \frac{1}{\alpha} E(Z')`, and the monotone trade-off between
    `\mathrm{VaR}_\alpha(Z)` and `E(\max\{Z - \mathrm{VaR}_\alpha(Z), 0\})`.
@@ -78,12 +78,12 @@ Supplementary Material ("Notes Regarding Exponential Utility") of Smith and Chap
 
 ## Source correspondence
 
-* Section II-A (`root.tex` lines 189–249, `\eqref{define_ce}`, `\eqref{define_cvar_informal}`):
+* Section II-A (`main.tex` lines 143–190, Eq. (1), Eq. (2)):
   `pedagogicalCost`, `integral_pedagogicalCost_of_integral_zero`,
   `integral_pedagogicalCost_zero_le`, `integral_pedagogicalCost_zero_lt_of_ne_zero`,
   `integral_pedagogicalCost_eq_zero_iff`, `certaintyEquivalent`.
-* Section II-C (`root.tex` lines 44, 310–341, 1212, `\eqref{exputility}`, `\eqref{approx2}`) and
-  Supplementary Material (`supp_material.tex` lines 3–98, `\eqref{my1}`–`\eqref{my7}`):
+* Section II-C (`main.tex` lines 227–242, Eq. (5), Eq. (6)) and
+  Supplementary Material (`supp_material.tex` lines 3–98, Eqs. (21)–(36)):
   `expUtilityMap`, `expUtility`, `expUtilityTranslated`, `expUtilityTranslated_eq_expUtility`,
   `abs_deriv_exp_neg_half_le`, `integrable_mul_exp_of_memLp_two`,
   `zero_mem_interior_integrableExpSet_of_memLp_Icc`, `hasDerivAt_integral_exp_neg_half`,
@@ -94,8 +94,8 @@ Supplementary Material ("Notes Regarding Exponential Utility") of Smith and Chap
   `meanVarianceApprox_translated_eq`, `hasDerivAt_expUtility_zero`,
   `expUtility_sub_meanVarianceApprox_isLittleO`,
   `expUtilityTranslated_sub_meanVarianceApprox_isLittleO`.
-* Section II-D, Section III-C, and Section V-B (`root.tex` lines 44, 343–373, 554, 635, 1060,
-  `\eqref{cvardef}`, `\eqref{howencoderiskcvar}`):
+* Section II-D, Section III-B3, and Section V (`main.tex` lines 243–264, 350, 409–416, 673,
+  Eq. (9), Eq. (10)):
   `paperVaR`, `paperCVaRObj`, `paperCVaR`, `paperVaR_eq_rvValueAtRisk`,
   `paperCVaRObj_eq_rockafellarUryasevObj`, `paperCVaR_eq_rvExpectedShortfall`,
   `paperCVaR_eq_average_quantile`, `probReal_ge_paperVaR_eq`, `paperCVaR_eq_cond_integral`,
@@ -108,7 +108,7 @@ Supplementary Material ("Notes Regarding Exponential Utility") of Smith and Chap
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal Topology
@@ -121,16 +121,15 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 section PedagogicalExample
 
-/-- Quadratic cost function `\phi(u, w) := u^2 + (w + u)^2` from Section II-A (`root.tex` line
-190), where `u` is the control input and `w` is a disturbance realization. -/
+/-- Quadratic cost function `\phi(u, w) := u^2 + (w + u)^2` from Section II-A (`main.tex` line
+144), where `u` is the control input and `w` is a disturbance realization. -/
 def pedagogicalCost (u w : ℝ) : ℝ := u ^ 2 + (w + u) ^ 2
 
 /-- Definitional unfolding of `Papers.arxiv_2108_01771.pedagogicalCost`. -/
-lemma pedagogicalCost_def (u w : ℝ) : pedagogicalCost u w = u ^ 2 + (w + u) ^ 2 := rfl
+lemma pedagogicalCost_def (u w : ℝ) : pedagogicalCost u w = u ^ 2 + (w + u) ^ 2 := by rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2108_01771.pedagogicalCost`. -/
-@[simp, grind =]
-lemma pedagogicalCost_apply (u w : ℝ) : pedagogicalCost u w = u ^ 2 + (w + u) ^ 2 := rfl
+lemma pedagogicalCost_apply (u w : ℝ) : pedagogicalCost u w = u ^ 2 + (w + u) ^ 2 := by rfl
 
 /-- Expanded polynomial form `\phi(u, w) = 2 u^2 + 2 u w + w^2` of `pedagogicalCost`. -/
 theorem pedagogicalCost_eq_quad (u w : ℝ) :
@@ -159,7 +158,7 @@ theorem integrable_pedagogicalCost {P : Measure Ω} [IsFiniteMeasure P] (u : ℝ
   exact heq ▸ h1.add hW2
 
 /-- Expected value of the pedagogical quadratic cost under a zero-mean disturbance `W`
-(`root.tex` lines 190–193): `E(\phi(u, W)) = 2 u^2 + E(W^2)`. -/
+(`main.tex` lines 144–145): `E(\phi(u, W)) = 2 u^2 + E(W^2)`. -/
 theorem integral_pedagogicalCost_of_integral_zero {P : Measure Ω} [IsProbabilityMeasure P]
     (u : ℝ) {W : Ω → ℝ} (hW : Integrable W P) (hW2 : Integrable (fun ω ↦ (W ω) ^ 2) P)
     (hW0 : ∫ ω, W ω ∂P = 0) :
@@ -173,7 +172,7 @@ theorem integral_pedagogicalCost_of_integral_zero {P : Measure Ω} [IsProbabilit
     integral_add (integrable_const (2 * u ^ 2)) (hW.const_mul (2 * u)),
     integral_const, probReal_univ, one_smul, integral_const_mul, hW0, mul_zero, add_zero]
 
-/-- Risk-neutral optimality of `u = 0` (`root.tex` lines 192–193, 234): under any zero-mean
+/-- Risk-neutral optimality of `u = 0` (`main.tex` lines 145, 183): under any zero-mean
 disturbance `W`, `u = 0` minimizes `E(\phi(u, W))` over all `u : ℝ`. -/
 theorem integral_pedagogicalCost_zero_le {P : Measure Ω} [IsProbabilityMeasure P]
     (u : ℝ) {W : Ω → ℝ} (hW : Integrable W P) (hW2 : Integrable (fun ω ↦ (W ω) ^ 2) P)
@@ -184,7 +183,7 @@ theorem integral_pedagogicalCost_zero_le {P : Measure Ω} [IsProbabilityMeasure 
   have hnonneg : 0 ≤ 2 * u ^ 2 := by positivity
   linarith
 
-/-- Strict risk-neutral optimality of `u = 0` (`root.tex` lines 192–193): for every `u ≠ 0`,
+/-- Strict risk-neutral optimality of `u = 0` (`main.tex` line 145): for every `u ≠ 0`,
 `E(\phi(0, W)) < E(\phi(u, W))` whenever `E(W) = 0`. -/
 theorem integral_pedagogicalCost_zero_lt_of_ne_zero {P : Measure Ω} [IsProbabilityMeasure P]
     {u : ℝ} (hu : u ≠ 0) {W : Ω → ℝ} (hW : Integrable W P)
@@ -195,7 +194,7 @@ theorem integral_pedagogicalCost_zero_lt_of_ne_zero {P : Measure Ω} [IsProbabil
   have hpos : 0 < 2 * u ^ 2 := by positivity
   linarith
 
-/-- Unique risk-neutral minimizer characterization (`root.tex` lines 192–193):
+/-- Unique risk-neutral minimizer characterization (`main.tex` line 145):
 `E(\phi(u, W)) = E(\phi(0, W)) ↔ u = 0`. -/
 theorem integral_pedagogicalCost_eq_zero_iff {P : Measure Ω} [IsProbabilityMeasure P]
     (u : ℝ) {W : Ω → ℝ} (hW : Integrable W P) (hW2 : Integrable (fun ω ↦ (W ω) ^ 2) P)
@@ -205,22 +204,21 @@ theorem integral_pedagogicalCost_eq_zero_iff {P : Measure Ω} [IsProbabilityMeas
   by_contra hu
   exact (integral_pedagogicalCost_zero_lt_of_ne_zero hu hW hW2 hW0).ne' heq
 
-/-- Mean-variance certainty equivalent objective (`\eqref{define_ce}`, `root.tex` line 208):
+/-- Mean-variance certainty equivalent objective (Eq. (1), `main.tex` line 159):
 `\mathrm{ce}_\gamma(Y) := E(Y) + \gamma \cdot \mathrm{var}(Y)`. -/
 noncomputable def certaintyEquivalent (P : Measure Ω) (γ : ℝ) (Y : Ω → ℝ) : ℝ :=
   (∫ ω, Y ω ∂P) + γ * ProbabilityTheory.variance Y P
 
 /-- Definitional unfolding of `Papers.arxiv_2108_01771.certaintyEquivalent`. -/
 lemma certaintyEquivalent_def (P : Measure Ω) (γ : ℝ) (Y : Ω → ℝ) :
-    certaintyEquivalent P γ Y = (∫ ω, Y ω ∂P) + γ * ProbabilityTheory.variance Y P := rfl
+    certaintyEquivalent P γ Y = (∫ ω, Y ω ∂P) + γ * ProbabilityTheory.variance Y P := by rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2108_01771.certaintyEquivalent`. -/
-@[simp, grind =]
 lemma certaintyEquivalent_apply (P : Measure Ω) (γ : ℝ) (Y : Ω → ℝ) :
-    certaintyEquivalent P γ Y = (∫ ω, Y ω ∂P) + γ * ProbabilityTheory.variance Y P := rfl
+    certaintyEquivalent P γ Y = (∫ ω, Y ω ∂P) + γ * ProbabilityTheory.variance Y P := by rfl
 
 /-- At risk-aversion weight `\gamma = 0`, the certainty equivalent coincides with the risk-neutral
-expectation `E(Y)` (`root.tex` line 211). -/
+expectation `E(Y)` (`main.tex` lines 158–161). -/
 @[grind =]
 theorem certaintyEquivalent_zero (P : Measure Ω) (Y : Ω → ℝ) :
     certaintyEquivalent P 0 Y = ∫ ω, Y ω ∂P := by simp [certaintyEquivalent_apply]
@@ -241,66 +239,63 @@ end PedagogicalExample
 section ExponentialUtility
 
 /-- Subjective utility transformation `\varphi(y) = \nu_\theta(y) := \exp((-\theta / 2) y)`
-(`root.tex` lines 44, 1212). -/
+(`main.tex` lines 228–235). -/
 noncomputable def expUtilityMap (θ y : ℝ) : ℝ := Real.exp ((-θ / 2) * y)
 
 /-- Definitional unfolding of `Papers.arxiv_2108_01771.expUtilityMap`. -/
-lemma expUtilityMap_def (θ y : ℝ) : expUtilityMap θ y = Real.exp ((-θ / 2) * y) := rfl
+lemma expUtilityMap_def (θ y : ℝ) : expUtilityMap θ y = Real.exp ((-θ / 2) * y) := by rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2108_01771.expUtilityMap`. -/
-@[simp, grind =]
-lemma expUtilityMap_apply (θ y : ℝ) : expUtilityMap θ y = Real.exp ((-θ / 2) * y) := rfl
+lemma expUtilityMap_apply (θ y : ℝ) : expUtilityMap θ y = Real.exp ((-θ / 2) * y) := by rfl
 
 /-- At `y = 0`, `expUtilityMap θ 0 = 1`. -/
 @[grind =]
 theorem expUtilityMap_zero (θ : ℝ) : expUtilityMap θ 0 = 1 := by simp [expUtilityMap_apply]
 
 /-- For risk-averse parameters `\theta < 0`, the subjective utility transformation
-`y ↦ expUtilityMap θ y` is strictly increasing (`root.tex` line 44). -/
+`y ↦ expUtilityMap θ y` is strictly increasing (`main.tex` lines 233–234). -/
 theorem strictMono_expUtilityMap {θ : ℝ} (hθ : θ < 0) : StrictMono (expUtilityMap θ) := fun _ _ h ↦
   Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_left h (by linarith))
 
 /-- The subjective utility transformation `y ↦ expUtilityMap θ y` is convex on `Set.univ`
-(`root.tex` line 44). -/
+(`main.tex` lines 228–235). -/
 theorem convexOn_expUtilityMap (θ : ℝ) : ConvexOn ℝ Set.univ (expUtilityMap θ) := by
   refine ⟨convex_univ, fun x _ y _ a b ha hb hab ↦ ?_⟩
   simp only [expUtilityMap_apply, smul_eq_mul]
   rw [(by ring : (-θ / 2) * (a * x + b * y) = a * ((-θ / 2) * x) + b * ((-θ / 2) * y))]
   exact convexOn_exp.2 (mem_univ _) (mem_univ _) ha hb hab
 
-/-- Exponential Utility functional (`\eqref{exputility}`, `root.tex` line 315):
+/-- Exponential Utility functional (Eq. (5), `main.tex` line 230):
 `\rho_\theta(Z) := (-2 / \theta) \log E(\exp((-\theta / 2) Z))`. -/
 noncomputable def expUtility (P : Measure Ω) (θ : ℝ) (Z : Ω → ℝ) : ℝ :=
   (-2 / θ) * Real.log (∫ ω, Real.exp ((-θ / 2) * Z ω) ∂P)
 
 /-- Definitional unfolding of `Papers.arxiv_2108_01771.expUtility`. -/
 lemma expUtility_def (P : Measure Ω) (θ : ℝ) (Z : Ω → ℝ) :
-    expUtility P θ Z = (-2 / θ) * Real.log (∫ ω, Real.exp ((-θ / 2) * Z ω) ∂P) := rfl
+    expUtility P θ Z = (-2 / θ) * Real.log (∫ ω, Real.exp ((-θ / 2) * Z ω) ∂P) := by rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2108_01771.expUtility`. -/
-@[simp, grind =]
 lemma expUtility_apply (P : Measure Ω) (θ : ℝ) (Z : Ω → ℝ) :
-    expUtility P θ Z = (-2 / θ) * Real.log (∫ ω, Real.exp ((-θ / 2) * Z ω) ∂P) := rfl
+    expUtility P θ Z = (-2 / θ) * Real.log (∫ ω, Real.exp ((-θ / 2) * Z ω) ∂P) := by rfl
 
-/-- Lower-bound-translated Exponential Utility functional (`\eqref{exputility}`, `root.tex` line
-315): `\underline{b} + (-2 / \theta) \log E(\exp((-\theta / 2) Z'))`. -/
+/-- Lower-bound-translated Exponential Utility functional (Eq. (5), `main.tex` line
+230): `\underline{b} + (-2 / \theta) \log E(\exp((-\theta / 2) Z'))`. -/
 noncomputable def expUtilityTranslated (P : Measure Ω) (θ b : ℝ) (Z' : Ω → ℝ) : ℝ :=
   b + (-2 / θ) * Real.log (∫ ω, Real.exp ((-θ / 2) * Z' ω) ∂P)
 
 /-- Definitional unfolding of `Papers.arxiv_2108_01771.expUtilityTranslated`. -/
 lemma expUtilityTranslated_def (P : Measure Ω) (θ b : ℝ) (Z' : Ω → ℝ) :
     expUtilityTranslated P θ b Z' =
-      b + (-2 / θ) * Real.log (∫ ω, Real.exp ((-θ / 2) * Z' ω) ∂P) := rfl
+      b + (-2 / θ) * Real.log (∫ ω, Real.exp ((-θ / 2) * Z' ω) ∂P) := by rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2108_01771.expUtilityTranslated`. -/
-@[simp, grind =]
 lemma expUtilityTranslated_apply (P : Measure Ω) (θ b : ℝ) (Z' : Ω → ℝ) :
     expUtilityTranslated P θ b Z' =
-      b + (-2 / θ) * Real.log (∫ ω, Real.exp ((-θ / 2) * Z' ω) ∂P) := rfl
+      b + (-2 / θ) * Real.log (∫ ω, Real.exp ((-θ / 2) * Z' ω) ∂P) := by rfl
 
 /-- `expUtilityTranslated P θ b Z'` is `b + expUtility P θ Z'`. -/
 theorem expUtilityTranslated_eq_add_expUtility (P : Measure Ω) (θ b : ℝ) (Z' : Ω → ℝ) :
-    expUtilityTranslated P θ b Z' = b + expUtility P θ Z' := rfl
+    expUtilityTranslated P θ b Z' = b + expUtility P θ Z' := by rfl
 
 /-- Bridge identifying `expUtility P θ Z` with `ProbabilityTheory.entropicRisk P (-θ / 2) Z`. -/
 theorem expUtility_eq_entropicRisk (P : Measure Ω) (θ : ℝ) (Z : Ω → ℝ) :
@@ -317,7 +312,7 @@ theorem expUtility_add_const_of_integrable_exp {P : Measure Ω} [IsProbabilityMe
   exact ProbabilityTheory.entropicRisk_add_const_of_integrable_exp
     (div_ne_zero (neg_ne_zero.mpr hθ) two_ne_zero) hexp b
 
-/-- Equation `\eqref{exputility}` (`root.tex` lines 315, 320): for `Z = \underline{b} + Z'`,
+/-- Eq. (5) (`main.tex` lines 230–235): for `Z = \underline{b} + Z'`,
 `\underline{b} + \frac{-2}{\theta}\log E(e^{\frac{-\theta}{2} Z'}) =
 \frac{-2}{\theta}\log E(e^{\frac{-\theta}{2} Z})`. -/
 theorem expUtilityTranslated_eq_expUtility {P : Measure Ω} [IsProbabilityMeasure P]
@@ -354,7 +349,7 @@ theorem expUtility_mono_ae {P : Measure Ω} [IsProbabilityMeasure P] {θ : ℝ} 
 
 /-! ### Supplementary Material Section 0.1: Note Regarding Limit -/
 
-/-- Derivative and integrand envelope bounds `\eqref{my55}` and `(5)` (`supp_material.tex` lines
+/-- Derivative and integrand envelope bounds Eq. (25) and Eq. (27) (`supp_material.tex` lines
 21, 31): for `a < 0`, `\theta \in [a, b]`, and `0 \le z`,
 `|(-1/2) z \exp((-\theta/2) z)| \le (1/2) z \exp((|a|/2) z)` and
 `|z \exp((-\theta/2) z)| \le z \exp((|a|/2) z)`. -/
@@ -403,7 +398,7 @@ theorem zero_mem_interior_integrableExpSet_of_memLp_Icc {P : Measure Ω} [IsFini
     fun θ hθ ↦ hint_sub ⟨by linarith [hθ.2], by linarith [hθ.1]⟩
   exact ⟨hIoo, by simpa using hIoo 0 ⟨ha, hb⟩⟩
 
-/-- Differentiation under the expectation `\eqref{my1}` (`supp_material.tex` line 9):
+/-- Differentiation under the expectation Eq. (21) (`supp_material.tex` line 9):
 `\frac{\mathrm{d}}{\mathrm{d}\theta} E(\exp((-\theta / 2) Z')) =
 -\frac{1}{2} E(Z' \exp((-\theta / 2) Z'))` for `\theta \in (a, b)`. -/
 theorem hasDerivAt_integral_exp_neg_half {P : Measure Ω} [IsFiniteMeasure P]
@@ -418,7 +413,7 @@ theorem hasDerivAt_integral_exp_neg_half {P : Measure Ω} [IsFiniteMeasure P]
   have hcomp := (ProbabilityTheory.hasDerivAt_mgf hmem).comp θ hlin
   rwa [mul_comm] at hcomp
 
-/-- Limit identity `\eqref{my22}` (`supp_material.tex` line 10):
+/-- Limit identity Eq. (22) (`supp_material.tex` line 10):
 `\lim_{\theta \to 0} E(Z' \exp((-\theta / 2) Z')) = E(Z')`. -/
 theorem tendsto_integral_mul_exp_neg_half_zero {P : Measure Ω} [IsFiniteMeasure P]
     {a b : ℝ} (ha : a < 0) (hb : 0 < b) {Z' : Ω → ℝ}
@@ -432,7 +427,7 @@ theorem tendsto_integral_mul_exp_neg_half_zero {P : Measure Ω} [IsFiniteMeasure
     simpa using ((continuous_id.neg.div_const (2 : ℝ)).tendsto 0)
   simpa only [Function.comp_def, zero_mul, Real.exp_zero, mul_one] using hcont.tendsto.comp hlin
 
-/-- Limit identity `\eqref{my33}` (`supp_material.tex` line 11):
+/-- Limit identity Eq. (23) (`supp_material.tex` line 11):
 `\lim_{\theta \to 0} E(\exp((-\theta / 2) Z')) = 1` on a probability space. -/
 theorem tendsto_integral_exp_neg_half_zero {P : Measure Ω} [IsProbabilityMeasure P]
     {a b : ℝ} (ha : a < 0) (hb : 0 < b) {Z' : Ω → ℝ}
@@ -490,7 +485,7 @@ theorem tendsto_expUtility_nhdsLT_zero {P : Measure Ω} [IsProbabilityMeasure P]
     Tendsto (fun θ ↦ expUtility P θ Z') (𝓝[<] 0) (𝓝 (∫ ω, Z' ω ∂P)) :=
   (tendsto_expUtility_zero ha hb hLp).mono_left (nhdsWithin_mono 0 fun _ hx ↦ ne_of_lt hx)
 
-/-- Translated Exponential Utility limit (`root.tex` line 330, `supp_material.tex` line 5):
+/-- Translated Exponential Utility limit (`main.tex` line 236, `supp_material.tex` line 5):
 `\lim_{\theta \to 0} \rho_{\theta,x}^\pi(Z) = \underline{b} + E_x^\pi(Z')`. -/
 theorem tendsto_expUtilityTranslated_zero {P : Measure Ω} [IsProbabilityMeasure P]
     {a b : ℝ} (ha : a < 0) (hb : 0 < b) (c : ℝ) {Z' : Ω → ℝ}
@@ -498,7 +493,7 @@ theorem tendsto_expUtilityTranslated_zero {P : Measure Ω} [IsProbabilityMeasure
     Tendsto (fun θ ↦ expUtilityTranslated P θ c Z') (𝓝[≠] 0) (𝓝 (c + ∫ ω, Z' ω ∂P)) :=
   tendsto_const_nhds.add (tendsto_expUtility_zero ha hb hLp)
 
-/-- Remark in Supplementary Material Section 0.1 (`supp_material.tex` line 43): if `Z'` is
+/-- Remark in Supplementary Material Section 1.1 (`supp_material.tex` line 43): if `Z'` is
 measurable and bounded on a finite measure space, then `Z' \in L^2(P)` and
 `\exp((-\theta / 2) Z') \in L^2(P)` for every `\theta \in \mathbb{R}`. -/
 theorem memLp_two_of_bdd {P : Measure Ω} [IsFiniteMeasure P] {Z' : Ω → ℝ}
@@ -514,27 +509,26 @@ theorem memLp_two_of_bdd {P : Measure Ω} [IsFiniteMeasure P] {Z' : Ω → ℝ}
 
 /-! ### Supplementary Material Section 0.2: Note Regarding Mean-Variance Approximation -/
 
-/-- Exponential power-series identity `\eqref{expdef}` (`supp_material.tex` line 52):
+/-- Exponential power-series identity Eq. (30) (`supp_material.tex` line 52):
 `\exp((-\theta / 2) y) = \sum_{n=0}^\infty \frac{((-\theta / 2) y)^n}{n!}`. -/
 theorem exp_neg_half_mul_eq_tsum (θ y : ℝ) :
     Real.exp ((-θ / 2) * y) = ∑' n : ℕ, ((-θ / 2) * y) ^ n / (n.factorial : ℝ) := by
   rw [Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum_div]
 
 /-- Excess moment-generating quantity `\phi_\theta := E(\exp((-\theta / 2) Y)) - 1`
-(`\eqref{phitheta}` and `\eqref{my5}`, `supp_material.tex` lines 61, 69). -/
+(Eq. (32) and Eq. (34), `supp_material.tex` lines 61, 69). -/
 noncomputable def phiTheta (P : Measure Ω) (θ : ℝ) (Y : Ω → ℝ) : ℝ :=
   (∫ ω, Real.exp ((-θ / 2) * Y ω) ∂P) - 1
 
 /-- Definitional unfolding of `Papers.arxiv_2108_01771.phiTheta`. -/
 lemma phiTheta_def (P : Measure Ω) (θ : ℝ) (Y : Ω → ℝ) :
-    phiTheta P θ Y = (∫ ω, Real.exp ((-θ / 2) * Y ω) ∂P) - 1 := rfl
+    phiTheta P θ Y = (∫ ω, Real.exp ((-θ / 2) * Y ω) ∂P) - 1 := by rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2108_01771.phiTheta`. -/
-@[simp, grind =]
 lemma phiTheta_apply (P : Measure Ω) (θ : ℝ) (Y : Ω → ℝ) :
-    phiTheta P θ Y = (∫ ω, Real.exp ((-θ / 2) * Y ω) ∂P) - 1 := rfl
+    phiTheta P θ Y = (∫ ω, Real.exp ((-θ / 2) * Y ω) ∂P) - 1 := by rfl
 
-/-- Term-by-term moment expansion `\eqref{phitheta}` and moment bounds `\eqref{my5}`–`\eqref{my7}`
+/-- Term-by-term moment expansion Eq. (32) and moment bounds Eqs. (34)–(36)
 (`supp_material.tex` lines 61, 68–80): for a nonnegative random variable `Y` on a probability space
 with uniformly bounded moments `E(Y^n) \le M` (`n \ge 1`) and `\theta \le 0`,
 `\phi_\theta = \sum_{n=0}^\infty \frac{(-\theta/2)^{n+1}}{(n+1)!} E(Y^{n+1})` and
@@ -622,7 +616,7 @@ theorem exists_neg_theta_phiTheta_le_one {M : ℝ} (hM : 0 ≤ M) :
       Real.dist_eq, sub_zero] at hlt
     exact (le_abs_self _).trans_lt hlt
 
-/-- Logarithmic power-series expansion `\eqref{my4}` (`supp_material.tex` lines 65, 83):
+/-- Logarithmic power-series expansion Eq. (33) (`supp_material.tex` lines 65, 83):
 for `|z| < 1`, `\log(1 + z) = \sum_{n=0}^\infty \frac{(-1)^n z^{n+1}}{n + 1}`. -/
 theorem log_one_add_eq_tsum {z : ℝ} (hz : |z| < 1) :
     Real.log (1 + z) = ∑' n : ℕ, (-1 : ℝ) ^ n * z ^ (n + 1) / (n + 1 : ℝ) := by
@@ -649,8 +643,8 @@ theorem secondOrder_cumulant_eq_variance {P : Measure Ω} [IsProbabilityMeasure 
   refine ⟨?_, fun hθ ↦ by field_simp [hθ]; ring⟩
   rw [ProbabilityTheory.variance_eq_sub hY]; simp only [Pi.pow_apply]; ring
 
-/-- Translation invariance of the mean-variance approximation `\eqref{approx2}` (`root.tex` lines
-332–334): for `Z = \underline{b} + Z'` with `Z' \in L^2(P)`,
+/-- Translation invariance of the mean-variance approximation Eq. (6) (`main.tex` lines
+237–240): for `Z = \underline{b} + Z'` with `Z' \in L^2(P)`,
 `\underline{b} + E(Z') - \frac{\theta}{4} \mathrm{var}(Z') =
 E(Z) - \frac{\theta}{4} \mathrm{var}(Z)`. -/
 theorem meanVarianceApprox_translated_eq {P : Measure Ω} [IsProbabilityMeasure P]
@@ -662,8 +656,8 @@ theorem meanVarianceApprox_translated_eq {P : Measure Ω} [IsProbabilityMeasure 
     integral_const, probReal_univ, one_smul,
     ProbabilityTheory.variance_const_add hZ'.aestronglyMeasurable b]
 
-/-- Exact first-order Taylor derivative of Exponential Utility at `\theta = 0` (`\eqref{approx2}`,
-`root.tex` lines 332–334, `supp_material.tex` line 96): when
+/-- Exact first-order Taylor derivative of Exponential Utility at `\theta = 0` (Eq. (6),
+`main.tex` lines 237–240, `supp_material.tex` line 96): when
 `0 \in \mathrm{interior}(\mathrm{integrableExpSet}\ Y\ P)`, the continuous extension
 `\theta \mapsto \rho_\theta(Y)` (with value `E(Y)` at `\theta = 0`) is differentiable at
 `\theta = 0` with derivative `-\frac{1}{4} \mathrm{var}(Y)`. -/
@@ -708,7 +702,7 @@ theorem hasDerivAt_expUtility_zero {P : Measure Ω} [IsProbabilityMeasure P]
   convert hcomp using 1
   rw [(by norm_num : ((2 : ℕ).factorial : ℝ) = 2)]; ring
 
-/-- Asymptotic mean-variance approximation remainder `\eqref{approx2}` (`root.tex` lines 331–334,
+/-- Asymptotic mean-variance approximation remainder Eq. (6) (`main.tex` lines 236–240,
 `supp_material.tex` lines 48, 96): when
 `0 \in \mathrm{interior}(\mathrm{integrableExpSet}\ Y\ P)`,
 `\rho_\theta(Y) = E(Y) - \frac{\theta}{4}\mathrm{var}(Y) + o(\theta)` as `\theta \to 0` along
@@ -729,8 +723,8 @@ theorem expUtility_sub_meanVarianceApprox_isLittleO {P : Measure Ω} [IsProbabil
   · congr 1; ring
   · rfl
 
-/-- Translated asymptotic mean-variance approximation `\eqref{approx2}` (`root.tex` lines
-331–334): when `Z = b + Z'` and `0 \in \mathrm{interior}(\mathrm{integrableExpSet}\ Z'\ P)`,
+/-- Translated asymptotic mean-variance approximation Eq. (6) (`main.tex` lines
+236–240): when `Z = b + Z'` and `0 \in \mathrm{interior}(\mathrm{integrableExpSet}\ Z'\ P)`,
 `\rho_\theta(Z) = E(Z) - \frac{\theta}{4}\mathrm{var}(Z) + o(\theta)` as `\theta \to 0` along
 `\theta \ne 0`. -/
 theorem expUtilityTranslated_sub_meanVarianceApprox_isLittleO {P : Measure Ω}
@@ -753,19 +747,18 @@ end ExponentialUtility
 
 section ConditionalValueAtRisk
 
-/-- Value-at-Risk at tail-fraction level `\alpha \in (0, 1)` (`root.tex` line 347):
+/-- Value-at-Risk at tail-fraction level `\alpha \in (0, 1)` (`main.tex` line 245):
 `\mathrm{VaR}_\alpha(Z) := \inf\{z \in \mathbb{R} : P(Z \le z) \ge 1 - \alpha\}`. -/
 noncomputable def paperVaR (P : Measure Ω) (α : ℝ) (Z : Ω → ℝ) : ℝ :=
   sInf {z : ℝ | 1 - α ≤ (P.map Z).real (Set.Iic z)}
 
 /-- Definitional unfolding of `Papers.arxiv_2108_01771.paperVaR`. -/
 lemma paperVaR_def (P : Measure Ω) (α : ℝ) (Z : Ω → ℝ) :
-    paperVaR P α Z = sInf {z : ℝ | 1 - α ≤ (P.map Z).real (Set.Iic z)} := rfl
+    paperVaR P α Z = sInf {z : ℝ | 1 - α ≤ (P.map Z).real (Set.Iic z)} := by rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2108_01771.paperVaR`. -/
-@[simp, grind =]
 lemma paperVaR_apply (P : Measure Ω) (α : ℝ) (Z : Ω → ℝ) :
-    paperVaR P α Z = sInf {z : ℝ | 1 - α ≤ (P.map Z).real (Set.Iic z)} := rfl
+    paperVaR P α Z = sInf {z : ℝ | 1 - α ≤ (P.map Z).real (Set.Iic z)} := by rfl
 
 /-- Bridge identifying `paperVaR P α Z` with `ProbabilityTheory.rvValueAtRisk P (1 - α) Z`. -/
 theorem paperVaR_eq_rvValueAtRisk {P : Measure Ω} [IsProbabilityMeasure P] (α : ℝ)
@@ -777,34 +770,34 @@ theorem paperVaR_eq_rvValueAtRisk {P : Measure Ω} [IsProbabilityMeasure P] (α 
   congr 1; ext z; simp only [Set.mem_ofPred_eq, ProbabilityTheory.cdf_eq_real]
 
 /-- Rockafellar–Uryasev excess-cost objective in the paper's tail-fraction `\alpha`
-parametrization (`\eqref{cvardef}`, `root.tex` line 366):
+parametrization (Eq. (9), `main.tex` line 257):
 `s + \frac{1}{\alpha} E(\max\{Z - s, 0\})`. -/
+@[expose]
 noncomputable def paperCVaRObj (P : Measure Ω) (α : ℝ) (Z : Ω → ℝ) (s : ℝ) : ℝ :=
   s + α⁻¹ * ∫ ω, max (Z ω - s) 0 ∂P
 
 /-- Definitional unfolding of `Papers.arxiv_2108_01771.paperCVaRObj`. -/
 lemma paperCVaRObj_def (P : Measure Ω) (α : ℝ) (Z : Ω → ℝ) (s : ℝ) :
-    paperCVaRObj P α Z s = s + α⁻¹ * ∫ ω, max (Z ω - s) 0 ∂P := rfl
+    paperCVaRObj P α Z s = s + α⁻¹ * ∫ ω, max (Z ω - s) 0 ∂P := by rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2108_01771.paperCVaRObj`. -/
-@[simp, grind =]
 lemma paperCVaRObj_apply (P : Measure Ω) (α : ℝ) (Z : Ω → ℝ) (s : ℝ) :
-    paperCVaRObj P α Z s = s + α⁻¹ * ∫ ω, max (Z ω - s) 0 ∂P := rfl
+    paperCVaRObj P α Z s = s + α⁻¹ * ∫ ω, max (Z ω - s) 0 ∂P := by rfl
 
-/-- Conditional Value-at-Risk at tail-fraction level `\alpha \in (0, 1]` (`\eqref{cvardef}`,
-`root.tex` line 366):
+/-- Conditional Value-at-Risk at tail-fraction level `\alpha \in (0, 1]` (Eq. (9),
+`main.tex` line 257):
 `\mathrm{CVaR}_\alpha(Z) := \inf_{s \in \mathbb{R}} (s + \frac{1}{\alpha} E(\max\{Z - s, 0\}))`. -/
+@[expose]
 noncomputable def paperCVaR (P : Measure Ω) (α : ℝ) (Z : Ω → ℝ) : ℝ :=
   sInf (Set.range (paperCVaRObj P α Z))
 
 /-- Definitional unfolding of `Papers.arxiv_2108_01771.paperCVaR`. -/
 lemma paperCVaR_def (P : Measure Ω) (α : ℝ) (Z : Ω → ℝ) :
-    paperCVaR P α Z = sInf (Set.range (paperCVaRObj P α Z)) := rfl
+    paperCVaR P α Z = sInf (Set.range (paperCVaRObj P α Z)) := by rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2108_01771.paperCVaR`. -/
-@[simp, grind =]
 lemma paperCVaR_apply (P : Measure Ω) (α : ℝ) (Z : Ω → ℝ) :
-    paperCVaR P α Z = sInf (Set.range (paperCVaRObj P α Z)) := rfl
+    paperCVaR P α Z = sInf (Set.range (paperCVaRObj P α Z)) := by rfl
 
 /-- Bridge identifying `paperCVaRObj P α Z s` with
 `ProbabilityTheory.rockafellarUryasevObj (P.map Z) (1 - α) s`. -/
@@ -835,7 +828,7 @@ theorem paperCVaR_eq_rvExpectedShortfall {P : Measure Ω} [IsProbabilityMeasure 
   (isLeast_range_paperCVaRObj_rvExpectedShortfall hα hZ).csInf_eq
 
 /-- Average-quantile ("Average Value-at-Risk") representation of `paperCVaR`
-(`\eqref{define_cvar_informal}` and `(3)`, `root.tex` lines 228, 353):
+(Eq. (2) and Eq. (8), `main.tex` lines 177, 250):
 `\mathrm{CVaR}_\alpha(Z) = \frac{1}{\alpha} \int_{1-\alpha}^1 F_Z^{-1}(\ell)\,\mathrm{d}\ell`. -/
 theorem paperCVaR_eq_average_quantile {P : Measure Ω} [IsProbabilityMeasure P]
     {α : ℝ} (hα : α ∈ Set.Ioo 0 1) {Z : Ω → ℝ} (hZ : Integrable Z P) :
@@ -882,13 +875,13 @@ theorem integral_le_paperCVaR {P : Measure Ω} [IsProbabilityMeasure P]
   le_csInf (Set.range_nonempty _) (by rintro _ ⟨s, rfl⟩; exact integral_le_paperCVaRObj hα hZ s)
 
 /-- `paperCVaR P α Z` is the least element of `Set.range (paperCVaRObj P α Z)` for
-`\alpha \in (0, 1)` (`root.tex` line 369). -/
+`\alpha \in (0, 1)` (`main.tex` line 260). -/
 theorem isLeast_range_paperCVaRObj {P : Measure Ω} [IsProbabilityMeasure P]
     {α : ℝ} (hα : α ∈ Set.Ioo 0 1) {Z : Ω → ℝ} (hZ : Integrable Z P) :
     IsLeast (Set.range (paperCVaRObj P α Z)) (paperCVaR P α Z) :=
   paperCVaR_eq_rvExpectedShortfall hα hZ ▸ isLeast_range_paperCVaRObj_rvExpectedShortfall hα hZ
 
-/-- Equation `\eqref{howencoderiskcvar}` (`root.tex` line 370): for `\alpha \in (0, 1)` and
+/-- Eq. (10) (`main.tex` line 261): for `\alpha \in (0, 1)` and
 `Z \in L^1(P)`, `\mathrm{VaR}_\alpha(Z)` minimizes `paperCVaRObj P α Z` and
 `\mathrm{CVaR}_\alpha(Z) = \mathrm{VaR}_\alpha(Z) +
 \frac{1}{\alpha} E(\max\{Z - \mathrm{VaR}_\alpha(Z), 0\})`. -/
@@ -908,7 +901,7 @@ theorem paperCVaR_eq_paperVaR_add_exceedance {P : Measure Ω} [IsProbabilityMeas
     ProbabilityTheory.rockafellarUryasevObj_valueAtRisk hid h1α]
 
 /-- Tail-mass identity at Value-at-Risk when the CDF is continuous at `\mathrm{VaR}_\alpha(Z)`
-(`root.tex` line 351): for `\alpha \in (0, 1)`,
+(`main.tex` line 249): for `\alpha \in (0, 1)`,
 `P(\{Z \ge \mathrm{VaR}_\alpha(Z)\}) = \alpha`. -/
 theorem probReal_ge_paperVaR_eq {P : Measure Ω} [IsProbabilityMeasure P]
     {α : ℝ} (hα : α ∈ Set.Ioo 0 1) {Z : Ω → ℝ} (hZ : AEMeasurable Z P)
@@ -925,7 +918,7 @@ theorem probReal_ge_paperVaR_eq {P : Measure Ω} [IsProbabilityMeasure P]
     rw [hv_eq]
     exact Measure.cdf_quantile' ν (by linarith [hα.2]) (by linarith [hα.1])
       (by simpa [hv_eq] using hsing)
-  have hpre : {ω | v ≤ Z ω} = Z ⁻¹' Set.Ici v := rfl
+  have hpre : {ω | v ≤ Z ω} = Z ⁻¹' Set.Ici v := by rfl
   have hIio : ν.real (Set.Iio v) = 1 - α := by
     rw [← hcdf_v, ProbabilityTheory.cdf_eq_real,
       measureReal_congr (Iio_ae_eq_Iic' hsing)]
@@ -933,7 +926,7 @@ theorem probReal_ge_paperVaR_eq {P : Measure Ω} [IsProbabilityMeasure P]
     ← compl_Iio, probReal_compl_eq_one_sub measurableSet_Iio, hIio]
   ring
 
-/-- Conditional expectation representation of CVaR (`root.tex` line 351): if `\alpha \in (0, 1)`,
+/-- Conditional expectation representation of CVaR (`main.tex` line 249): if `\alpha \in (0, 1)`,
 `Z \in L^1(P)`, and `F_Z` is continuous at `\mathrm{VaR}_\alpha(Z)`, then
 `\mathrm{CVaR}_\alpha(Z) = E[Z \mid Z \ge \mathrm{VaR}_\alpha(Z)]`. -/
 theorem paperCVaR_eq_cond_integral {P : Measure Ω} [IsProbabilityMeasure P]
@@ -968,7 +961,7 @@ theorem paperCVaR_eq_cond_integral {P : Measure Ω} [IsProbabilityMeasure P]
   field_simp [hα_ne]
   ring
 
-/-- Risk-neutral specialization at `\alpha = 1` (`root.tex` lines 234, 368):
+/-- Risk-neutral specialization at `\alpha = 1` (`main.tex` lines 183, 260):
 `\mathrm{CVaR}_1(Z) = E(Z)`. -/
 theorem paperCVaR_one {P : Measure Ω} [IsProbabilityMeasure P]
     {Z : Ω → ℝ} (hZ : Integrable Z P) :
@@ -1008,8 +1001,8 @@ theorem paperCVaR_one {P : Measure Ω} [IsProbabilityMeasure P]
   exact ge_of_tendsto htendsto_obj
     (Eventually.of_forall fun s ↦ paperCVaR_le_paperCVaRObj ⟨zero_lt_one, le_rfl⟩ hZ s)
 
-/-- Cash-translation equivariance of `paperCVaR` (`\label{transeqvar}`, Footnote 11, `root.tex`
-line 554): `\mathrm{CVaR}_\alpha(Z + a) = \mathrm{CVaR}_\alpha(Z) + a` for `\alpha \in (0, 1]`. -/
+/-- Cash-translation equivariance of `paperCVaR` (Footnote 11, `main.tex`
+line 350): `\mathrm{CVaR}_\alpha(Z + a) = \mathrm{CVaR}_\alpha(Z) + a` for `\alpha \in (0, 1]`. -/
 theorem paperCVaR_add_const {P : Measure Ω} [IsProbabilityMeasure P]
     {α : ℝ} (hα : α ∈ Set.Ioc 0 1) {Z : Ω → ℝ} (hZ : Integrable Z P) (a : ℝ) :
     paperCVaR P α (fun ω ↦ Z ω + a) = paperCVaR P α Z + a := by
@@ -1029,7 +1022,7 @@ theorem paperCVaR_add_const {P : Measure Ω} [IsProbabilityMeasure P]
     have hshift := hobj_shift (s - a)
     rw [sub_add_cancel] at hshift; linarith
 
-/-- Nonnegative cost upper bound (`root.tex` line 635): for `Z' \ge 0` a.e. with `Z' \in L^1(P)`
+/-- Nonnegative cost upper bound (`main.tex` line 409): for `Z' \ge 0` a.e. with `Z' \in L^1(P)`
 and `\alpha \in (0, 1]`, `\mathrm{CVaR}_\alpha(Z') \le \frac{1}{\alpha} E(Z')`. -/
 theorem paperCVaR_le_inv_mul_integral_of_nonneg {P : Measure Ω} [IsProbabilityMeasure P]
     {α : ℝ} (hα : α ∈ Set.Ioc 0 1) {Z' : Ω → ℝ} (hZ' : Integrable Z' P)
@@ -1040,7 +1033,7 @@ theorem paperCVaR_le_inv_mul_integral_of_nonneg {P : Measure Ω} [IsProbabilityM
   refine integral_congr_ae (hZ'_nonneg.mono fun ω hω ↦ ?_)
   change 0 ≤ Z' ω at hω; dsimp only; rw [sub_zero, max_eq_left hω]
 
-/-- Translated cost upper bound (`\eqref{my23}`, `root.tex` lines 636–646): if
+/-- Translated cost upper bound (Eq. (16), `main.tex` lines 410–416): if
 `Z = \underline{b} + Z'` with `Z' \ge 0` a.e. and `Z' \in L^1(P)`, then
 `\mathrm{CVaR}_\alpha(Z) \le \underline{b} + \frac{1}{\alpha} E(Z')` for all `\alpha \in (0, 1]`. -/
 theorem paperCVaR_le_add_inv_mul_integral_of_nonneg {P : Measure Ω} [IsProbabilityMeasure P]
@@ -1052,8 +1045,8 @@ theorem paperCVaR_le_add_inv_mul_integral_of_nonneg {P : Measure Ω} [IsProbabil
   rw [hcomm, paperCVaR_add_const hα hZ' b, add_comm]
   exact add_le_add_right (paperCVaR_le_inv_mul_integral_of_nonneg hα hZ' hZ'_nonneg) b
 
-/-- Value-at-Risk `\alpha \mapsto \mathrm{VaR}_\alpha(Z)` is antitone on `(0, 1)` (`root.tex` line
-1060): more risk-averse levels (smaller `\alpha`) yield larger Value-at-Risk thresholds. -/
+/-- Value-at-Risk `\alpha \mapsto \mathrm{VaR}_\alpha(Z)` is antitone on `(0, 1)` (`main.tex` line
+673): more risk-averse levels (smaller `\alpha`) yield larger Value-at-Risk thresholds. -/
 theorem paperVaR_antitoneOn {P : Measure Ω} [IsProbabilityMeasure P]
     {Z : Ω → ℝ} (hZ : AEMeasurable Z P) :
     AntitoneOn (fun α ↦ paperVaR P α Z) (Set.Ioo 0 1) := by
@@ -1066,8 +1059,8 @@ theorem paperVaR_antitoneOn {P : Measure Ω} [IsProbabilityMeasure P]
     ⟨by linarith [hα₁.2], by linarith [hα₁.1]⟩ (by linarith)
 
 /-- Expected exceedance above Value-at-Risk
-`\alpha \mapsto E(\max\{Z - \mathrm{VaR}_\alpha(Z), 0\})` is monotone on `(0, 1)` (`root.tex` line
-1060): as `\alpha` decreases toward `0`, `\mathrm{VaR}_\alpha(Z)` increases while
+`\alpha \mapsto E(\max\{Z - \mathrm{VaR}_\alpha(Z), 0\})` is monotone on `(0, 1)` (`main.tex` line
+673): as `\alpha` decreases toward `0`, `\mathrm{VaR}_\alpha(Z)` increases while
 `E(\max\{Z - \mathrm{VaR}_\alpha(Z), 0\})` decreases. -/
 theorem expectedExceedance_monotoneOn {P : Measure Ω} [IsProbabilityMeasure P]
     {Z : Ω → ℝ} (hZ : Integrable Z P) :
@@ -1079,7 +1072,7 @@ theorem expectedExceedance_monotoneOn {P : Measure Ω} [IsProbabilityMeasure P]
     fun ω ↦ max_le_max_right 0 (sub_le_sub_left hvaR (Z ω))
 
 /-- Conditional Value-at-Risk `\alpha \mapsto \mathrm{CVaR}_\alpha(Z)` is antitone on `(0, 1]`
-(`root.tex` lines 393–395, 430): smaller `\alpha` (focusing on a smaller fraction of worst-case
+(`main.tex` lines 257–263): smaller `\alpha` (focusing on a smaller fraction of worst-case
 outcomes) produces a larger CVaR value. -/
 theorem paperCVaR_antitoneOn {P : Measure Ω} [IsProbabilityMeasure P]
     {Z : Ω → ℝ} (hZ : Integrable Z P) :

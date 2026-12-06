@@ -30,8 +30,8 @@ This module formalizes the second half of Section 3 (`main.tex:433-451`) of Monu
 Bikash Bhattacharjya, *Switching equivalence of Hermitian adjacency matrices of mixed graphs*
 (`arXiv:2103.13632`), establishing:
 
-- **Theorem `\label{sw07}`** (`main.tex:435-441`): if a mixed graph $G^\phi$ is negative or
-  imaginary, then every connected component of its underlying graph $G$ is a cactus graph.
+- **Theorem 3.4** (`main.tex:435-441`): if a mixed graph $G^\phi$ is negative or imaginary, then
+  every connected component of its underlying graph $G$ is a cactus graph.
 - **Cartesian product of mixed graphs** (`main.tex:443-451`): definition of $G^\phi \square
   D^\gamma$, its Kronecker-sum Hermitian adjacency matrix identity
   $H(G^\phi \square D^\gamma) = I_{|V(G)|} \otimes H(D^\gamma) + H(G^\phi) \otimes I_{|V(D)|}$,
@@ -39,31 +39,31 @@ Bikash Bhattacharjya, *Switching equivalence of Hermitian adjacency matrices of 
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.13632».MixedGraph.connectedComponent_isCactus_of_isNegative_or_isImaginary`:
+- `Papers.arxiv_2103_13632.MixedGraph.connectedComponent_isCactus_of_isNegative_or_isImaginary`:
   every connected component of the underlying graph of a negative or imaginary mixed graph is a
   cactus graph.
-- `Papers.«arxiv-2103.13632».not_exists_isNegative_or_isImaginary_completeGraph_four`: negative
+- `Papers.arxiv_2103_13632.not_exists_isNegative_or_isImaginary_completeGraph_four`: negative
   witness confirming that $K_4$ admits neither a negative nor an imaginary mixed graph.
-- `Papers.«arxiv-2103.13632».MixedGraph.boxProd`: Cartesian product $G^\phi \square D^\gamma$ of
+- `Papers.arxiv_2103_13632.MixedGraph.boxProd`: Cartesian product $G^\phi \square D^\gamma$ of
   two mixed graphs.
-- `Papers.«arxiv-2103.13632».MixedGraph.hermitianMatrix_boxProd`: Kronecker-sum identity for
+- `Papers.arxiv_2103_13632.MixedGraph.hermitianMatrix_boxProd`: Kronecker-sum identity for
   $H(G^\phi \square D^\gamma)$.
-- `Papers.«arxiv-2103.13632».MixedGraph.IsSwitchingEquiv.boxProd`: Cartesian products preserve
+- `Papers.arxiv_2103_13632.MixedGraph.IsSwitchingEquiv.boxProd`: Cartesian products preserve
   switching equivalence of mixed graphs.
-- `Papers.«arxiv-2103.13632».c3NegativeMixed`,
-  `Papers.«arxiv-2103.13632».c3NegativeMixed_isNegative`,
-  `Papers.«arxiv-2103.13632».c3ImaginaryMixed`,
-  `Papers.«arxiv-2103.13632».c3ImaginaryMixed_isImaginary`,
-  `Papers.«arxiv-2103.13632».cactus_witness_cycleGraph_three`: non-tree positive witnesses for
-  Theorem `\label{sw07}` on `cycleGraph 3`.
-- `Papers.«arxiv-2103.13632».bowtieTwoTriangles`,
-  `Papers.«arxiv-2103.13632».isMaximalForest_bowtieTwoTriangles_pathGraph`,
-  `Papers.«arxiv-2103.13632».card_switchingClasses_bowtieTwoTriangles`: positive intended-domain
+- `Papers.arxiv_2103_13632.c3NegativeMixed`,
+  `Papers.arxiv_2103_13632.c3NegativeMixed_isNegative`,
+  `Papers.arxiv_2103_13632.c3ImaginaryMixed`,
+  `Papers.arxiv_2103_13632.c3ImaginaryMixed_isImaginary`,
+  `Papers.arxiv_2103_13632.cactus_witness_cycleGraph_three`: non-tree positive witnesses for
+  Theorem 3.4 on `cycleGraph 3`.
+- `Papers.arxiv_2103_13632.bowtieTwoTriangles`,
+  `Papers.arxiv_2103_13632.isMaximalForest_bowtieTwoTriangles_pathGraph`,
+  `Papers.arxiv_2103_13632.card_switchingClasses_bowtieTwoTriangles`: positive intended-domain
   two-private-edge witness (`Nat.card (SwitchingClasses bowtieTwoTriangles) = 16`).
 
 ## Source correspondence
 
-- Theorem `\label{sw07}` (`main.tex:435-441`):
+- Theorem 3.4 (`main.tex:435-441`):
   `MixedGraph.connectedComponent_isCactus_of_isNegative_or_isImaginary`,
   `c3NegativeMixed_isNegative`, `c3ImaginaryMixed_isImaginary`, `cactus_witness_cycleGraph_three`,
   `not_exists_isNegative_or_isImaginary_completeGraph_four`.
@@ -71,12 +71,12 @@ Bikash Bhattacharjya, *Switching equivalence of Hermitian adjacency matrices of 
   `MixedGraph.boxProd`, `MixedGraph.hermitianMatrix_boxProd`.
 - Cartesian product switching theorem (`main.tex:445-451`):
   `MixedGraph.IsSwitchingEquiv.boxProd`.
-- Theorem `\label{sw06}` positive witness (`main.tex:421-430`):
+- Theorem 3.3 positive witness (`main.tex:421-430`):
   `bowtieTwoTriangles`, `isMaximalForest_bowtieTwoTriangles_pathGraph`,
   `card_switchingClasses_bowtieTwoTriangles`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_13632
 
@@ -429,9 +429,9 @@ namespace MixedGraph
 
 /-- The Cartesian product $G^\phi \square D^\gamma$ of two mixed graphs `M : MixedGraph G` and
 `N : MixedGraph D`, with underlying simple graph `G □ D`. -/
-def boxProd (M : MixedGraph G) (N : MixedGraph D) : MixedGraph (G □ D) where
-  rel x y := (x.1 = y.1 ∧ N.rel x.2 y.2) ∨ (M.rel x.1 y.1 ∧ x.2 = y.2)
-  underlying_iff x y := by
+@[expose] def boxProd (M : MixedGraph G) (N : MixedGraph D) : MixedGraph (G □ D) where
+  edgeSet := {p | (p.1.1 = p.2.1 ∧ N.rel p.1.2 p.2.2) ∨ (M.rel p.1.1 p.2.1 ∧ p.1.2 = p.2.2)}
+  underlying_iff' x y := by
     rw [SimpleGraph.boxProd_adj, ← M.underlying_iff x.1 y.1, ← N.underlying_iff x.2 y.2]
     constructor
     · rintro ((⟨h1, h2⟩ | ⟨h1, h2⟩) | (⟨h1, h2⟩ | ⟨h1, h2⟩))
@@ -446,13 +446,13 @@ def boxProd (M : MixedGraph G) (N : MixedGraph D) : MixedGraph (G □ D) where
       · exact Or.inr (Or.inl ⟨h2.symm, h1⟩)
 
 theorem boxProd_def (M : MixedGraph G) (N : MixedGraph D) (x y : V × W) :
-    (M.boxProd N).rel x y ↔ (x.1 = y.1 ∧ N.rel x.2 y.2) ∨ (M.rel x.1 y.1 ∧ x.2 = y.2) :=
-  Iff.rfl
+    (M.boxProd N).rel x y ↔
+      (x.1 = y.1 ∧ N.rel x.2 y.2) ∨ (M.rel x.1 y.1 ∧ x.2 = y.2) := by rfl
 
 @[simp, grind =]
 theorem boxProd_rel (M : MixedGraph G) (N : MixedGraph D) (x y : V × W) :
-    (M.boxProd N).rel x y ↔ (x.1 = y.1 ∧ N.rel x.2 y.2) ∨ (M.rel x.1 y.1 ∧ x.2 = y.2) :=
-  Iff.rfl
+    (M.boxProd N).rel x y ↔
+      (x.1 = y.1 ∧ N.rel x.2 y.2) ∨ (M.rel x.1 y.1 ∧ x.2 = y.2) := by rfl
 
 /-- Characterization of undirected edges in the Cartesian product `M.boxProd N`. -/
 theorem boxProd_isUndirectedEdge_iff (M : MixedGraph G) (N : MixedGraph D) (x y : V × W) :
@@ -505,14 +505,15 @@ theorem hermitianMatrix_boxProd [DecidableEq V] [DecidableEq W]
   · subst hu
     simp only [↓reduceIte, hv, one_mul, mul_zero, add_zero]
     by_cases h1 : N.rel v₁ v₂ <;> by_cases h2 : N.rel v₂ v₁
-    · rw [hermitianMatrix_apply_of_both (Or.inl ⟨rfl, h1⟩) (Or.inl ⟨rfl, h2⟩),
-        hermitianMatrix_apply_of_both h1 h2]
+    · have hr1 : (M.boxProd N).rel (u₁, v₁) (u₁, v₂) := Or.inl ⟨rfl, h1⟩
+      have hr2 : (M.boxProd N).rel (u₁, v₂) (u₁, v₁) := Or.inl ⟨rfl, h2⟩
+      rw [hermitianMatrix_apply_of_both hr1 hr2, hermitianMatrix_apply_of_both h1 h2]
     · have hnot : ¬ (M.boxProd N).rel (u₁, v₂) (u₁, v₁) := by
         rintro (⟨_, h⟩ | ⟨hm, _⟩)
         · exact h2 h
         · exact M.loopless u₁ hm
-      rw [hermitianMatrix_apply_of_fwd (Or.inl ⟨rfl, h1⟩) hnot,
-        hermitianMatrix_apply_of_fwd h1 h2]
+      have hr1 : (M.boxProd N).rel (u₁, v₁) (u₁, v₂) := Or.inl ⟨rfl, h1⟩
+      rw [hermitianMatrix_apply_of_fwd hr1 hnot, hermitianMatrix_apply_of_fwd h1 h2]
     · have hnot : ¬ (M.boxProd N).rel (u₁, v₁) (u₁, v₂) := by
         rintro (⟨_, h⟩ | ⟨hm, _⟩)
         · exact h1 h
@@ -529,14 +530,15 @@ theorem hermitianMatrix_boxProd [DecidableEq V] [DecidableEq W]
   · subst hv
     simp only [hu, ↓reduceIte, zero_mul, mul_one, zero_add]
     by_cases h1 : M.rel u₁ u₂ <;> by_cases h2 : M.rel u₂ u₁
-    · rw [hermitianMatrix_apply_of_both (Or.inr ⟨h1, rfl⟩) (Or.inr ⟨h2, rfl⟩),
-        hermitianMatrix_apply_of_both h1 h2]
+    · have hr1 : (M.boxProd N).rel (u₁, v₁) (u₂, v₁) := Or.inr ⟨h1, rfl⟩
+      have hr2 : (M.boxProd N).rel (u₂, v₁) (u₁, v₁) := Or.inr ⟨h2, rfl⟩
+      rw [hermitianMatrix_apply_of_both hr1 hr2, hermitianMatrix_apply_of_both h1 h2]
     · have hnot : ¬ (M.boxProd N).rel (u₂, v₁) (u₁, v₁) := by
         rintro (⟨_, hn⟩ | ⟨hm, _⟩)
         · exact N.loopless v₁ hn
         · exact h2 hm
-      rw [hermitianMatrix_apply_of_fwd (Or.inr ⟨h1, rfl⟩) hnot,
-        hermitianMatrix_apply_of_fwd h1 h2]
+      have hr1 : (M.boxProd N).rel (u₁, v₁) (u₂, v₁) := Or.inr ⟨h1, rfl⟩
+      rw [hermitianMatrix_apply_of_fwd hr1 hnot, hermitianMatrix_apply_of_fwd h1 h2]
     · have hnot : ¬ (M.boxProd N).rel (u₁, v₁) (u₂, v₁) := by
         rintro (⟨_, hn⟩ | ⟨hm, _⟩)
         · exact N.loopless v₁ hn
@@ -626,16 +628,16 @@ section PositiveWitnesses
 
 /-- A negative mixed triangle on `cycleGraph 3`: edges `0 → 1` and `1 → 2` are directed, and
 `{2, 0}` is undirected, giving every cycle gain `-1`. -/
-def c3NegativeMixed : MixedGraph (cycleGraph 3) where
-  rel u v := (cycleGraph 3).Adj u v ∧ ¬ ((u = 1 ∧ v = 0) ∨ (u = 2 ∧ v = 1))
-  underlying_iff u v := by
+@[expose] def c3NegativeMixed : MixedGraph (cycleGraph 3) where
+  edgeSet := {p | (cycleGraph 3).Adj p.1 p.2 ∧ ¬ ((p.1 = 1 ∧ p.2 = 0) ∨ (p.1 = 2 ∧ p.2 = 1))}
+  underlying_iff' u v := by
     rw [cycleGraph_adj]
     fin_cases u <;> fin_cases v <;> decide
 
 theorem c3NegativeMixed_def :
     c3NegativeMixed =
-      { rel := fun u v ↦ (cycleGraph 3).Adj u v ∧ ¬ ((u = 1 ∧ v = 0) ∨ (u = 2 ∧ v = 1))
-        underlying_iff := c3NegativeMixed.underlying_iff } :=
+      { edgeSet := {p | (cycleGraph 3).Adj p.1 p.2 ∧ ¬ ((p.1 = 1 ∧ p.2 = 0) ∨ (p.1 = 2 ∧ p.2 = 1))}
+        underlying_iff' := c3NegativeMixed.underlying_iff' } :=
   rfl
 
 theorem c3NegativeMixed_rel (u v : Fin 3) :
@@ -644,16 +646,16 @@ theorem c3NegativeMixed_rel (u v : Fin 3) :
 
 /-- An imaginary mixed triangle on `cycleGraph 3`: edge `0 → 1` is directed and edges `{1, 2}`
 and `{2, 0}` are undirected, giving cycles gain `i` or `-i`. -/
-def c3ImaginaryMixed : MixedGraph (cycleGraph 3) where
-  rel u v := (cycleGraph 3).Adj u v ∧ ¬ (u = 1 ∧ v = 0)
-  underlying_iff u v := by
+@[expose] def c3ImaginaryMixed : MixedGraph (cycleGraph 3) where
+  edgeSet := {p | (cycleGraph 3).Adj p.1 p.2 ∧ ¬ (p.1 = 1 ∧ p.2 = 0)}
+  underlying_iff' u v := by
     rw [cycleGraph_adj]
     fin_cases u <;> fin_cases v <;> decide
 
 theorem c3ImaginaryMixed_def :
     c3ImaginaryMixed =
-      { rel := fun u v ↦ (cycleGraph 3).Adj u v ∧ ¬ (u = 1 ∧ v = 0)
-        underlying_iff := c3ImaginaryMixed.underlying_iff } :=
+      { edgeSet := {p | (cycleGraph 3).Adj p.1 p.2 ∧ ¬ (p.1 = 1 ∧ p.2 = 0)}
+        underlying_iff' := c3ImaginaryMixed.underlying_iff' } :=
   rfl
 
 theorem c3ImaginaryMixed_rel (u v : Fin 3) :
@@ -780,7 +782,7 @@ theorem c3ImaginaryMixed_isImaginary : c3ImaginaryMixed.IsImaginary := by
       rw [walkGain_cons, walkGain_cons, walkGain_cons, walkGain_nil, mul_one]
       exact walkGain_three_c3ImaginaryMixed h01 h12 h20
 
-/-- Positive non-tree witness for Theorem `\label{sw07}`: `cycleGraph 3` is connected and not
+/-- Positive non-tree witness for Theorem 3.4: `cycleGraph 3` is connected and not
 acyclic, admits both a negative mixed graph `c3NegativeMixed` and an imaginary mixed graph
 `c3ImaginaryMixed`, and its component is a cactus graph. -/
 theorem cactus_witness_cycleGraph_three :
@@ -985,5 +987,8 @@ theorem card_switchingClasses_bowtieTwoTriangles :
   norm_num
 
 end PositiveWitnesses
+
+attribute [nolint defsWithUnderscore] MixedGraph.boxProd bowtieTwoTriangles c3ImaginaryMixed
+  c3NegativeMixed
 
 end Papers.arxiv_2103_13632

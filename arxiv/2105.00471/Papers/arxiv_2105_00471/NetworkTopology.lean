@@ -52,16 +52,16 @@ This module formalizes Section II of Feng Wang and Vincent K. N. Lau,
 ## Source correspondence
 
 Compiled source `main-single-column.tex` (`arXiv:2105.00471v1`):
-* `\eqref{eq.nomo}` (L123–125): `nomographicEval`,
+* Eq. (1) (L123–125): `nomographicEval`,
   `nomographicEval_eq_reduce_sum_partiallyAggregatedIVA`.
 * Example 1 (L128–134): `weightedArithMean_eq_nomographic`, `weightedGeomMean_eq_nomographic`.
-* Definition 1 `\label{def:p-a-IVA}` & `\eqref{eq.def-agg}` (L139–145, L156):
+* Definition 1 & Eq. (3) (L139–145, L156):
   `partiallyAggregatedIVA`, `sum_partiallyAggregatedIVA_eq`.
 * Definition 2 (L170–172) & MST construction (L174–179): `SimpleGraph.IsSpanningTree`,
   `invGainEdgeWeight`, `d2dMst`, `d2dMst_isSpanningTree`, `d2dMst_min_weight`.
-* Lemma 1 `\label{lem.path}` (L193–195): `uniquePath_tree`.
-* Definition 3 `\label{def:distance-set}` (L199–201): `distanceSet`, `maxTreeDepth`.
-* Definition 4 `\label{def:direct-parent}` (L203–207): `directParent`, `existsUnique_directParent`.
+* Lemma 1 (L193–195): `uniquePath_tree`.
+* Definition 3 (L199–201): `distanceSet`, `maxTreeDepth`.
+* Definition 4 (L203–207): `directParent`, `existsUnique_directParent`.
 * Sec. III-B partition (L258, L285, L302): `leafWDs`, `interWDs`, `strictDescendants`,
   `distanceSet_eq_biUnion_children`, `strictDescendants_eq_biUnion_children`.
 
@@ -84,7 +84,7 @@ section MapReduce
 variable {ι κ α : Type*}
 
 /-- Nomographic function evaluation `\phi(f) = \psi(\sum_{n \in s} \varphi_n(f_n))`
-from local map functions `\varphi` and global reduce function `\psi` (`\eqref{eq.nomo}`). -/
+from local map functions `\varphi` and global reduce function `\psi` (Eq. (1)). -/
 def nomographicEval (s : Finset ι) (φ : ι → α → ℂ) (ψ : ℂ → ℂ) (f : ι → α) : ℂ :=
   ψ (∑ n ∈ s, φ n (f n))
 
@@ -196,13 +196,13 @@ section TreeBasics
 
 variable {V : Type*}
 
-/-- Lemma 1 (`\label{lem.path}`, Path Uniqueness): in any tree `T`, any two vertices `u` and `v`
+/-- Lemma 1 (Path Uniqueness): in any tree `T`, any two vertices `u` and `v`
 are connected by a unique simple path. -/
 theorem uniquePath_tree {T : SimpleGraph V} (hT : T.IsTree) (u v : V) :
     ∃! p : T.Walk u v, p.IsPath :=
   hT.existsUnique_path u v
 
-/-- Definition 4 (`\label{def:direct-parent}`, Direct Parent WD): for any source WD `i ≠ o`, its
+/-- Definition 4 (Direct Parent WD): for any source WD `i ≠ o`, its
 unique direct parent `\pi(i)` in the rooted tree `(T, o)`. -/
 noncomputable def directParent {T : SimpleGraph V} (hT : T.IsTree) (o i : V) : V :=
   hT.treeParent o i
@@ -213,7 +213,7 @@ section DistanceLayers
 
 variable {V : Type*} [Fintype V]
 
-/-- Definition 3 (`\label{def:distance-set}`, Distance-`\ell` set of WDs): the set
+/-- Definition 3 (Distance-`\ell` set of WDs): the set
 `\mathcal{K}_\ell` of vertices at tree distance `\ell` from the destination root `o`. -/
 noncomputable def distanceSet (T : SimpleGraph V) (o : V) (ℓ : ℕ) : Finset V := by
   classical

@@ -14,13 +14,12 @@ Lean 4 formalization of Nelson Faustino, *On Fundamental Solutions of Higher-Ord
 
 ## Architecture & Module Map
 
-- **`Papers/arxiv_2104_01500.lean`**: Root umbrella exporting the full paper formalization.
 - **`Papers/arxiv_2104_01500/Defs.lean`**: Negative-definite Euclidean Clifford algebra $\mathcal{C}\ell_{0,n}$ (`cliffordForm`, `RealClifford`), exterior algebra isomorphism, complexification $\mathbb{C} \otimes \mathcal{C}\ell_{0,n}$ (`ComplexClifford`) with canonical Hilbert-space inner product $[\Psi^\dagger \Phi]_0$, Hermitian $\dagger$-conjugation (`dagConj`), Dirac operator $\mathbf{D}$ with $\mathbf{D}^2 = -\Delta$ (`diracSchwartz`, `diracDist`), and the paper's $(2\pi)^{-n}$-normalized Fourier transforms (`paperFourier`, `paperFourierInv`).
 - **`Papers/arxiv_2104_01500/LevyKernel.lean`**: Order-skewness admissibility (`IsAdmissibleOrderSkewness`), fractional heat / Lévy symbol and kernel (`levySymbol`, `levyKernel`, `levyKernelDist`), distributional initial convergence to $\delta$, imaginary-boundary non-$L^1/L^2$ counterexample, and sharp $L^p$ regularity on $\mathrm{Re}(\tau) > 0$.
 - **`Papers/arxiv_2104_01500/RieszHilbert.lean`**: Fractional Laplacian $(-\Delta)^{\alpha/2}$, Riesz–Hilbert multiplier and operator (`rieszHilbertSymbol`, `rieszHilbertFun`, `rieszHilbertL2`, `rieszHilbertLp`), sharp Dirac sign identity $\mathbf{D} = -(-\Delta)^{1/2}\mathcal{H}$, **Lemma 1** (`fracRieszHilbertLp_eq_polar`, `norm_fracRieszHilbertLp_le`, `norm_fracRieszHilbertL2_apply`), and complementary Clifford spectral projections $\chi_\pm(\xi)$ (`rieszProjPos`, `rieszProjNeg`, `rieszProjOpPlus`, `rieszProjOpMinus`).
 - **`Papers/arxiv_2104_01500/MellinBarnes.lean`**: Bochner radial Fourier–Bessel inversion (`fourierInversion_radial_eq_besselJ`, `levyKernel_eq_sphericalBessel`), $n = 1$ cosine integral specialization, multiplicative Mellin convolution factorization, Euler and Weber–Schafheitlin Mellin evaluations, vertical Stirling bounds, and the Mellin–Barnes contour integral representation (`levyKernel_eq_mellinBarnes`).
 - **`Papers/arxiv_2104_01500/MellinWright.lean`**: Residue limits at the left-half-plane poles $s = -n - 2k$, closed ${}_1\Psi_1$ Fox–Wright series (`levyKernel_eq_foxWright11`, `levyKernel_eq_tsum_residues`, `levyKernel_skewTime_eq_foxWright11`), refutation of the leftover $\tau^{-2/\alpha}$ typo, and $\alpha = 2$ Gaussian heat kernel specialization.
-- **`Papers/arxiv_2104_01500/DiracCauchy.lean`**: Fundamental solution symbol and kernel (`spaceFracDiracSymbol`, `spaceFracDiracKernel`, `spaceFracDiracDist`), **Theorem 1** (`spaceFracDiracKernel_eq_rieszHilbert_levyKernel`, `spaceFracDiracKernel_ae_eq_rieszProjOp_lp`, `spaceFracDiracDist_eq_lpToTemperedDistribution_rieszProjOp`), verification of the Cauchy evolution PDE (`hasDerivAt_spaceFracDiracKernel_time`, `tendsto_spaceFracDiracKernel_schwartz_zero`), and polyharmonic specialization at $\theta = 0, \alpha = 2m$.
+- **`Papers/arxiv_2104_01500/DiracCauchy.lean`**: Fundamental solution symbol and kernel (`spaceFracDiracSymbol`, `spaceFracDiracKernel`, `spaceFracDiracDist`), **Theorem 1** across the full closed admissibility range in $\mathcal{S}'$ (`levyKernelProjPlusDist`, `levyKernelProjMinusDist`, `spaceFracDiracDist_eq_add_levyKernelProjDist`) as well as pointwise and Bochner $L^p$ on $|\theta| < 1$ (`spaceFracDiracKernel_eq_rieszHilbert_levyKernel`, `spaceFracDiracKernel_ae_eq_rieszProjOp_lp`, `spaceFracDiracDist_eq_lpToTemperedDistribution_rieszProjOp`), verification of the Cauchy evolution PDE and initial condition both pointwise on $|\theta| < 1$ and in $\mathcal{S}'$ across the full closed range (`hasDerivAt_spaceFracDiracKernel_time`, `tendsto_spaceFracDiracKernel_schwartz_zero`, `spaceFracDiracDist_zero_time`, `tendsto_spaceFracDiracDist_schwartz_zero`, `hasDerivAt_spaceFracDiracDist_time`), and polyharmonic specialization at $\theta = 0, \alpha = 2m$.
 - **`Papers/arxiv_2104_01500/SingularIntegral.lean`**: Explicit Riesz kernels (`rieszKernel_stdBasisVec_apply`), left- and right-multiplying truncated Clifford singular integrals (`rieszHilbertTruncatedLeft`, `rieszHilbertTruncatedRight`), Stein–Weiss pointwise principal-value convergence (`tendsto_rieszHilbertTruncatedLeft`), $n = 2$ non-commutativity counterexample for right multiplication (`exists_schwartz_rieszHilbertTruncatedRight_ne_left`), and the principal-value representation of $\Phi_\alpha(x, t; \theta)$ (`spaceFracDiracKernel_eq_pv_singular_integral`).
 - **`Papers/arxiv_2104_01500/FundamentalSolutions.lean`**: **Theorem 2, Statements 1 & 2** (`spaceFracDiracKernel_eq_pv_foxWright11`, `spaceFracDiracKernel_eq_pv_tsum`, `spaceFracDiracKernel_theta_zero_eq_foxWright11`, `spaceFracDiracKernel_theta_zero_eq_tsum`), higher-order polyharmonic heat and odd-order Dirac / generalized Airy specializations, and the joint non-vacuity domain witness (`exists_joint_domain_witness_main_theorems`).
 
@@ -69,8 +68,13 @@ and records the corresponding Lean 4 counterexample (where applicable) and sharp
      does not vanish at infinity, so it cannot be the Fourier transform of any $L^1$ or $L^2$
      function.
    - *Sharp repair*: On $\mathrm{Re}(\tau) \ge 0$, $K_{\alpha,n}(\cdot, \tau)$ is a tempered
-     distribution (`levyKernelDist` in `LevyKernel.lean` and `spaceFracDiracDist` in
-     `DiracCauchy.lean`); Bochner $L^p$ membership holds on the open right half-plane
+     distribution (`levyKernelDist` in `LevyKernel.lean`, with projections
+     `levyKernelProjPlusDist` / `levyKernelProjMinusDist` and `spaceFracDiracDist` in
+     `DiracCauchy.lean`); **Theorem 1** (`spaceFracDiracDist_eq_add_levyKernelProjDist`) and the
+     Cauchy problem (`spaceFracDiracDist_zero_time`, `tendsto_spaceFracDiracDist_schwartz_zero`,
+     `hasDerivAt_spaceFracDiracDist_time`) hold in $\mathcal{S}'$ across the full closed
+     admissibility range $|\theta| \le \min\{\alpha - 2m, 2m + 2 - \alpha\}$ (including $|\theta| = 1$),
+     while Bochner $L^p$ and pointwise representations hold on the open right half-plane
      $\mathrm{Re}(\tau) > 0$ (i.e., $t > 0$ and $|\theta| < 1$) for $2 \le p \le \infty$ when
      $\alpha > 0$ (`memLp_levyKernel_of_two_le`) and for all $1 \le p \le \infty$ when
      $\alpha > 1$ (`memLp_levyKernel`, `memLp_spaceFracDiracKernel`,
@@ -126,11 +130,11 @@ and records the corresponding Lean 4 counterexample (where applicable) and sharp
      `spaceFracDiracKernel_eq_pv_foxWright11`, `spaceFracDiracKernel_eq_pv_tsum`,
      `spaceFracDiracKernel_theta_zero_eq_foxWright11`).
 
-6. **Plancherel $(2\pi)^{-n}$ normalization and $\mathcal{S}'$ domain slip (`Preliminaries`, Section 2.2, lines 353–357)**
+6. **Plancherel $(2\pi)^{-n}$ normalization and $\mathcal{S}'$ domain slip (`Preliminaries`, Section 2.2, lines 356–360)**
    - *Source claim*: Following the $L^2$ pairing in Eq. (15) under the Fourier normalization
      $(\mathcal{F}\varphi)(\xi) = \int_{\mathbb{R}^n} \varphi(x)e^{-i\langle x, \xi \rangle}\,dx$
      (Eq. (1)), Section 2.2 displays $\langle \mathcal{F}\Psi, \mathcal{F}\Phi \rangle_{L^2} = \langle \Psi, \Phi \rangle_{L^2}$
-     without $(2\pi)^{-n}$, and states at line 357 that the continuous linear functionals
+     without $(2\pi)^{-n}$ (line 357), and states at line 360 that the continuous linear functionals
      $\Psi \mapsto \langle \Psi, \Phi \rangle_{L^2}$ induced by $L^p$ functions define elements of
      $\mathcal{S}(\mathbb{R}^n; \mathbb{C} \otimes \mathcal{C}\ell_{0,n})$.
    - *Clarification and repair*: Under Eqs. (1)–(2), Plancherel's identity carries the factor

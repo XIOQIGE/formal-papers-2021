@@ -12,12 +12,12 @@ module
 
 public import PaperLib.FieldTheory.Finite.QuadraticInvolution
 public import PaperLib.LinearAlgebra.SesquilinearForm.SigmaHermitian
-public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.Trace
 
 import Mathlib.Data.Matrix.Mul
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.Tactic
 
 /-!
@@ -51,21 +51,21 @@ Core definitions and Section 3 introductory propositions for Iverson–King–Mi
   - `L394-L429`: Hermitian form, nondegeneracy, orthogonal projection, Definition 10 (`L402-L422`:
     $c$-tight frame, $(a, c)$-NTF, $(a, b, c)$-ETF, $(a, b)$-equiangular system), and
     `prop_tightFrame_eq_rankOneSum` (`L425-L429`).
-  - Proposition 11 (``, `L433-L436`):
+  - Proposition 11 (`main.tex:433-436`):
     `prop_vanishing_frame_bound_redundancy`.
-  - Proposition 12 (``, `L438-L446`):
+  - Proposition 12 (`main.tex:438-446`):
     `prop_parameter_relations_ntf`, `prop_parameter_relations_etf`, `prop_parameter_relations`.
-  - Proposition 13 (``, `L448-L460`): `prop_gerzon_bound`,
+  - Proposition 13 (`main.tex:448-460`): `prop_gerzon_bound`,
     `prop_gerzon_eq_nonzero`, `prop_gerzon_eq_zero`, `prop_gerzon`.
 
 ## Formalization Notes
 
-None (in Proposition 12(b), ``, $n > 0$ is tacitly assumed since the
-proof uses $[n]$ nonempty; for $n = 0$, $V = \perp$, an empty system vacuously satisfies
-$(a, b, c)$-ETF while $a(c - a) = -b$ may fail).
+In Proposition 12(b) (`main.tex:443-444`), $n > 0$ is tacitly assumed since the proof uses $[n]$
+nonempty; for $n = 0$, $V = \perp$, an empty system vacuously satisfies $(a, b, c)$-ETF while
+$a(c - a) = (n - 1)b$ may fail.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -89,7 +89,7 @@ def ffInner {d : ℕ} (x y : Fin d → E) : E :=
   ∑ i : Fin d, σ (x i) * y i
 
 theorem ffInner_def {d : ℕ} (x y : Fin d → E) :
-    ffInner σ x y = ∑ i : Fin d, σ (x i) * y i := rfl
+    ffInner σ x y = ∑ i : Fin d, σ (x i) * y i := by rfl
 
 @[simp, grind =]
 theorem ffInner_zero_left {d : ℕ} (y : Fin d → E) : ffInner σ 0 y = 0 := by
@@ -163,25 +163,25 @@ theorem ffOuter_trace {d : ℕ} (x : Fin d → E) :
 
 /-- Orthogonal complement $V^\perp = \{x \in \mathbb{F}_{q^2}^d \mid \forall y \in V,\,
 \langle x, y \rangle = 0\}$. -/
-def ffOrthogonal {d : ℕ} (V : Submodule E (Fin d → E)) : Submodule E (Fin d → E) where
+@[expose] def ffOrthogonal {d : ℕ} (V : Submodule E (Fin d → E)) : Submodule E (Fin d → E) where
   carrier := {x | ∀ y ∈ V, ffInner σ x y = 0}
   zero_mem' y _ := ffInner_zero_left σ y
   add_mem' hx hy y hyV := by rw [ffInner_add_left, hx y hyV, hy y hyV, add_zero]
   smul_mem' c x hx y hyV := by rw [ffInner_smul_left, hx y hyV, mul_zero]
 
 theorem mem_ffOrthogonal_iff {d : ℕ} {V : Submodule E (Fin d → E)} {x : Fin d → E} :
-    x ∈ ffOrthogonal σ V ↔ ∀ y ∈ V, ffInner σ x y = 0 := Iff.rfl
+    x ∈ ffOrthogonal σ V ↔ ∀ y ∈ V, ffInner σ x y = 0 := by rfl
 
 /-- A subspace $V \le \mathbb{F}_{q^2}^d$ is *nondegenerate* if $V \cap V^\perp = \{0\}$. -/
-def IsFFNondegenerate {d : ℕ} (V : Submodule E (Fin d → E)) : Prop :=
+@[expose] def IsFFNondegenerate {d : ℕ} (V : Submodule E (Fin d → E)) : Prop :=
   V ⊓ ffOrthogonal σ V = ⊥
 
 theorem isFFNondegenerate_def {d : ℕ} (V : Submodule E (Fin d → E)) :
-    IsFFNondegenerate σ V = (V ⊓ ffOrthogonal σ V = ⊥) := rfl
+    IsFFNondegenerate σ V = (V ⊓ ffOrthogonal σ V = ⊥) := by rfl
 
 @[simp, grind =]
 theorem isFFNondegenerate_iff {d : ℕ} (V : Submodule E (Fin d → E)) :
-    IsFFNondegenerate σ V ↔ V ⊓ ffOrthogonal σ V = ⊥ := Iff.rfl
+    IsFFNondegenerate σ V ↔ V ⊓ ffOrthogonal σ V = ⊥ := by rfl
 
 end BasicForm
 
@@ -461,8 +461,8 @@ variable {E : Type*} [Field E] (σ : E →+* E)
 /-- A finite sequence $\{x_k\}_{k \in [n]}$ in a nondegenerate subspace $V \le \mathbb{F}_{q^2}^d$
 is a *$c$-tight frame* for $V$ with $c \in \mathbb{F}_q$ if $\mathrm{span}\{x_k\} = V$ and
 $\sum_k \langle x_k, y \rangle x_k = c y$ for all $y \in V$. -/
-def IsFFTightFrame {d n : ℕ} (V : Submodule E (Fin d → E)) (c : E) (x : Fin n → Fin d → E) :
-    Prop :=
+@[expose] def IsFFTightFrame {d n : ℕ} (V : Submodule E (Fin d → E)) (c : E)
+    (x : Fin n → Fin d → E) : Prop :=
   c ∈ FFBase σ ∧ (∀ k, x k ∈ V) ∧ Submodule.span E (Set.range x) = V ∧
     ∀ y ∈ V, ∑ k : Fin n, ffInner σ (x k) y • x k = c • y
 
@@ -470,33 +470,31 @@ theorem isFFTightFrame_def {d n : ℕ} (V : Submodule E (Fin d → E)) (c : E)
     (x : Fin n → Fin d → E) :
     IsFFTightFrame σ V c x =
       (c ∈ FFBase σ ∧ (∀ k, x k ∈ V) ∧ Submodule.span E (Set.range x) = V ∧
-        ∀ y ∈ V, ∑ k : Fin n, ffInner σ (x k) y • x k = c • y) := rfl
+        ∀ y ∈ V, ∑ k : Fin n, ffInner σ (x k) y • x k = c • y) := by rfl
 
-@[simp, grind =]
 theorem isFFTightFrame_iff {d n : ℕ} (V : Submodule E (Fin d → E)) (c : E)
     (x : Fin n → Fin d → E) :
     IsFFTightFrame σ V c x ↔
       c ∈ FFBase σ ∧ (∀ k, x k ∈ V) ∧ Submodule.span E (Set.range x) = V ∧
-        ∀ y ∈ V, ∑ k : Fin n, ffInner σ (x k) y • x k = c • y := Iff.rfl
+        ∀ y ∈ V, ∑ k : Fin n, ffInner σ (x k) y • x k = c • y := by rfl
 
 /-- An $(a, c)$-equal-norm tight frame (NTF) for $V$: a $c$-tight frame with $a \in \mathbb{F}_q$
 and $\langle x_k, x_k \rangle = a$ for all $k \in [n]$. -/
-def IsFFNTF {d n : ℕ} (V : Submodule E (Fin d → E)) (a c : E) (x : Fin n → Fin d → E) :
+@[expose] def IsFFNTF {d n : ℕ} (V : Submodule E (Fin d → E)) (a c : E) (x : Fin n → Fin d → E) :
     Prop :=
   a ∈ FFBase σ ∧ IsFFTightFrame σ V c x ∧ ∀ k : Fin n, ffInner σ (x k) (x k) = a
 
 theorem isFFNTF_def {d n : ℕ} (V : Submodule E (Fin d → E)) (a c : E) (x : Fin n → Fin d → E) :
     IsFFNTF σ V a c x =
-      (a ∈ FFBase σ ∧ IsFFTightFrame σ V c x ∧ ∀ k : Fin n, ffInner σ (x k) (x k) = a) := rfl
+      (a ∈ FFBase σ ∧ IsFFTightFrame σ V c x ∧ ∀ k : Fin n, ffInner σ (x k) (x k) = a) := by rfl
 
-@[simp, grind =]
 theorem isFFNTF_iff {d n : ℕ} (V : Submodule E (Fin d → E)) (a c : E) (x : Fin n → Fin d → E) :
     IsFFNTF σ V a c x ↔
-      a ∈ FFBase σ ∧ IsFFTightFrame σ V c x ∧ ∀ k : Fin n, ffInner σ (x k) (x k) = a := Iff.rfl
+      a ∈ FFBase σ ∧ IsFFTightFrame σ V c x ∧ ∀ k : Fin n, ffInner σ (x k) (x k) = a := by rfl
 
 /-- An $(a, b, c)$-equiangular tight frame (ETF) for $V$: an $(a, c)$-NTF with $b \in \mathbb{F}_q$
 and $\langle x_k, x_\ell \rangle \langle x_\ell, x_k \rangle = b$ for all $k \neq \ell$. -/
-def IsFFETF {d n : ℕ} (V : Submodule E (Fin d → E)) (a b c : E) (x : Fin n → Fin d → E) :
+@[expose] def IsFFETF {d n : ℕ} (V : Submodule E (Fin d → E)) (a b c : E) (x : Fin n → Fin d → E) :
     Prop :=
   b ∈ FFBase σ ∧ IsFFNTF σ V a c x ∧
     ∀ k ℓ : Fin n, k ≠ ℓ → ffInner σ (x k) (x ℓ) * ffInner σ (x ℓ) (x k) = b
@@ -505,18 +503,17 @@ theorem isFFETF_def {d n : ℕ} (V : Submodule E (Fin d → E)) (a b c : E)
     (x : Fin n → Fin d → E) :
     IsFFETF σ V a b c x =
       (b ∈ FFBase σ ∧ IsFFNTF σ V a c x ∧
-        ∀ k ℓ : Fin n, k ≠ ℓ → ffInner σ (x k) (x ℓ) * ffInner σ (x ℓ) (x k) = b) := rfl
+        ∀ k ℓ : Fin n, k ≠ ℓ → ffInner σ (x k) (x ℓ) * ffInner σ (x ℓ) (x k) = b) := by rfl
 
-@[simp, grind =]
 theorem isFFETF_iff {d n : ℕ} (V : Submodule E (Fin d → E)) (a b c : E)
     (x : Fin n → Fin d → E) :
     IsFFETF σ V a b c x ↔
       b ∈ FFBase σ ∧ IsFFNTF σ V a c x ∧
-        ∀ k ℓ : Fin n, k ≠ ℓ → ffInner σ (x k) (x ℓ) * ffInner σ (x ℓ) (x k) = b := Iff.rfl
+        ∀ k ℓ : Fin n, k ≠ ℓ → ffInner σ (x k) (x ℓ) * ffInner σ (x ℓ) (x k) = b := by rfl
 
 /-- An $(a, b)$-equiangular system in $V$: vectors in $V$ satisfying constant squared norm $a$ and
 constant pairwise angle $b$ (without necessarily spanning $V$ or forming a tight frame). -/
-def IsFFEquiangularSystem {d n : ℕ} (V : Submodule E (Fin d → E)) (a b : E)
+@[expose] def IsFFEquiangularSystem {d n : ℕ} (V : Submodule E (Fin d → E)) (a b : E)
     (x : Fin n → Fin d → E) : Prop :=
   a ∈ FFBase σ ∧ b ∈ FFBase σ ∧ (∀ k : Fin n, x k ∈ V) ∧
     (∀ k : Fin n, ffInner σ (x k) (x k) = a) ∧
@@ -527,15 +524,14 @@ theorem isFFEquiangularSystem_def {d n : ℕ} (V : Submodule E (Fin d → E)) (a
     IsFFEquiangularSystem σ V a b x =
       (a ∈ FFBase σ ∧ b ∈ FFBase σ ∧ (∀ k : Fin n, x k ∈ V) ∧
         (∀ k : Fin n, ffInner σ (x k) (x k) = a) ∧
-        (∀ k ℓ : Fin n, k ≠ ℓ → ffInner σ (x k) (x ℓ) * ffInner σ (x ℓ) (x k) = b)) := rfl
+        (∀ k ℓ : Fin n, k ≠ ℓ → ffInner σ (x k) (x ℓ) * ffInner σ (x ℓ) (x k) = b)) := by rfl
 
-@[simp, grind =]
 theorem isFFEquiangularSystem_iff {d n : ℕ} (V : Submodule E (Fin d → E)) (a b : E)
     (x : Fin n → Fin d → E) :
     IsFFEquiangularSystem σ V a b x ↔
       a ∈ FFBase σ ∧ b ∈ FFBase σ ∧ (∀ k : Fin n, x k ∈ V) ∧
         (∀ k : Fin n, ffInner σ (x k) (x k) = a) ∧
-        (∀ k ℓ : Fin n, k ≠ ℓ → ffInner σ (x k) (x ℓ) * ffInner σ (x ℓ) (x k) = b) := Iff.rfl
+        (∀ k ℓ : Fin n, k ≠ ℓ → ffInner σ (x k) (x ℓ) * ffInner σ (x ℓ) (x k) = b) := by rfl
 
 theorem IsFFETF.toEquiangularSystem {d n : ℕ} {V : Submodule E (Fin d → E)} {a b c : E}
     {x : Fin n → Fin d → E} (hx : IsFFETF σ V a b c x) :
@@ -604,7 +600,8 @@ variable {E : Type*} [Field E] (σ : E →+* E)
 
 /-- The $K$-subspace of traceless $\sigma$-Hermitian $d \times d$ matrices:
 $\{X \in \mathbb{F}_{q^2}^{d \times d} \mid X^* = X,\ \mathrm{tr}(X) = 0\}$. -/
-def ffTracelessHermitianSubmodule (d : ℕ) : Submodule (FFBase σ) (Matrix (Fin d) (Fin d) E) where
+@[expose] def ffTracelessHermitianSubmodule (d : ℕ) :
+    Submodule (FFBase σ) (Matrix (Fin d) (Fin d) E) where
   carrier := {A | A.IsSigmaHermitian σ ∧ A.trace = 0}
   zero_mem' := ⟨Matrix.isSigmaHermitian_zero σ, Matrix.trace_zero _ _⟩
   add_mem' hA hB := ⟨hA.1.add hB.1, by rw [Matrix.trace_add, hA.2, hB.2, add_zero]⟩
@@ -612,7 +609,7 @@ def ffTracelessHermitianSubmodule (d : ℕ) : Submodule (FFBase σ) (Matrix (Fin
     rw [Subfield.smul_def, Matrix.trace_smul, hA.2, smul_zero]⟩
 
 theorem mem_ffTracelessHermitianSubmodule_iff {d : ℕ} {A : Matrix (Fin d) (Fin d) E} :
-    A ∈ ffTracelessHermitianSubmodule σ d ↔ A.IsSigmaHermitian σ ∧ A.trace = 0 := Iff.rfl
+    A ∈ ffTracelessHermitianSubmodule σ d ↔ A.IsSigmaHermitian σ ∧ A.trace = 0 := by rfl
 
 /-- Parameter identity for a nonempty $(a, b, c)$-equiangular tight frame:
 $a (c - a) = (n - 1) b$ in $E$. -/

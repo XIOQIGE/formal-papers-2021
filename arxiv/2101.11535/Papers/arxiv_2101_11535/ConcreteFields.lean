@@ -11,12 +11,13 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Mathlib.Algebra.CharP.Two
 public import Mathlib.Algebra.Polynomial.AlgebraMap
-public import Mathlib.Algebra.Polynomial.Splits
-public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+
+import Mathlib.Algebra.CharP.Two
+import Mathlib.Algebra.Polynomial.Splits
+import Mathlib.FieldTheory.Finite.Basic
 
 /-!
 # Bitmask Representation of `GF(2^d)` Elements for Concrete Field Verification
@@ -35,6 +36,10 @@ open Polynomial FiniteField
 /-- Polynomial in `(ZMod 2)[X]` corresponding to the binary digits of `m < 2 ^ 32`. -/
 noncomputable def polyOfMask (m : ℕ) : (ZMod 2)[X] :=
   ∑ i ∈ Finset.range 32, if m.testBit i then X ^ i else 0
+
+lemma polyOfMask_def (m : ℕ) :
+    polyOfMask m = ∑ i ∈ Finset.range 32, if m.testBit i then X ^ i else 0 := by
+  rw [polyOfMask]
 
 /-- Single-step multiplication by `X` modulo the bitmask polynomial `p` of degree `d`. -/
 @[expose] def gfMulStep (p d a : ℕ) : ℕ :=
@@ -183,6 +188,10 @@ lemma gfPow_of_checkPowTrace {p d a n val : ℕ} (trace : List (ℕ × ℕ))
 noncomputable def evalMask {E : Type*} [CommRing E] [Algebra (ZMod 2) E]
     (z : E) (m : ℕ) : E :=
   Polynomial.aeval z (polyOfMask m)
+
+lemma evalMask_def {E : Type*} [CommRing E] [Algebra (ZMod 2) E] (z : E) (m : ℕ) :
+    evalMask z m = Polynomial.aeval z (polyOfMask m) := by
+  rw [evalMask]
 
 private lemma and_one_shiftLeft_ne_zero_iff (x d : ℕ) :
     (x &&& (1 <<< d) ≠ 0) ↔ x.testBit d = true := by
@@ -712,5 +721,121 @@ lemma prim_and_bijective_ten {p u1 v1 u2 v2 u3 v3 : ℕ}
   exact mask_eq_of_evalMask_eq hbij.1
     (polyOfMask_gfPow hd0 hd10 hp_lt hp_bit h2_10 (n := k.val) (lt_trans k.isLt (by omega))).2
     m.isLt hpow
+
+/-- Given a degree-10 polynomial `P : (ZMod 2)[X]` having a primitive `1023`-rd root `z₀` in
+`GaloisField 2 10`, any root `z` of `P` in any finite field `E` of cardinality `2 ^ 10` is mapped
+from `z₀` by a `ZMod 2`-algebra isomorphism `GaloisField 2 10 ≃ₐ[ZMod 2] E`. -/
+lemma algEquiv_of_primitive_root_ten {E : Type*} [Field E] [Algebra (ZMod 2) E]
+    (hE : Nat.card E = 2 ^ (2 * 5)) {P : (ZMod 2)[X]} (hP_deg : P.natDegree = 10)
+    {z₀ : GaloisField 2 10} (hz₀ : Polynomial.aeval z₀ P = 0)
+    (hprim₀ : IsPrimitiveRoot z₀ 1023) {z : E} (hz : Polynomial.aeval z P = 0) :
+    ∃ e : GaloisField 2 10 ≃ₐ[ZMod 2] E, e z₀ = z := by
+  have hP_ne0 : P ≠ 0 := by intro h0; rw [h0, natDegree_zero] at hP_deg; omega
+  have hP_monic : P.Monic := by
+    rw [Monic, leadingCoeff]
+    have hlc : P.coeff P.natDegree ≠ 0 := leadingCoeff_ne_zero.mpr hP_ne0
+    exact (by decide : ∀ x : ZMod 2, x ≠ 0 → x = 1) _ hlc
+  have hint₀ : IsIntegral (ZMod 2) z₀ := Algebra.IsIntegral.isIntegral z₀
+  have hdvd₀ : minpoly (ZMod 2) z₀ ∣ P := minpoly.dvd (ZMod 2) z₀ hz₀
+  let K₀ := IntermediateField.adjoin (ZMod 2) ({z₀} : Set (GaloisField 2 10))
+  have hfinK₀ : Module.finrank (ZMod 2) K₀ = (minpoly (ZMod 2) z₀).natDegree :=
+    IntermediateField.adjoin.finrank hint₀
+  have hcardK₀ : Nat.card K₀ = 2 ^ (minpoly (ZMod 2) z₀).natDegree := by
+    rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod, hfinK₀]
+  have hz₀_mem : z₀ ∈ K₀ := IntermediateField.mem_adjoin_simple_self (ZMod 2) z₀
+  have hz₀_ne0 : (⟨z₀, hz₀_mem⟩ : K₀) ≠ 0 := fun h0 ↦ by
+    have hp := hprim₀.pow_eq_one
+    rw [show z₀ = 0 from congrArg Subtype.val h0, zero_pow (by omega)] at hp
+    exact zero_ne_one hp
+  have hz₀_pow : z₀ ^ (2 ^ (minpoly (ZMod 2) z₀).natDegree - 1) = 1 := by
+    let _ : Fintype K₀ := Fintype.ofFinite K₀
+    have h1 : (⟨z₀, hz₀_mem⟩ : K₀) ^ (Nat.card K₀ - 1) = 1 := by
+      rw [Nat.card_eq_fintype_card]; exact FiniteField.pow_card_sub_one_eq_one _ hz₀_ne0
+    rw [hcardK₀] at h1
+    exact congrArg Subtype.val h1
+  have hdvd_card : 1023 ∣ 2 ^ (minpoly (ZMod 2) z₀).natDegree - 1 :=
+    hprim₀.dvd_of_pow_eq_one _ hz₀_pow
+  have hdeg_pos : 0 < (minpoly (ZMod 2) z₀).natDegree := minpoly.natDegree_pos hint₀
+  have hpow_ge : 1 ≤ 2 ^ (minpoly (ZMod 2) z₀).natDegree :=
+    Nat.one_le_pow _ 2 (by decide)
+  have hpow_ne0 : 2 ^ (minpoly (ZMod 2) z₀).natDegree - 1 ≠ 0 := by
+    intro h0; have : 2 ^ (minpoly (ZMod 2) z₀).natDegree ≤ 1 := by omega
+    have hlt : 2 ^ 1 ≤ 2 ^ (minpoly (ZMod 2) z₀).natDegree :=
+      Nat.pow_le_pow_right (by decide) hdeg_pos
+    omega
+  have h1023_le : 1023 ≤ 2 ^ (minpoly (ZMod 2) z₀).natDegree - 1 :=
+    Nat.le_of_dvd (Nat.pos_of_ne_zero hpow_ne0) hdvd_card
+  have hdeg_le : (minpoly (ZMod 2) z₀).natDegree ≤ 10 :=
+    (Polynomial.natDegree_le_of_dvd hdvd₀ hP_ne0).trans_eq hP_deg
+  have hdeg_ge : 10 ≤ (minpoly (ZMod 2) z₀).natDegree := by
+    by_contra hlt
+    have : 2 ^ (minpoly (ZMod 2) z₀).natDegree ≤ 2 ^ 9 :=
+      Nat.pow_le_pow_right (by decide) (by omega)
+    omega
+  have hdeg₀ : (minpoly (ZMod 2) z₀).natDegree = 10 := by omega
+  have hmin₀ : minpoly (ZMod 2) z₀ = P := by
+    rcases hdvd₀ with ⟨q, hq⟩
+    have hq0 : q ≠ 0 := fun h ↦ by rw [h, mul_zero] at hq; exact hP_ne0 hq
+    have hq_deg : q.natDegree = 0 := by
+      have := congrArg Polynomial.natDegree hq
+      rw [hP_deg, natDegree_mul (minpoly.ne_zero hint₀) hq0, hdeg₀] at this
+      omega
+    have hq_monic : q.Monic := by
+      have hm := hP_monic
+      rw [hq, Monic, leadingCoeff_mul, (minpoly.monic hint₀).leadingCoeff, one_mul] at hm
+      exact hm
+    rw [hq, Polynomial.eq_C_of_natDegree_eq_zero hq_deg]
+    have h1 : q.coeff 0 = 1 := by rw [← hq_deg]; exact hq_monic.leadingCoeff
+    rw [h1, map_one, mul_one]
+  have hP_irr : Irreducible P := hmin₀ ▸ minpoly.irreducible hint₀
+  have : Finite E := Nat.finite_of_card_ne_zero (by rw [hE]; positivity)
+  have hint : IsIntegral (ZMod 2) z := Algebra.IsIntegral.isIntegral z
+  have hmin : minpoly (ZMod 2) z = P :=
+    (minpoly.eq_of_irreducible_of_monic hP_irr hz hP_monic).symm
+  let pb₀ := IntermediateField.adjoin.powerBasis hint₀
+  let pb := IntermediateField.adjoin.powerBasis hint
+  have hpb₀_min : minpoly (ZMod 2) pb₀.gen = minpoly (ZMod 2) z₀ := by
+    rw [← minpoly.algHom_eq K₀.val Subtype.val_injective, IntermediateField.adjoin.powerBasis_gen]
+    rfl
+  have hpb_min : minpoly (ZMod 2) pb.gen = minpoly (ZMod 2) z := by
+    let K := IntermediateField.adjoin (ZMod 2) ({z} : Set E)
+    rw [← minpoly.algHom_eq K.val Subtype.val_injective, IntermediateField.adjoin.powerBasis_gen]
+    rfl
+  have heq_min : minpoly (ZMod 2) pb₀.gen = minpoly (ZMod 2) pb.gen := by
+    rw [hpb₀_min, hpb_min, hmin₀, hmin]
+  let e_sub := pb₀.equivOfMinpoly pb heq_min
+  have hsub₀ : K₀.toSubmodule = ⊤ := Submodule.eq_top_of_finrank_eq <| by
+    change Module.finrank (ZMod 2) K₀ = Module.finrank (ZMod 2) (GaloisField 2 10)
+    have hmc₀ := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := GaloisField 2 10)
+    rw [Nat.card_zmod 2, GaloisField.card 2 10 (by decide)] at hmc₀
+    rw [hfinK₀, hdeg₀]
+    exact (Nat.pow_right_injective le_rfl hmc₀)
+  have htop₀ : K₀ = ⊤ := by
+    ext x
+    have hx : x ∈ K₀.toSubmodule := hsub₀.symm ▸ Submodule.mem_top
+    exact ⟨fun _ ↦ trivial, fun _ ↦ hx⟩
+  have hsub : (IntermediateField.adjoin (ZMod 2) ({z} : Set E)).toSubmodule = ⊤ :=
+    Submodule.eq_top_of_finrank_eq <| by
+      change Module.finrank (ZMod 2) (IntermediateField.adjoin (ZMod 2) ({z} : Set E)) =
+        Module.finrank (ZMod 2) E
+      rw [IntermediateField.adjoin.finrank hint, hmin, hP_deg]
+      have hE' : Nat.card E = 2 ^ 10 := hE
+      have hmc := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := E)
+      rw [Nat.card_zmod 2, hE'] at hmc
+      exact (Nat.pow_right_injective le_rfl hmc)
+  have htop : IntermediateField.adjoin (ZMod 2) ({z} : Set E) = ⊤ := by
+    ext x
+    have hx : x ∈ (IntermediateField.adjoin (ZMod 2) ({z} : Set E)).toSubmodule :=
+      hsub.symm ▸ Submodule.mem_top
+    exact ⟨fun _ ↦ trivial, fun _ ↦ hx⟩
+  let e : GaloisField 2 10 ≃ₐ[ZMod 2] E :=
+    (IntermediateField.topEquiv.symm.trans (IntermediateField.equivOfEq htop₀.symm)).trans
+      (e_sub.trans ((IntermediateField.equivOfEq htop).trans IntermediateField.topEquiv))
+  refine ⟨e, ?_⟩
+  change ((e_sub ⟨z₀, hz₀_mem⟩ : IntermediateField.adjoin (ZMod 2) ({z} : Set E)) : E) = z
+  have h1 : pb₀.gen = ⟨z₀, hz₀_mem⟩ := IntermediateField.adjoin.powerBasis_gen hint₀
+  have h2 : (pb.gen : E) = z :=
+    congrArg Subtype.val (IntermediateField.adjoin.powerBasis_gen hint)
+  rw [← h1, pb₀.equivOfMinpoly_gen pb heq_min, h2]
 
 end Papers.arxiv_2101_11535

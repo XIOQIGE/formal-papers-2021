@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qing Zhou, Songfeng Lu, "Hash function
-   based on controlled alternate quantum walks with memory", arXiv:2105.14788,
+   based on controlled alternate quantum walks with memory", arXiv:2105.14788v1,
    https://arxiv.org/abs/2105.14788. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,8 +27,8 @@ import Mathlib.Tactic.Ring
 # Statistical Performance Indicators for QW-Based Hash Functions
 
 This module formalizes the mathematical definitions, identities, and distributions in Section 4
-(`\label{sec:4}`, Subsections 4.2–4.4, Equations (9)–(13)) of Qing Zhou and Songfeng Lu,
-*Hash function based on controlled alternate quantum walks with memory* (`arXiv:2105.14788`).
+(`main.tex:220-413`, Subsections 4.2–4.4, Equations (9)–(13)) of Qing Zhou and Songfeng Lu,
+*Hash function based on controlled alternate quantum walks with memory* (`arXiv:2105.14788v1`).
 
 ## Main definitions
 
@@ -63,9 +63,11 @@ This module formalizes the mathematical definitions, identities, and distributio
 - `Papers.arxiv_2105_14788.klDivBits_nonneg`, `Papers.arxiv_2105_14788.klDivBits_eq_zero_iff`:
   Gibbs' inequality for base-2 KL divergence (Equation (12)).
 - `Papers.arxiv_2105_14788.expected_abs_sub_uniform`,
+  `Papers.arxiv_2105_14788.expected_singleByteAbsDiff_exact`,
   `Papers.arxiv_2105_14788.expected_byteAbsDiff_exact`,
-  `Papers.arxiv_2105_14788.expected_byteAbsDiff_approx`: exact theoretical mean byte difference
-  $(256^2 - 1)/(3 \cdot 256) = 21845/256 \approx 85.33$ (Equation (13), line 410).
+  `Papers.arxiv_2105_14788.expected_byteAbsDiff_approx`: exact theoretical mean absolute difference
+  per byte `E[byteAbsDiff e e'] = (256^2 - 1)/(3 · 256) = 21845/256 ≈ 85.33` for uniform
+  `g`-byte vectors (Equation (13), line 410).
 -/
 
 public section
@@ -519,15 +521,95 @@ theorem expected_abs_sub_uniform (K : ℕ) (hK : 0 < K) :
   rw [sum_abs_sub_fin_real]
   field_simp [hK']
 
-/-- Exact theoretical mean absolute difference per byte for uniform bytes in `{0, …, 255}`:
-`E[|t(e_j) - t(e'_j)|] = 21845 / 256 = 85.33203125` (`main.tex:410`). -/
-theorem expected_byteAbsDiff_exact :
+/-- Exact theoretical mean absolute difference for a single pair of uniform bytes in
+`{0, …, 255}`: `E[|t(e_j) - t(e'_j)|] = 21845 / 256 = 85.33203125`. -/
+theorem expected_singleByteAbsDiff_exact :
     (∑ a : Fin 256, ∑ b : Fin 256, |((a : ℕ) : ℝ) - ((b : ℕ) : ℝ)|) / (256 : ℝ) ^ 2 =
       21845 / 256 := by
   calc (∑ a : Fin 256, ∑ b : Fin 256, |((a : ℕ) : ℝ) - ((b : ℕ) : ℝ)|) / (256 : ℝ) ^ 2
       = (((256 : ℕ) : ℝ) ^ 2 - 1) / (3 * ((256 : ℕ) : ℝ)) :=
         expected_abs_sub_uniform 256 (by norm_num)
     _ = 21845 / 256 := by norm_num
+
+private def splitAtEquiv {α : Type*} {g : ℕ} (j : Fin g) :
+    (Fin g → α) ≃ α × ({k : Fin g // k ≠ j} → α) where
+  toFun e := (e j, fun k ↦ e k.1)
+  invFun p i := if h : i = j then p.1 else p.2 ⟨i, h⟩
+  left_inv e := by
+    ext i
+    dsimp only
+    split_ifs with h
+    · rw [h]
+    · rfl
+  right_inv p := by
+    ext x
+    · simp
+    · simp [x.2]
+
+private theorem sum_pi_coord {K g : ℕ} (j : Fin g) (h : Fin K → ℝ) :
+    ∑ e : Fin g → Fin K, h (e j) = (K : ℝ) ^ (g - 1) * ∑ a : Fin K, h a := by
+  rw [← Equiv.sum_comp (splitAtEquiv j).symm, Fintype.sum_prod_type]
+  have heval : ∀ (a : Fin K) (r : {k : Fin g // k ≠ j} → Fin K),
+      h (((splitAtEquiv j).symm (a, r)) j) = h a := by
+    intro a r
+    simp [splitAtEquiv]
+  simp_rw [heval, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  have hsub : Fintype.card {k : Fin g // k ≠ j} = g - 1 := by
+    rw [Fintype.card_of_subtype (Finset.univ.erase j) (by simp),
+      Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_fin]
+  have hcard : Fintype.card ({k : Fin g // k ≠ j} → Fin K) = K ^ (g - 1) := by
+    rw [Fintype.card_fun, hsub, Fintype.card_fin]
+  rw [hcard, ← Finset.mul_sum]
+  push_cast
+  rfl
+
+/-- Exact theoretical mean absolute difference per byte `d̄_byte^t` for independent uniform
+`g`-byte vectors `e, e' : Fin g → Fin 256` (`main.tex:407-410`, Equation (13)):
+`E[byteAbsDiff e e'] = 21845 / 256 = 85.33203125`. -/
+theorem expected_byteAbsDiff_exact (g : ℕ) (hg : 0 < g) :
+    (∑ e : Fin g → Fin 256, ∑ e' : Fin g → Fin 256, byteAbsDiff e e') /
+        ((256 : ℝ) ^ g) ^ 2 =
+      21845 / 256 := by
+  have hgne : (g : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hg)
+  have hcoord : ∀ j : Fin g,
+      ∑ e : Fin g → Fin 256, ∑ e' : Fin g → Fin 256,
+        |((e j : ℕ) : ℝ) - ((e' j : ℕ) : ℝ)| =
+      ((256 : ℝ) ^ (g - 1)) ^ 2 *
+        ∑ a : Fin 256, ∑ b : Fin 256, |((a : ℕ) : ℝ) - ((b : ℕ) : ℝ)| := by
+    intro j
+    rw [sum_pi_coord j (fun a ↦ ∑ e' : Fin g → Fin 256,
+      |((a : ℕ) : ℝ) - ((e' j : ℕ) : ℝ)|)]
+    have hinner : ∀ a : Fin 256,
+        ∑ e' : Fin g → Fin 256, |((a : ℕ) : ℝ) - ((e' j : ℕ) : ℝ)| =
+          (256 : ℝ) ^ (g - 1) * ∑ b : Fin 256, |((a : ℕ) : ℝ) - ((b : ℕ) : ℝ)| := by
+      intro a
+      exact sum_pi_coord j (fun b ↦ |((a : ℕ) : ℝ) - ((b : ℕ) : ℝ)|)
+    simp_rw [hinner, ← Finset.mul_sum]
+    ring
+  have hsum :
+      ∑ e : Fin g → Fin 256, ∑ e' : Fin g → Fin 256, byteAbsDiff e e' =
+        ((256 : ℝ) ^ (g - 1)) ^ 2 *
+          ∑ a : Fin 256, ∑ b : Fin 256, |((a : ℕ) : ℝ) - ((b : ℕ) : ℝ)| := by
+    unfold byteAbsDiff
+    simp_rw [← Finset.mul_sum]
+    have hswap :
+        (∑ e : Fin g → Fin 256, ∑ e' : Fin g → Fin 256, ∑ j : Fin g,
+          |((e j : ℕ) : ℝ) - ((e' j : ℕ) : ℝ)|) =
+        ∑ j : Fin g, ∑ e : Fin g → Fin 256, ∑ e' : Fin g → Fin 256,
+          |((e j : ℕ) : ℝ) - ((e' j : ℕ) : ℝ)| := by
+      conv_lhs =>
+        arg 2; ext e
+        rw [Finset.sum_comm]
+      rw [Finset.sum_comm]
+    rw [hswap]
+    simp_rw [hcoord, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    rw [← mul_assoc, ← mul_assoc, one_div_mul_cancel hgne, one_mul]
+  have hpow : (256 : ℝ) ^ g = (256 : ℝ) ^ (g - 1) * (256 : ℝ) := by
+    conv_lhs => rw [show g = (g - 1) + 1 by omega]
+    rw [pow_succ]
+  have h256 : ((256 : ℝ) ^ (g - 1)) ^ 2 ≠ 0 := by positivity
+  rw [hsum, hpow, mul_pow, mul_div_mul_left _ _ h256]
+  exact expected_singleByteAbsDiff_exact
 
 /-- Two-decimal justification of `d̄_byte^t = 85.33` (`main.tex:410`):
 `|21845 / 256 - 85.33| < 0.005`. -/

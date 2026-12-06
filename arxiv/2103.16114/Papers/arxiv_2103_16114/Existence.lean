@@ -49,19 +49,19 @@ non-degenerate perturbed impulsive problem for `main.tex`
 
 ## Source correspondence
 
-* Section 1 (`main.tex`, lines 234–236, `\label{th1}`):
+* Section 1 (`main.tex`, lines 234–236, Theorem 1.2):
   `theorem_1_2_exists_weak_solution`.
-* Section 2 (`main.tex`, lines 369–446, `\label{le3}`):
+* Section 2 (`main.tex`, lines 369–446, Lemma 2.5):
   `palais_smale_energyFunctional`, `isPalaisSmale_energyFunctional`, and
   `palais_smale_energyFunctional_w1p0`.
-* Section 3 (`main.tex`, lines 448–505, `\label{eq19}`):
+* Section 3 (`main.tex`, lines 448–505, display `(3.1)`):
   `mountainPassRadius`, `mountainPassAlpha`, `energyFunctional_ge_on_sphere`,
   `exists_energyFunctional_valley_le_zero`, `exists_nontrivial_critical_point_energyFunctional`,
   and `theorem_1_2_exists_weak_solution`.
 
 ## Formalization Notes
 
-* Minor display typos in the proofs of Lemma 2.5 (`\label{le3}`) and Theorem 1.2 (`\label{th1}`)
+* Minor display typos in the proofs of Lemma 2.5 and Theorem 1.2
   of `arXiv:2103.16114v1`: line 397 includes an extra factor of $\beta$ in the bound for
   $|I'(u_k)u_k|$, line 438 prints $\|u_k - u\|$ without the exponent $2$ in the expansion of
   $\langle I'(u_k) - I'(u), u_k - u \rangle$, and line 498 omits the norm bars around $w$ in
@@ -81,7 +81,7 @@ attribute [local instance] TauCeti.W1p0.instNormedAddCommGroup TauCeti.W1p0.inst
 local instance instIsFiniteMeasureRestrictIooExistence {T : ℝ} : IsFiniteMeasure (volume.restrict
     ((⟨Ioo 0 T, isOpen_Ioo⟩ : Opens ℝ) : Set ℝ)) := ⟨by simp⟩
 
-/-! ### 1. Lemma 2.5 (`\label{le3}`): Palais–Smale compactness of `energyFunctional` -/
+/-! ### 1. Lemma 2.5 (`main.tex`, lines 369–446): Palais–Smale compactness of `energyFunctional` -/
 
 section PalaisSmale
 
@@ -362,8 +362,8 @@ private lemma isBounded_range_of_palaisSmale_seq {N : ℕ} {T : ℝ} {s t : ℕ 
     linarith [hid, hsum_nonlin_nn, himp_le, hpert_le, hlhs_le]
   exact quadratic_coercive_bound hc₀ hC₁_pos.le hquad
 
-/-- **Lemma 2.5 (`\label{le3}`)**: under standing Carathéodory-$C^1$ regularity, `(H1)`, and
-`(H2)`, the variational energy functional `energyFunctional` satisfies the Palais–Smale
+/-- **Lemma 2.5 (`main.tex`, lines 369–446)**: under standing Carathéodory-$C^1$ regularity,
+`(H1)`, and `(H2)`, the variational energy functional `energyFunctional` satisfies the Palais–Smale
 compactness condition `IsBoundedPalaisSmale` on $D_0^{1,2}(0, T)$. -/
 theorem palais_smale_energyFunctional {N : ℕ} {T : ℝ} {s t : ℕ → ℝ}
     (hpart : IsImpulsivePartition N T s t) (αImp : ℕ → ℝ) {F : ℕ → ℝ → ℝ → ℝ}
@@ -607,10 +607,11 @@ theorem palais_smale_energyFunctional_w1p0 {N : ℕ} {T : ℝ} {s t : ℕ → �
 
 end PalaisSmale
 
-/-! ### 2. Mountain pass geometry and Theorem 1.2 (`\label{th1}`) -/
+/-! ### 2. Mountain pass geometry and Theorem 1.2 (`main.tex`, lines 234–236, 448–505) -/
 
 /-- Mountain pass sphere radius $\rho = (2 \beta)^{-1}$ in $D_0^{1,2}(0, T)$. -/
-@[expose] noncomputable def mountainPassRadius (T : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def mountainPassRadius (T : ℝ) : ℝ :=
   1 / (2 * embeddingConst T)
 
 /-- Definitional unfolding of `mountainPassRadius`. -/
@@ -624,7 +625,8 @@ theorem mountainPassRadius_pos {T : ℝ} (hT : 0 < T) : 0 < mountainPassRadius T
 /-- Mountain pass barrier height
 $\alpha = M - \sum_{i=0}^N \sqrt{t_{i+1} - s_i}\,\|p\|_{L^2(0, T)}$ on the sphere of radius
 $(2\beta)^{-1}$. -/
-@[expose] noncomputable def mountainPassAlpha (N : ℕ) (T : ℝ) (s t αImp : ℕ → ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def mountainPassAlpha (N : ℕ) (T : ℝ) (s t αImp : ℕ → ℝ)
     (F : ℕ → ℝ → ℝ → ℝ)
     (p : MeasureTheory.Lp ℝ 2 (MeasureTheory.volume.restrict (Set.Ioo 0 T))) : ℝ :=
   perturbationThreshold N T s t αImp F -
@@ -645,7 +647,7 @@ theorem mountainPassAlpha_pos {N : ℕ} {T : ℝ} {s t αImp : ℕ → ℝ} {F :
     0 < mountainPassAlpha N T s t αImp F p :=
   sub_pos.mpr ((assumptionH3_iff.mp hH3))
 
-/-- **Mountain pass sphere lower bound (`\eqref{eq19}`)**: on the sphere
+/-- **Mountain pass sphere lower bound (`(3.1)`)**: on the sphere
 $\|u\| = (2\beta)^{-1}$ in $D_0^{1,2}(0, T)$, the variational energy functional satisfies
 $I(u) \ge \alpha$. -/
 theorem energyFunctional_ge_on_sphere {N : ℕ} {T : ℝ} {s t : ℕ → ℝ}
@@ -756,7 +758,7 @@ private lemma pos_setIntegral_Ioc_of_ae_pos {a b : ℝ} (hab : a < b) {f : ℝ �
   rw [Real.volume_Ioc, ENNReal.ofReal_eq_zero] at hempty
   linarith [sub_pos.mpr hab]
 
-/-- **Mountain pass valley point (`\label{th1}` condition (2))**: along the localized unit-norm
+/-- **Mountain pass valley point (Theorem 1.2 / Theorem 2.2(2))**: along the localized unit-norm
 tent mode $w$ supported on $(s_0, t_1)$, $I(\xi w) \to -\infty$ as $\xi \to +\infty$, yielding
 $e \in D_0^{1,2}(0, T)$ outside the closed ball of radius $\rho = (2\beta)^{-1}$ with
 $I(e) \le 0$. -/
@@ -1015,10 +1017,11 @@ theorem exists_nontrivial_critical_point_energyFunctional {N : ℕ} {T : ℝ} {s
       (fun u hu ↦ energyFunctional_ge_on_sphere hpart αImp hC1 hH1 hH2 p hu) he_out he_le
   exact ⟨g, hg_ne, hg_eq ▸ hc_ge, hg_crit⟩
 
-/-- **Theorem 1.2 (`\label{th1}`)**: suppose that `(H1)`–`(H3)` hold in addition to the standing
-Carathéodory-$C^1$ regularity on the impulsive partition $0 = s_0 < t_1 < s_1 < \dots < t_N < s_N <
-t_{N+1} = T$. Then the perturbed non-instantaneous impulsive Dirichlet problem `(1.1)` admits at
-least one nontrivial weak solution $u \in W_0^{1,2}(0, T)$. -/
+/-- **Theorem 1.2 (`main.tex`, lines 234–236)**: suppose that `(H1)`–`(H3)` hold in addition to the
+standing Carathéodory-$C^1$ regularity on the impulsive partition
+$0 = s_0 < t_1 < s_1 < \dots < t_N < s_N < t_{N+1} = T$. Then the perturbed non-instantaneous
+impulsive Dirichlet problem `(1.1)` admits at least one nontrivial weak solution
+$u \in W_0^{1,2}(0, T)$. -/
 theorem theorem_1_2_exists_weak_solution {N : ℕ} {T : ℝ} {s t : ℕ → ℝ}
     (hpart : IsImpulsivePartition N T s t) (αImp : ℕ → ℝ) {F : ℕ → ℝ → ℝ → ℝ}
     (hC1 : IsCaratheodoryC1 N s t F) (hH1 : AssumptionH1 N s t F) (hH2 : AssumptionH2 N s t F)

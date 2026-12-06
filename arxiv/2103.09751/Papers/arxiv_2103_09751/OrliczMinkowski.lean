@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2103_09751.OrliczAddition
 
+import Papers.arxiv_2103_09751.StrictJensen
 import Mathlib.Analysis.Convex.Continuous
 
 /-!
@@ -108,7 +109,7 @@ This module formalizes Section 5 (and eq. 1.9) of *Orlicz version of the mixed w
   (`eq_of_orliczMixedWidthIntegral_disj_of_strictConvexOn_of_symm`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Bornology Filter MeasureTheory Metric Real Set

@@ -40,38 +40,38 @@ among classical shock solutions with `χ_s(s, t) = ζ t + τ` on the extensible 
 
 ## Main declarations
 
-- `Papers.«arxiv-2102.07600».piecewiseConstσ`,
-  `Papers.«arxiv-2102.07600».piecewiseConstChi`,
-  `Papers.«arxiv-2102.07600».piecewiseConstN`,
-  `Papers.«arxiv-2102.07600».piecewiseConstChi0`,
-  `Papers.«arxiv-2102.07600».piecewiseConstChi1`,
-  `Papers.«arxiv-2102.07600».piecewiseConstN0`: explicit two-parameter family and initial data
+- `Papers.arxiv_2102_07600.piecewiseConstσ`,
+  `Papers.arxiv_2102_07600.piecewiseConstChi`,
+  `Papers.arxiv_2102_07600.piecewiseConstN`,
+  `Papers.arxiv_2102_07600.piecewiseConstChi0`,
+  `Papers.arxiv_2102_07600.piecewiseConstChi1`,
+  `Papers.arxiv_2102_07600.piecewiseConstN0`: explicit two-parameter family and initial data
   traces.
-- `Papers.«arxiv-2102.07600».piecewiseConstσ_hasDerivAt`,
-  `Papers.«arxiv-2102.07600».piecewiseConstσ_deriv_eq`,
-  `Papers.«arxiv-2102.07600».piecewiseConstChi_partialS`,
-  `Papers.«arxiv-2102.07600».piecewiseConstChi_partialT`,
-  `Papers.«arxiv-2102.07600».piecewiseConstN_inext_eq`: derivative and state-variable formulas on
+- `Papers.arxiv_2102_07600.piecewiseConstσ_hasDerivAt`,
+  `Papers.arxiv_2102_07600.piecewiseConstσ_deriv_eq`,
+  `Papers.arxiv_2102_07600.piecewiseConstChi_partialS`,
+  `Papers.arxiv_2102_07600.piecewiseConstChi_partialT`,
+  `Papers.arxiv_2102_07600.piecewiseConstN_inext_eq`: derivative and state-variable formulas on
   the extensible and inextensible regions.
-- `Papers.«arxiv-2102.07600».piecewiseConst_isShockFrontInitialData`,
-  `Papers.«arxiv-2102.07600».piecewiseConst_isShockSolutionOn`,
-  `Papers.«arxiv-2102.07600».piecewiseConst_isShockSolutionOnIco`,
-  `Papers.«arxiv-2102.07600».piecewiseConst_isMaximalShockSolution`: verification that the
+- `Papers.arxiv_2102_07600.piecewiseConst_isShockFrontInitialData`,
+  `Papers.arxiv_2102_07600.piecewiseConst_isShockSolutionOn`,
+  `Papers.arxiv_2102_07600.piecewiseConst_isShockSolutionOnIco`,
+  `Papers.arxiv_2102_07600.piecewiseConst_isMaximalShockSolution`: verification that the
   explicit family is a maximal classical shock solution on `[0, T(ζ))`.
-- `Papers.«arxiv-2102.07600».piecewiseConst_unique`,
-  `Papers.«arxiv-2102.07600».piecewiseConst_unique_ico`,
-  `Papers.«arxiv-2102.07600».piecewiseConst_unique_maximal`: uniqueness of the piecewise-constant
+- `Papers.arxiv_2102_07600.piecewiseConst_unique`,
+  `Papers.arxiv_2102_07600.piecewiseConst_unique_ico`,
+  `Papers.arxiv_2102_07600.piecewiseConst_unique_maximal`: uniqueness of the piecewise-constant
   stretched family under `χ_s = ζ t + τ` on `ℰ_σ`, `σ(0) = σ₀`, and `σ'(0) = σ₁`.
 
 ## Source correspondence
 
-- Explicit two-parameter family, Proposition `\label{p:solutions_g0}`, and state-variable
+- Explicit two-parameter family, Proposition 4.1 (`p:solutions_g0`), and state-variable
   formulas: `LongMotionSLStrings2.tex`, Section 4.1
-  (`\label{eq:const_str}`, `\label{p:solutions_g0}`, `\label{eq:solutions_g0}`).
+  (`eq:const_str`, `p:solutions_g0`, `eq:solutions_g0`).
 
 ## Formalization notes
 
-- Consistent with Definition `\label{d:diss_solution}`, the inextensible-segment tension formula
+- Consistent with Definition 3.2 (`d:diss_solution`), the inextensible-segment tension formula
   holds on `[0, σ(t))`, while on `[σ(t), ∞)` (including the shock front `s = σ(t)`) the tension
   takes its extensible-side value `ζ t + τ < N₁`.
 -/
@@ -601,9 +601,10 @@ theorem piecewiseConst_isShockSolutionOnIco (p : StringParams) {σ₀ σ₁ : �
   isShockSolutionOnIco_mk p.finalTime_pos fun _ ht0 ht ↦
     piecewiseConst_isShockSolutionOn p hσ₁ ht0 ht
 
-/-- Existence and maximality for the two-parameter piecewise-constant family: for any `σ₀ ∈ ℝ`
-and `σ₁ > 1`, the explicit family is a maximal classical shock solution with maximal existence
-time `T_+ = p.finalTime`. -/
+/-- Proposition 4.1 (`p:solutions_g0`, `LongMotionSLStrings2.tex:1196-1207`), existence and
+maximality for the two-parameter piecewise-constant family: for any `σ₀ ∈ ℝ` and `σ₁ > 1`, the
+explicit family is a maximal classical shock solution with maximal existence time
+`T_+ = p.finalTime`. -/
 theorem piecewiseConst_isMaximalShockSolution (p : StringParams) {σ₀ σ₁ : ℝ} (hσ₁ : 1 < σ₁) :
     IsMaximalShockSolution p (piecewiseConstChi0 p σ₀) (piecewiseConstChi1 p σ₀ σ₁)
       (piecewiseConstN0 p σ₀ σ₁) σ₀ p.finalTime
@@ -996,10 +997,10 @@ theorem piecewiseConst_unique_ico {p : StringParams} {χ₀' χ₁' N₀' : ℝ 
     obtain ⟨hd0, hcs⟩ := piecewiseConst_ico_reduce h hσ_deriv_at_zero hconst_stretch hT'0 hT'lt
     exact (piecewiseConst_unique hsol' hσ_at_zero hd0 hcs).2 t ⟨ht0, htT'⟩ s hs
 
-/-- Uniqueness and maximal existence time for the piecewise-constant family: any maximal
-classical shock solution satisfying `χ_s = ζ t + τ` on `ℰ_σ`, `σ(0) = σ₀`, and `σ'(0) = σ₁` has
-`T_+ = p.finalTime` and coincides with `(piecewiseConstChi, piecewiseConstN, piecewiseConstσ)` on
-`[0, ∞) × [0, T(ζ))`. -/
+/-- Proposition 4.1 (`p:solutions_g0`, `LongMotionSLStrings2.tex:1196-1207`), uniqueness and
+maximal existence time for the piecewise-constant family: any maximal classical shock solution
+satisfying `χ_s = ζ t + τ` on `ℰ_σ`, `σ(0) = σ₀`, and `σ'(0) = σ₁` has `T_+ = p.finalTime` and
+coincides with `(piecewiseConstChi, piecewiseConstN, piecewiseConstσ)` on `[0, ∞) × [0, T(ζ))`. -/
 theorem piecewiseConst_unique_maximal {p : StringParams} {χ₀' χ₁' N₀' : ℝ → ℝ} {σ₀' : ℝ}
     {T_plus : WithTop ℝ} {χ N : ℝ × ℝ → ℝ} {σ : ℝ → ℝ} {σ₀ σ₁ : ℝ}
     (h : IsMaximalShockSolution p χ₀' χ₁' N₀' σ₀' T_plus χ N σ)

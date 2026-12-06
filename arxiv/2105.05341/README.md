@@ -16,7 +16,9 @@ Detection* (`arXiv:2105.05341v1`), proved under standard Lean axioms.
 
 ## Formalization Notes
 
-- **Theorem 2 (`main.tex`, lines 334–340; proof lines 342–367, `arXiv:2105.05341v1`, Case 1 — repairable)**: The printed statement defines $C_i = \{j : \hat{\tau}_i^{(j)} / N \to \gamma_i^* \text{ as } N \to \infty\}$ with $|C_i| \ge 1$ and treats $\hat{\tau}_i^{(j)}$ as absent for $j \notin C_i$, without explicitly requiring channel-jump identification ($p_{i-1}^{(j)} \neq p_i^{(j)} \implies j \in C_i$, contrast Theorem 1 at `main.tex:257-258`). Without this condition, omitted jumping channels distort the empirical segment means in $\hat{r}_t$ and the within-group variance minimizer $\hat{\tau}$ need not converge to $\gamma^*$, as proved in the 3-channel, 2-change-point product-Bernoulli counterexample `Papers.arxiv_2105_05341.multi_change_point_consistency_literal_false` (`Papers/arxiv_2105_05341/MultiChangeCounterexample.lean`). The sharp repair adding `hC_iff : ∀ i j, j ∈ C i ↔ p j i.castSucc ≠ p j i.succ` is formalized in `Papers.arxiv_2105_05341.multi_change_point_consistency` (`Papers/arxiv_2105_05341/MultiChangeConsistency.lean`), together with its concrete product-Bernoulli witness `Papers.arxiv_2105_05341.exists_multi_change_point_consistency_witness` (`Papers/arxiv_2105_05341/MultiChangeWitness.lean`).
+- **Theorem 2 (`main.tex`, lines 334–340; proof lines 342–367, `arXiv:2105.05341v1`)**: The printed statement defines $C_i = \{j : \hat{\tau}_i^{(j)} / N \to \gamma_i^* \text{ as } N \to \infty\}$ with $|C_i| \ge 1$ and treats $\hat{\tau}_i^{(j)}$ as absent for $j \notin C_i$, without explicitly requiring consecutive-segment parameter jumps ($\exists j,\, p_{i-1}^{(j)} \neq p_i^{(j)}$, cf. `main.tex:210`) and channel-jump inclusion ($p_{i-1}^{(j)} \neq p_i^{(j)} \implies j \in C_i$, contrast Theorem 1 at `main.tex:257-258`). Without channel-jump inclusion, omitted jumping channels distort the empirical segment means in $\hat{r}_t$ and the within-group variance minimizer $\hat{\tau}$ need not converge to $\gamma^*$, as proved in the 3-channel, 2-change-point product-Bernoulli counterexample `Papers.arxiv_2105_05341.multi_change_point_consistency_literal_false` (`Papers/arxiv_2105_05341/MultiChangeCounterexample.lean`). The sharp repair adding `hp_jump : ∀ i, ∃ j, p j i.castSucc ≠ p j i.succ` and `hC_jump : ∀ i j, p j i.castSucc ≠ p j i.succ → j ∈ C i` is formalized in `Papers.arxiv_2105_05341.multi_change_point_consistency` (`Papers/arxiv_2105_05341/MultiChangeConsistency.lean`), together with its concrete product-Bernoulli witness `Papers.arxiv_2105_05341.exists_multi_change_point_consistency_witness` (`Papers/arxiv_2105_05341/MultiChangeWitness.lean`).
+- **Theorem 1 (`main.tex`, lines 283–289) & Theorem 3 (`main.tex`, lines 406–418, `arXiv:2105.05341v1`)**: `single_change_point_consistency` (`SingleChangeConsistency.lean`) minimizes over interior cuts $0 < \tau < N$ (the domain where the empirical segment proportions $\hat{p}_{1,\tau}^{(j)}, \hat{p}_{2,\tau}^{(j)}$ and $\hat{G}(\tau/N)$ are defined) and includes standard measurability hypotheses. `stability_error_control` (`StabilityDetection.lean`) explicitly parameterizes cross-channel independence `hindep` across $j = 1, \dots, V$ (used in the proof at `main.tex:431`), measurability, and non-degeneracy domain guards (`0 < V`, `𝒜.Nonempty`, `𝒩.Nonempty`, `𝒜, 𝒩 ⊆ {1, ..., N}`) matching the denominators and time horizon of Eqs. (14)–(15).
+- **Multinomial chi-square display (`main.tex`, line 188, `arXiv:2105.05341v1`)**: The unnumbered display formula for $\chi_\tau^2$ in Section 3.2 prints segment proportions $\hat{p}_{1,\tau}^{(j)}$ and $\hat{p}_{2,\tau}^{(j)}$ in place of expected counts; `multinomialChiSqStat` (`MultivariateEncoding.lean`) formalizes the exact printed formula.
 
 ## Mathematical Scope
 
@@ -37,9 +39,9 @@ axioms without `sorry` or additional axioms:
   single-cut minimizer `\hat{\tau}_N / N` to `\gamma^*` (`single_change_point_consistency`) with an
   explicit product-Bernoulli witness (`exists_single_change_point_consistency_witness`), multi-cut
   separation bounds and uniform segmentwise approximation, counterexample to the literal statement
-  of Theorem 2 without channel-jump equivalence (`multi_change_point_consistency_literal_false`;
+  of Theorem 2 without channel-jump inclusion (`multi_change_point_consistency_literal_false`;
   see `## Formalization Notes`), convergence in probability of the normalized multi-cut minimizer
-  `\hat{\tau}(N) / N` to `\gamma^*` under channel-jump identification
+  `\hat{\tau}(N) / N` to `\gamma^*` under consecutive-segment jumps and channel-jump inclusion
   (`multi_change_point_consistency`), and an explicit `k = 2`, `V = 2` product-Bernoulli witness
   (`exists_multi_change_point_consistency_witness`).
 - **Stability change-point detection (Section 4, Theorem 3)**: subsample selection probabilities
@@ -60,7 +62,6 @@ axioms without `sorry` or additional axioms:
 
 ## Module Map
 
-- `Papers/arxiv_2105_05341.lean`: top-level umbrella re-exporting all modules below.
 - `Papers/arxiv_2105_05341/BernoulliLikelihood.lean`: segment binomial log-likelihood, AIC/BIC
   penalized loss (Eq. 1), and recurrence-time sequence properties (Section 2.2).
 - `Papers/arxiv_2105_05341/BernoulliSearch.lean`: Algorithm 1 single-linkage recurrence-time

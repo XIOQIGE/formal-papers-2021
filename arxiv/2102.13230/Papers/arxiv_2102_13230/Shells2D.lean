@@ -44,11 +44,12 @@ classification of $2$-lineal and $2$-cyclic shells from Section 3 of Arocha and 
   `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2102_13230
 
 open Finset PreAbstractSimplicialComplex AbstractSimplicialComplex
+  PaperLib.PreAbstractSimplicialComplex
 
 /-! ### 1. Basic `SpansShell` API and invariance -/
 
@@ -58,17 +59,18 @@ variable {V W U : Type*} [DecidableEq V] [DecidableEq W] [DecidableEq U]
 
 /-- `SpansShell` is reflexive. -/
 theorem spansShell_refl {k : ℕ} (H : Fin k → Finset V) : SpansShell H H :=
-  ⟨SimplicialEquiv.refl _⟩
+  spansShell_iff.mpr ⟨SimplicialEquiv.refl _⟩
 
 /-- `SpansShell` is symmetric. -/
 theorem spansShell_symm {k m : ℕ} {H : Fin k → Finset V} {M : Fin m → Finset W}
     (h : SpansShell H M) : SpansShell M H :=
-  h.elim fun e ↦ ⟨e.symm⟩
+  spansShell_iff.mpr ((spansShell_iff.mp h).elim fun e ↦ ⟨e.symm⟩)
 
 /-- `SpansShell` is transitive. -/
 theorem spansShell_trans {k m r : ℕ} {H : Fin k → Finset V} {M : Fin m → Finset W}
     {N : Fin r → Finset U} (h₁ : SpansShell H M) (h₂ : SpansShell M N) : SpansShell H N :=
-  h₁.elim fun e₁ ↦ h₂.elim fun e₂ ↦ ⟨e₁.trans e₂⟩
+  spansShell_iff.mpr ((spansShell_iff.mp h₁).elim fun e₁ ↦
+    (spansShell_iff.mp h₂).elim fun e₂ ↦ ⟨e₁.trans e₂⟩)
 
 private lemma mem_singleton_ofFacetFinset_iff {α : Type*} [DecidableEq α] {k : ℕ}
     (H : Fin k → Finset α) (v : α) :
@@ -102,7 +104,7 @@ theorem spansShell_of_injective_image {k m : ℕ} {H : Fin k → Finset V} {M : 
       exact ⟨⟨v, (mem_singleton_ofFacetFinset_iff H v).mpr ⟨i, hvi⟩⟩, Subtype.ext hfv⟩⟩
   let e : {v : V // ({v} : Finset V) ∈ PH} ≃ {w : W // ({w} : Finset W) ∈ PM} :=
     Equiv.ofBijective g hgbij
-  refine ⟨⟨e, fun σ ↦ ?_⟩⟩
+  refine spansShell_iff.mpr ⟨⟨e, fun σ ↦ ?_⟩⟩
   rw [mem_toPreAbstractSimplicialComplex, mem_toPreAbstractSimplicialComplex,
     mem_activeComplex_iff, mem_activeComplex_iff, mem_ofFacetFinset_iff, mem_ofFacetFinset_iff]
   simp only [Finset.map_nonempty, Finset.mem_image, Finset.mem_univ, true_and,
@@ -155,7 +157,7 @@ theorem spansShell_map_equiv {k : ℕ} (H : Fin k → Finset V) (e : V ≃ W) :
 theorem card_biUnion_eq_of_spansShell {k m : ℕ} {H : Fin k → Finset V} {M : Fin m → Finset W}
     (h : SpansShell H M) :
     (Finset.univ.biUnion H).card = (Finset.univ.biUnion M).card := by
-  obtain ⟨e⟩ := h
+  obtain ⟨e⟩ := spansShell_iff.mp h
   refine Finset.card_bij
     (fun v hv ↦ (e ⟨v, (mem_singleton_ofFacetFinset_iff H v).mpr (by
       obtain ⟨i, _, hvi⟩ := Finset.mem_biUnion.mp hv; exact ⟨i, hvi⟩)⟩).1)
@@ -177,8 +179,8 @@ private lemma card_image_le_of_spansShell {A B : Type*} [DecidableEq A] [Decidab
     {p q d : ℕ} (hd : 0 < d) (X : Fin p → Finset A) (Y : Fin q → Finset B)
     (hXc : ∀ i, (X i).card = d) (hYc : ∀ j, (Y j).card = d)
     (φ : SimplicialEquiv
-      (ofFacetFinset (Finset.univ.image X)).activeComplex.toPreAbstractSimplicialComplex
-      (ofFacetFinset (Finset.univ.image Y)).activeComplex.toPreAbstractSimplicialComplex) :
+      (activeComplex (ofFacetFinset (Finset.univ.image X))).toPreAbstractSimplicialComplex
+      (activeComplex (ofFacetFinset (Finset.univ.image Y))).toPreAbstractSimplicialComplex) :
     (Finset.univ.image X).card ≤ (Finset.univ.image Y).card := by
   classical
   let PX := ofFacetFinset (Finset.univ.image X)
@@ -191,7 +193,7 @@ private lemma card_image_le_of_spansShell {A B : Type*} [DecidableEq A] [Decidab
   have hmap_mem : ∀ σ ∈ Finset.univ.image X, mapFace σ ∈ Finset.univ.image Y := by
     rintro σ hσ; obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hσ
     let S := (X i).subtype P_act
-    have hS_act : S ∈ PX.activeComplex := mem_activeComplex_iff.mpr (mem_ofFacetFinset_iff.mpr
+    have hS_act : S ∈ activeComplex PX := mem_activeComplex_iff.mpr (mem_ofFacetFinset_iff.mpr
       ⟨by
         have hne : (X i).Nonempty := Finset.card_pos.mp (by rw [hXc i]; exact hd)
         obtain ⟨v, hv⟩ := hne
@@ -229,7 +231,7 @@ theorem card_image_eq_of_spansShell {k m d : ℕ} (hd : 0 < d)
     (hHc : ∀ i : Fin k, (H i).card = d) (hMc : ∀ j : Fin m, (M j).card = d)
     (h : SpansShell H M) :
     (Finset.univ.image H).card = (Finset.univ.image M).card := by
-  obtain ⟨e⟩ := h
+  obtain ⟨e⟩ := spansShell_iff.mp h
   exact le_antisymm (card_image_le_of_spansShell hd H M hHc hMc e)
     (card_image_le_of_spansShell hd M H hMc hHc e.symm)
 
@@ -245,9 +247,10 @@ theorem spansShell_comp_perm {k : ℕ} (H : Fin k → Finset V) (σ : Equiv.Perm
 theorem isLinealShellFacets_map_equiv {n k : ℕ} {H : Fin k → Finset V}
     (hH : IsLinealShellFacets n k H) (e : V ≃ W) :
     IsLinealShellFacets n k (fun i ↦ (H i).image e) := by
-  rcases hH with ⟨hn, hk, hinj, hcard, hinter⟩
-  refine ⟨hn, hk, fun i j hij ↦ hinj (Finset.image_injective e.injective hij),
-    fun i ↦ by rw [Finset.card_image_of_injective _ e.injective, hcard i], fun i j hij ↦ ?_⟩
+  rcases isLinealShellFacets_iff.mp hH with ⟨hn, hk, hinj, hcard, hinter⟩
+  refine isLinealShellFacets_iff.mpr
+    ⟨hn, hk, fun i j hij ↦ hinj (Finset.image_injective e.injective hij),
+      fun i ↦ by rw [Finset.card_image_of_injective _ e.injective, hcard i], fun i j hij ↦ ?_⟩
   rw [← Finset.image_inter _ _ e.injective, Finset.card_image_of_injective _ e.injective, hinter]
   exact hij
 
@@ -255,9 +258,10 @@ theorem isLinealShellFacets_map_equiv {n k : ℕ} {H : Fin k → Finset V}
 theorem isCyclicShellFacets_map_equiv {n k : ℕ} {H : Fin k → Finset V}
     (hH : IsCyclicShellFacets n k H) (e : V ≃ W) :
     IsCyclicShellFacets n k (fun i ↦ (H i).image e) := by
-  rcases hH with ⟨hn, hk, hinj, hcard, hinter⟩
-  refine ⟨hn, hk, fun i j hij ↦ hinj (Finset.image_injective e.injective hij),
-    fun i ↦ by rw [Finset.card_image_of_injective _ e.injective, hcard i], fun i j hij ↦ ?_⟩
+  rcases isCyclicShellFacets_iff.mp hH with ⟨hn, hk, hinj, hcard, hinter⟩
+  refine isCyclicShellFacets_iff.mpr
+    ⟨hn, hk, fun i j hij ↦ hinj (Finset.image_injective e.injective hij),
+      fun i ↦ by rw [Finset.card_image_of_injective _ e.injective, hcard i], fun i j hij ↦ ?_⟩
   rw [← Finset.image_inter _ _ e.injective, Finset.card_image_of_injective _ e.injective, hinter]
   exact hij
 
@@ -265,8 +269,9 @@ theorem isCyclicShellFacets_map_equiv {n k : ℕ} {H : Fin k → Finset V}
 theorem isLinealShellFacets_rev {n k : ℕ} {H : Fin k → Finset V}
     (hH : IsLinealShellFacets n k H) :
     IsLinealShellFacets n k (H ∘ Fin.rev) := by
-  rcases hH with ⟨hn, hk, hinj, hcard, hinter⟩
-  refine ⟨hn, hk, hinj.comp Fin.rev_injective, fun i ↦ hcard (Fin.rev i), fun i j hij ↦ ?_⟩
+  rcases isLinealShellFacets_iff.mp hH with ⟨hn, hk, hinj, hcard, hinter⟩
+  refine isLinealShellFacets_iff.mpr
+    ⟨hn, hk, hinj.comp Fin.rev_injective, fun i ↦ hcard (Fin.rev i), fun i j hij ↦ ?_⟩
   have hrev : (Fin.rev j).1 < (Fin.rev i).1 := by simp only [Fin.val_rev]; omega
   rw [Function.comp_apply, Function.comp_apply, Finset.inter_comm, hinter _ _ hrev]
   have hcond : (Fin.rev i).1 = (Fin.rev j).1 + 1 ↔ j.1 = i.1 + 1 := by simp [Fin.val_rev]; omega
@@ -315,7 +320,8 @@ theorem isLinealShellFacets_facets2LW {k : ℕ} (hk : 2 ≤ k) :
         ext x; simp only [facets2LW_apply, Finset.mem_inter, Finset.mem_insert,
           Finset.mem_singleton, Fin.ext_iff]; omega
       rw [heq, Finset.card_singleton]
-  refine ⟨le_rfl, hk, injective_of_inter_lt_card hcard fun i j hij ↦ ?_, hcard, hinter⟩
+  refine isLinealShellFacets_iff.mpr
+    ⟨le_rfl, hk, injective_of_inter_lt_card hcard fun i j hij ↦ ?_, hcard, hinter⟩
   rw [hinter i j hij]; split_ifs <;> omega
 
 private lemma mem_facets2CW_iff {k : ℕ} (hk : 0 < k) (i : Fin k) (x : Fin (k + 1)) :
@@ -356,7 +362,8 @@ theorem isCyclicShellFacets_facets2CW {k : ℕ} (hk : 3 ≤ k) :
         ext x; simp only [Finset.mem_inter, mem_facets2CW_iff hk0, Finset.mem_singleton,
           Fin.ext_iff]; split_ifs <;> omega
       rw [heq, Finset.card_singleton]
-  refine ⟨le_rfl, hk, injective_of_inter_lt_card hcard fun i j hij ↦ ?_, hcard, hinter⟩
+  refine isCyclicShellFacets_iff.mpr
+    ⟨le_rfl, hk, injective_of_inter_lt_card hcard fun i j hij ↦ ?_, hcard, hinter⟩
   rw [hinter i j hij]; split_ifs <;> omega
 
 /-- `facetsLE4` is a $2$-lineal shell facet sequence. -/
@@ -369,7 +376,7 @@ theorem isLinealShellFacets_facetsLE5 : IsLinealShellFacets 2 5 facetsLE5 := by
 
 /-- Cyclic shift of `facetsLE6` placing $\{v, d, b\} = \{0, 6, 2\}$ first so consecutive facets
 intersect in $2$ vertices. -/
-def facetsLE6Ordered : Fin 6 → Finset (Fin 7) :=
+@[expose] def facetsLE6Ordered : Fin 6 → Finset (Fin 7) :=
   fun i ↦ facetsLE6 ⟨(i.1 + 5) % 6, Nat.mod_lt _ (by omega)⟩
 
 /-- `facetsLE6Ordered` is a $2$-lineal shell facet sequence. -/
@@ -428,11 +435,18 @@ def RealizesModel {V : Type*} [DecidableEq V] {k m : ℕ}
     (H : Fin k → Finset V) (M : Fin k → Finset (Fin m)) : Prop :=
   ∃ f : Fin m → V, Function.Injective f ∧ ∀ i : Fin k, H i = (M i).image f
 
+/-- Characterization of `RealizesModel H M`. -/
+theorem realizesModel_iff {V : Type*} [DecidableEq V] {k m : ℕ}
+    {H : Fin k → Finset V} {M : Fin k → Finset (Fin m)} :
+    RealizesModel H M ↔
+      ∃ f : Fin m → V, Function.Injective f ∧ ∀ i : Fin k, H i = (M i).image f := by
+  rfl
+
 /-- A model realization `RealizesModel H M` induces `SpansShell H M`. -/
 theorem spansShell_of_realizesModel {V : Type*} [DecidableEq V] {k m : ℕ}
     {H : Fin k → Finset V} {M : Fin k → Finset (Fin m)} (hreal : RealizesModel H M) :
     SpansShell H M := by
-  obtain ⟨f, hfinj, hfeq⟩ := hreal
+  obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp hreal
   exact spansShell_symm (spansShell_of_injective_image f hfinj (by simp only [← hfeq]))
 
 /-- Cardinality of `T ∩ A.image f` pulled back along an injective embedding `f : Fin m → V`. -/
@@ -533,9 +547,10 @@ theorem exists_new_vertex_of_inter_pair {V : Type*} [DecidableEq V]
 private lemma isLinealShellFacets_init {V : Type*} [DecidableEq V] {k : ℕ}
     {H : Fin (k + 1) → Finset V} (hH : IsLinealShellFacets 2 (k + 1) H) (hk : 2 ≤ k) :
     IsLinealShellFacets 2 k (fun i : Fin k ↦ H i.castSucc) := by
-  rcases hH with ⟨hn, _, hinj, hcard, hinter⟩
-  refine ⟨hn, hk, hinj.comp (Fin.castSucc_injective _), fun i ↦ hcard i.castSucc,
-    fun i j hij ↦ hinter i.castSucc j.castSucc hij⟩
+  rcases isLinealShellFacets_iff.mp hH with ⟨hn, _, hinj, hcard, hinter⟩
+  refine isLinealShellFacets_iff.mpr
+    ⟨hn, hk, hinj.comp (Fin.castSucc_injective _), fun i ↦ hcard i.castSucc,
+      fun i j hij ↦ hinter i.castSucc j.castSucc hij⟩
 
 private def OrderedModel2L {V : Type*} [DecidableEq V] (k : ℕ) (H : Fin k → Finset V) : Prop :=
   RealizesModel H (facets2LW k) ∨
@@ -549,7 +564,7 @@ private def OrderedModel2L {V : Type*} [DecidableEq V] (k : ℕ) (H : Fin k → 
 
 private lemma base_2LW2 {V : Type*} [DecidableEq V] {H : Fin 2 → Finset V}
     (hH : IsLinealShellFacets 2 2 H) : RealizesModel H (facets2LW 2) := by
-  rcases hH with ⟨_, _, _, hcard, hinter⟩
+  rcases isLinealShellFacets_iff.mp hH with ⟨_, _, _, hcard, hinter⟩
   obtain ⟨v₁, t, hv₁t, h01_eq⟩ := Finset.card_eq_two.mp (by simpa using hinter 0 1 (by decide))
   have h0_sub : ({v₁, t} : Finset V) ⊆ H 0 := fun x hx ↦ (Finset.mem_inter.mp (h01_eq ▸ hx)).1
   have h1_sub : ({v₁, t} : Finset V) ⊆ H 1 := fun x hx ↦ (Finset.mem_inter.mp (h01_eq ▸ hx)).2
@@ -831,7 +846,7 @@ private lemma lin_filter_inter_eq {k m : ℕ} {V : Type*} [DecidableEq V]
     (i : Fin k) {c : ℕ} (hc : (if k = i.1 + 1 then 2 else 1) = c) :
     ((Finset.univ.filter fun r : Fin m ↦ f r ∈ H (Fin.last k)) ∩ M i).card = c :=
   (filter_inter_card_eq hfinj hfeq (by
-    have h := hH.2.2.2.2 i.castSucc (Fin.last k) (by simp)
+    have h := (isLinealShellFacets_iff.mp hH).2.2.2.2 i.castSucc (Fin.last k) (by simp)
     simp only [Fin.val_castSucc, Fin.val_last] at h; exact h)).trans hc
 
 private lemma extend_2LW {V : Type*} [DecidableEq V] {k : ℕ} (hk : 2 ≤ k)
@@ -839,7 +854,7 @@ private lemma extend_2LW {V : Type*} [DecidableEq V] {k : ℕ} (hk : 2 ≤ k)
     (hinit : RealizesModel (fun i : Fin k ↦ H i.castSucc) (facets2LW k)) :
     OrderedModel2L (k + 1) H := by
   obtain ⟨f, hfinj, hfeq⟩ := hinit
-  have hcard := hH.2.2.2.1
+  have hcard := (isLinealShellFacets_iff.mp hH).2.2.2.1
   let T := H (Fin.last k); let T₀ : Finset (Fin (k + 2)) := Finset.univ.filter fun r ↦ f r ∈ T
   have hT₀_last := lin_filter_inter_eq hH hfinj hfeq ⟨k - 1, by omega⟩
     (ite_eq_left_iff.mpr fun h ↦ False.elim (by dsimp only at h; omega))
@@ -935,19 +950,21 @@ private lemma extend_LE4 {V : Type*} [DecidableEq V]
     (hinit : RealizesModel (fun i : Fin 4 ↦ H i.castSucc) facetsLE4) :
     OrderedModel2L 5 H := by
   obtain ⟨f, hfinj, hfeq⟩ := hinit
+  have hcard := (isLinealShellFacets_iff.mp hH).2.2.2.1
   have hT₀_eq : (Finset.univ.filter fun r : Fin 5 ↦ f r ∈ H 4) = {0, 3} :=
-    le4_ext_candidate _ (card_filter_le hfinj _ |>.trans (hH.2.2.2.1 4).le)
+    le4_ext_candidate _ (card_filter_le hfinj _ |>.trans (hcard 4).le)
       (lin_filter_inter_eq hH hfinj hfeq 3 rfl) (lin_filter_inter_eq hH hfinj hfeq 0 rfl)
       (lin_filter_inter_eq hH hfinj hfeq 1 rfl) (lin_filter_inter_eq hH hfinj hfeq 2 rfl)
   exact Or.inr (Or.inr (Or.inl ⟨rfl, Or.inl (realizesModel_snoc_of_inter_pair hfinj hfeq
-    (hH.2.2.2.1 (Fin.last 4)) (a := 0) (b := 3) (by decide)
+    (hcard (Fin.last 4)) (a := 0) (b := 3) (by decide)
     (by simp [inter_univ_image_eq, hT₀_eq]) (by decide) (by decide))⟩))
 
 private lemma extend_LE5_false {V : Type*} [DecidableEq V]
     {H : Fin 6 → Finset V} (hH : IsLinealShellFacets 2 6 H)
     (hinit : RealizesModel (fun i : Fin 5 ↦ H i.castSucc) facetsLE5) : False := by
   obtain ⟨f, hfinj, hfeq⟩ := hinit
-  exact le5_ext_impossible _ (card_filter_le hfinj _ |>.trans (hH.2.2.2.1 5).le)
+  have hcard5 : (H 5).card = 3 := (isLinealShellFacets_iff.mp hH).2.2.2.1 5
+  exact le5_ext_impossible _ (card_filter_le hfinj _ |>.trans hcard5.le)
     (lin_filter_inter_eq hH hfinj hfeq 4 rfl) (lin_filter_inter_eq hH hfinj hfeq 0 rfl)
     (lin_filter_inter_eq hH hfinj hfeq 1 rfl) (lin_filter_inter_eq hH hfinj hfeq 2 rfl)
     (lin_filter_inter_eq hH hfinj hfeq 3 rfl)
@@ -957,13 +974,14 @@ private lemma extend_LE5_rev {V : Type*} [DecidableEq V]
     (hinit : RealizesModel (fun i : Fin 5 ↦ H i.castSucc) (facetsLE5 ∘ Fin.rev)) :
     OrderedModel2L 6 H := by
   obtain ⟨f, hfinj, hfeq⟩ := hinit
+  have hcard := (isLinealShellFacets_iff.mp hH).2.2.2.1
   have hT₀_eq : (Finset.univ.filter fun r : Fin 6 ↦ f r ∈ H 5) = {0, 2} :=
-    le5_rev_ext_candidate _ (card_filter_le hfinj _ |>.trans (hH.2.2.2.1 5).le)
+    le5_rev_ext_candidate _ (card_filter_le hfinj _ |>.trans (hcard 5).le)
       (lin_filter_inter_eq hH hfinj hfeq 4 rfl) (lin_filter_inter_eq hH hfinj hfeq 0 rfl)
       (lin_filter_inter_eq hH hfinj hfeq 1 rfl) (lin_filter_inter_eq hH hfinj hfeq 2 rfl)
       (lin_filter_inter_eq hH hfinj hfeq 3 rfl)
   exact Or.inr (Or.inr (Or.inr ⟨rfl, Or.inr (realizesModel_snoc_of_inter_pair hfinj hfeq
-    (hH.2.2.2.1 (Fin.last 5)) (a := 0) (b := 2) (by decide)
+    (hcard (Fin.last 5)) (a := 0) (b := 2) (by decide)
     (by simp [inter_univ_image_eq, hT₀_eq]) (by decide) (by decide))⟩))
 
 private lemma lin_le6_inter {V : Type*} [DecidableEq V] {H : Fin 7 → Finset V}
@@ -991,8 +1009,8 @@ private lemma extend_LE6_rev_false {V : Type*} [DecidableEq V]
 
 private theorem orderedModel2L_of_isLinealShellFacets {V : Type*} [DecidableEq V] :
     ∀ {k : ℕ} {H : Fin k → Finset V}, IsLinealShellFacets 2 k H → OrderedModel2L k H
-  | 0, _, hH => by rcases hH with ⟨_, hk, _⟩; omega
-  | 1, _, hH => by rcases hH with ⟨_, hk, _⟩; omega
+  | 0, _, hH => by rcases isLinealShellFacets_iff.mp hH with ⟨_, hk, _⟩; omega
+  | 1, _, hH => by rcases isLinealShellFacets_iff.mp hH with ⟨_, hk, _⟩; omega
   | 2, _, hH => Or.inl (base_2LW2 hH)
   | m + 3, H, hH => by
     have hm2 : 2 ≤ m + 2 := by omega
@@ -1038,9 +1056,10 @@ section Classification2Cyclic
 private lemma isLinealShellFacets_init_of_cyclic {V : Type*} [DecidableEq V] {m : ℕ}
     {H : Fin (m + 1) → Finset V} (hH : IsCyclicShellFacets 2 (m + 1) H) :
     IsLinealShellFacets 2 m (fun i : Fin m ↦ H i.castSucc) := by
-  rcases hH with ⟨hn, hk, hinj, hcard, hinter⟩
-  refine ⟨hn, by omega, hinj.comp (Fin.castSucc_injective _), fun i ↦ hcard i.castSucc,
-    fun i j hij ↦ ?_⟩
+  rcases isCyclicShellFacets_iff.mp hH with ⟨hn, hk, hinj, hcard, hinter⟩
+  refine isLinealShellFacets_iff.mpr
+    ⟨hn, by omega, hinj.comp (Fin.castSucc_injective _), fun i ↦ hcard i.castSucc,
+      fun i j hij ↦ ?_⟩
   have hc := hinter i.castSucc j.castSucc hij; have hj : j.1 < m := j.2
   simp only [Fin.val_castSucc] at hc; split_ifs at hc ⊢ <;> omega
 
@@ -1051,14 +1070,14 @@ private lemma cyc_filter_inter_eq {m n : ℕ} {V : Type*} [DecidableEq V]
     (i : Fin m) {c : ℕ} (hc : (if m = i.1 + 1 ∨ i.1 = 0 then 2 else 1) = c) :
     ((Finset.univ.filter fun r : Fin n ↦ f r ∈ H (Fin.last m)) ∩ M i).card = c :=
   (filter_inter_card_eq hfinj hfeq (by
-    have h := hH.2.2.2.2 i.castSucc (Fin.last m) (by simp)
+    have h := (isCyclicShellFacets_iff.mp hH).2.2.2.2 i.castSucc (Fin.last m) (by simp)
     simpa using h)).trans hc
 
 private lemma vertex_in_init_of_cyclic {V : Type*} [DecidableEq V] {m : ℕ}
     {H : Fin (m + 1) → Finset V} (hH : IsCyclicShellFacets 2 (m + 1) H)
     (hno_book : ∀ i j l : Fin (m + 1), i ≠ j → j ≠ l → i ≠ l → (H i ∩ H j ∩ H l).card ≤ 1)
     {v : V} (hv : ∃ i : Fin (m + 1), v ∈ H i) : ∃ i : Fin m, v ∈ H i.castSucc := by
-  rcases hH with ⟨_, hk, _, hcard, hinter⟩
+  rcases isCyclicShellFacets_iff.mp hH with ⟨_, hk, _, hcard, hinter⟩
   let A := H (Fin.last m) ∩ H ⟨0, by omega⟩; let B := H (Fin.last m) ∩ H ⟨m - 1, by omega⟩
   have hA : A.card = 2 := by
     have hc := hinter ⟨0, by omega⟩ (Fin.last m) (by simp; omega)
@@ -1243,13 +1262,13 @@ theorem classification_twoCyclicShell {V : Type*} [DecidableEq V] {k : ℕ}
     {H : Fin k → Finset V} (hH : IsCyclicShellFacets 2 k H)
     (hno_book : ∀ i j l : Fin k, i ≠ j → j ≠ l → i ≠ l → (H i ∩ H j ∩ H l).card ≤ 1) :
     SpansShell H (facets2CW k) ∨ SpansShell H facetsCE5 ∨ SpansShell H facetsCE6 := by
-  have hk3 : 3 ≤ k := hH.2.1
+  have hk3 : 3 ≤ k := (isCyclicShellFacets_iff.mp hH).2.1
   obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
   have hm2 : 2 ≤ m := by omega
   have hinit_V : ∀ {v : V}, (∃ i : Fin (m + 1), v ∈ H i) → ∃ i : Fin m, v ∈ H i.castSucc :=
     vertex_in_init_of_cyclic hH hno_book
   have hinit_mod := orderedModel2L_of_isLinealShellFacets (isLinealShellFacets_init_of_cyclic hH)
-  have hcard := hH.2.2.2.1
+  have hcard := (isCyclicShellFacets_iff.mp hH).2.2.2.1
   rcases hinit_mod with
     ⟨f, hfinj, (hfeq : ∀ i : Fin m, H i.castSucc = _)⟩ |
     ⟨hm4, f, hfinj, (hfeq : ∀ i : Fin m, H i.castSucc = _)⟩ |
@@ -1340,16 +1359,17 @@ theorem classification_twoCyclicShell_of_four_le {V : Type*} [DecidableEq V] {k 
     SpansShell H (facets2CW k) ∨ SpansShell H facetsCE5 ∨ SpansShell H facetsCE6 := by
   refine classification_twoCyclicShell hH fun i j l hij hjl hil ↦ ?_
   by_contra hgt
+  have hinter := (isCyclicShellFacets_iff.mp hH).2.2.2.2
   have h2 : ∀ a b : Fin k, a ≠ b → 2 ≤ (H a ∩ H b).card →
       b.1 = a.1 + 1 ∨ a.1 = b.1 + 1 ∨ (a.1 = 0 ∧ b.1 = k - 1) ∨ (b.1 = 0 ∧ a.1 = k - 1) := by
     intro a b hab hc2
     rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hab) with hlt | hgt'
-    · have hc := hH.2.2.2.2 a b hlt; split_ifs at hc with hcond
+    · have hc := hinter a b hlt; split_ifs at hc with hcond
       · rcases hcond with h1 | ⟨h2', h3'⟩
         · exact Or.inl h1
         · exact Or.inr (Or.inr (Or.inl ⟨h2', h3'⟩))
       · omega
-    · have hc := hH.2.2.2.2 b a hgt'; rw [Finset.inter_comm] at hc; split_ifs at hc with hcond
+    · have hc := hinter b a hgt'; rw [Finset.inter_comm] at hc; split_ifs at hc with hcond
       · rcases hcond with h1 | ⟨h2', h3'⟩
         · exact Or.inr (Or.inl h1)
         · exact Or.inr (Or.inr (Or.inr ⟨h2', h3'⟩))
@@ -1368,7 +1388,7 @@ theorem classification_twoCyclicShell_of_four_le {V : Type*} [DecidableEq V] {k 
 
 /-- Three-page book of triangles on `Fin 5` sharing edge `{0, 1}`: a $2$-cyclic shell with
 $k = 3$ facets falsifying the unguarded $2$-cyclic classification. -/
-def book2D : Fin 3 → Finset (Fin 5) :=
+@[expose] def book2D : Fin 3 → Finset (Fin 5) :=
   ![{0, 1, 2}, {0, 1, 3}, {0, 1, 4}]
 
 /-- The $2$-dimensional abstract simplicial complex on `Fin 5` spanned by `book2D`. -/
@@ -1383,7 +1403,7 @@ theorem isCyclicShellFacets_book2D : IsCyclicShellFacets 2 3 book2D := by
 
 /-- `complexBook2D` is a genuine $2$-cyclic shell on `Fin 5`. -/
 theorem isCyclicShell_complexBook2D : IsCyclicShell 2 complexBook2D 3 book2D :=
-  ⟨isCyclicShellFacets_book2D, rfl⟩
+  isCyclicShell_iff.mpr ⟨isCyclicShellFacets_book2D, rfl⟩
 
 /-- `book2D` covers all vertices of `Fin 5`. -/
 theorem book2D_covers : ∀ v : Fin 5, ∃ i : Fin 3, v ∈ book2D i := by

@@ -26,7 +26,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 Foundational finite-dimensional matrix spectral radius (`Matrix.perronRoot`), block-triangular
 spectral radius, positive-definite trace quadratic-growth bounds, primitive matrix power positivity,
 entrywise power decay (`lem:rho`), and layer-cake summation identities used in the formalization of
-`arXiv:2104.04181v1`.
+`arXiv:2104.04181v3`.
 
 ## Main declarations
 
@@ -237,7 +237,7 @@ end SpectralRadiusAlgebra
 
 section TraceAndMatrixPowers
 
-/-- Entrywise upper bound on powers of a square real matrix (`\label{lem:rho}`): for any `ε > 0`,
+/-- Entrywise upper bound on powers of a square real matrix (Lemma 6): for any `ε > 0`,
 there exists `κ > 0` such that `|(M ^ k) i j| < κ * (perronRoot M + ε) ^ k` for all `k ≥ 1`. -/
 theorem lemma_rho {ι : Type*} [Fintype ι] [DecidableEq ι]
     (M : Matrix ι ι ℝ) {ε : ℝ} (hε : 0 < ε) :

@@ -27,7 +27,7 @@ automatic smoothness of the conformal pressure `p` for `arXiv:2104.04801`.
   Section 3 (Definition 3.1).
 
 ## Formalization notes
-- See `Papers/arxiv-2104.04801/README.md` (`## Formalization Notes`).
+- See `README.md` (`## Formalization Notes`).
 -/
 
 public section

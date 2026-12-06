@@ -12,7 +12,7 @@ module
 
 public import Mathlib.Probability.Independence.Basic
 public import TauCeti.Probability.Distributions.Exponential.Basic
-public import TauCeti.Probability.Independence.DisjointBlocks
+import TauCeti.Probability.Independence.DisjointBlocks
 
 /-!
 # System Model and Rate/Power Allocation for Adaptive Coded-Caching
@@ -30,41 +30,42 @@ sub-packet `S(t) = α X₂(t) + √(1 - α²) X̃₁(t)` of length `L`, halving 
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.07234».CodedCachingParams`: system parameters `(λ₁, λ₂, P, R, R̃)` with
+- `Papers.arxiv_2103_07234.CodedCachingParams`: system parameters `(λ₁, λ₂, P, R, R̃)` with
   positivity and nonnegativity invariants, nonzero helper lemmas, and `paperBenchmark`.
-- `Papers.«arxiv-2103.07234».ResourceAllocation`: power-splitting parameter `α ∈ [0, 1]` and
+- `Papers.arxiv_2103_07234.ResourceAllocation`: power-splitting parameter `α ∈ [0, 1]` and
   sub-packet rates `(R₁, R₂, R̃₁, R̃₂)` with quadratic power-weight bounds.
-- `Papers.«arxiv-2103.07234».IsFeasibleAllocation`: rate-sum feasibility `R₁ + R₂ = 2R` and
+- `Papers.arxiv_2103_07234.IsFeasibleAllocation`: rate-sum feasibility `R₁ + R₂ = 2R` and
   `R̃₁ + R̃₂ = 2R̃`, together with `equalRateSplit`, `uniformPowerEqualRateSplit`, and
   `cornerRateSplit`.
-- `Papers.«arxiv-2103.07234».superimposedSignal`,
-  `Papers.«arxiv-2103.07234».superimposedSignal_power_weights`,
-  `Papers.«arxiv-2103.07234».ltReceivedSignal`, `Papers.«arxiv-2103.07234».htReceivedSignal`,
-  `Papers.«arxiv-2103.07234».sicResidualSignal`, `Papers.«arxiv-2103.07234».sicResidualSignal_eq`,
-  `Papers.«arxiv-2103.07234».htBackhaulLoadRatio`,
-  `Papers.«arxiv-2103.07234».rate_sum_of_natPartition`: physical signal relations, peak backhaul
+- `Papers.arxiv_2103_07234.superimposedSignal`,
+  `Papers.arxiv_2103_07234.superimposedSignal_power_weights`,
+  `Papers.arxiv_2103_07234.ltReceivedSignal`, `Papers.arxiv_2103_07234.htReceivedSignal`,
+  `Papers.arxiv_2103_07234.sicResidualSignal`, `Papers.arxiv_2103_07234.sicResidualSignal_eq`,
+  `Papers.arxiv_2103_07234.htBackhaulLoadRatio`,
+  `Papers.arxiv_2103_07234.rate_sum_of_natPartition`: physical signal relations, peak backhaul
   load ratio, and nat-partition rate conservation.
-- `Papers.«arxiv-2103.07234».RayleighFadingNetwork`: probability space carrying independent
+- `Papers.arxiv_2103_07234.RayleighFadingNetwork`: probability space carrying independent
   exponential channel gains `g₁ᴸᵀ, g₁ᴴᵀ ~ Exp(λ₁)` and `g₂ᴸᵀ, g₂ᴴᵀ ~ Exp(λ₂)`, independence
   and almost-sure positivity lemmas, and the explicit product-measure realization
-  `Papers.«arxiv-2103.07234».canonicalRayleighNetwork`.
+  `Papers.arxiv_2103_07234.canonicalRayleighNetwork`.
 
 ## Source correspondence
 
-- Section II (`\label{eq:eqLT}`, `\label{eq:eqHT}`): `CodedCachingParams`, `ResourceAllocation`,
+- Section II (Eqs. (1)–(2), `main.tex:503–519`): `CodedCachingParams`, `ResourceAllocation`,
   `superimposedSignal`, `superimposedSignal_power_weights`, `ltReceivedSignal`,
   `htReceivedSignal`, `htBackhaulLoadRatio`, `RayleighFadingNetwork`, `canonicalRayleighNetwork`.
-- Section III (`\label{eq:eqbitpart}`, `\label{eq:eqratepart}`, `\label{Eqsic1}`):
-  `IsFeasibleAllocation`, `equalRateSplit`, `uniformPowerEqualRateSplit`, `cornerRateSplit`,
-  `sicResidualSignal`, `sicResidualSignal_eq`, `rate_sum_of_natPartition`.
-- Section IV: `paperBenchmark` (`λ₁ = 1`, `λ₂ = 1 / 10`, `P = 10`, `R = R̃ = 1`).
+- Section III (Eqs. (3)–(4) and (6), `main.tex:528–541, 551–553`): `IsFeasibleAllocation`,
+  `equalRateSplit`, `uniformPowerEqualRateSplit`, `cornerRateSplit`, `sicResidualSignal`,
+  `sicResidualSignal_eq`, `rate_sum_of_natPartition`.
+- Section IV (`main.tex:653–663`): `paperBenchmark` (`λ₁ = 1`, `λ₂ = 1 / 10`, `P = 10`,
+  `R = R̃ = 1`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -118,7 +119,7 @@ end CodedCachingParams
 export CodedCachingParams (lambda1_ne_zero lambda2_ne_zero power_ne_zero)
 
 /-- Benchmark parameter configuration (`λ₁ = 1`, `λ₂ = 1 / 10`, `P = 10`, `R = R̃ = 1` npcu). -/
-def paperBenchmark : CodedCachingParams where
+@[expose] def paperBenchmark : CodedCachingParams where
   lambda1 := 1
   lambda2 := 1 / 10
   power := 10
@@ -184,7 +185,8 @@ export ResourceAllocation
 
 /-- Feasibility predicate for a resource allocation `alloc` relative to `params`: the sub-packet
 rates satisfy `R₁ + R₂ = 2R` and `R̃₁ + R̃₂ = 2R̃`. -/
-def IsFeasibleAllocation (params : CodedCachingParams) (alloc : ResourceAllocation) : Prop :=
+@[expose] def IsFeasibleAllocation
+    (params : CodedCachingParams) (alloc : ResourceAllocation) : Prop :=
   alloc.r11 + alloc.r12 = 2 * params.rate1 ∧ alloc.r21 + alloc.r22 = 2 * params.rate2
 
 /-- Definitional unfolding of `IsFeasibleAllocation`. -/
@@ -194,15 +196,15 @@ lemma isFeasibleAllocation_def (params : CodedCachingParams) (alloc : ResourceAl
   rfl
 
 /-- Characterization of feasible rate-and-power allocations. -/
-@[simp, grind =]
+@[grind =]
 theorem isFeasibleAllocation_iff (params : CodedCachingParams) (alloc : ResourceAllocation) :
     IsFeasibleAllocation params alloc ↔
       alloc.r11 + alloc.r12 = 2 * params.rate1 ∧ alloc.r21 + alloc.r22 = 2 * params.rate2 :=
-  .rfl
+  Iff.of_eq (isFeasibleAllocation_def params alloc)
 
 /-- Equal sub-packet rate split `(R, R, R̃, R̃)` paired with an arbitrary power coefficient
 `α ∈ [0, 1]`. -/
-def equalRateSplit (params : CodedCachingParams) (alpha : ℝ)
+@[expose] def equalRateSplit (params : CodedCachingParams) (alpha : ℝ)
     (h0 : 0 ≤ alpha) (h1 : alpha ≤ 1) : ResourceAllocation where
   alpha := alpha
   r11 := params.rate1
@@ -221,11 +223,12 @@ theorem isFeasibleAllocation_equalRateSplit (params : CodedCachingParams) (alpha
     (h0 : 0 ≤ alpha) (h1 : alpha ≤ 1) :
     IsFeasibleAllocation params (equalRateSplit params alpha h0 h1) := by
   rw [isFeasibleAllocation_iff]
-  constructor <;> dsimp [equalRateSplit] <;> ring
+  dsimp [equalRateSplit]
+  exact ⟨(two_mul params.rate1).symm, (two_mul params.rate2).symm⟩
 
 /-- Non-adaptive baseline combining uniform power allocation `α = √2 / 2` with equal rate
 splitting `(R, R, R̃, R̃)`. -/
-def uniformPowerEqualRateSplit (params : CodedCachingParams) : ResourceAllocation :=
+@[expose] def uniformPowerEqualRateSplit (params : CodedCachingParams) : ResourceAllocation :=
   equalRateSplit params (Real.sqrt 2 / 2) (by positivity)
     (by
       rw [div_le_one (by norm_num)]
@@ -238,7 +241,7 @@ theorem isFeasibleAllocation_uniformPowerEqualRateSplit (params : CodedCachingPa
 
 /-- Corner rate allocation `(2R, 0, 0, 2R̃)` concentrating all rate on the low-traffic phase,
 paired with an arbitrary power coefficient `α ∈ [0, 1]`. -/
-def cornerRateSplit (params : CodedCachingParams) (alpha : ℝ)
+@[expose] def cornerRateSplit (params : CodedCachingParams) (alpha : ℝ)
     (h0 : 0 ≤ alpha) (h1 : alpha ≤ 1) : ResourceAllocation where
   alpha := alpha
   r11 := 2 * params.rate1
@@ -257,13 +260,14 @@ theorem isFeasibleAllocation_cornerRateSplit (params : CodedCachingParams) (alph
     (h0 : 0 ≤ alpha) (h1 : alpha ≤ 1) :
     IsFeasibleAllocation params (cornerRateSplit params alpha h0 h1) := by
   rw [isFeasibleAllocation_iff]
-  constructor <;> dsimp [cornerRateSplit] <;> ring
+  dsimp [cornerRateSplit]
+  exact ⟨add_zero (2 * params.rate1), zero_add (2 * params.rate2)⟩
 
 /-! ### Physical signal model and rate conservation -/
 
 /-- Superimposed broadcast signal `S(t) = α X₂(t) + √(1 - α²) X̃₁(t)` transmitted during the
 high-traffic delivery phase. -/
-def superimposedSignal (alloc : ResourceAllocation) (x2 x1Tilde : ℝ) : ℝ :=
+@[expose] def superimposedSignal (alloc : ResourceAllocation) (x2 x1Tilde : ℝ) : ℝ :=
   alloc.alpha * x2 + Real.sqrt (1 - alloc.alpha ^ 2) * x1Tilde
 
 /-- Definitional unfolding of `superimposedSignal`. -/
@@ -281,7 +285,7 @@ theorem superimposedSignal_power_weights (alloc : ResourceAllocation) :
 
 /-- Received signal `Yᴸᵀ(t) = √P h x(t) + z(t)` on a single sub-packet link during the
 low-traffic placement phase. -/
-def ltReceivedSignal (params : CodedCachingParams) (h x z : ℝ) : ℝ :=
+@[expose] def ltReceivedSignal (params : CodedCachingParams) (h x z : ℝ) : ℝ :=
   Real.sqrt params.power * h * x + z
 
 /-- Definitional unfolding of `ltReceivedSignal`. -/
@@ -290,7 +294,7 @@ lemma ltReceivedSignal_def (params : CodedCachingParams) (h x z : ℝ) :
   rfl
 
 /-- Received signal `Yᴴᵀ(t) = √P h S(t) + z(t)` during the high-traffic delivery phase. -/
-def htReceivedSignal (params : CodedCachingParams) (alloc : ResourceAllocation)
+@[expose] def htReceivedSignal (params : CodedCachingParams) (alloc : ResourceAllocation)
     (h x2 x1Tilde z : ℝ) : ℝ :=
   Real.sqrt params.power * h * superimposedSignal alloc x2 x1Tilde + z
 
@@ -303,7 +307,7 @@ lemma htReceivedSignal_def (params : CodedCachingParams) (alloc : ResourceAlloca
 
 /-- Post-SIC residual signal obtained by subtracting the decoded interference contribution
 `√P h √(1 - α²) X̃₁(t)` from the high-traffic received signal `Yᴴᵀ(t)`. -/
-def sicResidualSignal (params : CodedCachingParams) (alloc : ResourceAllocation)
+@[expose] def sicResidualSignal (params : CodedCachingParams) (alloc : ResourceAllocation)
     (h yHT x1Tilde : ℝ) : ℝ :=
   yHT - Real.sqrt params.power * h * Real.sqrt (1 - alloc.alpha ^ 2) * x1Tilde
 
@@ -320,13 +324,14 @@ theorem sicResidualSignal_eq (params : CodedCachingParams) (alloc : ResourceAllo
     (h x2 x1Tilde z : ℝ) :
     sicResidualSignal params alloc h (htReceivedSignal params alloc h x2 x1Tilde z) x1Tilde =
       Real.sqrt params.power * h * alloc.alpha * x2 + z := by
-  simp only [sicResidualSignal, htReceivedSignal, superimposedSignal]
+  rw [sicResidualSignal_def params alloc, htReceivedSignal_def params alloc,
+    superimposedSignal_def alloc]
   ring
 
 /-- Ratio `L / (2L) = 1 / 2` of high-traffic backhaul transmissions under coded-caching (one
 superimposed sub-packet of length `L`) to uncoded delivery (two sub-packets of total length
 `2L`). -/
-def htBackhaulLoadRatio : ℝ := 1 / 2
+@[expose] def htBackhaulLoadRatio : ℝ := 1 / 2
 
 /-- Definitional unfolding of `htBackhaulLoadRatio`. -/
 lemma htBackhaulLoadRatio_def : htBackhaulLoadRatio = 1 / 2 :=
@@ -381,14 +386,16 @@ structure RayleighFadingNetwork (params : CodedCachingParams) (Ω : Type*)
   /-- Mutual independence of the four channel power gains `(g₁ᴸᵀ, g₁ᴴᵀ, g₂ᴸᵀ, g₂ᴴᵀ)`. -/
   indep : ProbabilityTheory.iIndepFun (![g1LT, g1HT, g2LT, g2HT] : Fin 4 → Ω → ℝ) prob
 
-instance (params : CodedCachingParams) (Ω : Type*) [MeasurableSpace Ω]
-    (net : RayleighFadingNetwork params Ω) :
+scoped instance instIsProbabilityMeasure (params : CodedCachingParams) (Ω : Type*)
+    [MeasurableSpace Ω] (net : RayleighFadingNetwork params Ω) :
     IsProbabilityMeasure net.prob :=
   net.isProbability
 
 namespace RayleighFadingNetwork
 
 section
+
+open TauCeti.Probability (ae_pos_of_hasLaw_expMeasure)
 
 variable {params : CodedCachingParams} {Ω : Type*} [MeasurableSpace Ω]
 
@@ -435,22 +442,22 @@ theorem probReal_inter_cache1_cache2 (net : RayleighFadingNetwork params Ω)
 /-- Almost-sure positivity of `g₁ᴸᵀ`. -/
 theorem ae_pos_g1LT (net : RayleighFadingNetwork params Ω) :
     ∀ᵐ ω ∂net.prob, 0 < net.g1LT ω :=
-  TauCeti.Probability.ae_pos_of_hasLaw_expMeasure net.law_g1LT
+  ae_pos_of_hasLaw_expMeasure net.law_g1LT
 
 /-- Almost-sure positivity of `g₁ᴴᵀ`. -/
 theorem ae_pos_g1HT (net : RayleighFadingNetwork params Ω) :
     ∀ᵐ ω ∂net.prob, 0 < net.g1HT ω :=
-  TauCeti.Probability.ae_pos_of_hasLaw_expMeasure net.law_g1HT
+  ae_pos_of_hasLaw_expMeasure net.law_g1HT
 
 /-- Almost-sure positivity of `g₂ᴸᵀ`. -/
 theorem ae_pos_g2LT (net : RayleighFadingNetwork params Ω) :
     ∀ᵐ ω ∂net.prob, 0 < net.g2LT ω :=
-  TauCeti.Probability.ae_pos_of_hasLaw_expMeasure net.law_g2LT
+  ae_pos_of_hasLaw_expMeasure net.law_g2LT
 
 /-- Almost-sure positivity of `g₂ᴴᵀ`. -/
 theorem ae_pos_g2HT (net : RayleighFadingNetwork params Ω) :
     ∀ᵐ ω ∂net.prob, 0 < net.g2HT ω :=
-  TauCeti.Probability.ae_pos_of_hasLaw_expMeasure net.law_g2HT
+  ae_pos_of_hasLaw_expMeasure net.law_g2HT
 
 end
 
@@ -477,7 +484,7 @@ private lemma isProbabilityMeasure_canonicalRayleighMeasures
 
 /-- Canonical product-measure construction of a `RayleighFadingNetwork` on `Fin 4 → ℝ` for any
 system parameters `params`, establishing joint non-vacuity of the channel model. -/
-def canonicalRayleighNetwork (params : CodedCachingParams) :
+@[expose] def canonicalRayleighNetwork (params : CodedCachingParams) :
     RayleighFadingNetwork params (Fin 4 → ℝ) where
   prob := MeasureTheory.Measure.pi
     ![ProbabilityTheory.expMeasure params.lambda1,

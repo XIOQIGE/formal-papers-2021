@@ -20,10 +20,10 @@ characterizations (`Le:ProjProperty`) in Section 2.1 (lines 269–353) of O. P. 
 M. V. Lemes, and L. F. Prudente, *"On the inexact scaled gradient projection method"*
 (`arXiv:2106.04786v1`), covering:
 
-- Repaired neighborhood inclusion `ball_subset_inexactProjR_of_bounded` (`le:epsi`, incorporating
-  $\sqrt{\mu}\,\mathrm{diam}\,C$ and $\varepsilon < 1$) and
-  `exists_inexactProjP_subset_inexactProjR` (`le:pcr`).
-- Descent and stationarity characterizations of inexact projections (`Le:ProjProperty` (i)–(iii)):
+- Repaired neighborhood inclusion `ball_subset_inexactProjR_of_bounded` (Lemma 7, Eq. (10),
+  incorporating $\sqrt{\mu}\,\mathrm{diam}\,C$ without requiring $\varepsilon < 1$) and
+  `exists_inexactProjP_subset_inexactProjR` (Proposition 8).
+- Descent and stationarity characterizations of inexact projections (Lemma 9 (i)–(iii)):
   `inner_gradient_sub_le_of_mem_inexactProjP`,
   `inner_gradient_sub_le_neg_weightedNorm_sq`,
   `isStationaryPoint_iff_self_mem_inexactProjP`,
@@ -43,22 +43,23 @@ M. V. Lemes, and L. F. Prudente, *"On the inexact scaled gradient projection met
 ## Source correspondence
 
 - `SGPMNonMon4Junho2021.tex` (`arXiv:2106.04786v1`), Section 2.1:
-  - `` (lines 269–317): `ball_subset_inexactProjR_of_bounded` (repaired).
-  - `` (lines 318–323): `exists_inexactProjP_subset_inexactProjR`.
-  - `` (lines 325–352): `inner_gradient_sub_le_of_mem_inexactProjP`,
+  - Lemma 7, Eq. (10) (`SGPMNonMon4Junho2021.tex:269–317`): `ball_subset_inexactProjR_of_bounded`
+    (repaired).
+  - Proposition 8 (`SGPMNonMon4Junho2021.tex:318–323`): `exists_inexactProjP_subset_inexactProjR`.
+  - Lemma 9 (`SGPMNonMon4Junho2021.tex:325–352`): `inner_gradient_sub_le_of_mem_inexactProjP`,
     `inner_gradient_sub_le_neg_weightedNorm_sq`, `isStationaryPoint_iff_self_mem_inexactProjP`,
     `inner_gradient_sub_neg_of_not_isStationaryPoint`, `isStationaryPoint_of_nonneg_inner_gradient`.
 
 ## Formalization Notes
 
-- Lemma `` (line 272): the denominator in `\eqref{eq:epsi}` omits the scaling
-  factor $\sqrt{\mu}$ on $\mathrm{diam}\,C$ needed in line 290 when bounding $D$-norms by
-  Euclidean diameter for $\mu > 1$. Formalized with $\sqrt{\mu}\,\mathrm{diam}\,C$ (and without
-  needing $\varepsilon < 1$, by bounding $\langle D(p - w), z - w \rangle$ directly via
+- Lemma 7, Eq. (10) (`SGPMNonMon4Junho2021.tex:271–273`): the denominator omits the scaling
+  factor $\sqrt{\mu}$ on $\mathrm{diam}\,C$ needed at `SGPMNonMon4Junho2021.tex:290` when bounding
+  $D$-norms by Euclidean diameter for $\mu > 1$. Formalized with $\sqrt{\mu}\,\mathrm{diam}\,C$
+  (and without needing $\varepsilon < 1$, by bounding $\langle D(p - w), z - w \rangle$ directly via
   $\|z - w\|_D \le \sqrt{\mu}\,\mathrm{diam}\,C$).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped BigOperators InnerProductSpace Matrix MatrixOrder RealInnerProductSpace
@@ -121,7 +122,7 @@ theorem ball_subset_inexactProjR_of_bounded {μ : ℝ} (hμ : 1 ≤ μ)
     have hnn2 : 0 ≤ γ * ε ^ 2 := mul_nonneg hγ_pos.le (sq_nonneg ε)
     linarith
   intro w ⟨hw_mem, hw_ball⟩
-  refine ⟨hw_mem, fun z hz_mem ↦ ?_⟩
+  refine mem_inexactProjR_iff.mpr ⟨hw_mem, fun z hz_mem ↦ ?_⟩
   have hinner_split :
       ⟪D.toEuclideanLin (v - w), z - w⟫_ℝ =
         ⟪D.toEuclideanLin (v - p), z - p⟫_ℝ +
@@ -360,8 +361,8 @@ theorem isStationaryPoint_iff_self_mem_inexactProjP {μ : ℝ} (hμ : 1 ≤ μ)
   · intro hstat
     have hx_proj : x = exactProj C D z :=
       (exactProj_eq_iff_vi hμ hD hC_ne hC_closed hC_conv z x).mpr
-        ⟨hx, fun y hy ↦ (hz_vi y hy).mpr (hstat.2 y hy)⟩
-    refine ⟨hx, ?_⟩
+        ⟨hx, fun y hy ↦ (hz_vi y hy).mpr ((isStationaryPoint_iff.mp hstat).2 y hy)⟩
+    refine mem_inexactProjP_iff.mpr ⟨hx, ?_⟩
     rw [← hx_proj]
     linarith
   · intro hx_mem
@@ -378,7 +379,7 @@ theorem isStationaryPoint_iff_self_mem_inexactProjP {μ : ℝ} (hμ : 1 ≤ μ)
     have hx_proj : x = exactProj C D z :=
       (exactProj_eq_iff_isMinOn hμ hD hC_ne hC_closed hC_conv z x).mpr ⟨hx, hmin⟩
     have hvi := (exactProj_eq_iff_vi hμ hD hC_ne hC_closed hC_conv z x).mp hx_proj
-    exact ⟨hx, fun y hy ↦ (hz_vi y hy).mp (hvi.2 y hy)⟩
+    exact isStationaryPoint_iff.mpr ⟨hx, fun y hy ↦ (hz_vi y hy).mp (hvi.2 y hy)⟩
 
 /-- Strict descent direction at a nonstationary point: if `x ∈ C` is nonstationary, then any
 inexact projection `w ∈ inexactProjP C D ζ x (x - α • D⁻¹.toEuclideanLin (gradient f x))`

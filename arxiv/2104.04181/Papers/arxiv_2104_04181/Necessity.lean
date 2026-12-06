@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wanchun Liu, Daniel E. Quevedo, Karl H.
    Johansson, Branka Vucetic, Yonghui Li, "Stability Conditions for Remote State Estimation of
-   Multiple Systems over Multiple Markov Fading Channels", arXiv:2104.04181 (v1),
+   Multiple Systems over Multiple Markov Fading Channels", arXiv:2104.04181 (v3),
    https://arxiv.org/abs/2104.04181. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,65 +14,67 @@ module
 public import PaperLib.Probability.MarkovChain.Unichain
 public import Papers.arxiv_2104_04181.MarkovMarginals
 
+import Papers.arxiv_2104_04181.MatrixPrelims
+
 /-!
 # Necessity of the Spectral Stability Condition and Estimation-Cycle Analysis
 
-Section 3.2 estimation-cycle constructs $\mathbf{\Xi}(j)$ (`\ref{eq:Xi}`),
-$\tilde{\mathbf{\Xi}}(j)$ (`\ref{eq:Xi0}`), and the pre-cycle transition matrix $\mathbf{G}$
-(`\ref{lem:G}`), Type-I and Type-II policy classification (`Definition 2`), the sharp unichain
-characterization of $\mathbf{G}$ and zero-column stationary support (`\ref{lem:G}`, `Remark 2`),
-the renewal-reward cycle cost equivalences (`\ref{lem:C_only}`), and the unconditional necessity
-of $\rho_{\max}^2 \lambda_\infty < 1$ for mean-square stability (`\ref{theo:main}`).
+Section 3.2 estimation-cycle constructs $\mathbf{\Xi}(j)$ (`Eq. (31)`),
+$\tilde{\mathbf{\Xi}}(j)$ (`Eq. (30)`), and the pre-cycle transition matrix $\mathbf{G}$
+(`Lemma 2`), Type-I and Type-II policy classification (`Definition 2`), the sharp unichain
+characterization of $\mathbf{G}$ and zero-column stationary support (`Lemma 2`, `Remark 2`),
+the renewal-reward cycle cost equivalences (`Lemma 3`), and the unconditional necessity
+of $\rho_{\max}^2 \lambda_\infty < 1$ for mean-square stability (`Theorem 1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2104.04181».xiMat`, `Papers.«arxiv-2104.04181».tildeXiMat`: error-run matrix
-  product $\mathbf{\Xi}(j)$ (`\ref{eq:Xi}`) and cycle-absorption matrix
-  $\tilde{\mathbf{\Xi}}(j)$ (`\ref{eq:Xi0}`).
-- `Papers.«arxiv-2104.04181».sum_range_tildeXiMat_add_xiMat`,
-  `Papers.«arxiv-2104.04181».preCycleMat`: probability conservation telescoping identity and
-  pre-cycle state transition matrix $\mathbf{G}$ (`\ref{lem:G}`).
-- `Papers.«arxiv-2104.04181».IsTypeIPolicy`, `Papers.«arxiv-2104.04181».IsTypeIIPolicy`,
-  `Papers.«arxiv-2104.04181».isTypeIPolicy_or_isTypeIIPolicy`,
-  `Papers.«arxiv-2104.04181».IsTypeIIPolicy.isStochasticMatrix_preCycleMat`: classification of
+- `Papers.arxiv_2104_04181.xiMat`, `Papers.arxiv_2104_04181.tildeXiMat`: error-run matrix
+  product $\mathbf{\Xi}(j)$ (`Eq. (31)`) and cycle-absorption matrix
+  $\tilde{\mathbf{\Xi}}(j)$ (`Eq. (30)`).
+- `Papers.arxiv_2104_04181.sum_range_tildeXiMat_add_xiMat`,
+  `Papers.arxiv_2104_04181.preCycleMat`: probability conservation telescoping identity and
+  pre-cycle state transition matrix $\mathbf{G}$ (`Lemma 2`).
+- `Papers.arxiv_2104_04181.IsTypeIPolicy`, `Papers.arxiv_2104_04181.IsTypeIIPolicy`,
+  `Papers.arxiv_2104_04181.isTypeIPolicy_or_isTypeIIPolicy`,
+  `Papers.arxiv_2104_04181.IsTypeIIPolicy.isStochasticMatrix_preCycleMat`: classification of
   AoI-dependent channel-selection rules (`Definition 2`) and row-stochasticity of $\mathbf{G}$
   under Type-II policies.
-- `Papers.«arxiv-2104.04181».isStationaryMeasure_iff_sub_one_transpose_mulVec_eq_zero`,
-  `Papers.«arxiv-2104.04181».lemma_G_unichain_repaired`,
-  `Papers.«arxiv-2104.04181».remark_2_preCycleMat_zero_col`: sharp unichain repair of Lemma 2
-  (`\ref{lem:G}`) and compiled Remark 2 (`draft_v1.tex` L511–536).
-- `Papers.«arxiv-2104.04181».avgCycleLen`, `Papers.«arxiv-2104.04181».avgCycleCost`,
-  `Papers.«arxiv-2104.04181».cycleRenewalRatio`,
-  `Papers.«arxiv-2104.04181».lemma_C_only`,
-  `Papers.«arxiv-2104.04181».lemma_C_only_of_one_le_perronRoot`,
-  `Papers.«arxiv-2104.04181».lemma_C_only_of_one_lt_perronRoot`: finite-mean-cycle and
-  unconditional unstable-process renewal equivalences (`\ref{lem:C_only}`).
-- `Papers.«arxiv-2104.04181».theorem_1_necessity`: unconditional necessity of
-  $\rho_{\max}^2 \lambda_\infty < 1$ for `IsStableUnder` (`\ref{theo:main}`).
+- `Papers.arxiv_2104_04181.isStationaryMeasure_iff_sub_one_transpose_mulVec_eq_zero`,
+  `Papers.arxiv_2104_04181.lemma_G_unichain_repaired`,
+  `Papers.arxiv_2104_04181.remark_2_preCycleMat_zero_col`: sharp unichain repair of Lemma 2
+  (`Lemma 2`) and compiled Remark 2 (`draft_v1.tex` L562–587).
+- `Papers.arxiv_2104_04181.avgCycleLen`, `Papers.arxiv_2104_04181.avgCycleCost`,
+  `Papers.arxiv_2104_04181.cycleRenewalRatio`,
+  `Papers.arxiv_2104_04181.lemma_C_only`,
+  `Papers.arxiv_2104_04181.lemma_C_only_of_one_le_perronRoot`,
+  `Papers.arxiv_2104_04181.lemma_C_only_of_one_lt_perronRoot`: finite-mean-cycle and
+  unconditional unstable-process renewal equivalences (`Lemma 3`).
+- `Papers.arxiv_2104_04181.theorem_1_necessity`: unconditional necessity of
+  $\rho_{\max}^2 \lambda_\infty < 1$ for `IsStableUnder` (`Theorem 1`).
 
 ## Source correspondence
 
-- `\label{eq:Xi}`, `\label{eq:Xi0}`, `\label{lem:G}`, `Remark 2` (`draft_v1.tex` L511–536):
+- `Eq. (31)`, `Eq. (30)`, `Lemma 2`, `Remark 2` (`draft_v1.tex` L562–587):
   `xiMat`, `tildeXiMat`, `sum_range_tildeXiMat_add_xiMat`, `preCycleMat`,
   `preCycleMat_isRowSubstochastic`, `IsTypeIIPolicy.isStochasticMatrix_preCycleMat`,
   `isStationaryMeasure_iff_sub_one_transpose_mulVec_eq_zero`, `lemma_G_unichain_repaired`,
   `remark_2_preCycleMat_zero_col`.
 - `Definition 2`: `IsTypeIPolicy`, `IsTypeIIPolicy`, `isTypeIPolicy_or_isTypeIIPolicy`.
-- `\label{lem:C_only}` (`draft_v1.tex` L580–583): `avgCycleLen`, `avgCycleCost`,
+- `Lemma 3` (`draft_v1.tex` L631–634): `avgCycleLen`, `avgCycleCost`,
   `avgCycleCost_eq_top_of_avgCycleLen_eq_top`, `cycleRenewalRatio`, `lemma_C_only`,
   `lemma_C_only_of_one_le_perronRoot`, `lemma_C_only_of_one_lt_perronRoot`.
-- `\label{theo:main}` (necessity): `theorem_1_necessity`.
+- `Theorem 1` (necessity): `theorem_1_necessity`.
 
 ## Formalization notes
 
-See `README.md#formalization-notes`: `lemma_G_unichain_repaired` sharpens `\ref{lem:G}` under
+See `README.md#formalization-notes`: `lemma_G_unichain_repaired` sharpens `Lemma 2` under
 `(preCycleMat ch v).IsUnichain`, `lemma_C_only` / `lemma_C_only_of_one_lt_perronRoot` sharpen
-`\ref{lem:C_only}`, and `theorem_1_necessity` bypasses the flawed `\ref{lem:tech}` (`Lemma 5`) and
-`\ref{lem:G}` ergodicity claims via `bellmanOp`, `primitive_exists_pow_pos`, and
+`Lemma 3`, and `theorem_1_necessity` bypasses the flawed `Lemma 5` (`Lemma 5`) and
+`Lemma 2` ergodicity claims via `bellmanOp`, `primitive_exists_pow_pos`, and
 `lemma_c_lower_sum`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_04181
 
@@ -82,7 +84,7 @@ open scoped ENNReal
 section CycleMatricesAndPolicies
 
 /-- Cumulative packet-error transition matrix $\mathbf{\Xi}(j) = \prod_{i=1}^j \mathbf{E}(v(i))$
-after $j$ consecutive packet failures (`\ref{eq:Xi}`). -/
+after $j$ consecutive packet failures (`Eq. (31)`). -/
 def xiMat {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (v : ℕ → (S → Fin M)) : ℕ → Matrix S S ℝ
   | 0 => 1
@@ -91,22 +93,22 @@ def xiMat {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
 @[simp]
 lemma xiMat_zero {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (v : ℕ → (S → Fin M)) :
-    xiMat ch v 0 = 1 := rfl
+    xiMat ch v 0 = 1 := by rfl
 
 @[simp]
 lemma xiMat_succ {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (v : ℕ → (S → Fin M)) (j : ℕ) :
-    xiMat ch v (j + 1) = xiMat ch v j * errMatrix ch (v j) := rfl
+    xiMat ch v (j + 1) = xiMat ch v j * errMatrix ch (v j) := by rfl
 
 /-- First-success cycle transition matrix
-$\tilde{\mathbf{\Xi}}(j) = \mathbf{\Xi}(j)\tilde{\mathbf{E}}(v(j))$ (`\ref{eq:Xi0}`). -/
+$\tilde{\mathbf{\Xi}}(j) = \mathbf{\Xi}(j)\tilde{\mathbf{E}}(v(j))$ (`Eq. (30)`). -/
 def tildeXiMat {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (v : ℕ → (S → Fin M)) (j : ℕ) : Matrix S S ℝ :=
   xiMat ch v j * succMatrix ch (v j)
 
 lemma tildeXiMat_def {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (v : ℕ → (S → Fin M)) (j : ℕ) :
-    tildeXiMat ch v j = xiMat ch v j * succMatrix ch (v j) := rfl
+    tildeXiMat ch v j = xiMat ch v j * succMatrix ch (v j) := by rfl
 
 /-- `xiMat ch v j` coincides with the finite word product
 `wordProduct ch (fun i : Fin j ↦ v i.1)`. -/
@@ -114,7 +116,7 @@ theorem xiMat_eq_wordProduct {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (v : ℕ → (S → Fin M)) (j : ℕ) :
     xiMat ch v j = wordProduct ch (fun i : Fin j ↦ v i.1) := by
   induction j with
-  | zero => simp [wordProduct_zero]
+  | zero => rw [xiMat_zero ch, wordProduct_zero ch]
   | succ j ih =>
     rw [xiMat_succ, ih, wordProduct_snoc]
     rfl
@@ -214,14 +216,14 @@ theorem tsum_matSum_tildeXiMat_le_one {S : Type*} [Fintype S] [DecidableEq S] {M
   linarith [sum_range_tildeXiMat_add_xiMat ch v m T]
 
 /-- Pre-cycle channel state transition matrix
-$\mathbf{G} = \sum_{k=0}^\infty \tilde{\mathbf{\Xi}}(k)$ (`\ref{lem:G}`). -/
+$\mathbf{G} = \sum_{k=0}^\infty \tilde{\mathbf{\Xi}}(k)$ (`Lemma 2`). -/
 noncomputable def preCycleMat {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (v : ℕ → (S → Fin M)) : Matrix S S ℝ :=
   fun i j ↦ ∑' k : ℕ, tildeXiMat ch v k i j
 
 lemma preCycleMat_apply {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (v : ℕ → (S → Fin M)) (i j : S) :
-    preCycleMat ch v i j = ∑' k : ℕ, tildeXiMat ch v k i j := rfl
+    preCycleMat ch v i j = ∑' k : ℕ, tildeXiMat ch v k i j := by rfl
 
 private lemma summable_tildeXiMat_entry {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (v : ℕ → (S → Fin M)) (i j : S) :
@@ -239,7 +241,7 @@ theorem preCycleMat_nonneg {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     0 ≤ preCycleMat ch v i j :=
   tsum_nonneg fun k ↦ tildeXiMat_nonneg ch v k i j
 
-/-- `preCycleMat ch v` is row-substochastic (`\ref{lem:G}`). -/
+/-- `preCycleMat ch v` is row-substochastic (`Lemma 2`). -/
 theorem preCycleMat_isRowSubstochastic {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (v : ℕ → (S → Fin M)) :
     (preCycleMat ch v).IsRowSubstochastic := by
@@ -261,7 +263,7 @@ def IsTypeIPolicy {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
 
 lemma isTypeIPolicy_iff {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (v : ℕ → (S → Fin M)) :
-    IsTypeIPolicy ch v ↔ ∃ φbar : ℕ, ∀ φ : ℕ, φbar < φ → succMatrix ch (v φ) = 0 := Iff.rfl
+    IsTypeIPolicy ch v ↔ ∃ φbar : ℕ, ∀ φ : ℕ, φbar < φ → succMatrix ch (v φ) = 0 := by rfl
 
 /-- Type-II channel-selection rule (`Definition 2`): for every AoI threshold $\phi$, there exists
 a strictly larger AoI $\phi' > \phi$ with nonzero packet-success matrix
@@ -272,7 +274,7 @@ def IsTypeIIPolicy {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
 
 lemma isTypeIIPolicy_iff {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (v : ℕ → (S → Fin M)) :
-    IsTypeIIPolicy ch v ↔ ∀ φ : ℕ, ∃ φ' : ℕ, φ < φ' ∧ succMatrix ch (v φ') ≠ 0 := Iff.rfl
+    IsTypeIIPolicy ch v ↔ ∀ φ : ℕ, ∃ φ' : ℕ, φ < φ' ∧ succMatrix ch (v φ') ≠ 0 := by rfl
 
 /-- Every AoI-dependent channel-selection sequence is either Type-I or Type-II (`Definition 2`). -/
 theorem isTypeIPolicy_or_isTypeIIPolicy {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
@@ -314,7 +316,7 @@ private lemma matSum_rowProjMat_tildeXiMat_add {S : Type*} [Fintype S] [Decidabl
   exact Finset.sum_congr rfl fun x _ ↦ (Finset.mul_sum _ _ _).symm
 
 /-- Under any Type-II channel-selection rule (`Definition 2`), the pre-cycle state transition
-matrix `preCycleMat ch v` is row-stochastic (`\ref{lem:G}`). -/
+matrix `preCycleMat ch v` is row-stochastic (`Lemma 2`). -/
 theorem IsTypeIIPolicy.isStochasticMatrix_preCycleMat {S : Type*} [Fintype S] [DecidableEq S]
     [Nonempty S] {M : ℕ} (ch : MarkovFadingChannel S M) {v : ℕ → (S → Fin M)}
     (hv : IsTypeIIPolicy ch v) :
@@ -435,7 +437,7 @@ theorem IsTypeIIPolicy.isStochasticMatrix_preCycleMat {S : Type*} [Fintype S] [D
     exact (Summable.tsum_finsetSum fun j _ ↦ summable_tildeXiMat_entry ch v m j).symm
   rw [hswap, htsum]
 
-/-- Null-space characterization of stationary measures (`\ref{lem:G}`, `draft_v1.tex` L532):
+/-- Null-space characterization of stationary measures (`Lemma 2`, `draft_v1.tex` L583):
 `β` is stationary for `G` (`β ᵥ* G = β`) if and only if `(1 - G)ᵀ *ᵥ β = 0`. -/
 theorem isStationaryMeasure_iff_sub_one_transpose_mulVec_eq_zero
     {S : Type*} [Fintype S] [DecidableEq S] (G : Matrix S S ℝ) (β : S → ℝ) :
@@ -465,7 +467,7 @@ theorem isStationaryMeasure_iff_sub_one_transpose_mulVec_eq_zero
       exact Finset.sum_congr rfl fun i _ ↦ by ring
     linarith
 
-/-- Sharp unichain repair of **Lemma 2 (`\ref{lem:G}`, `draft_v1.tex` L511–533)**: whenever the
+/-- Sharp unichain repair of **Lemma 2** ( `draft_v1.tex` L562–584)**: whenever the
 pre-cycle transition matrix $\mathbf{G} = \mathtt{preCycleMat}\;\mathtt{ch}\;\mathtt{v}$ is
 unichain (`hU`), its restriction $\mathbf{G}'$ to the unique closed communicating class
 `hU.uniqueClosedClass` is irreducible and row-stochastic, $\mathbf{G}$ admits a unique stationary
@@ -540,7 +542,7 @@ theorem lemma_G_unichain_repaired {S : Type*} [Fintype S] [DecidableEq S] {M : �
     exact hclosed x.1 x.2 w fun hwC ↦
       hw (Finset.mem_map.mpr ⟨⟨w, hwC⟩, Finset.mem_univ _, rfl⟩)
 
-/-- **Remark 2 (`draft_v1.tex` L534–536)**: any channel state `j : S` whose column in
+/-- **Remark 2 (`draft_v1.tex` L585–587)**: any channel state `j : S` whose column in
 `preCycleMat ch v` vanishes (`∀ i, preCycleMat ch v i j = 0`, i.e., `j` cannot be entered as a
 post-success pre-cycle state) carries zero weight under every stationary measure of
 `preCycleMat ch v`, and when `(preCycleMat ch v).IsUnichain` holds, `j` lies outside
@@ -567,22 +569,22 @@ end CycleMatricesAndPolicies
 section CycleRenewalCost
 
 /-- Expected cycle length $\mathsf{E}[T] = \sum_{k=0}^\infty (k + 1)\,p(k)$ in `ℝ≥0∞` for a
-distribution `pdist` on cycle lengths $T = k + 1 \ge 1$ (`\ref{T}`). -/
+distribution `pdist` on cycle lengths $T = k + 1 \ge 1$ (`Eq. (36)`). -/
 noncomputable def avgCycleLen (pdist : ℕ → ℝ≥0∞) : ℝ≥0∞ :=
   ∑' k : ℕ, ((k + 1 : ℕ) : ℝ≥0∞) * pdist k
 
 lemma avgCycleLen_def (pdist : ℕ → ℝ≥0∞) :
-    avgCycleLen pdist = ∑' k : ℕ, ((k + 1 : ℕ) : ℝ≥0∞) * pdist k := rfl
+    avgCycleLen pdist = ∑' k : ℕ, ((k + 1 : ℕ) : ℝ≥0∞) * pdist k := by rfl
 
 /-- Expected cumulative cycle MSE $\mathsf{E}[C] = \sum_{k=0}^\infty g(k + 1)\,p(k)$ in `ℝ≥0∞`
-(`\ref{C}`). -/
+(`Eq. (37)`). -/
 noncomputable def avgCycleCost {l r : Type*} [Fintype l]
     (p : DiscreteLTI l r) (pdist : ℕ → ℝ≥0∞) : ℝ≥0∞ :=
   ∑' k : ℕ, ENNReal.ofReal (cycleCost p (k + 1)) * pdist k
 
 lemma avgCycleCost_def {l r : Type*} [Fintype l]
     (p : DiscreteLTI l r) (pdist : ℕ → ℝ≥0∞) :
-    avgCycleCost p pdist = ∑' k : ℕ, ENNReal.ofReal (cycleCost p (k + 1)) * pdist k := rfl
+    avgCycleCost p pdist = ∑' k : ℕ, ENNReal.ofReal (cycleCost p (k + 1)) * pdist k := by rfl
 
 /-- Any probability distribution supported on positive cycle lengths $k + 1 \ge 1$ has expected
 cycle length at least `1`. -/
@@ -595,7 +597,7 @@ theorem one_le_avgCycleLen {pdist : ℕ → ℝ≥0∞} (hsum : (∑' k : ℕ, p
   simpa using mul_le_mul_left h1 (pdist k)
 
 /-- Finiteness of the expected cycle cost implies finiteness of the expected cycle length
-(`\ref{lem:C_only}`). -/
+(`Lemma 3`). -/
 theorem avgCycleLen_lt_top_of_avgCycleCost_lt_top {l r : Type*} [Fintype l] [Nonempty l]
     (p : DiscreteLTI l r) {pdist : ℕ → ℝ≥0∞} (hC : avgCycleCost p pdist < ⊤) :
     avgCycleLen pdist < ⊤ := by
@@ -635,7 +637,7 @@ theorem avgCycleLen_lt_top_of_avgCycleCost_lt_top {l r : Type*} [Fintype l] [Non
   · rw [hT]
     exact ENNReal.zero_lt_top
 
-/-- Infinite expected cycle length forces infinite expected cycle cost (`\ref{lem:C_only}`,
+/-- Infinite expected cycle length forces infinite expected cycle cost (`Lemma 3`,
 contrapositive of `avgCycleLen_lt_top_of_avgCycleCost_lt_top`). -/
 theorem avgCycleCost_eq_top_of_avgCycleLen_eq_top {l r : Type*} [Fintype l] [Nonempty l]
     (p : DiscreteLTI l r) {pdist : ℕ → ℝ≥0∞} (hT : avgCycleLen pdist = ⊤) :
@@ -643,8 +645,8 @@ theorem avgCycleCost_eq_top_of_avgCycleLen_eq_top {l r : Type*} [Fintype l] [Non
   by_contra hne
   exact (avgCycleLen_lt_top_of_avgCycleCost_lt_top p (lt_top_iff_ne_top.mpr hne)).ne hT
 
-/-- Renewal-reward cycle equivalence under finite mean cycle length (`\ref{lem:C_only}`,
-`draft_v1.tex` L580–583): for any cycle-length probability distribution `pdist` with finite
+/-- Renewal-reward cycle equivalence under finite mean cycle length (`Lemma 3`,
+`draft_v1.tex` L631–634): for any cycle-length probability distribution `pdist` with finite
 expected cycle length `hT : avgCycleLen pdist < ⊤`, the ensemble ratio
 $\mathsf{E}[C]/\mathsf{E}[T]$ is finite if and only if $\mathsf{E}[C] < \infty$.
 (When `avgCycleLen pdist = ⊤` and $\rho(\mathbf{A}) < 1$, `avgCycleCost p pdist = ⊤` while the
@@ -668,8 +670,8 @@ theorem lemma_C_only {l r : Type*} [Fintype l]
 $J_{\mathrm{ren}} = \limsup_{K \to \infty}
 \frac{\sum_{k < K} g(k + 1)\,p(k)}{\sum_{k < K} (k + 1)\,p(k)}$ in `ℝ≥0∞`, coinciding with
 `avgCycleCost p pdist / avgCycleLen pdist` whenever `avgCycleLen pdist < ⊤` while avoiding the
-`⊤ / ⊤ = 0` division convention of `ℝ≥0∞` when `avgCycleLen pdist = ⊤` (`\ref{J2}`,
-`\ref{lem:C_only}`). -/
+`⊤ / ⊤ = 0` division convention of `ℝ≥0∞` when `avgCycleLen pdist = ⊤` (`Eq. (32)`,
+`Lemma 3`). -/
 noncomputable def cycleRenewalRatio {l r : Type*} [Fintype l]
     (p : DiscreteLTI l r) (pdist : ℕ → ℝ≥0∞) : ℝ≥0∞ :=
   Filter.limsup
@@ -684,7 +686,7 @@ lemma cycleRenewalRatio_def {l r : Type*} [Fintype l]
       (fun K : ℕ ↦
         (∑ k ∈ Finset.range K, ENNReal.ofReal (cycleCost p (k + 1)) * pdist k) /
           (∑ k ∈ Finset.range K, ((k + 1 : ℕ) : ℝ≥0∞) * pdist k))
-      Filter.atTop := rfl
+      Filter.atTop := by rfl
 
 /-- Whenever `avgCycleLen pdist < ⊤`, `cycleRenewalRatio p pdist` coincides with
 `avgCycleCost p pdist / avgCycleLen pdist`. -/
@@ -778,7 +780,7 @@ private lemma two_mul_sum_icc_cast (T : ℕ) :
     ring
 
 /-- Unconditional renewal-reward equivalence for marginally unstable or strictly unstable processes
-($1 \le \rho(\mathbf{A})$, `\ref{lem:C_only}`): without assuming `avgCycleLen pdist < ⊤`,
+($1 \le \rho(\mathbf{A})$, `Lemma 3`): without assuming `avgCycleLen pdist < ⊤`,
 `cycleRenewalRatio p pdist < ⊤` holds if and only if `avgCycleCost p pdist < ⊤`. -/
 theorem lemma_C_only_of_one_le_perronRoot {l r : Type*} [Fintype l] [Nonempty l]
     (p : DiscreteLTI l r) {pdist : ℕ → ℝ≥0∞} (hsum : (∑' k : ℕ, pdist k) = 1)
@@ -901,7 +903,7 @@ theorem lemma_C_only_of_one_le_perronRoot {l r : Type*} [Fintype l] [Nonempty l]
     exact ha_lt_C.trans_le (Filter.le_limsup_of_frequently_le hev_ratio.frequently)
 
 /-- Unconditional renewal-reward equivalence for strictly unstable processes
-($1 < \rho(\mathbf{A})$, `\ref{lem:C_only}`): without assuming `avgCycleLen pdist < ⊤`,
+($1 < \rho(\mathbf{A})$, `Lemma 3`): without assuming `avgCycleLen pdist < ⊤`,
 `cycleRenewalRatio p pdist < ⊤` holds if and only if `avgCycleCost p pdist < ⊤`. -/
 theorem lemma_C_only_of_one_lt_perronRoot {l r : Type*} [Fintype l] [Nonempty l]
     (p : DiscreteLTI l r) {pdist : ℕ → ℝ≥0∞} (hsum : (∑' k : ℕ, pdist k) = 1)
@@ -1050,7 +1052,7 @@ private lemma closedLoopDist_map_snd {S : Type*} [Fintype S] [DecidableEq S] {N 
     (closedLoopDist ch π μ₀ u).map Prod.snd =
       iteratedPMF ch.channelPMF (μ₀.map Prod.snd) u := by
   induction u with
-  | zero => rfl
+  | zero => simp [closedLoopDist_zero, iteratedPMF_zero]
   | succ u ih =>
     rw [closedLoopDist_succ, PMF.map_bind, iteratedPMF_succ, ← ih, PMF.bind_map]
     congr 1
@@ -1268,7 +1270,7 @@ private lemma lintegral_finset_sum_simple {α : Type*} [MeasurableSpace α] (μ 
     rw [lintegral_add_left hfa, ih hfs]
 
 /-- Unconditional necessity of $\rho_{\max}^2 \lambda_\infty < 1$ for average mean-square
-stability (`\ref{theo:main}`): for every deterministic stationary scheduling policy $\pi$ and every
+stability (`Theorem 1`): for every deterministic stationary scheduling policy $\pi$ and every
 valid initial AoI and channel state $(\phi_0, s_0)$, if $\rho_{\max}^2 \lambda_\infty \ge 1$,
 then the closed-loop remote estimator is unstable (`¬ IsStableUnder`). -/
 theorem theorem_1_necessity {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
@@ -1408,5 +1410,9 @@ theorem theorem_1_necessity {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
   simp [hsum_top]
 
 end BellmanNecessityProof
+
+attribute [nolint defsWithUnderscore]
+  xiMat tildeXiMat preCycleMat IsTypeIPolicy IsTypeIIPolicy avgCycleLen avgCycleCost
+  cycleRenewalRatio
 
 end Papers.arxiv_2104_04181

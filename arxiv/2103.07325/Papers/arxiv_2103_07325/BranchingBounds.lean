@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lyuben Lichev, "The giant component after
-   percolation of product graphs", arXiv:2103.07325v1, https://arxiv.org/abs/2103.07325, DOI:
+   percolation of product graphs", arXiv:2103.07325v2, https://arxiv.org/abs/2103.07325, DOI:
    https://doi.org/10.1002/jgt.22758. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,27 +22,27 @@ import TauCeti.Probability.Distributions.Binomial.Basic
 # Probabilistic Preliminaries: Chernoff, Bounded Differences, and BGW Progeny Tail Bounds
 
 Formalization of Section 2.1 of Lyuben Lichev, *The giant component after percolation of product
-graphs* (`arXiv:2103.07325v1`, `main.tex` lines 170–242) under
+graphs* (`arXiv:2103.07325v2`, `main.tex` lines 170–242) under
 standard Lean axioms: additive and multiplicative binomial Chernoff bounds, McDiarmid's
 bounded-differences concentration inequality, Bienaymé–Galton–Watson total progeny and Cramér
 rate tail bounds, and the subcritical binomial rate function and progeny corollaries.
 
 ## Main declarations
 
-- **Binomial Chernoff bounds (``)**:
+- **Binomial Chernoff bounds (Lemma 2.1)**:
   `measureReal_ge_integral_add_binomial_le_exp`, `measureReal_le_integral_sub_binomial_le_exp`,
   `measureReal_binomial_chernoff_additive`, `measureReal_cast_binomial_chernoff_additive`,
   `measureReal_abs_sub_integral_ge_binomial_le_two_mul_exp`.
-- **Bounded-differences concentration (``)**:
+- **Bounded-differences concentration (Theorem 2.2)**:
   `measureReal_abs_sub_integral_ge_le_two_mul_exp`,
   `measureReal_abs_sub_integral_ge_le_two_mul_exp_fin`,
   `bernoulliProdMeasure_real_abs_sub_integral_ge_le_two_mul_exp`,
   `bernoulliHomMeasure_real_abs_sub_integral_ge_le_two_mul_exp`.
-- **BGW total progeny and Cramér rate (``)**:
+- **BGW total progeny and Cramér rate (Lemma 2.3)**:
   `gwTotalProgeny`, `gwCramerRate`, `bgwForestTail`,
   `gwTreeMeasure_le_gwTotalProgeny_le_exp`, `gwTreeMeasure_le_gwTotalProgeny_subcritical`,
   `exists_subcritical_bgw_counterexample_literal_size_lem`.
-- **Subcritical binomial rate and progeny tails (``, ``)**:
+- **Subcritical binomial rate and progeny tails (Equation (2), Corollary 2.4)**:
   `binSubcritRate`, `binSubcritRate_eq`, `binSubcritRate_pos`,
   `tendsto_gwCramerRate_binomial_subcritical`,
   `gwTreeMeasure_real_le_gwTotalProgeny_binomial_asymptotic`,
@@ -50,18 +50,21 @@ rate tail bounds, and the subcritical binomial rate function and progeny corolla
 
 ## Source correspondence
 
-- `main.tex` Section 2.1 (lines 170–242): Lemma 2.1
-  (``), Theorem 2.2 (``), Lemma 2.3 (``),
-  Equation ``, and Corollary 2.4 (``).
+- `main.tex` Section 2.1 (lines 170–242): Lemma 2.1, Theorem 2.2, Lemma 2.3,
+  Equation (2), and Corollary 2.4.
 
 ## Formalization Notes
 
-- **Lemma 2.3 (``, lines 205–214)**: the printed unshifted bound
+- **Lemma 2.3 (`main.tex` lines 205–214)**: the printed unshifted bound
   $\mathbb{P}(|V(T)| \ge k) \le \exp(-k h_\nu)$ does not hold at $k = 1$ when $h_\nu > 0$ and is
   strictly exceeded for every $k \ge 1$ on $\mathrm{Bin}(1, 1/2)$
   (`exists_subcritical_bgw_counterexample_literal_size_lem`). The sharp Kemperman–Dwass upper
   bound is $\exp(-(k - 1) h_\nu)$ (`gwTreeMeasure_le_gwTotalProgeny_subcritical`), which implies
-  both display bounds of Corollary 2.4 (``) with threshold $k_0 = 2$.
+  both display bounds of Corollary 2.4 with threshold $k_0 = 2$.
+- **Equation (2) (`main.tex` lines 228–230)**: `binSubcritRate ε` formalizes the supremum
+  $\phi(\varepsilon) = \sup_{\theta > 0}(\theta + 1 - \varepsilon - (1 - \varepsilon)\exp(\theta))$
+  and evaluates explicitly to $-\varepsilon - \log(1 - \varepsilon) > 0$ (`binSubcritRate_eq`,
+  `binSubcritRate_pos`).
 -/
 
 public section
@@ -303,6 +306,7 @@ section BGWProgenyAndErratum
 
 /-- Extended-natural total progeny `|V(T(ω))| = (ulamHarrisAliveSet ω).encard ∈ ℕ∞` of an
 Ulam–Harris offspring configuration `ω`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gwTotalProgeny (ω : List ℕ → ℕ) : ℕ∞ := (ulamHarrisAliveSet ω).encard
 
 theorem gwTotalProgeny_def (ω : List ℕ → ℕ) : gwTotalProgeny ω = (ulamHarrisAliveSet ω).encard := by
@@ -428,6 +432,7 @@ theorem measurable_gwTotalProgeny : Measurable gwTotalProgeny := fun s _ ↦ by
 
 /-- One-sided Cramér rate `gwCramerRate ν = cramerRatePos (fun k : ℕ ↦ (k : ℝ)) ν 1 ∈ ℝ≥0∞`
 at level `1` of an offspring distribution `ν`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gwCramerRate (ν : Measure ℕ) : ℝ≥0∞ := cramerRatePos (fun k : ℕ ↦ (k : ℝ)) ν 1
 
 theorem gwCramerRate_def (ν : Measure ℕ) :
@@ -472,6 +477,7 @@ theorem gwCramerRate_pos_of_exists_gt_one_integrable_pow {ν : Measure ℕ} [IsP
 
 /-- Recursive probability `bgwForestTail ν m q` that `q` independent BGW(`ν`) trees have combined
 total progeny at least `m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bgwForestTail (ν : Measure ℕ) : ℕ → ℕ → ℝ
   | 0, _ => 1
   | _ + 1, 0 => 0
@@ -880,6 +886,7 @@ section SubcriticalBinomialProgeny
 
 /-- Subcritical Poisson-limit rate function
 `binSubcritRate ε = sSup ((fun θ ↦ θ + 1 - ε - (1 - ε) * exp θ) '' Ioi 0)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def binSubcritRate (ε : ℝ) : ℝ :=
   sSup ((fun θ : ℝ ↦ θ + 1 - ε - (1 - ε) * Real.exp θ) '' Ioi 0)
 

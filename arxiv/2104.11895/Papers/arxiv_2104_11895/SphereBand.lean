@@ -28,7 +28,7 @@ import Mathlib.Tactic
 Formalization of the spherical band bound `sphere_abs_inner_lt_prob_le` and repaired
 `claim::concen-3` from Appendix I (`text.tex:2198-2203, 2335-2374`) of `arXiv:2104.11895v1`.
 
-## Source erratum and repair
+## Formalization Notes
 `claim::concen-3` fails when `x_1 = 0` (`|⟪ω, 0⟫| = 0 < r` with probability `1`), and its proof
 treats `|⟪ω_N, x_i⟫|` and `‖ω_N‖` as independent. We prove the sharp bound assuming `∀ i, ‖x_i‖ = 1`
 via exact Gaussian orthogonal decomposition `g = z_0 x + g_⊥`.

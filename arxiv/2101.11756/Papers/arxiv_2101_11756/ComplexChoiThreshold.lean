@@ -19,9 +19,9 @@ import Mathlib.Tactic
 /-!
 # Complex $d^2$ Equiangularity Threshold and Choi Matrix Decomposition Lemmas
 
-Formalization of Proposition 2 (`prop.d^2 threshold`), Scott's weighted $2$-design $d^2$ lower
+Formalization of Proposition 2 (`main.tex:91-100`), Scott's weighted $2$-design $d^2$ lower
 bound and equality characterization, the symmetric-square ETF property of tight projective
-$2$-designs, and Lemmas 7, 8, and 9 (`lem.ebrofTofZ`, `lem.decompvschoi`, `lem.choiofTofZ`) from
+$2$-designs, and Lemmas 7, 8, and 9 (`main.tex:241-336`) from
 Sections 1 and 2 of Iverson–King–Mixon, *A note on tight projective $2$-designs*
 (`arXiv:2101.11756v1`), under standard Lean axioms.
 
@@ -36,7 +36,7 @@ Sections 1 and 2 of Iverson–King–Mixon, *A note on tight projective $2$-desi
   `Papers.arxiv_2101_11756.prop_d_sq_threshold_part_b`,
   `Papers.arxiv_2101_11756.prop_d_sq_threshold`,
   `Papers.arxiv_2101_11756.prop_d_sq_threshold_projective`:
-  Proposition 2 (`prop.d^2 threshold`) on both unit-vector tuples and `Finset (ℙ ℂ (CSpace d))`,
+  Proposition 2 on both unit-vector tuples and `Finset (ℙ ℂ (CSpace d))`,
   plus `tightTwoDesign_symSquare_etf` and `counterexample_collinear_unit_vectors_gt_d_sq`.
 - `Papers.arxiv_2101_11756.lem_ebr_of_T_comp`,
   `Papers.arxiv_2101_11756.choiMatrix_quadForm`,
@@ -49,9 +49,9 @@ Sections 1 and 2 of Iverson–King–Mixon, *A note on tight projective $2$-desi
 ## Source correspondence
 
 - `main.tex` (`arXiv:2101.11756v1`):
-  - Section 1 (`L85-L120`, Proposition 2 `prop.d^2 threshold` `L91-L100`).
-  - Section 2 (`L195`, Lemma 7 `lem.ebrofTofZ` `L241-L265`, Equation (2) `eq.choiid` `L270-L276`,
-    Lemma 8 `lem.decompvschoi` `L278-L313`, Lemma 9 `lem.choiofTofZ` `L315-L336`).
+  - Section 1 (`L85-L120`, Proposition 2 `L91-L100`).
+  - Section 2 (`L195`, Lemma 7 `L241-L265`, Equation (2) `L270-L276`,
+    Lemma 8 `L278-L313`, Lemma 9 `L315-L336`).
 
 ## Formalization Notes
 
@@ -59,13 +59,13 @@ In Section 1 (`L85-L100`), lifting Proposition 1.1 of Bannai–Hoggar (1985) fro
 $\mathbb{P}(\mathbb{C}^d)$ to $S(\mathbb{C}^d)$ via the literal off-diagonal angle-set cardinality
 $|\{|\langle x_k, x_\ell \rangle|^2 : k \neq \ell\}| = 1$ requires distinct projective lines
 ($|\langle x_k, x_\ell \rangle|^2 < 1$ for $k \neq \ell$, matching the $a^2 \neq b$ condition in
-`prop.gerzon` at `L450`): distinct phase-shifted multiples of a single unit vector in
+Proposition 13 at `L450`): distinct phase-shifted multiples of a single unit vector in
 $S(\mathbb{C}^d)$ satisfy $|\{|\langle x_k, x_\ell \rangle|^2 : k \neq \ell\}| = |\{1\}| = 1$ for
 arbitrarily large $n > d^2$ (`counterexample_collinear_unit_vectors_gt_d_sq`). See
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -122,11 +122,11 @@ def vectorProjMatrix {d : ℕ} (x : CSpace d) : Matrix (Fin d) (Fin d) ℂ :=
   Matrix.of fun i j ↦ x i * star (x j)
 
 theorem vectorProjMatrix_def {d : ℕ} (x : CSpace d) :
-    vectorProjMatrix x = Matrix.of fun i j ↦ x i * star (x j) := rfl
+    vectorProjMatrix x = Matrix.of fun i j ↦ x i * star (x j) := by rfl
 
 @[simp, grind =]
 theorem vectorProjMatrix_apply {d : ℕ} (x : CSpace d) (i j : Fin d) :
-    vectorProjMatrix x i j = x i * star (x j) := rfl
+    vectorProjMatrix x i j = x i * star (x j) := by rfl
 
 private theorem trace_vectorProjMatrix_of_norm_eq_one {d : ℕ} {x : CSpace d} (hx : ‖x‖ = 1) :
     (vectorProjMatrix x).trace = 1 := by
@@ -428,11 +428,10 @@ theorem prop_d_sq_threshold {d n : ℕ} (hd : 0 < d) (x : Fin n → CSpace d) :
         n ≤ d ^ 2 ∧ (n = d ^ 2 ↔ IsComplexProjectiveTDesign x 2)) :=
   ⟨prop_d_sq_threshold_part_a, prop_d_sq_threshold_part_b hd⟩
 
-/-- For $0 < d$ and any nonempty finite subset $S$ of $\mathbb{P}(\mathbb{C}^d)$, projective
-$2$-designs satisfy $d^2 \le |S|$ with equality if and only if $S$ is equiangular, and
-equiangular subsets satisfy $|S| \le d^2$ with equality if and only if $S$ is a projective
-$2$-design. -/
-theorem prop_d_sq_threshold_projective {d : ℕ} (hd : 0 < d)
+/-- For any nonempty finite subset $S$ of $\mathbb{P}(\mathbb{C}^d)$, projective $2$-designs satisfy
+$d^2 \le |S|$ with equality if and only if $S$ is equiangular, and equiangular subsets satisfy
+$|S| \le d^2$ with equality if and only if $S$ is a projective $2$-design. -/
+theorem prop_d_sq_threshold_projective {d : ℕ}
     (S : Finset (Projectivization ℂ (CSpace d))) (hS : S.Nonempty) :
     (Projectivization.IsProjectiveTwoDesign S →
         d ^ 2 ≤ S.card ∧ (S.card = d ^ 2 ↔ Projectivization.IsEquiangular S)) ∧
@@ -441,6 +440,7 @@ theorem prop_d_sq_threshold_projective {d : ℕ} (hd : 0 < d)
   let e : Fin S.card ≃ S := S.equivFin.symm
   let x : Fin S.card → CSpace d := fun k ↦ (e k).1.unitRep
   have hx_norm : ∀ k, ‖x k‖ = 1 := fun k ↦ (e k).1.norm_unitRep
+  have hd : 0 < d := pos_of_norm_eq_one (hx_norm ⟨0, Finset.card_pos.mpr hS⟩)
   have hcos_eq : ∀ k ℓ : Fin S.card,
       Projectivization.fubiniStudyCos (e k).1 (e ℓ).1 = ‖inner ℂ (x k) (x ℓ)‖ :=
     fun k ℓ ↦ (e k).1.fubiniStudyCos_eq_norm_inner_unitRep (e ℓ).1
@@ -515,11 +515,11 @@ theorem isComplexEquiangularVectors_iff_ncard_angleSet_eq_one {d n : ℕ} (hn : 
         {r : ℝ | ∃ k' ℓ' : Fin n, k' ≠ ℓ' ∧ ‖inner ℂ (x k') (x ℓ')‖ ^ 2 = r} := ⟨k, ℓ, hkℓ, rfl⟩
     rwa [hset, Set.mem_singleton_iff] at hmem
 
-/-- If $\{x_k\}_{k \in [n]}$ is a tight complex projective $2$-design for $\mathbb{C}^d$
-($2 \le d$), then $n = d^2$ and $\{x_k^{\otimes 2}\}_{k \in [n]}$ is an equiangular unit-norm
-tight frame with off-diagonal squared overlap $1/(d+1)^2$ for the symmetric subspace
+/-- If $\{x_k\}_{k \in [n]}$ is a tight complex projective $2$-design for $\mathbb{C}^d$, then
+$n = d^2$ and $\{x_k^{\otimes 2}\}_{k \in [n]}$ is an equiangular unit-norm tight frame with
+off-diagonal squared overlap $1/(d+1)^2$ for the symmetric subspace
 $(\mathbb{C}^d)^{\otimes 2}_{\mathrm{sym}}$. -/
-theorem tightTwoDesign_symSquare_etf {d n : ℕ} (hd : 2 ≤ d) {x : Fin n → CSpace d}
+theorem tightTwoDesign_symSquare_etf {d n : ℕ} {x : Fin n → CSpace d}
     (hx : IsTightComplexProjectiveTwoDesign x) :
     n = d ^ 2 ∧
       (∀ k, tensorPower (x k) 2 ∈ symTensorSubspace d 2 ∧ ‖tensorPower (x k) 2‖ = 1) ∧
@@ -528,7 +528,7 @@ theorem tightTwoDesign_symSquare_etf {d n : ℕ} (hd : 2 ≤ d) {x : Fin n → C
       ∀ k ℓ : Fin n, k ≠ ℓ →
         ‖inner ℂ (tensorPower (x k) 2) (tensorPower (x ℓ) 2)‖ ^ 2 =
           1 / ((d : ℝ) + 1) ^ 2 := by
-  have hd_pos : 0 < d := by omega
+  have hd_pos : 0 < d := pos_of_norm_eq_one (hx.1.2.1 ⟨0, hx.1.1⟩)
   have hwt := (weightedTwoDesign_bound_and_tight hd_pos hx.1.toWeighted).2 hx.2
   refine ⟨hx.2, fun k ↦ ⟨tensorPower_mem_symTensorSubspace (x k) 2,
     norm_tensorPower_eq_one (hx.1.2.1 k) 2⟩, ?_, fun k ℓ hkℓ ↦ ?_⟩
@@ -590,22 +590,22 @@ def vecOuter {m d : ℕ} (a : CSpace m) (b : CSpace d) : Matrix (Fin m) (Fin d) 
   Matrix.of fun i j ↦ a i * b j
 
 theorem vecOuter_def {m d : ℕ} (a : CSpace m) (b : CSpace d) :
-    vecOuter a b = Matrix.of fun i j ↦ a i * b j := rfl
+    vecOuter a b = Matrix.of fun i j ↦ a i * b j := by rfl
 
 @[simp, grind =]
 theorem vecOuter_apply {m d : ℕ} (a : CSpace m) (b : CSpace d) (i : Fin m) (j : Fin d) :
-    vecOuter a b i j = a i * b j := rfl
+    vecOuter a b i j = a i * b j := by rfl
 
 /-- Coordinatewise complex conjugation $\overline{x} \in \mathbb{C}^d$ of $x \in \mathbb{C}^d$. -/
 def conjVec {d : ℕ} (x : CSpace d) : CSpace d :=
   WithLp.toLp 2 fun i ↦ star (x i)
 
 theorem conjVec_def {d : ℕ} (x : CSpace d) :
-    conjVec x = WithLp.toLp 2 fun i ↦ star (x i) := rfl
+    conjVec x = WithLp.toLp 2 fun i ↦ star (x i) := by rfl
 
 @[simp, grind =]
 theorem conjVec_apply {d : ℕ} (x : CSpace d) (i : Fin d) :
-    conjVec x i = star (x i) := rfl
+    conjVec x i = star (x i) := by rfl
 
 @[simp]
 theorem conjVec_conjVec {d : ℕ} (x : CSpace d) : conjVec (conjVec x) = x := by
@@ -627,11 +627,11 @@ def kronVec {d m : ℕ} (b : CSpace d) (a : CSpace m) : Fin d × Fin m → ℂ :
   fun p ↦ b p.1 * a p.2
 
 theorem kronVec_def {d m : ℕ} (b : CSpace d) (a : CSpace m) :
-    kronVec b a = fun p ↦ b p.1 * a p.2 := rfl
+    kronVec b a = fun p ↦ b p.1 * a p.2 := by rfl
 
 @[simp, grind =]
 theorem kronVec_apply {d m : ℕ} (b : CSpace d) (a : CSpace m) (p : Fin d × Fin m) :
-    kronVec b a p = b p.1 * a p.2 := rfl
+    kronVec b a p = b p.1 * a p.2 := by rfl
 
 /-- Characterization of rank-$1$ complex matrices as nonzero outer products $a b^\top$. -/
 theorem rank_eq_one_iff_exists_vecOuter {m d : ℕ} (M : Matrix (Fin m) (Fin d) ℂ) :
@@ -853,11 +853,11 @@ def finTwoProdEquiv {d : ℕ} : (Fin 2 → Fin d) ≃ Fin d × Fin d where
 
 @[simp, grind =]
 theorem finTwoProdEquiv_apply {d : ℕ} (f : Fin 2 → Fin d) :
-    finTwoProdEquiv f = (f 0, f 1) := rfl
+    finTwoProdEquiv f = (f 0, f 1) := by rfl
 
 @[simp, grind =]
 theorem finTwoProdEquiv_symm_apply {d : ℕ} (p : Fin d × Fin d) :
-    finTwoProdEquiv.symm p = ![p.1, p.2] := rfl
+    finTwoProdEquiv.symm p = ![p.1, p.2] := by rfl
 
 /-- The Choi matrix of the transposed depolarizing channel $T \circ \mathfrak{Z}_d$ equals
 $\frac{2}{d+1} \Pi_d^{(2)}$, indexed along `finTwoProdEquiv`. -/

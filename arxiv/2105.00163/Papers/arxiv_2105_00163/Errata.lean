@@ -23,32 +23,32 @@ three statement discrepancies identified in `Paper.tex`
 ## Main declarations
 
 - `Papers.arxiv_2105_00163.erratum_rxElementDist_ne_printed`: counterexample showing
-  that in Equation `` (`Paper.tex`, lines 687–690), the
+  that in Eq. (6) (`Paper.tex`, lines 686–690), the
   printed formula for $r_{2_{p,l}}$ duplicates $r_{1_{p,l}}$ and differs from the Euclidean
   distance $\|(r_{1,h} - d_p, y_s, h_s - d_l) - (r_h, 0, h_r)\|_2$ between the $(p, l)$ RU and RX.
 - `Papers.arxiv_2105_00163.erratum_appendix_constraint_mismatch`: counterexample showing
-  that in the Appendix reformulation `` (`Paper.tex`,
+  that in the Appendix reformulation Eq. (18) (`Paper.tex`,
   lines 874–878), the printed constraint $H(r_{1,h}) \sum_{p,l} A_{p,l}^2 = P_{\mathrm{RIS}}$
   (omitting `1 -`) is violated by the optimal configuration $(r_{1,h}, A_{p,l}^*)$ of
-  `\eqref{optimization_problem}`.
+  Eq. (13).
 - `Papers.arxiv_2105_00163.erratum_proposition_solution_at_zero_risPower`,
   `Papers.arxiv_2105_00163.erratum_proposition_solution_supercritical`: counterexamples
-  showing that Proposition 1 (``, `Paper.tex`, lines 773–799) requires
+  showing that Proposition 1 (`Paper.tex`, lines 773–799) requires
   the feasibility condition $0 < P_{\mathrm{RIS}} < P_{\mathrm{harv}}^{\max}(0)$: when
   $P_{\mathrm{RIS}} = 0$ (passive rectifiers with $P_c = 0$),
-  `\eqref{amplitude_RUs_optimal_value}` gives $A_{p,l}^* = 1 \notin (0, 1)$ while the feasible set
+  Eq. (16) gives $A_{p,l}^* = 1 \notin (0, 1)$ while the feasible set
   is empty; when
   $P_{\mathrm{RIS}} > P_{\mathrm{harv}}^{\max}(0)$ (e.g. Table 1 at $y_s = 20\text{ m}$,
   $P_c = 20\;\mu\text{W}$), the feasible set is empty, the radicand in
-  `\eqref{amplitude_RUs_optimal_value}` is negative everywhere, and $G(r_{1,h})$ attains no global
+  Eq. (16) is negative everywhere, and $G(r_{1,h})$ attains no global
   maximum on $\mathbb{R}$.
 
 ## Source correspondence
 
 Anchored to `Paper.tex` (`arXiv:2105.00163v1`):
-- Section IV.A (``, lines 687–690).
-- Section IV.C (`Proposition `, lines 773–799).
-- Appendix (``, lines 874–878).
+- Section IV.A (Eq. (6), lines 686–690).
+- Section IV.C (Proposition 1, lines 773–799).
+- Appendix (Eq. (18)–(19), lines 874–884).
 
 ## Formalization notes
 
@@ -65,7 +65,7 @@ private lemma rpow_three_halves_sq_errata {x : ℝ} (hx : 0 ≤ x) :
   rw [← Real.rpow_natCast, ← Real.rpow_mul hx]
   norm_num
 
-/-- **Counterexample 1 (``, `Paper.tex` lines 687–690)**:
+/-- **Counterexample 1 (Eq. (6), `Paper.tex` lines 686–690)**:
 On the Table 1 millimeter-wave link at $r_{1,h} = 0$, the Euclidean distance between the $(0, 0)$
 reflective unit and the receiver `rxPos` is strictly different from the TX-to-RU distance
 $r_{1_{0,0}}$ duplicated in the printed formula for $r_{2_{p,l}}$. -/
@@ -88,7 +88,7 @@ theorem erratum_rxElementDist_ne_printed :
   rw [centeredGridOffset_def] at hSq
   norm_num at hSq
 
-/-- **Counterexample 2 (``, `Paper.tex` lines 874–878)**:
+/-- **Counterexample 2 (Eq. (18), `Paper.tex` lines 874–878)**:
 On the Table 1 millimeter-wave link at $y_s = 20\text{ m}$, $P_c = 1\;\mu\text{W}$, and
 $r_{1,h} = 0$, the optimal amplitude configuration $A_{p,l} = A_{p,l}^*(0)$ satisfies
 $P_{\mathrm{harv}}(0, \mathbf{A}) = P_{\mathrm{RIS}}$ and $0 < A_{p,l} < 1$, yet violates the
@@ -133,11 +133,11 @@ theorem erratum_appendix_constraint_mismatch :
   rw [hpow_rhs] at hSqEq
   norm_num at hSqEq
 
-/-- **Counterexample 3a (`Proposition `, boundary $P_{\mathrm{RIS}} = 0$)**:
+/-- **Counterexample 3a (Proposition 1, boundary $P_{\mathrm{RIS}} = 0$)**:
 When $P_{\mathrm{RIS}} = 0$ (passive rectifiers $P_{\mathrm{rect}} = 0$ and zero chip power
-$P_c = 0$), Eq. `\eqref{amplitude_RUs_optimal_value}` evaluates to $A_{p,l}^*(r_{1,h}) = 1$ for
+$P_c = 0$), Eq. (16) evaluates to $A_{p,l}^*(r_{1,h}) = 1$ for
 every $r_{1,h} \in \mathbb{R}$, violating the strict constraint $A_{p,l} < 1$ of
-`\eqref{optimization_problem}`, and the feasible set of `\eqref{optimization_problem}` is empty. -/
+Eq. (13), and the feasible set of Eq. (13) is empty. -/
 theorem erratum_proposition_solution_at_zero_risPower :
     let L := table1Link 20 0 (by norm_num) le_rfl
     L.risPower = 0 ∧
@@ -154,12 +154,12 @@ theorem erratum_proposition_solution_at_zero_risPower :
     rw [AutonomousRISLink.isFeasiblePlacement_iff, hris0] at hplace
     exact lt_irrefl 0 hplace.1
 
-/-- **Counterexample 3b (`Proposition `, supercritical
+/-- **Counterexample 3b (Proposition 1, supercritical
 $P_{\mathrm{RIS}} > P_{\mathrm{harv}}^{\max}(0)$)**:
 On the Table 1 millimeter-wave link at $y_s = 20\text{ m}$ and $P_c = 20\;\mu\text{W}$, we have
 $P_{\mathrm{RIS}} > P_{\mathrm{harv}}^{\max}(0)$: the feasible set of
-`\eqref{optimization_problem}` is empty, the radicand $1 - P_{\mathrm{RIS}} / (M_s H(r_{1,h}))$
-inside `\eqref{amplitude_RUs_optimal_value}` is strictly negative for all $r_{1,h} \in \mathbb{R}$,
+Eq. (13) is empty, the radicand $1 - P_{\mathrm{RIS}} / (M_s H(r_{1,h}))$
+inside Eq. (16) is strictly negative for all $r_{1,h} \in \mathbb{R}$,
 and $G(r_{1,h})$ attains no global maximum on $\mathbb{R}$. -/
 theorem erratum_proposition_solution_supercritical :
     let L := table1Link 20 (20 * 10 ^ (-6 : ℝ)) (by norm_num) (by norm_num)

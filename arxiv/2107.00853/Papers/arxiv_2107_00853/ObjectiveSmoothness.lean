@@ -11,18 +11,18 @@ proofs translated and formalized in Lean 4; no endorsement by the original autho
 README.md. -/
 
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Papers.arxiv_2107_00853.ParametricPrecoding
 
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Smoothness and Continuity of the Parametric Sum-SE Objective
 
 Formalization of `ContDiff ℝ ⊤` smoothness of the matrix inverse, unnormalized and per-antenna
-normalized parametric RZF precoders (`\eqref{Diff RZF}`), per-user and block-diagonal MMSE receive
-detectors (`\eqref{MMSE_1}`), and the composite sum spectral efficiency objective `optObjective`
+normalized parametric RZF precoders (Eq. (53)), per-user and block-diagonal MMSE receive
+detectors (Eq. (9)), and the composite sum spectral efficiency objective `optObjective`
 (together with global continuity on the positive orthant across antenna-power ties and reduced-SVD
 specializations), following Section 2.3.3 (lines 841–855) of Bobrov, Chinyaev, Kuznetsov, Lu,
 Minenkov, Troshin, Yudakov, and Zaev (`arXiv:2107.00853v6`).
@@ -62,7 +62,7 @@ Corresponds to `interacttfssample_cond.tex`
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2107_00853
 
@@ -400,6 +400,7 @@ theorem contDiffAt_sumSE_mmse {K T : ℕ} {R L : Fin K → ℕ}
 /-- Composite sum spectral efficiency objective
 `J^{SE}(r) = sumSE (paramRZF V r P) H (mmseDetector H (paramRZF V r P) σ) σ`
 for Algorithm 1. -/
+@[expose]
 noncomputable def optObjective {K T : ℕ} [NeZero T] {R L : Fin K → ℕ}
     (V : Matrix (Σ k, Fin (L k)) (Fin T) ℂ) (H : ∀ k, Matrix (Fin (R k)) (Fin T) ℂ)
     (σ P : ℝ) (r : (Σ k, Fin (L k)) → ℝ) : ℝ :=

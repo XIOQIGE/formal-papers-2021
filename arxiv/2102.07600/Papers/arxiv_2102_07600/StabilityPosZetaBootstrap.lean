@@ -28,28 +28,28 @@ the integrating-factor formula for the shock front `σ(t)`, and the closed boots
 
 ## Main declarations
 
-- `Papers.«arxiv-2102.07600».posZetaWeightPoint`,
-  `Papers.«arxiv-2102.07600».posZetaPerturbation`,
-  `Papers.«arxiv-2102.07600».printedPosZetaWeightPoint`: repaired and printed weighted
+- `Papers.arxiv_2102_07600.posZetaWeightPoint`,
+  `Papers.arxiv_2102_07600.posZetaPerturbation`,
+  `Papers.arxiv_2102_07600.printedPosZetaWeightPoint`: repaired and printed weighted
   initial-data perturbation norms for `ζ > 0`.
-- `Papers.«arxiv-2102.07600».exists_chi1_asymptotic_speed`,
-  `Papers.«arxiv-2102.07600».barChi_first_partials_sub_le`,
-  `Papers.«arxiv-2102.07600».barChi_second_partials_sub_le`,
-  `Papers.«arxiv-2102.07600».barChi_rel_errors_at`: initial-data tail estimates and `barChi`
+- `Papers.arxiv_2102_07600.exists_chi1_asymptotic_speed`,
+  `Papers.arxiv_2102_07600.barChi_first_partials_sub_le`,
+  `Papers.arxiv_2102_07600.barChi_second_partials_sub_le`,
+  `Papers.arxiv_2102_07600.barChi_rel_errors_at`: initial-data tail estimates and `barChi`
   partial-derivative error estimates.
-- `Papers.«arxiv-2102.07600».posZeta_bootstrap_on_Icc`: continuity bootstrap closing the relative
+- `Papers.arxiv_2102_07600.posZeta_bootstrap_on_Icc`: continuity bootstrap closing the relative
   shock-speed and `(T(ζ) - t) * (σ(t) - t)` bounds on `[0, T]` for `T < T(ζ)`.
 
 ## Source correspondence
 
 - Initial-data tail bounds, d'Alembert estimates, and bootstrap claim in the proof of Theorem 4.3:
   `LongMotionSLStrings2.tex`, Section 4.2, Theorem 4.3
-  (`\label{t:asymptotic_stability_poszeta}`, `\label{eq:data_pert}`–`\label{eq:chi_pert_Tzeta}`).
+  (`t:asymptotic_stability_poszeta`, `eq:data_pert`–`eq:chi_pert_Tzeta`).
 
 ## Formalization Notes
 
-- See `Papers/arxiv-2102.07600/StabilityPosZeta.lean` and
-  `Papers/arxiv-2102.07600/StabilityPosZetaErrata.lean` for repairs (a)–(d) to Theorem 4.3.
+- See `Papers/arxiv_2102_07600/StabilityPosZeta.lean` and
+  `Papers/arxiv_2102_07600/StabilityPosZetaErrata.lean` for repairs (a)–(d) to Theorem 4.3.
 -/
 
 namespace Papers.arxiv_2102_07600
@@ -78,7 +78,8 @@ theorem posZetaWeightPoint_def (p : StringParams) (χ₀ χ₁ : ℝ → ℝ)
         |χ₁ s - (p.ζ * (s - σ₀) + σ₁ * (p.N₁ - p.τ))| +
         s ^ (r + 2) * |derivWithin χ₁ (Set.Ici σ₀) s - p.ζ| := (rfl)
 
-/-- Repaired weighted initial-data perturbation norm `B` on `[σ₀, ∞)` for `ζ > 0`. -/
+/-- Repaired weighted initial-data perturbation norm `B` on `[σ₀, ∞)` for `ζ > 0`
+(Theorem 4.3, `t:asymptotic_stability_poszeta`, `LongMotionSLStrings2.tex:1392-1396`). -/
 noncomputable def posZetaPerturbation (p : StringParams) (χ₀ χ₁ : ℝ → ℝ)
     (σ₀ σ₁ r : ℝ) : ℝ :=
   sSup (posZetaWeightPoint p χ₀ χ₁ σ₀ σ₁ r '' Set.Ici σ₀)

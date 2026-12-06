@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Mixture.Basic
 
 Formalization of Section III (Proposition 5, equations (19)–(20), and the outer-RRH PPP
 decomposition equation (18) in `main.tex` lines 390–409) and Appendix E
-(`\label{proof_outside}`, equations (42)–(45)) of Charles Wiame, Claude Oestges, and Luc
+(`main.tex` line 628, equations (42)–(45)) of Charles Wiame, Claude Oestges, and Luc
 Vandendorpe, *"Stochastic geometry analysis of a distance-based JT scheme in C-RAN"*
 (`arXiv:2104.06807v1`).
 
@@ -44,7 +44,7 @@ Vandendorpe, *"Stochastic geometry analysis of a distance-based JT scheme in C-R
   `Papers.arxiv_2104_06807.servingRRHCountTruncPMF`,
   `Papers.arxiv_2104_06807.hasSum_zeroTruncPoissonPMF`:
   zero-truncated Poisson distribution `Po(r)[|{0}ᶜ]` and PMF $p(m)$ (equation (20),
-  `\label{truncated}`).
+  `main.tex` line 404).
 * `Papers.arxiv_2104_06807.outerUserInterfLaw`,
   `Papers.arxiv_2104_06807.outerRRHInterfLaw`,
   `Papers.arxiv_2104_06807.outerUserInterfCFCorr`,
@@ -65,15 +65,15 @@ Vandendorpe, *"Stochastic geometry analysis of a distance-based JT scheme in C-R
   $\phi_{P_{I_2}}^{\mathrm{corr}}(t)$ (Proposition 5, equation (19)).
   For the bounded-annulus compound-Poisson shot-noise representation, $R \to \infty$ limit, and
   Appendix E eq. (44) PGFL / Laplace-functional identities, see
-  `Papers/arxiv-2104.06807/OuterInterferencePGFL.lean`.
+  `Papers/arxiv_2104_06807/OuterInterferencePGFL.lean`.
 
 ## Source correspondence
 
-* Section III (`\label{outside}`, equations (18)–(20), `main.tex` lines 390–409):
+* Section III (Proposition 5, `main.tex` line 395, equations (18)–(20), `main.tex` lines 390–409):
   `outerRegion`, `thinnedRRHDensity`, `outerRRHColouring_indep_and_poisson`,
   `zeroTruncPoissonLaw`, `zeroTruncPoissonPMF`, `servingRRHCountTruncPMF`,
   `outerInterferenceCFCorr`, `outerInterferenceCFPaper`.
-* Appendix E (`\label{proof_outside}`, equations (42)–(45), `main.tex` lines 628–660):
+* Appendix E (`main.tex` line 628, equations (42)–(45), `main.tex` lines 628–660):
   `outerUserInterfLaw`, `outerRRHInterfLaw`, `outerUserInterfCFCorr`,
   `charFun_outerUserInterfLaw`, `charFun_outerRRHInterfLaw`,
   `integrableOn_outerBandIntegrand`, `summable_outerBandExponent`,
@@ -83,14 +83,14 @@ Vandendorpe, *"Stochastic geometry analysis of a distance-based JT scheme in C-R
 
 * Equations (19) and (45) (`main.tex` lines 399 and 656) write $(1 - j t r^{-\alpha} s_m)^{+k_m}$
   and $(1 - j t s_m)^{+k_m}$ with positive exponent $+k_m$ instead of the Gamma characteristic
-  function exponent $-k_m$ from equation (17) (`\label{phiV}`, line 380). For $+k_m > 0$ and
+  function exponent $-k_m$ from equation (17) (`main.tex` line 380). For $+k_m > 0$ and
   $t \neq 0$, $|1 - j t s_m|^{k_m} = (1 + t^2 s_m^2)^{k_m / 2} > 1$, so the inner sum can exceed
   $1$ in modulus, violating the characteristic function bound $|\phi(t)| \le 1$.
-  See `Papers/arxiv-2104.06807/Errata.lean` and
-  `Papers/arxiv-2104.06807/README.md` (`## Formalization Notes`).
+  See `Papers/arxiv_2104_06807/Errata.lean` and
+  `README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -111,7 +111,7 @@ def outerRegion (r₁ : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
 
 /-- Definitional unfolding of `outerRegion`. -/
 theorem outerRegion_def (r₁ : ℝ) :
-    outerRegion r₁ = (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) r₁)ᶜ := rfl
+    outerRegion r₁ = (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) r₁)ᶜ := by rfl
 
 /-- `outerRegion r₁` is Borel measurable. -/
 theorem measurableSet_outerRegion (r₁ : ℝ) : MeasurableSet (outerRegion r₁) :=
@@ -124,7 +124,7 @@ def thinnedRRHDensity (p : CRANParameters) (n : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `thinnedRRHDensity`. -/
 theorem thinnedRRHDensity_def (p : CRANParameters) (n : ℕ) :
-    thinnedRRHDensity p n = p.lambdaR * userCountPMF p n := rfl
+    thinnedRRHDensity p n = p.lambdaR * userCountPMF p n := by rfl
 
 /-- Nonnegativity of `thinnedRRHDensity`. -/
 theorem thinnedRRHDensity_nonneg (p : CRANParameters) (n : ℕ) :
@@ -144,12 +144,12 @@ noncomputable def CRANParameters.userMeanCountNNReal (p : CRANParameters) : ℝ�
 
 /-- Definitional unfolding of `CRANParameters.userMeanCountNNReal`. -/
 theorem CRANParameters.userMeanCountNNReal_def (p : CRANParameters) :
-    p.userMeanCountNNReal = ⟨p.userMeanCount, (CRANParameters.userMeanCount_pos p).le⟩ := rfl
+    p.userMeanCountNNReal = ⟨p.userMeanCount, (CRANParameters.userMeanCount_pos p).le⟩ := by rfl
 
 /-- Real coercion of `CRANParameters.userMeanCountNNReal`. -/
 @[simp]
 theorem CRANParameters.coe_userMeanCountNNReal (p : CRANParameters) :
-    (p.userMeanCountNNReal : ℝ) = p.userMeanCount := rfl
+    (p.userMeanCountNNReal : ℝ) = p.userMeanCount := by rfl
 
 /-- Mean RRH count $\mu_R = \lambda_R \pi (r_1^2 - r_0^2)$ as a nonnegative real `ℝ≥0`. -/
 noncomputable def CRANParameters.rrhMeanCountNNReal (p : CRANParameters) : ℝ≥0 :=
@@ -157,12 +157,12 @@ noncomputable def CRANParameters.rrhMeanCountNNReal (p : CRANParameters) : ℝ�
 
 /-- Definitional unfolding of `CRANParameters.rrhMeanCountNNReal`. -/
 theorem CRANParameters.rrhMeanCountNNReal_def (p : CRANParameters) :
-    p.rrhMeanCountNNReal = ⟨p.rrhMeanCount, (CRANParameters.rrhMeanCount_pos p).le⟩ := rfl
+    p.rrhMeanCountNNReal = ⟨p.rrhMeanCount, (CRANParameters.rrhMeanCount_pos p).le⟩ := by rfl
 
 /-- Real coercion of `CRANParameters.rrhMeanCountNNReal`. -/
 @[simp]
 theorem CRANParameters.coe_rrhMeanCountNNReal (p : CRANParameters) :
-    (p.rrhMeanCountNNReal : ℝ) = p.rrhMeanCount := rfl
+    (p.rrhMeanCountNNReal : ℝ) = p.rrhMeanCount := by rfl
 
 /-- **Independent Poisson colouring of outer RRHs (`main.tex` lines 390–394)**: marking the
 outer RRH Poisson process on $\mathbb{R}^2 \setminus \mathcal{D}(0, r_1)$ independently with
@@ -227,7 +227,7 @@ theorem outerRRHColouring_indep_and_poisson {Ω : Type*} [MeasurableSpace Ω] {P
 
 end OuterColouring
 
-/-! ### Zero-Truncated Poisson Law and PMF (`main.tex` eq. (20), `\label{truncated}`) -/
+/-! ### Zero-Truncated Poisson Law and PMF (`main.tex` eq. (20), line 404) -/
 
 section ZeroTruncatedPoisson
 
@@ -237,7 +237,7 @@ def zeroTruncPoissonLaw (rate : ℝ≥0) : Measure ℕ :=
 
 /-- Definitional unfolding of `zeroTruncPoissonLaw`. -/
 theorem zeroTruncPoissonLaw_def (rate : ℝ≥0) :
-    zeroTruncPoissonLaw rate = (poissonMeasure rate)[|{0}ᶜ] := rfl
+    zeroTruncPoissonLaw rate = (poissonMeasure rate)[|{0}ᶜ] := by rfl
 
 /-- Zero-truncated Poisson probability mass function (`main.tex` eq. (20), line 404):
 $p(m) = \frac{\mu^m}{m!} \frac{e^{-\mu}}{1 - e^{-\mu}}$ for $m \ge 1$, and $0$ for $m = 0$. -/
@@ -248,7 +248,7 @@ def zeroTruncPoissonPMF (rate : ℝ) (m : ℕ) : ℝ :=
 theorem zeroTruncPoissonPMF_def (rate : ℝ) (m : ℕ) :
     zeroTruncPoissonPMF rate m =
       if m = 0 then 0
-      else (rate ^ m / (m.factorial : ℝ)) * (Real.exp (-rate) / (1 - Real.exp (-rate))) := rfl
+      else (rate ^ m / (m.factorial : ℝ)) * (Real.exp (-rate) / (1 - Real.exp (-rate))) := by rfl
 
 /-- At $m = 0$, `zeroTruncPoissonPMF` vanishes. -/
 @[simp]
@@ -322,16 +322,16 @@ def servingRRHCountTruncLaw (p : CRANParameters) : Measure ℕ :=
 
 /-- Definitional unfolding of `servingRRHCountTruncLaw`. -/
 theorem servingRRHCountTruncLaw_def (p : CRANParameters) :
-    servingRRHCountTruncLaw p = zeroTruncPoissonLaw p.rrhMeanCountNNReal := rfl
+    servingRRHCountTruncLaw p = zeroTruncPoissonLaw p.rrhMeanCountNNReal := by rfl
 
 /-- Zero-truncated Poisson PMF $p(m)$ for $|\mathcal{C}_j| = m \ge 1$ (`main.tex` eq. (20),
-`\label{truncated}`). -/
+line 404). -/
 def servingRRHCountTruncPMF (p : CRANParameters) (m : ℕ) : ℝ :=
   zeroTruncPoissonPMF p.rrhMeanCount m
 
 /-- Definitional unfolding of `servingRRHCountTruncPMF`. -/
 theorem servingRRHCountTruncPMF_def (p : CRANParameters) (m : ℕ) :
-    servingRRHCountTruncPMF p m = zeroTruncPoissonPMF p.rrhMeanCount m := rfl
+    servingRRHCountTruncPMF p m = zeroTruncPoissonPMF p.rrhMeanCount m := by rfl
 
 /-- `servingRRHCountTruncLaw p` is a probability measure on `ℕ`. -/
 theorem isProbabilityMeasure_servingRRHCountTruncLaw (p : CRANParameters) :
@@ -365,7 +365,7 @@ theorem outerUserInterfKernel_def (p : CRANParameters) (r : ℝ) (m : ℕ) :
     outerUserInterfKernel p r m =
       if m = 0 then Measure.dirac 0
       else gammaScaleMeasure (gammaShapeExact m p.numAntennas)
-        (gammaScaleExact m p.numAntennas * pathLossPower p.pathLossExp r) := rfl
+        (gammaScaleExact m p.numAntennas * pathLossPower p.pathLossExp r) := by rfl
 
 /-- Genuine probability law on `ℝ` for a single served user's interference
 $Z^{(i, j)}_{|\mathcal{C}_j|} r^{-\alpha}$ at distance $r > 0$, mixed over
@@ -375,7 +375,7 @@ def outerUserInterfLaw (p : CRANParameters) (r : ℝ) : Measure ℝ :=
 
 /-- Definitional unfolding of `outerUserInterfLaw`. -/
 theorem outerUserInterfLaw_def (p : CRANParameters) (r : ℝ) :
-    outerUserInterfLaw p r = (servingRRHCountTruncLaw p).bind (outerUserInterfKernel p r) := rfl
+    outerUserInterfLaw p r = (servingRRHCountTruncLaw p).bind (outerUserInterfKernel p r) := by rfl
 
 /-- Genuine probability law on `ℝ` for the total interference
 $Y_{i, n} r^{-\alpha} = \sum_{j = 1}^n Z^{(i, j)}_{|\mathcal{C}_j|} r^{-\alpha}$ generated by an
@@ -385,7 +385,7 @@ def outerRRHInterfLaw (p : CRANParameters) (r : ℝ) (n : ℕ) : Measure ℝ :=
 
 /-- Definitional unfolding of `outerRRHInterfLaw`. -/
 theorem outerRRHInterfLaw_def (p : CRANParameters) (r : ℝ) (n : ℕ) :
-    outerRRHInterfLaw p r n = (outerUserInterfLaw p r).convolutionPower n := rfl
+    outerRRHInterfLaw p r n = (outerUserInterfLaw p r).convolutionPower n := by rfl
 
 /-- Corrected single-user outer interference characteristic function
 $\sum_{m = 1}^\infty p(m) (1 - j t r^{-\alpha} s_m)^{-k_m}$ (`main.tex` eqs. (19) and (45)
@@ -400,7 +400,7 @@ theorem outerUserInterfCFCorr_def (p : CRANParameters) (r t : ℝ) :
     outerUserInterfCFCorr p r t =
       ∑' m : ℕ, ((servingRRHCountTruncPMF p m : ℝ) : ℂ) *
         singleInterfUserCF (gammaShapeExact m p.numAntennas)
-          (gammaScaleExact m p.numAntennas) p.pathLossExp r t := rfl
+          (gammaScaleExact m p.numAntennas) p.pathLossExp r t := by rfl
 
 /-- Published single-user outer interference expression in equations (19) and (45) (`main.tex`
 lines 399 and 656): $\sum_{m = 1}^\infty p(m) (1 - j t r^{-\alpha} s_m)^{+k_m}$. -/
@@ -416,7 +416,7 @@ theorem outerUserInterfCFPaper_def (p : CRANParameters) (r t : ℝ) :
       ∑' m : ℕ, ((servingRRHCountTruncPMF p m : ℝ) : ℂ) *
         (1 - Complex.I * (t : ℂ) *
           ((gammaScaleExact m p.numAntennas * pathLossPower p.pathLossExp r : ℝ) : ℂ)) ^
-          (gammaShapeExact m p.numAntennas : ℂ) := rfl
+          (gammaShapeExact m p.numAntennas : ℂ) := by rfl
 
 /-- `outerUserInterfLaw p r` is a probability measure on `ℝ` for every `0 < r`. -/
 theorem isProbabilityMeasure_outerUserInterfLaw {p : CRANParameters} {r : ℝ} (hr : 0 < r) :
@@ -543,7 +543,7 @@ theorem outerUserInterfCFCorr_zero {p : CRANParameters} {r : ℝ} (hr : 0 < r) :
 
 end SingleRRHOuterCF
 
-/-! ### Outer Interference Characteristic Function $\phi_{P_{I_2}}(t)$ (`\label{outside}`) -/
+/-! ### Outer Interference Characteristic Function $\phi_{P_{I_2}}(t)$ (`main.tex` eq. (19)) -/
 
 section OuterInterferenceCF
 
@@ -756,7 +756,7 @@ def outerBandIntegrand (p : CRANParameters) (n : ℕ) (t r : ℝ) : ℂ :=
 
 /-- Definitional unfolding of `outerBandIntegrand`. -/
 theorem outerBandIntegrand_def (p : CRANParameters) (n : ℕ) (t r : ℝ) :
-    outerBandIntegrand p n t r = (1 - outerUserInterfCFCorr p r t ^ n) * (r : ℂ) := rfl
+    outerBandIntegrand p n t r = (1 - outerUserInterfCFCorr p r t ^ n) * (r : ℂ) := by rfl
 
 /-- Continuity of `outerUserInterfCFCorr p r t` in `r > 0` for fixed `p, t`. -/
 theorem continuousOn_outerUserInterfCFCorr (p : CRANParameters) (t : ℝ) :
@@ -826,7 +826,7 @@ def outerBandExponent (p : CRANParameters) (n : ℕ) (t : ℝ) : ℂ :=
 theorem outerBandExponent_def (p : CRANParameters) (n : ℕ) (t : ℝ) :
     outerBandExponent p n t =
       -((2 * Real.pi * thinnedRRHDensity p n : ℝ) : ℂ) *
-        ∫ r in Set.Ioi p.coopRadius, outerBandIntegrand p n t r := rfl
+        ∫ r in Set.Ioi p.coopRadius, outerBandIntegrand p n t r := by rfl
 
 /-- **Summability of the outer-interference log-characteristic exponents**:
 $\sum_{n=0}^\infty \big(-2\pi \lambda_{R, n} \int_{r_1}^\infty
@@ -893,7 +893,7 @@ theorem summable_outerBandExponent (p : CRANParameters) (t : ℝ) :
         ring
 
 /-- Corrected outer interference characteristic function $\phi_{P_{I_2}}^{\mathrm{corr}}(t)$ in
-Proposition 5 (`main.tex` eq. (19), `\label{outside}`):
+Proposition 5 (`main.tex` eq. (19), line 399):
 $\prod_{n = 1}^\infty \exp\big\{-2\pi \lambda_{R, n} \int_{r_1}^\infty
 \big[1 - \phi_{Y, 1}^{\mathrm{corr}}(r, t)^n\big] r\,dr\big\}$. -/
 def outerInterferenceCFCorr (p : CRANParameters) (t : ℝ) : ℂ :=
@@ -902,7 +902,7 @@ def outerInterferenceCFCorr (p : CRANParameters) (t : ℝ) : ℂ :=
 /-- Definitional unfolding of `outerInterferenceCFCorr`. -/
 theorem outerInterferenceCFCorr_def (p : CRANParameters) (t : ℝ) :
     outerInterferenceCFCorr p t =
-      ∏' n : ℕ, if n = 0 then 1 else Complex.exp (outerBandExponent p n t) := rfl
+      ∏' n : ℕ, if n = 0 then 1 else Complex.exp (outerBandExponent p n t) := by rfl
 
 /-- Published outer interference formula $\phi_{P_{I_2}}^{\mathrm{paper}}(t)$ in equation (19)
 (`main.tex` line 399), using `outerUserInterfCFPaper` with positive exponent $+k_m$. -/
@@ -916,9 +916,9 @@ theorem outerInterferenceCFPaper_def (p : CRANParameters) (t : ℝ) :
     outerInterferenceCFPaper p t =
       ∏' n : ℕ, if n = 0 then 1 else
         Complex.exp (-((2 * Real.pi * thinnedRRHDensity p n : ℝ) : ℂ) *
-          ∫ r in Set.Ioi p.coopRadius, (1 - outerUserInterfCFPaper p r t ^ n) * (r : ℂ)) := rfl
+          ∫ r in Set.Ioi p.coopRadius, (1 - outerUserInterfCFPaper p r t ^ n) * (r : ℂ)) := by rfl
 
-/-- **Proposition 5 (`\label{outside}`, eq. (19)) — infinite product convergence and exponential
+/-- **Proposition 5 (`main.tex` line 395, eq. (19)) — infinite product convergence and exponential
 representation**: for every `p : CRANParameters` and `t : ℝ`, the infinite product
 `outerInterferenceCFCorr p t` converges (`Multipliable`) and equals
 $\exp\big(\sum_{n = 1}^\infty -2\pi \lambda_{R, n} \int_{r_1}^\infty

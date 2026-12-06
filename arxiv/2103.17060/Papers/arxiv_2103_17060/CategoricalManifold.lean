@@ -64,6 +64,7 @@ section CategoricalFisherManifold
 
 /-- Softmax category probability $q_r(\theta) = e^{\theta_r} / (1 + \sum_a e^{\theta_a})$ on
 `EuclideanSpace ℝ (Fin n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def catProb (n : ℕ) (r : Fin n) (θ : EuclideanSpace ℝ (Fin n)) : ℝ :=
   Real.exp (θ r) / (1 + ∑ a : Fin n, Real.exp (θ a))
 
@@ -108,6 +109,7 @@ private theorem catProb_hasFDerivAt (n : ℕ) (r : Fin n) (θ : EuclideanSpace �
   ring
 
 /-- Fiberwise Fisher–Rao bilinear form on `TangentSpace (𝓡 n) θ` for `categoricalExpFamily n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def categoricalExpFisherForm (n : ℕ) (θ : EuclideanSpace ℝ (Fin n)) :
     TangentSpace (𝓡 n) θ →L[ℝ] TangentSpace (𝓡 n) θ →L[ℝ] ℝ :=
   (∑ r : Fin n, catProb n r θ •
@@ -299,6 +301,7 @@ private theorem categoricalExpFisherRiemannianMetric_inner (n : ℕ)
 
 /-- Smooth Fisher–Rao metric of `categoricalExpFamily n` on the natural-parameter manifold
 `EuclideanSpace ℝ (Fin n)`, packaged as a `TauCeti.Manifold.ContMDiffNondegenerateMetric`. -/
+@[nolint defsWithUnderscore]
 noncomputable def categoricalExpFisherMetric (n : ℕ) :
     ContMDiffNondegenerateMetric (I := 𝓡 n) (M := EuclideanSpace ℝ (Fin n)) :=
   (categoricalExpFisherRiemannianMetric n).toNondegenerateMetric

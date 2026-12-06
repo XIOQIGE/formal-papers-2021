@@ -17,21 +17,23 @@ public import Papers.arxiv_2105_05446.GlobalConvergence
 # Numerical Examples 1–3 (`arXiv:2105.05446`, Section 5)
 
 This module formalizes Examples 1–3 and the corresponding $O(h^2)$ global convergence theorems
-from Section 5 (``) and Tables 1–3 of Samala Rathan and Deepit Shah,
+from Section 5 and Tables 1–3 of Samala Rathan and Deepit Shah,
 *Construction and comparative study of Euler method with adaptive IQ and IMQ-RBFs*
 (`arXiv:2105.05446`, `Adaptive-Euler.tex`):
 
-1. **Example 1 (``, Table 1)**: $u' = -u^2$ on $[0, 1]$, $u(0) = 1$, exact solution
-   $(1 + t)^{-1}$, optimal shape parameters, and $O(h^2)$ global convergence.
-2. **Example 2 (``, Table 2)**: $u' = (2 t^2 - u) / (t^2 u - t)$ on $[1, 2]$,
-   $u(1) = 2$, exact solution $t^{-1} + \sqrt{t^{-2} + 4t - 4}$, and $O(h^2)$ global convergence.
-3. **Example 3 (``, Table 3)**: stiff ODE $u' = -4 t^3 u^2$ on $[-10, 0]$,
+1. **Example 1 (Eq. (5.1), Table 1)**: $u' = -u^2$ on $[0, 1]$, $u(0) = 1$, exact solution
+   $(1 + t)^{-1}$, optimal shape parameters, and $O(h^2)$ global convergence (both C1-schedule
+   `paramEulerSeq` and self-adaptive finite-difference `adaptiveRbfSeq`).
+2. **Example 2 (Eq. (5.2), Table 2)**: $u' = (2 t^2 - u) / (t^2 u - t)$ on $[1, 2]$,
+   $u(1) = 2$, exact solution $t^{-1} + \sqrt{t^{-2} + 4t - 4}$, and $O(h^2)$ global convergence
+   (both C1-schedule and self-adaptive finite-difference).
+3. **Example 3 (Eq. (5.3), Table 3)**: stiff ODE $u' = -4 t^3 u^2$ on $[-10, 0]$,
    $u(-10) = 1 / 10001$, exact solution $(t^4 + 1)^{-1}$, stiff gradient witnesses, and
-   $O(h^2)$ global convergence.
+   $O(h^2)$ global convergence (both C1-schedule and self-adaptive finite-difference).
 
 ## Main declarations
 
-* **Example 1 (``)**: `Papers.arxiv_2105_05446.ex1Sol`,
+* **Example 1 (Eq. (5.1))**: `Papers.arxiv_2105_05446.ex1Sol`,
   `Papers.arxiv_2105_05446.ex1Sol_bounds`, `Papers.arxiv_2105_05446.ex1Sol_hasDerivAt`,
   `Papers.arxiv_2105_05446.ex1Sol_deriv_eq`,
   `Papers.arxiv_2105_05446.ex1Sol_isIvpSolutionOn`,
@@ -40,36 +42,49 @@ from Section 5 (``) and Tables 1–3 of Samala Rathan and Deepit Shah,
   `Papers.arxiv_2105_05446.ex1_imqParamC1_eq`,
   `Papers.arxiv_2105_05446.ex1_iqParamC1_eq`,
   `Papers.arxiv_2105_05446.ex1_imq_opt2_global_error_le`,
-  `Papers.arxiv_2105_05446.ex1_iq_opt2_global_error_le`.
-* **Example 2 (``)**: `Papers.arxiv_2105_05446.ex2Rhs`,
+  `Papers.arxiv_2105_05446.ex1_iq_opt2_global_error_le`,
+  `Papers.arxiv_2105_05446.ex1_imq_fd_global_error_le`,
+  `Papers.arxiv_2105_05446.ex1_iq_fd_global_error_le`.
+* **Example 2 (Eq. (5.2))**: `Papers.arxiv_2105_05446.ex2Rhs`,
   `Papers.arxiv_2105_05446.ex2Sol`, `Papers.arxiv_2105_05446.ex2Sol_radicand_pos`,
   `Papers.arxiv_2105_05446.ex2Sol_lower_bound`,
   `Papers.arxiv_2105_05446.ex2Sol_denom_pos`,
   `Papers.arxiv_2105_05446.ex2Sol_isIvpSolutionOn`,
   `Papers.arxiv_2105_05446.ex2Sol_contDiffOn`,
   `Papers.arxiv_2105_05446.ex2_imq_opt2_global_error_le`,
-  `Papers.arxiv_2105_05446.ex2_iq_opt2_global_error_le`.
-* **Example 3 (``)**: `Papers.arxiv_2105_05446.ex3Sol`,
+  `Papers.arxiv_2105_05446.ex2_iq_opt2_global_error_le`,
+  `Papers.arxiv_2105_05446.ex2_imq_fd_global_error_le`,
+  `Papers.arxiv_2105_05446.ex2_iq_fd_global_error_le`.
+* **Example 3 (Eq. (5.3))**: `Papers.arxiv_2105_05446.ex3Sol`,
   `Papers.arxiv_2105_05446.ex3Sol_bounds`, `Papers.arxiv_2105_05446.ex3Sol_hasDerivAt`,
   `Papers.arxiv_2105_05446.ex3Sol_isIvpSolutionOn`,
   `Papers.arxiv_2105_05446.ex3Sol_contDiffOn`,
   `Papers.arxiv_2105_05446.ex3Sol_stiff_witness`,
   `Papers.arxiv_2105_05446.ex3_imq_opt2_global_error_le`,
-  `Papers.arxiv_2105_05446.ex3_iq_opt2_global_error_le`.
+  `Papers.arxiv_2105_05446.ex3_iq_opt2_global_error_le`,
+  `Papers.arxiv_2105_05446.ex3_imq_fd_global_error_le`,
+  `Papers.arxiv_2105_05446.ex3_iq_fd_global_error_le`.
 
 ## Source correspondence
 
-`Adaptive-Euler.tex`, Section 5 (``):
-* Example 1 (``, ``): `ex1Sol`, `ex1Sol_isIvpSolutionOn`,
-  `ex1_imq_opt2_global_error_le`, `ex1_iq_opt2_global_error_le`.
-* Example 2 (``, ``): `ex2Rhs`, `ex2Sol`, `ex2Sol_isIvpSolutionOn`,
-  `ex2_imq_opt2_global_error_le`, `ex2_iq_opt2_global_error_le`.
-* Example 3 (``, ``): `ex3Sol`, `ex3Sol_isIvpSolutionOn`,
-  `ex3Sol_stiff_witness`, `ex3_imq_opt2_global_error_le`, `ex3_iq_opt2_global_error_le`.
+`Adaptive-Euler.tex`, Section 5:
+* Example 1 (Eq. (5.1), Table 1): `ex1Sol`, `ex1Sol_isIvpSolutionOn`,
+  `ex1_imq_opt2_global_error_le`, `ex1_iq_opt2_global_error_le`,
+  `ex1_imq_fd_global_error_le`, `ex1_iq_fd_global_error_le`.
+* Example 2 (Eq. (5.2), Table 2): `ex2Rhs`, `ex2Sol`, `ex2Sol_isIvpSolutionOn`,
+  `ex2_imq_opt2_global_error_le`, `ex2_iq_opt2_global_error_le`,
+  `ex2_imq_fd_global_error_le`, `ex2_iq_fd_global_error_le`.
+* Example 3 (Eq. (5.3), Table 3): `ex3Sol`, `ex3Sol_isIvpSolutionOn`,
+  `ex3Sol_stiff_witness`, `ex3_imq_opt2_global_error_le`, `ex3_iq_opt2_global_error_le`,
+  `ex3_imq_fd_global_error_le`, `ex3_iq_fd_global_error_le`.
 
 ## Formalization Notes
 
-None beyond the Section 3–4 statement discrepancies documented in the imported modules.
+For each of Examples 1–3, both the exact-solution C1-schedule bounds (`*_opt2_global_error_le`)
+and the closed-loop self-adaptive finite-difference rollout bounds (`*_fd_global_error_le`, via
+`adaptiveRbfSeq` with `imqFdParam` / `iqFdParam`) are proved to converge at rate $O(h^2)$ for any
+initial shape parameter `eps₀`. Statement discrepancies in Sections 3–4 are documented in the
+imported modules and `README.md`.
 -/
 
 public section
@@ -194,6 +209,32 @@ theorem ex1_iq_opt2_global_error_le :
   iq_opt2_local_lipschitz_global_error_le zero_lt_one (ex1Sol_contDiffOn 3)
     ex1Sol_isIvpSolutionOn (by norm_num) (fun _ ht ↦ (ex1Sol_bounds ht).1.trans (le_abs_self _))
     one_pos (by norm_num) ex1_rhs_lipschitzOn_tube
+
+/-- End-to-end $O(h^2)$ global convergence for the closed-loop self-adaptive finite-difference
+IMQ-RBF Euler rollout on Example 1 (Eq. (5.1), Table 1) for any initial parameter `eps₀`. -/
+theorem ex1_imq_fd_global_error_le (eps₀ : ℝ) :
+    ∃ C ≥ 0, ∃ h₀ > 0, ∀ {N : ℕ}, N ≠ 0 →
+      let h : ℝ := (1 - 0) / (N : ℝ)
+      h ≤ h₀ → ∀ n ≤ N,
+        |ex1Sol (uniformGrid 0 1 N n) -
+          adaptiveRbfSeq (imqEulerStep fun _ u ↦ -u ^ 2) imqFdParam
+            (fun _ u ↦ -u ^ 2) 0 h 1 eps₀ n| ≤ C * h ^ 2 :=
+  imq_fd_local_lipschitz_global_error_le zero_lt_one (ex1Sol_contDiffOn 3)
+    ex1Sol_isIvpSolutionOn (by norm_num) (fun _ ht ↦ (ex1Sol_bounds ht).1.trans (le_abs_self _))
+    one_pos (by norm_num) ex1_rhs_lipschitzOn_tube eps₀
+
+/-- End-to-end $O(h^2)$ global convergence for the closed-loop self-adaptive finite-difference
+IQ-RBF Euler rollout on Example 1 (Eq. (5.1), Table 1) for any initial parameter `eps₀`. -/
+theorem ex1_iq_fd_global_error_le (eps₀ : ℝ) :
+    ∃ C ≥ 0, ∃ h₀ > 0, ∀ {N : ℕ}, N ≠ 0 →
+      let h : ℝ := (1 - 0) / (N : ℝ)
+      h ≤ h₀ → ∀ n ≤ N,
+        |ex1Sol (uniformGrid 0 1 N n) -
+          adaptiveRbfSeq (iqEulerStep fun _ u ↦ -u ^ 2) iqFdParam
+            (fun _ u ↦ -u ^ 2) 0 h 1 eps₀ n| ≤ C * h ^ 2 :=
+  iq_fd_local_lipschitz_global_error_le zero_lt_one (ex1Sol_contDiffOn 3)
+    ex1Sol_isIvpSolutionOn (by norm_num) (fun _ ht ↦ (ex1Sol_bounds ht).1.trans (le_abs_self _))
+    one_pos (by norm_num) ex1_rhs_lipschitzOn_tube eps₀
 
 /-! ### 2. Example 2 (``, Table 2): $u' = (2 t^2 - u) / (t^2 u - t)$ on $[1, 2]$ -/
 
@@ -341,6 +382,30 @@ theorem ex2_iq_opt2_global_error_le :
     ex2Sol_isIvpSolutionOn one_pos (fun _ ht ↦ (ex2Sol_lower_bound ht).trans (le_abs_self _))
     (by norm_num) (by norm_num) ex2_rhs_lipschitzOn_tube
 
+/-- End-to-end $O(h^2)$ global convergence for the closed-loop self-adaptive finite-difference
+IMQ-RBF Euler rollout on Example 2 (Eq. (5.2), Table 2) for any initial parameter `eps₀`. -/
+theorem ex2_imq_fd_global_error_le (eps₀ : ℝ) :
+    ∃ C ≥ 0, ∃ h₀ > 0, ∀ {N : ℕ}, N ≠ 0 →
+      let h : ℝ := (2 - 1) / (N : ℝ)
+      h ≤ h₀ → ∀ n ≤ N,
+        |ex2Sol (uniformGrid 1 2 N n) -
+          adaptiveRbfSeq (imqEulerStep ex2Rhs) imqFdParam ex2Rhs 1 h 2 eps₀ n| ≤ C * h ^ 2 :=
+  imq_fd_local_lipschitz_global_error_le (by norm_num) (ex2Sol_contDiffOn 3)
+    ex2Sol_isIvpSolutionOn one_pos (fun _ ht ↦ (ex2Sol_lower_bound ht).trans (le_abs_self _))
+    (by norm_num) (by norm_num) ex2_rhs_lipschitzOn_tube eps₀
+
+/-- End-to-end $O(h^2)$ global convergence for the closed-loop self-adaptive finite-difference
+IQ-RBF Euler rollout on Example 2 (Eq. (5.2), Table 2) for any initial parameter `eps₀`. -/
+theorem ex2_iq_fd_global_error_le (eps₀ : ℝ) :
+    ∃ C ≥ 0, ∃ h₀ > 0, ∀ {N : ℕ}, N ≠ 0 →
+      let h : ℝ := (2 - 1) / (N : ℝ)
+      h ≤ h₀ → ∀ n ≤ N,
+        |ex2Sol (uniformGrid 1 2 N n) -
+          adaptiveRbfSeq (iqEulerStep ex2Rhs) iqFdParam ex2Rhs 1 h 2 eps₀ n| ≤ C * h ^ 2 :=
+  iq_fd_local_lipschitz_global_error_le (by norm_num) (ex2Sol_contDiffOn 3)
+    ex2Sol_isIvpSolutionOn one_pos (fun _ ht ↦ (ex2Sol_lower_bound ht).trans (le_abs_self _))
+    (by norm_num) (by norm_num) ex2_rhs_lipschitzOn_tube eps₀
+
 /-! ### 3. Example 3 (``, Table 3): Stiff ODE $u' = -4 t^3 u^2$ on $[-10, 0]$ -/
 
 /-- Exact solution $u(t) = (t^4 + 1)^{-1}$ of Example 3 (``). -/
@@ -444,5 +509,31 @@ theorem ex3_iq_opt2_global_error_le :
   iq_opt2_local_lipschitz_global_error_le (by norm_num) (ex3Sol_contDiffOn 3)
     ex3Sol_isIvpSolutionOn (by norm_num) (fun _ ht ↦ (ex3Sol_bounds ht).1.trans (le_abs_self _))
     one_pos (by norm_num) ex3_rhs_lipschitzOn_tube
+
+/-- End-to-end $O(h^2)$ global convergence for the closed-loop self-adaptive finite-difference
+IMQ-RBF Euler rollout on Example 3 (Eq. (5.3), Table 3) for any initial parameter `eps₀`. -/
+theorem ex3_imq_fd_global_error_le (eps₀ : ℝ) :
+    ∃ C ≥ 0, ∃ h₀ > 0, ∀ {N : ℕ}, N ≠ 0 →
+      let h : ℝ := (0 - (-10)) / (N : ℝ)
+      h ≤ h₀ → ∀ n ≤ N,
+        |ex3Sol (uniformGrid (-10) 0 N n) -
+          adaptiveRbfSeq (imqEulerStep fun t u ↦ -4 * t ^ 3 * u ^ 2) imqFdParam
+            (fun t u ↦ -4 * t ^ 3 * u ^ 2) (-10) h (1 / 10001) eps₀ n| ≤ C * h ^ 2 :=
+  imq_fd_local_lipschitz_global_error_le (by norm_num) (ex3Sol_contDiffOn 3)
+    ex3Sol_isIvpSolutionOn (by norm_num) (fun _ ht ↦ (ex3Sol_bounds ht).1.trans (le_abs_self _))
+    one_pos (by norm_num) ex3_rhs_lipschitzOn_tube eps₀
+
+/-- End-to-end $O(h^2)$ global convergence for the closed-loop self-adaptive finite-difference
+IQ-RBF Euler rollout on Example 3 (Eq. (5.3), Table 3) for any initial parameter `eps₀`. -/
+theorem ex3_iq_fd_global_error_le (eps₀ : ℝ) :
+    ∃ C ≥ 0, ∃ h₀ > 0, ∀ {N : ℕ}, N ≠ 0 →
+      let h : ℝ := (0 - (-10)) / (N : ℝ)
+      h ≤ h₀ → ∀ n ≤ N,
+        |ex3Sol (uniformGrid (-10) 0 N n) -
+          adaptiveRbfSeq (iqEulerStep fun t u ↦ -4 * t ^ 3 * u ^ 2) iqFdParam
+            (fun t u ↦ -4 * t ^ 3 * u ^ 2) (-10) h (1 / 10001) eps₀ n| ≤ C * h ^ 2 :=
+  iq_fd_local_lipschitz_global_error_le (by norm_num) (ex3Sol_contDiffOn 3)
+    ex3Sol_isIvpSolutionOn (by norm_num) (fun _ ht ↦ (ex3Sol_bounds ht).1.trans (le_abs_self _))
+    one_pos (by norm_num) ex3_rhs_lipschitzOn_tube eps₀
 
 end Papers.arxiv_2105_05446

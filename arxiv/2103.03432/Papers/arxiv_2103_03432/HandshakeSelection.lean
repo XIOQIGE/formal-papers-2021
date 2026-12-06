@@ -33,15 +33,13 @@ Timoudas, and Munther Dahleh, *Network Consensus with Privacy: A Secret Sharing 
 ## Source correspondence
 - Section IV.A (`privacy.tex`, line 552): positive-integer
   communication key coercions (`pnatKeys_injective`, `pnatKeys_ne_zero`).
-- Section IV.B (`sec:channel_selection`, `privacy.tex`,
-  lines 577–754): Algorithm 1 (`alg:handshake1`, `IsMutualHandshakePair.disjoint`), Lemma 4
-  (`lem:property_Handshake`, eq. (8) `\label{eq:cij}`, `two_mul_le_add_one_iff_sub_one`,
-  `two_mul_maxDegree_le_add_one_iff`, `injOn_neighborSet_of_isProperEdgeColoring`), Remark 2
-  (line 726), and $\mathcal{O}(N^2)$ edge bounds (line 752;
-  `two_mul_card_edgeFinset_eq_sum_card_neighborFinset`,
+- Section IV.B (`privacy.tex`, lines 577–754): Algorithm 1 (`IsMutualHandshakePair.disjoint`),
+  Lemma 4 (eq. (8), `two_mul_le_add_one_iff_sub_one`, `two_mul_maxDegree_le_add_one_iff`,
+  `injOn_neighborSet_of_isProperEdgeColoring`), Remark 2 (line 726), and $\mathcal{O}(N^2)$ edge
+  bounds (line 752; `two_mul_card_edgeFinset_eq_sum_card_neighborFinset`,
   `sum_card_neighborFinset_le_card_mul_maxDegree`, `card_edgeFinset_le_card_sq`).
-- Section V.A (`lem:expactation_Lk(t)`, Lemma 8, line 938): uniform single-edge marginals $1 / M$
-  and canonical product probability measure across $t \in \mathbb{N}$.
+- Section V.A (Lemma 8 proof, line 938): uniform single-edge marginals $1 / M$ and canonical
+  product probability measure across $t \in \mathbb{N}$.
 
 ## Formalization notes
 None.
@@ -554,8 +552,8 @@ private lemma some_handshakeEdgeColoring_eq (hM : 2 * G.maxDegree ≤ M + 1) (hM
 theorem handshakeEdgeColoring_symm (hM₁ : 1 ≤ M) {i j : V} (h : G.Adj i j) :
     handshakeEdgeColoring G hM₁ ⟨s(i, j), h⟩ =
       handshakeEdgeColoring G hM₁ ⟨s(j, i), h.symm⟩ := by congr 1; exact Subtype.ext Sym2.eq_swap
-/-- Under `2 * G.maxDegree ≤ M + 1` and `1 ≤ M`, `handshakeEdgeColoring` is a proper edge
-coloring of `G`. -/
+/-- Lemma 4 (Section IV.B, eq. (8), `privacy.tex:660–673`): under `2 * G.maxDegree ≤ M + 1` and
+`1 ≤ M`, `handshakeEdgeColoring` is a proper edge coloring of `G`. -/
 theorem isProperEdgeColoring_handshakeEdgeColoring (hM : 2 * G.maxDegree ≤ M + 1) (hM₁ : 1 ≤ M) :
     G.IsProperEdgeColoring (handshakeEdgeColoring G hM₁) := by
   rw [← isPartialProperChannelAssignment_some_iff]

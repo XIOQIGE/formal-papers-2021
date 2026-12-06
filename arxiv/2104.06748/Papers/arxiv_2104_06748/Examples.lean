@@ -76,7 +76,10 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-None.
+- `sphericallyCompleteSpace_closedBall` includes `hR : 0 ≤ R` so the closed ball is nonempty.
+- Example 2.6 (`main.tex`, lines 392–402) assumes `hp : 0 < p` ("a fixed larger natural number")
+  because at `p = 0` one has `3⁻⁰ = 1` and `B(0, 1) = B(1, 1) = ℤ_[3]`, so the two balls are not
+  disjoint.
 -/
 
 public section
@@ -738,6 +741,66 @@ theorem example3_1_summary :
 
 end Example3_1
 
+section NonVacuity
+
+private example :
+    let T : ℤ_[3] → ℤ_[3] := fun x ↦ (3 : ℤ_[3]) * x
+    let A : Set ℤ_[3] := padicThreeBallZero 1
+    let B : Set ℤ_[3] := {(0 : ℤ_[3])}
+    Question2Statement A B T ∧
+      (∃! aStar : ℤ_[3], aStar ∈ A ∧ IsFixedPt T aStar ∧ IsBestApproximation A 0 aStar) := by
+  intro T A B
+  have hT_sc : IsStrictlyContractive T := by
+    rw [isStrictlyContractive_iff]
+    intro x y hxy
+    have hdist_pos : 0 < dist x y := dist_pos.mpr hxy
+    have hmul : dist (T x) (T y) = (3 : ℝ)⁻¹ * dist x y := by
+      dsimp [T]
+      rw [dist_eq_norm, ← mul_sub, norm_mul,
+        show ‖(3 : ℤ_[3])‖ = (3 : ℝ)⁻¹ by simpa using (PadicInt.norm_p (p := 3)), dist_eq_norm]
+    rw [hmul]
+    linarith
+  have hTA : MapsTo T A A := by
+    intro x hx
+    dsimp [A] at hx ⊢
+    rw [padicThreeBallZero, mem_closedBall, dist_zero_right] at hx ⊢
+    dsimp [T]
+    rw [norm_mul, show ‖(3 : ℤ_[3])‖ = (3 : ℝ)⁻¹ by simpa using (PadicInt.norm_p (p := 3))]
+    have hle : ‖x‖ ≤ 1 := hx.trans (by norm_num)
+    simpa [pow_one] using mul_le_mul_of_nonneg_left hle (by positivity : (0 : ℝ) ≤ 3⁻¹)
+  have hTB : MapsTo T B B := by
+    intro x hx
+    rw [mem_singleton_iff] at hx ⊢
+    simp [T, hx]
+  have hAB : IsSphericallyCompletePair A B :=
+    isSphericallyCompletePair_iff.mpr
+      ⟨⟨0, mem_closedBall_self (by positivity)⟩, singleton_nonempty 0,
+        sphericallyCompleteSpace_closedBall (0 : ℤ_[3]) (by positivity),
+        sphericallyCompleteSpace_singleton 0⟩
+  have hdiam : diam B ≤ setInfDist A B := by
+    rw [show B = {(0 : ℤ_[3])} from rfl, diam_singleton]
+    exact setInfDist_nonneg A B
+  refine ⟨exists_bestProximityPair_fixedPt_of_isStrictlyContractive hAB isBounded_singleton hdiam
+      (isNoncyclicMap_iff.mpr ⟨hTA, hTB⟩)
+      (isStrictlyContractiveOn_iff.mpr fun _ _ _ _ hne ↦ isStrictlyContractive_iff.mp hT_sc hne),
+    existsUnique_bestApproximation_fixedPt_of_isStrictlyContractive
+      ⟨0, mem_closedBall_self (by positivity)⟩ (by simp [T])
+      (isStrictlyContractiveOn_iff.mpr fun _ _ _ _ hne ↦ isStrictlyContractive_iff.mp hT_sc hne)
+      hTA⟩
+
+end NonVacuity
+
 end
+
+-- `Papers.arxiv_2104_06748` contains underscores in the paper namespace segment, which triggers
+-- Mathlib's `defsWithUnderscore` linter in `runLinter` binaries without paper-namespace exemption.
+attribute [nolint defsWithUnderscore]
+  ReciprocalPosNat.val instDecidableEqReciprocalPosNat instDecidableEqReciprocalPosNat.decEq
+  reciprocalPosNatDist instDistReciprocalPosNat instMetricSpaceReciprocalPosNat
+  evenPosNatSet oddPosNatSet
+  padicThreeBallZero padicThreeBallOne padicThreeShift
+  instDecidableEqFourPointSpace instFintypeFourPointSpace
+  fourPointDist instDistFourPointSpace instMetricSpaceFourPointSpace
+  fourPointSetA fourPointSetB
 
 end Papers.arxiv_2104_06748

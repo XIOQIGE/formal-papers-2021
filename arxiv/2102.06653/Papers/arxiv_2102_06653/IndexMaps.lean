@@ -52,7 +52,7 @@ index parameterizations used to eliminate multiples of `2` and of `2` and `3` in
   - Eq. (1.3) (`2n + 1 = p`): `oddVal`, `oddIdx`, `oddVal_prime_iff`.
   - Eq. (1.4) (`2\lfloor(3n_1+1)/2\rfloor + 1 = p`): `d2Val`, `d2Val_eq_intFloor`,
     `d2Val_prime_iff`.
-- Section 4 (``):
+- Section 4 (`Second development of SOE algorithm (D2SOE)`):
   - Eq. (4.1) (`n_1 = \lceil (p - 2)/3 \rceil`): `d2Idx`, `d2IdxNat`, `d2Idx_eq_fdiv`,
     `d2IdxNat_eq_d2Idx`, `d2IdxNat_d2Val`, `d2Val_d2IdxNat_of_coprime_six`.
 
@@ -61,13 +61,14 @@ index parameterizations used to eliminate multiples of `2` and of `2` and `3` in
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2102_06653
 
 /-! ### Classical Sieve of Eratosthenes Rules -/
 
 /-- The first multiple `R ^ 2` of `R` not divisible by any prime smaller than `R`. -/
+@[expose]
 def soeFirstMultiple (R : ℕ) : ℕ := R ^ 2
 
 lemma soeFirstMultiple_def (R : ℕ) : soeFirstMultiple R = R ^ 2 := rfl
@@ -120,6 +121,7 @@ theorem not_exists_prime_lt_dvd_sq {R : ℕ} (hR : R.Prime) :
   · exact hqR.false
 
 /-- The upper bound `Nat.sqrt N` on prime factors to sieve up to `N`. -/
+@[expose]
 def soeLastBound (N : ℕ) : ℕ := Nat.sqrt N
 
 lemma soeLastBound_def (N : ℕ) : soeLastBound N = Nat.sqrt N := rfl
@@ -200,6 +202,7 @@ private lemma composite_factorization_le_sqrt {m N : ℕ} (hm2 : 2 ≤ m) (hmN :
 
 /-- The set-theoretic Sieve of Eratosthenes on `[2, N]`, removing all multiples of the form
 `p ^ 2 + t * p` for primes `p ≤ soeLastBound N`. -/
+@[expose]
 def soeSetPrimes (N : ℕ) : Finset ℕ :=
   (Finset.Icc 2 N).filter fun m ↦
     ¬ ∃ p ≤ soeLastBound N, p.Prime ∧ ∃ t ≤ N, m = p ^ 2 + t * p
@@ -419,6 +422,7 @@ private lemma getElem_soePrefix_iff (N k : ℕ) (hk : k ≤ soeLastBound N + 1) 
 
 /-- Executable boolean array for the Sieve of Eratosthenes on `{0, ..., N}`, where `false`
 indicates a prime and `true` indicates `0`, `1`, or a composite number. -/
+@[expose]
 def soeArray (N : ℕ) : Array Bool :=
   let init := ((Array.replicate (N + 1) false).setIfInBounds 0 true).setIfInBounds 1 true
   (List.range (soeLastBound N + 1)).foldl
@@ -476,6 +480,7 @@ theorem getElem_soeArray_eq_false_iff {N m : ℕ} (hm : m ≤ N) :
       exact not_prime_sq_add_mul hp hmp
 
 /-- The finset of primes up to `N` extracted from `soeArray N`. -/
+@[expose]
 def soeArrayPrimes (N : ℕ) : Finset ℕ :=
   (Finset.Icc 2 N).filter fun m ↦ !(soeArray N).getD m true
 
@@ -507,6 +512,7 @@ theorem soeArrayPrimes_eq_primesLE (N : ℕ) : soeArrayPrimes N = Nat.primesLE N
 /-! ### Odd-Integer Parameterization -/
 
 /-- The odd-integer parameterization `n ↦ 2 * n + 1`. -/
+@[expose]
 def oddVal (n : ℕ) : ℕ := 2 * n + 1
 
 lemma oddVal_def (n : ℕ) : oddVal n = 2 * n + 1 := rfl
@@ -543,6 +549,7 @@ theorem oddVal_mul_oddVal (i j : ℕ) : oddVal i * oddVal j = oddVal (i + j + 2 
   ring
 
 /-- The inverse index map `p ↦ (p - 1) / 2` for odd integers. -/
+@[expose]
 def oddIdx (p : ℕ) : ℕ := (p - 1) / 2
 
 lemma oddIdx_def (p : ℕ) : oddIdx p = (p - 1) / 2 := rfl
@@ -595,6 +602,7 @@ theorem oddVal_prime_iff {p : ℕ} :
 
 /-- The wheel-6 parameterization `n ↦ 2 * ((3 * n + 1) / 2) + 1` enumerating positive integers
 coprime to `6`. -/
+@[expose]
 def d2Val (n : ℕ) : ℕ := 2 * ((3 * n + 1) / 2) + 1
 
 lemma d2Val_def (n : ℕ) : d2Val n = 2 * ((3 * n + 1) / 2) + 1 := rfl
@@ -657,11 +665,13 @@ theorem d2Val_mod_six (n : ℕ) : d2Val n % 6 = 1 ∨ d2Val n % 6 = 5 := by
   omega
 
 /-- The integer wheel-6 index map `p ↦ ⌈(p - 2) / 3⌉`. -/
+@[expose]
 noncomputable def d2Idx (p : ℤ) : ℤ := Int.ceil (((p : ℝ) - 2) / 3)
 
 lemma d2Idx_def (p : ℤ) : d2Idx p = Int.ceil (((p : ℝ) - 2) / 3) := rfl
 
 /-- The natural-number wheel-6 index map `p ↦ p / 3`. -/
+@[expose]
 def d2IdxNat (p : ℕ) : ℕ := p / 3
 
 lemma d2IdxNat_def (p : ℕ) : d2IdxNat p = p / 3 := rfl

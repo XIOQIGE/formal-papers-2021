@@ -148,7 +148,7 @@ theorem charFun_cranCondMarginMeasure (p : CRANParameters) (θ : ℝ) (nR nU : �
     (charFun_cranCondUsefulDiffMeasure p θ nR nU 0).1
   have _ : IsProbabilityMeasure (outerInterferenceLaw p) :=
     isProbabilityMeasure_outerInterferenceLaw p
-  rw [cranCondMarginMeasure_def, charFun_conv_map_neg_mul,
+  rw [cranCondMarginMeasure_def, charFun_conv, charFun_map_mul,
     (charFun_cranCondUsefulDiffMeasure p θ nR nU t).2.2, charFun_outerInterferenceLaw]
 
 /-- Unconditional atomlessness of `cranCondMarginMeasure p θ nR nU` for every `0 < θ` and every
@@ -321,16 +321,22 @@ private lemma cranCondPMF_valid_local (p : CRANParameters) {r : ℝ}
       (orthoMidpointLinearCrescentArea_nonneg p.coopRadius_pos hr0 hr.2)
   have hR_ε : 0 < p.lambdaR * orthoMidpointLinearArea p.coopRadius r :=
     mul_pos p.lambdaR_pos (orthoMidpointLinearArea_pos p.coopRadius_pos hr0 hr.2)
-  refine ⟨fun nU' ↦ condUserCountPMF_nonneg hU_α hU_β hU_α nU nU',
-    hasSum_condUserCountPMF hU_sum nU,
-    fun nR' _ ↦ condRRHCountPMF_nonneg hR_α hR_ε.le hR_α nR nR', ?_⟩
+  refine ⟨fun nU' ↦ by
+      rw [cranCondUserPMF_def]
+      exact condUserCountPMF_nonneg hU_α hU_β hU_α nU nU',
+    (hasSum_condUserCountPMF (μ_γ := p.lambdaU * linearCrescentArea p.coopRadius r)
+      hU_sum nU).congr_fun fun nU' ↦ cranCondUserPMF_def p r nU nU',
+    fun nR' _ ↦ by
+      rw [cranCondRRHPMF_def]
+      exact condRRHCountPMF_nonneg hR_α hR_ε.le hR_α nR nR',
+    ?_⟩
   refine (hasSum_condRRHCountPMF
       (μ_δ := p.lambdaR * orthoMidpointLinearCrescentArea p.coopRadius r)
       hR_α hR_ε hnR).congr_fun fun nR' ↦ ?_
   split_ifs with hn
   · subst hn
     exact (condRRHCountPMF_zero _ _ _ nR).symm
-  · rfl
+  · exact cranCondRRHPMF_def p r nR nR'
 
 private lemma norm_one_sub_cranPhiTCorr_le (p : CRANParameters) {nR : ℕ} (hnR : 1 ≤ nR)
     (nU : ℕ) {r : ℝ} (hr : r ∈ Set.Icc p.exclRadius p.coopRadius) (u : ℝ) :
@@ -466,7 +472,7 @@ private lemma norm_one_sub_cranPhiTCorr_le (p : CRANParameters) {nR : ℕ} (hnR 
                   rw [abs_mul, abs_mul, abs_of_pos hs, abs_of_nonneg hrpow_nn]
                   ring
               _ ≤ 1 * (p.exclRadius ^ (-p.pathLossExp) * |u|) := by
-                  rw [pathLossPower_def]
+                  rw [pathLossPower_def] at hrpow_nn ⊢
                   exact mul_le_mul hks
                     (mul_le_mul_of_nonneg_right hrpow_le (abs_nonneg u))
                     (mul_nonneg hrpow_nn (abs_nonneg u)) zero_le_one
@@ -617,7 +623,7 @@ private lemma norm_one_sub_cranPhiPUPrime_le (p : CRANParameters) (θ : ℝ) (nR
     let w : ℂ := ∫ r in p.exclRadius..p.coopRadius,
       usefulLinkCF p.numAntennas p.pathLossExp r t * cranPhiTCorr p nR nU r (-θ * t) *
         ((2 * r / (p.coopRadius ^ 2 - p.exclRadius ^ 2) : ℝ) : ℂ)
-    have hphi_eq : cranPhiPUPrime p θ nR nU t = w ^ nR := rfl
+    have hphi_eq : cranPhiPUPrime p θ nR nU t = w ^ nR := by rw [cranPhiPUPrime_def]
     have harea : 0 < p.coopRadius ^ 2 - p.exclRadius ^ 2 := by
       have : p.exclRadius ^ 2 < p.coopRadius ^ 2 :=
         pow_lt_pow_left₀ p.exclRadius_lt_coopRadius p.exclRadius_pos.le two_ne_zero
@@ -833,6 +839,11 @@ theorem integrableOn_cranGilPelaezIntegrand (p : CRANParameters) {θ : ℝ} (hθ
     rw [hcf_eq]
     exact MeasureTheory.continuous_charFun
   have hcont_gp : ContinuousOn (gilPelaezIntegrand φ x) (Set.Ioi 0) := by
+    have hfun : gilPelaezIntegrand φ x = fun t : ℝ ↦
+        (φ t * Complex.exp (-((t : ℂ) * (x : ℂ) * Complex.I))).im * t⁻¹ := by
+      ext t
+      exact gilPelaezIntegrand_def φ x t
+    rw [hfun]
     refine ContinuousOn.mul ?_ (continuousOn_inv₀.mono fun t ht ↦ ne_of_gt ht)
     exact (Complex.continuous_im.comp (hcont_φ.mul (by fun_prop))).continuousOn
   let C₁ : ℝ := (nR : ℝ) *
@@ -1088,7 +1099,7 @@ theorem map_cranJointPowerLaw_margin (p : CRANParameters) (θ : ℝ) :
   have hm : Measurable margin := by fun_prop
   rw [cranJointPowerLaw_def, Measure.map_sum hm.aemeasurable, cranTotalMarginMeasure_def]
   refine congrArg Measure.sum (funext fun q ↦ ?_)
-  rw [Measure.map_smul _ hm.aemeasurable, map_cranCondPowerLaw_margin]
+  rw [Measure.map_smul _ hm.aemeasurable, map_cranCondPowerLaw_margin p θ q.1 q.2]
 
 /-- **Unconditional Proposition 3 on the $\theta$-independent Joint Power Law**:
 for any `p : CRANParameters` ($N_0 \ge 0$) and SINR threshold `0 < θ`, the coverage probability

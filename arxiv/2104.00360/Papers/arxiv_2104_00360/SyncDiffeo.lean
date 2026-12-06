@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xia Jiang, Xianlin Zeng, Jian Sun, Jie
    Chen, "Distributed synchronous and asynchronous algorithms for semi-definite programming with
-   diagonal constraints", arXiv:2104.00360, https://arxiv.org/abs/2104.00360. Original paper
+   diagonal constraints", arXiv:2104.00360v1, https://arxiv.org/abs/2104.00360. Original paper
    copyright (c) 2021 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,6 +23,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Geometry.Manifold.Algebra.SMul
 import Mathlib.Geometry.Manifold.LocalDiffeomorph
+import Mathlib.Tactic.Linter.Style
 import TauCeti.Geometry.Manifold.ContMDiff.Pi
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Pi
@@ -30,11 +31,11 @@ import TauCeti.Geometry.Manifold.MFDeriv.Pi
 /-!
 # Diffeomorphism Property and Critical-Point Differential of `hSM`
 
-Formalization of `Lemma \ref{diffeo_lemma}` (`bare_jrnl.tex:1176-1196`), distributed
-consequences via `Lemma \ref{cmp_lem}`, the tangent-space isometric identification on
+Formalization of `Lemma 4.3` (`bare_jrnl.tex:1176-1196`), distributed
+consequences via `Lemma 4.1`, the tangent-space isometric identification on
 `(S^{p'})^n`, and the explicit block Gauss–Seidel differential recursion at critical points
 for *Distributed synchronous and asynchronous algorithms for semi-definite programming with
-diagonal constraints* (`arXiv:2104.00360`).
+diagonal constraints* (`arXiv:2104.00360v1`).
 
 Use `open scoped Papers.arxiv_2104_00360` when taking norms or linear operations directly on
 `TangentSpace (sphereProdModel p' n) V` or `{U // IsTangentConfig V U}`.
@@ -47,7 +48,7 @@ Use `open scoped Papers.arxiv_2104_00360` when taking norms or linear operations
   `SphereConfig (p' + 1) n` with explicit smooth inverse.
 - `Papers.arxiv_2104_00360.hSM_diffeo`, `Papers.arxiv_2104_00360.coe_hSM_diffeo_apply`,
   `Papers.arxiv_2104_00360.hSM_diffeo_distributed`: global diffeomorphism `hSM`
-  (`Lemma \ref{diffeo_lemma}`) and its distributed realization via `dsaStep`.
+  (`Lemma 4.3`) and its distributed realization via `dsaStep`.
 - `Papers.arxiv_2104_00360.tangentConfigSubmodule`,
   `Papers.arxiv_2104_00360.configTangentEquiv`,
   `Papers.arxiv_2104_00360.dhSM_tangent`,
@@ -58,13 +59,15 @@ Use `open scoped Papers.arxiv_2104_00360` when taking norms or linear operations
 ## Source correspondence
 
 - `bare_jrnl.tex`:
-  `Lemma \ref{diffeo_lemma}` (`bare_jrnl.tex:1176-1196`), `Lemma \ref{cmp_lem}`, and the
-  tangent-space Jacobian `Dh_{SM}(V*)` used in `Definition \ref{cri_de2}` and
-  `Lemma \ref{un_stable_fix}` (`bare_jrnl.tex:1136-1159`).
+  `Lemma 4.3` (`bare_jrnl.tex:1176-1196`), `Lemma 4.1`, and the
+  tangent-space Jacobian `Dh_{SM}(V*)` used in `Definition 4.1` and
+  `Lemma 4.2` (`bare_jrnl.tex:1136-1159`).
 
 ## Formalization Notes
 
-- None.
+- `hSM_diffeo_distributed` and `hSM_diffeo_distributed_iterate` inherit the local zero-diagonal
+  hypothesis `∀ i j, d.Mbar i j j = 0` from `cmp_lem` (`Lemma 4.1`); see
+  `Papers.arxiv_2104_00360.cmp_lem_without_local_diag_counterexample`.
 -/
 
 public section
@@ -78,7 +81,7 @@ section ProductSphereManifold
 
 /-- Product model with corners `ModelWithCorners.pi (fun _ : Fin n ↦ 𝓡 p')` for the product
 sphere manifold `SphereConfig (p' + 1) n = (S^{p'})^n`. -/
-noncomputable abbrev sphereProdModel (p' n : ℕ) :=
+@[nolint defsWithUnderscore] noncomputable abbrev sphereProdModel (p' n : ℕ) :=
   ModelWithCorners.pi (fun _ : Fin n ↦ 𝓡 p')
 
 end ProductSphereManifold
@@ -325,6 +328,7 @@ private lemma contMDiff_gsCoordInv {p' n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
 
 /-- Single-coordinate Gauss–Seidel diffeomorphism `ψ_i` on `SphereConfig (p' + 1) n` with
 explicit smooth inverse from `[wang2017mixing, Lemma C.2]` (`bare_jrnl.tex:1184-1195`). -/
+@[nolint defsWithUnderscore]
 noncomputable def gsCoordDiffeo {p' n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
     (θ : Fin n → ℝ) (i : Fin n)
     (hθi : 0 < θ i ∧ θ i * (∑ l : Fin n with l ≠ i, |M i l|) < 1) :
@@ -408,7 +412,8 @@ end GaussSeidelCoordDiffeo
 section GlobalHSMDiffeo
 
 /-- Global Gauss–Seidel map `hSM` packaged as a `C^∞` diffeomorphism of `SphereConfig (p' + 1) n`
-(`Lemma \ref{diffeo_lemma}`, `bare_jrnl.tex:1176-1196`). -/
+(`Lemma 4.3`, `bare_jrnl.tex:1176-1196`). -/
+@[nolint defsWithUnderscore]
 noncomputable def hSM_diffeo {p' n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (hθ : ∀ j : Fin n, 0 < θ j ∧ θ j * (∑ l : Fin n with l ≠ j, |M j l|) < 1) :
     SphereConfig (p' + 1) n ≃ₘ⟮sphereProdModel p' n, sphereProdModel p' n⟯
@@ -489,7 +494,7 @@ theorem hSM_bijective {p n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n �
       funext fun V ↦ (coe_hSM_diffeo_apply M θ hθ V).symm]
     exact (hSM_diffeo M θ hθ).bijective
 
-/-- Distributed diffeomorphism corollary (`Lemma \ref{diffeo_lemma}` + `Lemma \ref{cmp_lem}`):
+/-- Distributed diffeomorphism corollary (`Lemma 4.3` + `Lemma 4.1`):
 one step of `dsaStep` agrees on every local block `J i` with the diffeomorphism `hSM_diffeo`. -/
 theorem hSM_diffeo_distributed {m n p' : ℕ} {d : AgentDecomposition m n} {θ : Fin n → ℝ}
     (htree : UniqueParentTree d) (hSR : SRIndice d) (htwo : TwoShare d)
@@ -537,6 +542,7 @@ section ConfigTangentSpace
 
 /-- Submodule of ambient tangent configurations `{U : Fin n → ℝ^{p'+1} | IsTangentConfig V U}`
 at a sphere configuration `V`. -/
+@[nolint defsWithUnderscore]
 def tangentConfigSubmodule {p' n : ℕ} (V : SphereConfig (p' + 1) n) :
     Submodule ℝ (Fin n → EuclideanSpace ℝ (Fin (p' + 1))) where
   carrier := {U | IsTangentConfig V U}
@@ -554,7 +560,7 @@ theorem mem_tangentConfigSubmodule_iff {p' n : ℕ} (V : SphereConfig (p' + 1) n
     U ∈ tangentConfigSubmodule V ↔ IsTangentConfig V U := Iff.rfl
 
 /-- Scoped `AddCommGroup` on `{U // IsTangentConfig V U}` inherited from ambient coordinates. -/
-scoped instance instAddCommGroupTangentConfig {p' n : ℕ}
+@[nolint defsWithUnderscore] scoped instance instAddCommGroupTangentConfig {p' n : ℕ}
     (V : SphereConfig (p' + 1) n) :
     AddCommGroup {U : Fin n → EuclideanSpace ℝ (Fin (p' + 1)) // IsTangentConfig V U} :=
   let S := tangentConfigSubmodule V
@@ -576,6 +582,7 @@ scoped instance instAddCommGroupTangentConfig {p' n : ℕ}
     (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 /-- Scoped `Module ℝ` on `{U // IsTangentConfig V U}` inherited from ambient coordinates. -/
+@[nolint defsWithUnderscore]
 scoped instance instModuleTangentConfig {p' n : ℕ} (V : SphereConfig (p' + 1) n) :
     Module ℝ {U : Fin n → EuclideanSpace ℝ (Fin (p' + 1)) // IsTangentConfig V U} :=
   let _ : SMul ℝ {U : Fin n → EuclideanSpace ℝ (Fin (p' + 1)) // IsTangentConfig V U} :=
@@ -587,13 +594,14 @@ scoped instance instModuleTangentConfig {p' n : ℕ} (V : SphereConfig (p' + 1) 
     Subtype.val_injective (fun _ _ ↦ rfl)
 
 /-- Scoped `Norm` on `{U // IsTangentConfig V U}` inherited from ambient sup norm. -/
-noncomputable scoped instance instNormTangentConfig {p' n : ℕ}
+@[nolint defsWithUnderscore] noncomputable scoped instance instNormTangentConfig {p' n : ℕ}
     (V : SphereConfig (p' + 1) n) :
     Norm {U : Fin n → EuclideanSpace ℝ (Fin (p' + 1)) // IsTangentConfig V U} :=
   ⟨fun U ↦ ‖U.1‖⟩
 
 /-- Scoped `NormedAddCommGroup` on `{U // IsTangentConfig V U}` preserving the subtype
 topology without diamonds. -/
+@[nolint defsWithUnderscore]
 noncomputable scoped instance (priority := 80) instNormedAddCommGroupTangentConfig {p' n : ℕ}
     (V : SphereConfig (p' + 1) n) :
     NormedAddCommGroup {U : Fin n → EuclideanSpace ℝ (Fin (p' + 1)) // IsTangentConfig V U} :=
@@ -638,6 +646,7 @@ noncomputable scoped instance (priority := 80) instNormedAddCommGroupTangentConf
       rw [@Metric.mem_ball _ M₁, hdist]; exact hy
 
 /-- Scoped `NormedSpace ℝ` on `{U // IsTangentConfig V U}`. -/
+@[nolint defsWithUnderscore]
 noncomputable scoped instance (priority := 80) instNormedSpaceTangentConfig {p' n : ℕ}
     (V : SphereConfig (p' + 1) n) :
     NormedSpace ℝ {U : Fin n → EuclideanSpace ℝ (Fin (p' + 1)) // IsTangentConfig V U} where
@@ -651,7 +660,7 @@ attribute [local instance] TauCeti.finrank_euclideanSpace_fin_succ_fact
 
 /-- Scoped norm on `TangentSpace (sphereProdModel p' n) V` induced by the coordinatewise
 round norms on `(S^{p'})^n`. -/
-noncomputable scoped instance instNormConfigTangent {p' n : ℕ}
+@[nolint defsWithUnderscore] noncomputable scoped instance instNormConfigTangent {p' n : ℕ}
     (V : SphereConfig (p' + 1) n) :
     Norm (TangentSpace (sphereProdModel p' n) V) :=
   ⟨fun v ↦ ‖fun j : Fin n ↦
@@ -701,6 +710,7 @@ private noncomputable def configTangentHomeo {p' n : ℕ} (V : SphereConfig (p' 
 
 /-- Scoped `NormedAddCommGroup` on `TangentSpace (sphereProdModel p' n) V` matching the
 preexisting tangent-space topology without diamonds. -/
+@[nolint defsWithUnderscore]
 noncomputable scoped instance (priority := 80) instNormedAddCommGroupConfigTangent {p' n : ℕ}
     (V : SphereConfig (p' + 1) n) :
     NormedAddCommGroup (TangentSpace (sphereProdModel p' n) V) :=
@@ -774,6 +784,7 @@ noncomputable scoped instance (priority := 80) instNormedAddCommGroupConfigTange
       rwa [hdist, homeo.apply_symm_apply, homeo.apply_symm_apply]
 
 /-- Scoped `NormedSpace ℝ` on `TangentSpace (sphereProdModel p' n) V`. -/
+@[nolint defsWithUnderscore]
 noncomputable scoped instance (priority := 80) instNormedSpaceConfigTangent {p' n : ℕ}
     (V : SphereConfig (p' + 1) n) :
     NormedSpace ℝ (TangentSpace (sphereProdModel p' n) V) where
@@ -788,6 +799,7 @@ noncomputable scoped instance (priority := 80) instNormedSpaceConfigTangent {p' 
 
 /-- Linear isometric identification of `TangentSpace (sphereProdModel p' n) V` with the ambient
 orthogonal-complement subspace `{U // IsTangentConfig V U}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def configTangentEquiv {p' n : ℕ} (V : SphereConfig (p' + 1) n) :
     TangentSpace (sphereProdModel p' n) V ≃ₗᵢ[ℝ]
       {U : Fin n → EuclideanSpace ℝ (Fin (p' + 1)) // IsTangentConfig V U} where
@@ -811,14 +823,15 @@ noncomputable def configTangentEquiv {p' n : ℕ} (V : SphereConfig (p' + 1) n) 
 
 end ConfigTangentMetric
 
+open TauCeti in
 @[simp]
 theorem configTangentEquiv_apply_coord {p' n : ℕ} (V : SphereConfig (p' + 1) n)
     (v : TangentSpace (sphereProdModel p' n) V) (j : Fin n) :
     (configTangentEquiv V v).1 j =
       mfderiv (𝓡 p') 𝓘(ℝ, EuclideanSpace ℝ (Fin (p' + 1)))
         ((↑) : SphereVec (p' + 1) → EuclideanSpace ℝ (Fin (p' + 1))) (V j) (v j) := by
-  have := TauCeti.finrank_euclideanSpace_fin_succ_fact p'
-  exact TauCeti.coe_sphereTangentEquiv_apply (V j) (v j)
+  have := finrank_euclideanSpace_fin_succ_fact p'
+  exact coe_sphereTangentEquiv_apply (V j) (v j)
 
 @[simp]
 theorem mfderiv_coe_configTangentEquiv_symm {p' n : ℕ} (V : SphereConfig (p' + 1) n)
@@ -959,6 +972,7 @@ theorem gsCritDenom_eq_sub_inner {p' n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
 
 /-- Invertible continuous linear equivalence given by `mfderiv` of `hSM_diffeo` at any point
 `V`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hSM_diffeo_continuousLinearEquiv_mfderiv {p' n : ℕ}
     (M : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (hθ : ∀ j : Fin n, 0 < θ j ∧ θ j * (∑ l : Fin n with l ≠ j, |M j l|) < 1)
@@ -987,6 +1001,7 @@ theorem mfderiv_hSM_diffeo_bijective {p' n : ℕ} (M : Matrix (Fin n) (Fin n) �
 
 /-- Tangent-space differential `Dh_{SM}(V)` at a fixed point `V` of `hSM`, viewed as a
 continuous linear endomorphism of `TangentSpace (sphereProdModel p' n) V`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dhSM_tangent {p' n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (hθ : ∀ j : Fin n, 0 < θ j ∧ θ j * (∑ l : Fin n with l ≠ j, |M j l|) < 1)
     (V : SphereConfig (p' + 1) n) (hfix : hSM M θ hθ V = V) :

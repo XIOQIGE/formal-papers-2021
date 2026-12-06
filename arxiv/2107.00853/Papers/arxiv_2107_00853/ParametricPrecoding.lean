@@ -18,17 +18,17 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Affine
 # MMSE Receive Detection and Parametric Differentiable RZF Precoding
 
 Formalization of per-user and global block-diagonal Minimum Mean-Squared Error (MMSE) receive
-detection (`\eqref{MMSE_1}`, deterministic and stochastic global MSE optimality under inter-user
+detection (Eq. (9), deterministic and stochastic global MSE optimality under inter-user
 interference cancellation and right-pseudoinverse zero-forcing precoding `W = H⁺`, uniqueness, and
 positive desired-signal inner product) together with parametric differentiable Regularized
-Zero-Forcing (`\eqref{Diff RZF}`, Gram invertibility, power-constraint feasibility, and ARZF
+Zero-Forcing (Eq. (53), Gram invertibility, power-constraint feasibility, and ARZF
 initialization coincidence), following Section 2.1.4 (lines 303–350) and Section 2.3.3 (lines
 842–846) of Bobrov, Chinyaev, Kuznetsov, Lu, Minenkov, Troshin, Yudakov, and Zaev
 (`arXiv:2107.00853v6`).
 
 ## Main declarations
 
-- **MMSE detector (`\eqref{MMSE_1}`)**:
+- **MMSE detector (Eq. (9))**:
   `Papers.arxiv_2107_00853.userMMSEDetector` (`_def`, `_apply`),
   `Papers.arxiv_2107_00853.mmseDetector` (`_def`, `_apply_eq`, `_apply_ne`),
   `Papers.arxiv_2107_00853.extractUserDetector` (`_def`, `_apply`,
@@ -44,7 +44,7 @@ initialization coincidence), following Section 2.1.4 (lines 303–350) and Secti
   `Papers.arxiv_2107_00853.integral_userMimoOutput_sub_sq_eq_mseObjective`,
   `Papers.arxiv_2107_00853.stochastic_mse_mmseDetector_le_of_no_interference`,
   `Papers.arxiv_2107_00853.stochastic_mse_mmseDetector_le_pinv`.
-- **Parametric differentiable RZF (`\eqref{Diff RZF}`)**:
+- **Parametric differentiable RZF (Eq. (53))**:
   `Papers.arxiv_2107_00853.paramUnnormRZF` (`_def`, `_apply`),
   `Papers.arxiv_2107_00853.paramRZF` (`_def`, `_apply`),
   `Papers.arxiv_2107_00853.posDef_paramRZFGram`,
@@ -63,14 +63,14 @@ initialization coincidence), following Section 2.1.4 (lines 303–350) and Secti
 
 Corresponds to `interacttfssample_cond.tex`
 (`arXiv:2107.00853v6`):
-- Section 2.1.4, Known MMSE detection (`\eqref{MMSE_1}` and Lemma 2.4, lines 307–350):
+- Section 2.1.4, Known MMSE detection (Eq. (9) and Lemma 2.4, lines 307–350):
   `userMMSEDetector`, `mmseDetector`, `extractUserDetector`, `posDef_mmseGram`, `isUnit_mmseGram`,
   `userMMSEDetector_mul_gram`, `mseObjective_sub_userMMSEDetector_eq`,
   `mseObjective_userMMSEDetector_le`, `eq_userMMSEDetector_of_mseObjective_le`,
   `userMMSEDetector_signal_pos`, `integral_userMimoOutput_sub_sq_eq_mseObjective`,
   `stochastic_mse_mmseDetector_le_of_no_interference`, and
   `stochastic_mse_mmseDetector_le_pinv`.
-- Parametric differentiable RZF (`\eqref{Diff RZF}`, lines 842–846): `paramUnnormRZF`,
+- Parametric differentiable RZF (Eq. (53), lines 842–846): `paramUnnormRZF`,
   `paramRZF`, `posDef_paramRZFGram`, `isUnit_paramRZFGram`, `paramUnnormRZF_ne_zero_iff`,
   `hasPerAntennaPower_paramRZF`, `hasTotalPower_paramRZF`, `paramUnnormRZF_init_eq_arzfMatrix`,
   `paramRZF_init_eq_arzfPerAntennaPrecoder`, `posDef_conjTranspose_mul_diagInv_mul_add_one`,
@@ -83,7 +83,7 @@ See `Papers/arxiv_2107_00853/README.md` (`## Formalization Notes`, Item 5) regar
 indexing and right-inverse compatibility in Lemma 2.4 (lines 313–350).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2107_00853
 
@@ -94,7 +94,8 @@ open scoped ComplexConjugate ComplexOrder InnerProductSpace Matrix Matrix.Norms.
 section MMSE
 
 /-- Per-user Minimum Mean-Squared Error (MMSE) detection matrix
-`G_k^{MMSE}(W_k) = (H_k W_k)ᴴ (H_k W_k (H_k W_k)ᴴ + σ² I)⁻¹` (`\eqref{MMSE_1}`). -/
+`G_k^{MMSE}(W_k) = (H_k W_k)ᴴ (H_k W_k (H_k W_k)ᴴ + σ² I)⁻¹` (Eq. (9)). -/
+@[expose]
 noncomputable def userMMSEDetector {r l T : ℕ} (Hk : Matrix (Fin r) (Fin T) ℂ)
     (Wk : Matrix (Fin T) (Fin l) ℂ) (σ : ℝ) : Matrix (Fin l) (Fin r) ℂ :=
   (Hk * Wk)ᴴ *
@@ -114,7 +115,8 @@ theorem userMMSEDetector_apply {r l T : ℕ} (Hk : Matrix (Fin r) (Fin T) ℂ)
       (Hk * Wk * (Hk * Wk)ᴴ + ((σ ^ 2 : ℝ) : ℂ) • (1 : Matrix (Fin r) (Fin r) ℂ))⁻¹) i j := rfl
 
 /-- Global block-diagonal MMSE detection matrix
-`G^{MMSE}(W) = bdiag(G₁^{MMSE}(W₁), ..., G_K^{MMSE}(W_K))` (`\eqref{MMSE_1}`). -/
+`G^{MMSE}(W) = bdiag(G₁^{MMSE}(W₁), ..., G_K^{MMSE}(W_K))` (Eq. (9)). -/
+@[expose]
 noncomputable def mmseDetector {K T : ℕ} {R L : Fin K → ℕ}
     (H : ∀ k, Matrix (Fin (R k)) (Fin T) ℂ)
     (W : Matrix (Fin T) (Σ k, Fin (L k)) ℂ) (σ : ℝ) :
@@ -148,6 +150,7 @@ theorem mmseDetector_apply_ne {K T : ℕ} {R L : Fin K → ℕ}
     (fun k ↦ userMMSEDetector (H k) (extractUserPrecoder W k) σ) l r hk
 
 /-- Extract the `k`-th user's detection block `G_k` from a global detection matrix `G`. -/
+@[expose]
 def extractUserDetector {K : ℕ} {R L : Fin K → ℕ}
     (G : Matrix (Σ k, Fin (L k)) (Σ k, Fin (R k)) ℂ) (k : Fin K) :
     Matrix (Fin (L k)) (Fin (R k)) ℂ := Matrix.of fun l r ↦ G ⟨k, l⟩ ⟨k, r⟩
@@ -290,7 +293,8 @@ end MMSE
 section ParametricRZF
 
 /-- Unnormalized parametric Regularized Zero-Forcing (RZF) matrix
-`Ŵ(V, r) = Vᴴ (V Vᴴ + diag(r))⁻¹` (`\eqref{Diff RZF}`). -/
+`Ŵ(V, r) = Vᴴ (V Vᴴ + diag(r))⁻¹` (Eq. (53)). -/
+@[expose]
 noncomputable def paramUnnormRZF {T : ℕ} {ιL : Type*} [Fintype ιL] [DecidableEq ιL]
     (V : Matrix ιL (Fin T) ℂ) (r : ιL → ℝ) : Matrix (Fin T) ιL ℂ :=
   Vᴴ * (V * Vᴴ + Matrix.diagonal fun l ↦ (r l : ℂ))⁻¹
@@ -307,7 +311,8 @@ theorem paramUnnormRZF_apply {T : ℕ} {ιL : Type*} [Fintype ιL] [DecidableEq 
     paramUnnormRZF V r t l = (Vᴴ * (V * Vᴴ + Matrix.diagonal fun l ↦ (r l : ℂ))⁻¹) t l := rfl
 
 /-- Per-antenna normalized parametric RZF precoding matrix
-`W(V, r) = μ(Ŵ(V, r)) Ŵ(V, r)` (`\eqref{Diff RZF}`). -/
+`W(V, r) = μ(Ŵ(V, r)) Ŵ(V, r)` (Eq. (53)). -/
+@[expose]
 noncomputable def paramRZF {T : ℕ} [NeZero T] {ιL : Type*} [Fintype ιL] [DecidableEq ιL]
     (V : Matrix ιL (Fin T) ℂ) (r : ιL → ℝ) (P : ℝ) : Matrix (Fin T) ιL ℂ :=
   perAntennaNormalize (paramUnnormRZF V r) P

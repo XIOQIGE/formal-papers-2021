@@ -53,18 +53,18 @@ arbitrary finite subsets of Euclidean space (`deltaEmbedsInto_modelMRRegularToru
 
 * `arXiv:2105.07689`
   `Simplices_and_Regular_Polygonal_Tori_in_Euclidean_Ramsey_Theory_ArXiv_v3.tex` (lines 172–218):
-  - Section 3.2, `` (lines 176–178):
+  - Section 3.2, Definition 3.4 (lines 176–178):
     `Papers.arxiv_2105_07689.IsDeltaEmbedding`, `Papers.arxiv_2105_07689.DeltaEmbedsInto`.
-  - Section 3.2, `` (lines 180–186):
+  - Section 3.2, Lemma 3.5 (lines 180–186):
     `Papers.arxiv_2105_07689.deltaEmbedsInto_regularPolygon_one_dim`
     (adjusted with `2 ≤ n` and `n₀ ≤ n`).
-  - Section 3.2, `` (lines 213–214):
+  - Section 3.2, Proposition 3.6 (lines 213–214):
     `Papers.arxiv_2105_07689.deltaEmbedsInto_modelMRRegularTorus`,
     `Papers.arxiv_2105_07689.finite_deltaEmbedsInto_mrRegularPolygonalTorus`.
 
 ## Formalization notes
 
-* `` (`arXiv:2105.07689v3`, `v3.tex:180–186`): The source asserts
+* Lemma 3.5 (`arXiv:2105.07689v3`, lines 180–186): The source asserts
   that for every `δ > 0`, `X ⊂ ℝ` with `|X| ≥ 2`, `n₀ ∈ ℕ_{\ge 1}` with
   `n₀⁻¹ ≤ |x - x'| ≤ n₀` for all `x ≠ x'` in `X`, and every `n ≥ 2π n₀^3 δ⁻¹`, `X` is
   `δ`-embeddable into a regular polygon `T_{n^3, n₀ n / (2π)}`. This fails in two independent
@@ -75,7 +75,7 @@ arbitrary finite subsets of Euclidean space (`deltaEmbedsInto_modelMRRegularToru
   2. `not_deltaEmbedsInto_one_dim_of_lt`: Even assuming `2 ≤ n`, for
      `X = {k / 3 | k < 10}`, `n₀ = 3`, `δ = 1000`, `n = 2`, we have `2 ≤ n` and `54π / 1000 ≤ 2`,
      yet `|X| = 10 > 8 = n^3`, so `X` cannot inject into any `8`-gon.
-  Adding `2 ≤ n` and `n₀ ≤ n` makes the lemma true and proves `prop:tori_dense`.
+  Adding `2 ≤ n` and `n₀ ≤ n` makes the lemma true and proves Proposition 3.6.
 -/
 
 public section
@@ -699,7 +699,7 @@ theorem deltaEmbedsInto_regularPolygon_one_dim
 
 end OneDimApproximation
 
-/-! ### Section 4: Density of Regular Polygonal Tori (`prop:tori_dense`) -/
+/-! ### Section 4: Density of Regular Polygonal Tori (Proposition 3.6) -/
 
 section ToriDense
 

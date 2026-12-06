@@ -20,7 +20,7 @@ regression vertex objective ($h_i = f_i + r$) from `arXiv:2103.13560v1`, proves 
 rank-1 squared loss $f_i$ nor the intercept-free slope regularizer $r$ is individually strongly
 convex on $\mathbb{R}^4$ (`README.md#formalization-notes` Item 3) while their sum $f_i + r$ in
 Equation (34)
-(`\label{eq: Strongly Convex P_graph}`) is strongly convex for every $\mu > 0$, and provides
+(`eq: Strongly Convex P_graph`) is strongly convex for every $\mu > 0$, and provides
 concrete non-vacuous benchmark instantiations certifying that every hypothesis of synchronous
 global convergence (Theorem 2.4), synchronous Q-linear convergence (Theorem 2.5), and repaired
 asynchronous sublinear convergence (Theorem 3.2 on Problem Reformulation 2) holds jointly on
@@ -29,28 +29,28 @@ intended-domain problem instances, under standard Lean axioms.
 ## Main declarations
 
 - **Section 4.3 housing regression loss, regularizer, and combined strong convexity**:
-  - `Papers.«arxiv-2103.13560».housingLossObj`,
-    `Papers.«arxiv-2103.13560».housingRegObj`,
-    `Papers.«arxiv-2103.13560».housingVertexObj`,
-    `Papers.«arxiv-2103.13560».housingVertexObj_eq_add`,
-    `Papers.«arxiv-2103.13560».not_strongConvexOn_housingLossObj`,
-    `Papers.«arxiv-2103.13560».not_strongConvexOn_housingRegObj`,
-    `Papers.«arxiv-2103.13560».housingVertexObj_strongConvexOn`.
+  - `Papers.arxiv_2103_13560.housingLossObj`,
+    `Papers.arxiv_2103_13560.housingRegObj`,
+    `Papers.arxiv_2103_13560.housingVertexObj`,
+    `Papers.arxiv_2103_13560.housingVertexObj_eq_add`,
+    `Papers.arxiv_2103_13560.not_strongConvexOn_housingLossObj`,
+    `Papers.arxiv_2103_13560.not_strongConvexOn_housingRegObj`,
+    `Papers.arxiv_2103_13560.housingVertexObj_strongConvexOn`.
 - **Non-vacuous theorem benchmarks**:
-  - `Papers.«arxiv-2103.13560».benchmark_twoBlock_sync_linear_and_global`,
-    `Papers.«arxiv-2103.13560».benchmark_graphRef2_async_sublinear`.
+  - `Papers.arxiv_2103_13560.benchmark_twoBlock_sync_linear_and_global`,
+    `Papers.arxiv_2103_13560.benchmark_graphRef2_async_sublinear`.
 
 ## Source correspondence
 
 - Section 4.3 housing price prediction loss $f_i$, regularizer $r$, and vertex objective $f_i + r$
-  (`main.tex` lines 631–639, Problem (31) `\label{eq: P_graph}` and Equation (34)
-  `\label{eq: Strongly Convex P_graph}`):
+  (`main.tex` lines 631–639, Problem (31) `eq: P_graph` and Equation (34)
+  `eq: Strongly Convex P_graph`):
   `housingLossObj`, `housingRegObj`, `housingVertexObj`, `housingVertexObj_eq_add`,
   `not_strongConvexOn_housingLossObj`, `not_strongConvexOn_housingRegObj`,
   `housingVertexObj_strongConvexOn`.
-- Concrete non-vacuous benchmark instantiations of `\label{thm: N-PCPM global convergence}`,
-  `\label{thm: N-PCPM linear convergence}`, and `\label{thm: sub-linear convergence}` on
-  `\label{eq: Strongly Convex P_graph}`:
+- Concrete non-vacuous benchmark instantiations of `thm: N-PCPM global convergence`,
+  `thm: N-PCPM linear convergence`, and `thm: sub-linear convergence` on
+  `eq: Strongly Convex P_graph`:
   `benchmark_twoBlock_sync_linear_and_global`, `benchmark_graphRef2_async_sublinear`.
 
 ## Formalization Notes
@@ -60,7 +60,7 @@ loss $f_i(\mathbf{x}_i)$ and the slope regularizer $r(\mathbf{x}_i) = \mu(x_{i1}
 x_{i3}^2)$ are each strongly convex on $\mathbb{R}^4$. Individually neither is strongly convex on
 $\mathbb{R}^4$ (`not_strongConvexOn_housingLossObj`, `not_strongConvexOn_housingRegObj`), whereas
 their sum $h_i = f_i + r$ — which is the actual vertex subproblem objective in Problem (31) and
-Equation (34) (`\label{eq: Strongly Convex P_graph}`) — is strongly convex on $\mathbb{R}^4$ for
+Equation (34) (`eq: Strongly Convex P_graph`) — is strongly convex on $\mathbb{R}^4$ for
 every $\mu > 0$ (`housingVertexObj_strongConvexOn`); see `README.md#formalization-notes` Item 3.
 -/
 
@@ -77,6 +77,7 @@ section HousingStrongConvexity
 
 /-- Per-vertex squared linear-regression prediction loss on $\mathbb{R}^4$:
 $$f_i(\mathbf{x}_i) = \big(x_{i,0} + \sum_{r=1}^3 c_{i,r} x_{i,r} - y_i\big)^2.$$ -/
+@[nolint defsWithUnderscore]
 def housingLossObj (feat : EuclideanSpace ℝ (Fin 3)) (price : ℝ)
     (x : EuclideanSpace ℝ (Fin 4)) : ℝ :=
   (x.ofLp 0 + (∑ r : Fin 3, feat.ofLp r * x.ofLp r.succ) - price) ^ 2
@@ -91,6 +92,7 @@ theorem housingLossObj_def (feat : EuclideanSpace ℝ (Fin 3)) (price : ℝ)
 /-- Slope-only $\ell_2$ regularizer on $\mathbb{R}^4$:
 $$r(\mathbf{x}_i) = \mu \sum_{r=1}^3 x_{i,r}^2,$$
 which leaves the intercept coordinate $x_{i,0}$ unpenalized. -/
+@[nolint defsWithUnderscore]
 def housingRegObj (μ : ℝ) (x : EuclideanSpace ℝ (Fin 4)) : ℝ :=
   μ * ∑ r : Fin 3, (x.ofLp r.succ) ^ 2
 
@@ -105,6 +107,7 @@ $$h_i(\mathbf{x}_i) = \big(x_{i,0} + \sum_{r=1}^3 c_{i,r} x_{i,r} - y_i\big)^2 +
   \mu \sum_{r=1}^3 x_{i,r}^2,$$
 combining the rank-1 prediction squared error with $\ell_2$ regularization of the slope
 coefficients $(x_{i,1}, x_{i,2}, x_{i,3})$. -/
+@[nolint defsWithUnderscore]
 def housingVertexObj (feat : EuclideanSpace ℝ (Fin 3)) (price μ : ℝ)
     (x : EuclideanSpace ℝ (Fin 4)) : ℝ :=
   (x.ofLp 0 + (∑ r : Fin 3, feat.ofLp r * x.ofLp r.succ) - price) ^ 2 +

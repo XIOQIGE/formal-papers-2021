@@ -26,34 +26,34 @@ import Mathlib.Topology.Order.DenselyOrdered
 # Mixed-Traffic Corridor Geometry, Double-Integrator Dynamics, and Car-Following Models
 
 Foundational definitions and piecewise-smooth kinematic calculus for the mixed-traffic platoon
-formation framework (`arXiv:2103.03393`, Section II and Section III-A).
+formation framework (`arXiv:2103.03393v2`, Section II and Section III-A).
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.03393».MixedTrafficCorridor`: single-lane roadway corridor divided into a
+- `Papers.arxiv_2103_03393.MixedTrafficCorridor`: single-lane roadway corridor divided into a
   buffer zone of length `L_b > 0` and a control zone of length `L_c > 0`, together with entry/exit
   times `0 ≤ t^b < t^c < t^f`, speed limits `0 < v_min < v_max`, acceleration limits
   `u_min < 0 < u_max`, vehicle length `l_c > 0`, standstill spacing `s_0 ≥ 0`, driver sensitivity
   `α > 0`, perception-delay bound `η_bar ≥ 0`, and response time `τ^r ≥ 0`.
-- `Papers.«arxiv-2103.03393».twoVehicleCorridor`,
-  `Papers.«arxiv-2103.03393».sectionFourCorridor`: concrete non-degenerate corridor instances.
-- `Papers.«arxiv-2103.03393».VehicleState`, `Papers.«arxiv-2103.03393».stateVec`: two-dimensional
+- `Papers.arxiv_2103_03393.twoVehicleCorridor`,
+  `Papers.arxiv_2103_03393.sectionFourCorridor`: concrete non-degenerate corridor instances.
+- `Papers.arxiv_2103_03393.VehicleState`, `Papers.arxiv_2103_03393.stateVec`: two-dimensional
   Euclidean longitudinal state `[p_i(t), v_i(t)]^T` in `EuclideanSpace ℝ (Fin 2)`.
-- `Papers.«arxiv-2103.03393».DoubleIntegratorOn`: piecewise-smooth double-integrator dynamics
+- `Papers.arxiv_2103_03393.DoubleIntegratorOn`: piecewise-smooth double-integrator dynamics
   `p' = v` and `v' = u` off finitely many switching times, with constant-acceleration integration
   (`DoubleIntegratorOn.vel_eq_of_const_acc`, `DoubleIntegratorOn.pos_eq_of_const_acc`) and
   monotonicity (`DoubleIntegratorOn.vel_mono_of_nonneg`,
   `DoubleIntegratorOn.pos_strictMono_of_pos`).
-- `Papers.«arxiv-2103.03393».bangCoastControl`, `Papers.«arxiv-2103.03393».bangCoastVel`,
-  `Papers.«arxiv-2103.03393».bangCoastPos`,
-  `Papers.«arxiv-2103.03393».doubleIntegratorOn_bangCoast`: explicit piecewise-constant CAV
+- `Papers.arxiv_2103_03393.bangCoastControl`, `Papers.arxiv_2103_03393.bangCoastVel`,
+  `Papers.arxiv_2103_03393.bangCoastPos`,
+  `Papers.arxiv_2103_03393.doubleIntegratorOn_bangCoast`: explicit piecewise-constant CAV
   deceleration-and-coast control law and its exact double-integrator trajectory realization.
-- `Papers.«arxiv-2103.03393».dynamicSpacing`, `Papers.«arxiv-2103.03393».platoonGap`,
-  `Papers.«arxiv-2103.03393».ovmEquilibriumSpeed`, `Papers.«arxiv-2103.03393».ovmFreeFlowSpeed`,
-  `Papers.«arxiv-2103.03393».OVMFollowingOn`, `Papers.«arxiv-2103.03393».OVMFreeFlowOn`,
-  `Papers.«arxiv-2103.03393».SteadyStateFlowOn`, `Papers.«arxiv-2103.03393».TwoModeFollowingOn`,
-  `Papers.«arxiv-2103.03393».cavInformationSet`, `Papers.«arxiv-2103.03393».StateControlBoundsOn`,
-  `Papers.«arxiv-2103.03393».PlatoonFormation`: car-following spacing, platoon gap, optimal
+- `Papers.arxiv_2103_03393.dynamicSpacing`, `Papers.arxiv_2103_03393.platoonGap`,
+  `Papers.arxiv_2103_03393.ovmEquilibriumSpeed`, `Papers.arxiv_2103_03393.ovmFreeFlowSpeed`,
+  `Papers.arxiv_2103_03393.OVMFollowingOn`, `Papers.arxiv_2103_03393.OVMFreeFlowOn`,
+  `Papers.arxiv_2103_03393.SteadyStateFlowOn`, `Papers.arxiv_2103_03393.TwoModeFollowingOn`,
+  `Papers.arxiv_2103_03393.cavInformationSet`, `Papers.arxiv_2103_03393.StateControlBoundsOn`,
+  `Papers.arxiv_2103_03393.PlatoonFormation`: car-following spacing, platoon gap, optimal
   velocity model (OVM) and two-mode dynamics, steady-state flow, information set, and platoon
   formation problem.
 
@@ -77,7 +77,7 @@ None in the definitions of this module; see `README.md#formalization-notes` for 
 discrepancies analyzed in the companion modules.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 
@@ -142,17 +142,19 @@ def totalLength (c : MixedTrafficCorridor) : ℝ :=
   c.bufferLength + c.controlLength
 
 theorem totalLength_def (c : MixedTrafficCorridor) :
-    c.totalLength = c.bufferLength + c.controlLength := rfl
+    c.totalLength = c.bufferLength + c.controlLength := by rfl
 
 theorem totalLength_pos (c : MixedTrafficCorridor) : 0 < c.totalLength :=
   add_pos c.bufferLength_pos c.controlLength_pos
 
-/-- Platoon stabilization duration `τ^s = η_bar + τ^r`. -/
+/-- Platoon stabilization duration `τ^s = η_bar + τ^r`
+(Definition 5, `LCSS_revision_FINAL.tex:302-304`;
+Remark 5, `LCSS_revision_FINAL.tex:306-310`). -/
 def stabilizationDuration (c : MixedTrafficCorridor) : ℝ :=
   c.maxDelay + c.responseTime
 
 theorem stabilizationDuration_def (c : MixedTrafficCorridor) :
-    c.stabilizationDuration = c.maxDelay + c.responseTime := rfl
+    c.stabilizationDuration = c.maxDelay + c.responseTime := by rfl
 
 theorem stabilizationDuration_nonneg (c : MixedTrafficCorridor) :
     0 ≤ c.stabilizationDuration :=
@@ -172,7 +174,7 @@ end MixedTrafficCorridor
 /-- Concrete non-degenerate corridor parameters for a two-vehicle mixed-traffic platoon
 (`L_b = 300`, `L_c = 1000`, `t^b = 0`, `t^c = 10`, `t^f = 60`, `v_min = 24`, `v_max = 30`,
 `u_min = -3`, `u_max = 2`, `l_c = 4`, `s_0 = 2`, `α = 1`, `η_bar = 1`, `τ^r = 4`). -/
-def twoVehicleCorridor : MixedTrafficCorridor where
+@[expose] def twoVehicleCorridor : MixedTrafficCorridor where
   bufferLength := 300
   controlLength := 1000
   entryBufferTime := 0
@@ -206,7 +208,7 @@ def twoVehicleCorridor : MixedTrafficCorridor where
 (`L_b = 300`, `L_c = 1300`, `t^b = 0`, `t^c = 10`, `t^f = 60`, `v_min = 24`, `v_max = 30`,
 `u_min = -3`, `u_max = 2`, `l_c = 4`, `s_0 = 2`, `α = 1`, `η_bar = 1`, `τ^r = 4`, so `τ^s = 5`
 and `t^p = t^c + 47.2 ≤ t^f`). -/
-def sectionFourCorridor : MixedTrafficCorridor where
+@[expose] def sectionFourCorridor : MixedTrafficCorridor where
   bufferLength := 300
   controlLength := 1300
   entryBufferTime := 0
@@ -247,20 +249,21 @@ def stateVec (p v : ℝ → ℝ) (t : ℝ) : VehicleState :=
   !₂[p t, v t]
 
 theorem stateVec_def (p v : ℝ → ℝ) (t : ℝ) :
-    stateVec p v t = !₂[p t, v t] := rfl
+    stateVec p v t = !₂[p t, v t] := by rfl
 
 @[simp]
 theorem stateVec_apply_zero (p v : ℝ → ℝ) (t : ℝ) :
-    stateVec p v t 0 = p t := rfl
+    stateVec p v t 0 = p t := by rfl
 
 @[simp]
 theorem stateVec_apply_one (p v : ℝ → ℝ) (t : ℝ) :
-    stateVec p v t 1 = v t := rfl
+    stateVec p v t 1 = v t := by rfl
 
 /-- Longitudinal double-integrator trajectory predicate on `[a, b]`: position `p` and velocity `v`
 are continuous on `[a, b]`, `p'(t) = v(t)` on `(a, b)`, and `v'(t) = u(t)` on `(a, b)` outside a
-finite set `F` of control-switching breakpoints. -/
-def DoubleIntegratorOn (p v u : ℝ → ℝ) (a b : ℝ) : Prop :=
+finite set `F` of control-switching breakpoints
+(Eq. (1), `LCSS_revision_FINAL.tex:140-143`). -/
+@[expose] def DoubleIntegratorOn (p v u : ℝ → ℝ) (a b : ℝ) : Prop :=
   ContinuousOn p (Icc a b) ∧
     (∀ t ∈ Ioo a b, HasDerivAt p (v t) t) ∧
     ContinuousOn v (Icc a b) ∧
@@ -271,7 +274,7 @@ theorem doubleIntegratorOn_def (p v u : ℝ → ℝ) (a b : ℝ) :
       (ContinuousOn p (Icc a b) ∧
         (∀ t ∈ Ioo a b, HasDerivAt p (v t) t) ∧
         ContinuousOn v (Icc a b) ∧
-        ∃ F : Finset ℝ, ∀ t ∈ Ioo a b \ (F : Set ℝ), HasDerivAt v (u t) t) := rfl
+        ∃ F : Finset ℝ, ∀ t ∈ Ioo a b \ (F : Set ℝ), HasDerivAt v (u t) t) := by rfl
 
 @[grind =]
 theorem doubleIntegratorOn_iff (p v u : ℝ → ℝ) (a b : ℝ) :
@@ -445,12 +448,12 @@ theorem DoubleIntegratorOn.pos_strictMono_of_pos {p v u : ℝ → ℝ} {a b : �
 /-! ### 3. Piecewise-Constant CAV Control Structure and Explicit Trajectory -/
 
 /-- Piecewise-constant CAV acceleration input `u_1(t) = u_p` for `t ≤ t^s` and `u_1(t) = 0` for
-`t > t^s`. -/
+`t > t^s` (Eq. (10), `LCSS_revision_FINAL.tex:313-321`). -/
 noncomputable def bangCoastControl (t_s u_p : ℝ) (t : ℝ) : ℝ :=
   if t ≤ t_s then u_p else 0
 
 theorem bangCoastControl_def (t_s u_p : ℝ) :
-    bangCoastControl t_s u_p = fun t ↦ if t ≤ t_s then u_p else 0 := rfl
+    bangCoastControl t_s u_p = fun t ↦ if t ≤ t_s then u_p else 0 := by rfl
 
 @[simp]
 theorem bangCoastControl_apply_le {t_s u_p t : ℝ} (ht : t ≤ t_s) :
@@ -474,7 +477,7 @@ noncomputable def bangCoastVel (t_c t_s v₀ u_p : ℝ) (t : ℝ) : ℝ :=
 
 theorem bangCoastVel_def (t_c t_s v₀ u_p : ℝ) :
     bangCoastVel t_c t_s v₀ u_p =
-      fun t ↦ if t ≤ t_s then v₀ + u_p * (t - t_c) else v₀ + u_p * (t_s - t_c) := rfl
+      fun t ↦ if t ≤ t_s then v₀ + u_p * (t - t_c) else v₀ + u_p * (t_s - t_c) := by rfl
 
 @[simp]
 theorem bangCoastVel_apply_le {t_c t_s v₀ u_p t : ℝ} (ht : t ≤ t_s) :
@@ -512,7 +515,7 @@ theorem bangCoastPos_def (t_c t_s p₀ v₀ u_p : ℝ) :
         p₀ + v₀ * (t - t_c) + (1 / 2) * u_p * (t - t_c) ^ 2
       else
         p₀ + v₀ * (t_s - t_c) + (1 / 2) * u_p * (t_s - t_c) ^ 2 +
-          (v₀ + u_p * (t_s - t_c)) * (t - t_s) := rfl
+          (v₀ + u_p * (t_s - t_c)) * (t - t_s) := by rfl
 
 @[simp]
 theorem bangCoastPos_apply_le {t_c t_s p₀ v₀ u_p t : ℝ} (ht : t ≤ t_s) :
@@ -619,46 +622,46 @@ theorem doubleIntegratorOn_bangCoast (t_c t_s p₀ v₀ u_p a b : ℝ) :
 /-! ### 4. Spacing, Platoon Gap, OVM Dynamics, Two-Mode Model, and Platoon Formation -/
 
 /-- Dynamic following spacing `s_i(t) = ρ_i * v_i(t) + s_0` between vehicle `i` and its
-predecessor. -/
+predecessor (Definition 1, Eq. (3), `LCSS_revision_FINAL.tex:163-169`). -/
 def dynamicSpacing (ρ s₀ : ℝ) (v : ℝ → ℝ) (t : ℝ) : ℝ :=
   ρ * v t + s₀
 
 theorem dynamicSpacing_def (ρ s₀ : ℝ) (v : ℝ → ℝ) :
-    dynamicSpacing ρ s₀ v = fun t ↦ ρ * v t + s₀ := rfl
+    dynamicSpacing ρ s₀ v = fun t ↦ ρ * v t + s₀ := by rfl
 
 @[simp, grind =]
 theorem dynamicSpacing_apply (ρ s₀ : ℝ) (v : ℝ → ℝ) (t : ℝ) :
-    dynamicSpacing ρ s₀ v t = ρ * v t + s₀ := rfl
+    dynamicSpacing ρ s₀ v t = ρ * v t + s₀ := by rfl
 
 /-- Platoon gap `δ_i(t) = p_{i-1}(t) - p_i(t) - s_i(t) - l_c` between consecutive vehicles
-`i - 1` and `i`. -/
+`i - 1` and `i` (Definition 2, Eq. (4), `LCSS_revision_FINAL.tex:171-177`). -/
 def platoonGap (l_c ρ s₀ : ℝ) (p_prev p_curr v_curr : ℝ → ℝ) (t : ℝ) : ℝ :=
   p_prev t - p_curr t - dynamicSpacing ρ s₀ v_curr t - l_c
 
 theorem platoonGap_def (l_c ρ s₀ : ℝ) (p_prev p_curr v_curr : ℝ → ℝ) :
     platoonGap l_c ρ s₀ p_prev p_curr v_curr =
-      fun t ↦ p_prev t - p_curr t - dynamicSpacing ρ s₀ v_curr t - l_c := rfl
+      fun t ↦ p_prev t - p_curr t - dynamicSpacing ρ s₀ v_curr t - l_c := by rfl
 
 @[simp, grind =]
 theorem platoonGap_apply (l_c ρ s₀ : ℝ) (p_prev p_curr v_curr : ℝ → ℝ) (t : ℝ) :
     platoonGap l_c ρ s₀ p_prev p_curr v_curr t =
-      p_prev t - p_curr t - (ρ * v_curr t + s₀) - l_c := rfl
+      p_prev t - p_curr t - (ρ * v_curr t + s₀) - l_c := by rfl
 
 /-- Optimal velocity equilibrium speed-spacing function
-`V_i(δ, s) = (v_max / 2) * (tanh δ + tanh s)`. -/
+`V_i(δ, s) = (v_max / 2) * (tanh δ + tanh s)` (Eq. (6), `LCSS_revision_FINAL.tex:184-191`). -/
 noncomputable def ovmEquilibriumSpeed (vMax δ s : ℝ) : ℝ :=
   (vMax / 2) * (Real.tanh δ + Real.tanh s)
 
 theorem ovmEquilibriumSpeed_def (vMax δ s : ℝ) :
-    ovmEquilibriumSpeed vMax δ s = (vMax / 2) * (Real.tanh δ + Real.tanh s) := rfl
+    ovmEquilibriumSpeed vMax δ s = (vMax / 2) * (Real.tanh δ + Real.tanh s) := by rfl
 
 /-- Free-flow limit `δ → +∞` of the optimal velocity speed function:
-`V_1(∞, s) = (v_max / 2) * (1 + tanh s)`. -/
+`V_1(∞, s) = (v_max / 2) * (1 + tanh s)` (Remark 1, `LCSS_revision_FINAL.tex:193-199`). -/
 noncomputable def ovmFreeFlowSpeed (vMax s : ℝ) : ℝ :=
   (vMax / 2) * (1 + Real.tanh s)
 
 theorem ovmFreeFlowSpeed_def (vMax s : ℝ) :
-    ovmFreeFlowSpeed vMax s = (vMax / 2) * (1 + Real.tanh s) := rfl
+    ovmFreeFlowSpeed vMax s = (vMax / 2) * (1 + Real.tanh s) := by rfl
 
 /-- Every finite input gives `ovmEquilibriumSpeed vMax δ s < vMax` strictly when `0 < vMax`. -/
 theorem ovmEquilibriumSpeed_lt_vMax {vMax : ℝ} (hv : 0 < vMax) (δ s : ℝ) :
@@ -676,7 +679,7 @@ theorem ovmFreeFlowSpeed_lt_vMax {vMax : ℝ} (hv : 0 < vMax) (s : ℝ) :
   nlinarith
 
 /-- Delayed optimal velocity car-following law on `[a, b]` for an HDV with desired time gap `ρ`
-and perception delay `η`. -/
+and perception delay `η` (Eq. (5), `LCSS_revision_FINAL.tex:180-182`). -/
 def OVMFollowingOn (c : MixedTrafficCorridor) (ρ η : ℝ)
     (p_prev p_curr v_curr u_curr : ℝ → ℝ) (a b : ℝ) : Prop :=
   ∀ t ∈ Icc a b,
@@ -692,10 +695,10 @@ theorem ovmFollowingOn_def (c : MixedTrafficCorridor) (ρ η : ℝ)
         u_curr t = c.sensitivity *
           (ovmEquilibriumSpeed c.vMax
             (platoonGap c.vehLength ρ c.standstillGap p_prev p_curr v_curr (t - η))
-            (dynamicSpacing ρ c.standstillGap v_curr (t - η)) - v_curr (t - η))) := rfl
+            (dynamicSpacing ρ c.standstillGap v_curr (t - η)) - v_curr (t - η))) := by rfl
 
 /-- Delayed free-flow optimal velocity law on `[a, b]` for an uncontrolled leading vehicle without
-a predecessor (`δ = ∞`). -/
+a predecessor (`δ = ∞`, Remark 4, `LCSS_revision_FINAL.tex:263-265`). -/
 def OVMFreeFlowOn (c : MixedTrafficCorridor) (ρ η : ℝ) (v u : ℝ → ℝ) (a b : ℝ) : Prop :=
   ∀ t ∈ Icc a b,
     u t = c.sensitivity *
@@ -703,14 +706,14 @@ def OVMFreeFlowOn (c : MixedTrafficCorridor) (ρ η : ℝ) (v u : ℝ → ℝ) (
 
 theorem ovmFreeFlowOn_def (c : MixedTrafficCorridor) (ρ η : ℝ) (v u : ℝ → ℝ) (a b : ℝ) :
     OVMFreeFlowOn c ρ η v u a b =
-      (∀ t ∈ Icc a b,
-        u t = c.sensitivity *
-          (ovmFreeFlowSpeed c.vMax (dynamicSpacing ρ c.standstillGap v (t - η)) - v (t - η))) :=
-  rfl
+      (∀ t ∈ Icc a b, u t = c.sensitivity *
+        (ovmFreeFlowSpeed c.vMax (dynamicSpacing ρ c.standstillGap v (t - η)) - v (t - η))) :=
+  by rfl
 
 /-- Steady-state traffic flow between consecutive vehicles on `[a, b]`: constant platoon gap
-`δ_i(t) = c_i` and zero speed fluctuation `v_i(t) - v_{i-1}(t) = 0`. -/
-def SteadyStateFlowOn (c : MixedTrafficCorridor) (ρ : ℝ)
+`δ_i(t) = c_i` and zero speed fluctuation `v_i(t) - v_{i-1}(t) = 0`
+(Definition 4, `LCSS_revision_FINAL.tex:219-224`). -/
+@[expose] def SteadyStateFlowOn (c : MixedTrafficCorridor) (ρ : ℝ)
     (p_prev p_curr v_prev v_curr : ℝ → ℝ) (a b : ℝ) : Prop :=
   (∃ c_gap : ℝ, ∀ t ∈ Icc a b,
     platoonGap c.vehLength ρ c.standstillGap p_prev p_curr v_curr t = c_gap) ∧
@@ -721,17 +724,16 @@ theorem steadyStateFlowOn_def (c : MixedTrafficCorridor) (ρ : ℝ)
     SteadyStateFlowOn c ρ p_prev p_curr v_prev v_curr a b =
       ((∃ c_gap : ℝ, ∀ t ∈ Icc a b,
         platoonGap c.vehLength ρ c.standstillGap p_prev p_curr v_curr t = c_gap) ∧
-        (∀ t ∈ Icc a b, v_curr t - v_prev t = 0)) := rfl
+        (∀ t ∈ Icc a b, v_curr t - v_prev t = 0)) := by rfl
 
 /-- Two-mode car-following behavior on `[a, b]`: in decoupled free-flow mode (`δ_i(t) > 0`), the
-vehicle cruises at `v_max`; in coupled following mode (`δ_i(t) ≤ 0`) under steady-state flow, its
-speed matches the preceding vehicle. -/
-def TwoModeFollowingOn (c : MixedTrafficCorridor) (ρ : ℝ)
+vehicle cruises at `v_max`; in coupled following mode (`δ_i(t) ≤ 0`), its speed matches the
+preceding vehicle (Remark 1, `LCSS_revision_FINAL.tex:193-199`). -/
+@[expose] def TwoModeFollowingOn (c : MixedTrafficCorridor) (ρ : ℝ)
     (p_prev p_curr v_prev v_curr : ℝ → ℝ) (a b : ℝ) : Prop :=
   ((∀ t ∈ Icc a b, 0 < platoonGap c.vehLength ρ c.standstillGap p_prev p_curr v_curr t) →
     ∀ t ∈ Icc a b, v_curr t = c.vMax) ∧
   ((∀ t ∈ Icc a b, platoonGap c.vehLength ρ c.standstillGap p_prev p_curr v_curr t ≤ 0) →
-    SteadyStateFlowOn c ρ p_prev p_curr v_prev v_curr a b →
     ∀ t ∈ Icc a b, v_curr t = v_prev t)
 
 theorem twoModeFollowingOn_def (c : MixedTrafficCorridor) (ρ : ℝ)
@@ -740,17 +742,16 @@ theorem twoModeFollowingOn_def (c : MixedTrafficCorridor) (ρ : ℝ)
       (((∀ t ∈ Icc a b, 0 < platoonGap c.vehLength ρ c.standstillGap p_prev p_curr v_curr t) →
         ∀ t ∈ Icc a b, v_curr t = c.vMax) ∧
       ((∀ t ∈ Icc a b, platoonGap c.vehLength ρ c.standstillGap p_prev p_curr v_curr t ≤ 0) →
-        SteadyStateFlowOn c ρ p_prev p_curr v_prev v_curr a b →
-        ∀ t ∈ Icc a b, v_curr t = v_prev t)) := rfl
+        ∀ t ∈ Icc a b, v_curr t = v_prev t)) := by rfl
 
-/-- Information set `I_1(t) = {x_1(t), x_{2:N}(t)}` transmitted to the CAV for `t ∈ [t^b, t^c]`.
--/
+/-- Information set `I_1(t) = {x_1(t), x_{2:N}(t)}` transmitted to the CAV for `t ∈ [t^b, t^c]`
+(Definition 3, `LCSS_revision_FINAL.tex:210-217`). -/
 noncomputable def cavInformationSet (N : ℕ) (p v : ℕ → ℝ → ℝ) (t : ℝ) : ℕ → VehicleState :=
   fun i ↦ if i ∈ Finset.Icc 1 N then stateVec (p i) (v i) t else 0
 
 theorem cavInformationSet_def (N : ℕ) (p v : ℕ → ℝ → ℝ) (t : ℝ) :
     cavInformationSet N p v t =
-      fun i ↦ if i ∈ Finset.Icc 1 N then stateVec (p i) (v i) t else 0 := rfl
+      fun i ↦ if i ∈ Finset.Icc 1 N then stateVec (p i) (v i) t else 0 := by rfl
 
 @[simp]
 theorem cavInformationSet_apply_mem {N i : ℕ} (hi : i ∈ Finset.Icc 1 N)
@@ -761,21 +762,22 @@ theorem cavInformationSet_apply_mem {N i : ℕ} (hi : i ∈ Finset.Icc 1 N)
   rfl
 
 /-- State speed bounds `v_min ≤ v(t) ≤ v_max` and acceleration bounds `u_min ≤ u(t) ≤ u_max`
-on `[a, b]`. -/
-def StateControlBoundsOn (c : MixedTrafficCorridor) (v u : ℝ → ℝ) (a b : ℝ) : Prop :=
+on `[a, b]` (Eq. (2), `LCSS_revision_FINAL.tex:151-154`). -/
+@[expose] def StateControlBoundsOn (c : MixedTrafficCorridor) (v u : ℝ → ℝ) (a b : ℝ) :
+    Prop :=
   (∀ t ∈ Icc a b, c.vMin ≤ v t ∧ v t ≤ c.vMax) ∧
     (∀ t ∈ Icc a b, c.uMin ≤ u t ∧ u t ≤ c.uMax)
 
 theorem stateControlBoundsOn_def (c : MixedTrafficCorridor) (v u : ℝ → ℝ) (a b : ℝ) :
     StateControlBoundsOn c v u a b =
       ((∀ t ∈ Icc a b, c.vMin ≤ v t ∧ v t ≤ c.vMax) ∧
-        (∀ t ∈ Icc a b, c.uMin ≤ u t ∧ u t ≤ c.uMax)) := rfl
+        (∀ t ∈ Icc a b, c.uMin ≤ u t ∧ u t ≤ c.uMax)) := by rfl
 
 /-- Platoon formation predicate on `[t^c, t^f]` with completion time `t^p ∈ (t^c, t^f]`:
 every vehicle satisfies the double-integrator dynamics and state/control bounds, the CAV travels
 distance `p_1(t^p) - p_1(t^c) ≤ L_c` within the control zone, and for all `t ≥ t^p` all vehicles
 maintain a common equilibrium speed `v_eq` with non-positive constant platoon gaps
-`δ_i(t) = c_i ≤ 0`. -/
+`δ_i(t) = c_i ≤ 0` (Problem 1, Eq. (9), `LCSS_revision_FINAL.tex:230-237`). -/
 def PlatoonFormation (c : MixedTrafficCorridor) (N : ℕ) (ρ : ℕ → ℝ)
     (p v u : ℕ → ℝ → ℝ) (t_p : ℝ) : Prop :=
   t_p ∈ Ioc c.entryControlTime c.exitControlTime ∧
@@ -804,6 +806,6 @@ theorem platoonFormation_def (c : MixedTrafficCorridor) (N : ℕ) (ρ : ℕ → 
           (∀ i ∈ Finset.Icc 2 N, ∃ c_i ≤ 0,
             ∀ t ≥ t_p,
               platoonGap c.vehLength (ρ i) c.standstillGap (p (i - 1)) (p i) (v i) t = c_i)) :=
-  rfl
+  by rfl
 
 end Papers.arxiv_2103_03393

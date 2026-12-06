@@ -64,34 +64,35 @@ gradient projection method"* (`arXiv:2106.04786v1`), proved under standard Lean 
 
 - `SGPMNonMon4Junho2021.tex` (`arXiv:2106.04786v1`), Section 5.1
   (`SubSec:CAnalysisAF`, lines 614–718):
-  - Assumptions **A1**, **A2**, `\eqref{eq:eta}` (lines 618–634): `xiConst`, `xiConst_pos`.
-  - ``, `\eqref{eq:xkArm}` (lines 638–675):
+  - Assumptions **A1**, **A2**, Eq. (34) (`SGPMNonMon4Junho2021.tex:618–634`):
+    `xiConst`, `xiConst_pos`.
+  - Lemma 14, Eq. (35) (`SGPMNonMon4Junho2021.tex:638–675`):
     `InexProjSGPTrajectory.IsAlgRun.weightedNorm_sub_succ_sq_le`.
-  - Auxiliary sublevel set $U$ (lines 678–680): `auxiliaryLevelSet`,
+  - Auxiliary sublevel set $U$ (`SGPMNonMon4Junho2021.tex:678–680`): `auxiliaryLevelSet`,
     `mem_auxiliaryLevelSet_iff_le_ciInf`, `solutionSet_subset_auxiliaryLevelSet`.
-  - `` (lines 682–695): `isQuasiFejerConvergent_auxiliaryLevelSet`,
+  - Corollary 15 (`SGPMNonMon4Junho2021.tex:682–695`): `isQuasiFejerConvergent_auxiliaryLevelSet`,
     `isQuasiFejerConvergent_auxiliaryLevelSet_of_antitone`,
     `tendsto_stationary_of_auxiliaryLevelSet_nonempty`,
     `tendsto_stationary_of_auxiliaryLevelSet_nonempty_of_antitone`.
-  - Theorem at line 697 (lines 697–702): `no_clusterPt_properties`,
+  - Theorem 16 (`SGPMNonMon4Junho2021.tex:697–702`): `no_clusterPt_properties`,
     `no_clusterPt_properties_of_antitone`.
-  - Corollary at line 704 (lines 704–709): `tendsto_stationary_of_mapClusterPt`,
+  - Corollary 17 (`SGPMNonMon4Junho2021.tex:704–709`): `tendsto_stationary_of_mapClusterPt`,
     `tendsto_stationary_of_mapClusterPt_of_antitone`.
-  - Theorem at line 711 (lines 711–716): `tendsto_solutionSet_of_solutionSet_nonempty`,
+  - Theorem 18 (`SGPMNonMon4Junho2021.tex:711–716`): `tendsto_solutionSet_of_solutionSet_nonempty`,
     `tendsto_solutionSet_of_solutionSet_nonempty_of_antitone`.
 
 ## Formalization Notes
 
-- Section 5.1 (`` at line 682, Theorem at line 697, Corollary at line 704,
-  and Theorem at line 711): Lemma `` bounds $\|x^{k+1} - x\|_{D_k}^2$ in terms of
-  $\|x^k - x\|_{D_k}^2$ (both in the $D_k$-metric), whereas variable-metric quasi-Fejér
-  convergence (``, line 131) compares $\|x^{k+1} - x\|_{D_{k+1}}^2$ against
-  $\|x^k - x\|_{D_k}^2$. Without controlling metric growth between $D_k$ and $D_{k+1}$, all four
-  convergence claims fail for sequences $D_k \in \mathcal{D}_\mu$ (see
-  `README.md#formalization-notes`). All four results are proved here under the Combettes–Vũ
-  summable metric-growth hypothesis $D_{k+1} \le (1 + \eta_k) D_k$ ($\eta_k \ge 0$,
-  $\sum_{k=0}^\infty \eta_k < \infty$), together with Loewner-antitone specializations
-  $D_{k+1} \le D_k$.
+- Section 5.1 (Corollary 15 at `SGPMNonMon4Junho2021.tex:682`, Theorem 16 at line 697,
+  Corollary 17 at line 704, and Theorem 18 at line 711): Lemma 14 bounds
+  $\|x^{k+1} - x\|_{D_k}^2$ in terms of $\|x^k - x\|_{D_k}^2$ (both in the $D_k$-metric),
+  whereas variable-metric quasi-Fejér convergence (Definition 1, `SGPMNonMon4Junho2021.tex:130–132`)
+  compares $\|x^{k+1} - x\|_{D_{k+1}}^2$ against $\|x^k - x\|_{D_k}^2$. Without controlling
+  metric growth between $D_k$ and $D_{k+1}$, all four convergence claims fail for sequences
+  $D_k \in \mathcal{D}_\mu$ (see `README.md#formalization-notes`). All four results are proved here
+  under the Combettes–Vũ summable metric-growth hypothesis $D_{k+1} \le (1 + \eta_k) D_k$
+  ($\eta_k \ge 0$, $\sum_{k=0}^\infty \eta_k < \infty$), together with Loewner-antitone
+  specializations $D_{k+1} \le D_k$.
 -/
 
 public section
@@ -109,6 +110,7 @@ section BasicInequality
 
 /-- Positive step-scaling ratio constant $\xi := 2 \alpha_{\max} / \sigma$ associated with
 inexact scaled gradient parameters. -/
+@[nolint defsWithUnderscore]
 noncomputable def xiConst (p : InexProjSGPParameters) : ℝ :=
   2 * p.alphaMax / p.sigma
 
@@ -122,6 +124,7 @@ theorem xiConst_pos {p : InexProjSGPParameters} (hp : p.IsAdmissible) : 0 < xiCo
 
 /-- Auxiliary sublevel set $U = \{x \in C : \forall k \in \mathbb{N},\, f(x) \le f(x^k) + \nu_k\}$
 associated with an inexact scaled gradient trajectory. -/
+@[nolint defsWithUnderscore]
 def auxiliaryLevelSet (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (C : Set (EuclideanSpace ℝ (Fin n))) (traj : InexProjSGPTrajectory n) :
     Set (EuclideanSpace ℝ (Fin n)) :=
@@ -133,7 +136,7 @@ theorem auxiliaryLevelSet_def (f : EuclideanSpace ℝ (Fin n) → ℝ)
     auxiliaryLevelSet f C traj = {x ∈ C | ∀ k : ℕ, f x ≤ f (traj.x k) + traj.nu k} := by rfl
 
 /-- Membership characterization for `auxiliaryLevelSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_auxiliaryLevelSet_iff {f : EuclideanSpace ℝ (Fin n) → ℝ}
     {C : Set (EuclideanSpace ℝ (Fin n))} {traj : InexProjSGPTrajectory n}
     {x : EuclideanSpace ℝ (Fin n)} :
@@ -345,6 +348,7 @@ theorem isQuasiFejerConvergent_auxiliaryLevelSet {traj : InexProjSGPTrajectory n
     (hnu_sum : Summable traj.nu) {η : ℕ → ℝ} (hη_nn : ∀ k, 0 ≤ η k)
     (hη_sum : Summable η) (hD_grow : ∀ k, traj.D (k + 1) ≤ (1 + η k) • traj.D k) :
     IsQuasiFejerConvergent traj.x (auxiliaryLevelSet f C traj) traj.D := by
+  rw [isQuasiFejerConvergent_iff]
   intro w hw
   have hp := h.params_admissible
   have hw_mem := (mem_auxiliaryLevelSet_iff.mp hw).1

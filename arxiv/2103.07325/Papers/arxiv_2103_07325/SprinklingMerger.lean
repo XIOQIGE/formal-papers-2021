@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lyuben Lichev, "The giant component after
-   percolation of product graphs", arXiv:2103.07325v1, https://arxiv.org/abs/2103.07325, DOI:
+   percolation of product graphs", arXiv:2103.07325v2, https://arxiv.org/abs/2103.07325, DOI:
    https://doi.org/10.1002/jgt.22758. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2103_07325.Defs
 public import Papers.arxiv_2103_07325.SlicePercolation
 
 import Papers.arxiv_2103_07325.ExplorationDomination
@@ -19,7 +20,7 @@ import Papers.arxiv_2103_07325.ExplorationDomination
 
 Bond-measure stochastic monotonicity, disjoint-edge-block independent factorization, the adaptive
 two-round cell-growth engine, and balanced-partition connection bounds for Lyuben Lichev, *The
-giant component after percolation of product graphs* (`arXiv:2103.07325v1`,
+giant component after percolation of product graphs* (`arXiv:2103.07325v2`,
 `main.tex`), proved under standard Lean axioms.
 
 ## Main declarations
@@ -31,12 +32,12 @@ giant component after percolation of product graphs* (`arXiv:2103.07325v1`,
 - `sprinklingCellGrowth`, `exists_disjoint_trimmed_cells`, `sprinklingCellGrowth_ge`
 - `bondMeasure_real_not_reachable_case1_le`, `bondMeasure_real_not_reachable_case2_le`
 
-## Source correspondence & errata
+## Source correspondence
 
-`main.tex` (`arXiv:2103.07325v1`), Section 4: Lemma 4.6 (`AKS lem 3`)
-and Lemma 4.7 (`AKS lemma plus`) use `sprinklingCellGrowth` and `sprinklingCellGrowth_ge`;
+`main.tex` (`arXiv:2103.07325v2`), Section 4: Lemma 4.6
+and Lemma 4.7 use `sprinklingCellGrowth` and `sprinklingCellGrowth_ge`;
 Theorem 1.1(b) uses `bondMeasure_real_not_reachable_case1_le` and
-`bondMeasure_real_not_reachable_case2_le`. Errata: None.
+`bondMeasure_real_not_reachable_case2_le`.
 -/
 
 public section

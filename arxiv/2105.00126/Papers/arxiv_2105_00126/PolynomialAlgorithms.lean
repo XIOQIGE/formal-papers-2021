@@ -24,8 +24,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Polynomial and Derivative Evaluation Algorithms for the Implicit Differentiator
 
-Formalization of polynomial evaluation and Halley iteration (``,
-``, ``, ``, ``)
+Formalization of polynomial evaluation and Halley iteration (Sections II.A and III.A–III.C,
+`conference_041818.tex:209–213, 284–291, 356–399, 437–446`)
 from `conference_041818.tex` (`arXiv:2105.00126v1`) under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), instantiating
 `NumericalAnalysis.hornerEval`, `NumericalAnalysis.simHorner*`, `NumericalAnalysis.shawTraub*`,
@@ -62,14 +62,16 @@ and `NumericalAnalysis.halleyEvalStep` / `halleyPolyStep`, with direct bridge th
 ## Source correspondence
 
 - `conference_041818.tex` (`arXiv:2105.00126v1`):
-  Section II.A (``), Section III.A (``), Section III.B
-  (``, ``), and Section III.C (``).
+  Section II.A (Halley step at `conference_041818.tex:209–213`), Section III.A (derivative
+  coefficients at `conference_041818.tex:284–291`), Section III.B (Half-Horner and Full-Horner
+  at `conference_041818.tex:356–399`), and Section III.C (modified Shaw–Traub at
+  `conference_041818.tex:437–446`).
 
 ## Formalization Notes
 
 None in this module (Section II.A and Section III.A–III.C statement discrepancies are documented
 in `Papers/arxiv_2105_00126/SwitchingRoot.lean`, `Papers/arxiv_2105_00126/OperationCounts.lean`,
-`Papers/arxiv_2105_00126/TimeComplexity.lean`, and `Papers/arxiv_2105_00126/README.md`).
+`Papers/arxiv_2105_00126/TimeComplexity.lean`, and `README.md`).
 -/
 
 public section
@@ -234,17 +236,19 @@ theorem monicRootPoly_eval_eq_hiddPolyEval (n : ℕ) (a : Fin (n + 1) → ℝ) (
       (Fin.val_ne_zero_iff.mpr (Finset.mem_erase.mp hl).1), Nat.le_of_lt_succ l.isLt⟩,
       Fin.eta l l.isLt⟩) (fun l hl ↦ by rw [extendCoeff_of_le a (Finset.mem_Icc.mp hl).2])
 
-/-- Bridge expressing `hiddPolyNeg n a b r` (``) via `monicRootPoly`. -/
+/-- Bridge expressing `hiddPolyNeg n a b r` (`conference_041818.tex:187–191`) via
+`monicRootPoly`. -/
 theorem hiddPolyNeg_eq_monicRootPoly_eval (n : ℕ) (a : Fin (n + 1) → ℝ) (b r : ℝ) :
     hiddPolyNeg n a b r = (monicRootPoly n (extendCoeff a) (-b + a 0)).eval r := by
   rw [hiddPolyNeg_eq_hiddPolyEval, monicRootPoly_eval_eq_hiddPolyEval]
 
-/-- Bridge expressing `hiddPolyPos n a b r` (``) via `monicRootPoly`. -/
+/-- Bridge expressing `hiddPolyPos n a b r` (`conference_041818.tex:196–200`) via
+`monicRootPoly`. -/
 theorem hiddPolyPos_eq_monicRootPoly_eval (n : ℕ) (a : Fin (n + 1) → ℝ) (b r : ℝ) :
     hiddPolyPos n a b r = (monicRootPoly n (extendCoeff a) (b + a 0)).eval r := by
   rw [hiddPolyPos_eq_hiddPolyEval, monicRootPoly_eval_eq_hiddPolyEval]
 
-/-! ### 2. Precomputed Derivative Coefficients (``) -/
+/-! ### 2. Precomputed Derivative Coefficients (`conference_041818.tex:284–291`) -/
 
 /-- Precomputed first-derivative coefficients `c_{n+1} = n + 1` and `c_i = i * a_i`. -/
 def derivCoeffC (n : ℕ) (a : ℕ → ℝ) (i : ℕ) : ℝ :=
@@ -317,7 +321,7 @@ theorem directDeriv2Eval_eq_eval_derivative2 (n : ℕ) (a : ℕ → ℝ) (c₀ r
       (Polynomial.derivative (Polynomial.derivative (monicRootPoly n a c₀))).eval r := by
   simp only [directDeriv2Eval_apply, monicRootPoly_eval_derivative_derivative]
 
-/-! ### 3. Half-Horner Methodology (``) -/
+/-! ### 3. Half-Horner Methodology (`conference_041818.tex:356-362`) -/
 
 /-- Half-Horner evaluation of `monicRootPoly n a c₀` via `hornerEval`. -/
 def halfHornerVal (n : ℕ) (a : ℕ → ℝ) (c₀ r : ℝ) : ℝ :=
@@ -375,7 +379,7 @@ theorem halfHornerDeriv2_eq_eval_derivative2 {n : ℕ} (hn : 1 ≤ n) (a : ℕ �
     (fun i hi ↦ ⟨i - 2, Finset.mem_range.mpr (by have := Finset.mem_Icc.mp hi; omega),
       by have := Finset.mem_Icc.mp hi; omega⟩) (fun _ _ ↦ by simp)
 
-/-! ### 4. Full-Horner Methodology (``) -/
+/-! ### 4. Full-Horner Methodology (`conference_041818.tex:383-399`) -/
 
 /-- Primary Full-Horner recurrence `F_i`, instantiating `simHornerF`. -/
 def fullHornerF (n : ℕ) (a : ℕ → ℝ) (r : ℝ) : ℕ → ℝ := simHornerF n (monicSeq n a 0) r
@@ -483,7 +487,7 @@ theorem fullHornerDeriv2_eq_eval_derivative2 {n : ℕ} (hn : 2 ≤ n) (a : ℕ �
   rw [fullHornerDeriv2, simHornerDeriv2_eq_eval_derivative2 hn,
     ← monicRootPoly_eq_coeffSum, monicRootPoly_derivative_eq n a 0 c₀]
 
-/-! ### 5. Modified Shaw–Traub Algorithm (``) -/
+/-! ### 5. Modified Shaw–Traub Algorithm (`conference_041818.tex:437-446`) -/
 
 /-- Precomputed powers `t_i = r ^ i`, instantiating `NumericalAnalysis.shawTraubPow`. -/
 def shawTraubPow (r : ℝ) : ℕ → ℝ := NumericalAnalysis.shawTraubPow r
@@ -590,9 +594,9 @@ theorem shawTraubDeriv2_eq_eval_derivative2 {n : ℕ} {a : ℕ → ℝ} {c₀ r 
   rw [shawTraubDeriv2, NumericalAnalysis.shawTraubDeriv2_eq_eval_derivative2 (by omega) _ hr,
     ← monicRootPoly_eq_coeffSum]
 
-/-! ### 6. Halley Equivalence (``) and Grounded HIDD Bridge -/
+/-! ### 6. Halley Equivalence (`conference_041818.tex:209-213`) and Grounded HIDD Bridge -/
 
-/-- Halley step (``) for `monicRootPoly`, via `halleyPolyStep`. -/
+/-- Halley step (`conference_041818.tex:209-213`) for `monicRootPoly`, via `halleyPolyStep`. -/
 noncomputable def polyHalleyStep (n : ℕ) (a : ℕ → ℝ) (c₀ r : ℝ) : ℝ :=
   halleyPolyStep (monicRootPoly n a c₀) r
 
@@ -617,7 +621,8 @@ theorem polyHalleyStep_eq_deriv (n : ℕ) (a : ℕ → ℝ) (c₀ r : ℝ) :
           (monicRootPoly n a c₀).eval x)) r * (monicRootPoly n a c₀).eval r) := by
   rw [polyHalleyStep_eq_halleyStep, halleyStep_apply]
 
-/-- Direct-evaluation Halley step (``) via `halleyEvalStep`. -/
+/-- Direct-evaluation Halley step (`conference_041818.tex:209-213,284-291`) via
+`halleyEvalStep`. -/
 noncomputable def directDerivHalleyStep (n : ℕ) (a : ℕ → ℝ) (c₀ r : ℝ) : ℝ :=
   halleyEvalStep (monicRootPolyEval n a c₀ r) (directDeriv1Eval n a r) (directDeriv2Eval n a r) r
 
@@ -628,7 +633,7 @@ noncomputable def directDerivHalleyStep (n : ℕ) (a : ℕ → ℝ) (c₀ r : �
         directDeriv2Eval n a r * monicRootPolyEval n a c₀ r) := by
   rw [directDerivHalleyStep, halleyEvalStep_apply]
 
-/-- Half-Horner Halley step (``) via `halleyEvalStep`. -/
+/-- Half-Horner Halley step (`conference_041818.tex:209-213,356-362`) via `halleyEvalStep`. -/
 noncomputable def halfHornerHalleyStep (n : ℕ) (a : ℕ → ℝ) (c₀ r : ℝ) : ℝ :=
   halleyEvalStep (halfHornerVal n a c₀ r) (halfHornerDeriv1 n a r) (halfHornerDeriv2 n a r) r
 
@@ -638,7 +643,7 @@ noncomputable def halfHornerHalleyStep (n : ℕ) (a : ℕ → ℝ) (c₀ r : ℝ
       (2 * (halfHornerDeriv1 n a r) ^ 2 - halfHornerDeriv2 n a r * halfHornerVal n a c₀ r) := by
   rw [halfHornerHalleyStep, halleyEvalStep_apply]
 
-/-- Full-Horner Halley step (``) via `halleyEvalStep`. -/
+/-- Full-Horner Halley step (`conference_041818.tex:209-213,383-399`) via `halleyEvalStep`. -/
 noncomputable def fullHornerHalleyStep (n : ℕ) (a : ℕ → ℝ) (c₀ r : ℝ) : ℝ :=
   halleyEvalStep (fullHornerVal n a c₀ r) (fullHornerDeriv1 n a r) (fullHornerDeriv2 n a r) r
 
@@ -648,7 +653,8 @@ noncomputable def fullHornerHalleyStep (n : ℕ) (a : ℕ → ℝ) (c₀ r : ℝ
       (2 * (fullHornerDeriv1 n a r) ^ 2 - fullHornerDeriv2 n a r * fullHornerVal n a c₀ r) := by
   rw [fullHornerHalleyStep, halleyEvalStep_apply]
 
-/-- Modified Shaw–Traub Halley step (``) via `halleyEvalStep`. -/
+/-- Modified Shaw–Traub Halley step (`conference_041818.tex:209-213,437-446`) via
+`halleyEvalStep`. -/
 noncomputable def shawTraubHalleyStep (n : ℕ) (a : ℕ → ℝ) (c₀ r : ℝ) : ℝ :=
   halleyEvalStep (shawTraubVal n a c₀ r) (shawTraubDeriv1 n a c₀ r) (shawTraubDeriv2 n a c₀ r) r
 
@@ -723,8 +729,8 @@ theorem hiddPolyEval_halleyStep_all_methods_eq {n : ℕ} (hn : 2 ≤ n) (a : Fin
   have h := polyHalleyStep_all_methods_eq hn (extendCoeff a) c₀ hr.ne'
   exact ⟨h.1.trans ht, h.2.1.trans ht, h.2.2.1.trans ht, h.2.2.2.trans ht⟩
 
-/-- Grounded HIDD Halley equivalence on `hiddPolyNeg` (``) and
-`hiddPolyPos` (``) at any positive `r` for `2 ≤ n`. -/
+/-- Grounded HIDD Halley equivalence on `hiddPolyNeg` (`conference_041818.tex:189`) and
+`hiddPolyPos` (`conference_041818.tex:198`) at any positive `r` for `2 ≤ n`. -/
 theorem hidd_halleyStep_all_methods_of_pos {n : ℕ} (hn : 2 ≤ n) (τ L σ₀ : ℝ)
     (lam z : Fin (n + 1) → ℝ) {r : ℝ} (hr : 0 < r) :
     let a := hiddCoeffA n τ L lam; let b := hiddCoeffB n τ σ₀ z; let aSeq := extendCoeff a

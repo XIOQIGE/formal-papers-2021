@@ -58,6 +58,7 @@ private theorem differentiableAt_log_Gamma_of_pos {x : ℝ} (hx : 0 < x) :
 /-! ### Sequence 1: `x! / x^x` (Theorem 3.2(i)) -/
 
 /-- The sequence `f(0) = 1`, `f(x) = x! / x^x` for `x ≥ 1` (Theorem 3.2(i)). -/
+@[nolint defsWithUnderscore]
 def factorialDivSelfPow (x : ℕ) : ℝ :=
   if x = 0 then 1 else (x ! : ℝ) / (x : ℝ) ^ x
 
@@ -159,6 +160,7 @@ theorem strictAnti_ratio_factorialDivSelfPow :
 
 /-- The sequence `f(0) = 1`, `f(1) = 3/2`, `f(x) = x / ((x - 1)!)^(1/(x - 1))` for `x ≥ 2`
 (Theorem 3.2(ii)). -/
+@[nolint defsWithUnderscore]
 def selfDivFactorialRoot (x : ℕ) : ℝ :=
   if x = 0 then 1 else if x = 1 then 3 / 2 else (x : ℝ) / ((x - 1)! : ℝ) ^ (1 / ((x : ℝ) - 1))
 

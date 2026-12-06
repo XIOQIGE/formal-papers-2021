@@ -11,7 +11,9 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2101_11535.Preliminaries
+public import PaperLib.FieldTheory.Finite.CubicEquations
+
+import Papers.arxiv_2101_11535.Preliminaries
 
 /-!
 # Vital Cubic Equations Without Roots over Characteristic-2 Quadratic Extensions

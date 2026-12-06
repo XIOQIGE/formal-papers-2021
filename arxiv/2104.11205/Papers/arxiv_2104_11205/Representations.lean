@@ -23,7 +23,7 @@ import Mathlib.Analysis.LocallyConvex.WeakDual
 # Sections 4.4–4.6: Uniqueness, Proper Representations, and Impossibility
 
 Formalizes Sections 4.4–4.6 of Ok & Weaver, *Lipschitz Bernoulli utility functions*
-(`arXiv:2104.11205`, lines 1117–1289) under standard Lean axioms:
+(`arXiv:2104.11205v1`, lines 1117–1289) under standard Lean axioms:
 
 1. **Section 4.4 (`main.tex:1117-1189`)**:
    - Positive affine and constant-function invariance of Lipschitz multi-utilities
@@ -31,7 +31,7 @@ Formalizes Sections 4.4–4.6 of Ok & Weaver, *Lipschitz Bernoulli utility funct
      `isLipZeroMultiUtility_unitSphere`).
    - The maximal multi-utility cone `maximalLipZeroCone` (convex, weak*-closed, sandwich property
      `isLipZeroMultiUtility_of_subset_between`).
-   - Corollary 4.8 (`\label{convexmulti}`):
+   - Corollary 4.8:
      `exists_weakStarClosed_convex_unitBall_multiUtility_iff` and its weak*-compact corollary
      `exists_weakStarCompact_convex_unitBall_multiUtility_iff`.
    - The KR-weak* topology (`krPairing`, `KRWeakStar`, `toKRWeakStar`,
@@ -39,14 +39,14 @@ Formalizes Sections 4.4–4.6 of Ok & Weaver, *Lipschitz Bernoulli utility funct
      (`same_preorder_iff_eq_krWeakStarClosedConvexCone`).
 2. **Section 4.5 (`main.tex:1191-1244`)**:
    - Strict monotonicity `IsStrictlyIncreasingOn` (reusing `IsStrictlyIncreasingLipZero` from
-     `Papers.«arxiv-2104.11205».Maximization`) and proper multi-utilities
+     `Papers.arxiv_2104_11205.Maximization`) and proper multi-utilities
      `IsProperLipZeroMultiUtility`, closed under `convexHull ℝ`
      (`isProperLipZeroMultiUtility_convexHull`).
-   - Theorem 4.10 (`\label{proper}`): `exists_convex_proper_lipZeroMultiUtility_iff`.
+   - Theorem 4.10: `exists_convex_proper_lipZeroMultiUtility_iff`.
 3. **Section 4.6 (`main.tex:1246-1288`)**:
-   - Proposition 4.11 (`\label{nogo}`): `total_of_strictlyIncreasing_weakStarCompact`, showing
-     that any preorder on `Δ₁(X)` with nonempty strict part admitting a weak*-compact proper
-     `LipZero X e` multi-utility must be total.
+   - Proposition 4.11: `total_of_strictlyIncreasing_weakStarCompact`, showing that any preorder on
+     `Δ₁(X)` with nonempty strict part admitting a weak*-compact proper `LipZero X e`
+     multi-utility must be total.
 - **Source discrepancies**: None.
 -/
 
@@ -1134,5 +1134,9 @@ theorem total_of_strictlyIncreasing_weakStarCompact (e : X)
     hstrict hopen_gt hopen_lt
 
 end Impossibility
+
+attribute [nolint defsWithUnderscore]
+  IsProperLipZeroMultiUtility IsStrictlyIncreasingOn KRWeakStar krPairing
+  krWeakStarClosedConvexCone maximalLipZeroCone toKRWeakStar
 
 end Papers.arxiv_2104_11205

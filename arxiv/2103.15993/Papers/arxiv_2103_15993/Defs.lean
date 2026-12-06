@@ -75,6 +75,7 @@ variable {E : Type*} [NormedAddCommGroup E]
 /-- The Moreau envelope $e_{\nu h}(x) = \inf_w \left(\frac{1}{2}\nu^{-1}\|w - x\|^2 + h(w)\right)$
 (Definition 2.1, eq. `eq:def-moreau-env`), realized as the `p = 2` specialization of
 `VariationalAnalysis.highOrderMoreauEnv`. -/
+@[nolint defsWithUnderscore]
 noncomputable def moreauEnv (h : E → EReal) (ν : ℝ) (x : E) : EReal :=
   VariationalAnalysis.highOrderMoreauEnv h 2 ν x
 
@@ -84,6 +85,7 @@ theorem moreauEnv_def (h : E → EReal) (ν : ℝ) (x : E) :
 /-- The proximal mapping $\mathrm{prox}_{\nu h}(x) = \arg\min_w
 \left(\frac{1}{2}\nu^{-1}\|w - x\|^2 + h(w)\right)$ (Definition 2.1, eq. `eq:def-prox-mapping`),
 realized as the `p = 2` specialization of `VariationalAnalysis.highOrderProxOp`. -/
+@[nolint defsWithUnderscore]
 def proxMap (h : E → EReal) (ν : ℝ) (x : E) : Set E :=
   VariationalAnalysis.highOrderProxOp h 2 ν x
 
@@ -100,6 +102,7 @@ theorem mem_proxMap_iff {h : E → EReal} {ν : ℝ} {x w : E} :
 
 /-- Prox-boundedness of $h : E \to \overline{\mathbb{R}}$ (Definition 2.2), realized as
 `VariationalAnalysis.IsHighOrderProxBounded h 2`. -/
+@[nolint defsWithUnderscore]
 def IsProxBounded (h : E → EReal) : Prop :=
   VariationalAnalysis.IsHighOrderProxBounded h 2
 
@@ -113,6 +116,7 @@ theorem isProxBounded_iff {h : E → EReal} :
 
 /-- Threshold of prox-boundedness $\nu_h \in [0, \infty]$ (Definition 2.2), realized as
 `VariationalAnalysis.highOrderProxThreshold h 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def proxThreshold (h : E → EReal) : ℝ≥0∞ :=
   VariationalAnalysis.highOrderProxThreshold h 2
 
@@ -121,6 +125,7 @@ theorem proxThreshold_def (h : E → EReal) :
 
 /-- Quadratic regularization model $m(s; x, \sigma) = \varphi(s; x) + \psi(s; x) +
 \frac{1}{2}\sigma \|s\|^2$ (`eq:qr-model`). -/
+@[nolint defsWithUnderscore]
 noncomputable def qrModel (φ : E → E → ℝ) (ψ : E → E → EReal) (σ : ℝ) (x s : E) : EReal :=
   (φ s x : EReal) + ψ s x + (((1 / 2) * σ * ‖s‖ ^ 2 : ℝ) : EReal)
 
@@ -130,6 +135,7 @@ theorem qrModel_def (φ : E → E → ℝ) (ψ : E → E → EReal) (σ : ℝ) (
 
 /-- Quadratic regularization subproblem value $p(\sigma; x) = \inf_s m(s; x, \sigma)$
 (`eq:qrsub`). -/
+@[nolint defsWithUnderscore]
 noncomputable def qrVal (φ : E → E → ℝ) (ψ : E → E → EReal) (σ : ℝ) (x : E) : EReal :=
   ⨅ s : E, qrModel φ ψ σ x s
 
@@ -138,6 +144,7 @@ theorem qrVal_def (φ : E → E → ℝ) (ψ : E → E → EReal) (σ : ℝ) (x 
 
 /-- Quadratic regularization optimal set $P(\sigma; x) = \arg\min_s m(s; x, \sigma)$
 (`eq:qrsub`). -/
+@[nolint defsWithUnderscore]
 def qrArgmin (φ : E → E → ℝ) (ψ : E → E → EReal) (σ : ℝ) (x : E) : Set E :=
   {s : E | qrVal φ ψ σ x ≠ ⊥ ∧ qrVal φ ψ σ x ≠ ⊤ ∧ qrModel φ ψ σ x s = qrVal φ ψ σ x}
 
@@ -154,6 +161,7 @@ theorem mem_qrArgmin_iff {φ : E → E → ℝ} {ψ : E → E → EReal} {σ : �
 
 /-- Quadratic regularization optimality measure $\xi(\sigma; x) = f(x) + h(x) - p(\sigma; x)$
 (`eq:def-xi-qr`). -/
+@[nolint defsWithUnderscore]
 noncomputable def qrOptimMeasure (f : E → ℝ) (h : E → EReal) (φ : E → E → ℝ)
     (ψ : E → E → EReal) (σ : ℝ) (x : E) : ℝ :=
   f x + (h x).toReal - (qrVal φ ψ σ x).toReal
@@ -170,6 +178,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- First-order stationarity of $x$ for $\min_x (f(x) + h(x))$:
 $0 \in \partial (f + h)(x)$ using the canonical limiting subdifferential. -/
+@[nolint defsWithUnderscore]
 def IsFirstOrderStationary (f : E → ℝ) (h : E → EReal) (x : E) : Prop :=
   (0 : E →L[ℝ] ℝ) ∈ VariationalAnalysis.limitingSubdiff (fun y ↦ (f y : EReal) + h y) x
 
@@ -195,6 +204,7 @@ theorem isFirstOrderStationary_iff_neg_fderiv_mem {f : E → ℝ} {h : E → ERe
 
 /-- Generalized gradient $G_\nu(s_j) = \nu^{-1}(s_j - s_{j+1})$ associated with a proximal
 gradient step (`eq:moreau_grad`). -/
+@[nolint defsWithUnderscore]
 noncomputable def genGradStep (ν : ℝ) (s_curr s_next : E) : E :=
   ν⁻¹ • (s_curr - s_next)
 
@@ -206,6 +216,7 @@ theorem genGradStep_def (ν : ℝ) (s_curr s_next : E) :
 /-- A trust-region norm on $E$ is a positive-definite seminorm (`nTR s = 0 → s = 0`).
 On finite-dimensional $E$, any such seminorm is equivalent to the Euclidean norm and defines
 compact convex trust-region balls $\Delta \mathbb{B} = \{s \mid n_{\mathrm{TR}}(s) \le \Delta\}$. -/
+@[nolint defsWithUnderscore]
 def IsTrustRegionNorm (nTR : Seminorm ℝ E) : Prop :=
   ∀ s : E, nTR s = 0 → s = 0
 
@@ -217,6 +228,7 @@ theorem isTrustRegionNorm_normSeminorm : IsTrustRegionNorm (normSeminorm ℝ E) 
   exact norm_eq_zero.mp hs
 
 /-- The trust-region ball $\Delta \mathbb{B} = \{s \in E \mid n_{\mathrm{TR}}(s) \le \Delta\}$. -/
+@[nolint defsWithUnderscore]
 def trBall (nTR : Seminorm ℝ E) (Δ : ℝ) : Set E :=
   {s : E | nTR s ≤ Δ}
 
@@ -367,6 +379,7 @@ theorem trBall_mem_nhds_zero [FiniteDimensional ℝ E] (nTR : Seminorm ℝ E) {�
   exact Filter.mem_of_superset (hopen.mem_nhds h0) (fun s hs ↦ mem_trBall_iff.mpr (le_of_lt hs))
 
 /-- The trust-region indicator function $\chi(s; \Delta) = \chi(s; \Delta \mathbb{B})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def trIndicator (nTR : Seminorm ℝ E) (Δ : ℝ) (s : E) : EReal :=
   VariationalAnalysis.charIndicator (trBall nTR Δ) s
 
@@ -399,6 +412,7 @@ structure ModelAssumptionParam (φ : E → E → ℝ) (ψ : E → E → EReal) :
 
 /-- Objective of the parametric trust-region subproblem (`eq:tr-parametric`):
 $\varphi(s; x) + \psi(s; x) + \chi(s; \Delta)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def trObj (nTR : Seminorm ℝ E) (φ : E → E → ℝ) (ψ : E → E → EReal)
     (Δ : ℝ) (x s : E) : EReal :=
   (φ s x : EReal) + ψ s x + trIndicator nTR Δ s
@@ -409,6 +423,7 @@ theorem trObj_def (nTR : Seminorm ℝ E) (φ : E → E → ℝ) (ψ : E → E �
 
 /-- Value function $p(\Delta; x) = \inf_s (\varphi(s; x) + \psi(s; x) + \chi(s; \Delta))$
 (`eq:tr-parametric-val`), extended by $+\infty$ for $\Delta < 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def trVal (nTR : Seminorm ℝ E) (φ : E → E → ℝ) (ψ : E → E → EReal)
     (Δ : ℝ) (x : E) : EReal :=
   ⨅ s : E, trObj nTR φ ψ Δ x s
@@ -419,6 +434,7 @@ theorem trVal_def (nTR : Seminorm ℝ E) (φ : E → E → ℝ) (ψ : E → E �
 
 /-- Optimal solution set $P(\Delta; x) = \arg\min_s (\varphi(s; x) + \psi(s; x) + \chi(s; \Delta))$
 (`eq:tr-parametric-opt`). -/
+@[nolint defsWithUnderscore]
 def trArgmin (nTR : Seminorm ℝ E) (φ : E → E → ℝ) (ψ : E → E → EReal)
     (Δ : ℝ) (x : E) : Set E :=
   {s : E | trVal nTR φ ψ Δ x ≠ ⊥ ∧ trVal nTR φ ψ Δ x ≠ ⊤ ∧
@@ -445,6 +461,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteS
 
 /-- Proximal-gradient iteration sequence (`eq:pg`):
 $s_{j+1} \in \mathrm{prox}_{\nu \psi}(s_j - \nu \nabla \varphi(s_j))$ for all $j \ge 0$. -/
+@[nolint defsWithUnderscore]
 def IsProxGradSeq (φ : E → ℝ) (ψ : E → EReal) (ν : ℝ) (s : ℕ → E) : Prop :=
   ∀ j : ℕ, s (j + 1) ∈ proxMap ψ ν (s j - ν • gradient φ (s j))
 
@@ -471,6 +488,7 @@ structure ModelAssumptionAll (f : E → ℝ) (h : E → EReal)
 
 /-- Proximal-gradient quadratic model (`eq:varphi-pg`):
 $\varphi^\nu(s; x) = f(x) + \langle \nabla f(x), s \rangle + \frac{1}{2}\nu^{-1}\|s\|^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def pgQuadModel (f : E → ℝ) (ν : ℝ) (s x : E) : ℝ :=
   f x + ⟪gradient f x, s⟫ + (2 * ν)⁻¹ * ‖s‖ ^ 2
 
@@ -486,6 +504,7 @@ theorem pgQuadModel_eq_complete_square (f : E → ℝ) {ν : ℝ} (hν : ν ≠ 
   ring
 
 /-- Value function $p(\Delta; x, \nu)$ for the proximal-gradient model (`eq:prox-delta-val`). -/
+@[nolint defsWithUnderscore]
 noncomputable def pgVal (nTR : Seminorm ℝ E) (f : E → ℝ)
     (ψ : E → E → EReal) (Δ : ℝ) (x : E) (ν : ℝ) : EReal :=
   trVal nTR (pgQuadModel f ν) ψ Δ x
@@ -495,6 +514,7 @@ theorem pgVal_def (nTR : Seminorm ℝ E) (f : E → ℝ)
     pgVal nTR f ψ Δ x ν = trVal nTR (pgQuadModel f ν) ψ Δ x := by rfl
 
 /-- Optimal set $P(\Delta; x, \nu)$ for the proximal-gradient model (`eq:Prox-delta-opt`). -/
+@[nolint defsWithUnderscore]
 noncomputable def pgArgmin (nTR : Seminorm ℝ E) (f : E → ℝ)
     (ψ : E → E → EReal) (Δ : ℝ) (x : E) (ν : ℝ) : Set E :=
   trArgmin nTR (pgQuadModel f ν) ψ Δ x
@@ -506,6 +526,7 @@ theorem pgArgmin_def (nTR : Seminorm ℝ E) (f : E → ℝ)
 /-- First-order optimality measure $\xi(\Delta; x, \nu) = f(x) + h(x) - p(\Delta; x, \nu)$
 (`eq:optim-measure`), returned as a real value via `.toReal` (exact whenever $h(x)$ and
 $p(\Delta; x, \nu)$ are finite). -/
+@[nolint defsWithUnderscore]
 noncomputable def optimMeasure (nTR : Seminorm ℝ E) (f : E → ℝ)
     (h : E → EReal) (ψ : E → E → EReal) (Δ : ℝ) (x : E) (ν : ℝ) : ℝ :=
   f x + (h x).toReal - (pgVal nTR f ψ Δ x ν).toReal
@@ -588,6 +609,7 @@ theorem pgArgmin_eq_proxMap (nTR : Seminorm ℝ E) (f : E → ℝ)
       exact EReal.coe_ne_top _ h
 
 /-- Linear model $\varphi(s; x) = f(x) + \langle \nabla f(x), s \rangle$ (`eq:def-phi-quad-reg`). -/
+@[nolint defsWithUnderscore]
 noncomputable def linearModel (f : E → ℝ) (s x : E) : ℝ :=
   f x + ⟪gradient f x, s⟫
 
@@ -617,9 +639,9 @@ structure TRParams where
   /-- Second-phase step-norm multiplier $\beta \ge 1$. -/
   β : ℝ
   /-- Quadratic model-adequacy constant $\kappa_{\mathrm{m}} > 0$. -/
-  κ_m : ℝ
+  κm : ℝ
   /-- Model-decrease fraction $\kappa_{\mathrm{mdc}} \in (0, 1)$. -/
-  κ_mdc : ℝ
+  κmdc : ℝ
   hη₁_pos : 0 < η₁
   hη₁_le : η₁ ≤ η₂
   hη₂_lt : η₂ < 1
@@ -630,28 +652,33 @@ structure TRParams where
   hγ₃_le : γ₃ ≤ γ₄
   hα_pos : 0 < α
   hβ_ge : 1 ≤ β
-  hκm_pos : 0 < κ_m
-  hκmdc_pos : 0 < κ_mdc
-  hκmdc_lt : κ_mdc < 1
+  hκm_pos : 0 < κm
+  hκmdc_pos : 0 < κmdc
+  hκmdc_lt : κmdc < 1
+
+attribute [nolint defsWithUnderscore] TRParams.η₁ TRParams.η₂ TRParams.γ₁ TRParams.γ₂
+  TRParams.γ₃ TRParams.γ₄ TRParams.α TRParams.β TRParams.κm TRParams.κmdc
 
 /-- Threshold radius $\Delta_{\mathrm{succ}} = \frac{\kappa_{\mathrm{mdc}}(1 - \eta_2)}
 {2 \kappa_{\mathrm{m}} \alpha \beta^2}$ (`eq:def-deltasucc`). -/
+@[nolint defsWithUnderscore]
 noncomputable def deltaSucc (P : TRParams) : ℝ :=
-  P.κ_mdc * (1 - P.η₂) / (2 * P.κ_m * P.α * P.β ^ 2)
+  P.κmdc * (1 - P.η₂) / (2 * P.κm * P.α * P.β ^ 2)
 
 theorem deltaSucc_def (P : TRParams) :
-    deltaSucc P = P.κ_mdc * (1 - P.η₂) / (2 * P.κ_m * P.α * P.β ^ 2) := by rfl
+    deltaSucc P = P.κmdc * (1 - P.η₂) / (2 * P.κm * P.α * P.β ^ 2) := by rfl
 
 theorem deltaSucc_pos (P : TRParams) : 0 < deltaSucc P := by
   rw [deltaSucc_def]
   have h1 : 0 < 1 - P.η₂ := sub_pos.mpr P.hη₂_lt
   have h2 : 0 < P.β := lt_of_lt_of_le zero_lt_one P.hβ_ge
-  have h3 : 0 < P.κ_m := P.hκm_pos
+  have h3 : 0 < P.κm := P.hκm_pos
   have h4 : 0 < P.α := P.hα_pos
   exact div_pos (mul_pos P.hκmdc_pos h1) (by positivity)
 
 /-- Lower bound radius $\Delta_{\min} = \min(\Delta_0, \gamma_1 \Delta_{\mathrm{succ}})$
 (`eq:deltamin`). -/
+@[nolint defsWithUnderscore]
 noncomputable def deltaMin (P : TRParams) (Δ₀ : ℝ) : ℝ :=
   min Δ₀ (P.γ₁ * deltaSucc P)
 
@@ -691,7 +718,7 @@ structure TRRun (nTR : Seminorm ℝ E) (f : E → ℝ) (h : E → EReal)
   s_norm_le : ∀ k, ‖s k‖ ≤ P.β * ‖s₁ k‖
   model_adeq : ∀ k,
     |(f (x k + s k) + (h (x k + s k)).toReal) - (φ (s k) (x k) + (ψ (s k) (x k)).toReal)| ≤
-      P.κ_m * ‖s k‖ ^ 2
+      P.κm * ‖s k‖ ^ 2
   update_x : ∀ k,
     let ρ := (f (x k) + (h (x k)).toReal - (f (x k + s k) + (h (x k + s k)).toReal)) /
       (φ 0 (x k) + (ψ 0 (x k)).toReal - (φ (s k) (x k) + (ψ (s k) (x k)).toReal))
@@ -703,7 +730,10 @@ structure TRRun (nTR : Seminorm ℝ E) (f : E → ℝ) (h : E → EReal)
     (P.η₁ ≤ ρ ∧ ρ < P.η₂ → P.γ₂ * Δ k ≤ Δ (k + 1) ∧ Δ (k + 1) ≤ Δ k) ∧
     (ρ < P.η₁ → P.γ₁ * Δ k ≤ Δ (k + 1) ∧ Δ (k + 1) ≤ P.γ₂ * Δ k)
 
+attribute [nolint defsWithUnderscore] TRRun.x TRRun.Δ TRRun.ν TRRun.s₁ TRRun.s
+
 /-- Step ratio $\rho_k$ of a `TRRun` (Algorithm 3.1, line 9). -/
+@[nolint defsWithUnderscore]
 noncomputable def TRRun.rho {nTR : Seminorm ℝ E} {f : E → ℝ} {h : E → EReal}
     {φ : E → E → ℝ} {ψ : E → E → EReal} {L : E → ℝ} {P : TRParams}
     (R : TRRun nTR f h φ ψ L P) (k : ℕ) : ℝ :=
@@ -720,11 +750,12 @@ theorem TRRun.rho_def {nTR : Seminorm ℝ E} {f : E → ℝ} {h : E → EReal}
 
 /-- Literal sufficient-decrease condition from Step Assumption 3.1 (`eq:decrease_nonlipschitz_xi`):
 $m_k(0; x_k) - m_k(s_k; x_k) \ge \kappa_{\mathrm{mdc}} \xi(\Delta_k; x_k, \nu_k)$. -/
+@[nolint defsWithUnderscore]
 def TRRun.HasLiteralDecrease {nTR : Seminorm ℝ E} {f : E → ℝ} {h : E → EReal}
     {φ : E → E → ℝ} {ψ : E → E → EReal} {L : E → ℝ} {P : TRParams}
     (R : TRRun nTR f h φ ψ L P) : Prop :=
   ∀ k, φ 0 (R.x k) + (ψ 0 (R.x k)).toReal - (φ (R.s k) (R.x k) + (ψ (R.s k) (R.x k)).toReal) ≥
-    P.κ_mdc * optimMeasure nTR f h ψ (R.Δ k) (R.x k) (R.ν k)
+    P.κmdc * optimMeasure nTR f h ψ (R.Δ k) (R.x k) (R.ν k)
 
 theorem TRRun.hasLiteralDecrease_def {nTR : Seminorm ℝ E} {f : E → ℝ} {h : E → EReal}
     {φ : E → E → ℝ} {ψ : E → E → EReal} {L : E → ℝ} {P : TRParams}
@@ -732,23 +763,24 @@ theorem TRRun.hasLiteralDecrease_def {nTR : Seminorm ℝ E} {f : E → ℝ} {h :
     R.HasLiteralDecrease =
       (∀ k, φ 0 (R.x k) + (ψ 0 (R.x k)).toReal -
           (φ (R.s k) (R.x k) + (ψ (R.s k) (R.x k)).toReal) ≥
-        P.κ_mdc * optimMeasure nTR f h ψ (R.Δ k) (R.x k) (R.ν k)) := by rfl
+        P.κmdc * optimMeasure nTR f h ψ (R.Δ k) (R.x k) (R.ν k)) := by rfl
 
 theorem TRRun.hasLiteralDecrease_iff {nTR : Seminorm ℝ E} {f : E → ℝ} {h : E → EReal}
     {φ : E → E → ℝ} {ψ : E → E → EReal} {L : E → ℝ} {P : TRParams}
     {R : TRRun nTR f h φ ψ L P} :
     R.HasLiteralDecrease ↔
-      ∀ k, P.κ_mdc * optimMeasure nTR f h ψ (R.Δ k) (R.x k) (R.ν k) ≤
+      ∀ k, P.κmdc * optimMeasure nTR f h ψ (R.Δ k) (R.x k) (R.ν k) ≤
         φ 0 (R.x k) + (ψ 0 (R.x k)).toReal -
           (φ (R.s k) (R.x k) + (ψ (R.s k) (R.x k)).toReal) := by rfl
 
 /-- Sharp repaired sufficient-decrease condition for Step Assumption 3.1:
 $m_k(0; x_k) - m_k(s_k; x_k) \ge \kappa_{\mathrm{mdc}} (m_k(0; x_k) - m_k(s_{k,1}; x_k))$. -/
+@[nolint defsWithUnderscore]
 def TRRun.HasRepairedDecrease {nTR : Seminorm ℝ E} {f : E → ℝ} {h : E → EReal}
     {φ : E → E → ℝ} {ψ : E → E → EReal} {L : E → ℝ} {P : TRParams}
     (R : TRRun nTR f h φ ψ L P) : Prop :=
   ∀ k, φ 0 (R.x k) + (ψ 0 (R.x k)).toReal - (φ (R.s k) (R.x k) + (ψ (R.s k) (R.x k)).toReal) ≥
-    P.κ_mdc * (φ 0 (R.x k) + (ψ 0 (R.x k)).toReal -
+    P.κmdc * (φ 0 (R.x k) + (ψ 0 (R.x k)).toReal -
       (φ (R.s₁ k) (R.x k) + (ψ (R.s₁ k) (R.x k)).toReal))
 
 theorem TRRun.hasRepairedDecrease_def {nTR : Seminorm ℝ E} {f : E → ℝ} {h : E → EReal}
@@ -757,14 +789,14 @@ theorem TRRun.hasRepairedDecrease_def {nTR : Seminorm ℝ E} {f : E → ℝ} {h 
     R.HasRepairedDecrease =
       (∀ k, φ 0 (R.x k) + (ψ 0 (R.x k)).toReal -
           (φ (R.s k) (R.x k) + (ψ (R.s k) (R.x k)).toReal) ≥
-        P.κ_mdc * (φ 0 (R.x k) + (ψ 0 (R.x k)).toReal -
+        P.κmdc * (φ 0 (R.x k) + (ψ 0 (R.x k)).toReal -
           (φ (R.s₁ k) (R.x k) + (ψ (R.s₁ k) (R.x k)).toReal))) := by rfl
 
 theorem TRRun.hasRepairedDecrease_iff {nTR : Seminorm ℝ E} {f : E → ℝ} {h : E → EReal}
     {φ : E → E → ℝ} {ψ : E → E → EReal} {L : E → ℝ} {P : TRParams}
     {R : TRRun nTR f h φ ψ L P} :
     R.HasRepairedDecrease ↔
-      ∀ k, P.κ_mdc * (φ 0 (R.x k) + (ψ 0 (R.x k)).toReal -
+      ∀ k, P.κmdc * (φ 0 (R.x k) + (ψ 0 (R.x k)).toReal -
           (φ (R.s₁ k) (R.x k) + (ψ (R.s₁ k) (R.x k)).toReal)) ≤
         φ 0 (R.x k) + (ψ 0 (R.x k)).toReal -
           (φ (R.s k) (R.x k) + (ψ (R.s k) (R.x k)).toReal) := by rfl
@@ -775,17 +807,20 @@ structure LipschitzBounded {nTR : Seminorm ℝ E} {f : E → ℝ} {h : E → ERe
     {φ : E → E → ℝ} {ψ : E → E → EReal} {L : E → ℝ} {P : TRParams}
     (R : TRRun nTR f h φ ψ L P) where
   /-- Uniform upper bound $L_{\max} > 0$ on the model gradient Lipschitz constants $L(x_k)$. -/
-  L_max : ℝ
+  LMax : ℝ
   /-- Uniform lower bound $\nu_{\min} > 0$ on the proximal steplengths $\nu_k$. -/
-  ν_min : ℝ
-  L_max_pos : 0 < L_max
-  ν_min_pos : 0 < ν_min
+  νMin : ℝ
+  L_max_pos : 0 < LMax
+  ν_min_pos : 0 < νMin
   L_pos : ∀ k, 0 < L (R.x k)
-  L_le : ∀ k, L (R.x k) ≤ L_max
-  ν_ge : ∀ k, ν_min ≤ R.ν k
+  L_le : ∀ k, L (R.x k) ≤ LMax
+  ν_ge : ∀ k, νMin ≤ R.ν k
+
+attribute [nolint defsWithUnderscore] LipschitzBounded.LMax LipschitzBounded.νMin
 
 /-- Set of successful iterations $\mathcal{S} = \{k \in \mathbb{N} \mid \rho_k \ge \eta_1\}$
 (`eq:S-U-sets`). -/
+@[nolint defsWithUnderscore]
 def TRRun.succSet {nTR : Seminorm ℝ E} {f : E → ℝ} {h : E → EReal}
     {φ : E → E → ℝ} {ψ : E → E → EReal} {L : E → ℝ} {P : TRParams}
     (R : TRRun nTR f h φ ψ L P) : Set ℕ :=
@@ -803,6 +838,7 @@ theorem TRRun.mem_succSet_iff {nTR : Seminorm ℝ E} {f : E → ℝ} {h : E → 
     k ∈ R.succSet ↔ P.η₁ ≤ R.rho k := by rfl
 
 /-- Criticality measure $\nu_k^{-1} \xi(\Delta_{\min}; x_k, \nu_k)^{1/2}$ (`eq:tr-stop`). -/
+@[nolint defsWithUnderscore]
 noncomputable def TRRun.critMeasure {nTR : Seminorm ℝ E} {f : E → ℝ}
     {h : E → EReal} {φ : E → E → ℝ} {ψ : E → E → EReal} {L : E → ℝ} {P : TRParams}
     (R : TRRun nTR f h φ ψ L P) (k : ℕ) : ℝ :=
@@ -812,8 +848,8 @@ theorem TRRun.critMeasure_def {nTR : Seminorm ℝ E} {f : E → ℝ}
     {h : E → EReal} {φ : E → E → ℝ} {ψ : E → E → EReal} {L : E → ℝ} {P : TRParams}
     (R : TRRun nTR f h φ ψ L P) (k : ℕ) :
     R.critMeasure k =
-      (R.ν k)⁻¹ * Real.sqrt (optimMeasure nTR f h ψ (deltaMin P (R.Δ 0)) (R.x k) (R.ν k)) := by
-  rfl
+      (R.ν k)⁻¹ * Real.sqrt (optimMeasure nTR f h ψ (deltaMin P (R.Δ 0)) (R.x k) (R.ν k)) :=
+  by rfl
 
 end TRRunDefs
 
@@ -832,7 +868,7 @@ structure QRParams where
   /-- Regularization decrease factor $\gamma_3 \in (0, 1]$. -/
   γ₃ : ℝ
   /-- Quadratic model-adequacy constant $\kappa_{\mathrm{m}} > 0$. -/
-  κ_m : ℝ
+  κm : ℝ
   hη₁_pos : 0 < η₁
   hη₁_le : η₁ ≤ η₂
   hη₂_lt : η₂ < 1
@@ -840,28 +876,34 @@ structure QRParams where
   hγ₃_le : γ₃ ≤ 1
   hγ₁_gt : 1 < γ₁
   hγ₁_le : γ₁ ≤ γ₂
-  hκm_pos : 0 < κ_m
+  hκm_pos : 0 < κm
+
+attribute [nolint defsWithUnderscore] QRParams.η₁ QRParams.η₂ QRParams.γ₁ QRParams.γ₂
+  QRParams.γ₃ QRParams.κm
 
 /-- Literal threshold $\sigma_{\mathrm{succ}}^{\mathrm{lit}} = \kappa_{\mathrm{m}} / (1 - \eta_2)$
 from `eq:def-sigmasucc` (off by a factor of 2; see `README.md#formalization-notes`). -/
+@[nolint defsWithUnderscore]
 noncomputable def sigmaSuccLiteral (P : QRParams) : ℝ :=
-  P.κ_m / (1 - P.η₂)
+  P.κm / (1 - P.η₂)
 
 theorem sigmaSuccLiteral_def (P : QRParams) :
-    sigmaSuccLiteral P = P.κ_m / (1 - P.η₂) := by rfl
+    sigmaSuccLiteral P = P.κm / (1 - P.η₂) := by rfl
 
 /-- Repaired threshold $\sigma_{\mathrm{succ}} = 2 \kappa_{\mathrm{m}} / (1 - \eta_2)$
 for Theorem 6.2 (`thm:sigmasucc`). -/
+@[nolint defsWithUnderscore]
 noncomputable def sigmaSucc (P : QRParams) : ℝ :=
-  2 * P.κ_m / (1 - P.η₂)
+  2 * P.κm / (1 - P.η₂)
 
-theorem sigmaSucc_def (P : QRParams) : sigmaSucc P = 2 * P.κ_m / (1 - P.η₂) := by rfl
+theorem sigmaSucc_def (P : QRParams) : sigmaSucc P = 2 * P.κm / (1 - P.η₂) := by rfl
 
 theorem sigmaSucc_pos (P : QRParams) : 0 < sigmaSucc P :=
   div_pos (by linarith [P.hκm_pos]) (sub_pos.mpr P.hη₂_lt)
 
 /-- Repaired upper bound $\sigma_{\max} = \max(\sigma_0, \gamma_2 \sigma_{\mathrm{succ}})$
 for `eq:sigmamax` (repairing the $\min$ typo in `quadratic-reg.tex:164`). -/
+@[nolint defsWithUnderscore]
 noncomputable def sigmaMax (P : QRParams) (σ₀ : ℝ) : ℝ :=
   max σ₀ (P.γ₂ * sigmaSucc P)
 
@@ -891,7 +933,7 @@ structure QRRun (f : E → ℝ) (h : E → EReal) (φ : E → E → ℝ) (ψ : E
   s_mem : ∀ k, s k ∈ qrArgmin φ ψ (σ k) (x k)
   model_adeq : ∀ k,
     |(f (x k + s k) + (h (x k + s k)).toReal) - (φ (s k) (x k) + (ψ (s k) (x k)).toReal)| ≤
-      P.κ_m * ‖s k‖ ^ 2
+      P.κm * ‖s k‖ ^ 2
   update_x : ∀ k,
     let ρ := (f (x k) + (h (x k)).toReal - (f (x k + s k) + (h (x k + s k)).toReal)) /
       (φ 0 (x k) + (ψ 0 (x k)).toReal - (φ (s k) (x k) + (ψ (s k) (x k)).toReal))
@@ -903,7 +945,10 @@ structure QRRun (f : E → ℝ) (h : E → EReal) (φ : E → E → ℝ) (ψ : E
     (P.η₁ ≤ ρ ∧ ρ < P.η₂ → σ k ≤ σ (k + 1) ∧ σ (k + 1) ≤ P.γ₁ * σ k) ∧
     (ρ < P.η₁ → P.γ₁ * σ k ≤ σ (k + 1) ∧ σ (k + 1) ≤ P.γ₂ * σ k)
 
+attribute [nolint defsWithUnderscore] QRRun.x QRRun.σ QRRun.s
+
 /-- Step ratio $\rho_k$ of a `QRRun` (Algorithm 6.1, line 6). -/
+@[nolint defsWithUnderscore]
 noncomputable def QRRun.rho {f : E → ℝ} {h : E → EReal} {φ : E → E → ℝ} {ψ : E → E → EReal}
     {P : QRParams} (R : QRRun f h φ ψ P) (k : ℕ) : ℝ :=
   (f (R.x k) + (h (R.x k)).toReal - (f (R.x k + R.s k) + (h (R.x k + R.s k)).toReal)) /
@@ -918,6 +963,7 @@ theorem QRRun.rho_def {f : E → ℝ} {h : E → EReal} {φ : E → E → ℝ} {
 
 /-- Set of successful iterations $\mathcal{S} = \{k \in \mathbb{N} \mid \rho_k \ge \eta_1\}$
 for Algorithm 6.1. -/
+@[nolint defsWithUnderscore]
 def QRRun.succSet {f : E → ℝ} {h : E → EReal} {φ : E → E → ℝ} {ψ : E → E → EReal}
     {P : QRParams} (R : QRRun f h φ ψ P) : Set ℕ :=
   {k : ℕ | P.η₁ ≤ R.rho k}

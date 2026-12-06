@@ -52,7 +52,7 @@ hyperelastic material models from `arXiv:2104.11131v1`, including the `(2.13)` e
 - The Section 3.3 pressure displays (lines 765–766) omit the $\kappa^{-1}$ factor on the LHS.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_11131
 
@@ -79,7 +79,7 @@ private lemma sum_fin_three {β : Type*} [AddCommMonoid β] {m : ℕ} (hm : m = 
 /-! ### 1. John Model (Repaired) and `(2.13)` Erratum Counterexample -/
 
 /-- Exponent specification `(1, 3, 2)` for the John stored energy `(2.13)`. -/
-noncomputable def johnExponents : PowerLawExponents where
+@[expose] noncomputable def johnExponents : PowerLawExponents where
   m := 3
   hm := by decide
   n := fun | 0 => 1 | 1 => 3 | 2 => 2
@@ -111,7 +111,7 @@ private lemma john_β21 : johnExponents.β ⟨2, by decide⟩ ⟨1, by decide⟩
 
 /-- Repaired John model coefficients $\alpha_{ij}(\nu, \varepsilon)$ with $1 + \nu$ denominators,
 matching Definition 1 and the Section 3.2 center formulas (lines 618–620). -/
-noncomputable def johnAlpha (ν ε : ℝ) (j : Fin johnExponents.m) :
+@[expose] noncomputable def johnAlpha (ν ε : ℝ) (j : Fin johnExponents.m) :
     Fin (johnExponents.n j) → ℝ :=
   fun i ↦ match j.val, i.val with
   | 0, _ => -(3 * (1 - 2 * ν) / (1 + ν) + ε)
@@ -210,6 +210,7 @@ theorem john_powerLawLinearSystem {ν : ℝ} (ε : ℝ) (hν : 1 + ν ≠ 0) :
 
 /-- Quasi-linear John ($\varepsilon = 0$) satisfies Definition 1 on `(-1/2, 1/2)`. -/
 theorem john_isAdmissiblePowerLaw : IsAdmissiblePowerLaw johnExponents := by
+  rw [isAdmissiblePowerLaw_iff]
   refine ⟨Set.Ioo (-1 / 2 : ℝ) (1 / 2), isIntervalInPoissonRange_Ioo (by norm_num) (by norm_num)
     le_rfl, fun ν ⟨hν1, hν2⟩ ↦ ⟨johnAlpha ν 0, fun j i ↦ ?_,
       john_powerLawLinearSystem 0 (by linarith)⟩⟩
@@ -340,7 +341,7 @@ theorem johnAHat_diag (κ ν : ℝ) {δc : ℝ} (hδ : 0 < δc) :
 noncomputable def johnDeltaStar (ν : ℝ) : ℝ :=
   ((1 - 2 * ν) / (2 - ν)) ^ 3
 
-theorem johnDeltaStar_def (ν : ℝ) : johnDeltaStar ν = ((1 - 2 * ν) / (2 - ν)) ^ 3 := rfl
+theorem johnDeltaStar_def (ν : ℝ) : johnDeltaStar ν = ((1 - 2 * ν) / (2 - ν)) ^ 3 := by rfl
 
 /-- Positivity characterization of quasi-linear John center pressure (`Section 3.2`, line 621). -/
 theorem johnPrad_diag_pos_iff {κ ν δc : ℝ} (hκ : 0 < κ) (hν1 : -1 < ν) (hν2 : ν ≤ 1 / 2)
@@ -398,7 +399,7 @@ theorem johnPrad_diag_pos_iff {κ ν δc : ℝ} (hκ : 0 < κ) (hν1 : -1 < ν) 
 /-! ### 2. Hadamard Model (``, Section 3.3) -/
 
 /-- Exponent specification `(2, 1, 2)` for the Hadamard stored energy `(2.14)`. -/
-noncomputable def hadExponents : PowerLawExponents where
+@[expose] noncomputable def hadExponents : PowerLawExponents where
   m := 3
   hm := by decide
   n := fun | 0 => 2 | 1 => 1 | 2 => 2
@@ -428,7 +429,8 @@ private lemma had_β20 : hadExponents.β ⟨2, by decide⟩ ⟨0, by decide⟩ =
 private lemma had_β21 : hadExponents.β ⟨2, by decide⟩ ⟨1, by decide⟩ = 0 := rfl
 
 /-- Coefficients $\alpha_{ij}(\nu)$ of the Hadamard stored energy `(2.14)`. -/
-noncomputable def hadAlpha (ν : ℝ) (j : Fin hadExponents.m) : Fin (hadExponents.n j) → ℝ :=
+@[expose] noncomputable def hadAlpha (ν : ℝ) (j : Fin hadExponents.m) :
+    Fin (hadExponents.n j) → ℝ :=
   fun i ↦ match j.val, i.val with
   | 0, 0 => 3 / (2 * (1 + ν))
   | 0, _ => 3 / (4 * (1 + ν))
@@ -513,6 +515,7 @@ theorem had_powerLawLinearSystem {ν : ℝ} (hν : 1 + ν ≠ 0) :
 
 /-- Hadamard satisfies Definition 1 (`IsAdmissiblePowerLaw`) on `(0, 1/2)`. -/
 theorem had_isAdmissiblePowerLaw : IsAdmissiblePowerLaw hadExponents := by
+  rw [isAdmissiblePowerLaw_iff]
   refine ⟨Set.Ioo (0 : ℝ) (1 / 2), isIntervalInPoissonRange_Ioo (by norm_num) (by norm_num) le_rfl,
     fun ν ⟨hν0, hν2⟩ ↦ ⟨hadAlpha ν, fun j i ↦ ?_, had_powerLawLinearSystem (by linarith)⟩⟩
   rcases j with ⟨_ | _ | _ | _, hj⟩ <;> rcases i with ⟨_ | _ | _, hi⟩ <;>
@@ -575,10 +578,11 @@ private lemma had_powerLawLinearSystem_unique {ν : ℝ} (hν : 1 + ν ≠ 0)
 
 /-- The Hadamard stored energy `(2.14)` is of Lamé type (Section 2.2). -/
 theorem had_isLameType : IsLameType hadExponents := by
-  obtain ⟨V, hV, hsol⟩ := had_isAdmissiblePowerLaw
+  obtain ⟨V, hV, hsol⟩ := isAdmissiblePowerLaw_iff.mp had_isAdmissiblePowerLaw
+  rw [isLameType_def]
   refine ⟨had_isAdmissiblePowerLaw, V, hV, fun ν hν ↦ ?_⟩
   obtain ⟨α, hnz, hsys⟩ := hsol ν hν
-  have h1ν : 1 + ν ≠ 0 := by linarith [(hV.2.2 hν).1]
+  have h1ν : 1 + ν ≠ 0 := by linarith [((isIntervalInPoissonRange_iff.mp hV).2.2 hν).1]
   refine ⟨α, ⟨hnz, hsys⟩, fun α' ⟨_, hsys'⟩ ↦ ?_⟩
   exact (had_powerLawLinearSystem_unique h1ν hsys').trans
     (had_powerLawLinearSystem_unique h1ν hsys).symm
@@ -656,9 +660,9 @@ noncomputable def hadDeltaFlat (ν : ℝ) : ℝ := (1 / ν) ^ (3 / 2 : ℝ)
 /-- Sufficient existence threshold $\Delta_\sharp = (1/(2\nu))^{3/2}$ for Hadamard (`line 785`). -/
 noncomputable def hadDeltaSharp (ν : ℝ) : ℝ := (1 / (2 * ν)) ^ (3 / 2 : ℝ)
 
-theorem hadDeltaFlat_def (ν : ℝ) : hadDeltaFlat ν = (1 / ν) ^ (3 / 2 : ℝ) := rfl
+theorem hadDeltaFlat_def (ν : ℝ) : hadDeltaFlat ν = (1 / ν) ^ (3 / 2 : ℝ) := by rfl
 
-theorem hadDeltaSharp_def (ν : ℝ) : hadDeltaSharp ν = (1 / (2 * ν)) ^ (3 / 2 : ℝ) := rfl
+theorem hadDeltaSharp_def (ν : ℝ) : hadDeltaSharp ν = (1 / (2 * ν)) ^ (3 / 2 : ℝ) := by rfl
 
 /-- For $\nu \in (0, 1/2)$, $1 < \Delta_\sharp(\nu) < \Delta_\flat(\nu)$. -/
 theorem hadDeltaSharp_bounds {ν : ℝ} (hν0 : 0 < ν) (hν2 : ν < 1 / 2) :

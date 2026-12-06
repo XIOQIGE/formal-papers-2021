@@ -17,7 +17,9 @@ import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.UniformLimitsDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.NumberTheory.ZetaValues
@@ -33,11 +35,11 @@ This module formalizes Section 2.3 (finding Green's functions using Fourier seri
 
 * `Papers.arxiv_2102_03306.laplaceOp_fourierCosBasis`,
   `Papers.arxiv_2102_03306.laplaceOp_fourierSinBasis`: action of $-\partial_t^2$ on the Fourier
-  basis functions $\cos(2 i \pi t)$ and $\sin(2 i \pi t)$ (``).
+  basis functions $\cos(2 i \pi t)$ and $\sin(2 i \pi t)$ (Eq. (11), `1note.tex:288`).
 * `Papers.arxiv_2102_03306.fourierCosBasis_mul_self`,
   `Papers.arxiv_2102_03306.fourierSinBasis_mul_self`,
   `Papers.arxiv_2102_03306.fourierCosBasis_mul_add_fourierSinBasis_mul`: product-to-sum
-  identities (``, ``).
+  identities (Eq. (14), `1note.tex:354`; Eq. (17), `1note.tex:406`).
 * `Papers.arxiv_2102_03306.integral_fourierCosBasis_zero_mul_self`,
   `Papers.arxiv_2102_03306.integral_fourierCosBasis_mul_self_of_ne_zero`,
   `Papers.arxiv_2102_03306.integral_fourierSinBasis_mul_self_of_ne_zero`,
@@ -56,7 +58,7 @@ This module formalizes Section 2.3 (finding Green's functions using Fourier seri
   `Papers.arxiv_2102_03306.cosineGreenSeries_eq_closedForm`,
   `Papers.arxiv_2102_03306.cosineGreenClosedForm_piecewise`,
   `Papers.arxiv_2102_03306.cosineGreenPaperFormula_zero_half_ne`: Example 2.9 evaluation of the
-  cosine series (``), closed-form evaluation of `cosineGreenSeries`, and
+  cosine series (Eq. (15), `1note.tex:364`), closed-form evaluation of `cosineGreenSeries`, and
   counterexample at $(s, t) = (0, 1/2)$ to the literal $\min(s, t)$ formula.
 * `Papers.arxiv_2102_03306.fourierSeries_eval_zero_and_one`,
   `Papers.arxiv_2102_03306.fourierSeries_eq_of_dirichlet`,
@@ -64,7 +66,7 @@ This module formalizes Section 2.3 (finding Green's functions using Fourier seri
   `Papers.arxiv_2102_03306.exercise6_dirichlet_fourierCoeffA_iff`,
   `Papers.arxiv_2102_03306.dirichletFourierGreenSeries_eq_dirichletGreen`: Example 2.10 and
   Exercise 6 Dirichlet Fourier series constraint and explicit summation to $\min(s, t) - s t$
-  (``).
+  (Example 2.10, `1note.tex:387-425`).
 * `Papers.arxiv_2102_03306.fourierCoeffA_laplaceOp`,
   `Papers.arxiv_2102_03306.fourierCoeffB_laplaceOp`,
   `Papers.arxiv_2102_03306.example2_11_zero_cosine_mode`,
@@ -78,14 +80,14 @@ This module formalizes Section 2.3 (finding Green's functions using Fourier seri
   `Papers.arxiv_2102_03306.example2_12_diagonal_vanishes_at_zero`,
   `Papers.arxiv_2102_03306.rankOneCompensatingKernel`,
   `Papers.arxiv_2102_03306.example2_12_rankOneCompensatingKernel_vanishes`: Example 2.12
-  diagonal compensating kernel, counterexample at $t = 1/2$, and endpoint/rank-one repairs.
+  infinite-series diagonal compensating kernel, counterexample at $t = 1/2$, and endpoint/rank-one
+  repairs.
 
 ## Source correspondence
 
-* `1note.tex`, lines 277–460 and 909 (``,
-  ``, ``, ``,
-  ``, ``, ``,
-  ``).
+* `1note.tex`, lines 277–460 and 909 (Eq. (10) `1note.tex:280`, Eq. (11) `1note.tex:288`,
+  Eq. (12) `1note.tex:318`, Eq. (13) `1note.tex:328`, Eq. (14) `1note.tex:354`, Eq. (15)
+  `1note.tex:364`, Example 2.10 `1note.tex:387`, Eq. (17) `1note.tex:406`).
 
 ## Formalization Notes
 
@@ -100,10 +102,10 @@ This module formalizes Section 2.3 (finding Green's functions using Fourier seri
   satisfies $-\partial_t^2 \mathcal{G}_c(s, t) = \sum_{i \ge 1} 2 c_i \cos(2 i \pi s)\cos(2 i \pi
   t)$ (missing a factor of $2$ on `1note.tex:451`), and integrating against $f(s)$ yields
   $\sum_{i \ge 1} c_i a_i \cos(2 i \pi t)$ rather than $\frac{1}{2}\sum_{i \ge 1} c_i a_i$
-  (`1note.tex:455`), which does not vanish identically in $t$ under $\sum c_i a_i = 0$
+  (`1note.tex:455`), which does not vanish identically in $t$ under $\sum_{i \ge 1} c_i a_i = 0$
   (`example2_12_diagonal_counterexample`), though it vanishes at $t \in \{0, 1\}$
   (`example2_12_diagonal_vanishes_at_zero`) and a rank-one kernel $\mathcal{G}_c(s, t) =
-  (\sum \frac{c_i}{2 i^2 \pi^2}\cos(2 i \pi s)) g(t)$ vanishes for all $t$
+  (\sum_{i \ge 1} \frac{c_i}{2 i^2 \pi^2}\cos(2 i \pi s)) g(t)$ vanishes for all $t$
   (`example2_12_rankOneCompensatingKernel_vanishes`).
 -/
 
@@ -147,7 +149,7 @@ theorem deriv_fourierSinBasis (i : ℕ) :
     deriv (fourierSinBasis i) = fun t ↦ 2 * (i : ℝ) * Real.pi * fourierCosBasis i t :=
   funext (fun t ↦ (hasDerivAt_fourierSinBasis i t).deriv)
 
-/-- **Eq. (11a)** (``, `1note.tex:288`): the Laplace operator
+/-- **Eq. (11)** (`1note.tex:288`): the Laplace operator
 $-\partial_t^2$ acts on the $i$-th cosine Fourier basis function by multiplication by
 $4 \pi^2 i^2$. -/
 theorem laplaceOp_fourierCosBasis (i : ℕ) (t : ℝ) :
@@ -156,7 +158,7 @@ theorem laplaceOp_fourierCosBasis (i : ℕ) (t : ℝ) :
     ((hasDerivAt_fourierSinBasis i t).const_mul (-(2 * (i : ℝ) * Real.pi))).deriv]
   ring
 
-/-- **Eq. (11b)** (``, `1note.tex:288`): the Laplace operator
+/-- **Eq. (11)** (`1note.tex:288`): the Laplace operator
 $-\partial_t^2$ acts on the $i$-th sine Fourier basis function by multiplication by
 $4 \pi^2 i^2$. -/
 theorem laplaceOp_fourierSinBasis (i : ℕ) (t : ℝ) :
@@ -165,7 +167,7 @@ theorem laplaceOp_fourierSinBasis (i : ℕ) (t : ℝ) :
     ((hasDerivAt_fourierCosBasis i t).const_mul (2 * (i : ℝ) * Real.pi)).deriv]
   ring
 
-/-- **Eq. (14)** (``, `1note.tex:354`): product-to-sum identity for the
+/-- **Eq. (14)** (`1note.tex:354`): product-to-sum identity for the
 cosine Fourier basis functions,
 $\cos(2 i \pi s)\cos(2 i \pi t) = \frac{1}{2}(\cos(2 i \pi (s - t)) + \cos(2 i \pi (s + t)))$. -/
 theorem fourierCosBasis_mul_self (i : ℕ) (s t : ℝ) :
@@ -179,7 +181,7 @@ theorem fourierCosBasis_mul_self (i : ℕ) (s t : ℝ) :
   rw [hsub, hadd, Real.cos_sub, Real.cos_add]
   ring
 
-/-- **Eq. (17)** (``, `1note.tex:406`): product-to-sum identity for the
+/-- **Eq. (17)** (`1note.tex:406`): product-to-sum identity for the
 sine Fourier basis functions,
 $\sin(2 i \pi s)\sin(2 i \pi t) = \frac{1}{2}(\cos(2 i \pi (s - t)) - \cos(2 i \pi (s + t)))$. -/
 theorem fourierSinBasis_mul_self (i : ℕ) (s t : ℝ) :
@@ -532,9 +534,9 @@ theorem example2_8_unhalved_ibp_counterexample :
   · simp [laplaceOp_apply]
   · simp [laplaceOp_apply]
 
-/-! ### 3. Example 2.9: Evaluation of the Cosine Series (``) -/
+/-! ### 3. Example 2.9: Evaluation of the Cosine Series (`1note.tex:347-380`) -/
 
-/-- **Example 2.9, Eq. (15)** (``, `1note.tex:364`): for all $s \in [0, 1]$,
+/-- **Example 2.9, Eq. (15)** (`1note.tex:364`): for all $s \in [0, 1]$,
 the Fourier cosine series $\sum_{i=1}^\infty \frac{1}{4 i^2 \pi^2}\cos(2 i \pi s)$ converges to
 $\frac{1}{4}(s(s - 1) + 1/6)$. -/
 theorem hasSum_fourierCosBasis_div_four_sq_pi_sq {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) :
@@ -569,7 +571,7 @@ theorem summable_fourierCosBasis_div_four_sq_pi_sq {s : ℝ} (hs : s ∈ Icc (0 
       (fun i : ℕ ↦ (1 / (4 * ((i + 1 : ℕ) : ℝ) ^ 2 * Real.pi ^ 2)) * fourierCosBasis (i + 1) s) :=
   (hasSum_fourierCosBasis_div_four_sq_pi_sq hs).summable
 
-/-- **Example 2.9, Eq. (15)** (``, `1note.tex:364`): `tsum` form of the
+/-- **Example 2.9, Eq. (15)** (`1note.tex:364`): `tsum` form of the
 Fourier cosine series identity $\sum_{i=1}^\infty \frac{1}{4 i^2 \pi^2}\cos(2 i \pi s) =
 \frac{1}{4}(s(s - 1) + 1/6)$ for $s \in [0, 1]$. -/
 theorem tsum_fourierCosBasis_div_four_sq_pi_sq {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) :
@@ -719,7 +721,7 @@ private theorem fourierSinBasis_eval_one (i : ℕ) : fourierSinBasis i 1 = 0 := 
   rw [heq]
   exact Real.sin_nat_mul_pi (2 * i)
 
-/-- **Example 2.10 & Exercise 6** (``, `1note.tex:280, 390-395, 909`): for any
+/-- **Example 2.10, Eq. (10), & Exercise 6** (`1note.tex:280, 390-395, 909`): for any
 Fourier series $s_f(t) = \frac{1}{2} a_0 + \sum_{i=1}^\infty a_i \cos(2 i \pi t) +
 \sum_{i=1}^\infty b_i \sin(2 i \pi t)$ with summable cosine coefficients $(a_{i+1})_{i \ge 0}$,
 the endpoint values at $t = 0$ and $t = 1$ both equal $\frac{1}{2} a_0 + \sum_{i=1}^\infty a_i$. -/
@@ -741,7 +743,7 @@ theorem fourierSeries_eval_zero_and_one {a : ℕ → ℝ} (b : ℕ → ℝ)
     tsum_zero, add_zero]
   exact ⟨trivial, trivial⟩
 
-/-- **Example 2.10 & Exercise 6** (``, `1note.tex:280, 390-399, 909`): if a
+/-- **Example 2.10, Eq. (10), & Exercise 6** (`1note.tex:280, 390-399, 909`): if a
 Fourier series $s_f(t) = \frac{1}{2} a_0 + \sum_{i=1}^\infty a_i \cos(2 i \pi t) +
 \sum_{i=1}^\infty b_i \sin(2 i \pi t)$ with summable $(a_{i+1})_{i \ge 0}$ satisfies homogeneous
 Dirichlet boundary conditions $\frac{1}{2} a_0 + \sum_{i=1}^\infty a_i = 0$, then
@@ -811,7 +813,7 @@ theorem dirichletFourierGreen_algebraic_eq (s t : ℝ) :
     · rw [abs_of_nonneg (sub_nonneg.mpr hts), min_eq_right hts]; ring
   linarith [habs_sq, habs_min]
 
-/-- **Example 2.10** (``, `1note.tex:402-422`): for all $s, t \in [0, 1]$,
+/-- **Example 2.10** (`1note.tex:402-422`): for all $s, t \in [0, 1]$,
 the Dirichlet Fourier Green's function series
 $\sum_{i=1}^\infty \frac{1}{2 i^2 \pi^2}((\cos(2 i \pi s) - 1)(\cos(2 i \pi t) - 1) +
 \sin(2 i \pi s)\sin(2 i \pi t))$ sums explicitly to the Brownian bridge kernel
@@ -1001,149 +1003,341 @@ theorem example2_11_zero_cosine_mode_of_periodic {f : ℝ → ℝ} (hf : ContDif
   apply example2_11_zero_cosine_mode hj0 _ t
   rw [fourierCoeffA_laplaceOp hf hd j, hj, mul_zero]
 
-/-- The finite diagonal compensating kernel
-$\mathcal{G}_c(s, t) = \sum_{i=1}^N \frac{c_i}{2 i^2 \pi^2}\cos(2 i \pi s)\cos(2 i \pi t)$ from
-Example 2.12 (`1note.tex:448`), indexed by $i + 1$ for $i \in \mathrm{Finset.range}\;N$. -/
-noncomputable def diagCompensatingKernel (N : ℕ) (c : ℕ → ℝ) (s t : ℝ) : ℝ :=
-  ∑ i ∈ Finset.range N,
+/-- The infinite-series diagonal compensating kernel
+$\mathcal{G}_c(s, t) = \sum_{i=1}^\infty \frac{c_i}{2 i^2 \pi^2}\cos(2 i \pi s)\cos(2 i \pi t)$
+from Example 2.12 (`1note.tex:448`), indexed by $i + 1$ for $i : \mathbb{N}$ (corresponding to
+$c_0 = 0$). -/
+noncomputable def diagCompensatingKernel (c : ℕ → ℝ) (s t : ℝ) : ℝ :=
+  ∑' i : ℕ,
     (c (i + 1) / (2 * ((i + 1 : ℕ) : ℝ) ^ 2 * Real.pi ^ 2)) *
       (fourierCosBasis (i + 1) s * fourierCosBasis (i + 1) t)
 
-theorem diagCompensatingKernel_def (N : ℕ) (c : ℕ → ℝ) (s t : ℝ) :
-    diagCompensatingKernel N c s t =
-      ∑ i ∈ Finset.range N,
+theorem diagCompensatingKernel_def (c : ℕ → ℝ) (s t : ℝ) :
+    diagCompensatingKernel c s t =
+      ∑' i : ℕ,
         (c (i + 1) / (2 * ((i + 1 : ℕ) : ℝ) ^ 2 * Real.pi ^ 2)) *
           (fourierCosBasis (i + 1) s * fourierCosBasis (i + 1) t) := by rfl
 
 @[simp]
-theorem diagCompensatingKernel_apply (N : ℕ) (c : ℕ → ℝ) (s t : ℝ) :
-    diagCompensatingKernel N c s t =
-      ∑ i ∈ Finset.range N,
+theorem diagCompensatingKernel_apply (c : ℕ → ℝ) (s t : ℝ) :
+    diagCompensatingKernel c s t =
+      ∑' i : ℕ,
         (c (i + 1) / (2 * ((i + 1 : ℕ) : ℝ) ^ 2 * Real.pi ^ 2)) *
           (fourierCosBasis (i + 1) s * fourierCosBasis (i + 1) t) := by rfl
 
-private theorem laplaceOp_finset_sum_cos (N : ℕ) (w : ℕ → ℝ) (t : ℝ) :
-    laplaceOp (fun u ↦ ∑ i ∈ Finset.range N, w i * fourierCosBasis (i + 1) u) t =
+/-- When $c_k = 0$ for all $k > N$, `diagCompensatingKernel c s t` reduces to the finite sum over
+`Finset.range N`. -/
+theorem diagCompensatingKernel_eq_sum_of_supp {N : ℕ} {c : ℕ → ℝ}
+    (hsupp : ∀ i ≥ N, c (i + 1) = 0) (s t : ℝ) :
+    diagCompensatingKernel c s t =
       ∑ i ∈ Finset.range N,
-        w i * (4 * Real.pi ^ 2 * ((i + 1 : ℕ) : ℝ) ^ 2) * fourierCosBasis (i + 1) t := by
-  have hd1 :
-      deriv (fun u ↦ ∑ i ∈ Finset.range N, w i * fourierCosBasis (i + 1) u) =
-        fun u ↦ ∑ i ∈ Finset.range N,
-          w i * (-(2 * ((i + 1 : ℕ) : ℝ) * Real.pi) * fourierSinBasis (i + 1) u) := by
-    ext u
-    have hsum : HasDerivAt
-        (fun x ↦ ∑ i ∈ Finset.range N, w i * fourierCosBasis (i + 1) x)
-        (∑ i ∈ Finset.range N,
-          w i * (-(2 * ((i + 1 : ℕ) : ℝ) * Real.pi) * fourierSinBasis (i + 1) u)) u :=
-      HasDerivAt.fun_sum fun i _ ↦ (hasDerivAt_fourierCosBasis (i + 1) u).const_mul (w i)
-    exact hsum.deriv
-  have hd2 : HasDerivAt
-      (fun u ↦ ∑ i ∈ Finset.range N,
-        w i * (-(2 * ((i + 1 : ℕ) : ℝ) * Real.pi) * fourierSinBasis (i + 1) u))
-      (∑ i ∈ Finset.range N,
-        -(w i * (4 * Real.pi ^ 2 * ((i + 1 : ℕ) : ℝ) ^ 2) * fourierCosBasis (i + 1) t)) t := by
-    refine HasDerivAt.fun_sum fun i _ ↦ ?_
-    have hterm :
-        (fun u ↦ w i * (-(2 * ((i + 1 : ℕ) : ℝ) * Real.pi) * fourierSinBasis (i + 1) u)) =
-          fun u ↦ (w i * -(2 * ((i + 1 : ℕ) : ℝ) * Real.pi)) * fourierSinBasis (i + 1) u :=
-      funext fun _ ↦ by ring
-    rw [hterm]
-    exact ((hasDerivAt_fourierSinBasis (i + 1) t).const_mul _).congr_deriv (by ring)
-  rw [laplaceOp_apply, hd1, hd2.deriv, Finset.sum_neg_distrib, neg_neg]
+        (c (i + 1) / (2 * ((i + 1 : ℕ) : ℝ) ^ 2 * Real.pi ^ 2)) *
+          (fourierCosBasis (i + 1) s * fourierCosBasis (i + 1) t) := by
+  rw [diagCompensatingKernel_apply]
+  refine tsum_eq_sum fun i hi ↦ ?_
+  have hiN : i ≥ N := by
+    by_contra hlt
+    exact hi (Finset.mem_range.mpr (Nat.lt_of_not_ge hlt))
+  simp [hsupp i hiN]
 
-/-- **Example 2.12** (`1note.tex:448-451`): exact action of $-\partial_t^2$ on the diagonal
-compensating kernel `diagCompensatingKernel`, yielding a factor of $2 c_i$ per mode rather than
-$c_i$. -/
-theorem laplaceOp_diagCompensatingKernel (N : ℕ) (c : ℕ → ℝ) (s t : ℝ) :
-    laplaceOp (fun u ↦ diagCompensatingKernel N c s u) t =
-      ∑ i ∈ Finset.range N,
-        2 * c (i + 1) * (fourierCosBasis (i + 1) s * fourierCosBasis (i + 1) t) := by
-  have heq : (fun u ↦ diagCompensatingKernel N c s u) =
-      fun u ↦ ∑ i ∈ Finset.range N,
-        ((c (i + 1) / (2 * ((i + 1 : ℕ) : ℝ) ^ 2 * Real.pi ^ 2)) * fourierCosBasis (i + 1) s) *
-          fourierCosBasis (i + 1) u := by
-    ext u
-    simp only [diagCompensatingKernel_apply]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    ring
-  rw [heq, laplaceOp_finset_sum_cos]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  have hi : ((i + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero i)
-  have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
-  field_simp
+private theorem summable_of_abs_le {F : ℕ → ℝ → ℝ} {M : ℕ → ℝ}
+    (hM : Summable M) (hF : ∀ i x, |F i x| ≤ M i) (x : ℝ) :
+    Summable (fun i ↦ F i x) :=
+  hM.of_norm_bounded fun i ↦ by simpa only [Real.norm_eq_abs] using hF i x
+
+private theorem tendstoUniformly_tsum_of_bound {F : ℕ → ℝ → ℝ} {M : ℕ → ℝ}
+    (hM : Summable M) (hF : ∀ i x, |F i x| ≤ M i) :
+    TendstoUniformly (fun n x ↦ ∑ i ∈ Finset.range n, F i x) (fun x ↦ ∑' i, F i x)
+      Filter.atTop := by
+  rw [Metric.tendstoUniformly_iff]
+  intro ε hε
+  have hM_tail : Filter.Tendsto (fun n ↦ ∑' i : ℕ, M (i + n)) Filter.atTop (nhds 0) := by
+    have hsum := hM.hasSum.tendsto_sum_nat
+    have hsub :
+        (fun n ↦ (∑' i, M i) - ∑ i ∈ Finset.range n, M i) = fun n ↦ ∑' i : ℕ, M (i + n) := by
+      ext n
+      linarith [hM.sum_add_tsum_nat_add n]
+    rw [← hsub, ← sub_self (∑' i, M i)]
+    exact (tendsto_const_nhds (x := ∑' i, M i)).sub hsum
+  refine (hM_tail.eventually (Metric.ball_mem_nhds 0 hε)).mono fun n hn x ↦ ?_
+  have hFx : Summable (fun i ↦ F i x) := summable_of_abs_le hM hF x
+  have hdist : dist (∑' i, F i x) (∑ i ∈ Finset.range n, F i x) = |∑' i : ℕ, F (i + n) x| := by
+    rw [Real.dist_eq]
+    congr 1
+    linarith [hFx.sum_add_tsum_nat_add n]
+  have hle : |∑' i : ℕ, F (i + n) x| ≤ ∑' i : ℕ, M (i + n) := by
+    have h1 := norm_tsum_le_tsum_norm (f := fun i : ℕ ↦ F (i + n) x)
+      ((hFx.comp_injective (add_left_injective n)).norm)
+    have h2 : (∑' i : ℕ, ‖F (i + n) x‖) ≤ ∑' i : ℕ, M (i + n) :=
+      ((hFx.comp_injective (add_left_injective n)).norm).tsum_le_tsum
+        (fun i ↦ by simpa only [Real.norm_eq_abs] using hF (i + n) x)
+        (hM.comp_injective (add_left_injective n))
+    simpa only [Real.norm_eq_abs] using h1.trans h2
+  have hn_pos : 0 ≤ ∑' i : ℕ, M (i + n) :=
+    tsum_nonneg fun i ↦ (abs_nonneg (F (i + n) 0)).trans (hF (i + n) 0)
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg hn_pos] at hn
+  exact hdist ▸ hle.trans_lt hn
+
+private theorem hasDerivAt_tsum_of_bound {F F' : ℕ → ℝ → ℝ} {M M' : ℕ → ℝ}
+    (hM : Summable M) (hM' : Summable M')
+    (hF : ∀ i x, |F i x| ≤ M i) (hF' : ∀ i x, |F' i x| ≤ M' i)
+    (hD : ∀ i x, HasDerivAt (F i) (F' i x) x) (x : ℝ) :
+    HasDerivAt (fun u ↦ ∑' i, F i u) (∑' i, F' i x) x :=
+  hasDerivAt_of_tendstoUniformly (f := fun n u ↦ ∑ i ∈ Finset.range n, F i u)
+    (tendstoUniformly_tsum_of_bound hM' hF')
+    (Filter.Eventually.of_forall fun _ u ↦ HasDerivAt.fun_sum fun i _ ↦ hD i u)
+    (fun u ↦ (summable_of_abs_le hM hF u).hasSum.tendsto_sum_nat) x
+
+private theorem abs_fourierCosBasis_le_one (k : ℕ) (x : ℝ) : |fourierCosBasis k x| ≤ 1 := by
+  rw [fourierCosBasis_apply]; exact Real.abs_cos_le_one _
+
+private theorem abs_fourierSinBasis_le_one (k : ℕ) (x : ℝ) : |fourierSinBasis k x| ≤ 1 := by
+  rw [fourierSinBasis_apply]; exact Real.abs_sin_le_one _
+
+private theorem succ_mul_pi_ge_one (i : ℕ) : (1 : ℝ) ≤ ((i + 1 : ℕ) : ℝ) * Real.pi := by
+  have hi : (1 : ℝ) ≤ ((i + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos i
+  nlinarith [Real.two_le_pi]
+
+private theorem two_sq_pi_sq_ge_one (i : ℕ) :
+    (1 : ℝ) ≤ 2 * ((i + 1 : ℕ) : ℝ) ^ 2 * Real.pi ^ 2 := by
+  have h1 := succ_mul_pi_ge_one i
+  nlinarith [sq_nonneg (((i + 1 : ℕ) : ℝ) * Real.pi)]
+
+private theorem abs_mul_le_one {a b : ℝ} (ha : |a| ≤ 1) (hb : |b| ≤ 1) : |a| * |b| ≤ 1 :=
+  (mul_le_mul ha hb (abs_nonneg b) zero_le_one).trans_eq (one_mul 1)
+
+private theorem hasDerivAt_diagCompensatingKernel {c : ℕ → ℝ}
+    (hc : Summable (fun i : ℕ ↦ |c (i + 1)|)) (s u : ℝ) :
+    HasDerivAt (fun x ↦ diagCompensatingKernel c s x)
+      (∑' i : ℕ,
+        -(c (i + 1) / (((i + 1 : ℕ) : ℝ) * Real.pi)) *
+          fourierCosBasis (i + 1) s * fourierSinBasis (i + 1) u) u := by
+  let F : ℕ → ℝ → ℝ := fun i x ↦
+    (c (i + 1) / (2 * ((i + 1 : ℕ) : ℝ) ^ 2 * Real.pi ^ 2)) *
+      (fourierCosBasis (i + 1) s * fourierCosBasis (i + 1) x)
+  let F' : ℕ → ℝ → ℝ := fun i x ↦
+    -(c (i + 1) / (((i + 1 : ℕ) : ℝ) * Real.pi)) *
+      fourierCosBasis (i + 1) s * fourierSinBasis (i + 1) x
+  have hF_b : ∀ i x, |F i x| ≤ |c (i + 1)| := fun i x ↦ by
+    dsimp [F]; rw [abs_mul, abs_mul, abs_div]
+    have hden : (1 : ℝ) ≤ |2 * ((i + 1 : ℕ) : ℝ) ^ 2 * Real.pi ^ 2| := by
+      rw [abs_of_nonneg (by positivity)]; exact two_sq_pi_sq_ge_one i
+    calc |c (i + 1)| / |2 * ((i + 1 : ℕ) : ℝ) ^ 2 * Real.pi ^ 2| *
+          (|fourierCosBasis (i + 1) s| * |fourierCosBasis (i + 1) x|)
+        ≤ |c (i + 1)| * 1 := mul_le_mul (div_le_self (abs_nonneg _) hden)
+            (abs_mul_le_one (abs_fourierCosBasis_le_one _ _) (abs_fourierCosBasis_le_one _ _))
+            (by positivity) (abs_nonneg _)
+      _ = |c (i + 1)| := mul_one _
+  have hF'_b : ∀ i x, |F' i x| ≤ |c (i + 1)| := fun i x ↦ by
+    dsimp [F']; rw [abs_mul, abs_mul, abs_neg, abs_div]
+    have hden : (1 : ℝ) ≤ |((i + 1 : ℕ) : ℝ) * Real.pi| := by
+      rw [abs_of_nonneg (by positivity)]; exact succ_mul_pi_ge_one i
+    calc |c (i + 1)| / |((i + 1 : ℕ) : ℝ) * Real.pi| *
+          |fourierCosBasis (i + 1) s| * |fourierSinBasis (i + 1) x|
+        = (|c (i + 1)| / |((i + 1 : ℕ) : ℝ) * Real.pi|) *
+            (|fourierCosBasis (i + 1) s| * |fourierSinBasis (i + 1) x|) := by ring
+      _ ≤ |c (i + 1)| * 1 := mul_le_mul (div_le_self (abs_nonneg _) hden)
+            (abs_mul_le_one (abs_fourierCosBasis_le_one _ _) (abs_fourierSinBasis_le_one _ _))
+            (by positivity) (abs_nonneg _)
+      _ = |c (i + 1)| := mul_one _
+  have hD : ∀ i x, HasDerivAt (F i) (F' i x) x := fun i x ↦ by
+    have hmul : F i = fun x ↦
+        ((c (i + 1) / (2 * ((i + 1 : ℕ) : ℝ) ^ 2 * Real.pi ^ 2)) *
+          fourierCosBasis (i + 1) s) * fourierCosBasis (i + 1) x := by ext; dsimp [F]; ring
+    rw [hmul]
+    refine ((hasDerivAt_fourierCosBasis (i + 1) x).const_mul _).congr_deriv ?_
+    have hi : ((i + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero i)
+    have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
+    dsimp [F']; field_simp
+  simpa only [diagCompensatingKernel_apply] using hasDerivAt_tsum_of_bound hc hc hF_b hF'_b hD u
+
+private theorem hasDerivAt_d1_diagCompensatingKernel {c : ℕ → ℝ}
+    (hc : Summable (fun i : ℕ ↦ |c (i + 1)|)) (s t : ℝ) :
+    HasDerivAt (deriv (fun x ↦ diagCompensatingKernel c s x))
+      (-(∑' i : ℕ, 2 * c (i + 1) * (fourierCosBasis (i + 1) s * fourierCosBasis (i + 1) t)))
+      t := by
+  have hd1 :
+      deriv (fun u ↦ diagCompensatingKernel c s u) = fun u ↦
+        ∑' i : ℕ,
+          -(c (i + 1) / (((i + 1 : ℕ) : ℝ) * Real.pi)) *
+            fourierCosBasis (i + 1) s * fourierSinBasis (i + 1) u :=
+    funext fun u ↦ (hasDerivAt_diagCompensatingKernel hc s u).deriv
+  let G : ℕ → ℝ → ℝ := fun i u ↦
+    -(c (i + 1) / (((i + 1 : ℕ) : ℝ) * Real.pi)) *
+      fourierCosBasis (i + 1) s * fourierSinBasis (i + 1) u
+  let G' : ℕ → ℝ → ℝ := fun i u ↦
+    -(2 * c (i + 1) * (fourierCosBasis (i + 1) s * fourierCosBasis (i + 1) u))
+  have hG_b : ∀ i u, |G i u| ≤ |c (i + 1)| := fun i u ↦ by
+    dsimp [G]; rw [abs_mul, abs_mul, abs_neg, abs_div]
+    have hden : (1 : ℝ) ≤ |((i + 1 : ℕ) : ℝ) * Real.pi| := by
+      rw [abs_of_nonneg (by positivity)]; exact succ_mul_pi_ge_one i
+    calc |c (i + 1)| / |((i + 1 : ℕ) : ℝ) * Real.pi| *
+          |fourierCosBasis (i + 1) s| * |fourierSinBasis (i + 1) u|
+        = (|c (i + 1)| / |((i + 1 : ℕ) : ℝ) * Real.pi|) *
+            (|fourierCosBasis (i + 1) s| * |fourierSinBasis (i + 1) u|) := by ring
+      _ ≤ |c (i + 1)| * 1 := mul_le_mul (div_le_self (abs_nonneg _) hden)
+            (abs_mul_le_one (abs_fourierCosBasis_le_one _ _) (abs_fourierSinBasis_le_one _ _))
+            (by positivity) (abs_nonneg _)
+      _ = |c (i + 1)| := mul_one _
+  have hG'_b : ∀ i u, |G' i u| ≤ 2 * |c (i + 1)| := fun i u ↦ by
+    dsimp [G']; rw [abs_neg, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+    have hcs : |fourierCosBasis (i + 1) s * fourierCosBasis (i + 1) u| ≤ 1 := by
+      rw [abs_mul]
+      exact abs_mul_le_one (abs_fourierCosBasis_le_one _ _) (abs_fourierCosBasis_le_one _ _)
+    exact (mul_le_mul_of_nonneg_left hcs (by positivity)).trans_eq (mul_one _)
+  have hD2 : ∀ i u, HasDerivAt (G i) (G' i u) u := fun i u ↦ by
+    have hmul : G i = fun x ↦
+        (-(c (i + 1) / (((i + 1 : ℕ) : ℝ) * Real.pi)) * fourierCosBasis (i + 1) s) *
+          fourierSinBasis (i + 1) x := by ext; dsimp [G]
+    rw [hmul]
+    refine ((hasDerivAt_fourierSinBasis (i + 1) u).const_mul _).congr_deriv ?_
+    have hi : ((i + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero i)
+    have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
+    dsimp [G']; field_simp
+  rw [hd1, ← tsum_neg]
+  exact hasDerivAt_tsum_of_bound hc (hc.mul_left 2) hG_b hG'_b hD2 t
+
+/-- Symmetry of the infinite-series diagonal compensating kernel:
+$\mathcal{G}_c(s, t) = \mathcal{G}_c(t, s)$. -/
+theorem diagCompensatingKernel_comm (c : ℕ → ℝ) (s t : ℝ) :
+    diagCompensatingKernel c s t = diagCompensatingKernel c t s := by
+  simp only [diagCompensatingKernel_apply]
+  refine tsum_congr fun i ↦ ?_
   ring
 
-/-- **Example 2.12** (`1note.tex:448-455`): integrating $-\partial_t^2 \mathcal{G}_c(s, t)$
-against a continuous function $f(s)$ over $[0, 1]$ produces the $t$-dependent sum
-$\sum_{i=1}^N c_i a_i(f)\cos(2 i \pi t)$. -/
-theorem integral_laplaceOp_diagCompensatingKernel_mul (N : ℕ) (c : ℕ → ℝ)
-    {f : ℝ → ℝ} (hf : Continuous f) (t : ℝ) :
-    (∫ s in (0 : ℝ)..1, laplaceOp (fun u ↦ diagCompensatingKernel N c s u) t * f s) =
-      ∑ i ∈ Finset.range N, c (i + 1) * fourierCoeffA f (i + 1) * fourierCosBasis (i + 1) t := by
-  have hcongr :
-      (fun s ↦ laplaceOp (fun u ↦ diagCompensatingKernel N c s u) t * f s) =
-        fun s ↦ ∑ i ∈ Finset.range N,
-          (2 * c (i + 1) * fourierCosBasis (i + 1) t) * (f s * fourierCosBasis (i + 1) s) := by
-    ext s
-    rw [laplaceOp_diagCompensatingKernel, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    ring
-  rw [hcongr, integral_sum_range]
-  · refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [intervalIntegral.integral_const_mul, fourierCoeffA_apply]
-    ring
-  · exact fun i ↦ continuous_const.mul (hf.mul (continuous_fourierCosBasis (i + 1)))
+/-- **Example 2.12** (`1note.tex:448-451`): for absolutely summable coefficients
+$\sum_{i=1}^\infty |c_i| < \infty$, exact action of $-\partial_t^2$ on the infinite-series
+diagonal compensating kernel `diagCompensatingKernel`, yielding a factor of $2 c_i$ per mode rather
+than $c_i$. -/
+theorem laplaceOp_diagCompensatingKernel {c : ℕ → ℝ}
+    (hc : Summable (fun i : ℕ ↦ |c (i + 1)|)) (s t : ℝ) :
+    laplaceOp (fun u ↦ diagCompensatingKernel c s u) t =
+      ∑' i : ℕ, 2 * c (i + 1) * (fourierCosBasis (i + 1) s * fourierCosBasis (i + 1) t) := by
+  rw [laplaceOp_apply, (hasDerivAt_d1_diagCompensatingKernel hc s t).deriv, neg_neg]
 
-/-- **Example 2.12** (`1note.tex:451-455`): integrating the paper's unscaled operator
-$\sum_{i=1}^N c_i \cos(2 i \pi s)\cos(2 i \pi t)$ against a continuous function $f(s)$ over
-$[0, 1]$ produces $\frac{1}{2}\sum_{i=1}^N c_i a_i(f)\cos(2 i \pi t)$, which still retains the
+private theorem intervalIntegral_tsum_cos_mul {w : ℕ → ℝ} {M : ℕ → ℝ}
+    (hM : Summable M) (hw : ∀ i, |w i| ≤ M i) {f : ℝ → ℝ} (hf : Continuous f) :
+    (∫ s in (0 : ℝ)..1, (∑' i : ℕ, w i * fourierCosBasis (i + 1) s) * f s) =
+      ∑' i : ℕ, w i * (∫ s in (0 : ℝ)..1, f s * fourierCosBasis (i + 1) s) := by
+  have hF_sum : ∀ s, Summable (fun i : ℕ ↦ w i * fourierCosBasis (i + 1) s) := fun s ↦
+    hM.of_norm_bounded fun i ↦ by
+      rw [Real.norm_eq_abs, abs_mul]
+      exact (mul_le_mul (hw i) (abs_fourierCosBasis_le_one _ _) (abs_nonneg _)
+        ((abs_nonneg _).trans (hw i))).trans_eq (mul_one _)
+  have hcongr :
+      (fun s ↦ (∑' i : ℕ, w i * fourierCosBasis (i + 1) s) * f s) =
+        fun s ↦ ∑' i : ℕ, (w i * fourierCosBasis (i + 1) s * f s) := by
+    ext s; exact ((hF_sum s).tsum_mul_right (f s)).symm
+  rw [hcongr, intervalIntegral.integral_of_le zero_le_one]
+  let F : ℕ → ℝ → ℝ := fun i s ↦ w i * fourierCosBasis (i + 1) s * f s
+  have hF_int : ∀ i : ℕ, Integrable (F i) (volume.restrict (Ioc (0 : ℝ) 1)) := fun i ↦
+    (((continuous_const.mul (continuous_fourierCosBasis (i + 1))).mul
+      hf).continuousOn.integrableOn_Icc).mono_set Ioc_subset_Icc_self
+  have h_abs_int : Integrable (fun s ↦ |f s|) (volume.restrict (Ioc (0 : ℝ) 1)) :=
+    (hf.abs.continuousOn.integrableOn_Icc).mono_set Ioc_subset_Icc_self
+  let C : ℝ := ∫ s in Ioc (0 : ℝ) 1, |f s|
+  have hF_norm : Summable (fun i : ℕ ↦ ∫ s in Ioc (0 : ℝ) 1, ‖F i s‖) := by
+    refine (hM.mul_right C).of_nonneg_of_le
+      (fun i ↦ MeasureTheory.integral_nonneg fun _ ↦ norm_nonneg _) fun i ↦ ?_
+    have hle : ∀ s, ‖F i s‖ ≤ M i * |f s| := fun s ↦ by
+      rw [Real.norm_eq_abs]; dsimp [F]; rw [abs_mul, abs_mul]
+      refine mul_le_mul_of_nonneg_right ?_ (abs_nonneg _)
+      exact (mul_le_mul (hw i) (abs_fourierCosBasis_le_one _ _) (abs_nonneg _)
+        ((abs_nonneg _).trans (hw i))).trans_eq (mul_one _)
+    calc (∫ s in Ioc (0 : ℝ) 1, ‖F i s‖)
+        ≤ ∫ s in Ioc (0 : ℝ) 1, M i * |f s| :=
+          MeasureTheory.integral_mono (hF_int i).norm (h_abs_int.const_mul (M i)) hle
+      _ = M i * C := MeasureTheory.integral_const_mul (M i) _
+  rw [← MeasureTheory.integral_tsum_of_summable_integral_norm hF_int hF_norm]
+  refine tsum_congr fun i ↦ ?_
+  rw [← intervalIntegral.integral_of_le zero_le_one]
+  have hFi : (fun s ↦ F i s) = fun s ↦ w i * (f s * fourierCosBasis (i + 1) s) := by
+    ext s; dsimp [F]; ring
+  rw [hFi, intervalIntegral.integral_const_mul]
+
+/-- **Example 2.12** (`1note.tex:448-455`): for absolutely summable coefficients
+$\sum_{i=1}^\infty |c_i| < \infty$, integrating $-\partial_t^2 \mathcal{G}_c(s, t)$ against a
+continuous function $f(s)$ over $[0, 1]$ produces the $t$-dependent infinite sum
+$\sum_{i=1}^\infty c_i a_i(f)\cos(2 i \pi t)$. -/
+theorem integral_laplaceOp_diagCompensatingKernel_mul {c : ℕ → ℝ}
+    (hc : Summable (fun i : ℕ ↦ |c (i + 1)|)) {f : ℝ → ℝ} (hf : Continuous f) (t : ℝ) :
+    (∫ s in (0 : ℝ)..1, laplaceOp (fun u ↦ diagCompensatingKernel c s u) t * f s) =
+      ∑' i : ℕ, c (i + 1) * fourierCoeffA f (i + 1) * fourierCosBasis (i + 1) t := by
+  have hcongr :
+      (fun s ↦ laplaceOp (fun u ↦ diagCompensatingKernel c s u) t * f s) =
+        fun s ↦
+          (∑' i : ℕ, (2 * c (i + 1) * fourierCosBasis (i + 1) t) * fourierCosBasis (i + 1) s) *
+            f s := by
+    ext s
+    rw [laplaceOp_diagCompensatingKernel hc s t]
+    congr 1
+    exact tsum_congr fun i ↦ by ring
+  have hw_b : ∀ i, |2 * c (i + 1) * fourierCosBasis (i + 1) t| ≤ 2 * |c (i + 1)| := fun i ↦ by
+    rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+    exact (mul_le_mul_of_nonneg_left (abs_fourierCosBasis_le_one _ _) (by positivity)).trans_eq
+      (mul_one _)
+  rw [hcongr, intervalIntegral_tsum_cos_mul (hc.mul_left 2) hw_b hf]
+  refine tsum_congr fun i ↦ ?_
+  rw [fourierCoeffA_apply]; ring
+
+/-- **Example 2.12** (`1note.tex:451-455`): for absolutely summable coefficients
+$\sum_{i=1}^\infty |c_i| < \infty$, integrating the paper's unscaled operator
+$\sum_{i=1}^\infty c_i \cos(2 i \pi s)\cos(2 i \pi t)$ against a continuous function $f(s)$ over
+$[0, 1]$ produces $\frac{1}{2}\sum_{i=1}^\infty c_i a_i(f)\cos(2 i \pi t)$, which still retains the
 $t$-dependent factor $\cos(2 i \pi t)$. -/
-theorem integral_paperDiagCompensatingOp_mul (N : ℕ) (c : ℕ → ℝ)
-    {f : ℝ → ℝ} (hf : Continuous f) (t : ℝ) :
+theorem integral_paperDiagCompensatingOp_mul {c : ℕ → ℝ}
+    (hc : Summable (fun i : ℕ ↦ |c (i + 1)|)) {f : ℝ → ℝ} (hf : Continuous f) (t : ℝ) :
     (∫ s in (0 : ℝ)..1,
-      (∑ i ∈ Finset.range N,
+      (∑' i : ℕ,
         c (i + 1) * (fourierCosBasis (i + 1) s * fourierCosBasis (i + 1) t)) * f s) =
-      (1 / 2 : ℝ) * ∑ i ∈ Finset.range N,
+      (1 / 2 : ℝ) * ∑' i : ℕ,
         c (i + 1) * fourierCoeffA f (i + 1) * fourierCosBasis (i + 1) t := by
   have hcongr :
       (fun s ↦
-        (∑ i ∈ Finset.range N,
-          c (i + 1) * (fourierCosBasis (i + 1) s * fourierCosBasis (i + 1) t)) * f s) =
-        fun s ↦ ∑ i ∈ Finset.range N,
-          (c (i + 1) * fourierCosBasis (i + 1) t) * (f s * fourierCosBasis (i + 1) s) := by
-    ext s
-    rw [Finset.sum_mul]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    ring
-  rw [hcongr, integral_sum_range, Finset.mul_sum]
-  · refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [intervalIntegral.integral_const_mul, fourierCoeffA_apply]
-    ring
-  · exact fun i ↦ continuous_const.mul (hf.mul (continuous_fourierCosBasis (i + 1)))
+        (∑' i : ℕ, c (i + 1) * (fourierCosBasis (i + 1) s * fourierCosBasis (i + 1) t)) * f s) =
+        fun s ↦
+          (∑' i : ℕ, (c (i + 1) * fourierCosBasis (i + 1) t) * fourierCosBasis (i + 1) s) *
+            f s := by
+    ext s; congr 1; exact tsum_congr fun i ↦ by ring
+  have hw_b : ∀ i, |c (i + 1) * fourierCosBasis (i + 1) t| ≤ |c (i + 1)| := fun i ↦ by
+    rw [abs_mul]
+    exact (mul_le_mul_of_nonneg_left (abs_fourierCosBasis_le_one _ _) (abs_nonneg _)).trans_eq
+      (mul_one _)
+  rw [hcongr, intervalIntegral_tsum_cos_mul hc hw_b hf, ← tsum_mul_left]
+  refine tsum_congr fun i ↦ ?_
+  rw [fourierCoeffA_apply]; ring
 
-/-- **Example 2.12 counterexample** (`1note.tex:448-456`): for $N = 2$, $c_1 = 1$, $c_2 = -1$, and
-$f(s) = \cos(2\pi s) + \cos(4\pi s)$, we have $f \in \mathcal{C}^2$ and
-$\sum_{i=1}^2 c_i a_i(f) = 0$, yet at $t = 1/2$ the true compensating integral
+/-- **Example 2.12 counterexample** (`1note.tex:448-456`): for $c_1 = 1$, $c_2 = -1$, $c_i = 0$
+($i \ge 3$), and $f(s) = \cos(2\pi s) + \cos(4\pi s)$, we have $f \in \mathcal{C}^2$ and
+$\sum_{i=1}^\infty c_i a_i(f) = 0$, yet at $t = 1/2$ the true compensating integral
 $\int_0^1 (-\partial_t^2 \mathcal{G}_c(s, 1/2)) f(s)\,\mathrm{d}s = -2 \neq 0$ and the paper's
 unscaled integral equals $-1 \neq 0$. -/
 theorem example2_12_diagonal_counterexample :
     let c : ℕ → ℝ := fun k ↦ if k = 1 then 1 else if k = 2 then -1 else 0
     let f : ℝ → ℝ := fun s ↦ fourierCosBasis 1 s + fourierCosBasis 2 s
     ContDiff ℝ 2 f ∧
-      (∑ i ∈ Finset.range 2, c (i + 1) * fourierCoeffA f (i + 1)) = 0 ∧
+      (∑' i : ℕ, c (i + 1) * fourierCoeffA f (i + 1)) = 0 ∧
       (∫ s in (0 : ℝ)..1,
-        laplaceOp (fun u ↦ diagCompensatingKernel 2 c s u) (1 / 2) * f s) = -2 ∧
+        laplaceOp (fun u ↦ diagCompensatingKernel c s u) (1 / 2) * f s) = -2 ∧
       (∫ s in (0 : ℝ)..1,
-        laplaceOp (fun u ↦ diagCompensatingKernel 2 c s u) (1 / 2) * f s) ≠ 0 ∧
+        laplaceOp (fun u ↦ diagCompensatingKernel c s u) (1 / 2) * f s) ≠ 0 ∧
       (∫ s in (0 : ℝ)..1,
-        (∑ i ∈ Finset.range 2,
+        (∑' i : ℕ,
           c (i + 1) * (fourierCosBasis (i + 1) s * fourierCosBasis (i + 1) (1 / 2))) * f s) =
         -1 ∧
       (∫ s in (0 : ℝ)..1,
-        (∑ i ∈ Finset.range 2,
+        (∑' i : ℕ,
           c (i + 1) * (fourierCosBasis (i + 1) s * fourierCosBasis (i + 1) (1 / 2))) * f s) ≠
         0 := by
   intro c f
+  have hc_supp : ∀ i ≥ 2, c (i + 1) = 0 := fun i hi ↦ by
+    have h1 : i ≠ 0 := by omega
+    have h2 : i + 1 ≠ 2 := by omega
+    simp [c, h1, h2]
+  have hc_summable : Summable (fun i : ℕ ↦ |c (i + 1)|) :=
+    summable_of_ne_finset_zero (s := Finset.range 2) fun i hi ↦ by
+      have hi2 : i ≥ 2 := by by_contra hlt; exact hi (Finset.mem_range.mpr (Nat.lt_of_not_ge hlt))
+      simp [hc_supp i hi2]
   have hcos_smooth : ∀ k : ℕ, ContDiff ℝ 2 (fourierCosBasis k) := fun k ↦ by
     have hdef : fourierCosBasis k = fun u ↦ Real.cos (2 * (k : ℝ) * Real.pi * u) :=
       funext (fourierCosBasis_def k)
@@ -1156,11 +1350,13 @@ theorem example2_12_diagonal_counterexample :
     have hsplit : (fun s ↦ f s * fourierCosBasis 1 s) =
         fun s ↦ fourierCosBasis 1 s * fourierCosBasis 1 s +
           fourierCosBasis 2 s * fourierCosBasis 1 s := funext fun _ ↦ by dsimp [f]; ring
-    have hi1 : IntervalIntegrable (fun s ↦ fourierCosBasis 1 s * fourierCosBasis 1 s) volume 0 1 :=
-      ((hcos_smooth 1).continuous.mul (hcos_smooth 1).continuous).intervalIntegrable 0 1
-    have hi2 : IntervalIntegrable (fun s ↦ fourierCosBasis 2 s * fourierCosBasis 1 s) volume 0 1 :=
-      ((hcos_smooth 2).continuous.mul (hcos_smooth 1).continuous).intervalIntegrable 0 1
-    rw [hsplit, integral_add hi1 hi2,
+    have hi1 : IntervalIntegrable (fun s ↦ fourierCosBasis 1 s * fourierCosBasis 1 s)
+        volume 0 1 := ((hcos_smooth 1).continuous.mul (hcos_smooth 1).continuous).intervalIntegrable
+      0 1
+    have hi2 : IntervalIntegrable (fun s ↦ fourierCosBasis 2 s * fourierCosBasis 1 s)
+        volume 0 1 := ((hcos_smooth 2).continuous.mul (hcos_smooth 1).continuous).intervalIntegrable
+      0 1
+    rw [hsplit, intervalIntegral.integral_add hi1 hi2,
       integral_fourierCosBasis_mul_self_of_ne_zero (by decide),
       integral_fourierCosBasis_mul_of_ne (by decide)]
     norm_num
@@ -1169,11 +1365,13 @@ theorem example2_12_diagonal_counterexample :
     have hsplit : (fun s ↦ f s * fourierCosBasis 2 s) =
         fun s ↦ fourierCosBasis 1 s * fourierCosBasis 2 s +
           fourierCosBasis 2 s * fourierCosBasis 2 s := funext fun _ ↦ by dsimp [f]; ring
-    have hi1 : IntervalIntegrable (fun s ↦ fourierCosBasis 1 s * fourierCosBasis 2 s) volume 0 1 :=
-      ((hcos_smooth 1).continuous.mul (hcos_smooth 2).continuous).intervalIntegrable 0 1
-    have hi2 : IntervalIntegrable (fun s ↦ fourierCosBasis 2 s * fourierCosBasis 2 s) volume 0 1 :=
-      ((hcos_smooth 2).continuous.mul (hcos_smooth 2).continuous).intervalIntegrable 0 1
-    rw [hsplit, integral_add hi1 hi2,
+    have hi1 : IntervalIntegrable (fun s ↦ fourierCosBasis 1 s * fourierCosBasis 2 s)
+        volume 0 1 := ((hcos_smooth 1).continuous.mul (hcos_smooth 2).continuous).intervalIntegrable
+      0 1
+    have hi2 : IntervalIntegrable (fun s ↦ fourierCosBasis 2 s * fourierCosBasis 2 s)
+        volume 0 1 := ((hcos_smooth 2).continuous.mul (hcos_smooth 2).continuous).intervalIntegrable
+      0 1
+    rw [hsplit, intervalIntegral.integral_add hi1 hi2,
       integral_fourierCosBasis_mul_of_ne (by decide),
       integral_fourierCosBasis_mul_self_of_ne_zero (by decide)]
     norm_num
@@ -1185,114 +1383,107 @@ theorem example2_12_diagonal_counterexample :
     rw [fourierCosBasis_apply]
     have harg : 2 * ((2 : ℕ) : ℝ) * Real.pi * (1 / 2 : ℝ) = 2 * Real.pi := by push_cast; ring
     rw [harg, Real.cos_two_pi]
-  have hlin : (∑ i ∈ Finset.range 2, c (i + 1) * fourierCoeffA f (i + 1)) = 0 := by
-    rw [Finset.sum_range_succ, Finset.sum_range_one]
+  have hlin : (∑' i : ℕ, c (i + 1) * fourierCoeffA f (i + 1)) = 0 := by
+    rw [tsum_eq_sum (s := Finset.range 2) fun i hi ↦ by
+      have hi2 : i ≥ 2 := by by_contra hlt; exact hi (Finset.mem_range.mpr (Nat.lt_of_not_ge hlt))
+      simp [hc_supp i hi2], Finset.sum_range_succ, Finset.sum_range_one]
     change c 1 * fourierCoeffA f 1 + c 2 * fourierCoeffA f 2 = 0
-    rw [hcoeff1, hcoeff2]
-    norm_num [c]
+    rw [hcoeff1, hcoeff2]; norm_num [c]
   have htrue :
       (∫ s in (0 : ℝ)..1,
-        laplaceOp (fun u ↦ diagCompensatingKernel 2 c s u) (1 / 2) * f s) = -2 := by
-    rw [integral_laplaceOp_diagCompensatingKernel_mul 2 c hf_cont (1 / 2),
-      Finset.sum_range_succ, Finset.sum_range_one]
+        laplaceOp (fun u ↦ diagCompensatingKernel c s u) (1 / 2) * f s) = -2 := by
+    rw [integral_laplaceOp_diagCompensatingKernel_mul hc_summable hf_cont (1 / 2),
+      tsum_eq_sum (s := Finset.range 2) fun i hi ↦ by
+        have hi2 : i ≥ 2 := by by_contra hlt; exact hi (Finset.mem_range.mpr (Nat.lt_of_not_ge hlt))
+        simp [hc_supp i hi2], Finset.sum_range_succ, Finset.sum_range_one]
     change c 1 * fourierCoeffA f 1 * fourierCosBasis 1 (1 / 2) +
       c 2 * fourierCoeffA f 2 * fourierCosBasis 2 (1 / 2) = -2
-    rw [hcoeff1, hcoeff2, hcos1_half, hcos2_half]
-    norm_num [c]
+    rw [hcoeff1, hcoeff2, hcos1_half, hcos2_half]; norm_num [c]
   have hpaper :
       (∫ s in (0 : ℝ)..1,
-        (∑ i ∈ Finset.range 2,
+        (∑' i : ℕ,
           c (i + 1) * (fourierCosBasis (i + 1) s * fourierCosBasis (i + 1) (1 / 2))) * f s) =
         -1 := by
-    rw [integral_paperDiagCompensatingOp_mul 2 c hf_cont (1 / 2),
-      Finset.sum_range_succ, Finset.sum_range_one]
-    change (1 / 2 : ℝ) *
-      (c 1 * fourierCoeffA f 1 * fourierCosBasis 1 (1 / 2) +
-        c 2 * fourierCoeffA f 2 * fourierCosBasis 2 (1 / 2)) = -1
-    rw [hcoeff1, hcoeff2, hcos1_half, hcos2_half]
-    norm_num [c]
-  refine ⟨hf_smooth, hlin, htrue, ?_, hpaper, ?_⟩
-  · rw [htrue]; norm_num
-  · rw [hpaper]; norm_num
+    rw [integral_paperDiagCompensatingOp_mul hc_summable hf_cont (1 / 2),
+      tsum_eq_sum (s := Finset.range 2) fun i hi ↦ by
+        have hi2 : i ≥ 2 := by by_contra hlt; exact hi (Finset.mem_range.mpr (Nat.lt_of_not_ge hlt))
+        simp [hc_supp i hi2], Finset.sum_range_succ, Finset.sum_range_one]
+    change (1 / 2 : ℝ) * (c 1 * fourierCoeffA f 1 * fourierCosBasis 1 (1 / 2) +
+      c 2 * fourierCoeffA f 2 * fourierCosBasis 2 (1 / 2)) = -1
+    rw [hcoeff1, hcoeff2, hcos1_half, hcos2_half]; norm_num [c]
+  exact ⟨hf_smooth, hlin, htrue, by rw [htrue]; norm_num, hpaper, by rw [hpaper]; norm_num⟩
 
 /-- **Example 2.12 (endpoint repair)** (`1note.tex:448-456`): at $t = 0$ and $t = 1$, where
-$\cos(2 i \pi t) = 1$ for every $i$, the diagonal compensating integral vanishes whenever
-$\sum_{i=1}^N c_i a_i(f) = 0$. -/
-theorem example2_12_diagonal_vanishes_at_zero (N : ℕ) (c : ℕ → ℝ)
-    {f : ℝ → ℝ} (hf : Continuous f)
-    (hlin : (∑ i ∈ Finset.range N, c (i + 1) * fourierCoeffA f (i + 1)) = 0) :
-    (∫ s in (0 : ℝ)..1, laplaceOp (fun u ↦ diagCompensatingKernel N c s u) 0 * f s) = 0 ∧
-      (∫ s in (0 : ℝ)..1, laplaceOp (fun u ↦ diagCompensatingKernel N c s u) 1 * f s) = 0 := by
-  rw [integral_laplaceOp_diagCompensatingKernel_mul N c hf 0,
-    integral_laplaceOp_diagCompensatingKernel_mul N c hf 1]
+$\cos(2 i \pi t) = 1$ for every $i$, the infinite-series diagonal compensating integral vanishes
+whenever $\sum_{i=1}^\infty |c_i| < \infty$ and $\sum_{i=1}^\infty c_i a_i(f) = 0$. -/
+theorem example2_12_diagonal_vanishes_at_zero {c : ℕ → ℝ}
+    (hc : Summable (fun i : ℕ ↦ |c (i + 1)|)) {f : ℝ → ℝ} (hf : Continuous f)
+    (hlin : (∑' i : ℕ, c (i + 1) * fourierCoeffA f (i + 1)) = 0) :
+    (∫ s in (0 : ℝ)..1, laplaceOp (fun u ↦ diagCompensatingKernel c s u) 0 * f s) = 0 ∧
+      (∫ s in (0 : ℝ)..1, laplaceOp (fun u ↦ diagCompensatingKernel c s u) 1 * f s) = 0 := by
+  rw [integral_laplaceOp_diagCompensatingKernel_mul hc hf 0,
+    integral_laplaceOp_diagCompensatingKernel_mul hc hf 1]
   simp_rw [fourierCosBasis_eval_zero, fourierCosBasis_eval_one, mul_one]
   exact ⟨hlin, hlin⟩
 
-/-- A rank-one compensating kernel
-$\mathcal{G}_c(s, t) = \big(\sum_{i=1}^N \frac{c_i}{2 i^2 \pi^2}\cos(2 i \pi s)\big) g(t)$
+/-- A rank-one infinite-series compensating kernel
+$\mathcal{G}_c(s, t) = \big(\sum_{i=1}^\infty \frac{c_i}{2 i^2 \pi^2}\cos(2 i \pi s)\big) g(t)$
 for Example 2.12 (`1note.tex:448-457`). -/
-noncomputable def rankOneCompensatingKernel (N : ℕ) (c : ℕ → ℝ) (g : ℝ → ℝ) (s t : ℝ) : ℝ :=
-  (∑ i ∈ Finset.range N,
+noncomputable def rankOneCompensatingKernel (c : ℕ → ℝ) (g : ℝ → ℝ) (s t : ℝ) : ℝ :=
+  (∑' i : ℕ,
     (c (i + 1) / (2 * ((i + 1 : ℕ) : ℝ) ^ 2 * Real.pi ^ 2)) * fourierCosBasis (i + 1) s) * g t
 
-theorem rankOneCompensatingKernel_def (N : ℕ) (c : ℕ → ℝ) (g : ℝ → ℝ) (s t : ℝ) :
-    rankOneCompensatingKernel N c g s t =
-      (∑ i ∈ Finset.range N,
+theorem rankOneCompensatingKernel_def (c : ℕ → ℝ) (g : ℝ → ℝ) (s t : ℝ) :
+    rankOneCompensatingKernel c g s t =
+      (∑' i : ℕ,
         (c (i + 1) / (2 * ((i + 1 : ℕ) : ℝ) ^ 2 * Real.pi ^ 2)) *
           fourierCosBasis (i + 1) s) * g t := by rfl
 
 @[simp]
-theorem rankOneCompensatingKernel_apply (N : ℕ) (c : ℕ → ℝ) (g : ℝ → ℝ) (s t : ℝ) :
-    rankOneCompensatingKernel N c g s t =
-      (∑ i ∈ Finset.range N,
+theorem rankOneCompensatingKernel_apply (c : ℕ → ℝ) (g : ℝ → ℝ) (s t : ℝ) :
+    rankOneCompensatingKernel c g s t =
+      (∑' i : ℕ,
         (c (i + 1) / (2 * ((i + 1 : ℕ) : ℝ) ^ 2 * Real.pi ^ 2)) *
           fourierCosBasis (i + 1) s) * g t := by rfl
 
 /-- **Example 2.12 (rank-one repair)** (`1note.tex:448-457`): for any continuous $f$ satisfying
-$\sum_{i=1}^N c_i a_i(f) = 0$ and any $g : \mathbb{R} \to \mathbb{R}$, the rank-one compensating
-kernel satisfies $\int_0^1 (-\partial_s^2 \mathcal{G}_c(s, t)) f(s)\,\mathrm{d}s = 0$ for every
+$\sum_{i=1}^\infty c_i a_i(f) = 0$ (with $\sum_{i=1}^\infty |c_i| < \infty$) and any
+$g : \mathbb{R} \to \mathbb{R}$, the rank-one compensating kernel satisfies
+$\int_0^1 (-\partial_s^2 \mathcal{G}_c(s, t)) f(s)\,\mathrm{d}s = 0$ for every
 $t \in \mathbb{R}$. -/
-theorem example2_12_rankOneCompensatingKernel_vanishes (N : ℕ) (c : ℕ → ℝ) (g : ℝ → ℝ)
+theorem example2_12_rankOneCompensatingKernel_vanishes {c : ℕ → ℝ}
+    (hc : Summable (fun i : ℕ ↦ |c (i + 1)|)) (g : ℝ → ℝ)
     {f : ℝ → ℝ} (hf : Continuous f)
-    (hlin : (∑ i ∈ Finset.range N, c (i + 1) * fourierCoeffA f (i + 1)) = 0) (t : ℝ) :
+    (hlin : (∑' i : ℕ, c (i + 1) * fourierCoeffA f (i + 1)) = 0) (t : ℝ) :
     (∫ s in (0 : ℝ)..1,
-      laplaceOp (fun u ↦ rankOneCompensatingKernel N c g u t) s * f s) = 0 := by
+      laplaceOp (fun u ↦ rankOneCompensatingKernel c g u t) s * f s) = 0 := by
+  have heq : (fun u ↦ rankOneCompensatingKernel c g u t) =
+      fun u ↦ g t * diagCompensatingKernel c 0 u := by
+    ext u
+    simp only [rankOneCompensatingKernel_apply, diagCompensatingKernel_apply,
+      fourierCosBasis_eval_zero, one_mul, mul_comm _ (g t), ← tsum_mul_left]
   have hL : ∀ s : ℝ,
-      laplaceOp (fun u ↦ rankOneCompensatingKernel N c g u t) s =
-        ∑ i ∈ Finset.range N, (2 * c (i + 1) * g t) * fourierCosBasis (i + 1) s := by
+      laplaceOp (fun u ↦ rankOneCompensatingKernel c g u t) s =
+        g t * laplaceOp (fun u ↦ diagCompensatingKernel c 0 u) s := by
     intro s
-    have heq : (fun u ↦ rankOneCompensatingKernel N c g u t) =
-        fun u ↦ ∑ i ∈ Finset.range N,
-          ((c (i + 1) / (2 * ((i + 1 : ℕ) : ℝ) ^ 2 * Real.pi ^ 2)) * g t) *
-            fourierCosBasis (i + 1) u := by
-      ext u
-      rw [rankOneCompensatingKernel_apply, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      ring
-    rw [heq, laplaceOp_finset_sum_cos]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    have hi : ((i + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero i)
-    have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
-    field_simp
+    rw [heq]
+    have hd1 : deriv (fun u ↦ g t * diagCompensatingKernel c 0 u) =
+        fun u ↦ g t * deriv (fun x ↦ diagCompensatingKernel c 0 x) u := funext fun u ↦
+      deriv_const_mul (g t) (hasDerivAt_diagCompensatingKernel hc 0 u).differentiableAt
+    have hd2 := (hasDerivAt_d1_diagCompensatingKernel hc 0 s).const_mul (g t)
+    rw [laplaceOp_apply, hd1, hd2.deriv, laplaceOp_apply,
+      (hasDerivAt_d1_diagCompensatingKernel hc 0 s).deriv]
     ring
   have hcongr :
-      (fun s ↦ laplaceOp (fun u ↦ rankOneCompensatingKernel N c g u t) s * f s) =
-        fun s ↦ ∑ i ∈ Finset.range N,
-          (2 * c (i + 1) * g t) * (f s * fourierCosBasis (i + 1) s) := by
+      (fun s ↦ laplaceOp (fun u ↦ rankOneCompensatingKernel c g u t) s * f s) =
+        fun s ↦ g t * (laplaceOp (fun u ↦ diagCompensatingKernel c s u) 0 * f s) := by
     ext s
-    rw [hL s, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [hL s, show laplaceOp (fun u ↦ diagCompensatingKernel c 0 u) s =
+        laplaceOp (fun u ↦ diagCompensatingKernel c s u) 0 by
+      rw [laplaceOp_diagCompensatingKernel hc, laplaceOp_diagCompensatingKernel hc]
+      exact tsum_congr fun i ↦ by ring]
     ring
-  rw [hcongr, integral_sum_range]
-  · have hsum :
-        (∑ i ∈ Finset.range N,
-          ∫ s in (0 : ℝ)..1, (2 * c (i + 1) * g t) * (f s * fourierCosBasis (i + 1) s)) =
-          g t * ∑ i ∈ Finset.range N, c (i + 1) * fourierCoeffA f (i + 1) := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [intervalIntegral.integral_const_mul, fourierCoeffA_apply]
-      ring
-    rw [hsum, hlin, mul_zero]
-  · exact fun i ↦ continuous_const.mul (hf.mul (continuous_fourierCosBasis (i + 1)))
+  rw [hcongr, intervalIntegral.integral_const_mul,
+    (example2_12_diagonal_vanishes_at_zero hc hf hlin).1, mul_zero]
 
 end Papers.arxiv_2102_03306

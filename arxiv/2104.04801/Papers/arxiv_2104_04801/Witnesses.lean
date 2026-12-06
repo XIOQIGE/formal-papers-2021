@@ -12,8 +12,9 @@ module
 
 public import PaperLib.Geometry.Contact.SasakianSphere
 public import Papers.arxiv_2104_04801.Basic
-public import Papers.arxiv_2104_04801.PotentialCharacterization
-public import Papers.arxiv_2104_04801.CurvatureRigidity
+
+import Papers.arxiv_2104_04801.CurvatureRigidity
+import Papers.arxiv_2104_04801.PotentialCharacterization
 
 import TauCeti.Geometry.Manifold.Riemannian.Gradient.NormedSpace
 import TauCeti.Geometry.Manifold.Riemannian.Sphere.Curvature
@@ -63,7 +64,7 @@ Riemannian and Sasakian manifolds for `arXiv:2104.04801v1`:
   example).
 
 ## Formalization notes
-- See `Papers/arxiv-2104.04801/README.md` (`## Formalization Notes`).
+- See `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -498,6 +499,7 @@ section RealLineWitnesses
 
 /-- The canonical `1`-dimensional (`n = 0`) Sasakian almost contact metric structure on `ℝ`:
 `φ = 0`, `ξ = 1`, and `η(v) = v`. -/
+@[nolint defsWithUnderscore]
 def realSasakianStructure : AlmostContactMetricStructure 𝓘(ℝ, ℝ) ℝ where
   toAlmostContact t :=
     { φ := 0
@@ -626,6 +628,7 @@ theorem not_literal_theorem31 :
     (by simp) hS ((isConformalGradientRicciSoliton_def _).mp hsol) hhalf (fun _ ↦ hne0) 0 1)
 
 /-- The radial vector field `V(t) = t` on the `1`-dimensional Sasakian line `ℝ` (`n = 0`). -/
+@[nolint defsWithUnderscore]
 def realRadial (t : ℝ) : TangentSpace 𝓘(ℝ, ℝ) t :=
   (tangentSpaceCastModel 𝓘(ℝ, ℝ) t).symm t
 
@@ -734,6 +737,7 @@ section Euclidean3Witnesses
 private abbrev E3 := EuclideanSpace ℝ (Fin 3)
 
 /-- The radial vector field `V(x) = x` on `EuclideanSpace ℝ (Fin 3)`. -/
+@[nolint defsWithUnderscore]
 def euclidean3Radial (x : EuclideanSpace ℝ (Fin 3)) :
     TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)) x :=
   (tangentSpaceCastModel 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)) x).symm x

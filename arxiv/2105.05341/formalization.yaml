@@ -47,14 +47,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "Case-1 repair of Theorem 2 (channel-jump identification); see README.md ## Formalization Notes."
+  divergences: "Theorem 2 adds consecutive-segment jump existence and channel-jump inclusion (p_{i-1}^{(j)} ≠ p_i^{(j)} → j ∈ C_i); see README.md ## Formalization Notes."
 
 review:
   status: "agent-reviewed"

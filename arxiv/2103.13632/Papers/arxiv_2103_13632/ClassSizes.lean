@@ -27,27 +27,27 @@ equivalence
 of Hermitian adjacency matrices of mixed graphs* (`arXiv:2103.13632`), under standard Lean
 axioms:
 
-- **Theorem `\label{sw09}`** (`main.tex:459-464`): every switching equivalence class of a mixed
-  graph on `G` has cardinality at least `3 ^ |S|`, where `S` is the set of cut-edges (bridges) of
-  `G`, with equality when `G` is a forest (`G.IsAcyclic`).
+- **Theorem 4.1** (`main.tex:459-464`): every switching equivalence class of a mixed graph on `G`
+  has cardinality at least `3 ^ |S|`, where `S` is the set of cut-edges (bridges) of `G`, with
+  equality when `G` is a forest (`G.IsAcyclic`).
 - **Mixed cycle class sizes** (`main.tex:503-523`): exact closed-form cardinality `|[C_n^φ]|` for
   every mixed cycle `M : MixedGraph (cycleGraph n)` of order `n ≥ 3` in terms of `n`'s parity and
   the cycle gain `ζ_{C_n^φ}(C_n) ∈ {1, -1, i, -i}`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.13632».bridgeFinset`,
-  `Papers.«arxiv-2103.13632».MixedGraph.three_pow_card_bridges_le_card_switchingClass`,
-  `Papers.«arxiv-2103.13632».MixedGraph.card_switchingClass_eq_three_pow_of_isAcyclic`:
+- `Papers.arxiv_2103_13632.bridgeFinset`,
+  `Papers.arxiv_2103_13632.MixedGraph.three_pow_card_bridges_le_card_switchingClass`,
+  `Papers.arxiv_2103_13632.MixedGraph.card_switchingClass_eq_three_pow_of_isAcyclic`:
   cut-edge lower bound and forest equality for `|[G^φ]|`.
-- `Papers.«arxiv-2103.13632».cycleGraphWalk`,
-  `Papers.«arxiv-2103.13632».MixedGraph.card_switchingClass_cycleGraph_eq_alphaCount`,
-  `Papers.«arxiv-2103.13632».MixedGraph.card_switchingClass_cycleGraph`: canonical cycle walk of
+- `Papers.arxiv_2103_13632.cycleGraphWalk`,
+  `Papers.arxiv_2103_13632.MixedGraph.card_switchingClass_cycleGraph_eq_alphaCount`,
+  `Papers.arxiv_2103_13632.MixedGraph.card_switchingClass_cycleGraph`: canonical cycle walk of
   `cycleGraph n` (`n ≥ 3`) and exact closed-form switching class sizes of mixed cycles.
 
 ## Source correspondence
 
-- Theorem `\label{sw09}` (`main.tex:459-464`):
+- Theorem 4.1 (`main.tex:459-464`):
   `MixedGraph.three_pow_card_bridges_le_card_switchingClass`,
   `MixedGraph.card_switchingClass_eq_three_pow_of_isAcyclic`.
 - Mixed cycle theorem (`main.tex:503-523`):
@@ -55,7 +55,7 @@ axioms:
   `MixedGraph.card_switchingClass_cycleGraph`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_13632
 
@@ -69,7 +69,8 @@ section CutEdgeBound
 variable {V : Type*}
 
 /-- The finite set of all cut-edges (bridges) of a simple graph `G` with finite edge set. -/
-noncomputable def bridgeFinset (G : SimpleGraph V) [Fintype G.edgeSet] : Finset (Sym2 V) :=
+@[expose] noncomputable def bridgeFinset (G : SimpleGraph V) [Fintype G.edgeSet] :
+    Finset (Sym2 V) :=
   @Finset.filter _ G.IsBridge (Classical.decPred _) G.edgeFinset
 
 theorem bridgeFinset_def (G : SimpleGraph V) [Fintype G.edgeSet] :
@@ -556,5 +557,7 @@ theorem card_switchingClass_cycleGraph {n : ℕ} (hn : 3 ≤ n)
 end MixedGraph
 
 end MixedCycleClassSizes
+
+attribute [nolint defsWithUnderscore] bridgeFinset cycleGraphWalk cycleStepWalk finIterAdd
 
 end Papers.arxiv_2103_13632

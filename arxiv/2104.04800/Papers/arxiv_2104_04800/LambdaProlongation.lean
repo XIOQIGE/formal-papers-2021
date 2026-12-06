@@ -34,8 +34,8 @@ Formalizes the `C^∞`-symmetry invariance of differential chains $\mathbb{D}_g^
 *Generalized symmetries, first integrals, and exact solutions of chains of differential equations*
 (`arXiv:2104.04800v1`), verified under standard Lean axioms:
 
-1. **Common `C^∞`-symmetry of general chains $\mathbb{D}_g^n u = 0$** (Eq. (4) `\label{lambdasym}`
-   and Eq. (11) `\label{lambdasim001}`): `lambdaProlong_iterDiffOp` proves
+1. **Common `C^∞`-symmetry of general chains $\mathbb{D}_g^n u = 0$** (Eq. (4) and Eq. (11)):
+   `lambdaProlong_iterDiffOp` proves
    $\mathbf{v}^{[\lambda,(n)]}(\mathbb{D}_g^n u) = (\mathbb{D}_g^n u) / u_0$ for
    $\mathbf{v} = \partial_u$ and $\lambda = u_1 / u_0 - u_0 g'(u_0)$ on any open domain $U$ with
    $u_0 \neq 0$, hence vanishing on $\{\mathbb{D}_g^n u = 0\}$.
@@ -50,7 +50,7 @@ Formalizes the `C^∞`-symmetry invariance of differential chains $\mathbb{D}_g^
    invariance on $\{P_n = 0\}$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_04800
 
@@ -666,9 +666,9 @@ private lemma lambdaProlong_mul_jetU_zero {lam g : JetPoint → ℝ} {g0 : ℝ �
   rw [h0_lc, one_mul, ← add_assoc, add_comm _ (deriv g0 (jetU 0 q) * F q),
     add_assoc, hsum_shift, sum_range_succ, hFtop, mul_zero, add_zero, lambdaProlong_def]
 
-/-- **`C^∞`-symmetry invariance of general differential chains** (Eq. (4) `\label{lambdasym}` and
-Eq. (11) `\label{lambdasim001}` of `arXiv:2104.04800v1`): for `λ = u₁ / u₀ - u₀ g'(u₀)` on an open
-domain `U` with `u₀ ≠ 0`, `v^{[λ,(n)]}(D_g^n u) = (D_g^n u) / u₀`. -/
+/-- **`C^∞`-symmetry invariance of general differential chains** (Eq. (4) and Eq. (11)
+of `arXiv:2104.04800v1`): for `λ = u₁ / u₀ - u₀ g'(u₀)` on an open domain `U` with `u₀ ≠ 0`,
+`v^{[λ,(n)]}(D_g^n u) = (D_g^n u) / u₀`. -/
 theorem lambdaProlong_iterDiffOp {g : ℝ → ℝ} {U : Set ℝ} (hU : IsOpen U)
     (hg : ContDiffOn ℝ ⊤ g U) (n : ℕ) {p : JetPoint} (hpU : jetU 0 p ∈ U)
     (hu0 : jetU 0 p ≠ 0) :
@@ -1153,7 +1153,8 @@ theorem generalLambdaProlong_iterDiffOp_gauge {g : ℝ → ℝ} {U : Set ℝ} (h
 
 /-- Arbitrary-order recursive `λ`-prolongation coefficients `η^{[λ,(i)]}` for a general vector
 field `v = ξ ∂_t + η ∂_u` of differential order `≤ r`, truncating total derivatives at order
-`r + i` (Eq. (10), `\label{lprol2}` of `arXiv:2104.04800v1`). -/
+`r + i` (Eq. (10) of `arXiv:2104.04800v1`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def generalLambdaCoeffOrder (r : ℕ) (lam xi eta : JetPoint → ℝ) :
     ℕ → JetPoint → ℝ
   | 0 => eta
@@ -1172,6 +1173,7 @@ theorem generalLambdaCoeffOrder_def (r : ℕ) (lam xi eta : JetPoint → ℝ) :
 
 /-- Arbitrary-order `n`-th `λ`-prolongation `v^{[λ,(n)]}(F)` for a vector field of differential
 order `≤ r` (Eq. (9)–(10) and `main.tex` lines 288–293). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def generalLambdaProlongOrder (r : ℕ) (lam xi eta : JetPoint → ℝ) (n : ℕ)
     (F : JetPoint → ℝ) (p : JetPoint) : ℝ :=
   xi p * partialT F p +

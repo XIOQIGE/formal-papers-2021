@@ -70,26 +70,25 @@ built over `Papers.arxiv_2105_08417.CoreAlgorithm`:
 
 ## Source correspondence
 
-Anchored to `main.tex` (Section 4, `arXiv:2105.08417`):
-- ``: `Papers.arxiv_2105_08417.IsFeasFiniteTrace`.
-- ``, ``: `Papers.arxiv_2105_08417.IsSeqAlgoTrace`.
-- ``, ``,
-  ``: `Papers.arxiv_2105_08417.feasFinite_terminates`,
+Anchored to `main.tex` (Section 4, `arXiv:2105.08417v1`):
+- Algorithm 4.1: `Papers.arxiv_2105_08417.IsFeasFiniteTrace`.
+- Algorithm 4.2 (Eq. (4.1)): `Papers.arxiv_2105_08417.IsSeqAlgoTrace`.
+- Lemma 4.3 (Eq. (4.2), Eq. (4.3)): `Papers.arxiv_2105_08417.feasFinite_terminates`,
   `Papers.arxiv_2105_08417.exists_isFeasFiniteTrace`.
-- ``, ``:
+- Theorem 4.4 (Eq. (4.10)):
   `Papers.arxiv_2105_08417.seqAlgo_approxSol`,
   `Papers.arxiv_2105_08417.exists_seqAlgo_stopping_index`.
-- Unlabeled Lipschitz stopping-index remark (lines 984–994):
+- Lipschitz stopping-index remark (lines 984–994):
   `Papers.arxiv_2105_08417.seqAlgo_explicit_stopping_index_of_lipschitzOnWith`,
   `Papers.arxiv_2105_08417.exists_seqAlgo_stopping_index_of_lipschitzOnWith`.
-- ``: `Papers.arxiv_2105_08417.tendsto_unique_min_of_seqAlgo`.
+- Corollary 4.5: `Papers.arxiv_2105_08417.tendsto_unique_min_of_seqAlgo`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped NNReal
@@ -111,6 +110,7 @@ and updates `Yset` to
 `Papers.arxiv_2105_08417.coreRetainSet g (εSeq k) ρ (x k) (Yset k) ∪ {y k (iStar k)}`.
 If `kEnd = (kStar : ℕ∞)`, step `kStar` is feasible and satisfies the dual termination condition
 `∀ i, g i (x kStar) (y kStar i) ≤ -(δUnder kStar i)`. -/
+@[expose]
 def IsFeasFiniteTrace {E Y I : Type*} (X : Set E) (f : E → ℝ) (g : I → E → Y → ℝ)
     (ρ : WithTop ℝ≥0) (r ε₀ : ℝ) (δBar : ℕ → ℝ) (δUnder : ℕ → I → ℝ) (Y₀ : Finset Y)
     (x : ℕ → E) (y : ℕ → I → Y) (iStar : ℕ → I) (εSeq : ℕ → ℝ) (Yset : ℕ → Finset Y)
@@ -604,6 +604,7 @@ objective tolerances `k ↦ δBar (m + k)`, auxiliary tolerances `δUnder`, and 
 discretization `YInit m`, terminating at step `kSeq m` with output `xOut m = x (kSeq m)` and
 `εOut m = εSeq (kSeq m)`. Whenever `((m + 1 : ℕ) : ℕ∞) ≤ mEnd`, the next outer restriction is
 `εInit (m + 1) = εOut m / r`. -/
+@[expose]
 def IsSeqAlgoTrace {E Y I : Type*} (X : Set E) (f : E → ℝ) (g : I → E → Y → ℝ)
     (ρ : WithTop ℝ≥0) (r ε₀₀ : ℝ) (δBar : ℕ → ℝ) (δUnder : ℕ → I → ℝ) (Y₀₀ : Finset Y)
     (mEnd : ℕ∞) (xOut : ℕ → E) (εOut εInit : ℕ → ℝ) (kSeq : ℕ → ℕ)

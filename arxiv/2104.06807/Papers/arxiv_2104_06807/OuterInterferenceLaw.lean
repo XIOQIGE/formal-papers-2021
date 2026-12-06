@@ -21,8 +21,8 @@ import TauCeti.Probability.Distributions.Mixture.Basic
 # Limiting Outer-Interference Probability Law and Stretched-Exponential Decay
 
 Constructs the genuine limiting probability measure `outerInterferenceLaw p : Measure ℝ` for the
-outer-cluster interference $P_{I_2}$ (`main.tex` Section III, Proposition 5, `\label{outside}`, and
-Appendix E, `\label{proof_outside}`) via Lévy's continuity theorem for countable independent
+outer-cluster interference $P_{I_2}$ (`main.tex` Section III, Proposition 5, line 395, and
+Appendix E, line 628) via Lévy's continuity theorem for countable independent
 convolutions (`MeasureTheory.infiniteConv`), and establishes stretched-exponential frequency decay,
 $L^1(\mathbb{R})$ integrability of `outerInterferenceCFCorr p`, atomlessness
 (`NullSingletonClass (outerInterferenceLaw p)`), and almost-sure nonnegativity
@@ -30,33 +30,33 @@ $L^1(\mathbb{R})$ integrability of `outerInterferenceCFCorr p`, atomlessness
 
 ## Main declarations
 
-* `Papers.«arxiv-2104.06807».outerBandSliceLaw`, `Papers.«arxiv-2104.06807».outerBandLaw`,
-  `Papers.«arxiv-2104.06807».outerInterferenceLaw`:
+* `Papers.arxiv_2104_06807.outerBandSliceLaw`, `Papers.arxiv_2104_06807.outerBandLaw`,
+  `Papers.arxiv_2104_06807.outerInterferenceLaw`:
   unit-width annular compound-Poisson laws on $(r_1 + k, r_1 + k + 1]$, per-band infinite
   convolutions $P_{I_2, n}$, and the full outer-interference law $P_{I_2} = \sum_{n=1}^\infty
   P_{I_2, n}$.
-* `Papers.«arxiv-2104.06807».isProbabilityMeasure_outerBandLaw`,
-  `Papers.«arxiv-2104.06807».outerBandLaw_Iio_zero`,
-  `Papers.«arxiv-2104.06807».charFun_outerBandLaw`:
+* `Papers.arxiv_2104_06807.isProbabilityMeasure_outerBandLaw`,
+  `Papers.arxiv_2104_06807.outerBandLaw_Iio_zero`,
+  `Papers.arxiv_2104_06807.charFun_outerBandLaw`:
   each per-band infinite convolution `outerBandLaw p n` is a probability measure on `ℝ` supported
   on `[0, ∞)` with characteristic function `exp (outerBandExponent p n t)` for $n \ge 1$.
-* `Papers.«arxiv-2104.06807».isProbabilityMeasure_outerInterferenceLaw`,
-  `Papers.«arxiv-2104.06807».charFun_outerInterferenceLaw`:
+* `Papers.arxiv_2104_06807.isProbabilityMeasure_outerInterferenceLaw`,
+  `Papers.arxiv_2104_06807.charFun_outerInterferenceLaw`:
   `outerInterferenceLaw p` is a probability measure on `ℝ` whose characteristic function equals
   `outerInterferenceCFCorr p`.
-* `Papers.«arxiv-2104.06807».outerInterferenceLaw_Iio_zero`,
-  `Papers.«arxiv-2104.06807».outerInterferenceLaw_Iic_zero`:
+* `Papers.arxiv_2104_06807.outerInterferenceLaw_Iio_zero`,
+  `Papers.arxiv_2104_06807.outerInterferenceLaw_Iic_zero`:
   `outerInterferenceLaw p` assigns zero mass to `(-∞, 0)` and `(-∞, 0]`.
-* `Papers.«arxiv-2104.06807».outerInterferenceDecayConst`,
-  `Papers.«arxiv-2104.06807».outerInterferenceDecayConst_pos`,
-  `Papers.«arxiv-2104.06807».norm_outerInterferenceCFCorr_le_exp_neg_rpow`,
-  `Papers.«arxiv-2104.06807».integrable_outerInterferenceCFCorr`,
-  `Papers.«arxiv-2104.06807».nullSingletonClass_outerInterferenceLaw`:
+* `Papers.arxiv_2104_06807.outerInterferenceDecayConst`,
+  `Papers.arxiv_2104_06807.outerInterferenceDecayConst_pos`,
+  `Papers.arxiv_2104_06807.norm_outerInterferenceCFCorr_le_exp_neg_rpow`,
+  `Papers.arxiv_2104_06807.integrable_outerInterferenceCFCorr`,
+  `Papers.arxiv_2104_06807.nullSingletonClass_outerInterferenceLaw`:
   strictly positive decay rate $c > 0$, stretched-exponential decay
   $|\phi_{P_{I_2}}^{\mathrm{corr}}(t)| \le \exp(-c |t|^{2/\alpha})$ for large $|t|$, global
   $L^1(\mathbb{R})$ integrability of `outerInterferenceCFCorr p`, and atomlessness of
   `outerInterferenceLaw p`.
-* `Papers.«arxiv-2104.06807».norm_one_sub_outerInterferenceCFCorr_le`:
+* `Papers.arxiv_2104_06807.norm_one_sub_outerInterferenceCFCorr_le`:
   Lipschitz bound `‖1 - outerInterferenceCFCorr p t‖ ≤ C * |t|` near $t = 0$.
 -/
 
@@ -195,6 +195,7 @@ private lemma isProbabilityMeasure_if_pos_outerRRHInterfLaw (p : CRANParameters)
   split_ifs with hr
   · have _ : IsProbabilityMeasure (outerUserInterfLaw p r) :=
       isProbabilityMeasure_outerUserInterfLaw hr
+    rw [outerRRHInterfLaw_def]
     exact Measure.isProbabilityMeasure_convolutionPower _ n
   · infer_instance
 
@@ -654,7 +655,7 @@ instance isProbabilityMeasure_outerInterferenceLaw (p : CRANParameters) :
     IsProbabilityMeasure (outerInterferenceLaw p) :=
   (hasInfiniteConv_outerBandLaw p).1.isProbabilityMeasure_limit
 
-/-- **Proposition 5 Measure-Level Realization (`main.tex` `\label{outside}`, eq. (19))**:
+/-- **Proposition 5 Measure-Level Realization (`main.tex` line 395, eq. (19))**:
 the characteristic function of `outerInterferenceLaw p` equals `outerInterferenceCFCorr p`. -/
 theorem charFun_outerInterferenceLaw (p : CRANParameters) :
     charFun (outerInterferenceLaw p) = outerInterferenceCFCorr p :=

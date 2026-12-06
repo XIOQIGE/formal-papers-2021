@@ -62,27 +62,27 @@ axioms.
 ## Source correspondence
 
 * Section 1 (`main.tex`, lines 210–216, 227–230): Dirichlet
-  eigenvalue problem `\eqref{eq5}` (`IsDirichletEigenvalue`, `IsClassicalDirichletEigenvalue`,
+  eigenvalue problem `(1.3)` (`IsDirichletEigenvalue`, `IsClassicalDirichletEigenvalue`,
   `isLeast_dirichletEigenvalue`, `isLeast_classicalDirichletEigenvalue`), perturbation threshold
   $M$ (`perturbationThreshold`), and assumption `(H3)` (`AssumptionH3`, `assumptionH3_iff_exists`,
   `sum_range_abs_impulse_eq_Icc`).
 * Section 2 (`main.tex`, lines 244–275, 321–325, 377–380, 460):
-  Definition 2.1 (`\label{del}`, `IsBoundedPalaisSmale`, `isBoundedPalaisSmale_iff_isPalaisSmale`),
-  Theorem 2.2 (`\label{th2}`, `mountain_pass_theorem`; note that line 257 writes $C([0, T], E)$
+  Definition 2.1 (`IsBoundedPalaisSmale`, `isBoundedPalaisSmale_iff_isPalaisSmale`),
+  Theorem 2.2 (`mountain_pass_theorem`; note that line 257 writes $C([0, T], E)$
   with an unbound parameter $T$ in a typographical slip for the unit-interval path space
   $C([0, 1], E)$ matching $\max_{s \in [0, 1]} I(g(s))$ on line 256 and Rabinowitz [14],
   Theorem 2.2, modeled by `TauCeti.originMountainPassPaths e`), the Poincaré inequality on
   lines 260–261 (`poincare_inequality_d1p0`, `poincare_inequality_w1p0`), the $L^2$ norm identity
-  on line 267 (`norm_sq_lp_Ioo_eq_intervalIntegral`), the supremum bound `\eqref{eq106}`
+  on line 267 (`norm_sq_lp_Ioo_eq_intervalIntegral`), the supremum bound `(2.1)`
   (`embeddingConst`, `norm_intervalRepresentativeL_le_embeddingConst`,
-  `norm_w1p0_intervalRepresentativeL_le_embeddingConst`), the oscillation bound `\eqref{eq50}`
-  (`abs_sub_intervalRepresentativeL_le_two_embeddingConst`), the impulse-jump bound `\eqref{eq17}`
+  `norm_w1p0_intervalRepresentativeL_le_embeddingConst`), the oscillation bound `(2.6)`
+  (`abs_sub_intervalRepresentativeL_le_two_embeddingConst`), the impulse-jump bound `(2.8)`
   (`abs_sum_impulse_jump_le`), and the subinterval perturbation estimate
   (`abs_subinterval_perturbation_integral_le`).
 
 ## Formalization Notes
 
-* Typographical note on Theorem 2.2 (`\label{th2}`, line 257 of `arXiv:2103.16114v1`): the
+* Typographical note on Theorem 2.2 (`main.tex`, line 257 of `arXiv:2103.16114v1`): the
   admissible path family is printed as $\Gamma = \{g \in C([0, T], E) \mid g(0) = 0,\, g(1) = e\}$
   with an unbound symbol $T$ in the general Banach-space theorem statement, whereas line 256 takes
   $\max_{s \in [0, 1]} I(g(s))$ and the cited source (Rabinowitz [14], Theorem 2.2) uses
@@ -104,7 +104,8 @@ attribute [local instance] TauCeti.W1p0.instNormedAddCommGroup TauCeti.W1p0.inst
 /-- Bounded-value Palais–Smale compactness condition on a real normed space $E$: every sequence
 $u : \mathbb{N} \to E$ along which $I \circ u$ is bounded in $\mathbb{R}$ and $I'(u_k) \to 0$ in
 the dual operator norm admits a convergent subsequence in $E$. -/
-@[expose] def IsBoundedPalaisSmale {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose, nolint defsWithUnderscore]
+def IsBoundedPalaisSmale {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (I : E → ℝ) : Prop :=
   ∀ u : ℕ → E, Bornology.IsBounded (Set.range (I ∘ u)) →
     Filter.Tendsto (fun k ↦ fderiv ℝ I (u k)) Filter.atTop (𝓝 0) →
@@ -187,7 +188,8 @@ $-u'' = \lambda u$ on $(0, T)$ ($T > 0$) with $u(0) = u(T) = 0$: there exists a 
 $u \in W_0^{1,2}(0, T)$ satisfying
 $\int_0^T u'(\tau) v'(\tau)\,d\tau = \lambda \int_0^T u(\tau) v(\tau)\,d\tau$ for every
 $v \in W_0^{1,2}(0, T)$. -/
-@[expose] def IsDirichletEigenvalue {T : ℝ} (hT : 0 < T) (lam : ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsDirichletEigenvalue {T : ℝ} (hT : 0 < T) (lam : ℝ) : Prop :=
   ∃ u : TauCeti.W1p0 MeasureTheory.volume ⟨Set.Ioo 0 T, isOpen_Ioo⟩ 2, u ≠ 0 ∧
     ∀ v : TauCeti.W1p0 MeasureTheory.volume ⟨Set.Ioo 0 T, isOpen_Ioo⟩ 2,
       (∫ τ in (0 : ℝ)..T,
@@ -233,7 +235,8 @@ theorem isDirichletEigenvalue_iff {T : ℝ} {hT : 0 < T} {lam : ℝ} :
 /-- Classical $C^2([0, T])$ formulation of the one-dimensional homogeneous Dirichlet eigenvalue
 problem $-u''(\tau) = \lambda u(\tau)$ on $[0, T]$ with $u(0) = u(T) = 0$ and $u$ not identically
 zero on $[0, T]$. -/
-@[expose] def IsClassicalDirichletEigenvalue (T lam : ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsClassicalDirichletEigenvalue (T lam : ℝ) : Prop :=
   ∃ u : ℝ → ℝ, ContDiffOn ℝ 2 u (Set.Icc 0 T) ∧
     (∃ τ ∈ Set.Icc 0 T, u τ ≠ 0) ∧
     u 0 = 0 ∧ u T = 0 ∧
@@ -490,7 +493,8 @@ end DirichletEigenvalues
 
 /-- Supremum Sobolev embedding constant $\beta = (T \lambda_1)^{-1/2} + T^{1/2}$ on $[0, T]$,
 where $\lambda_1 = (\pi / T)^2$ is `Sobolev.dirichletPrincipalEigenvalue 0 T`. -/
-@[expose] noncomputable def embeddingConst (T : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def embeddingConst (T : ℝ) : ℝ :=
   (T * Sobolev.dirichletPrincipalEigenvalue 0 T) ^ (-(1 / 2 : ℝ)) + T ^ (1 / 2 : ℝ)
 
 /-- Definitional unfolding of `embeddingConst`. -/
@@ -643,7 +647,8 @@ theorem abs_subinterval_perturbation_integral_le {N : ℕ} {T : ℝ} {s t : ℕ 
 /-- Explicit perturbation threshold
 $M = \frac{1}{8\beta^2} - \frac{1}{2}\sum_{i=1}^N |\alpha_{i-1} - \alpha_i| -
 \sum_{i=0}^N \int_{s_i}^{t_{i+1}} M_i(\tau)\,d\tau$ in assumption `(H3)`. -/
-@[expose] noncomputable def perturbationThreshold (N : ℕ) (T : ℝ) (s t αImp : ℕ → ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def perturbationThreshold (N : ℕ) (T : ℝ) (s t αImp : ℕ → ℝ)
     (F : ℕ → ℝ → ℝ → ℝ) : ℝ :=
   (1 : ℝ) / (8 * (embeddingConst T) ^ 2) -
     (1 / 2 : ℝ) * (∑ i ∈ Finset.Icc 1 N, |αImp (i - 1) - αImp i|) -
@@ -659,7 +664,8 @@ theorem perturbationThreshold_def (N : ℕ) (T : ℝ) (s t αImp : ℕ → ℝ) 
 /-- Perturbation smallness assumption `(H3)`:
 $\sum_{i=0}^N \sqrt{t_{i+1} - s_i}\,\|p\|_{L^2(0, T)} < M$, where $M$ is
 `perturbationThreshold N T s t αImp F`. -/
-@[expose] def AssumptionH3 (N : ℕ) (T : ℝ) (s t αImp : ℕ → ℝ) (F : ℕ → ℝ → ℝ → ℝ)
+@[expose, nolint defsWithUnderscore]
+def AssumptionH3 (N : ℕ) (T : ℝ) (s t αImp : ℕ → ℝ) (F : ℕ → ℝ → ℝ → ℝ)
     (p : MeasureTheory.Lp ℝ 2 (MeasureTheory.volume.restrict (Set.Ioo 0 T))) : Prop :=
   (∑ i ∈ Finset.range (N + 1), Real.sqrt (t (i + 1) - s i) * ‖p‖) <
     perturbationThreshold N T s t αImp F

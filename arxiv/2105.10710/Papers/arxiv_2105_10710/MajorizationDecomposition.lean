@@ -291,6 +291,7 @@ private theorem take_dropLast_sum (l : List ℕ+) (y : ℕ+) (i : ℕ) (hi : i �
 either `a` and `b` split at an interior prefix sum equality (`1 ≤ i < a.length`), or every
 interior prefix sum is strictly greater (`(b.take i).sum < (a.take i).sum`) and decrementing the
 last occurrence of `a`'s maximum preserves majorization. -/
+@[nolint defsWithUnderscore]
 abbrev MajorizationStep (a b : PosSeq) : Prop :=
   (∃ (a₁ a₂ b₁ b₂ : PosSeq),
     a = PosSeq.ofList (a₁.toList ++ a₂.toList) ∧

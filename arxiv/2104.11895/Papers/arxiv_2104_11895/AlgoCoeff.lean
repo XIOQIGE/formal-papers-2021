@@ -58,6 +58,7 @@ namespace Papers.arxiv_2104_11895
 
 /-- Index subset `{j : Fin m | j ≡ s (mod d - r + 1)}` of neurons sharing the `s`-th periodic
 mask template `φ_s` (Appendix E, Notation, `text.tex:1446`). -/
+@[nolint defsWithUnderscore]
 def blockIndices (d r m : ℕ) (s : Fin (d - r + 1)) : Finset (Fin m) :=
   Finset.univ.filter fun j : Fin m ↦ j.1 % (d - r + 1) = s.1
 
@@ -408,6 +409,7 @@ theorem exists_algoCoeffUpdate {K n d r m : ℕ} (hK : 0 < K)
 
 /-- Regularizer coefficient update `λ(k)` produced by Algorithm `algo::coeff`
 (`text.tex:629-639`, Appendix E). -/
+@[nolint defsWithUnderscore]
 noncomputable def algoCoeffUpdate {K n d r m : ℕ} (hK : 0 < K)
     {φ : ℕ → Fin d → ℝ} (hφ : IsPeriodicMaskSeries d r φ)
     (hm : (n + 1) * (d - r + 1) ≤ m)

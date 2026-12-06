@@ -76,6 +76,7 @@ private abbrev projR (n : ℕ) (r : Fin n) : (Fin n → ℝ) →L[ℝ] ℝ :=
   ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) r
 
 /-- Coordinate partial derivative $\partial_i f(\xi) = Df(\xi)(e_i)$ on $\mathbb{R}^n$. -/
+@[nolint defsWithUnderscore]
 noncomputable def coordPartial {n : ℕ} (i : Fin n) (f : (Fin n → ℝ) → ℝ) (ξ : Fin n → ℝ) : ℝ :=
   fderiv ℝ f ξ (Pi.single i 1)
 
@@ -304,6 +305,10 @@ over an open nonempty domain $\Xi \subseteq \mathbb{R}^n$ (`preprint.tex` L249�
 
 namespace ParametricDensityFamily
 
+attribute [nolint defsWithUnderscore]
+  ParametricDensityFamily.domain
+  ParametricDensityFamily.density
+
 /-- Derive the local domination bounds of `ParametricDensityFamily` from uniform bounds on
 `density`, its first coordinate partials, and first/second derivatives and ratios of $\log p$. -/
 theorem localDom_of_uniformBounds {density : (Fin n → ℝ) → PosProbDensity μ} {U : Set (Fin n → ℝ)}
@@ -344,6 +349,7 @@ theorem localDom_of_uniformBounds {density : (Fin n → ℝ) → PosProbDensity 
     exact mul_le_mul_of_nonneg_right (le_max_right _ _) (hS x)
 
 /-- Build a `ParametricDensityFamily` on any finite sample space under a finite measure. -/
+@[nolint defsWithUnderscore]
 noncomputable def ofFintype [Fintype X] {μ : Measure X} [IsFiniteMeasure μ] {n : ℕ}
     (domain : Set (Fin n → ℝ)) (isOpen_domain : IsOpen domain)
     (nonempty_domain : domain.Nonempty) (density : (Fin n → ℝ) → PosProbDensity μ)
@@ -390,6 +396,7 @@ section
 variable (S : ParametricDensityFamily μ n)
 
 /-- Log-likelihood $\ell_x(\xi) = \ln p_\xi(x)$ (`preprint.tex` line 263). -/
+@[nolint defsWithUnderscore]
 noncomputable def logLikelihood (x : X) (ξ : Fin n → ℝ) : ℝ := Real.log (S.density ξ x)
 
 theorem logLikelihood_def (x : X) (ξ : Fin n → ℝ) :
@@ -498,6 +505,7 @@ variable (S : ParametricDensityFamily μ n)
 
 /-- Fisher–Rao metric component $g_{ij}(\xi) = \mathbb{E}_\xi[\partial_i\ell\,\partial_j\ell]$
 (`preprint.tex` L257–265, 281). -/
+@[nolint defsWithUnderscore]
 noncomputable def fisherMetricComp (ξ : Fin n → ℝ) (i j : Fin n) : ℝ :=
   ∫ x, S.density ξ x * coordPartial i (S.logLikelihood x) ξ *
     coordPartial j (S.logLikelihood x) ξ ∂μ
@@ -513,6 +521,7 @@ theorem fisherMetricComp_comm (ξ : Fin n → ℝ) (i j : Fin n) :
 
 /-- Fisher–Rao metric bilinear form $g_\xi(a, b) = \sum_{i,j} g_{ij}(\xi) a_i b_j$
 (`preprint.tex` line 281). -/
+@[nolint defsWithUnderscore]
 noncomputable def fisherMetricBilin (ξ : Fin n → ℝ) (a b : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, ∑ j : Fin n, S.fisherMetricComp ξ i j * a i * b j
 
@@ -625,6 +634,7 @@ private noncomputable def scoreBasis (ξ : Fin n → ℝ) (hξ : ξ ∈ S.domain
 
 /-- Continuous linear score operator `(Fin n → ℝ) →L[ℝ] Lp ℝ 2 (S.density ξ).toMeasure`
 bridging `S` to `InformationTheory.fisherMatrix` (`PaperLib`). -/
+@[nolint defsWithUnderscore]
 noncomputable def scoreOp (ξ : Fin n → ℝ) (hξ : ξ ∈ S.domain) :
     (Fin n → ℝ) →L[ℝ] Lp ℝ 2 (S.density ξ).toMeasure :=
   LinearMap.toContinuousLinearMap
@@ -679,12 +689,14 @@ theorem posDef_fisherMetricMatrix_iff_injective {ξ : Fin n → ℝ} (hξ : ξ �
   exact posDef_fisherMatrix_iff_injective _
 
 /-- Christoffel symbols of the first kind (`preprint.tex` Definition 2.2, eq. 271). -/
+@[nolint defsWithUnderscore]
 noncomputable def christoffelSymbols (ξ : Fin n → ℝ) (i j k : Fin n) : ℝ :=
   2⁻¹ * (coordPartial i (fun ζ ↦ S.fisherMetricComp ζ j k) ξ +
     coordPartial j (fun ζ ↦ S.fisherMetricComp ζ i k) ξ -
     coordPartial k (fun ζ ↦ S.fisherMetricComp ζ i j) ξ)
 
 /-- Levi-Civita Christoffel coefficients $\Gamma^{(0)}_{ij,k}$ (`preprint.tex` Def. 2.3). -/
+@[nolint defsWithUnderscore]
 noncomputable def leviCivitaChristoffel (ξ : Fin n → ℝ) (i j k : Fin n) : ℝ :=
   S.christoffelSymbols ξ i j k
 
@@ -814,6 +826,7 @@ theorem leviCivitaChristoffel_eq_expectation {ξ : Fin n → ℝ} (hξ : ξ ∈ 
   ring
 
 /-- The $e$-connection Christoffel coefficients $\Gamma^{(1)}_{ij,k}$ (`preprint.tex` eq. 313). -/
+@[nolint defsWithUnderscore]
 noncomputable def eChristoffel (ξ : Fin n → ℝ) (i j k : Fin n) : ℝ :=
   ∫ x, S.density ξ x * coordPartial i (coordPartial j (S.logLikelihood x)) ξ *
     coordPartial k (S.logLikelihood x) ξ ∂μ
@@ -824,6 +837,7 @@ theorem eChristoffel_def (ξ : Fin n → ℝ) (i j k : Fin n) : S.eChristoffel �
   rw [eChristoffel]
 
 /-- The $m$-connection Christoffel coefficients $\Gamma^{(-1)}_{ij,k}$ (`preprint.tex` 323). -/
+@[nolint defsWithUnderscore]
 noncomputable def mChristoffel (ξ : Fin n → ℝ) (i j k : Fin n) : ℝ :=
   ∫ x, S.density ξ x * (coordPartial i (coordPartial j (S.logLikelihood x)) ξ +
       coordPartial i (S.logLikelihood x) ξ * coordPartial j (S.logLikelihood x) ξ) *
@@ -866,6 +880,7 @@ theorem leviCivitaChristoffel_eq_midpoint {ξ : Fin n → ℝ} (hξ : ξ ∈ S.d
   exact integral_congr_ae (.of_forall fun _ ↦ by ring)
 
 /-- $\alpha$-connection Christoffel coefficients (`preprint.tex` Definition 2.6, eq. 374). -/
+@[nolint defsWithUnderscore]
 noncomputable def alphaChristoffel (α : ℝ) (ξ : Fin n → ℝ) (i j k : Fin n) : ℝ :=
   ((1 + α) / 2) * S.eChristoffel ξ i j k + ((1 - α) / 2) * S.mChristoffel ξ i j k
 
@@ -904,6 +919,7 @@ theorem alphaChristoffel_eq_expectation (α : ℝ) {ξ : Fin n → ℝ} (hξ : �
   exact integral_congr_ae (.of_forall fun _ ↦ by ring)
 
 /-- Coordinate $\nabla^{(\alpha)}$-flatness (`preprint.tex` L327–340). -/
+@[nolint defsWithUnderscore]
 def IsCoordAlphaFlat (α : ℝ) : Prop :=
   ∀ ξ ∈ S.domain, ∀ i j k : Fin n, S.alphaChristoffel α ξ i j k = 0
 

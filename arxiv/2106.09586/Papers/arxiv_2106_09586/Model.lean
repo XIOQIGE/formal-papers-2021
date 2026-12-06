@@ -46,19 +46,21 @@ region and population-averaged sharing probability over discrete reader belief d
 
 ## Source correspondence
 
-Formalizes Section 2 (``, ``), the feasible region from
-Section 3 (``), and the population sharing function from Section 3.2
-(``, ``) of
-`FakeNews_arXiv.tex` (`arXiv:2106.09586v1`).
+Formalizes Section 2 (`FakeNews_arXiv.tex:81–121`, Equation (1) at
+`FakeNews_arXiv.tex:97–103`), the feasible region from Section 3 (`FakeNews_arXiv.tex:134–144`),
+and the population sharing function from Section 3.2 (`FakeNews_arXiv.tex:173–179`, Equation (2))
+of `FakeNews_arXiv.tex` (`arXiv:2106.09586v1`).
 
 ## Formalization Notes
 
-In Section 2 (``), Assumption 2 posits diminishing marginal increases
-(concavity) in sharing rate as `t` increases, whereas the logistic model `` is
-strictly convex on `(-∞, (b - B) ^ 2]` and strictly concave only on `[(b - B) ^ 2, ∞)`. Global
+In Section 2 (`FakeNews_arXiv.tex:92`), Assumption 2 posits diminishing marginal increases
+(concavity) in sharing rate as `t` increases, whereas Equation (1) (`FakeNews_arXiv.tex:97–103`)
+is strictly convex on `(-∞, (b - B) ^ 2]` and strictly concave only on `[(b - B) ^ 2, ∞)`. Global
 concavity on `[0, 1]` therefore fails whenever `b ≠ B` (formalized in
-`Papers.arxiv_2106_09586.sharingProb_not_concaveOn_truth_unitInterval`). Also ``
-prints `p(b_t, t_i, B_j)` on the left-hand side for `p(b_i, t_i, B_j)`.
+`Papers.arxiv_2106_09586.sharingProb_not_concaveOn_truth_unitInterval`). Also
+`FakeNews_arXiv.tex:98` prints `p(b_t, t_i, B_j)` on the left-hand side for `p(b_i, t_i, B_j)`.
+Additionally, the positivity and probability-scaling conditions `0 < fₗ, fᵣ ≤ 1` and `0 < kₗ, kᵣ`
+left implicit in `FakeNews_arXiv.tex:89–103` are stated explicitly as theorem hypotheses.
 -/
 
 public section
@@ -71,7 +73,7 @@ section ProbabilityModel
 
 /-- Single-reader sharing probability `p(b, t, B)` of an article with bias `b` and truthfulness
 `t` by a reader with political belief `B`, with left/right scale factors `fₗ, fᵣ` and decay
-rates `kₗ, kᵣ` (Equation `eq:probfcn` of `arXiv:2106.09586v1`). -/
+rates `kₗ, kᵣ` (Equation (1), `FakeNews_arXiv.tex:97–103`, of `arXiv:2106.09586v1`). -/
 noncomputable def sharingProb (fₗ fᵣ kₗ kᵣ b t B : ℝ) : ℝ :=
   if B < 0 then fₗ * Real.sigmoid (kₗ * (t - (b - B) ^ 2))
   else fᵣ * Real.sigmoid (kᵣ * (t - (b - B) ^ 2))
@@ -404,8 +406,8 @@ theorem sharingProb_strictConcaveOn_truth {fₗ fᵣ kₗ kᵣ : ℝ}
   rw [hfun]
   exact strictConcaveOn_sigmoid_affine (branchF_pos hfₗ hfᵣ B) (branchK_pos hkₗ hkᵣ B)
 
-/-- Errata counterexample for Section 2 Assumption 2: whenever `b ≠ B` and parameters are
-positive, `t ↦ sharingProb fₗ fᵣ kₗ kᵣ b t B` fails to be concave on `[0, 1]`. -/
+/-- Counterexample for Section 2 Assumption 2 (`FakeNews_arXiv.tex:92–103`): whenever `b ≠ B` and
+parameters are positive, `t ↦ sharingProb fₗ fᵣ kₗ kᵣ b t B` fails to be concave on `[0, 1]`. -/
 theorem sharingProb_not_concaveOn_truth_unitInterval {fₗ fᵣ kₗ kᵣ : ℝ}
     (hfₗ : 0 < fₗ) (hfᵣ : 0 < fᵣ) (hkₗ : 0 < kₗ) (hkᵣ : 0 < kᵣ)
     {b B : ℝ} (hneq : b ≠ B) :
@@ -458,7 +460,8 @@ end ProbabilityModel
 section PopulationModel
 
 /-- Expected sharing rate `p(b, t) = ∑' B, (μ B).toReal * sharingProb fₗ fᵣ kₗ kᵣ b t B` over a
-discrete distribution `μ : PMF ℝ` of reader political beliefs (Equation `eq:probofbiandti`). -/
+discrete distribution `μ : PMF ℝ` of reader political beliefs (Equation (2),
+`FakeNews_arXiv.tex:176–179`). -/
 noncomputable def popSharingProb (fₗ fᵣ kₗ kᵣ b t : ℝ) (μ : PMF ℝ) : ℝ :=
   ∑' B : ℝ, (μ B).toReal * sharingProb fₗ fᵣ kₗ kᵣ b t B
 

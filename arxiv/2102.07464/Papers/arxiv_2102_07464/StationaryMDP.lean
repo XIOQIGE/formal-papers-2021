@@ -8,6 +8,7 @@ provided without warranties (see https://creativecommons.org/licenses/by/4.0/leg
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
 no endorsement by the original authors is implied. See README.md. -/
 
+public import PaperLib.MeasureTheory.Function.FamilyEssInf
 public import PaperLib.Probability.Kernel.Mixture
 public import PaperLib.Probability.Kernel.WeakFeller
 public import Mathlib.Probability.ConditionalExpectation
@@ -22,10 +23,10 @@ import TauCeti.Topology.Compactness.Compact
 
 This module formalizes Sections 5.3–5.4 of Paul Dommel and Alois Pichler,
 *Foundations of Multistage Stochastic Programming* (`arXiv:2102.07464v1`), covering infinite-horizon
-discounted costs (`\label{eq:51-2-1}`), the stationary Bellman contraction on $C(K, \mathbb{R})$
-for all $|\gamma| < 1$ (`\label{eq:15}`, Theorem 5.2) with sharpness counterexamples and a
-weak-Feller witness on $[0, 1]$, and the Stochastic Dual Dynamic Programming (SDDP) conditional
-expectation collapse (`\label{eq:SDDP}`).
+discounted costs (Eq. (5.6)), the stationary Bellman contraction on
+$C(K, \mathbb{R})$ for all $|\gamma| < 1$ (Eq. (5.7), Theorem 5.2) with sharpness
+counterexamples and a weak-Feller witness on $[0, 1]$, and the Stochastic Dual Dynamic Programming
+(SDDP) conditional expectation collapse (Eq. (5.8)).
 
 ## Main declarations
 
@@ -39,22 +40,24 @@ expectation collapse (`\label{eq:SDDP}`).
   `not_continuous_inf_unbounded_action`, `not_continuous_nonFeller_kernel`,
   `unitIntervalBellmanKernel`, `unitIntervalBellmanCost`,
   `existsUnique_unitInterval_bellmanFixedPoint`.
-- **SDDP conditional expectation collapse (`\label{eq:SDDP}`)**: `sddp_condExp_eq_integral`,
-  `sddp_condExp_eq_integral_of_iIndepFun`, `sddp_iInf_condExp_eq_iInf_integral`.
+- **SDDP conditional expectation collapse (Eq. (5.8))**: `sddp_condExp_eq_integral`,
+  `sddp_condExp_eq_integral_of_iIndepFun`, `sddp_familyEssInf_condExp_eq_iInf_integral`,
+  `sddp_iInf_condExp_eq_iInf_integral`.
 
 ## Source correspondence
 
 Source file: `dynamicEquations2021Feb.tex` (`arXiv:2102.07464v1`,
 Sections 5.3–5.4):
 
-- Section 5.3 (`\label{eq:51-2-1}`, `\label{eq:15}`, Theorem 5.2): `infiniteHorizonCost`,
+- Section 5.3 (Eq. (5.6), Eq. (5.7), Theorem 5.2): `infiniteHorizonCost`,
   `summable_infiniteHorizonCost`, `abs_infiniteHorizonCost_le`, `stationaryBellmanOp`,
   `contractingWith_stationaryBellmanOp`, `existsUnique_continuous_bellmanFixedPoint`,
   `existsUnique_continuous_bellmanFixedPoint_subset`,
   `existsUnique_continuous_bellmanFixedPoint_indep`, `tendsto_iterate_stationaryBellmanOp`,
   `not_continuous_inf_unbounded_action`, `not_continuous_nonFeller_kernel`.
-- Section 5.4 (`\label{eq:SDDP}`): `sddp_condExp_eq_integral`,
-  `sddp_condExp_eq_integral_of_iIndepFun`, `sddp_iInf_condExp_eq_iInf_integral`.
+- Section 5.4 (Eq. (5.8)): `sddp_condExp_eq_integral`,
+  `sddp_condExp_eq_integral_of_iIndepFun`, `sddp_familyEssInf_condExp_eq_iInf_integral`,
+  `sddp_iInf_condExp_eq_iInf_integral`.
 -/
 
 public section
@@ -69,7 +72,7 @@ section InfiniteHorizonBellman
 /-! ### Section 5.3: Infinite-horizon discounted cost and Theorem 5.2 -/
 
 /-- Infinite-horizon discounted objective $v(x, u) = \sum_{t=0}^\infty \gamma^t
-c_t(x_t, x_{t+1}, u_t)$ (equation (5.3) / `eq:51-2-1`). -/
+c_t(x_t, x_{t+1}, u_t)$ (Eq. (5.6) / `eq:51-2-1`). -/
 noncomputable def infiniteHorizonCost {S A : Type*} (γ : ℝ)
     (c : ℕ → S → S → A → ℝ) (x : ℕ → S) (u : ℕ → A) : ℝ :=
   ∑' t : ℕ, γ ^ t * c t (x t) (x (t + 1)) (u t)
@@ -290,7 +293,7 @@ theorem contractingWith_stationaryBellmanOp (κ : Kernel X X) [IsMarkovKernel κ
   ⟨hγ, lipschitzWith_stationaryBellmanOp κ hκ c γ⟩
 
 /-- Unique continuous solution $\tilde{V} \in C(X, \mathbb{R})$ of the stationary Bellman
-equation (5.5) when $|\gamma| < 1$ (and $0$ outside the contractive regime). -/
+Eq. (5.7) when $|\gamma| < 1$ (and $0$ outside the contractive regime). -/
 noncomputable def bellmanFixedPoint (κ : Kernel X X) [IsMarkovKernel κ]
     (hκ : IsWeakFellerKernel κ) (c : C(X × X × A, ℝ)) (γ : ℝ) : C(X, ℝ) := by
   classical
@@ -306,7 +309,7 @@ lemma bellmanFixedPoint_eq_fixedPoint (κ : Kernel X X) [IsMarkovKernel κ]
       (contractingWith_stationaryBellmanOp κ hκ c hγ).fixedPoint
         (stationaryBellmanOp κ hκ c γ) := dite_eq_left hγ
 
-/-- `bellmanFixedPoint` satisfies the stationary Bellman fixed-point equation (5.5) pointwise at
+/-- `bellmanFixedPoint` satisfies the stationary Bellman fixed-point Eq. (5.7) pointwise at
 every state $x \in X$ when $|\gamma| < 1$. -/
 theorem bellmanFixedPoint_eq (κ : Kernel X X) [IsMarkovKernel κ]
     (hκ : IsWeakFellerKernel κ) (c : C(X × X × A, ℝ)) {γ : ℝ} (hγ : |γ| < 1) (x : X) :
@@ -339,7 +342,7 @@ theorem tendsto_iterate_stationaryBellmanOp (κ : Kernel X X) [IsMarkovKernel κ
 space $A$, for any weak-Feller Markov kernel $\kappa$, continuous one-step cost
 $c \in C(X \times X \times A, \mathbb{R})$, and discount factor $|\gamma| < 1$, there exists a
 unique continuous value function $\tilde{V} \in C(X, \mathbb{R})$ solving the stationary Bellman
-equation (5.5). -/
+Eq. (5.7). -/
 theorem existsUnique_continuous_bellmanFixedPoint (κ : Kernel X X) [IsMarkovKernel κ]
     (hκ : IsWeakFellerKernel κ) (c : C(X × X × A, ℝ)) {γ : ℝ} (hγ : |γ| < 1) :
     ∃! V : C(X, ℝ), ∀ x : X, V x = ⨅ a : A, ∫ y : X, (c (x, y, a) + γ * V y) ∂(κ x) :=
@@ -464,9 +467,9 @@ end InfiniteHorizonBellman
 
 section SDDP
 
-/-! ### Section 5.4: Stochastic Dual Dynamic Programming (SDDP, equation (5.6)) -/
+/-! ### Section 5.4: Stochastic Dual Dynamic Programming (SDDP, Eq. (5.8)) -/
 
-/-- SDDP conditional expectation collapse (equation (5.6) / `eq:SDDP`): when the next state
+/-- SDDP conditional expectation collapse (Eq. (5.8) / `eq:SDDP`): when the next state
 $X_{t+1}$ is independent of the past history $X_{:t} = (X_0, \dots, X_t)$, the conditional
 expectation $\mathbb{E}[c(x, X_{t+1}, u) + \gamma V(X_{t+1}) \mid \sigma(X_{:t})]$ collapses
 almost surely to the unconditional expectation $\mathbb{E}[c(x, X_{t+1}, u) + \gamma V(X_{t+1})]$.
@@ -513,9 +516,62 @@ theorem sddp_condExp_eq_integral_of_iIndepFun {Ω S A : Type*} {mΩ : Measurable
     measurable_pi_iff.mpr fun _ ↦ measurable_pi_apply _
   exact sddp_condExp_eq_integral X hX t (hfin.comp hHead hHist) c V γ x u hc hV
 
-/-- SDDP Bellman infimum collapse (equation (5.6)) over a countable action space: under stagewise
-independence of $(X_k)_{k \in \mathbb{N}}$, the infimum over actions of conditional expectations
-given $X_{:t}$ coincides almost surely with the unconditional SDDP infimum. -/
+/-- SDDP Bellman essential-infimum collapse (Eq. (5.8)) over an arbitrary
+(possibly uncountable) nonempty action space $A$: under stagewise independence of
+$(X_k)_{k \in \mathbb{N}}$, the essential infimum over $u \in A$ of conditional expectations given
+$X_{:t}$ coincides almost surely with the unconditional SDDP infimum
+$\inf_{u \in A} \mathbb{E}[c(x, X_{t+1}, u) + \gamma V(X_{t+1})]$. -/
+theorem sddp_familyEssInf_condExp_eq_iInf_integral {Ω S A : Type*} {mΩ : MeasurableSpace Ω}
+    {P : Measure Ω} [IsProbabilityMeasure P] [MeasurableSpace S] [Nonempty A]
+    (X : ℕ → Ω → S) (hX : ∀ k : ℕ, Measurable (X k)) (hIndep : iIndepFun X P) (t : ℕ)
+    (c : S → S → A → ℝ) (V : S → ℝ) (γ : ℝ) (x : S)
+    (hc : ∀ u : A, Measurable (fun y : S ↦ c x y u)) (hV : Measurable V)
+    (hbdd : BddBelow (Set.range fun u : A ↦
+      ∫ ω', (c x (X (t + 1) ω') u + γ * V (X (t + 1) ω')) ∂P)) :
+    familyEssInf P {Z : Ω → ℝ | ∃ u : A,
+      Z = P[fun ω' ↦ c x (X (t + 1) ω') u + γ * V (X (t + 1) ω') |
+        MeasurableSpace.comap (fun ω' (i : Fin (t + 1)) ↦ X i.1 ω') inferInstance]} =ᵐ[P]
+      fun _ ↦ ⨅ u : A, ∫ ω', (c x (X (t + 1) ω') u + γ * V (X (t + 1) ω')) ∂P := by
+  have hm : MeasurableSpace.comap (fun ω' (i : Fin (t + 1)) ↦ X i.1 ω') inferInstance ≤ mΩ :=
+    (measurable_pi_iff.mpr fun i : Fin (t + 1) ↦ hX i.1).comap_le
+  let m : MeasurableSpace Ω :=
+    MeasurableSpace.comap (fun ω' (i : Fin (t + 1)) ↦ X i.1 ω') inferInstance
+  let I : A → ℝ := fun u ↦ ∫ ω', (c x (X (t + 1) ω') u + γ * V (X (t + 1) ω')) ∂P
+  let I₀ : ℝ := ⨅ u : A, I u
+  let ℱ : Set (Ω → ℝ) := {Z | ∃ u : A,
+    Z = P[fun ω' ↦ c x (X (t + 1) ω') u + γ * V (X (t + 1) ω') | m]}
+  obtain ⟨u₀⟩ := ‹Nonempty A›
+  have hℱ_ne : ℱ.Nonempty := ⟨_, u₀, rfl⟩
+  have hℱ_meas : ∀ Z ∈ ℱ, AEMeasurable Z P := by
+    rintro _ ⟨_, rfl⟩
+    exact (stronglyMeasurable_condExp.measurable.mono hm le_rfl).aemeasurable
+  have hce : ∀ u : A,
+      P[fun ω' ↦ c x (X (t + 1) ω') u + γ * V (X (t + 1) ω') | m] =ᵐ[P] fun _ ↦ I u :=
+    fun u ↦ sddp_condExp_eq_integral_of_iIndepFun X hX hIndep t c V γ x u (hc u) hV
+  have hℱ_bdd : ∃ L : Ω → ℝ, AEMeasurable L P ∧ ∀ Z ∈ ℱ, L ≤ᵐ[P] Z := by
+    refine ⟨fun _ ↦ I₀, aemeasurable_const, ?_⟩
+    rintro _ ⟨u, rfl⟩
+    exact EventuallyLE.trans (ae_of_all _ fun _ ↦ ciInf_le hbdd u) (hce u).symm.le
+  refine EventuallyLE.antisymm ?_ ?_
+  · have hmin : ∀ n : ℕ, ∃ u : A, I u < I₀ + 1 / ((n : ℝ) + 1) := fun n ↦
+      exists_lt_of_ciInf_lt (lt_add_of_pos_right I₀ (by positivity))
+    choose seq hseq using hmin
+    have hae_seq : ∀ᵐ ω ∂P, ∀ n : ℕ, familyEssInf P ℱ ω ≤ I (seq n) := by
+      refine ae_all_iff.mpr fun n ↦ ?_
+      exact (familyEssInf_ae_le hℱ_meas hℱ_bdd ⟨seq n, rfl⟩).trans (hce (seq n)).le
+    filter_upwards [hae_seq] with ω hω
+    have htend : Tendsto (fun n : ℕ ↦ I₀ + 1 / ((n : ℝ) + 1)) atTop (𝓝 I₀) := by
+      simpa only [add_zero] using
+        tendsto_const_nhds.add (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+    exact ge_of_tendsto htend (Eventually.of_forall fun n ↦ (hω n).trans (hseq n).le)
+  · refine ae_le_familyEssInf hℱ_ne hℱ_meas hℱ_bdd aemeasurable_const ?_
+    rintro _ ⟨u, rfl⟩
+    exact EventuallyLE.trans (ae_of_all _ fun _ ↦ ciInf_le hbdd u) (hce u).symm.le
+
+/-- SDDP Bellman infimum collapse (Eq. (5.8)) over a countable action space:
+under stagewise independence of $(X_k)_{k \in \mathbb{N}}$, the pointwise infimum over actions of
+conditional expectations given $X_{:t}$ coincides almost surely with the unconditional SDDP infimum.
+-/
 theorem sddp_iInf_condExp_eq_iInf_integral {Ω S A : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} [IsProbabilityMeasure P] [MeasurableSpace S] [Countable A]
     (X : ℕ → Ω → S) (hX : ∀ k : ℕ, Measurable (X k)) (hIndep : iIndepFun X P) (t : ℕ)

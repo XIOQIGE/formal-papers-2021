@@ -31,6 +31,8 @@ standard Lean axioms.
 - `Papers.arxiv_2105_08478.betaFoldedRatio_le_two_mul_exp_pow`: repaired `(2 e)^n` upper bound
   on the ratio of folded Beta weights under `1 ≤ α`, `1 ≤ β`, `α + β - 2 ≤ n`, and
   `m₁, m₂ ≤ n / 2`.
+- `Papers.arxiv_2105_08478.eventually_betaFoldedRatio_le_two_mul_exp_pow`: asymptotic `(2 e)^n`
+  upper bound on the ratio of folded Beta weights for all fixed `α > 0` and `β > 0`.
 - `Papers.arxiv_2105_08478.betaFoldedRatio_two_symm`: closed-form `n = 2` symmetric folded Beta
   ratio `(a + 1) / a` for `0 < a`.
 - `Papers.arxiv_2105_08478.betaFoldedRatio_two_beta_one`: closed-form `n = 2` folded Beta ratio
@@ -48,7 +50,7 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-- Statement discrepancy in `\label{lem:boundonthefractionofthebetas}` (`arXiv:2105.08478v1`):
+- Statement discrepancy in Lemma D.6 (`withmorepriors.tex:2777-2792`, `arXiv:2105.08478v1`):
   the lemma assumes `\alpha, \beta > 0` and `n \ge \alpha + \beta - 2`, whereas the `(2 e)^n`
   upper bound requires `1 \le \alpha, \beta`
   (`Papers.arxiv_2105_08478.betaFoldedRatio_counterexample_of_lt_one` witnesses failure at
@@ -465,6 +467,203 @@ theorem betaFoldedRatio_le_two_mul_exp_pow {n m₁ m₂ : ℕ} (hm₁ : m₁ ≤
   have h4e : (4 : ℝ) ^ n ≤ (2 * Real.exp 1) ^ n :=
     pow_le_pow_left₀ (by norm_num) (by linarith [Real.add_one_le_exp (1 : ℝ)]) n
   linarith
+
+private lemma beta_eq_add_div_mul_beta_add_one {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+    ProbabilityTheory.beta x y = ((x + y) / x) * ProbabilityTheory.beta (x + 1) y := by
+  have hxy : 0 < x + y := add_pos hx hy
+  rw [ProbabilityTheory.beta, ProbabilityTheory.beta,
+    show x + 1 + y = (x + y) + 1 by ring,
+    Real.Gamma_add_one hx.ne', Real.Gamma_add_one hxy.ne']
+  have hGx : Real.Gamma x ≠ 0 := (Real.Gamma_pos_of_pos hx).ne'
+  have hGy : Real.Gamma y ≠ 0 := (Real.Gamma_pos_of_pos hy).ne'
+  have hGxy : Real.Gamma (x + y) ≠ 0 := (Real.Gamma_pos_of_pos hxy).ne'
+  field_simp
+
+private lemma beta_comm (x y : ℝ) :
+    ProbabilityTheory.beta x y = ProbabilityTheory.beta y x := by
+  simp only [ProbabilityTheory.beta, mul_comm, add_comm]
+
+private lemma beta_le_of_add_ge_two {x y : ℝ} (hx : 0 < x) (hy : 0 < y) (hxy : 2 ≤ x + y) :
+    ProbabilityTheory.beta x y ≤ max (1 / x) (max (1 / y) 1) := by
+  rcases le_or_gt 1 x with hx1 | hx1
+  · rcases le_or_gt 1 y with hy1 | hy1
+    · have h1 := beta_le_one_div_add_sub_one hx1 hy1
+      have h2 : 1 / (x + y - 1) ≤ 1 := div_le_one_of_le₀ (by linarith) (by linarith)
+      exact h1.trans (h2.trans (le_trans (le_max_right _ _) (le_max_right _ _)))
+    · rw [beta_comm, beta_eq_add_div_mul_beta_add_one hy hx]
+      have hy1' : 1 ≤ y + 1 := by linarith
+      have h1 := beta_le_one_div_add_sub_one hy1' hx1
+      rw [show y + 1 + x - 1 = y + x by ring] at h1
+      have hmul : ((y + x) / y) * ProbabilityTheory.beta (y + 1) x ≤
+          ((y + x) / y) * (1 / (y + x)) :=
+        mul_le_mul_of_nonneg_left h1 (by positivity)
+      have hEq : ((y + x) / y) * (1 / (y + x)) = 1 / y := by
+        have hyx_ne : y + x ≠ 0 := by linarith
+        field_simp
+      exact (hmul.trans_eq hEq).trans (le_trans (le_max_left _ _) (le_max_right _ _))
+  · have hy1 : 1 ≤ y := by linarith
+    rw [beta_eq_add_div_mul_beta_add_one hx hy]
+    have hx1' : 1 ≤ x + 1 := by linarith
+    have h1 := beta_le_one_div_add_sub_one hx1' hy1
+    rw [show x + 1 + y - 1 = x + y by ring] at h1
+    have hmul : ((x + y) / x) * ProbabilityTheory.beta (x + 1) y ≤
+        ((x + y) / x) * (1 / (x + y)) :=
+      mul_le_mul_of_nonneg_left h1 (by positivity)
+    have hEq : ((x + y) / x) * (1 / (x + y)) = 1 / x := by
+      have hxy_ne : x + y ≠ 0 := by linarith
+      field_simp
+    exact (hmul.trans_eq hEq).trans (le_max_left _ _)
+
+private lemma beta_term_le_const {n m : ℕ} (hn : 2 ≤ n) (hm : m ≤ n) {α β : ℝ}
+    (hα : 0 < α) (hβ : 0 < β) :
+    ProbabilityTheory.beta (m + α) ((n - m : ℕ) + β) ≤ max (1 / α) (max (1 / β) 1) := by
+  have hx : 0 < (m : ℝ) + α := by positivity
+  have hy : 0 < ((n - m : ℕ) : ℝ) + β := by positivity
+  have hsum : 2 ≤ (m : ℝ) + α + (((n - m : ℕ) : ℝ) + β) := by
+    have hn_ge : (2 : ℝ) ≤ n := by exact_mod_cast hn
+    rw [Nat.cast_sub hm]; linarith
+  have hle := beta_le_of_add_ge_two hx hy hsum
+  refine hle.trans (max_le ?_ (max_le ?_ (le_trans (le_max_right _ _) (le_max_right _ _))))
+  · have hm_nonneg : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+    have hdiv : 1 / ((m : ℝ) + α) ≤ 1 / α := one_div_le_one_div_of_le hα (by linarith)
+    exact hdiv.trans (le_max_left _ _)
+  · have hnm_nonneg : (0 : ℝ) ≤ ((n - m : ℕ) : ℝ) := Nat.cast_nonneg (n - m)
+    have hdiv : 1 / (((n - m : ℕ) : ℝ) + β) ≤ 1 / β := one_div_le_one_div_of_le hβ (by linarith)
+    exact hdiv.trans (le_trans (le_max_left _ _) (le_max_right _ _))
+
+private lemma beta_ge_two_rpow_div_four_mul_of_lt_one {x y : ℝ} (hx : 0 < x) (hx1 : x ≤ 1)
+    (hy : 1 ≤ y) :
+    2 ^ (3 - (x + y)) / (4 * (x + y)) ≤ ProbabilityTheory.beta x y := by
+  set S : ℝ := x + y
+  have hS_pos : 0 < S := by linarith
+  have hy0 : 0 < y := lt_of_lt_of_le zero_lt_one hy
+  rw [beta_eq_add_div_mul_beta_add_one hx hy0]
+  have h1 := beta_ge_two_rpow_div (show 1 ≤ x + 1 by linarith) hy
+  rw [show x + 1 + y = S + 1 by simp only [S]; ring] at h1
+  have hS_le : S ≤ (x + y) / x := le_div_self hS_pos.le hx hx1
+  have hmul : S * (2 ^ (3 - (S + 1)) / (S + 1)) ≤
+      ((x + y) / x) * ProbabilityTheory.beta (x + 1) y :=
+    mul_le_mul hS_le h1 (by positivity) (by positivity)
+  have h2pow : (2 : ℝ) ^ (3 - (S + 1)) = 2 ^ (3 - S) / 2 := by
+    rw [show 3 - (S + 1) = (3 - S) - 1 by ring, Real.rpow_sub (by positivity), Real.rpow_one]
+  have hfrac : 2 ^ (3 - S) / (4 * S) ≤ S * (2 ^ (3 - (S + 1)) / (S + 1)) := by
+    rw [h2pow]
+    rw [show S * (2 ^ (3 - S) / 2 / (S + 1)) = 2 ^ (3 - S) * (S / (2 * (S + 1))) by field_simp,
+      show 2 ^ (3 - S) / (4 * S) = 2 ^ (3 - S) * (1 / (4 * S)) by ring]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith
+  exact hfrac.trans hmul
+
+private lemma beta_ge_two_rpow_div_four_mul {x y : ℝ} (hx : 0 < x) (hy : 0 < y)
+    (hxy : 3 ≤ x + y) :
+    2 ^ (3 - (x + y)) / (4 * (x + y)) ≤ ProbabilityTheory.beta x y := by
+  rcases le_or_gt 1 x with hx1 | hx1
+  · rcases le_or_gt 1 y with hy1 | hy1
+    · have hS_pos : 0 < x + y := by linarith
+      have h1 := beta_ge_two_rpow_div hx1 hy1
+      have h2 : 2 ^ (3 - (x + y)) / (4 * (x + y)) ≤ 2 ^ (3 - (x + y)) / (x + y) :=
+        div_le_div_of_nonneg_left (by positivity) hS_pos (by linarith)
+      exact h2.trans h1
+    · rw [beta_comm, add_comm x y]
+      exact beta_ge_two_rpow_div_four_mul_of_lt_one hy hy1.le hx1
+  · have hy1 : 1 ≤ y := by linarith
+    exact beta_ge_two_rpow_div_four_mul_of_lt_one hx hx1.le hy1
+
+/-- Asymptotic Beta-folded weight ratio bound: for all fixed `α > 0` and `β > 0`, the ratio of
+folded Beta weights for `m₁, m₂ ≤ n / 2` is eventually at most `(2 * exp 1) ^ n` as `n → ∞`. -/
+theorem eventually_betaFoldedRatio_le_two_mul_exp_pow {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) :
+    ∀ᶠ n : ℕ in Filter.atTop, ∀ m₁ m₂ : ℕ, m₁ ≤ n / 2 → m₂ ≤ n / 2 →
+      (ProbabilityTheory.beta (m₁ + α) ((n - m₁ : ℕ) + β) +
+          ProbabilityTheory.beta ((n - m₁ : ℕ) + α) (m₁ + β)) /
+        (ProbabilityTheory.beta (m₂ + α) ((n - m₂ : ℕ) + β) +
+          ProbabilityTheory.beta ((n - m₂ : ℕ) + α) (m₂ + β)) ≤
+        (2 * Real.exp 1) ^ n := by
+  set C : ℝ := max (1 / α) (max (1 / β) 1)
+  have hC_pos : 0 < C := lt_of_lt_of_le zero_lt_one (le_trans (le_max_right _ _) (le_max_right _ _))
+  set K : ℝ := 4 * C * (2 : ℝ) ^ (α + β - 3)
+  have hK_pos : 0 < K := by positivity
+  obtain ⟨N, hN⟩ := exists_nat_gt (max (3 : ℝ) (4 * K * (1 + α + β)))
+  rw [Filter.eventually_atTop]
+  refine ⟨N, fun n hn m₁ m₂ hm₁ hm₂ ↦ ?_⟩
+  have hn_real : max (3 : ℝ) (4 * K * (1 + α + β)) < (n : ℝ) :=
+    lt_of_lt_of_le hN (Nat.cast_le.mpr hn)
+  have hn3 : 3 ≤ n := by
+    have : (3 : ℝ) < (n : ℝ) := lt_of_le_of_lt (le_max_left _ _) hn_real
+    exact_mod_cast this.le
+  have hn2 : 2 ≤ n := by omega
+  have hm1_le : m₁ ≤ n := by omega
+  have hm2_le : m₂ ≤ n := by omega
+  set S : ℝ := (n : ℝ) + α + β
+  have hS_ge : 3 ≤ S := by
+    have hn3_real : (3 : ℝ) ≤ n := by exact_mod_cast hn3
+    simp only [S]; linarith
+  have hnum1 := beta_term_le_const hn2 hm1_le hα hβ
+  have hnum2 := beta_term_le_const hn2 (Nat.sub_le n m₁) hα hβ
+  rw [Nat.sub_sub_self hm1_le] at hnum2
+  have hnum :
+      ProbabilityTheory.beta (m₁ + α) ((n - m₁ : ℕ) + β) +
+          ProbabilityTheory.beta ((n - m₁ : ℕ) + α) (m₁ + β) ≤
+        2 * C := by linarith
+  have hs1 : (m₂ : ℝ) + α + (((n - m₂ : ℕ) : ℝ) + β) = S := by
+    rw [Nat.cast_sub hm2_le]; simp only [S]; ring
+  have hs2 : ((n - m₂ : ℕ) : ℝ) + α + ((m₂ : ℝ) + β) = S := by
+    rw [Nat.cast_sub hm2_le]; simp only [S]; ring
+  have hden1 := beta_ge_two_rpow_div_four_mul (x := (m₂ : ℝ) + α) (y := ((n - m₂ : ℕ) : ℝ) + β)
+    (by positivity) (by positivity) (by rw [hs1]; exact hS_ge)
+  have hden2 := beta_ge_two_rpow_div_four_mul (x := ((n - m₂ : ℕ) : ℝ) + α) (y := (m₂ : ℝ) + β)
+    (by positivity) (by positivity) (by rw [hs2]; exact hS_ge)
+  rw [hs1] at hden1
+  rw [hs2] at hden2
+  have hden :
+      2 * (2 ^ (3 - S) / (4 * S)) ≤
+        ProbabilityTheory.beta (m₂ + α) ((n - m₂ : ℕ) + β) +
+          ProbabilityTheory.beta ((n - m₂ : ℕ) + α) (m₂ + β) := by linarith
+  have hden_pos : 0 < 2 * (2 ^ (3 - S) / (4 * S)) := by positivity
+  have hratio :
+      (ProbabilityTheory.beta (m₁ + α) ((n - m₁ : ℕ) + β) +
+          ProbabilityTheory.beta ((n - m₁ : ℕ) + α) (m₁ + β)) /
+        (ProbabilityTheory.beta (m₂ + α) ((n - m₂ : ℕ) + β) +
+          ProbabilityTheory.beta ((n - m₂ : ℕ) + α) (m₂ + β)) ≤
+        K * S * (2 : ℝ) ^ n := by
+    have h1 := div_le_div₀ (by positivity) hnum hden_pos hden
+    have h2 : (2 * C) / (2 * (2 ^ (3 - S) / (4 * S))) = K * S * (2 : ℝ) ^ n := by
+      have hpow : (2 : ℝ) ^ (3 - S) = ((2 : ℝ) ^ (α + β - 3) * (2 : ℝ) ^ n)⁻¹ := by
+        rw [← Real.rpow_natCast (2 : ℝ) n, ← Real.rpow_add (by positivity),
+          ← Real.rpow_neg (by positivity)]
+        congr 1; simp only [S]; ring
+      rw [hpow]
+      have hS_ne : S ≠ 0 := by linarith
+      have h2_ne : (2 : ℝ) ^ (α + β - 3) ≠ 0 := (Real.rpow_pos_of_pos (by positivity) _).ne'
+      have h2n_ne : (2 : ℝ) ^ n ≠ 0 := pow_ne_zero n (by norm_num)
+      simp only [K]
+      field_simp
+    linarith
+  have hn_ge_one : (1 : ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
+  have hS_le : S ≤ (1 + α + β) * (n : ℝ) := by
+    have hαβ_pos : 0 < α + β := add_pos hα hβ
+    have h1 : α + β ≤ (α + β) * (n : ℝ) := le_mul_of_one_le_right hαβ_pos.le hn_ge_one
+    simp only [S]; linarith
+  have hn_big : 4 * K * (1 + α + β) ≤ (n : ℝ) := (lt_of_le_of_lt (le_max_right _ _) hn_real).le
+  have hKS_le : K * S ≤ (n : ℝ) ^ 2 / 4 := by
+    have h1 : K * S ≤ K * ((1 + α + β) * (n : ℝ)) := mul_le_mul_of_nonneg_left hS_le hK_pos.le
+    have h2 : K * ((1 + α + β) * (n : ℝ)) ≤ ((n : ℝ) / 4) * (n : ℝ) := by nlinarith
+    linarith
+  have hexp_sq : (n : ℝ) ^ 2 / 4 ≤ Real.exp (n : ℝ) := by
+    have h1 : 1 + (n : ℝ) / 2 ≤ Real.exp ((n : ℝ) / 2) := by
+      linarith [Real.add_one_le_exp ((n : ℝ) / 2)]
+    have h2 : (1 + (n : ℝ) / 2) ^ 2 ≤ Real.exp ((n : ℝ) / 2) ^ 2 :=
+      pow_le_pow_left₀ (by positivity) h1 2
+    have h3 : Real.exp ((n : ℝ) / 2) ^ 2 = Real.exp (n : ℝ) := by
+      rw [sq, ← Real.exp_add, add_halves]
+    nlinarith
+  have hKS_exp : K * S ≤ Real.exp (n : ℝ) := hKS_le.trans hexp_sq
+  have hmul_exp : K * S * (2 : ℝ) ^ n ≤ (2 * Real.exp 1) ^ n := by
+    have h_eq : (2 * Real.exp 1) ^ n = Real.exp (n : ℝ) * (2 : ℝ) ^ n := by
+      rw [mul_pow, ← Real.exp_nat_mul, mul_one, mul_comm]
+    rw [h_eq]
+    exact mul_le_mul_of_nonneg_right hKS_exp (by positivity)
+  exact hratio.trans hmul_exp
 
 /-! ### Closed-form `n = 2` Beta-folded ratios and sharpness counterexamples -/
 

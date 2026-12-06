@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qing Zhou, Songfeng Lu, "Hash function
-   based on controlled alternate quantum walks with memory", arXiv:2105.14788,
+   based on controlled alternate quantum walks with memory", arXiv:2105.14788v1,
    https://arxiv.org/abs/2105.14788. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,9 +26,9 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 /-!
 # One-Dimensional Controlled Quantum Walk with One- and Two-Step Memory (CQWM)
 
-This module formalizes Section 2 (`\label{sec:2}`, Equations (1)–(8)) of Qing Zhou and
+This module formalizes Section 2 (`main.tex:146-204`, Equations (1)–(8)) of Qing Zhou and
 Songfeng Lu, *Hash function based on controlled alternate quantum walks with memory*
-(`arXiv:2105.14788`).
+(`arXiv:2105.14788v1`).
 
 ## Main definitions
 
@@ -492,6 +492,7 @@ def lineShiftEquiv : Equiv.Perm (ℤ × Fin 8) where
 theorem lineShiftEquiv_encode (x : ℤ) (s : InternalState) :
     lineShiftEquiv (x, internalStateEquiv s) =
       ((lineShiftFourTerm (x, s)).1, internalStateEquiv (lineShiftFourTerm (x, s)).2) := by
+  rcases s with ⟨dr2, dr1, coin⟩
   simp only [lineShiftEquiv, Equiv.coe_fn_mk, lineShiftFourTerm, shiftDelta_encode]
   ring_nf
 
@@ -519,6 +520,7 @@ theorem cycleShiftEquiv_apply (n : ℕ) (x : ZMod n) (j : Fin 8) :
 theorem cycleShiftEquiv_encode (n : ℕ) (x : ZMod n) (s : InternalState) :
     cycleShiftEquiv n (x, internalStateEquiv s) =
       ((cycleShiftFourTerm n (x, s)).1, internalStateEquiv (cycleShiftFourTerm n (x, s)).2) := by
+  rcases s with ⟨dr2, dr1, coin⟩
   simp only [cycleShiftEquiv, Equiv.coe_fn_mk, cycleShiftFourTerm, shiftDelta_encode]
   push_cast
   ring_nf

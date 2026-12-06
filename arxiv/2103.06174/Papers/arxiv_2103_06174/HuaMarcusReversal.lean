@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bo-Yan Xi, Fuzhen Zhang, "Some matrix
-   inequalities of log-majorization type", arXiv:2103.06174, https://arxiv.org/abs/2103.06174,
+   inequalities of log-majorization type", arXiv:2103.06174 (v1), https://arxiv.org/abs/2103.06174,
    DOI: https://doi.org/10.4153/s0008439521000102. Original paper copyright (c) 2021 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,33 +19,33 @@ import Papers.arxiv_2103_06174.MainResults
 # Reversal Inequalities of Hua–Marcus–Zhang Type
 
 This module formalizes the upper-bound reversal inequalities from Section 4 of Xi and Zhang
-(`arXiv:2103.06174`, lines 737–796):
+(`arXiv:2103.06174v1`, lines 737–796):
 
 1. **Matrix algebraic identity** (`zhang_matrix_identity`):
    `1 + Aᴴ * A =`
    `(A + B)ᴴ * (1 + B * Bᴴ)⁻¹ * (A + B) + (1 - Aᴴ * B) * (1 + Bᴴ * B)⁻¹ * (1 - Aᴴ * B)ᴴ`.
 2. **Subsequence singular-value upper bound** (`subsequence_singularValues_sub_upper_bound`,
-   Theorem 4.2, `\label{thm5}`): upper bound on
+   Theorem 4.4, Eq. (4.13)): upper bound on
    `∏ t : Fin k, singularValue₀ (1 - Aᴴ * B) (finIdx (I t)) ^ 2` for arbitrary square matrices
    `A, B`.
-3. **Determinant reversals** (`hua_det_reversal_refined` and `zhang_det_reversal`, Corollary 4.2,
-   `\label{cor3.2}` / `\label{thm-Zhang-2}`): specializing `k = n` yields the refined and
-   classical Zhang determinant reversal inequalities.
+3. **Determinant reversals** (`hua_det_reversal_refined` and `zhang_det_reversal`, Corollary 4.2
+   and Eq. (4.3)): specializing `k = n` yields the refined and classical Zhang determinant reversal
+   inequalities.
 4. **Non-vacuity witness** (`hua_marcus_nonvacuity_witness`): concrete non-commuting `Fin 2`
    strict contractions satisfying all forward and reversal hypotheses jointly.
 
 ## Main declarations
 
-* `Papers.«arxiv-2103.06174».zhang_matrix_identity`
-* `Papers.«arxiv-2103.06174».subsequence_singularValues_sub_upper_bound`
-* `Papers.«arxiv-2103.06174».hua_det_reversal_refined`
-* `Papers.«arxiv-2103.06174».zhang_det_reversal`
-* `Papers.«arxiv-2103.06174».hua_marcus_nonvacuity_witness`
+* `Papers.arxiv_2103_06174.zhang_matrix_identity`
+* `Papers.arxiv_2103_06174.subsequence_singularValues_sub_upper_bound`
+* `Papers.arxiv_2103_06174.hua_det_reversal_refined`
+* `Papers.arxiv_2103_06174.zhang_det_reversal`
+* `Papers.arxiv_2103_06174.hua_marcus_nonvacuity_witness`
 
 ## Source correspondence
 
-* `main.tex` (Section 4, lines 737–796: Theorem `\label{thm5}`,
-  Corollary `\label{cor3.2}`, and reversal `\label{thm-Zhang-2}`) of `arXiv:2103.06174`.
+* `main.tex` (Section 4, lines 737–796: Theorem 4.4, Eq. (4.13), Corollary 4.2, and Zhang's
+  reversal Eq. (4.3) at lines 623–625) of `arXiv:2103.06174v1`.
 
 ## Formalization notes
 
@@ -312,13 +312,13 @@ theorem zhang_matrix_identity {n : Type*} [Fintype n] [DecidableEq n] (A B : Mat
 
 end ReversalHelpers
 
-/-! ### 4. Theorem 4.2 and Corollary 4.2: Reversal Inequalities -/
+/-! ### 4. Theorem 4.4 and Corollary 4.2: Reversal Inequalities -/
 
 section Reversal
 
 variable {𝕜 : Type*} [RCLike 𝕜]
 
-/-- **Theorem 4.2** (`\label{thm5}`, `\label{ReversalLast}`, `main.tex:739-747`): for arbitrary
+/-- **Theorem 4.4** (Eq. (4.13), `main.tex:739-747`): for arbitrary
 matrices `A, B : Matrix (Fin n) (Fin n) 𝕜`, `1 ≤ k ≤ n`, and any strictly increasing index
 subsequence `I : Fin k ↪o Fin n`,
 `∏ t, σ_{I(t)}(1 - AᴴB)² ≤`
@@ -558,8 +558,8 @@ theorem subsequence_singularValues_sub_upper_bound {n k : ℕ} (hk1 : 1 ≤ k) (
   rw [h1, hrhs_mul] at hmul
   linarith
 
-/-- **Corollary 4.2 (refined reversal)** (`\label{cor3.2}`, `main.tex:784-789`): setting `k = n` in
-Theorem 4.2 gives for arbitrary `A, B : Matrix (Fin n) (Fin n) 𝕜` (`1 ≤ n`),
+/-- **Corollary 4.2 (refined reversal)** (`main.tex:784-789`): setting `k = n` in
+Theorem 4.4 gives for arbitrary `A, B : Matrix (Fin n) (Fin n) 𝕜` (`1 ≤ n`),
 `|det(1 - Aᴴ B)|² ≤`
 `det(1 + Aᴴ A) det(1 + Bᴴ B) - |det(A + B)|² - (2^n - 2) |det(1 - Aᴴ B)| |det(A + B)|`. -/
 theorem hua_det_reversal_refined {n : ℕ} (hn : 1 ≤ n) (A B : Matrix (Fin n) (Fin n) 𝕜) :
@@ -630,7 +630,7 @@ theorem hua_det_reversal_refined {n : ℕ} (hn : 1 ≤ n) (A B : Matrix (Fin n) 
   rw [hlhs, hterm1, hterm2, hterm3] at hthm
   exact hthm
 
-/-- **Zhang's determinant reversal inequality** (`\label{thm-Zhang-2}`, `\label{cor3.2}`,
+/-- **Zhang's determinant reversal inequality** (Eq. (4.3), Corollary 4.2,
 `main.tex:623-625`, `791-794`): for arbitrary `A, B : Matrix (Fin n) (Fin n) 𝕜` (`1 ≤ n`),
 `|det(1 - Aᴴ B)|² ≤ det(1 + Aᴴ A) det(1 + Bᴴ B) - |det(A + B)|²`. -/
 theorem zhang_det_reversal {n : ℕ} (hn : 1 ≤ n) (A B : Matrix (Fin n) (Fin n) 𝕜) :
@@ -649,8 +649,8 @@ section Witness
 
 variable {𝕜 : Type*} [RCLike 𝕜]
 
-/-- Concrete non-commuting `Fin 2` witness jointly satisfying all hypotheses of Theorems 4.1, 4.2
-and Corollaries 4.1, 4.2: `A = !![1 / 2, 0; 0, 0]` and `B = !![0, 1 / 2; 0, 0]` satisfy
+/-- Concrete non-commuting `Fin 2` witness jointly satisfying all hypotheses of Theorems 4.1–4.4
+and Corollaries 4.1–4.2: `A = !![1 / 2, 0; 0, 0]` and `B = !![0, 1 / 2; 0, 0]` satisfy
 `A * B ≠ B * A`, `A ≠ B`, `IsStrictContractive A`, and `IsStrictContractive B`. -/
 theorem hua_marcus_nonvacuity_witness :
     let A : Matrix (Fin 2) (Fin 2) 𝕜 :=

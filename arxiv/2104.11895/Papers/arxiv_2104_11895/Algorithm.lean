@@ -51,6 +51,7 @@ namespace Papers.arxiv_2104_11895
 /-! ### 1. Outer Budget, Inner Stopping Time, and Algorithm Loop (`algo::main`) -/
 
 /-- Repaired outer iteration budget `K = max (⌊L_init⌋₊ + 1) (2 * n)` (`text.tex:603`). -/
+@[nolint defsWithUnderscore]
 def algoOuterBudget {d n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ) (lambda0 : ℝ)
     (u₀ : Fin m → EuclideanSpace ℝ (Fin d)) (a₀ : Fin m → ℝ) : ℕ :=
@@ -81,6 +82,7 @@ lemma balancedEmpiricalLoss_lt_algoOuterBudget {d n m : ℕ} (ℓ : ℝ → ℝ)
   (Nat.lt_floor_add_one _).trans_le (by exact_mod_cast le_max_left _ (2 * n))
 
 /-- Repaired GD step size `η_k = 1 / (72 max(√n · L_k, 2n, λ₀))`. -/
+@[nolint defsWithUnderscore]
 def gdStepSize {d n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ) (lambda0 : ℝ) (lam : Fin m → ℝ)
     (u : Fin m → EuclideanSpace ℝ (Fin d)) (a₀ : Fin m → ℝ) : ℝ :=
@@ -94,6 +96,7 @@ lemma gdStepSize_def {d n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → �
       balancedEmpiricalLoss ℓ φ x y lam u a₀) (max (2 * (n : ℝ)) lambda0)) := by rw [gdStepSize]
 
 /-- Upper budget `T_max` for inner gradient descent steps (`text.tex:2125`). -/
+@[nolint defsWithUnderscore]
 def innerGDMaxSteps {d n m : ℕ} (K : ℕ) (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ) (lambda0 : ℝ) (lam : Fin m → ℝ)
     (u : Fin m → EuclideanSpace ℝ (Fin d)) (a₀ : Fin m → ℝ) : ℕ :=
@@ -111,6 +114,7 @@ lemma innerGDMaxSteps_def {d n m : ℕ} (K : ℕ) (ℓ : ℝ → ℝ) (φ : ℕ 
   rw [innerGDMaxSteps]
 
 /-- First time `t` along `gdIterate` at which `‖∇_a L_n(a(t))‖₂ ≤ λ₀ / (16 K √n)`. -/
+@[nolint defsWithUnderscore]
 def innerGDStopTime {d n m : ℕ} (K : ℕ) (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ) (lambda0 : ℝ) (lam : Fin m → ℝ)
     (u : Fin m → EuclideanSpace ℝ (Fin d)) (a₀ : Fin m → ℝ) : ℕ :=
@@ -219,6 +223,7 @@ private def algoStep {d r n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d →
       (lam_cur, perturbNeuronU st.2.1 j₀ S v₀, perturbNeuronA a_mid j₀ lambda0 S, false)
 
 /-- Outer-loop trajectory `(λ_prev, u_k, a_k, done_k)` for Algorithm `algo::main`. -/
+@[nolint defsWithUnderscore]
 def algoStateSeq {d r n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ) (hφ : IsPeriodicMaskSeries d r φ)
     (hm : (n + 1) * (d - r + 1) ≤ m) (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (lambda0 : ℝ) (hlambda0 : 0 < lambda0) (u₀ : Fin m → EuclideanSpace ℝ (Fin d))
@@ -229,6 +234,7 @@ def algoStateSeq {d r n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ
       (algoStateSeq ℓ φ hφ hm x y lambda0 hlambda0 u₀ a₀ findDir k)
 
 /-- Outer stopping iteration index `k₀` at which `algo::perturb` terminates. -/
+@[nolint defsWithUnderscore]
 def algoStopIndex {d r n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ) (hφ : IsPeriodicMaskSeries d r φ)
     (hm : (n + 1) * (d - r + 1) ≤ m) (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (lambda0 : ℝ) (hlambda0 : 0 < lambda0) (u₀ : Fin m → EuclideanSpace ℝ (Fin d))
@@ -238,6 +244,7 @@ def algoStopIndex {d r n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → �
     (Classical.propDecidable _) (fun h ↦ Nat.find h) (fun _ ↦ 0)
 
 /-- Updated regularization vector `λ(k)` produced by `algo::coeff` at outer step `k`. -/
+@[nolint defsWithUnderscore]
 def algoLamAt {d r n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ) (hφ : IsPeriodicMaskSeries d r φ)
     (hm : (n + 1) * (d - r + 1) ≤ m) (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (lambda0 : ℝ) (hlambda0 : 0 < lambda0) (u₀ : Fin m → EuclideanSpace ℝ (Fin d))
@@ -246,6 +253,7 @@ def algoLamAt {d r n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ) (
   (algoStateSeq ℓ φ hφ hm x y lambda0 hlambda0 u₀ a₀ findDir (k + 1)).1
 
 /-- Balanced regularized empirical loss `L_n(θ(k); λ(k))` at the start of GD in iteration `k`. -/
+@[nolint defsWithUnderscore]
 def algoLossAt {d r n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ) (hφ : IsPeriodicMaskSeries d r φ)
     (hm : (n + 1) * (d - r + 1) ≤ m) (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (lambda0 : ℝ) (hlambda0 : 0 < lambda0) (u₀ : Fin m → EuclideanSpace ℝ (Fin d))
@@ -256,6 +264,7 @@ def algoLossAt {d r n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ) 
     st.2.1 st.2.2.1
 
 /-- Number of inner GD steps `T_k` executed at outer iteration `k`. -/
+@[nolint defsWithUnderscore]
 def algoGDTimeAt {d r n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ) (hφ : IsPeriodicMaskSeries d r φ)
     (hm : (n + 1) * (d - r + 1) ≤ m) (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (lambda0 : ℝ) (hlambda0 : 0 < lambda0) (u₀ : Fin m → EuclideanSpace ℝ (Fin d))
@@ -266,6 +275,7 @@ def algoGDTimeAt {d r n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ
     (algoLamAt ℓ φ hφ hm x y lambda0 hlambda0 u₀ a₀ findDir k) st.2.1 st.2.2.1
 
 /-- Maximum per-iteration GD step count `max_{k ≤ k₀} T_k`. -/
+@[nolint defsWithUnderscore]
 def algoMaxGDTime {d r n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ) (hφ : IsPeriodicMaskSeries d r φ)
     (hm : (n + 1) * (d - r + 1) ≤ m) (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (lambda0 : ℝ) (hlambda0 : 0 < lambda0) (u₀ : Fin m → EuclideanSpace ℝ (Fin d))
@@ -274,6 +284,7 @@ def algoMaxGDTime {d r n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → �
     (algoGDTimeAt ℓ φ hφ hm x y lambda0 hlambda0 u₀ a₀ findDir)
 
 /-- Total number of inner GD steps `∑_{k=0}^{k₀} T_k` executed by Algorithm `algo::main`. -/
+@[nolint defsWithUnderscore]
 def algoTotalGDSteps {d r n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ)
     (hφ : IsPeriodicMaskSeries d r φ) (hm : (n + 1) * (d - r + 1) ≤ m)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ) (lambda0 : ℝ) (hlambda0 : 0 < lambda0)
@@ -283,6 +294,7 @@ def algoTotalGDSteps {d r n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d →
     algoGDTimeAt ℓ φ hφ hm x y lambda0 hlambda0 u₀ a₀ findDir k
 
 /-- Output parameter vector `θ* = Θ(k₀, T_{k₀})` produced by Algorithm `algo::main`. -/
+@[nolint defsWithUnderscore]
 def algoOutput {d r n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ) (hφ : IsPeriodicMaskSeries d r φ)
     (hm : (n + 1) * (d - r + 1) ≤ m) (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (lambda0 : ℝ) (hlambda0 : 0 < lambda0) (u₀ : Fin m → EuclideanSpace ℝ (Fin d))
@@ -293,6 +305,7 @@ def algoOutput {d r n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ) 
   mkBalancedParams st1.2.2.1 st1.2.1
 
 /-- Final regularizer vector `λ* = λ(k₀)` at termination of Algorithm `algo::main`. -/
+@[nolint defsWithUnderscore]
 def algoOutputLam {d r n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ) (hφ : IsPeriodicMaskSeries d r φ)
     (hm : (n + 1) * (d - r + 1) ≤ m) (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (lambda0 : ℝ) (hlambda0 : 0 < lambda0) (u₀ : Fin m → EuclideanSpace ℝ (Fin d))
@@ -705,6 +718,7 @@ theorem claim_algo_1 {d r n m : ℕ} {ℓ : ℝ → ℝ} {a_loss : ℝ} (hn : 0 
 
 /-- Shared `claim::algo::2` output guarantees: balanced weights `‖w_j‖ = |a_j|`, small
 `a`-gradient norm, `‖a‖₂ ≤ 2√(K/λ₀)`, and regularizers in `[λ₀/2, λ₀]`. -/
+@[nolint defsWithUnderscore]
 def AlgoStationaryOutput {d r n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ)
     (hφ : IsPeriodicMaskSeries d r φ) (hm : (n + 1) * (d - r + 1) ≤ m)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ) (lambda0 : ℝ) (hlambda0 : 0 < lambda0)
@@ -830,6 +844,7 @@ theorem claim_algo_2_mul {d r n m : ℕ} {ℓ : ℝ → ℝ} {a_loss : ℝ} (hn 
     (le_div_iff₀ halpha).mpr (by rw [mul_comm]; exact (hdir_approx s u hu).trans (hdual s))⟩
 
 /-- Polynomial-time outer stopping and total inner gradient-descent step bound for `algo::main`. -/
+@[nolint defsWithUnderscore]
 def AlgoPolyTermination {d r n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ)
     (hφ : IsPeriodicMaskSeries d r φ) (hm : (n + 1) * (d - r + 1) ≤ m)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ) (lambda0 : ℝ) (hlambda0 : 0 < lambda0)

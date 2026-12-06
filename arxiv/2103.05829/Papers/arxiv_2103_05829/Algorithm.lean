@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xin-long Luo, Hang Xiao, "Generalized
    Continuation Newton Methods and the Trust-Region Updating Strategy for the Underdetermined
-   System", arXiv:2103.05829, https://arxiv.org/abs/2103.05829, DOI:
+   System", arXiv:2103.05829v2, https://arxiv.org/abs/2103.05829, DOI:
    https://doi.org/10.1007/s10915-021-01566-0. Original paper copyright (c) 2021 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ monotonicity, Ostrowski-type step-length majorants, trajectory agreement theorem
 `updjk1Iter`, `exactJacIter`, and `alg1LiteralIter`, and the structural divergence between
 `alg1LiteralStep` and `updjk1NextJac` on rejected frozen steps for Xin-long Luo and Hang Xiao,
 *Generalized Continuation Newton Methods and the Trust-Region Updating Strategy for the
-Underdetermined System* (`arXiv:2103.05829`), under standard Lean axioms.
+Underdetermined System* (`arXiv:2103.05829v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,11 +51,12 @@ Underdetermined System* (`arXiv:2103.05829`), under standard Lean axioms.
 
 ## Source correspondence
 
-Sections 2.3--2.4 and Algorithm 1 of `arXiv:2103.05829` (Eqs. (26)--(28)): trajectory invariants,
-monotonicity of `‖F(x_k)‖`, and correspondence between `alg1LiteralIter` and `updjk1Iter`.
-When a step using a frozen Jacobian `J_k ≠ J(x_k)` is rejected (`ρ_k < η_a`), `updjk1NextJac`
-refreshes `J_{k+1} = J(x_k)` whereas `alg1LiteralStep` sets `flag = false` and retains the stale
-Jacobian `J_k`; see `alg1LiteralStep_effJac_ne_updjk1_of_rejected_frozen`.
+Sections 2.3--2.4 and Algorithm 1 of `ptctrunle_R1.tex` (`arXiv:2103.05829v2`, Eqs. (26)--(28),
+`ptctrunle_R1.tex:570--723`): trajectory invariants, monotonicity of `‖F(x_k)‖`, and correspondence
+between `alg1LiteralIter` and `updjk1Iter`. When a step using a frozen Jacobian `J_k ≠ J(x_k)` is
+rejected (`ρ_k < η_a`), `updjk1NextJac` refreshes `J_{k+1} = J(x_k)` whereas `alg1LiteralStep`
+sets `flag = false` and retains the stale Jacobian `J_k`; see
+`alg1LiteralStep_effJac_ne_updjk1_of_rejected_frozen`.
 -/
 
 public section

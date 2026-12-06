@@ -45,7 +45,7 @@ This module provides the analytical strict-Jensen foundation under standard Lean
   `jensen_orthant_inequality`, `jensen_orthant_eq_iff_ae_const`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open MeasureTheory Metric Real Set

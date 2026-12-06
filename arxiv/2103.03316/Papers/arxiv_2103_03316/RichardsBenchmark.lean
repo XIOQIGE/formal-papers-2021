@@ -61,9 +61,9 @@ adaptation for uncertainty quantification* (`arXiv:2103.03316`, 2021-03-04):
 ## Source correspondence
 
 - `main.tex`:
-  - Section 4.2 (``, line 263): iterative domain-decomposition interface
+  - Section 4.2 (`main.tex` line 263): iterative domain-decomposition interface
     condition for the nonlinear Richards equation.
-  - Section 5.2 (lines 402–406): Richards benchmark parameters $L = 10$, $\psi_0 = 0$,
+  - Section 5.2 (`main.tex` lines 402–406): Richards benchmark parameters $L = 10$, $\psi_0 = 0$,
     $\psi_L = -0.35$, linear initial profile, $\mu_k = 5$, $\sigma_k = 0.5$, CV $= 0.1$,
     exponential covariance with correlation length $L / 4$.
 
@@ -87,7 +87,7 @@ section RichardsDD
 with time-dependent boundary traces `gL, gR : ℝ → ℝ`:
 `∂_t ψ - ∂_x [ K(x, ψ) (∂_x ψ + 1) ] = 0`, spatial continuity on `[xL, xR]`, temporal
 continuity at `t = 0`, `ψ(t, xL) = gL t`, `ψ(t, xR) = gR t`, and `ψ(0, x) = ψInit x` on
-`(xL, xR)` (equations `(21)`–`(22)` on a subdomain). -/
+`(xL, xR)` (equations `(22)`–`(23)` on a subdomain). -/
 def IsRichardsSolOn (I : Set ℝ) (xL xR : ℝ) (K : ℝ → ℝ → ℝ)
     (gL gR : ℝ → ℝ) (ψInit : ℝ → ℝ) (ψ : ℝ → ℝ → ℝ) : Prop :=
   (∀ t ∈ I, ContinuousOn (ψ t) (Icc xL xR)) ∧

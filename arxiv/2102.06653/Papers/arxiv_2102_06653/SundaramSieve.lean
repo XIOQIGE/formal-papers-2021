@@ -46,7 +46,7 @@ misstated `- 1` constant in Eq. (3.6).
 
 ## Source correspondence
 
-- Section 3 (``):
+- Section 3 (`Proof and development of sieve of Sundaram (DSOS)`):
   - Eqs. (3.1)–(3.3) (`i + j + 2ij = y`, `i + (2i + 1)j = y`, `u = 2i + 1`):
     `sundaramIdx`, `sundaramIdx_eq_add_mul`, `sundaramIdx_eq_add_oddVal_mul`,
     `oddVal_sundaramIdx`.
@@ -73,13 +73,14 @@ misstated `- 1` constant in Eq. (3.6).
   recovers `Nat.primesLE N` (`dsosPrimes_eq_primesLE`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2102_06653
 
 /-! ### Sundaram Index Formula and Correspondence with D1SOE -/
 
 /-- The Sieve of Sundaram index formula `i + j + 2 * i * j`. -/
+@[expose]
 def sundaramIdx (i j : ℕ) : ℕ := i + j + 2 * i * j
 
 lemma sundaramIdx_def (i j : ℕ) : sundaramIdx i j = i + j + 2 * i * j := rfl
@@ -132,6 +133,7 @@ theorem not_prime_oddVal_sundaramIdx {i j : ℕ} (hi : 1 ≤ i) (hj : 1 ≤ j) :
 
 /-- Index `y` is eliminated in the classical Sieve of Sundaram if `y = i + j + 2 * i * j` for
 some integers `1 ≤ i ≤ j`. -/
+@[expose]
 def sosEliminated (y : ℕ) : Prop :=
   ∃ i j, 1 ≤ i ∧ i ≤ j ∧ sundaramIdx i j = y
 
@@ -184,6 +186,7 @@ theorem sosEliminated_iff_d1Eliminated {l y : ℕ} (hy : y ≤ l) :
   (sosEliminated_iff_d1EliminatedAll hy).trans (d1EliminatedAll_iff_d1Eliminated l y)
 
 /-- The classical Sieve of Sundaram prime finset up to `N`. -/
+@[expose]
 def sosSetPrimes (N : ℕ) : Finset ℕ :=
   (if 2 ≤ N then {2} else ∅) ∪
     ((Finset.Icc 1 (d1Limit N)).filter fun y ↦ ¬ sosEliminated y).image oddVal
@@ -221,6 +224,7 @@ theorem sosSetPrimes_eq_primesLE (N : ℕ) : sosSetPrimes N = Nat.primesLE N := 
 /-! ### Erratum 1: Outer-Loop Cutoff in Eq. (3.6) -/
 
 /-- Real floor cutoff `⌊√(2q' + 1) / 2 - 1⌋` with the `- 1` constant offset. -/
+@[expose]
 noncomputable def dsosCutoffPaperReal (q : ℕ) : ℤ :=
   Int.floor (Real.sqrt (2 * (q : ℝ) + 1) / 2 - 1)
 
@@ -273,6 +277,7 @@ theorem erratum_dsosCutoffPaper_twenty_five :
 
 /-- Index `y` is eliminated in the developed Sieve of Sundaram (`DSOS`) if `y = sundaramIdx i j`
 for some prime index `1 ≤ i ≤ d1Cutoff q` and `j ≥ i`. -/
+@[expose]
 def dsosEliminated (q y : ℕ) : Prop :=
   ∃ i, 1 ≤ i ∧ i ≤ d1Cutoff q ∧ (oddVal i).Prime ∧ ∃ j, i ≤ j ∧ sundaramIdx i j = y
 
@@ -296,6 +301,7 @@ instance (q y : ℕ) : Decidable (dsosEliminated q y) :=
   decidable_of_iff _ (dsosEliminated_iff_d1Eliminated q y).symm
 
 /-- The set-theoretic `DSOS` prime finset up to `N`. -/
+@[expose]
 def dsosSetPrimes (N : ℕ) : Finset ℕ :=
   (if 2 ≤ N then {2} else ∅) ∪
     ((Finset.Icc 1 (d1Limit N)).filter fun y ↦ ¬ dsosEliminated (d1Limit N) y).image oddVal
@@ -331,6 +337,7 @@ theorem dsosSetPrimes_eq_primesLE (N : ℕ) : dsosSetPrimes N = Nat.primesLE N :
 
 /-- Executable boolean array for `DSOS` on `{0, ..., n_m}` using the repaired cutoff `d1Cutoff n_m`,
 marking `sundaramIdx i (i + t)` for `1 ≤ i ≤ d1Cutoff n_m` when `array[i] = false`. -/
+@[expose]
 def dsosArray (n_m : ℕ) : Array Bool :=
   let init := Array.replicate (n_m + 1) false
   (List.range (d1Cutoff n_m + 1)).foldl
@@ -368,6 +375,7 @@ theorem getElem_dsosArray_eq_false_iff {n_m i : ℕ} (hi1 : 1 ≤ i) (hi : i ≤
   exact getElem_d1soeArray_eq_false_iff hi1 hi
 
 /-- The finset of primes up to `N` extracted from `dsosArray (d1Limit N)`. -/
+@[expose]
 def dsosPrimes (N : ℕ) : Finset ℕ :=
   (if 2 ≤ N then {2} else ∅) ∪
     ((Finset.Icc 1 (d1Limit N)).filter fun i ↦ !(dsosArray (d1Limit N)).getD i true).image oddVal

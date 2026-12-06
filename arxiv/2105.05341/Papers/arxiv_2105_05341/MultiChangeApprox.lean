@@ -41,7 +41,7 @@ From `main.tex` (`arXiv:2105.05341v1`), Section 3.4:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function Set
 open scoped BigOperators
@@ -136,7 +136,7 @@ theorem abs_reconstructedParamVec_sub_le {k V N : ℕ} (hk : 1 ≤ k)
     (hτStar_last : τStar (Fin.last (k + 1)) = N) (hτStar_mono : StrictMono τStar)
     (p : Fin V → Fin (k + 1) → ℝ) (hp : ∀ j m, p j m ∈ Set.Icc (0 : ℝ) 1)
     (C : Fin k → Finset (Fin V))
-    (hC_iff : ∀ (i : Fin k) (j : Fin V), j ∈ C i ↔ p j i.castSucc ≠ p j i.succ)
+    (hC_jump : ∀ (i : Fin k) (j : Fin V), p j i.castSucc ≠ p j i.succ → j ∈ C i)
     (E : Fin V → ℕ → ℕ) (τHatSeq : Fin V → Fin k → ℕ)
     (hNonOverlap :
       seqCutMaxDev C τHatSeq τStar ⟨0, hk⟩ < τStar ⟨1, by omega⟩ ∧
@@ -352,7 +352,7 @@ theorem abs_reconstructedParamVec_sub_le {k V N : ℕ} (hk : 1 ≤ k)
     refine chain_eq_of_forall_succ_eq p j idx₁.1 idx₂.1 (by omega)
       (fun i hi1 hi2 ↦ by
         by_contra hne
-        exact hnot_mem_C i hi1 hi2 ((hC_iff i j).mpr hne))
+        exact hnot_mem_C i hi1 hi2 (hC_jump i j hne))
       ⟨hm'_lo, hm'_hi⟩ ⟨hidx₁_le, by omega⟩
   have hconc := hEmpConc j a b hab_lt hb_le_N hba_ge
   have hba_pos : (0 : ℝ) < ((b - a : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)

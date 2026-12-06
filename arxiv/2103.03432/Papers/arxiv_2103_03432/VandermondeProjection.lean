@@ -56,12 +56,12 @@ A Secret Sharing Method"* (`arXiv:2103.03432v1`).
 
 ## Source correspondence
 
-* `encodingPoly`, `encodingEval` ↔ Section IV.A, eq. (5) (`\label{eq:encoding_polynomial}`)
-* `encodeState` ↔ Section IV.A, eq. (6) (`\label{eq:rik_encoding_function}`)
-* `vandermondeRect` ↔ Section IV.C, eq. (10) (`\label{eq:Vandermonde}`)
-* `vandermondeCol` ↔ Section V.B, eq. (27) (`\label{eq:definition_v_i}`)
+* `encodingPoly`, `encodingEval` ↔ Section IV.A, eq. (5)
+* `encodeState` ↔ Section IV.A, eq. (6)
+* `vandermondeRect` ↔ Section IV.C, eq. (10)
+* `vandermondeCol` ↔ Section V.B, eq. (27)
 * `rank_vandermondeRect` ↔ Section IV.C, line 795 ($\mathrm{rank}(\Phi_i) = p_i + 1$)
-* `projCoeffMatrix`, `projEncodedMatrix` ↔ Section IV.C, eq. (9b) (`\label{eq:update_law_b}`)
+* `projCoeffMatrix`, `projEncodedMatrix` ↔ Section IV.C, eq. (9b)
   and Section V.A, line 914 ($\overline{T}_i = \Phi_i T_i$)
 * `transpose_projEncodedMatrix`, `projEncodedMatrix_mul_self`,
   `eigenvalue_projEncodedMatrix_eq_zero_or_one`,

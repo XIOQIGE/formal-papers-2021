@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xia Jiang, Xianlin Zeng, Jian Sun, Jie
    Chen, "Distributed synchronous and asynchronous algorithms for semi-definite programming with
-   diagonal constraints", arXiv:2104.00360, https://arxiv.org/abs/2104.00360. Original paper
+   diagonal constraints", arXiv:2104.00360v1, https://arxiv.org/abs/2104.00360. Original paper
    copyright (c) 2021 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,6 +13,10 @@ module
 
 public import Papers.arxiv_2104_00360.Defs
 
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linter.Style
+import Mathlib.Tactic.NormNum
+
 /-!
 # Distributed Synchronous Algorithm, Compact Equivalence, and Objective Descent
 
@@ -20,7 +24,7 @@ Formalization of the Distributed Synchronous Algorithm (DSA), its step-size cond
 equivalence with the compact Gauss–Seidel sphere iteration $h_{\mathrm{SM}}$, objective
 equivalence, and exact per-iteration objective decrease for
 *Distributed synchronous and asynchronous algorithms for semi-definite programming with diagonal
-constraints* (`arXiv:2104.00360`).
+constraints* (`arXiv:2104.00360v1`).
 
 ## Main declarations
 
@@ -34,7 +38,9 @@ constraints* (`arXiv:2104.00360`).
   `Papers.arxiv_2104_00360.dsaStep`.
 - `Papers.arxiv_2104_00360.gsCoordStep`, `Papers.arxiv_2104_00360.gsCoordDenom_pos`,
   `Papers.arxiv_2104_00360.hSMVec`, `Papers.arxiv_2104_00360.hSM`.
-- `Papers.arxiv_2104_00360.cmp_lem`, `Papers.arxiv_2104_00360.cmp_lem_iterate`,
+- `Papers.arxiv_2104_00360.Mbar_diag_zero_of_nonneg`,
+  `Papers.arxiv_2104_00360.cmp_lem_without_local_diag_counterexample`,
+  `Papers.arxiv_2104_00360.cmp_lem`, `Papers.arxiv_2104_00360.cmp_lem_iterate`,
   `Papers.arxiv_2104_00360.ques_equal`, `Papers.arxiv_2104_00360.f_decrease`,
   `Papers.arxiv_2104_00360.isCriticalPoint_iff_hSM_eq_self`,
   `Papers.arxiv_2104_00360.f_decrease_dsa`.
@@ -42,9 +48,17 @@ constraints* (`arXiv:2104.00360`).
 ## Source correspondence
 
 - `bare_jrnl.tex`:
-  `\eqref{theta_de}`, `\eqref{distri_mes_syn}`, `\eqref{vupdatesm}`, `\eqref{syn_sup}`,
-  `Algorithm \ref{algo_sum}` (DSA), `\eqref{msum}`, `Lemma \ref{cmp_lem}`,
-  `Lemma \ref{ques_equal}`, and `Lemma \ref{f_decrease}`.
+  Eqs. (5)–(9), `Algorithm 1` (DSA), Eq. (19), `Lemma 4.1`, `Lemma 4.4`, and `Lemma 4.5`.
+
+## Formalization Notes
+
+- `Lemma 4.1` (`bare_jrnl.tex:1006-1012`) and its downstream synchronous corollaries (`cmp_lem`,
+  `cmp_lem_iterate`, `ques_equal`, `f_decrease_dsa`, and `hSM_diffeo_distributed`) include the
+  local zero-diagonal hypothesis `∀ i j, d.Mbar i j j = 0`, which is implicitly used at
+  `bare_jrnl.tex:1039-1041` when dropping the `l = j` term from child messages `dsaChildMsg`
+  (Eq. (6), `bare_jrnl.tex:725`). It holds automatically when local diagonals are nonnegative
+  (`Mbar_diag_zero_of_nonneg`) and is strictly necessary in general
+  (`cmp_lem_without_local_diag_counterexample`).
 -/
 
 public section
@@ -56,9 +70,10 @@ namespace Papers.arxiv_2104_00360
 
 section StepSize
 
-/-- Valid synchronous step-size condition (`\eqref{theta_de}`): for each agent $i$ and owned
+/-- Valid synchronous step-size condition (Eq. (5)): for each agent $i$ and owned
 coordinate $j \in \mathcal{R}_{i, \mathrm{par}(i)}$, $\theta_j > 0$ and
 $\theta_j \sum_{s \in \{i\} \cup \mathrm{ch}(i)} \|\overline{M}^s_{j,:}\|_1 < 1$. -/
+@[nolint defsWithUnderscore]
 def ValidSyncStepSize {m n : ℕ} (d : AgentDecomposition m n) (θ : Fin n → ℝ) : Prop :=
   ∀ i : Fin m, ∀ j ∈ d.R_par i,
     0 < θ j ∧ θ j * (∑ s ∈ insert i (d.ch i), ∑ l : Fin n, |d.Mbar s j l|) < 1
@@ -66,10 +81,10 @@ def ValidSyncStepSize {m n : ℕ} (d : AgentDecomposition m n) (θ : Fin n → �
 theorem validSyncStepSize_def {m n : ℕ} (d : AgentDecomposition m n) (θ : Fin n → ℝ) :
     ValidSyncStepSize d θ =
       ∀ i : Fin m, ∀ j ∈ d.R_par i,
-        0 < θ j ∧ θ j * (∑ s ∈ insert i (d.ch i), ∑ l : Fin n, |d.Mbar s j l|) < 1 := by
-  rfl
+        0 < θ j ∧ θ j * (∑ s ∈ insert i (d.ch i), ∑ l : Fin n, |d.Mbar s j l|) < 1 :=
+  by rfl
 
-/-- Local-to-global matrix row aggregation (`\eqref{msum}`): for an owned coordinate
+/-- Local-to-global matrix row aggregation (Eq. (19)): for an owned coordinate
 $j \in \mathcal{R}_{i, \mathrm{par}(i)}$, summing $\overline{M}^s_{j,l}$ over $s \in \{i\} \cup
 \mathrm{ch}(i)$ recovers $M_{j,l}$. -/
 theorem sum_insert_ch_Mbar_eq_globalMatrix {m n : ℕ} (d : AgentDecomposition m n)
@@ -136,29 +151,30 @@ section DistributedAlgorithm
 
 /-- Local field $p_j^i$ accumulated by agent $i$ over off-diagonal local indices
 $l \in J_i \setminus \{j\}$. -/
+@[nolint defsWithUnderscore]
 def dsaLocalField {m n p : ℕ} (d : AgentDecomposition m n) (i : Fin m)
     (Vi : Fin n → EuclideanSpace ℝ (Fin p)) (j : Fin n) : EuclideanSpace ℝ (Fin p) :=
   ∑ l ∈ (d.J i).erase j, d.Mbar i j l • Vi l
 
 theorem dsaLocalField_def {m n p : ℕ} (d : AgentDecomposition m n) (i : Fin m)
     (Vi : Fin n → EuclideanSpace ℝ (Fin p)) (j : Fin n) :
-    dsaLocalField d i Vi j = ∑ l ∈ (d.J i).erase j, d.Mbar i j l • Vi l := by
-  rfl
+    dsaLocalField d i Vi j = ∑ l ∈ (d.J i).erase j, d.Mbar i j l • Vi l := by rfl
 
 /-- Child-to-parent message $\varpi_j^{r,i} = \sum_{l \in J_r} \overline{M}^r_{j,l} v_l^r$
-(`\eqref{distri_mes_syn}`); vanishes automatically when $j \notin J_r$. -/
+(Eq. (6)); vanishes automatically when $j \notin J_r$. -/
+@[nolint defsWithUnderscore]
 def dsaChildMsg {m n p : ℕ} (d : AgentDecomposition m n) (r : Fin m)
     (Vr : Fin n → EuclideanSpace ℝ (Fin p)) (j : Fin n) : EuclideanSpace ℝ (Fin p) :=
   ∑ l ∈ d.J r, d.Mbar r j l • Vr l
 
 theorem dsaChildMsg_def {m n p : ℕ} (d : AgentDecomposition m n) (r : Fin m)
     (Vr : Fin n → EuclideanSpace ℝ (Fin p)) (j : Fin n) :
-    dsaChildMsg d r Vr j = ∑ l ∈ d.J r, d.Mbar r j l • Vr l := by
-  rfl
+    dsaChildMsg d r Vr j = ∑ l ∈ d.J r, d.Mbar r j l • Vr l := by rfl
 
 /-- Single-coordinate update of agent $i$ for $j \in \mathcal{R}_{i,\mathrm{par}(i)}$
-(`\eqref{vupdatesm}`), together with the immediate broadcast `\eqref{syn_sup}` to every child
+(Eq. (7)), together with the immediate broadcast Eq. (9) to every child
 $k \in \mathrm{ch}(i)$ sharing $j \in J_k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def dsaVarUpdate {m n p : ℕ} (d : AgentDecomposition m n) (θ : Fin n → ℝ)
     (i : Fin m) (j : Fin n) (Vloc : Fin m → Fin n → EuclideanSpace ℝ (Fin p)) :
     Fin m → Fin n → EuclideanSpace ℝ (Fin p) :=
@@ -177,14 +193,13 @@ theorem dsaVarUpdate_def {m n p : ℕ} (d : AgentDecomposition m n) (θ : Fin n 
         let vNew := normalizeVec (Vloc i j - θ j • g)
         fun k l ↦ if l = j ∧ (k = i ∨ (k ∈ d.ch i ∧ j ∈ d.J k)) then vNew else Vloc k l
       else
-        Vloc := by
-  rfl
+        Vloc := by rfl
 
 theorem dsaVarUpdate_of_not_mem {m n p : ℕ} (d : AgentDecomposition m n) (θ : Fin n → ℝ)
     {i : Fin m} {j : Fin n} (hj : j ∉ d.R_par i)
     (Vloc : Fin m → Fin n → EuclideanSpace ℝ (Fin p)) :
     dsaVarUpdate d θ i j Vloc = Vloc := by
-  rw [dsaVarUpdate_def, ite_eq_right_iff.mpr fun h ↦ False.elim (hj h)]
+  rw [dsaVarUpdate_def d θ i j Vloc, ite_eq_right_iff.mpr fun h ↦ False.elim (hj h)]
 
 theorem dsaVarUpdate_apply_self {m n p : ℕ} (d : AgentDecomposition m n) (θ : Fin n → ℝ)
     {i : Fin m} {j : Fin n} (hj : j ∈ d.R_par i)
@@ -214,9 +229,10 @@ theorem dsaVarUpdate_apply_of_mem {m n p : ℕ} (d : AgentDecomposition m n) (θ
           θ j • (dsaLocalField d i (Vloc i) j + ∑ r ∈ d.ch i, dsaChildMsg d r (Vloc r) j))
       else
         Vloc k l := by
-  rw [dsaVarUpdate_def, ite_eq_left_iff.mpr fun h ↦ False.elim (h hj)]
+  rw [dsaVarUpdate_def d θ i j Vloc, ite_eq_left_iff.mpr fun h ↦ False.elim (h hj)]
 
-/-- Agent $i$'s inner sweep over $j = 0, \dots, n - 1$ (`Algorithm \ref{algo_sum}`). -/
+/-- Agent $i$'s inner sweep over $j = 0, \dots, n - 1$ (`Algorithm 1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def dsaAgentSweep {m n p : ℕ} (d : AgentDecomposition m n) (θ : Fin n → ℝ)
     (i : Fin m) (Vloc : Fin m → Fin n → EuclideanSpace ℝ (Fin p)) :
     Fin m → Fin n → EuclideanSpace ℝ (Fin p) :=
@@ -225,11 +241,11 @@ noncomputable def dsaAgentSweep {m n p : ℕ} (d : AgentDecomposition m n) (θ :
 theorem dsaAgentSweep_def {m n p : ℕ} (d : AgentDecomposition m n) (θ : Fin n → ℝ)
     (i : Fin m) (Vloc : Fin m → Fin n → EuclideanSpace ℝ (Fin p)) :
     dsaAgentSweep d θ i Vloc =
-      (List.finRange n).foldl (fun acc j ↦ dsaVarUpdate d θ i j acc) Vloc := by
-  rfl
+      (List.finRange n).foldl (fun acc j ↦ dsaVarUpdate d θ i j acc) Vloc := by rfl
 
-/-- One full iteration of the Distributed Synchronous Algorithm (`Algorithm \ref{algo_sum}`),
+/-- One full iteration of the Distributed Synchronous Algorithm (`Algorithm 1`),
 sweeping agents $i = m - 1, \dots, 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def dsaStep {m n p : ℕ} (d : AgentDecomposition m n) (θ : Fin n → ℝ)
     (Vloc : Fin m → Fin n → EuclideanSpace ℝ (Fin p)) :
     Fin m → Fin n → EuclideanSpace ℝ (Fin p) :=
@@ -237,8 +253,8 @@ noncomputable def dsaStep {m n p : ℕ} (d : AgentDecomposition m n) (θ : Fin n
 
 theorem dsaStep_def {m n p : ℕ} (d : AgentDecomposition m n) (θ : Fin n → ℝ)
     (Vloc : Fin m → Fin n → EuclideanSpace ℝ (Fin p)) :
-    dsaStep d θ Vloc = (List.finRange m).foldr (fun i acc ↦ dsaAgentSweep d θ i acc) Vloc := by
-  rfl
+    dsaStep d θ Vloc =
+      (List.finRange m).foldr (fun i acc ↦ dsaAgentSweep d θ i acc) Vloc := by rfl
 
 end DistributedAlgorithm
 
@@ -267,6 +283,7 @@ private lemma sum_erase_eq_sum_lt_add_sum_gt {n : ℕ} {α : Type*} [AddCommMono
 
 /-- Single-coordinate Gauss–Seidel sphere update $\psi_j(V)$ replacing coordinate $j$ by
 $\mathrm{normal}(v_j - \theta_j \sum_{l \neq j} M_{j,l} v_l)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gsCoordStep {p n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (j : Fin n) (V : Fin n → EuclideanSpace ℝ (Fin p)) :
     Fin n → EuclideanSpace ℝ (Fin p) :=
@@ -345,6 +362,7 @@ theorem norm_gsCoordStep_eq_one {p n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ} {θ
   · rw [gsCoordStep_apply_ne M θ hlj, hV l]
 
 /-- Compact Gauss–Seidel vector sweep $V \mapsto \psi_{n-1}(\cdots \psi_0(V)\cdots)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hSMVec {p n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (V : Fin n → EuclideanSpace ℝ (Fin p)) : Fin n → EuclideanSpace ℝ (Fin p) :=
   (List.finRange n).foldl (fun acc j ↦ gsCoordStep M θ j acc) V
@@ -425,7 +443,7 @@ theorem norm_hSMVec_eq_one {p n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ} {θ : Fi
   rw [hSMVec_eq_gsPrefix]
   exact norm_gsPrefix_eq_one hθ hV n le_rfl j
 
-/-- Coordinate recurrence for `hSMVec` (`\eqref{distri_mapping}`): coordinate $j$ uses updated
+/-- Coordinate recurrence for `hSMVec` (Eq. (16)): coordinate $j$ uses updated
 coordinates $l < j$ and previous coordinates $l > j$. -/
 theorem hSMVec_eq_normalizeVec {p n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (V : Fin n → EuclideanSpace ℝ (Fin p)) (j : Fin n) :
@@ -447,6 +465,7 @@ theorem hSMVec_eq_normalizeVec {p n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (θ 
     rw [gsPrefix_apply_of_le M θ V j.val (Nat.le_of_lt j.isLt) l (Nat.le_of_lt hl)]
 
 /-- Compact Gauss–Seidel map $h_{\mathrm{SM}} : (S^{p-1})^n \to (S^{p-1})^n$ on `SphereConfig`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hSM {p n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (hθ : ∀ j : Fin n, 0 < θ j ∧ θ j * (∑ l : Fin n with l ≠ j, |M j l|) < 1)
     (V : SphereConfig p n) : SphereConfig p n :=
@@ -469,7 +488,7 @@ theorem configVecs_hSM {p n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n 
   funext j
   rw [configVecs_apply, coe_hSM_apply]
 
-/-- Coordinatewise Gauss–Seidel formula for `hSM` (`\eqref{distri_mapping}`). -/
+/-- Coordinatewise Gauss–Seidel formula for `hSM` (Eq. (16)). -/
 theorem coe_hSM_eq_normalizeVec {p n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (hθ : ∀ j : Fin n, 0 < θ j ∧ θ j * (∑ l : Fin n with l ≠ j, |M j l|) < 1)
     (V : SphereConfig p n) (j : Fin n) :
@@ -732,7 +751,7 @@ private lemma dsaStep_drop_invariant {m n p : ℕ} {d : AgentDecomposition m n}
       omega
     simp only [hiff]
 
-/-- **Equivalence of DSA and compact Gauss–Seidel map (`Lemma \ref{cmp_lem}`)**:
+/-- **Equivalence of DSA and compact Gauss–Seidel map (`Lemma 4.1`)**:
 under `UniqueParentTree`, `SRIndice`, `TwoShare`, zero local diagonals, and `ValidSyncStepSize`,
 one step of `dsaStep` produces a `DistributedFeasible` configuration agreeing with `hSM` on every
 agent's local index set `J i`. -/
@@ -795,7 +814,7 @@ theorem cmp_lem_iterate {m n p : ℕ} {d : AgentDecomposition m n} {θ : Fin n �
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
     exact cmp_lem htree hSR htwo hMbar_diag hθ ih.2
 
-/-- **Objective equivalence along DSA iterates (`Lemma \ref{ques_equal}`)**:
+/-- **Objective equivalence along DSA iterates (`Lemma 4.4`)**:
 at every iteration $t$, the sum of local agent objectives equals the global Burer–Monteiro
 objective evaluated at the corresponding `hSM` iterate. -/
 theorem ques_equal {m n p : ℕ} {d : AgentDecomposition m n} {θ : Fin n → ℝ}
@@ -809,6 +828,232 @@ theorem ques_equal {m n p : ℕ} {d : AgentDecomposition m n} {θ : Fin n → �
       bmObjective d.globalMatrix
         (configVecs ((hSM d.globalMatrix θ (validSyncStepSize_globalRow_lt_one' hθ))^[t] V)) :=
   sum_localObjective_eq_bmObjective d (cmp_lem_iterate htree hSR htwo hMbar_diag hθ hagree t).2
+
+/-- When every local matrix has nonnegative diagonal (`∀ i j, 0 ≤ d.Mbar i j j`), global
+zero diagonal (`d.globalMatrix j j = 0`, in particular `AssumptionPro`) forces every local
+diagonal to vanish (`∀ i j, d.Mbar i j j = 0`). -/
+theorem Mbar_diag_zero_of_nonneg {m n : ℕ} {d : AgentDecomposition m n}
+    (hglob_diag : ∀ j : Fin n, d.globalMatrix j j = 0)
+    (hMbar_nn : ∀ i : Fin m, ∀ j : Fin n, 0 ≤ d.Mbar i j j) :
+    ∀ i : Fin m, ∀ j : Fin n, d.Mbar i j j = 0 := by
+  intro i j
+  have hsum : ∑ s : Fin m, d.Mbar s j j = 0 := by
+    rw [← d.globalMatrix_apply]
+    exact hglob_diag j
+  exact (Finset.sum_eq_zero_iff_of_nonneg fun s _ ↦ hMbar_nn s j).mp hsum i (Finset.mem_univ i)
+
+/-- Counterexample showing that the local zero-diagonal hypothesis `∀ i j, d.Mbar i j j = 0`
+cannot be dropped from `cmp_lem` (`Lemma 4.1`): cancelling signed local diagonals
+(`d.Mbar 0 1 1 = 1`, `d.Mbar 1 1 1 = -1`) can satisfy `AssumptionPro`, `UniqueParentTree`,
+`SRIndice`, `TwoShare`, and `ValidSyncStepSize`, while `dsaStep` differs from `hSM` because
+`dsaChildMsg` (Eq. (6), `bare_jrnl.tex:725`) sums over `l ∈ J r` including `l = j`. -/
+theorem cmp_lem_without_local_diag_counterexample :
+    ∃ (d : AgentDecomposition 2 3) (θ : Fin 3 → ℝ) (hθ : ValidSyncStepSize d θ)
+      (V : SphereConfig 3 3) (Vloc : Fin 2 → Fin 3 → EuclideanSpace ℝ (Fin 3)),
+      AssumptionPro d 3 ∧ UniqueParentTree d ∧ SRIndice d ∧ TwoShare d ∧
+      (∀ i : Fin 2, ∀ j ∈ d.J i, Vloc i j = (V j : EuclideanSpace ℝ (Fin 3))) ∧
+      ∃ (i : Fin 2) (j : Fin 3), j ∈ d.J i ∧
+        dsaStep d θ Vloc i j ≠
+          (hSM d.globalMatrix θ (validSyncStepSize_globalRow_lt_one' hθ) V j :
+            EuclideanSpace ℝ (Fin 3)) := by
+  let G : SimpleGraph (Fin 2) := SimpleGraph.completeGraph (Fin 2)
+  let J : Fin 2 → Finset (Fin 3) := ![{1, 2}, {0, 1}]
+  let M₀ : Matrix (Fin 3) (Fin 3) ℝ :=
+    Matrix.of ![![0, 0, 0], ![0, 1, 1 / 4], ![0, 1 / 4, 0]]
+  let M₁ : Matrix (Fin 3) (Fin 3) ℝ :=
+    Matrix.of ![![0, 1 / 4, 0], ![1 / 4, -1, 0], ![0, 0, 0]]
+  let Mbar : Fin 2 → Matrix (Fin 3) (Fin 3) ℝ := ![M₀, M₁]
+  have hconn : G.Connected := ⟨fun i j ↦ by
+    rcases eq_or_ne i j with rfl | hij
+    · exact SimpleGraph.Reachable.refl i
+    · exact SimpleGraph.Adj.reachable (by simp [G, hij])⟩
+  let d : AgentDecomposition 2 3 :=
+    { G := G
+      J := J
+      Mbar := Mbar
+      hm_lt_n := by norm_num
+      G_connected := hconn
+      overlap_adj := fun i j hij _ ↦ by simp [G, hij]
+      Mbar_symm := fun i ↦ by
+        fin_cases i <;> ext a b <;> fin_cases a <;> fin_cases b <;> simp [Mbar, M₀, M₁]
+      Mbar_support := fun i j k hjk ↦ by
+        fin_cases i <;> fin_cases j <;> fin_cases k <;> dsimp at hjk ⊢ <;>
+          simp [Mbar, M₀, M₁] <;> simp [J] at hjk
+      cover := fun j ↦ by
+        fin_cases j <;> [exact ⟨1, by simp [J]⟩; exact ⟨0, by simp [J]⟩; exact ⟨0, by simp [J]⟩] }
+  have hJ0 : d.J 0 = {1, 2} := rfl
+  have hJ1 : d.J 1 = {0, 1} := rfl
+  have hpar0 : d.parentSet 0 = ∅ := by
+    ext k; fin_cases k <;> simp [AgentDecomposition.parentSet_def]
+  have hpar1 : d.parentSet 1 = {0} := by
+    ext k; fin_cases k <;> dsimp
+    · simp only [Finset.mem_singleton, AgentDecomposition.mem_parentSet_iff, iff_true]
+      exact ⟨by decide, ⟨1, by simp [hJ0, hJ1]⟩⟩
+    · simp [AgentDecomposition.parentSet_def]
+  have htree : UniqueParentTree d := by
+    rw [uniqueParentTree_def]; intro i
+    fin_cases i <;> dsimp <;> [rw [hpar0]; rw [hpar1]] <;> simp
+  have hglob : ∀ a b, d.globalMatrix a b = M₀ a b + M₁ a b := fun a b ↦ by
+    rw [AgentDecomposition.globalMatrix_apply, Fin.sum_univ_two]; rfl
+  have hpro : AssumptionPro d 3 :=
+    { M_nonneg := fun j l ↦ by
+        rw [hglob]; fin_cases j <;> fin_cases l <;> simp [M₀, M₁]
+      M_diag_zero := fun j ↦ by
+        rw [hglob]; fin_cases j <;> simp [M₀, M₁]
+      p_gt_sqrt := by rw [Real.sqrt_lt' (by positivity)]; norm_num }
+  have hS0 : d.S_par 0 = ∅ := by rw [AgentDecomposition.S_par_def, hpar0]; simp
+  have hS1 : d.S_par 1 = {1} := by
+    rw [AgentDecomposition.S_par_def, hpar1, Finset.singleton_biUnion, hJ0, hJ1]; decide
+  have hR0 : d.R_par 0 = {1, 2} := by rw [AgentDecomposition.R_par_def, hS0, hJ0]; simp
+  have hR1 : d.R_par 1 = {0} := by rw [AgentDecomposition.R_par_def, hS1, hJ1]; decide
+  have hch0 : d.ch 0 = {1} := by
+    ext r; fin_cases r <;> dsimp
+    · simp [AgentDecomposition.ch_def]
+    · simp only [Finset.mem_singleton, AgentDecomposition.mem_ch_iff, iff_true]
+      exact ⟨by decide, ⟨1, by simp [hJ0, hJ1]⟩⟩
+  have hch1 : d.ch 1 = ∅ := by ext r; fin_cases r <;> simp [AgentDecomposition.ch_def]
+  have hMbar0 : d.Mbar 0 = M₀ := rfl
+  have hMbar1 : d.Mbar 1 = M₁ := rfl
+  have hSR : SRIndice d := by
+    rw [srIndice_def]; intro i
+    fin_cases i <;> dsimp
+    · refine ⟨fun r hr j hj l hl ↦ ?_, fun l hl q hq ↦ ?_⟩
+      · rw [hch0, Finset.mem_singleton] at hr; subst hr
+        rw [hR1, Finset.mem_singleton] at hj
+        rw [hR0, Finset.mem_insert, Finset.mem_singleton] at hl
+        rcases hl with rfl | rfl <;> rw [hj] <;> decide
+      · rw [hS0] at hq; simp at hq
+    · refine ⟨fun r hr _ _ _ _ ↦ ?_, fun l hl q hq ↦ ?_⟩
+      · rw [hch1] at hr; simp at hr
+      · rw [hR1, Finset.mem_singleton] at hl; rw [hS1, Finset.mem_singleton] at hq
+        rw [hl, hq]; decide
+  let θ : Fin 3 → ℝ := fun _ ↦ 1 / 4
+  have hθ : ValidSyncStepSize d θ := by
+    rw [validSyncStepSize_def]; intro i j hj
+    refine ⟨by norm_num [θ], ?_⟩
+    fin_cases i <;> dsimp at hj ⊢
+    · rw [hR0, Finset.mem_insert, Finset.mem_singleton] at hj
+      rw [hch0]
+      have hsub : insert (0 : Fin 2) ({1} : Finset (Fin 2)) = Finset.univ := by decide
+      rw [hsub]
+      rcases hj with rfl | rfl <;>
+        simp [θ, Fin.sum_univ_two, Fin.sum_univ_three, hMbar0, hMbar1, M₀, M₁] <;> norm_num
+    · rw [hR1, Finset.mem_singleton] at hj; rw [hch1]
+      rw [hj]; simp [θ, Fin.sum_univ_three, hMbar1, M₁]; norm_num
+  let e0 : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![(1 : ℝ), 0, 0]
+  let e1 : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![(0 : ℝ), 1, 0]
+  have he0 : ‖e0‖ = 1 := by
+    refine (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp ?_
+    rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]; norm_num [e0]
+  have he1 : ‖e1‖ = 1 := by
+    refine (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp ?_
+    rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]; norm_num [e1]
+  let v0 : SphereVec 3 := ⟨e0, by simp [he0]⟩
+  let v1 : SphereVec 3 := ⟨e1, by simp [he1]⟩
+  let V : SphereConfig 3 3 := ![v0, v0, v1]
+  let Vloc : Fin 2 → Fin 3 → EuclideanSpace ℝ (Fin 3) :=
+    fun _ j ↦ (V j : EuclideanSpace ℝ (Fin 3))
+  refine ⟨d, θ, hθ, V, Vloc, hpro, htree, hSR, twoShare_of_uniqueParent htree,
+    fun _ _ _ ↦ rfl, 0, 1, by simp [hJ0], ?_⟩
+  have hV0 : (V 0 : EuclideanSpace ℝ (Fin 3)) = e0 := rfl
+  have hV1 : (V 1 : EuclideanSpace ℝ (Fin 3)) = e0 := rfl
+  have hV2 : (V 2 : EuclideanSpace ℝ (Fin 3)) = e1 := rfl
+  have hstep1 : dsaAgentSweep d θ 1 Vloc = Vloc := by
+    rw [dsaAgentSweep_def, List.finRange_succ, List.finRange_succ, List.finRange_succ,
+      List.finRange_zero]
+    simp only [List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil]
+    change dsaVarUpdate d θ 1 2 (dsaVarUpdate d θ 1 1 (dsaVarUpdate d θ 1 0 Vloc)) = Vloc
+    rw [dsaVarUpdate_of_not_mem d θ (by rw [hR1]; simp : (2 : Fin 3) ∉ d.R_par 1),
+      dsaVarUpdate_of_not_mem d θ (by rw [hR1]; simp : (1 : Fin 3) ∉ d.R_par 1)]
+    ext k l
+    rw [dsaVarUpdate_apply_of_mem d θ (by rw [hR1]; simp)]
+    split_ifs with hkl
+    · rcases hkl with ⟨rfl, rfl | ⟨hkch, _⟩⟩
+      · have hf : dsaLocalField d 1 (Vloc 1) 0 = (1 / 4 : ℝ) • e0 := by
+          rw [dsaLocalField_def, show (d.J 1).erase 0 = {1} from by rw [hJ1]; decide,
+            Finset.sum_singleton]
+          change d.Mbar 1 0 1 • (V 1 : EuclideanSpace ℝ (Fin 3)) = (1 / 4 : ℝ) • e0
+          rw [hMbar1, hV1]; simp [M₁]
+        have hchm : (∑ r ∈ d.ch 1, dsaChildMsg d r (Vloc r) 0) = 0 := by rw [hch1, Finset.sum_empty]
+        rw [hf, hchm, add_zero]
+        have hsub_eq : Vloc 1 0 - θ 0 • ((1 / 4 : ℝ) • e0) = (15 / 16 : ℝ) • e0 := by
+          change (V 0 : EuclideanSpace ℝ (Fin 3)) - θ 0 • ((1 / 4 : ℝ) • e0) = _
+          rw [hV0]; dsimp only [θ]; rw [smul_smul]; norm_num; module
+        rw [hsub_eq, normalizeVec_def, norm_smul, he0, mul_one, Real.norm_of_nonneg (by norm_num),
+          smul_smul]; norm_num; rfl
+      · rw [hch1] at hkch; simp at hkch
+    · rfl
+  have hdsa_01 :
+      dsaStep d θ Vloc 0 1 = normalizeVec ((19 / 16 : ℝ) • e0 - (1 / 16 : ℝ) • e1) := by
+    have hfold : dsaStep d θ Vloc = dsaAgentSweep d θ 0 (dsaAgentSweep d θ 1 Vloc) := by
+      rw [dsaStep_def, List.finRange_succ, List.finRange_succ, List.finRange_zero]
+      simp [List.foldr]
+    rw [hfold, hstep1, dsaAgentSweep_def, List.finRange_succ, List.finRange_succ,
+      List.finRange_succ, List.finRange_zero]
+    simp only [List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil]
+    change dsaVarUpdate d θ 0 2 (dsaVarUpdate d θ 0 1 (dsaVarUpdate d θ 0 0 Vloc)) 0 1 = _
+    rw [dsaVarUpdate_of_not_mem d θ (by rw [hR0]; simp : (0 : Fin 3) ∉ d.R_par 0)]
+    rw [dsaVarUpdate_apply_ne d θ 0 (by decide : (1 : Fin 3) ≠ 2),
+      dsaVarUpdate_apply_self d θ (by rw [hR0]; simp)]
+    have hf : dsaLocalField d 0 (Vloc 0) 1 = (1 / 4 : ℝ) • e1 := by
+      rw [dsaLocalField_def, show (d.J 0).erase 1 = {2} from by rw [hJ0]; decide,
+        Finset.sum_singleton]
+      change d.Mbar 0 1 2 • (V 2 : EuclideanSpace ℝ (Fin 3)) = (1 / 4 : ℝ) • e1
+      rw [hMbar0, hV2]; simp [M₀]
+    have hchm : (∑ r ∈ d.ch 0, dsaChildMsg d r (Vloc r) 1) = (-3 / 4 : ℝ) • e0 := by
+      rw [hch0, Finset.sum_singleton, dsaChildMsg_def, hJ1, Finset.sum_pair (by decide)]
+      change d.Mbar 1 1 0 • (V 0 : EuclideanSpace ℝ (Fin 3)) +
+          d.Mbar 1 1 1 • (V 1 : EuclideanSpace ℝ (Fin 3)) = (-3 / 4 : ℝ) • e0
+      rw [hMbar1, hV0, hV1, show M₁ 1 0 = 1 / 4 by rfl, show M₁ 1 1 = -1 by rfl, ← add_smul]
+      norm_num
+    rw [hf, hchm]; congr 1
+    change (V 1 : EuclideanSpace ℝ (Fin 3)) - θ 1 • ((1 / 4 : ℝ) • e1 + (-3 / 4 : ℝ) • e0) = _
+    rw [hV1]; dsimp only [θ]; module
+  have hhSM_1 :
+      (hSM d.globalMatrix θ (validSyncStepSize_globalRow_lt_one' hθ) V 1 :
+        EuclideanSpace ℝ (Fin 3)) =
+        normalizeVec ((15 / 16 : ℝ) • e0 - (1 / 16 : ℝ) • e1) := by
+    have h0 :
+        (hSM d.globalMatrix θ (validSyncStepSize_globalRow_lt_one' hθ) V 0 :
+          EuclideanSpace ℝ (Fin 3)) = e0 := by
+      rw [coe_hSM_eq_normalizeVec, show (Finset.univ.filter fun l : Fin 3 ↦ l < 0) = ∅ by decide,
+        show (Finset.univ.filter fun l : Fin 3 ↦ 0 < l) = {1, 2} by decide,
+        Finset.sum_empty, zero_add, Finset.sum_pair (by decide)]
+      rw [show d.globalMatrix 0 1 = 1 / 4 by rw [hglob]; simp [M₀, M₁],
+        show d.globalMatrix 0 2 = 0 by rw [hglob]; simp [M₀, M₁], zero_smul, add_zero]
+      have hsub_eq : (V 0 : EuclideanSpace ℝ (Fin 3)) -
+          θ 0 • ((1 / 4 : ℝ) • (V 1 : EuclideanSpace ℝ (Fin 3))) = (15 / 16 : ℝ) • e0 := by
+        rw [hV0, hV1]; dsimp only [θ]; rw [smul_smul]; norm_num; module
+      rw [hsub_eq, normalizeVec_def, norm_smul, he0, mul_one, Real.norm_of_nonneg (by norm_num),
+        smul_smul]; norm_num
+    rw [coe_hSM_eq_normalizeVec, show (Finset.univ.filter fun l : Fin 3 ↦ l < 1) = {0} by decide,
+      show (Finset.univ.filter fun l : Fin 3 ↦ 1 < l) = {2} by decide,
+      Finset.sum_singleton, Finset.sum_singleton, h0]
+    rw [show d.globalMatrix 1 0 = 1 / 4 by rw [hglob]; simp [M₀, M₁],
+      show d.globalMatrix 1 2 = 1 / 4 by rw [hglob]; simp [M₀, M₁]]
+    congr 1
+    rw [hV1, hV2]; dsimp only [θ]; module
+  intro heq
+  let u1 : EuclideanSpace ℝ (Fin 3) := (19 / 16 : ℝ) • e0 - (1 / 16 : ℝ) • e1
+  let u2 : EuclideanSpace ℝ (Fin 3) := (15 / 16 : ℝ) • e0 - (1 / 16 : ℝ) • e1
+  have hcomb := congrArg (fun w : EuclideanSpace ℝ (Fin 3) ↦ 15 * w.ofLp 1 + w.ofLp 0) heq
+  rw [hdsa_01, hhSM_1] at hcomb
+  have hu1_pos : 0 < ‖u1‖ := norm_pos_iff.mpr fun h0 ↦ by
+    have h0' := congrArg (fun w : EuclideanSpace ℝ (Fin 3) ↦ w.ofLp 0) h0
+    simp [u1, e0, e1] at h0'
+  have lhs_pos : 0 < 15 * (normalizeVec u1).ofLp 1 + (normalizeVec u1).ofLp 0 := by
+    simp only [normalizeVec_apply, u1, e0, e1, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
+    change 0 < 15 * (‖u1‖⁻¹ * (19 / 16 * 0 - 1 / 16 * 1)) +
+      ‖u1‖⁻¹ * (19 / 16 * 1 - 1 / 16 * 0)
+    rw [show 15 * (‖u1‖⁻¹ * (19 / 16 * 0 - 1 / 16 * 1)) +
+        ‖u1‖⁻¹ * (19 / 16 * 1 - 1 / 16 * 0) = ‖u1‖⁻¹ * (1 / 4 : ℝ) by ring]
+    exact mul_pos (inv_pos.mpr hu1_pos) (by norm_num)
+  have rhs_zero : 15 * (normalizeVec u2).ofLp 1 + (normalizeVec u2).ofLp 0 = 0 := by
+    simp only [normalizeVec_apply, u2, e0, e1, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
+    change 15 * (‖u2‖⁻¹ * (15 / 16 * 0 - 1 / 16 * 1)) +
+      ‖u2‖⁻¹ * (15 / 16 * 1 - 1 / 16 * 0) = 0
+    ring
+  rw [hcomb, rhs_zero] at lhs_pos; exact lt_irrefl 0 lhs_pos
 
 end SynchronousEquivalence
 
@@ -976,7 +1221,7 @@ private lemma gsPrefix_bmObjective_sub {p n : ℕ} {M : Matrix (Fin n) (Fin n) �
               ∑ l : Fin n with j < l, M j l • V l)‖) / θ j) * ‖V j - hSMVec M θ V j‖ ^ 2 := by
           rw [hfinset, Finset.sum_insert hnot_mem, add_comm]
 
-/-- **Exact one-step objective decrease (`Lemma \ref{f_decrease}`, `\eqref{f_f}`)**:
+/-- **Exact one-step objective decrease (`Lemma 4.5`, Eq. (30))**:
 for symmetric $M$ with zero diagonal and valid step size $\theta$, one iteration of `hSM`
 decreases `bmObjective M` by the exact weighted squared-displacement sum. -/
 theorem f_decrease {p n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}

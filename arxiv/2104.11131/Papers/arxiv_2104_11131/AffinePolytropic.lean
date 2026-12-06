@@ -45,7 +45,7 @@ unnumbered `C(θ)` display after `(2.18)` (line 457).
   ``, eq. `(2.18)` and the unnumbered `C(θ)` display after `(2.18)` (line 457).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_11131
 
@@ -62,18 +62,18 @@ private lemma sum_fin_two {β : Type*} [AddCommMonoid β] {m : ℕ} (hm : m = 2)
 /-! ### 3. Affine Polytropic Model `(2.18)` (``) and `C(θ)` Display Analysis -/
 
 /-- Sorted inner exponents $\{\beta - 1, -1, 0\}$ for the $\eta^\theta$-block of `(2.18)`. -/
-noncomputable def polyBetaTriple (β : ℝ) : Fin 3 → ℝ :=
+@[expose] noncomputable def polyBetaTriple (β : ℝ) : Fin 3 → ℝ :=
   if β < 0 then ![β - 1, -1, 0] else if β < 1 then ![-1, β - 1, 0] else ![-1, 0, β - 1]
 
 /-- Matching coefficients of the $\eta^\theta$-block of `(2.18)` ordered with `polyBetaTriple`. -/
-noncomputable def polyAlphaTriple (θ β ν : ℝ) : Fin 3 → ℝ :=
+@[expose] noncomputable def polyAlphaTriple (θ β ν : ℝ) : Fin 3 → ℝ :=
   let c1 := 3 * (1 - ν) / (β * (β - 1) * (1 + ν))
   let c2 := 3 * (1 - ν) / (β * (1 + ν)) - 1 / (1 + θ)
   let c3 := 1 / θ - 3 * (1 - ν) / ((β - 1) * (1 + ν))
   if β < 0 then ![c1, c2, c3] else if β < 1 then ![c2, c1, c3] else ![c2, c3, c1]
 
 /-- Unique active inner index (where $\beta_i = \beta - 1 \notin \{-1, 0\}$) in `polyBetaTriple`. -/
-noncomputable def polyActiveIdx (β : ℝ) : Fin 3 :=
+@[expose] noncomputable def polyActiveIdx (β : ℝ) : Fin 3 :=
   if β < 0 then ⟨0, by decide⟩ else if β < 1 then ⟨1, by decide⟩ else ⟨2, by decide⟩
 
 private lemma polyBetaTriple_strictMono {β : ℝ} (hβ0 : β ≠ 0) (hβ1 : β ≠ 1) :
@@ -149,7 +149,8 @@ private lemma polyTriple_admissible_interval {θ β : ℝ} (hθ0 : θ ≠ 0) (h�
 
 /-- Type `(3, 1)` exponent specification of `(2.18)` (``) for $\theta < -1$ and
 $\beta \notin \{0, 1\}$. -/
-noncomputable def polytropicExponents31 (θ β : ℝ) (hθ : θ < -1) (hβ0 : β ≠ 0) (hβ1 : β ≠ 1) :
+@[expose] noncomputable def polytropicExponents31 (θ β : ℝ) (hθ : θ < -1) (hβ0 : β ≠ 0)
+    (hβ1 : β ≠ 1) :
     PowerLawExponents where
   m := 2
   hm := by decide
@@ -172,8 +173,8 @@ noncomputable def polytropicExponents31 (θ β : ℝ) (hθ : θ < -1) (hβ0 : β
   h_gt_one := ⟨⟨0, Nat.zero_lt_two⟩, by decide⟩
 
 /-- Coefficients $\alpha_{ij}$ of `(2.18)` for $\theta < -1$ (type `(3, 1)`). -/
-noncomputable def polytropicAlpha31 (θ β ν : ℝ) (hθ : θ < -1) (hβ0 : β ≠ 0) (hβ1 : β ≠ 1)
-    (j : Fin (polytropicExponents31 θ β hθ hβ0 hβ1).m) :
+@[expose] noncomputable def polytropicAlpha31 (θ β ν : ℝ) (hθ : θ < -1) (hβ0 : β ≠ 0)
+    (hβ1 : β ≠ 1) (j : Fin (polytropicExponents31 θ β hθ hβ0 hβ1).m) :
     Fin ((polytropicExponents31 θ β hθ hβ0 hβ1).n j) → ℝ :=
   fun i ↦ match j.val, i.val with
   | 0, 0 => polyAlphaTriple θ β ν ⟨0, by decide⟩
@@ -183,7 +184,8 @@ noncomputable def polytropicAlpha31 (θ β ν : ℝ) (hθ : θ < -1) (hβ0 : β 
 
 /-- Type `(1, 3)` exponent specification of `(2.18)` (``) for $\theta > -1$ and
 $\beta \notin \{0, 1\}$. -/
-noncomputable def polytropicExponents13 (θ β : ℝ) (hθ : -1 < θ) (hβ0 : β ≠ 0) (hβ1 : β ≠ 1) :
+@[expose] noncomputable def polytropicExponents13 (θ β : ℝ) (hθ : -1 < θ) (hβ0 : β ≠ 0)
+    (hβ1 : β ≠ 1) :
     PowerLawExponents where
   m := 2
   hm := by decide
@@ -206,8 +208,8 @@ noncomputable def polytropicExponents13 (θ β : ℝ) (hθ : -1 < θ) (hβ0 : β
   h_gt_one := ⟨⟨1, Nat.one_lt_two⟩, by decide⟩
 
 /-- Coefficients $\alpha_{ij}$ of `(2.18)` for $\theta > -1$ (type `(1, 3)`). -/
-noncomputable def polytropicAlpha13 (θ β ν : ℝ) (hθ : -1 < θ) (hβ0 : β ≠ 0) (hβ1 : β ≠ 1)
-    (j : Fin (polytropicExponents13 θ β hθ hβ0 hβ1).m) :
+@[expose] noncomputable def polytropicAlpha13 (θ β ν : ℝ) (hθ : -1 < θ) (hβ0 : β ≠ 0)
+    (hβ1 : β ≠ 1) (j : Fin (polytropicExponents13 θ β hθ hβ0 hβ1).m) :
     Fin ((polytropicExponents13 θ β hθ hβ0 hβ1).n j) → ℝ :=
   fun i ↦ match j.val, i.val with
   | 0, _ => 1 / (1 + θ)
@@ -216,12 +218,15 @@ noncomputable def polytropicAlpha13 (θ β ν : ℝ) (hθ : -1 < θ) (hβ0 : β 
   | _, _ => polyAlphaTriple θ β ν ⟨2, by decide⟩
 
 private lemma poly31_activeInner_zero (θ β : ℝ) (hθ : θ < -1) (hβ0 : β ≠ 0) (hβ1 : β ≠ 1) :
-    activeInner (polytropicExponents31 θ β hθ hβ0 hβ1) ⟨0, Nat.zero_lt_two⟩ = {polyActiveIdx β} :=
-  polyBetaTriple_filter_active hβ0 hβ1
+    activeInner (polytropicExponents31 θ β hθ hβ0 hβ1) ⟨0, Nat.zero_lt_two⟩ =
+      {polyActiveIdx β} := by
+  rw [activeInner_def]
+  exact polyBetaTriple_filter_active hβ0 hβ1
 
 private lemma poly13_activeInner_one (θ β : ℝ) (hθ : -1 < θ) (hβ0 : β ≠ 0) (hβ1 : β ≠ 1) :
-    activeInner (polytropicExponents13 θ β hθ hβ0 hβ1) ⟨1, Nat.one_lt_two⟩ = {polyActiveIdx β} :=
-  polyBetaTriple_filter_active hβ0 hβ1
+    activeInner (polytropicExponents13 θ β hθ hβ0 hβ1) ⟨1, Nat.one_lt_two⟩ = {polyActiveIdx β} := by
+  rw [activeInner_def]
+  exact polyBetaTriple_filter_active hβ0 hβ1
 
 /-- `(2.18)` for $\theta < -1$ has unique active outer block $q = 0$. -/
 theorem polytropic31_activeOuter (θ β : ℝ) (hθ : θ < -1) (hβ0 : β ≠ 0) (hβ1 : β ≠ 1) :
@@ -333,6 +338,7 @@ theorem polytropic13_powerLawLinearSystem {θ β ν : ℝ} (hθ : -1 < θ) (hθ0
 /-- `(2.18)` is admissible (Definition 1) for every $\theta < -1$ and $\beta \notin \{0, 1\}$. -/
 theorem polytropic31_isAdmissiblePowerLaw {θ β : ℝ} (hθ : θ < -1) (hβ0 : β ≠ 0) (hβ1 : β ≠ 1) :
     IsAdmissiblePowerLaw (polytropicExponents31 θ β hθ hβ0 hβ1) := by
+  rw [isAdmissiblePowerLaw_iff]
   obtain ⟨V, hV, hmem⟩ := polyTriple_admissible_interval (by linarith) (by linarith) hβ0 hβ1
   refine ⟨V, hV, fun ν hν ↦ ⟨polytropicAlpha31 θ β ν hθ hβ0 hβ1, fun j i ↦ ?_,
     polytropic31_powerLawLinearSystem hθ hβ0 hβ1 (hmem ν hν).1⟩⟩
@@ -346,6 +352,7 @@ $\beta \notin \{0, 1\}$. -/
 theorem polytropic13_isAdmissiblePowerLaw {θ β : ℝ} (hθ : -1 < θ) (hθ0 : θ ≠ 0)
     (hβ0 : β ≠ 0) (hβ1 : β ≠ 1) :
     IsAdmissiblePowerLaw (polytropicExponents13 θ β hθ hβ0 hβ1) := by
+  rw [isAdmissiblePowerLaw_iff]
   obtain ⟨V, hV, hmem⟩ := polyTriple_admissible_interval hθ0 (by linarith) hβ0 hβ1
   refine ⟨V, hV, fun ν hν ↦ ⟨polytropicAlpha13 θ β ν hθ hβ0 hβ1, fun j i ↦ ?_,
     polytropic13_powerLawLinearSystem hθ hθ0 hβ0 hβ1 (hmem ν hν).1⟩⟩
@@ -548,8 +555,11 @@ theorem polytropic_paper_eq214_erratum :
   have hC_pos : 0 < affineC (powerAHat e 1 α) (powerBHat e 1 α) (-1 / 2) :=
     (polytropic13_affineC_neg_one_pos_iff one_pos (by norm_num) (by norm_num)
       (by norm_num) hθ_out).mpr (by norm_num)
-  have hc_pos : 0 < c := mul_pos (mul_pos (Real.rpow_pos_of_pos (by positivity) _)
-    (Real.rpow_pos_of_pos (by norm_num) _)) (Real.rpow_pos_of_pos hC_pos _)
+  have hc_pos : 0 < c := by
+    rw [show c = affineCoeff 1 1 (-1 / 2) (affineC (powerAHat e 1 α) (powerBHat e 1 α) (-1 / 2))
+      from rfl, affineCoeff_def]
+    exact mul_pos (mul_pos (Real.rpow_pos_of_pos (by positivity) _)
+      (Real.rpow_pos_of_pos (by norm_num) _)) (Real.rpow_pos_of_pos hC_pos _)
   have haff : IsAffineConstitutive (powerAHat e 1 α) (powerBHat e 1 α) 1 1 c (-4 / 3) := by
     rw [propsim_iff (polytropic13_activeOuter (-1 / 2) (-1) (by norm_num) (by norm_num)
       (by norm_num)) 1 α one_pos one_pos hc_pos (by norm_num)]

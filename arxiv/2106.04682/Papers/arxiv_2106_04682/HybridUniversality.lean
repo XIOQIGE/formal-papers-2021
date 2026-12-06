@@ -26,11 +26,12 @@ Formalization of Section 4.4 of *Bayesian Optimization over Hybrid Spaces*
 (`arXiv:2106.04682v1`), building on `Papers.arxiv_2106_04682.AdditiveKernel` and
 `Papers.arxiv_2106_04682.HyBOAlgorithm` under standard Lean axioms:
 
-1. **Tensor-product permanence of universal kernels (Lemma 4.2, ``)**:
+1. **Tensor-product permanence of universal kernels
+   (Lemma 4.2, `files/technical_section.tex:164-173`)**:
    `Papers.arxiv_2106_04682.isUniversalKernel_tensorProd` proves that the product of two universal
    kernels on compact Hausdorff spaces is universal on their Cartesian product.
 2. **Universality of the additive hybrid diffusion kernel (Theorem 4.1,
-   ``)**:
+   `files/technical_section.tex:160-162`)**:
    `Papers.arxiv_2106_04682.isUniversalKernel_additiveHybridKernel` establishes universality on
    `(∀ i : Fin m, α i) × Xc` for arbitrary finite categorical products, arbitrary compact subsets
    `Xc ⊆ EuclideanSpace ℝ (Fin n)`, arbitrary `β : Fin m → ℝ`, `θ (m + n) ≠ 0`, and `σ j ≠ 0`,
@@ -42,8 +43,10 @@ Formalization of Section 4.4 of *Bayesian Optimization over Hybrid Spaces*
    `Papers.arxiv_2106_04682.additiveHybridKernel_isStrictlyPosDef` proves strict positive
    definiteness on all finite pairwise-distinct hybrid configurations whenever `1 ≤ m + n`,
    `θ (m + n) ≠ 0`, and `∀ j, σ j ≠ 0`;
-   `Papers.arxiv_2106_04682.not_isUniversalKernel_additiveHybridKernel_zero_top` witnesses failure
-   of universality when `θ (m + n) = 0`; and
+   `Papers.arxiv_2106_04682.not_isUniversalKernel_additiveHybridKernel_zero_top`,
+   `Papers.arxiv_2106_04682.not_isUniversalKernel_additiveHybridKernel_zero_dim`, and
+   `Papers.arxiv_2106_04682.not_isUniversalKernel_additiveHybridKernel_zero_sigma` witness failure
+   of universality when `θ (m + n) = 0`, `m + n = 0`, or `σ j = 0`; and
    `Papers.arxiv_2106_04682.hybo_intended_domain_witness` jointly inhabits the intended domain
    `{0, 1}² × closedBall 0 1 ⊆ ℝ²` together with GP Gram positive definiteness and posterior
    variance nonnegativity.
@@ -56,18 +59,28 @@ Formalization of Section 4.4 of *Bayesian Optimization over Hybrid Spaces*
 * `Papers.arxiv_2106_04682.isUniversalKernel_additiveHybridKernel_cont_bool`
 * `Papers.arxiv_2106_04682.additiveHybridKernel_isStrictlyPosDef`
 * `Papers.arxiv_2106_04682.not_isUniversalKernel_additiveHybridKernel_zero_top`
+* `Papers.arxiv_2106_04682.not_isUniversalKernel_additiveHybridKernel_zero_dim`
+* `Papers.arxiv_2106_04682.not_isUniversalKernel_additiveHybridKernel_zero_sigma`
 * `Papers.arxiv_2106_04682.hybo_intended_domain_witness`
 
 ## Source correspondence
 
 * `files/technical_section.tex` (`arXiv:2106.04682v1`):
-  - Lemma 4.2 (line 164, ``):
+  - Lemma 4.2 (lines 164–173):
     `Papers.arxiv_2106_04682.isUniversalKernel_tensorProd`.
-  - Theorem 4.1 (line 160, ``):
+  - Theorem 4.1 (lines 160–162):
     `Papers.arxiv_2106_04682.isUniversalKernel_additiveHybridKernel`,
     `Papers.arxiv_2106_04682.isUniversalKernel_additiveHybridKernel_bool`,
     `Papers.arxiv_2106_04682.isUniversalKernel_additiveHybridKernel_cont_bool`,
     `Papers.arxiv_2106_04682.additiveHybridKernel_isStrictlyPosDef`.
+
+## Formalization Notes
+
+* Theorem 4.1 (`files/technical_section.tex:160-175`) tacitly assumes `1 ≤ m + n`, `θ (m + n) ≠ 0`,
+  and `∀ j, σ j ≠ 0`; all three nondegeneracy hypotheses are explicit in the Lean signatures and
+  proved sharp by `not_isUniversalKernel_additiveHybridKernel_zero_dim`,
+  `not_isUniversalKernel_additiveHybridKernel_zero_top`, and
+  `not_isUniversalKernel_additiveHybridKernel_zero_sigma`.
 -/
 
 public section
@@ -97,7 +110,7 @@ private lemma posSemidef_finset_sum {ι X : Type*} (s : Finset ι)
     exact (hK i (Finset.mem_insert_self i s)).add
       (ih fun j hj ↦ hK j (Finset.mem_insert_of_mem hj))
 
-/-- **Tensor product of universal kernels** (`Lemma 4.2`, line 164, ``):
+/-- **Tensor product of universal kernels** (`Lemma 4.2`, `files/technical_section.tex:164-173`):
 on compact Hausdorff spaces `X_I` and `X_J`, the product of two universal real kernels `k_I` and
 `k_J` is universal on `X_I × X_J`. -/
 theorem isUniversalKernel_tensorProd {XI XJ : Type*} [TopologicalSpace XI] [CompactSpace XI]
@@ -107,21 +120,24 @@ theorem isUniversalKernel_tensorProd {XI XJ : Type*} [TopologicalSpace XI] [Comp
     TauCeti.IsUniversalKernel (fun p q : XI × XJ ↦ kI p.1 q.1 * kJ p.2 q.2) :=
   hkI.prod hkJ
 
+private lemma isCompact_finOne_Icc (a b : ℝ) :
+    IsCompact {x : EuclideanSpace ℝ (Fin 1) | x 0 ∈ Set.Icc a b} := by
+  let e : EuclideanSpace ℝ (Fin 1) ≃ₜ ℝ :=
+    { toFun := fun x ↦ x 0
+      invFun := fun r ↦ WithLp.toLp 2 fun _ ↦ r
+      left_inv := fun x ↦ by ext i; fin_cases i; rfl
+      right_inv := fun _ ↦ rfl
+      continuous_toFun := PiLp.continuous_apply 2 _ 0
+      continuous_invFun := (PiLp.continuous_toLp 2 _).comp (continuous_pi fun _ ↦ continuous_id) }
+  change IsCompact (e ⁻¹' Set.Icc a b)
+  rw [e.isCompact_preimage]
+  exact isCompact_Icc
+
 private lemma isUniversalKernel_rbfCoordKernel_Icc (a b : ℝ) {σ₀ : ℝ} (hσ : σ₀ ≠ 0) :
     TauCeti.IsUniversalKernel (fun u v : Set.Icc a b ↦
       rbfCoordKernel (fun _ : Fin 1 ↦ σ₀) 0 u v) := by
   let Xc : Set (EuclideanSpace ℝ (Fin 1)) := {x | x 0 ∈ Set.Icc a b}
-  have hXc_comp : IsCompact Xc := by
-    let e : EuclideanSpace ℝ (Fin 1) ≃ₜ ℝ :=
-      { toFun := fun x ↦ x 0
-        invFun := fun r ↦ WithLp.toLp 2 fun _ ↦ r
-        left_inv := fun x ↦ by ext i; fin_cases i; rfl
-        right_inv := fun r ↦ rfl
-        continuous_toFun := PiLp.continuous_apply 2 _ 0
-        continuous_invFun := (PiLp.continuous_toLp 2 _).comp (continuous_pi fun _ ↦ continuous_id) }
-    have himg : Xc = e ⁻¹' Set.Icc a b := rfl
-    rw [himg, e.isCompact_preimage]
-    exact isCompact_Icc
+  have hXc_comp : IsCompact Xc := isCompact_finOne_Icc a b
   have huniv_eucl := isUniversalKernel_rbfKernel hXc_comp hσ
   let homeo : Set.Icc a b ≃ₜ Xc :=
     { toFun := fun u ↦ ⟨WithLp.toLp 2 fun _ ↦ (u : ℝ), u.2⟩
@@ -242,8 +258,8 @@ private lemma additiveHybridKernel_isUniversalKernel_box {m n : ℕ} (hm_n : 1 �
     rw [hIcc, Finset.sum_insert (by simp only [Finset.mem_Icc]; omega), add_comm]
   rwa [← hsplit]
 
-/-- **Universality of the additive hybrid diffusion kernel** (`Theorem 4.1`, line 160,
-``) on arbitrary finite categorical products times arbitrary
+/-- **Universality of the additive hybrid diffusion kernel** (`Theorem 4.1`,
+`files/technical_section.tex:160-162`) on arbitrary finite categorical products times arbitrary
 compact subsets of `ℝⁿ`: whenever `1 ≤ m + n`, `θ (m + n) ≠ 0`, and `∀ j, σ j ≠ 0`,
 `Papers.arxiv_2106_04682.additiveHybridKernel θ β σ` is universal on `(∀ i, α i) × Xc` for every
 `β : Fin m → ℝ`. -/
@@ -326,7 +342,7 @@ theorem isUniversalKernel_additiveHybridKernel {m n : ℕ} (hm_n : 1 ≤ m + n)
   rwa [← heq]
 
 /-- **Universality of the additive hybrid diffusion kernel on binary-continuous spaces**
-`{0, 1}^m × Xc` (`Theorem 4.1`, line 160, ``): for `1 ≤ m + n`,
+`{0, 1}^m × Xc` (`Theorem 4.1`, `files/technical_section.tex:160-162`): for `1 ≤ m + n`,
 compact `Xc ⊆ EuclideanSpace ℝ (Fin n)`, `θ (m + n) ≠ 0`, `β : Fin m → ℝ`, and `∀ j, σ j ≠ 0`,
 `Papers.arxiv_2106_04682.additiveHybridKernel θ β σ` is universal on `(Fin m → Bool) × Xc`. -/
 theorem isUniversalKernel_additiveHybridKernel_bool {m n : ℕ} (hm_n : 1 ≤ m + n)
@@ -341,7 +357,7 @@ theorem isUniversalKernel_additiveHybridKernel_bool {m n : ℕ} (hm_n : 1 ≤ m 
   isUniversalKernel_additiveHybridKernel (α := fun _ ↦ Bool) hm_n hXc hθ β hσ
 
 /-- **Universality of the additive hybrid diffusion kernel in continuous-first factor order**
-`Xc × {0, 1}^m` (`Theorem 4.1`, line 160, ``): for `1 ≤ m + n`,
+`Xc × {0, 1}^m` (`Theorem 4.1`, `files/technical_section.tex:160-162`): for `1 ≤ m + n`,
 compact `Xc ⊆ EuclideanSpace ℝ (Fin n)`, `θ (m + n) ≠ 0`, `β : Fin m → ℝ`, and `∀ j, σ j ≠ 0`,
 `Papers.arxiv_2106_04682.additiveHybridKernel θ β σ` is universal on `Xc × (Fin m → Bool)`. -/
 theorem isUniversalKernel_additiveHybridKernel_cont_bool {m n : ℕ} (hm_n : 1 ≤ m + n)
@@ -451,7 +467,7 @@ private lemma posDef_of_prod_discrete_rbf {m n : ℕ} {α : Fin m → Type*} [�
     exact heq_sub ▸ hsub
 
 /-- **Strict positive definiteness of the additive hybrid diffusion kernel**
-(`Theorem 4.1`, line 160, ``) on
+(`Theorem 4.1`, `files/technical_section.tex:160-162`) on
 `(∀ i, α i) × EuclideanSpace ℝ (Fin n)`: whenever `1 ≤ m + n`, `θ (m + n) ≠ 0`, and
 `∀ j, σ j ≠ 0`, `Papers.arxiv_2106_04682.additiveHybridKernel θ β σ` is strictly positive definite
 on every finite pairwise-distinct sample configuration for every `β : Fin m → ℝ`. -/
@@ -500,17 +516,7 @@ theorem not_isUniversalKernel_additiveHybridKernel_zero_top :
           additiveHybridKernel θ β σ (x.1, (x.2 : EuclideanSpace ℝ (Fin 1)))
             (y.1, (y.2 : EuclideanSpace ℝ (Fin 1)))) := by
   intro Xc θ β σ
-  have hXc_comp : IsCompact Xc := by
-    let e : EuclideanSpace ℝ (Fin 1) ≃ₜ ℝ :=
-      { toFun := fun x ↦ x 0
-        invFun := fun r ↦ WithLp.toLp 2 fun _ ↦ r
-        left_inv := fun x ↦ by ext i; fin_cases i; rfl
-        right_inv := fun r ↦ rfl
-        continuous_toFun := PiLp.continuous_apply 2 _ 0
-        continuous_invFun := (PiLp.continuous_toLp 2 _).comp (continuous_pi fun _ ↦ continuous_id) }
-    change IsCompact (e ⁻¹' Set.Icc (0 : ℝ) 1)
-    rw [e.isCompact_preimage]
-    exact isCompact_Icc
+  have hXc_comp : IsCompact Xc := isCompact_finOne_Icc 0 1
   have hXc_ne : Xc.Nonempty := ⟨0, by simp [Xc]⟩
   refine ⟨hXc_comp, hXc_ne, ?_⟩
   have : CompactSpace Xc := isCompact_iff_compactSpace.mp hXc_comp
@@ -610,6 +616,129 @@ theorem not_isUniversalKernel_additiveHybridKernel_zero_top :
   rw [heval1, abs_one] at hbound
   norm_num at hbound
 
+/-- **Sharpness witness for `1 ≤ m + n`**: when `m = 0` and `n = 0`, the additive hybrid
+kernel sums over the empty range `Finset.Icc 1 0 = ∅` and vanishes identically, failing
+universality on the nonempty compact space `(Fin 0 → Bool) × Set.univ`. -/
+theorem not_isUniversalKernel_additiveHybridKernel_zero_dim :
+    let Xc : Set (EuclideanSpace ℝ (Fin 0)) := Set.univ
+    let θ : ℕ → ℝ := fun _ ↦ 1
+    let β : Fin 0 → ℝ := Fin.elim0
+    let σ : Fin 0 → ℝ := Fin.elim0
+    IsCompact Xc ∧ Xc.Nonempty ∧
+      ¬ TauCeti.IsUniversalKernel
+        (fun x y : (Fin 0 → Bool) × Xc ↦
+          additiveHybridKernel θ β σ (x.1, (x.2 : EuclideanSpace ℝ (Fin 0)))
+            (y.1, (y.2 : EuclideanSpace ℝ (Fin 0)))) := by
+  intro Xc θ β σ
+  have hXc_comp : IsCompact Xc := isCompact_univ
+  have hXc_ne : Xc.Nonempty := ⟨0, Set.mem_univ _⟩
+  refine ⟨hXc_comp, hXc_ne, ?_⟩
+  have : CompactSpace Xc := isCompact_iff_compactSpace.mp hXc_comp
+  intro huniv
+  let K : (Fin 0 → Bool) × Xc → (Fin 0 → Bool) × Xc → ℝ := fun x y ↦
+    additiveHybridKernel θ β σ (x.1, (x.2 : EuclideanSpace ℝ (Fin 0)))
+      (y.1, (y.2 : EuclideanSpace ℝ (Fin 0)))
+  have hK0 : ∀ x y, K x y = 0 := by
+    intro x y
+    simp [K, additiveHybridKernel_def]
+  have hspan0 : ∀ f ∈ Submodule.span ℝ {h : C((Fin 0 → Bool) × Xc, ℝ) | ∃ x, ⇑h = K x},
+      f (Fin.elim0, ⟨0, Set.mem_univ _⟩) = 0 := by
+    intro f hf
+    induction hf using Submodule.span_induction with
+    | mem g hg =>
+      obtain ⟨x, hgx⟩ := hg
+      rw [congrFun hgx _, hK0]
+    | zero => simp
+    | add g₁ g₂ _ _ ih₁ ih₂ => simp [ih₁, ih₂]
+    | smul r g _ ih => simp [ih]
+  have hdense := (TauCeti.isUniversalKernel_def K).mp huniv
+  obtain ⟨f, hf_mem, hf_dist⟩ :=
+    Metric.mem_closure_iff.mp (hdense.closure_eq ▸ Set.mem_univ (1 : C((Fin 0 → Bool) × Xc, ℝ)))
+      (1 / 2 : ℝ) (by norm_num)
+  have hpt := (ContinuousMap.dist_lt_iff (by norm_num)).mp
+    hf_dist (Fin.elim0, ⟨0, Set.mem_univ _⟩)
+  rw [Real.dist_eq, ContinuousMap.one_apply, hspan0 f hf_mem, sub_zero, abs_one] at hpt
+  norm_num at hpt
+
+/-- **Sharpness witness for `∀ j, σ j ≠ 0`**: on `{0, 1} × [0, 1]` (`m = 1, n = 1`) with
+`θ ≡ 1`, `β ≡ 1`, and `σ 0 = 0`, the continuous coordinate kernel vanishes identically
+(`1 / 0 = 0`), so every kernel section is constant in the continuous variable and fails
+universality. -/
+theorem not_isUniversalKernel_additiveHybridKernel_zero_sigma :
+    let Xc : Set (EuclideanSpace ℝ (Fin 1)) := {x | x 0 ∈ Set.Icc (0 : ℝ) 1}
+    let θ : ℕ → ℝ := fun _ ↦ 1
+    let β : Fin 1 → ℝ := fun _ ↦ 1
+    let σ : Fin 1 → ℝ := fun _ ↦ 0
+    IsCompact Xc ∧ Xc.Nonempty ∧
+      ¬ TauCeti.IsUniversalKernel
+        (fun x y : (Fin 1 → Bool) × Xc ↦
+          additiveHybridKernel θ β σ (x.1, (x.2 : EuclideanSpace ℝ (Fin 1)))
+            (y.1, (y.2 : EuclideanSpace ℝ (Fin 1)))) := by
+  intro Xc θ β σ
+  have hXc_comp : IsCompact Xc := isCompact_finOne_Icc 0 1
+  have hXc_ne : Xc.Nonempty := ⟨0, by simp [Xc]⟩
+  refine ⟨hXc_comp, hXc_ne, ?_⟩
+  have : CompactSpace Xc := isCompact_iff_compactSpace.mp hXc_comp
+  intro huniv
+  let b₀ : Fin 1 → Bool := fun _ ↦ false
+  let c₀ : Xc := ⟨0, by simp [Xc]⟩
+  let c₁ : Xc := ⟨WithLp.toLp 2 fun _ ↦ 1, by simp [Xc]⟩
+  let x₀ : (Fin 1 → Bool) × Xc := (b₀, c₀)
+  let x₁ : (Fin 1 → Bool) × Xc := (b₀, c₁)
+  let K : (Fin 1 → Bool) × Xc → (Fin 1 → Bool) × Xc → ℝ := fun x y ↦
+    additiveHybridKernel θ β σ (x.1, (x.2 : EuclideanSpace ℝ (Fin 1)))
+      (y.1, (y.2 : EuclideanSpace ℝ (Fin 1)))
+  have hrbf0 : ∀ u v : ℝ, rbfCoordKernel σ 0 u v = 0 := fun u v ↦ by
+    simp [rbfCoordKernel_def, σ]
+  have hK_eq : ∀ x : (Fin 1 → Bool) × Xc, K x x₀ = K x x₁ := by
+    intro x
+    have hIcc : Finset.Icc 1 (1 + 1) = {1, 2} := by decide
+    have h1 : (Finset.univ : Finset (Fin 2)).powersetCard 1 = {{0}, {1}} := by decide
+    have h2 : (Finset.univ : Finset (Fin 2)).powersetCard 2 = {Finset.univ} := by decide
+    have hval : ∀ y : (Fin 1 → Bool) × Xc,
+        K x y = discreteCoordKernel (fun _ ↦ Bool) β 0 (x.1 0) (y.1 0) := by
+      intro y
+      rw [show K x y = additiveHybridKernel θ β σ (x.1, (x.2 : EuclideanSpace ℝ (Fin 1)))
+          (y.1, (y.2 : EuclideanSpace ℝ (Fin 1))) from rfl,
+        additiveHybridKernel_def, hIcc, Finset.sum_pair (by decide : (1 : ℕ) ≠ 2),
+        additiveOrderKernel_def, additiveOrderKernel_def]
+      simp only [θ, one_pow, one_mul]
+      rw [h1, h2, Finset.sum_pair (by decide : ({0} : Finset (Fin 2)) ≠ {1}),
+        Finset.sum_singleton, Finset.prod_singleton, Finset.prod_singleton,
+        Fin.prod_univ_two,
+        show (0 : Fin (1 + 1)) = Fin.castAdd 1 0 from rfl,
+        show (1 : Fin (1 + 1)) = Fin.natAdd 1 0 from rfl,
+        baseKernel_castAdd, baseKernel_natAdd, hrbf0, add_zero, mul_zero, add_zero]
+    rw [hval x₀, hval x₁]
+  have hspan_eq : ∀ f ∈ Submodule.span ℝ {h : C((Fin 1 → Bool) × Xc, ℝ) | ∃ x, ⇑h = K x},
+      f x₀ = f x₁ := by
+    intro f hf
+    induction hf using Submodule.span_induction with
+    | mem g hg =>
+      obtain ⟨x, hgx⟩ := hg
+      rw [congrFun hgx x₀, congrFun hgx x₁, hK_eq x]
+    | zero => simp
+    | add g₁ g₂ _ _ ih₁ ih₂ => simp [ih₁, ih₂]
+    | smul r g _ ih => simp [ih]
+  let target : C((Fin 1 → Bool) × Xc, ℝ) :=
+    { toFun := fun p ↦ (p.2 : EuclideanSpace ℝ (Fin 1)) 0
+      continuous_toFun :=
+        (PiLp.continuous_apply 2 _ 0).comp (continuous_subtype_val.comp continuous_snd) }
+  have hdense := (TauCeti.isUniversalKernel_def K).mp huniv
+  obtain ⟨f, hf_mem, hf_dist⟩ :=
+    Metric.mem_closure_iff.mp (hdense.closure_eq ▸ Set.mem_univ target) (1 / 4 : ℝ) (by norm_num)
+  have h0 := (ContinuousMap.dist_lt_iff (by norm_num)).mp hf_dist x₀
+  have h1 := (ContinuousMap.dist_lt_iff (by norm_num)).mp hf_dist x₁
+  rw [Real.dist_eq] at h0 h1
+  have ht0 : target x₀ = 0 := by simp [target, x₀, c₀]
+  have ht1 : target x₁ = 1 := by simp [target, x₁, c₁]
+  rw [ht0, zero_sub, abs_neg, hspan_eq f hf_mem] at h0
+  rw [ht1] at h1
+  have htri : |(1 : ℝ)| ≤ |1 - f x₁| + |f x₁| := by
+    simpa using abs_add_le (1 - f x₁) (f x₁)
+  rw [abs_one] at htri
+  linarith
+
 /-- **Joint intended-domain non-vacuity witness**: on `{0, 1}² × closedBall 0 1 ⊆ ℝ²`
 (`m = 2`, `n = 2`, non-degenerate `2`-dimensional discrete and continuous components, `θ ≡ 1`,
 `β ≡ 1`, `σ ≡ 1`), all hypotheses of
@@ -621,34 +750,55 @@ theorem not_isUniversalKernel_additiveHybridKernel_zero_top :
 `Papers.arxiv_2106_04682.gpPosteriorVar_nonneg` are jointly satisfied on a concrete 2-point
 hybrid observation design. -/
 theorem hybo_intended_domain_witness :
-    let Xc : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 1
-    let θ : ℕ → ℝ := fun _ ↦ 1
-    let β : Fin 2 → ℝ := fun _ ↦ 1
-    let σ : Fin 2 → ℝ := fun _ ↦ 1
-    let K := additiveHybridKernel (α := fun _ : Fin 2 ↦ Bool) θ β σ
-    let xs : Fin 2 → (Fin 2 → Bool) × EuclideanSpace ℝ (Fin 2) :=
-      ![(fun _ ↦ false, 0), (fun _ ↦ true, 0)]
-    let x₀ : (Fin 2 → Bool) × EuclideanSpace ℝ (Fin 2) := (fun i ↦ i = 0, 0)
-    IsCompact Xc ∧ Xc.Nonempty ∧ (1 ≤ 2 + 2) ∧ (θ (2 + 2) ≠ 0) ∧ (∀ j, σ j ≠ 0) ∧
+    IsCompact (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1) ∧
+      (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1).Nonempty ∧
+      (1 ≤ 2 + 2) ∧ ((fun _ : ℕ ↦ (1 : ℝ)) (2 + 2) ≠ 0) ∧
+      (∀ j : Fin 2, (fun _ : Fin 2 ↦ (1 : ℝ)) j ≠ 0) ∧
       TauCeti.IsUniversalKernel
-        (fun x y : (Fin 2 → Bool) × Xc ↦
-          K (x.1, (x.2 : EuclideanSpace ℝ (Fin 2))) (y.1, (y.2 : EuclideanSpace ℝ (Fin 2)))) ∧
+        (fun x y : (Fin 2 → Bool) × Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1 ↦
+          @additiveHybridKernel 2 2 (fun _ : Fin 2 ↦ Bool) _ _
+            (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 1)
+            (x.1, (x.2 : EuclideanSpace ℝ (Fin 2)))
+            (y.1, (y.2 : EuclideanSpace ℝ (Fin 2)))) ∧
       TauCeti.IsUniversalKernel
-        (fun x y : Xc × (Fin 2 → Bool) ↦
-          K (x.2, (x.1 : EuclideanSpace ℝ (Fin 2))) (y.2, (y.1 : EuclideanSpace ℝ (Fin 2)))) ∧
-      Matrix.IsStrictlyPosDef K ∧
-      (gpGramMatrix K xs 1).PosDef ∧
-      0 ≤ gpPosteriorVar K xs 1 x₀ := by
-  intro Xc θ β σ K xs x₀
+        (fun x y : Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1 × (Fin 2 → Bool) ↦
+          @additiveHybridKernel 2 2 (fun _ : Fin 2 ↦ Bool) _ _
+            (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 1)
+            (x.2, (x.1 : EuclideanSpace ℝ (Fin 2)))
+            (y.2, (y.1 : EuclideanSpace ℝ (Fin 2)))) ∧
+      Matrix.IsStrictlyPosDef
+        (@additiveHybridKernel 2 2 (fun _ : Fin 2 ↦ Bool) _ _
+          (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 1)) ∧
+      (gpGramMatrix
+        (@additiveHybridKernel 2 2 (fun _ : Fin 2 ↦ Bool) _ _
+          (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 1))
+        ![(fun _ ↦ false, (0 : EuclideanSpace ℝ (Fin 2))),
+          (fun _ ↦ true, (0 : EuclideanSpace ℝ (Fin 2)))]
+        1).PosDef ∧
+      0 ≤ gpPosteriorVar
+        (@additiveHybridKernel 2 2 (fun _ : Fin 2 ↦ Bool) _ _
+          (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 1))
+        ![(fun _ ↦ false, (0 : EuclideanSpace ℝ (Fin 2))),
+          (fun _ ↦ true, (0 : EuclideanSpace ℝ (Fin 2)))]
+        1
+        ((fun i : Fin 2 ↦ decide (i = 0)), (0 : EuclideanSpace ℝ (Fin 2))) := by
+  let Xc : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 1
+  let θ : ℕ → ℝ := fun _ ↦ 1
+  let β : Fin 2 → ℝ := fun _ ↦ 1
+  let σ : Fin 2 → ℝ := fun _ ↦ 1
+  let K := @additiveHybridKernel 2 2 (fun _ : Fin 2 ↦ Bool) _ _ θ β σ
+  let xs : Fin 2 → (Fin 2 → Bool) × EuclideanSpace ℝ (Fin 2) :=
+    ![(fun _ ↦ false, 0), (fun _ ↦ true, 0)]
+  let x₀ : (Fin 2 → Bool) × EuclideanSpace ℝ (Fin 2) := (fun i ↦ decide (i = 0), 0)
   have hXc : IsCompact Xc := isCompact_closedBall 0 1
   have hne : Xc.Nonempty := ⟨0, Metric.mem_closedBall_self zero_le_one⟩
   have hpsd : Matrix.PosSemidef K := additiveHybridKernel_posSemidef θ β σ
-  refine ⟨hXc, hne, by decide, by simp [θ], fun _ ↦ one_ne_zero,
-    isUniversalKernel_additiveHybridKernel_bool (by decide) hXc (by simp [θ]) β
+  refine ⟨hXc, hne, by decide, by simp, fun _ ↦ one_ne_zero,
+    isUniversalKernel_additiveHybridKernel_bool (by decide) hXc (by simp) β
       (fun _ ↦ one_ne_zero),
-    isUniversalKernel_additiveHybridKernel_cont_bool (by decide) hXc (by simp [θ]) β
+    isUniversalKernel_additiveHybridKernel_cont_bool (by decide) hXc (by simp) β
       (fun _ ↦ one_ne_zero),
-    additiveHybridKernel_isStrictlyPosDef (by decide) (by simp [θ]) β
+    additiveHybridKernel_isStrictlyPosDef (by decide) (by simp) β
       (fun _ ↦ one_ne_zero),
     gpGramMatrix_posDef hpsd xs zero_lt_one,
     gpPosteriorVar_nonneg hpsd xs zero_lt_one x₀⟩

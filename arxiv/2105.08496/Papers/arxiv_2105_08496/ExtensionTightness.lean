@@ -41,17 +41,25 @@ size at least `3` from Akagi et al., *Combinatorics of minimal absent words for 
 * `Papers.arxiv_2105_08496.tight_extension_witness_fin3`: concrete joint-hypothesis
   non-vacuity witness instantiating `tight_extension_subword_of_three_le_card` on `Fin 3` with
   `d = 2`.
+* `Papers.arxiv_2105_08496.tight_extension_succ_alpha_of_three_le_card`,
+  `Papers.arxiv_2105_08496.tight_extension_subword_succ_right_next_of_three_le_card`:
+  tightness of the `σ_{i,j+1} + d` bound in the fresh-letter regime (`a ∉ Z`,
+  `σ_{i,j+1} = σ_{i,j} + 1`).
 
 ## Source correspondence
 
 Corresponds to `maw.tex` (§3.1):
-* `\label{lem:extention_total}` (`maw.tex`, tightness):
+* Theorem 1 (`maw.tex:152–158`, tightness):
   `exists_tight_extension_of_two_le`, `exists_tight_extension_length_one`,
   `tight_extension_of_three_le_card`, `tight_extension_subword_of_three_le_card`.
+* Corollary 1 (`maw.tex:265–269`, tightness in the fresh-letter regime
+  `σ_{i,j+1} = σ_{i,j} + 1`):
+  `tight_extension_succ_alpha_of_three_le_card`,
+  `tight_extension_subword_succ_right_next_of_three_le_card`.
 
 ## Formalization notes
 
-* In `\label{lem:extention_total}` (`maw.tex`, lines 166–188),
+* In the proof of Theorem 1 (`maw.tex`, lines 166–188),
   the proof's parameterized witness construction states `1 ≤ σ_{1,d} ≤ d`, whereas for
   `σ_{1,d} = 1` and `d ≥ 2` the prefix-character term `a_{σ_{1,d}-1}` is out of range and every
   unary word of length `d` achieves at most `3 < 1 + d + 1` (see
@@ -473,6 +481,52 @@ theorem tight_extension_witness_fin3 :
       ((subword T 1 2).minimalAbsentWords ∆ (subword T 1 3).minimalAbsentWords).card =
         windowAlphaCard T 1 2 + 2 + 1 :=
   tight_extension_subword_of_three_le_card (α := Fin 3) (by decide) (by decide)
+
+/-- Tightness of Corollary 1's `σ_{i,j+1} + d` bound in the fresh-letter regime (`a ∉ Z`, so
+`(Z ++ [a]).toFinset.card = Z.toFinset.card + 1`) for every `d ≥ 1` and `3 ≤ Fintype.card α`. -/
+theorem tight_extension_succ_alpha_of_three_le_card (hα : 3 ≤ Fintype.card α) {d : ℕ}
+    (hd : 1 ≤ d) :
+    ∃ (Z : List α) (a : α),
+      Z.length = d ∧ a ∉ Z ∧
+      (Z.minimalAbsentWords ∆ (Z ++ [a]).minimalAbsentWords).card =
+        (Z ++ [a]).toFinset.card + d := by
+  obtain ⟨Z, a, hlen, _, hsymm⟩ := tight_extension_of_three_le_card hα hd
+  have hle := card_symmDiff_append_le_succ_alpha Z a (by omega)
+  have hfin : (Z ++ [a]).toFinset = insert a Z.toFinset := by
+    ext x
+    simp [List.mem_toFinset]
+  have ha : a ∉ Z := by
+    intro hmem
+    rw [hfin, Finset.insert_eq_of_mem (List.mem_toFinset.mpr hmem), hlen] at hle
+    omega
+  refine ⟨Z, a, hlen, ha, ?_⟩
+  rw [hfin, Finset.card_insert_of_notMem (by simpa [List.mem_toFinset] using ha)]
+  omega
+
+/-- Slice version of Corollary 1 tightness in the fresh-letter regime
+(`windowAlphaCard T 1 (d + 1) = windowAlphaCard T 1 d + 1`) for every `d ≥ 1` when
+`3 ≤ Fintype.card α`. -/
+theorem tight_extension_subword_succ_right_next_of_three_le_card (hα : 3 ≤ Fintype.card α)
+    {d : ℕ} (hd : 1 ≤ d) :
+    ∃ T : List α, d < T.length ∧
+      windowAlphaCard T 1 (d + 1) = windowAlphaCard T 1 d + 1 ∧
+      ((subword T 1 d).minimalAbsentWords ∆ (subword T 1 (d + 1)).minimalAbsentWords).card =
+        windowAlphaCard T 1 (d + 1) + d := by
+  obtain ⟨Z, a, hlen, ha, hsymm⟩ := tight_extension_succ_alpha_of_three_le_card hα hd
+  have hsub1 : subword (Z ++ [a]) 1 d = Z := by
+    rw [subword_of_le (Z ++ [a]) (le_refl 1) hd, window_def, List.drop_zero]
+    have hd_sub : d - 1 + 1 = Z.length := by omega
+    rw [hd_sub, List.take_left' rfl]
+  have hsub2 : subword (Z ++ [a]) 1 (d + 1) = Z ++ [a] := by
+    rw [subword_of_le (Z ++ [a]) (le_refl 1) (by omega), window_def, List.drop_zero,
+      List.take_of_length_le (by simp [hlen])]
+  have hfin : (Z ++ [a]).toFinset = insert a Z.toFinset := by
+    ext x
+    simp [List.mem_toFinset]
+  refine ⟨Z ++ [a], by simp [hlen], ?_, ?_⟩
+  · rw [windowAlphaCard_def, windowAlphaCard_def, hsub1, hsub2, hfin,
+      Finset.card_insert_of_notMem (by simpa [List.mem_toFinset] using ha)]
+  · rw [windowAlphaCard_def, hsub1, hsub2, hsymm]
 
 end ExtensionTightness
 

@@ -16,7 +16,6 @@ public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
 public import Mathlib.Probability.Distributions.Gaussian.Real
-public import Papers.arxiv_2103_03316.UniformHermiteCounterexample
 public import TauCeti.Probability.Distributions.Gaussian.Hermite.Pi.Parseval
 public import TauCeti.Probability.Distributions.Gaussian.Hermite.Pi.Pullback
 public import TauCeti.Probability.Distributions.LogNormal.Basic
@@ -33,13 +32,12 @@ import Mathlib.Probability.Moments.Variance
 /-!
 # Stochastic Field Expansions: Karhunen–Loève and Polynomial Chaos (`arXiv:2103.03316`, §2)
 
-Formalization of Section 2 (``, ``) of Ramakrishna Tipireddy,
+Formalization of Section 2 (Section 2.1, `main.tex` lines 77–125) of Ramakrishna Tipireddy,
 Panos Stinis, and Alexandre M. Tartakovsky, *Time-dependent stochastic basis adaptation for
-uncertainty quantification* (`arXiv:2103.03316`, 2021-03-04):
-SPDE formulation (``, ``), log-normal coefficient laws,
-truncated Karhunen–Loève expansions (``, ``, ``),
-and multivariate Hermite polynomial chaos (``, ``,
-``).
+uncertainty quantification* (`arXiv:2103.03316v1`, 2021-03-04):
+SPDE formulation (Eqs. (1)–(2)), log-normal coefficient laws,
+truncated Karhunen–Loève expansions (Eqs. (3)–(5)),
+and multivariate Hermite polynomial chaos (Eqs. (6)–(8)).
 -/
 
 public section
@@ -146,6 +144,105 @@ theorem variance_lognormalField [MeasurableSpace Ω] {P : Measure Ω}
     Var[lognormalField g x; P] = (Real.exp (v : ℝ) - 1) * Real.exp (2 * m + (v : ℝ)) :=
   (hasLaw_lognormalField hg).variance_eq.trans
     (TauCeti.Probability.variance_id_logNormalMeasure m v)
+
+private lemma memLp_two_of_hasLaw_logNormal {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {Y : Ω → ℝ} {m : ℝ} {v : ℝ≥0}
+    (hY : HasLaw Y (TauCeti.Probability.logNormalMeasure m v) P) :
+    MemLp Y 2 P := by
+  have hInt : Integrable (fun y : ℝ ↦ y ^ 2) (TauCeti.Probability.logNormalMeasure m v) :=
+    TauCeti.Probability.integrable_pow_logNormalMeasure m v 2
+  have hMem : MemLp (id : ℝ → ℝ) 2 (TauCeti.Probability.logNormalMeasure m v) :=
+    (memLp_two_iff_integrable_sq aestronglyMeasurable_id).mpr hInt
+  exact (memLp_map_measure_iff measurable_id.aestronglyMeasurable hY.aemeasurable).mp
+    (hY.map_eq ▸ hMem)
+
+/-- Two-point covariance of a log-normal random field `a(x, ω) = exp(g(x, ω))` induced by any
+Gaussian process `g` on `(Ω, P)`:
+`cov[a(x₁), a(x₂); P] = E[a(x₁)] * E[a(x₂)] * (exp(cov[g(x₁), g(x₂); P]) - 1)`. -/
+theorem covariance_lognormalField_of_isGaussianProcess [MeasurableSpace Ω] {P : Measure Ω}
+    {g : X → Ω → ℝ} (hg : IsGaussianProcess g P) (x₁ x₂ : X) :
+    cov[lognormalField g x₁, lognormalField g x₂; P] =
+      (∫ ω, lognormalField g x₁ ω ∂P) * (∫ ω, lognormalField g x₂ ω ∂P) *
+        (Real.exp cov[g x₁, g x₂; P] - 1) := by
+  have : IsProbabilityMeasure P := hg.isProbabilityMeasure
+  have hg1 : HasGaussianLaw (g x₁) P := hg.hasGaussianLaw_eval x₁
+  have hg2 : HasGaussianLaw (g x₂) P := hg.hasGaussianLaw_eval x₂
+  have hg12 : HasGaussianLaw (fun ω ↦ g x₁ ω + g x₂ ω) P := hg.hasGaussianLaw_fun_add
+  have hl1 : HasLaw (fun ω ↦ g x₁ ω) (gaussianReal (∫ ω, g x₁ ω ∂P) Var[g x₁; P].toNNReal) P :=
+    ⟨hg1.aemeasurable, hg1.map_eq_gaussianReal⟩
+  have hl2 : HasLaw (fun ω ↦ g x₂ ω) (gaussianReal (∫ ω, g x₂ ω ∂P) Var[g x₂; P].toNNReal) P :=
+    ⟨hg2.aemeasurable, hg2.map_eq_gaussianReal⟩
+  have hl12 : HasLaw (fun ω ↦ g x₁ ω + g x₂ ω)
+      (gaussianReal (∫ ω, g x₁ ω + g x₂ ω ∂P) Var[fun ω ↦ g x₁ ω + g x₂ ω; P].toNNReal) P :=
+    ⟨hg12.aemeasurable, hg12.map_eq_gaussianReal⟩
+  have hm1 : MemLp (lognormalField g x₁) 2 P :=
+    memLp_two_of_hasLaw_logNormal (hasLaw_lognormalField hl1)
+  have hm2 : MemLp (lognormalField g x₂) 2 P :=
+    memLp_two_of_hasLaw_logNormal (hasLaw_lognormalField hl2)
+  rw [covariance_eq_sub hm1 hm2]
+  have he1 : ∫ ω, lognormalField g x₁ ω ∂P =
+      Real.exp ((∫ ω, g x₁ ω ∂P) + Var[g x₁; P] / 2) := by
+    rw [integral_lognormalField hl1, Real.coe_toNNReal _ (variance_nonneg _ _)]
+  have he2 : ∫ ω, lognormalField g x₂ ω ∂P =
+      Real.exp ((∫ ω, g x₂ ω ∂P) + Var[g x₂; P] / 2) := by
+    rw [integral_lognormalField hl2, Real.coe_toNNReal _ (variance_nonneg _ _)]
+  have hprod : ∫ ω, lognormalField g x₁ ω * lognormalField g x₂ ω ∂P =
+      Real.exp ((∫ ω, g x₁ ω ∂P) + (∫ ω, g x₂ ω ∂P) +
+        (Var[g x₁; P] + 2 * cov[g x₁, g x₂; P] + Var[g x₂; P]) / 2) := by
+    have hfun : (fun ω ↦ lognormalField g x₁ ω * lognormalField g x₂ ω) =
+        fun ω ↦ Real.exp (g x₁ ω + g x₂ ω) := by
+      ext ω; simp [lognormalField, Real.exp_add]
+    rw [hfun]
+    have hexp := integral_lognormalField (g := fun _ : Unit ↦ fun ω ↦ g x₁ ω + g x₂ ω) (x := ())
+      hl12
+    simp only [lognormalField] at hexp
+    rw [hexp, Real.coe_toNNReal _ (variance_nonneg _ _),
+      integral_add hg1.integrable hg2.integrable,
+      variance_fun_add hg1.memLp_two hg2.memLp_two]
+  simp only [Pi.mul_apply]
+  rw [hprod, he1, he2]
+  have halg : Real.exp ((∫ ω, g x₁ ω ∂P) + (∫ ω, g x₂ ω ∂P) +
+      (Var[g x₁; P] + 2 * cov[g x₁, g x₂; P] + Var[g x₂; P]) / 2) =
+      Real.exp ((∫ ω, g x₁ ω ∂P) + Var[g x₁; P] / 2) *
+        Real.exp ((∫ ω, g x₂ ω ∂P) + Var[g x₂; P] / 2) *
+        Real.exp cov[g x₁, g x₂; P] := by
+    rw [← Real.exp_add, ← Real.exp_add]
+    congr 1; ring
+  rw [halg]; ring
+
+/-- Two-point covariance of `lognormalField g` induced by a Gaussian process `g` with law
+`gaussianProcessLaw g₀ C hC`. -/
+theorem covariance_lognormalField_of_gaussianProcess [MeasurableSpace Ω] {P : Measure Ω}
+    {g : X → Ω → ℝ} {g₀ : X → ℝ} {C : X → X → ℝ} {hC : IsCovarianceKernel C}
+    (hg : HasLaw (fun ω y ↦ g y ω) (gaussianProcessLaw g₀ C hC) P) (x₁ x₂ : X) :
+    cov[lognormalField g x₁, lognormalField g x₂; P] =
+      Real.exp (g₀ x₁ + C x₁ x₁ / 2) * Real.exp (g₀ x₂ + C x₂ x₂ / 2) *
+        (Real.exp (C x₁ x₂) - 1) := by
+  have heval : IsGaussianProcess (fun y (f : X → ℝ) ↦ f y) (gaussianProcessLaw g₀ C hC) :=
+    isGaussianProcess_eval_gaussianProcessLaw g₀ C hC
+  have hgp : IsGaussianProcess g P := ⟨fun I ↦ by
+    have hRestr : AEMeasurable (fun f : X → ℝ ↦ I.restrict f) (gaussianProcessLaw g₀ C hC) :=
+      (measurable_pi_iff.mpr fun i : ↥I ↦ measurable_pi_apply i.1).aemeasurable
+    have hLawI : HasLaw (fun ω ↦ I.restrict (g · ω))
+        ((gaussianProcessLaw g₀ C hC).map (fun f : X → ℝ ↦ I.restrict f)) P :=
+      (⟨hRestr, rfl⟩ : HasLaw (fun f : X → ℝ ↦ I.restrict f) _
+        (gaussianProcessLaw g₀ C hC)).comp hg
+    exact ⟨hLawI.aemeasurable, by rw [hLawI.map_eq]; exact (heval.hasGaussianLaw I).isGaussian_map⟩⟩
+  have hl1 : HasLaw (fun ω ↦ g x₁ ω) (gaussianReal (g₀ x₁) (C x₁ x₁).toNNReal) P :=
+    (hasLaw_eval_gaussianProcessLaw g₀ C hC x₁).comp hg
+  have hl2 : HasLaw (fun ω ↦ g x₂ ω) (gaussianReal (g₀ x₂) (C x₂ x₂).toNNReal) P :=
+    (hasLaw_eval_gaussianProcessLaw g₀ C hC x₂).comp hg
+  have hcov_g : cov[g x₁, g x₂; P] = C x₁ x₂ := by
+    have hm1 : AEStronglyMeasurable (fun f : X → ℝ ↦ f x₁) (P.map fun ω y ↦ g y ω) :=
+      (measurable_pi_apply x₁).aestronglyMeasurable
+    have hm2 : AEStronglyMeasurable (fun f : X → ℝ ↦ f x₂) (P.map fun ω y ↦ g y ω) :=
+      (measurable_pi_apply x₂).aestronglyMeasurable
+    have hmap := covariance_map_fun (μ := P) hm1 hm2 hg.aemeasurable
+    rw [hg.map_eq, covariance_eval_gaussianProcessLaw] at hmap
+    exact hmap.symm
+  rw [covariance_lognormalField_of_isGaussianProcess hgp x₁ x₂,
+    integral_lognormalField hl1, integral_lognormalField hl2, hcov_g,
+    Real.coe_toNNReal _ (hC.diag_nonneg x₁), Real.coe_toNNReal _ (hC.diag_nonneg x₂)]
 
 end SPDE
 

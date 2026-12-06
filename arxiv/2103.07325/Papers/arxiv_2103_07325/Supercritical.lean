@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lyuben Lichev, "The giant component after
-   percolation of product graphs", arXiv:2103.07325v1, https://arxiv.org/abs/2103.07325, DOI:
+   percolation of product graphs", arXiv:2103.07325v2, https://arxiv.org/abs/2103.07325, DOI:
    https://doi.org/10.1002/jgt.22758. Original paper copyright (c) 2021 Lyuben Lichev, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,16 +17,16 @@ public import Papers.arxiv_2103_07325.Subcritical
 # Supercritical Giant Component and Main Sharp-Threshold Theorem for Product Graphs
 
 Completion of the supercritical bond-percolation proof (`main.tex`
-lines 504–538, Theorem 1.1(b)) and combined sharp-threshold Theorem 1.1 (``,
+lines 504–538, Theorem 1.1(b)) and combined sharp-threshold Theorem 1.1 (`main.tex`
 lines 154–160) of Lyuben Lichev, *The giant component after percolation of product graphs*
-(`arXiv:2103.07325v1`), proved under standard Lean axioms.
+(`arXiv:2103.07325v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
-- `tendsto_bondMeasure_largestComponentOrder_supercritical`: Theorem 1.1(b) (``),
+- `tendsto_bondMeasure_largestComponentOrder_supercritical`: Theorem 1.1(b),
   existence of $c_1(\varepsilon, \gamma, C) > 0$ such that $L_1(G_p) \ge c_1 |V(G)|$ a.a.s. at
   $p = (1 + \varepsilon) / \overline{d}$.
-- `main_theorem`: full Theorem 1.1 (``), combining parts (a) and (b).
+- `main_theorem`: full Theorem 1.1, combining parts (a) and (b).
 - `tendsto_bondMeasure_largestComponentOrder_supercritical_hypercubeFactors`,
   `main_theorem_hypercubeFactors`: Ajtai–Komlós–Szemerédi (1982) hypercube specialization.
 - `tendsto_bondMeasure_largestComponentOrder_supercritical_boundedPathFactors`,
@@ -597,7 +597,7 @@ private lemma balanced_cut_side_not_reachable_le {n C g : ℕ} (hC1 : 1 ≤ C)
   · exact balanced_cut_case2_le hC1 hn2 G hedge hmax hiso hε0 hε1 hC'k0 hC'k1 hn_inter_v2
       hn_clean ω₁ hp₂_ge hV₂_le_V₁ hV₂_ge hBad_card hGood_deg (lt_of_not_ge hcase)
 
-/-! ### 3. Theorem 1.1(b) and Full Sharp-Threshold Theorem 1.1 (``) -/
+/-! ### 3. Theorem 1.1(b) and Full Sharp-Threshold Theorem 1.1 -/
 
 private lemma supercritical_round2_cond_le {n C g : ℕ} (hC1 : 1 ≤ C) (hn2 : 2 ≤ n)
     {V : Fin n → Type*} [∀ j, Fintype (V j)] [∀ j, DecidableEq (V j)]
@@ -1061,7 +1061,7 @@ private lemma supercritical_small_eps (C : ℕ) (γ : ℝ) {ε : ℝ} (hε0 : 0 
     (Eventually.of_forall fun _ ↦
       (measureReal_mono (Set.subset_univ _) (measure_ne_top _ _)).trans_eq probReal_univ)
 
-/-- **Theorem 1.1(b) (``, `main.tex` lines 154–160)**: under bounded factor maximum
+/-- **Theorem 1.1(b) (`main.tex` lines 154–160)**: under bounded factor maximum
 degrees `Δ(G_{n,j}) ≤ C` and polynomial factor edge-isoperimetric lower bounds
 `i(G_{n,j}) ≥ n ^ (-γ)`, for every `ε > 0` there exists a uniform `c₁(ε, γ, C) > 0` such that at
 percolation density `p_n = clampedUnitProb ((1 + ε) / d̄)`, `L_1(G_p) ≥ c₁ |V(G_n)|`
@@ -1096,7 +1096,7 @@ theorem tendsto_bondMeasure_largestComponentOrder_supercritical
     (clampedUnitProb_mono (div_le_div_of_nonneg_right (by linarith) H.averageDegree_nonneg))
     (c₁ * (Fintype.card (∀ j : Fin n, V n j) : ℝ))
 
-/-- **Theorem 1.1 (``, `main.tex` lines 154–160)**: sharp threshold for the giant
+/-- **Theorem 1.1 (`main.tex` lines 154–160)**: sharp threshold for the giant
 component after bond percolation of Cartesian box products `G_{[n]} = □_{j ∈ [n]} G_{n,j}` of
 finite graphs with nonempty edge sets, `Δ(G_{n,j}) ≤ C`, and `i(G_{n,j}) ≥ n ^ (-γ)`. -/
 theorem main_theorem
@@ -1274,6 +1274,7 @@ theorem main_theorem_boundedPathFactors
 
 /-- Concrete non-regular alternating path-length profile (`P_2` on even coordinates, `P_3` on odd
 coordinates for `n ≥ 3`). -/
+@[nolint defsWithUnderscore]
 def alternatingPathProfile (n : ℕ) (j : Fin n) : ℕ :=
   if 3 ≤ n then (j : ℕ) % 2 else 0
 

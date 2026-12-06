@@ -71,32 +71,30 @@ Social Trust Networks in Opinion Maximization* (`arXiv:2103.05835v1`,
   (`overallOpinion_neg`).
 - `icme2021template.tex:148` (Section 1): signed OMSTN specialization at $\alpha_i = 1/2$
   (`godmEqOpinion_half_eq_frac_filter`, `godmEqOpinion_half_eq_one_add_signedLaplacian_inv`).
-- `icme2021template.tex:160-178` (Definition 1, Proposition 1 `\label{prop:diagonally-dominant}`):
+- `icme2021template.tex:160-178` (Definition 1, Proposition 1):
   strictly diagonally dominant matrices and determinant nonvanishing.
-- `icme2021template.tex:181-256` (Eq. (2.1)–(2.3) `\label{1}`–`\label{3}`, Theorem 2.1
-  `\label{thm:ab}`, Proposition 2 `\label{pro:ab}`): Friedkin–Johnsen and GODM matrices, consensus
-  cost, Nash equilibrium, and analytic formula.
-- `icme2021template.tex:258-346` (Eq. (2.4)–(2.5) `\label{4}`–`\label{5}`, Definitions 2–4):
+- `icme2021template.tex:181-256` (Eq. (2.1)–(2.3), Theorem 2.1, Proposition 2):
+  Friedkin–Johnsen and GODM matrices, consensus cost, Nash equilibrium, and analytic formula.
+- `icme2021template.tex:258-346` (Eq. (2.4)–(2.5), Definitions 2–4):
   PageRank, mean evaluation, ReLU confidence index, overall opinion, internal opinion feasibility,
   and contribution index.
 
 ## Source discrepancies
 
-- Theorem 2.1 (`\label{thm:ab}`, `icme2021template.tex:217-221`) omits $0 < \alpha_i \le 1$, and
-  Eq. (2.5) (`\label{5}`, `icme2021template.tex:308`) lands only in $[0, 1]$ rather than $(0, 1]$.
+- Theorem 2.1 (`icme2021template.tex:217-221`) omits $0 < \alpha_i \le 1$, and
+  Eq. (2.5) (`icme2021template.tex:308`) lands only in $[0, 1]$ rather than $(0, 1]$.
   Both `α = 0` (arising from Eq. (2.5) on a symmetric mutually distrusting `Fin 2` graph) and
   `α = 2` yield singular GODM matrices (`godmMatrix_discrepancy1_relu_zero_witness`,
   `godmMatrix_discrepancy1_alpha_two_witness`).
-- In the prose following Eq. (2.4) (`\label{4}`, `icme2021template.tex:300-301`), the boundary
+- In the prose following Eq. (2.4) (`icme2021template.tex:300-301`), the boundary
   values $q = 1$ and $q = 0$ are swapped relative to $\alpha_i = q m(i) + (1 - q) r(i)$: setting
   $q = 1$ yields $m(i)$ and $q = 0$ yields $r(i)$ (`linearConfidence_one`, `linearConfidence_zero`,
   `linearConfidence_discrepancy_q_swap_witness`).
 
 ## Formalization notes
 
-- Proposition 2 (`\label{pro:ab}`, `icme2021template.tex:233-236`) implicitly assumes looplessness
-  `A i i = 0`, which is needed to equate the cost derivative of Eq. (2.2) (`\label{2}`) with
-  Eq. (2.3) (`\label{3}`).
+- Proposition 2 (`icme2021template.tex:233-236`) implicitly assumes looplessness
+  `A i i = 0`, which is needed to equate the cost derivative of Eq. (2.2) with Eq. (2.3).
 - `icme2021template.tex:287` writes $\omega_{ij}$ for $j \in N^-(i)$ (reversed indices from
   outgoing convention); `meanEval` sums incoming weights `A j i`.
 -/

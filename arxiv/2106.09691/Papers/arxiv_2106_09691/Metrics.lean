@@ -58,22 +58,22 @@ and damped-oscillation signal model from Section 3 of Gedda, Beilina, and Tan
 
 ## Source correspondence
 
-- Section 2.4 (Equations (2.23)–(2.26), meantime-error drawback, and F1-score).
+- Section 2.4 (Equations (2.23)–(2.24), Rand Index, meantime-error drawback, and F1-score).
 - Section 5.2 (Hausdorff distance comparison with meantime error).
 - Section 3.1 (damped oscillation) and Section 3.3 (PAA window averaging).
 
 ## Formalization notes
 
-1. In Section 2.4, Equation (2.24), dividing the count of agreeing ordered pairs `1 ≤ s < t ≤ T` by
-   `T(T - 1)` instead of `T(T - 1) / 2` makes identical segmentations evaluate to `1/2` rather than
-   `1` (`erratum_randIndex_self_eq_half`).
-2. In Section 2.4, Equation (2.26), defining `TP` without a `2ε`-separation or one-to-one matching
-   constraint lets one prediction match multiple true change points, yielding `precision > 1`
-   (`erratum_precision_gt_one`); `2ε`-separation of `T_star` restores `precision ≤ 1`
-   (`precision_le_one_of_separated`).
+1. In Section 2.4 (unnumbered Rand Index display, `2_Background_v3.tex:393–396`), dividing the count
+   of agreeing ordered pairs `1 ≤ s < t ≤ T` by `T(T - 1)` instead of `T(T - 1) / 2` makes
+   identical segmentations evaluate to `1/2` rather than `1` (`erratum_randIndex_self_eq_half`).
+2. In Section 2.4, Equation (2.24) and the TP definition (`2_Background_v3.tex:411–420`), defining
+   `TP` without a `2ε`-separation or one-to-one matching constraint lets one prediction match
+   multiple true change points, yielding `precision > 1` (`erratum_precision_gt_one`);
+   `2ε`-separation of `T_star` restores `precision ≤ 1` (`precision_le_one_of_separated`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2106_09691
 
@@ -85,7 +85,7 @@ open scoped BigOperators
 
 /-- The annotation error `| |T_hat| - |T_star| |` measuring the absolute difference between the
 numbers of estimated and true change points. -/
-def annotationError (T_hat T_star : Finset ℕ) : ℕ :=
+@[expose] def annotationError (T_hat T_star : Finset ℕ) : ℕ :=
   Int.natAbs ((T_hat.card : ℤ) - (T_star.card : ℤ))
 
 lemma annotationError_def (T_hat T_star : Finset ℕ) :
@@ -122,7 +122,7 @@ theorem annotationError_triangle (T₁ T₂ T₃ : Finset ℕ) :
 
 /-- The segment index of time step `t` induced by a finite set `𝒯` of change points, given by the
 number of change points strictly preceding `t`. -/
-def segIndex (𝒯 : Finset ℕ) (t : ℕ) : ℕ :=
+@[expose] def segIndex (𝒯 : Finset ℕ) (t : ℕ) : ℕ :=
   (𝒯.filter (· < t)).card
 
 lemma segIndex_def (𝒯 : Finset ℕ) (t : ℕ) : segIndex 𝒯 t = (𝒯.filter (· < t)).card := rfl
@@ -147,7 +147,7 @@ lemma segIndex_eq_iff_no_mem (𝒯 : Finset ℕ) {s t : ℕ} (hst : s ≤ t) :
     exact hno x hx.1 ⟨Nat.le_of_not_lt hlt, hx.2⟩
 
 /-- The finite set of strictly ordered pairs `(s, t)` with `1 ≤ s < t ≤ T`. -/
-def orderedPairs (T : ℕ) : Finset (ℕ × ℕ) :=
+@[expose] def orderedPairs (T : ℕ) : Finset (ℕ × ℕ) :=
   (Finset.Icc 1 T ×ˢ Finset.Icc 1 T).filter (fun p ↦ p.1 < p.2)
 
 lemma orderedPairs_def (T : ℕ) :
@@ -207,7 +207,7 @@ theorem card_orderedPairs (T : ℕ) : (orderedPairs T).card = T * (T - 1) / 2 :=
 
 /-- The set `GR(𝒯)` of ordered pairs `(s, t)` (`1 ≤ s < t ≤ T`) placed in the same segment by
 the change-point set `𝒯`. -/
-def groupedPairs (T : ℕ) (𝒯 : Finset ℕ) : Finset (ℕ × ℕ) :=
+@[expose] def groupedPairs (T : ℕ) (𝒯 : Finset ℕ) : Finset (ℕ × ℕ) :=
   (orderedPairs T).filter (fun p ↦ segIndex 𝒯 p.1 = segIndex 𝒯 p.2)
 
 lemma groupedPairs_def (T : ℕ) (𝒯 : Finset ℕ) :
@@ -221,7 +221,7 @@ lemma mem_groupedPairs {T : ℕ} {𝒯 : Finset ℕ} {p : ℕ × ℕ} :
 
 /-- The set `NGR(𝒯)` of ordered pairs `(s, t)` (`1 ≤ s < t ≤ T`) separated into different segments
 by the change-point set `𝒯`. -/
-def nonGroupedPairs (T : ℕ) (𝒯 : Finset ℕ) : Finset (ℕ × ℕ) :=
+@[expose] def nonGroupedPairs (T : ℕ) (𝒯 : Finset ℕ) : Finset (ℕ × ℕ) :=
   (orderedPairs T).filter (fun p ↦ segIndex 𝒯 p.1 ≠ segIndex 𝒯 p.2)
 
 lemma nonGroupedPairs_def (T : ℕ) (𝒯 : Finset ℕ) :
@@ -256,7 +256,7 @@ theorem card_groupedPairs_add_card_nonGroupedPairs (T : ℕ) (𝒯 : Finset ℕ)
 
 /-- The normalized Rand Index measuring the fraction of ordered pairs `(s, t)` (`1 ≤ s < t ≤ T`)
 on which the segmentations induced by `T_hat` and `T_star` agree. -/
-noncomputable def randIndex (T : ℕ) (T_hat T_star : Finset ℕ) : ℝ :=
+@[expose] noncomputable def randIndex (T : ℕ) (T_hat T_star : Finset ℕ) : ℝ :=
   (((groupedPairs T T_hat ∩ groupedPairs T T_star).card +
     (nonGroupedPairs T T_hat ∩ nonGroupedPairs T T_star).card : ℕ) : ℝ) /
     ((orderedPairs T).card : ℝ)
@@ -270,7 +270,7 @@ lemma randIndex_def (T : ℕ) (T_hat T_star : Finset ℕ) :
 
 /-- Unnormalized Rand Index dividing the count of agreeing strictly ordered pairs by `T(T - 1)`
 instead of `T(T - 1) / 2`. -/
-noncomputable def randIndexSource (T : ℕ) (T_hat T_star : Finset ℕ) : ℝ :=
+@[expose] noncomputable def randIndexSource (T : ℕ) (T_hat T_star : Finset ℕ) : ℝ :=
   (((groupedPairs T T_hat ∩ groupedPairs T T_star).card +
     (nonGroupedPairs T T_hat ∩ nonGroupedPairs T T_star).card : ℕ) : ℝ) /
     ((T * (T - 1) : ℕ) : ℝ)
@@ -436,7 +436,7 @@ theorem erratum_randIndex_self_eq_half {T : ℕ} (hT : 2 ≤ T) (𝒯 : Finset �
 
 /-- Distance from a time index `τ` to the closest element of a finite set `T_star` of change
 points, defaulting to `0` when `T_star` is empty. -/
-def distToSet (τ : ℕ) (T_star : Finset ℕ) : ℝ :=
+@[expose] def distToSet (τ : ℕ) (T_star : Finset ℕ) : ℝ :=
   if h : T_star.Nonempty then T_star.inf' h (fun τ_s ↦ |(τ : ℝ) - (τ_s : ℝ)|) else 0
 
 lemma distToSet_def (τ : ℕ) (T_star : Finset ℕ) :
@@ -471,7 +471,7 @@ theorem distToSet_eq_zero_iff {τ : ℕ} {T_star : Finset ℕ} (h : T_star.Nonem
 
 /-- The meantime error `MT(T_hat, T_star)` giving the average distance from each estimated change
 point in `T_hat` to its closest true change point in `T_star`. -/
-noncomputable def meantimeError (T_hat T_star : Finset ℕ) : ℝ :=
+@[expose] noncomputable def meantimeError (T_hat T_star : Finset ℕ) : ℝ :=
   (∑ τ ∈ T_hat, distToSet τ T_star) / (T_hat.card : ℝ)
 
 lemma meantimeError_def (T_hat T_star : Finset ℕ) :
@@ -480,7 +480,7 @@ lemma meantimeError_def (T_hat T_star : Finset ℕ) :
 
 /-- Directed Hausdorff distance `sup_{a ∈ A} dist(a, B)` between finite subsets of `ℕ`, defaulting
 to `0` when `A` is empty. -/
-def directedHausdorffDist (A B : Finset ℕ) : ℝ :=
+@[expose] def directedHausdorffDist (A B : Finset ℕ) : ℝ :=
   if hA : A.Nonempty then A.sup' hA (fun a ↦ distToSet a B) else 0
 
 lemma directedHausdorffDist_def (A B : Finset ℕ) :
@@ -489,7 +489,7 @@ lemma directedHausdorffDist_def (A B : Finset ℕ) :
   rfl
 
 /-- Symmetric Hausdorff distance between two finite subsets of `ℕ`. -/
-def hausdorffDist (T_hat T_star : Finset ℕ) : ℝ :=
+@[expose] def hausdorffDist (T_hat T_star : Finset ℕ) : ℝ :=
   max (directedHausdorffDist T_hat T_star) (directedHausdorffDist T_star T_hat)
 
 lemma hausdorffDist_def (T_hat T_star : Finset ℕ) :
@@ -556,7 +556,7 @@ theorem meantimeError_le_hausdorffDist {T_hat T_star : Finset ℕ} (h_hat : T_ha
 
 /-- The set `TP(T_hat, T_star)` of true change points lying strictly within distance `ε` of some
 estimated change point. -/
-noncomputable def truePositives (ε : ℝ) (T_hat T_star : Finset ℕ) : Finset ℕ := by
+@[expose] noncomputable def truePositives (ε : ℝ) (T_hat T_star : Finset ℕ) : Finset ℕ := by
   classical
   exact T_star.filter (fun τ_s ↦ ∃ τ_h ∈ T_hat, |(τ_s : ℝ) - (τ_h : ℝ)| < ε)
 
@@ -568,7 +568,7 @@ lemma mem_truePositives {ε : ℝ} {T_hat T_star : Finset ℕ} {τ_s : ℕ} :
   simp [truePositives]
 
 /-- Precision `|TP(T_hat, T_star)| / |T_hat|` at acceptance radius `ε`. -/
-noncomputable def precision (ε : ℝ) (T_hat T_star : Finset ℕ) : ℝ :=
+@[expose] noncomputable def precision (ε : ℝ) (T_hat T_star : Finset ℕ) : ℝ :=
   ((truePositives ε T_hat T_star).card : ℝ) / (T_hat.card : ℝ)
 
 lemma precision_def (ε : ℝ) (T_hat T_star : Finset ℕ) :
@@ -576,7 +576,7 @@ lemma precision_def (ε : ℝ) (T_hat T_star : Finset ℕ) :
   rfl
 
 /-- Recall `|TP(T_hat, T_star)| / |T_star|` at acceptance radius `ε`. -/
-noncomputable def recallScore (ε : ℝ) (T_hat T_star : Finset ℕ) : ℝ :=
+@[expose] noncomputable def recallScore (ε : ℝ) (T_hat T_star : Finset ℕ) : ℝ :=
   ((truePositives ε T_hat T_star).card : ℝ) / (T_star.card : ℝ)
 
 lemma recallScore_def (ε : ℝ) (T_hat T_star : Finset ℕ) :
@@ -585,7 +585,7 @@ lemma recallScore_def (ε : ℝ) (T_hat T_star : Finset ℕ) :
 
 /-- The F1-score, defined as the harmonic mean `2pr / (p + r)` when `p + r ≠ 0` and `0`
 otherwise. -/
-noncomputable def f1Score (p r : ℝ) : ℝ :=
+@[expose] noncomputable def f1Score (p r : ℝ) : ℝ :=
   if p + r = 0 then 0 else 2 * p * r / (p + r)
 
 lemma f1Score_def (p r : ℝ) :
@@ -802,7 +802,7 @@ theorem perfect_prediction_metrics {T : ℕ} {𝒯 : Finset ℕ} {ε : ℝ}
 
 /-- Piecewise Aggregate Approximation (PAA) with window length `w`, mapping a discrete signal
 `y : ℕ → ℝ` to the sequence of block averages over consecutive windows `[k * w, (k + 1) * w)`. -/
-noncomputable def paa (w : ℕ) (y : ℕ → ℝ) (k : ℕ) : ℝ :=
+@[expose] noncomputable def paa (w : ℕ) (y : ℕ → ℝ) (k : ℕ) : ℝ :=
   (∑ i ∈ Finset.range w, y (k * w + i)) / (w : ℝ)
 
 lemma paa_def (w : ℕ) (y : ℕ → ℝ) (k : ℕ) :
@@ -870,7 +870,7 @@ theorem paa_variance_contraction {w : ℕ} (hw : 0 < w) (y : ℕ → ℝ) (m : �
   exact Finset.sum_le_sum (fun k _ ↦ hblock k)
 
 /-- Damped oscillation model `y(t) = exp(-d * t) * cos(t)`. -/
-noncomputable def dampedOscillation (d : ℝ) (t : ℝ) : ℝ :=
+@[expose] noncomputable def dampedOscillation (d : ℝ) (t : ℝ) : ℝ :=
   Real.exp (-d * t) * Real.cos t
 
 lemma dampedOscillation_def (d t : ℝ) :

@@ -32,7 +32,7 @@ Theorem 3.2(iii) of Addea Gupta, *Diophantus Equations and Partially Ordered Set
   consecutive ratios `f(x + 1) / f(x)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -45,6 +45,7 @@ open Set Filter
 
 /-- The sequence `f(0) = 1`, `f(1) = 2`, `f(x) = x^(x + 1) / ((x - 1)!)^(1/(x - 1))` for `x ≥ 2`
 (Theorem 3.2(iii)). -/
+@[nolint defsWithUnderscore]
 def selfPowDivFactorialRoot (x : ℕ) : ℝ :=
   if x = 0 then 1
   else if x = 1 then 2
@@ -54,8 +55,8 @@ theorem selfPowDivFactorialRoot_def (x : ℕ) :
     selfPowDivFactorialRoot x =
       if x = 0 then 1
       else if x = 1 then 2
-      else (x : ℝ) ^ (x + 1) / ((x - 1)! : ℝ) ^ (1 / ((x : ℝ) - 1)) :=
-  rfl
+      else (x : ℝ) ^ (x + 1) / ((x - 1)! : ℝ) ^ (1 / ((x : ℝ) - 1)) := by
+  rw [selfPowDivFactorialRoot]
 
 @[simp]
 theorem selfPowDivFactorialRoot_zero : selfPowDivFactorialRoot 0 = 1 := by

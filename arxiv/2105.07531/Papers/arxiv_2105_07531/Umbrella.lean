@@ -34,6 +34,7 @@ public import Papers.arxiv_2105_07531.BigSumProperties
 public import Papers.arxiv_2105_07531.BijectivePigeonhole
 public import Papers.arxiv_2105_07531.GraphPigeonholeDefs
 public import Papers.arxiv_2105_07531.GraphPigeonholePigeons
+public import Papers.arxiv_2105_07531.GraphBijectivePigeonholePC
 public import Papers.arxiv_2105_07531.GraphBijectivePigeonhole
 public import Papers.arxiv_2105_07531.PigeonholeExamples
 public import Papers.arxiv_2105_07531.PolynomialEvaluation
@@ -82,7 +83,8 @@ DOI: https://doi.org/10.1016/j.apal.2024.103496), verified under standard Lean a
   `Papers.arxiv_2105_07531.pcr_degree_lower_bound_of_charZero`,
   `Papers.arxiv_2105_07531.sosBool_simEquiv_pcPlus_bool`: Propositions `pro:pcas_positive_char`
   and `prop:radLB`, and Theorem `thm:pcPSoSsim`.
-* `Papers.arxiv_2105_07531.bPHP_refute_tpc`, `Papers.arxiv_2105_07531.cor_graph_bPHP_pcrad`,
+* `Papers.arxiv_2105_07531.bPHP_refute_tpc`,
+  `Papers.arxiv_2105_07531.cor_graph_bPHP_pcr`, `Papers.arxiv_2105_07531.cor_graph_bPHP_pcrad`,
   `Papers.arxiv_2105_07531.fPHP_refute_tsos`, `Papers.arxiv_2105_07531.cor_graph_fPHP_sosBool`:
   Section 4 pigeonhole refutations and constant-degree propositional corollaries.
 * `Papers.arxiv_2105_07531.transLKR_field_infinite`,

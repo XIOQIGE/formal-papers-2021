@@ -63,10 +63,9 @@ equations* (`arXiv:2104.04800v1`):
 ## Source correspondence
 
 - `main.tex` (`arXiv:2104.04800v1`):
-  - `\label{operador}`, `\label{cadenageneral}`: `diffOp`, `totalDeriv`,
-    `iterDiffOp`.
-  - `\label{cadenaparticular}`, `\label{Pn}`: `chainPoly`.
-  - `\label{lambdasym}`, `\label{lprol2}`: `evolProlong`, `lambdaCoeff`,
+  - Section 1, Eq. (1)–(3): `diffOp`, `totalDeriv`, `iterDiffOp`.
+  - Section 1–2, Eq. (5) and Eq. (7): `chainPoly`.
+  - Section 1–2, Eq. (4) and Eq. (10): `evolProlong`, `lambdaCoeff`,
     `lambdaProlong`, `generalLambdaCoeff`, `generalLambdaProlong`.
 
 ## Source notes
@@ -75,7 +74,7 @@ None in this module; see `Papers/arxiv_2104_04800/README.md` (`## Formalization 
 paper-wide notes.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_04800
 
@@ -85,14 +84,17 @@ open Finset
 
 /-- A point `(t, u)` in the infinite-order scalar jet space over `ℝ`, where `t : ℝ` is the
 independent variable and `u k : ℝ` represents the `k`-th derivative `d^k u / dt^k` (`u 0 = u`). -/
+@[nolint defsWithUnderscore]
 abbrev JetPoint : Type := ℝ × (ℕ → ℝ)
 
 /-- Independent variable coordinate `t` on `JetPoint`. -/
+@[expose, nolint defsWithUnderscore]
 def jetT (p : JetPoint) : ℝ := p.1
 
 theorem jetT_def (p : JetPoint) : jetT p = p.1 := rfl
 
 /-- `k`-th jet coordinate `u_k` on `JetPoint` (`jetU 0 p = u`, `jetU 1 p = u₁`, ...). -/
+@[expose, nolint defsWithUnderscore]
 def jetU (k : ℕ) (p : JetPoint) : ℝ := p.2 k
 
 theorem jetU_def (k : ℕ) (p : JetPoint) : jetU k p = p.2 k := rfl
@@ -102,6 +104,7 @@ theorem jetU_def (k : ℕ) (p : JetPoint) : jetU k p = p.2 k := rfl
 @[simp] theorem jetU_mk (k : ℕ) (t : ℝ) (u : ℕ → ℝ) : jetU k (t, u) = u k := rfl
 
 /-- Jet prolongation `t ↦ (t, φ(t), φ'(t), φ''(t), ...)` of a scalar function `φ : ℝ → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def jetOf (φ : ℝ → ℝ) (t : ℝ) : JetPoint :=
   (t, fun k ↦ iteratedDeriv k φ t)
 
@@ -115,6 +118,7 @@ theorem jetOf_def (φ : ℝ → ℝ) (t : ℝ) :
 
 /-- A jet function `F : JetPoint → ℝ` has differential order at most `r` if its value depends only
 on `t` and the coordinates `u 0, ..., u r`. -/
+@[expose, nolint defsWithUnderscore]
 def HasJetOrder (r : ℕ) (F : JetPoint → ℝ) : Prop :=
   ∀ t u v, (∀ k ≤ r, u k = v k) → F (t, u) = F (t, v)
 
@@ -162,6 +166,7 @@ theorem HasJetOrder.smul {r : ℕ} (c : ℝ) {F : JetPoint → ℝ} (hF : HasJet
 
 /-- Partial derivative `∂_t F` of a jet function with respect to `t` holding all jet coordinates
 `u_k` fixed. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def partialT (F : JetPoint → ℝ) (p : JetPoint) : ℝ :=
   deriv (fun s ↦ F (s, p.2)) p.1
 
@@ -170,6 +175,7 @@ theorem partialT_def (F : JetPoint → ℝ) (p : JetPoint) :
 
 /-- Partial derivative `∂_{u_k} F` of a jet function with respect to the `k`-th jet coordinate
 `u_k` holding `t` and all other `u_j` (`j ≠ k`) fixed. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def partialU (k : ℕ) (F : JetPoint → ℝ) (p : JetPoint) : ℝ :=
   deriv (fun x ↦ F (p.1, Function.update p.2 k x)) (p.2 k)
 
@@ -255,6 +261,7 @@ theorem partialU_const_mul (k : ℕ) (c : ℝ) {F : JetPoint → ℝ} {p : JetPo
 
 /-- Total derivative operator `D_t F = ∂_t F + ∑_{k=0}^r u_{k+1} ∂_{u_k} F` truncated at jet
 order `r` (Eq. (2) of `arXiv:2104.04800v1`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def totalDeriv (r : ℕ) (F : JetPoint → ℝ) (p : JetPoint) : ℝ :=
   partialT F p + ∑ k ∈ range (r + 1), p.2 (k + 1) * partialU k F p
 
@@ -428,6 +435,7 @@ theorem hasDerivAt_comp_jetOf {r : ℕ} {F : JetPoint → ℝ}
 /-! ### 3. Differential Operator `D_g` and Power-Chain Sequence `P_n` -/
 
 /-- Differential operator `D_g F = D_t F + g(u₀) * F` at truncation order `r` (Eq. (1)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def diffOp (g : ℝ → ℝ) (r : ℕ) (F : JetPoint → ℝ) (p : JetPoint) : ℝ :=
   totalDeriv r F p + g (jetU 0 p) * F p
 
@@ -435,6 +443,7 @@ theorem diffOp_def (g : ℝ → ℝ) (r : ℕ) (F : JetPoint → ℝ) (p : JetPo
     diffOp g r F p = totalDeriv r F p + g (jetU 0 p) * F p := rfl
 
 /-- Iterates `D_g^n u` of the differential operator `D_g` applied to `u₀` (Eq. (3)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def iterDiffOp (g : ℝ → ℝ) : ℕ → JetPoint → ℝ
   | 0 => jetU 0
   | n + 1 => diffOp g n (iterDiffOp g n)
@@ -459,6 +468,7 @@ theorem hasJetOrder_iterDiffOp (g : ℝ → ℝ) : ∀ n : ℕ, HasJetOrder n (i
       hasJetOrder_iterDiffOp g n t u v (fun k hk ↦ huv k (Nat.le_succ_of_le hk))]
 
 /-- Power-chain sequence `P_n = (D_t + k * u^m)^n(u)` (Eq. (5)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def chainPoly (k m : ℝ) : ℕ → JetPoint → ℝ :=
   iterDiffOp (fun u ↦ k * u ^ m)
 
@@ -510,6 +520,7 @@ theorem chainPoly_indep_t (k m : ℝ) :
 
 /-- `n`-th order evolutionary prolongation `pr^{(n)}(ρ ∂_u)(F) = ∑_{k=0}^n (D_t^k ρ) ∂_{u_k} F`
 of an evolutionary vector field `ρ ∂_u` (Eq. (11) with `λ = 0`, `ξ = 0`, `η = ρ`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def evolProlong (n : ℕ) (ρ F : JetPoint → ℝ) (p : JetPoint) : ℝ :=
   ∑ k ∈ range (n + 1), (Nat.iterate (totalDeriv (n + k)) k ρ p) * partialU k F p
 
@@ -519,6 +530,7 @@ theorem evolProlong_def (n : ℕ) (ρ F : JetPoint → ℝ) (p : JetPoint) :
 
 /-- Recursive `λ`-prolongation coefficients `η^{[λ,(i)]}` for `v = ∂_u` (`ξ = 0`, `η = 1`)
 from Eq. (10): `η^{[λ,(0)]} = 1`, `η^{[λ,(i+1)]} = (D_t + λ)(η^{[λ,(i)]})`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lambdaCoeff (lam : JetPoint → ℝ) : ℕ → JetPoint → ℝ
   | 0 => fun _ ↦ 1
   | i + 1 => fun p ↦ totalDeriv i (lambdaCoeff lam i) p + lam p * lambdaCoeff lam i p
@@ -531,8 +543,9 @@ theorem lambdaCoeff_def (lam : JetPoint → ℝ) :
 
 /-- `n`-th order `λ`-prolongation `v^{[λ,(n)]}(F) = ∑_{k=0}^n η^{[λ,(k)]} ∂_{u_k} F` for `v = ∂_u`
 (Eq. (9)–(10)). -/
-noncomputable def lambdaProlong (lam : JetPoint → ℝ) (n : ℕ) (F : JetPoint → ℝ) (p : JetPoint) :
-    ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def lambdaProlong (lam : JetPoint → ℝ) (n : ℕ) (F : JetPoint → ℝ)
+    (p : JetPoint) : ℝ :=
   ∑ k ∈ range (n + 1), lambdaCoeff lam k p * partialU k F p
 
 theorem lambdaProlong_def (lam : JetPoint → ℝ) (n : ℕ) (F : JetPoint → ℝ) (p : JetPoint) :
@@ -552,6 +565,7 @@ theorem hasJetOrder_lambdaCoeff {lam : JetPoint → ℝ} (hlam : HasJetOrder 1 l
 /-- Recursive `λ`-prolongation coefficients `η^{[λ,(i)]}` for a general vector field
 `v = ξ ∂_t + η ∂_u` (Eq. (10)):
 `η^{[λ,(0)]} = η`, `η^{[λ,(i+1)]} = (D_t + λ)(η^{[λ,(i)]}) - u_{i+1}(D_t + λ)(ξ)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def generalLambdaCoeff (lam xi eta : JetPoint → ℝ) : ℕ → JetPoint → ℝ
   | 0 => eta
   | i + 1 => fun p ↦
@@ -570,8 +584,9 @@ theorem generalLambdaCoeff_def (lam xi eta : JetPoint → ℝ) :
 /-- `n`-th order `λ`-prolongation
 `v^{[λ,(n)]}(F) = ξ ∂_t F + ∑_{k=0}^n η^{[λ,(k)]} ∂_{u_k} F` of `v = ξ ∂_t + η ∂_u`
 (Eq. (9)–(10)). -/
-noncomputable def generalLambdaProlong (lam xi eta : JetPoint → ℝ) (n : ℕ) (F : JetPoint → ℝ)
-    (p : JetPoint) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def generalLambdaProlong (lam xi eta : JetPoint → ℝ) (n : ℕ)
+    (F : JetPoint → ℝ) (p : JetPoint) : ℝ :=
   xi p * partialT F p + ∑ k ∈ range (n + 1), generalLambdaCoeff lam xi eta k p * partialU k F p
 
 theorem generalLambdaProlong_def (lam xi eta : JetPoint → ℝ) (n : ℕ) (F : JetPoint → ℝ)

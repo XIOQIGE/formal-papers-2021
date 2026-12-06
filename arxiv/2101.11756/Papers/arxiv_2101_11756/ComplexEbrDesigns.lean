@@ -11,10 +11,10 @@ module
 -/
 
 public import Papers.arxiv_2101_11756.ComplexEbrTheorem
-public import PaperLib.Combinatorics.DifferenceSet.Singer
-public import PaperLib.FieldTheory.Finite.QuadraticInvolution
-public import Mathlib.FieldTheory.Finite.GaloisField
 
+import PaperLib.Combinatorics.DifferenceSet.Singer
+import PaperLib.FieldTheory.Finite.QuadraticInvolution
+import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.LinearAlgebra.Dimension.Free
 import Mathlib.Tactic
 

@@ -25,10 +25,10 @@ import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 import TauCeti.Analysis.Calculus.Rademacher
 
 /-!
-# Section 4.7 (Part 1): Levin Lipschitz Preorders, Erratum 1, and Finite-Dimensional Linearization
+# Section 4.7 (Part 1): Levin Lipschitz Preorders and Finite-Dimensional Linearization
 
 Formalizes the first half of Section 4.7 of Ok & Weaver, *Lipschitz Bernoulli utility functions*
-(`arXiv:2104.11205`, lines 1290–1370):
+(`arXiv:2104.11205v1`, lines 1290–1370):
 
 1. **Levin's Lipschitz property (`main.tex:1291–1305, 1322–1330`)**:
    - `IsLevinLipschitz` and `IsLevinLipschitzOn`, equivalence with normalized `1`-Lipschitz
@@ -40,10 +40,10 @@ Formalizes the first half of Section 4.7 of Ok & Weaver, *Lipschitz Bernoulli ut
    - `isLevinLipschitz_of_isLipschitzMultiUtility`: on `TauCeti.WassersteinSpace 1 X` with
      `w1MetricSpace X`, any preorder admitting a `IsLipschitzMultiUtility` satisfies
      `IsLevinLipschitz`.
-2. **Erratum 1 (`levin1_false_witness`, `main.tex:1339–1357`)**:
-   - Literal Lemma 4.12 (`\label{levin1}`) fails even in dimension `1`: on `Set.Icc (-1 : ℝ) 1`
-     with `r = (· = ·)`, `f t = |t|`, `x = 1`, `y = -1`, `ε = 1 / 2`, every derivative `g` within
-     `S` at any `z ∈ S` satisfies `|g x - g y - (f x - f y)| = 2 ≥ ε`.
+2. **Counterexample to literal Lemma 4.12 (`levin1_false_witness`, `main.tex:1339–1357`)**:
+   - Literal Lemma 4.12 fails even in dimension `1`: on `Set.Icc (-1 : ℝ) 1` with `r = (· = ·)`,
+     `f t = |t|`, `x = 1`, `y = -1`, `ε = 1 / 2`, every derivative `g` within `S` at any `z ∈ S`
+     satisfies `|g x - g y - (f x - f y)| = 2 ≥ ε`.
 3. **Sharp repair (`levin1_repaired`) and Lemma 4.13 (`levin2_of_convex_interior`)**:
    - Proved on an arbitrary finite-dimensional real normed space `E` for any convex subset `S`
      with `(interior S).Nonempty` and weakly affine preorder `r` on `S`, approximating `f x - f y`
@@ -362,9 +362,9 @@ theorem isLevinLipschitz_of_isLipschitzMultiUtility {X : Type*} [MetricSpace X]
 
 end LevinLipschitz
 
-/-! ### 2. Erratum 1: Refutation of Literal Lemma 4.12 (`\label{levin1}`) -/
+/-! ### 2. Counterexample to Literal Lemma 4.12 -/
 
-section Erratum1
+section CounterexampleLemma4_12
 
 /-- Counterexample showing that a single Fréchet derivative cannot in general approximate a chord
 increment: on `S = Set.Icc (-1 : ℝ) 1` with affine preorder `r = (· = ·)` and `1`-Lipschitz
@@ -465,7 +465,7 @@ theorem not_levin1_literal_real :
   simp only [abs_one, abs_neg, sub_self, sub_zero] at hlt heq
   linarith
 
-end Erratum1
+end CounterexampleLemma4_12
 
 /-! ### 3. Sharp Repair (`levin1_repaired`) and Lemma 4.13 (`levin2_of_convex_interior`) -/
 
@@ -903,5 +903,7 @@ theorem levin2_affineMap_of_convex_interior {E : Type*} [NormedAddCommGroup E] [
     linarith [hg_mono a ha b hb hab]
 
 end LevinLinearization
+
+attribute [nolint defsWithUnderscore] IsLevinLipschitz IsLevinLipschitzOn
 
 end Papers.arxiv_2104_11205

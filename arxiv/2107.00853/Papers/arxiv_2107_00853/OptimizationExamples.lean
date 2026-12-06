@@ -17,9 +17,9 @@ public import Papers.arxiv_2107_00853.GradientOptimization
 
 Joint intended-domain non-vacuity and concrete witness verification on the 2-user, 4-antenna
 channel (`witnessH`, `witnessU`, `witnessSing`, `witnessV`) for deterministic and stochastic
-MMSE detection (`\eqref{MMSE_1}` and Lemma 2.4, lines 307–350), parametric RZF
-(`\eqref{Diff RZF}`), `ContDiff ℝ ⊤` smoothness of `mmseDetector`, `paramRZF`, and `optObjective`,
-and Algorithm 1 power feasibility and monotone ascent
+MMSE detection (Eq. (9) and Lemma 2.4, lines 307–350), parametric RZF
+(Eq. (53)), `ContDiff ℝ ⊤` smoothness of `mmseDetector`, `paramRZF`, and `optObjective`,
+and Algorithm 1 power feasibility and monotone ascent (including history-dependent L-BFGS)
 (`arXiv:2107.00853v6`).
 
 ## Main declarations
@@ -38,29 +38,36 @@ and Algorithm 1 power feasibility and monotone ascent
   `Papers.arxiv_2107_00853.witness_optPrecoder_hasTotalPower`,
   `Papers.arxiv_2107_00853.witness_optPrecoder_zero_steps`,
   `Papers.arxiv_2107_00853.witness_optObjective_monotone`,
-  `Papers.arxiv_2107_00853.witness_optObjective_monotone_steps`.
+  `Papers.arxiv_2107_00853.witness_optObjective_monotone_steps`,
+  `Papers.arxiv_2107_00853.witness_optLBFGSPrecoder_hasPerAntennaPower`,
+  `Papers.arxiv_2107_00853.witness_optLBFGSPrecoder_hasTotalPower`,
+  `Papers.arxiv_2107_00853.witness_optLBFGSPrecoder_zero_steps`,
+  `Papers.arxiv_2107_00853.witness_optLBFGS_monotone`,
+  `Papers.arxiv_2107_00853.witness_optLBFGS_monotone_steps`.
 
 ## Source correspondence
 
 Instantiates the results of `interacttfssample_cond.tex`
 (`arXiv:2107.00853v6`) on the concrete non-degenerate 2-user, 4-transmit-antenna system from
 `Defs.lean`:
-- Section 2.1.4 (Known MMSE Detection, `\eqref{MMSE_1}` and Lemma 2.4, lines 307–350):
+- Section 2.1.4 (Known MMSE Detection, Eq. (9) and Lemma 2.4, lines 307–350):
   `witness_isUnit_rowStackChannel_mul_conjTranspose`, `witness_mseObjective_userMMSEDetector_le`,
   and `witness_stochastic_mse_mmseDetector_le_pinv`.
-- Section 2.3.3 (Algorithm 1 `\label{OPT Scheme}`, lines 783–817, and `\eqref{Diff RZF}`, lines
+- Section 2.3.3 (Algorithm 1, lines 783–817, and Eq. (53), lines
   841–855): `witnessOptTolerances`, `witness_contDiff_mmseDetector`, `witness_optInitReg_pos`,
   `witness_contDiffAt_paramRZF`, `witness_contDiffAt_optObjective`,
   `witness_optPrecoder_hasPerAntennaPower`, `witness_optPrecoder_hasTotalPower`,
-  `witness_optPrecoder_zero_steps`, `witness_optObjective_monotone`, and
-  `witness_optObjective_monotone_steps`.
+  `witness_optPrecoder_zero_steps`, `witness_optObjective_monotone`,
+  `witness_optObjective_monotone_steps`, `witness_optLBFGSPrecoder_hasPerAntennaPower`,
+  `witness_optLBFGSPrecoder_hasTotalPower`, `witness_optLBFGSPrecoder_zero_steps`,
+  `witness_optLBFGS_monotone`, and `witness_optLBFGS_monotone_steps`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2107_00853
 
@@ -74,6 +81,7 @@ open MeasureTheory TauCeti.Probability
 
 /-- Concrete convergence tolerances (`ε_g = 10⁻⁵`, `ε_c = 10⁻⁹`) for the gradient-based
 optimization scheme. -/
+@[expose]
 def witnessOptTolerances : OptTolerances where
   gradTol := 1e-5
   changeTol := 1e-9
@@ -398,6 +406,71 @@ theorem witness_optObjective_monotone_steps {m N : ℕ} (hmn : m ≤ N) :
       J (optIterate J steepestAscentDir (posLineSearchStep J 1) witnessOptTolerances N r₀) :=
   optObjective_monotone_steps witnessL_le_witnessR witness_isUserReducedSVD
     steepestAscentDir witnessOptTolerances hmn (by decide) one_ne_zero (by norm_num) zero_le_one
+    (fun k l ↦ witness_truncSingVals_ne_zero ⟨k, l⟩)
+
+/-- Per-antenna power feasibility of history-dependent L-BFGS `optLBFGSPrecoder` instantiated on
+the concrete 2-user witness. -/
+theorem witness_optLBFGSPrecoder_hasPerAntennaPower
+    (step : ((Σ k, Fin (witnessL k)) → ℝ) → ((Σ k, Fin (witnessL k)) → ℝ) → ℝ)
+    (mem N : ℕ) (σ : ℝ) {P : ℝ} (hP : 0 ≤ P) :
+    HasPerAntennaPower (optLBFGSPrecoder witnessH (truncRightSing witnessV witnessL_le_witnessR)
+      (fun kl ↦ truncSingVals witnessSing witnessL_le_witnessR kl.1 kl.2)
+      step witnessOptTolerances mem N σ P) P :=
+  optLBFGSPrecoder_hasPerAntennaPower witnessH (truncRightSing witnessV witnessL_le_witnessR)
+    _ step witnessOptTolerances mem N σ hP
+
+/-- Total power feasibility of history-dependent L-BFGS `optLBFGSPrecoder` instantiated on the
+concrete 2-user witness. -/
+theorem witness_optLBFGSPrecoder_hasTotalPower
+    (step : ((Σ k, Fin (witnessL k)) → ℝ) → ((Σ k, Fin (witnessL k)) → ℝ) → ℝ)
+    (mem N : ℕ) (σ : ℝ) {P : ℝ} (hP : 0 ≤ P) :
+    HasTotalPower (optLBFGSPrecoder witnessH (truncRightSing witnessV witnessL_le_witnessR)
+      (fun kl ↦ truncSingVals witnessSing witnessL_le_witnessR kl.1 kl.2)
+      step witnessOptTolerances mem N σ P) P :=
+  optLBFGSPrecoder_hasTotalPower witnessH (truncRightSing witnessV witnessL_le_witnessR)
+    _ step witnessOptTolerances mem N σ hP
+
+/-- Zero-step coincidence of history-dependent L-BFGS `optLBFGSPrecoder` with
+`arzfPerAntennaPrecoder` on the concrete 2-user witness. -/
+theorem witness_optLBFGSPrecoder_zero_steps
+    (step : ((Σ k, Fin (witnessL k)) → ℝ) → ((Σ k, Fin (witnessL k)) → ℝ) → ℝ)
+    (mem : ℕ) (σ P : ℝ) :
+    optLBFGSPrecoder witnessH (truncRightSing witnessV witnessL_le_witnessR)
+        (fun kl ↦ truncSingVals witnessSing witnessL_le_witnessR kl.1 kl.2)
+        step witnessOptTolerances mem 0 σ P =
+      arzfPerAntennaPrecoder (truncRightSing witnessV witnessL_le_witnessR)
+        (fun kl ↦ truncSingVals witnessSing witnessL_le_witnessR kl.1 kl.2)
+        (arzfBaselineRegParam (totalAntennas witnessL) σ P) P :=
+  optLBFGSPrecoder_zero_steps witnessH (truncRightSing witnessV witnessL_le_witnessR)
+    _ step witnessOptTolerances mem σ P
+
+/-- Unconditional positive-orthant preservation and monotonic improvement of `optObjective` on the
+concrete 2-user witness for any iteration count `N` under history-dependent L-BFGS
+`optLBFGSIterate` and `posLineSearchStep`. -/
+theorem witness_optLBFGS_monotone (mem N : ℕ) :
+    let J := optObjective (truncRightSing witnessV witnessL_le_witnessR) witnessH 1 4
+    let r₀ := optInitReg
+      (fun kl : Σ k : Fin 2, Fin (witnessL k) ↦
+        truncSingVals witnessSing witnessL_le_witnessR kl.1 kl.2)
+      (totalAntennas witnessL) 1 4
+    (∀ kl, 0 < optLBFGSIterate J (posLineSearchStep J 1) witnessOptTolerances mem N r₀ kl) ∧
+      J r₀ ≤ J (optLBFGSIterate J (posLineSearchStep J 1) witnessOptTolerances mem N r₀) :=
+  optLBFGSIterate_pos_and_monotone_of_isUserReducedSVD witnessL_le_witnessR
+    witness_isUserReducedSVD witnessOptTolerances mem N (by decide) one_ne_zero (by norm_num)
+    zero_le_one (fun k l ↦ witness_truncSingVals_ne_zero ⟨k, l⟩)
+
+/-- Step-wise monotonic improvement of `optObjective` on the concrete 2-user witness for `m ≤ N`
+under history-dependent L-BFGS `optLBFGSIterate` and `posLineSearchStep`. -/
+theorem witness_optLBFGS_monotone_steps (mem : ℕ) {m N : ℕ} (hmn : m ≤ N) :
+    let J := optObjective (truncRightSing witnessV witnessL_le_witnessR) witnessH 1 4
+    let r₀ := optInitReg
+      (fun kl : Σ k : Fin 2, Fin (witnessL k) ↦
+        truncSingVals witnessSing witnessL_le_witnessR kl.1 kl.2)
+      (totalAntennas witnessL) 1 4
+    J (optLBFGSIterate J (posLineSearchStep J 1) witnessOptTolerances mem m r₀) ≤
+      J (optLBFGSIterate J (posLineSearchStep J 1) witnessOptTolerances mem N r₀) :=
+  optLBFGSObjective_monotone_steps witnessL_le_witnessR witness_isUserReducedSVD
+    witnessOptTolerances mem hmn (by decide) one_ne_zero (by norm_num) zero_le_one
     (fun k l ↦ witness_truncSingVals_ne_zero ⟨k, l⟩)
 
 end OptimizationWitnesses

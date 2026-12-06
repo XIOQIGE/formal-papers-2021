@@ -14,10 +14,10 @@ module
 public import Papers.arxiv_2105_11796.Defs
 
 /-!
-# Manual Static Parallelotope Bundle Reachability (Section 3.1, Algorithm 1)
+# Manual Static Parallelotope Bundle Reachability (Section 4.1, Algorithm 1)
 
 This module formalizes the static parallelotope bundle transformation `TransformBundle` and the
-manual static reachability algorithm from Section 3.1 (`theory.tex:13-116`, `algorithm_old.tex`) of
+manual static reachability algorithm from Section 4.1 (`theory.tex:13-116`, `algorithm_old.tex`) of
 Kim, Bak, and Duggirala, *Automatic Dynamic Parallelotope Bundles for Reachability Analysis of
 Nonlinear Systems* (`arXiv:2105.11796v1`):
 
@@ -41,7 +41,7 @@ public section
 /-! ### Directional Box Objectives and Bounds Over a Parallelotope -/
 
 /-- The objective `α ↦ v · f(a + ∑ j, αⱼ gⱼ)` on `[0, 1]ⁿ` for upper-bounding `v · f(x)` over a
-parallelotope `P` in generator form `⟨a, G⟩` (Section 3.1, Eq. (8)). -/
+parallelotope `P` in generator form `⟨a, G⟩` (Section 4.1, Eq. (8)). -/
 @[expose] noncomputable def boxObjectivePos {n : ℕ} (f : (Fin n → ℝ) → (Fin n → ℝ))
     (P : HalfSpaceParallelotope n) (v : Fin n → ℝ) (α : Fin n → ℝ) : ℝ :=
   dotProduct v
@@ -56,7 +56,7 @@ theorem boxObjectivePos_def {n : ℕ} (f : (Fin n → ℝ) → (Fin n → ℝ))
   rfl
 
 /-- Negated box objective `α ↦ -(v · f(a + ∑ j, αⱼ gⱼ))` used to lower-bound `v · f(x)` via
-`-optBox(-v · f)` (Section 3.1, `theory.tex:80`). -/
+`-optBox(-v · f)` (Section 4.1, `theory.tex:80`). -/
 @[expose] noncomputable def boxObjectiveNeg {n : ℕ} (f : (Fin n → ℝ) → (Fin n → ℝ))
     (P : HalfSpaceParallelotope n) (v : Fin n → ℝ) (α : Fin n → ℝ) : ℝ :=
   -boxObjectivePos f P v α
@@ -276,6 +276,16 @@ theorem transformBundle_isUnit {n m : ℕ} (f : (Fin n → ℝ) → (Fin n → �
     List.mem_map] at hP'
   obtain ⟨I, hI, rfl⟩ := hP'
   exact hΛ I hI
+
+/-- Whenever `indexSets` is nonempty, `transformBundle` produces a nonempty list of
+parallelotopes. -/
+theorem transformBundle_parallelotopes_ne_nil {n m : ℕ} (f : (Fin n → ℝ) → (Fin n → ℝ))
+    (solver : BoxUpperBoundSolver n) (Q : ParallelotopeBundle n)
+    (Λ : Matrix (Fin m) (Fin n) ℝ) {indexSets : List (Fin n → Fin m)}
+    (hne : indexSets ≠ []) :
+    (transformBundle f solver Q Λ indexSets).parallelotopes ≠ [] := by
+  let _ := solver.upperBound
+  simp [transformBundle, transformSharedBundle, hne]
 
 /-! ### Multi-Step Manual Static Reachability (Algorithm 1) -/
 

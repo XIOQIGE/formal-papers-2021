@@ -1,26 +1,26 @@
-# Formalization of *Being Properly Improper* (`arXiv:2106.09920`)
+# Formalization of *Being Properly Improper* (`arXiv:2106.09920v1`)
 
-Lean 4 formalization of Tyler Sypherd, Richard Nock, and Lalitha Sankar, *Being Properly Improper* (`arXiv:2106.09920`, updated 2022-01-31), covering all compiled theoretical definitions, lemmas, theorems, and remarks in Sections 3–5 and Appendix A (`main.tex`), together with formal counterexamples and sharp repairs for minor source discrepancies, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Lean 4 formalization of Tyler Sypherd, Richard Nock, and Lalitha Sankar, *Being Properly Improper* (`arXiv:2106.09920v1`, updated 2022-01-31), covering all compiled theoretical definitions, lemmas, theorems, and remarks in Sections 3–5 and Appendix A (`main.tex`), together with formal counterexamples and sharp repairs for minor source discrepancies, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Being Properly Improper*
 - **Author(s)**: Tyler Sypherd, Richard Nock, Lalitha Sankar
 - **Copyright**: Copyright © 2021 Tyler Sypherd, Richard Nock, Lalitha Sankar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2106.09920 (`arXiv:2106.09920`, revised 2022-01-31)
+- **Source**: https://arxiv.org/abs/2106.09920 (`arXiv:2106.09920v1`, revised 2022-01-31)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: This repository contains an AI-generated Lean 4 mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Module Map
 
-All declarations live strictly in `namespace Papers.arxiv_2106_09920` and are re-exported by `Papers/arxiv_2106_09920.lean`:
+All declarations live strictly in `namespace Papers.arxiv_2106_09920` across the modules below:
 
 | Module | Contents |
 | --- | --- |
 | `Papers/arxiv_2106_09920/Defs.lean` | Core carriers and definitions: `CPELoss`, `pointwiseRisk`, `bayesRisk`, `surrogateLoss`, `bayesTiltedEstimate`, `IsBayesBlunting`, `IsStrictlyBayesBlunting`, `IsInteriorStrictlyBayesBlunting`, `slnPosterior`, `IsTwistProper`, `IsStrictlyTwistProper`, `logit`, `holderConj`, `alphaLoss`, `alphaTiltedProb` |
 | `Papers/arxiv_2106_09920/CPELosses.lean` | Concavity/continuity of Bayes risk and convexity/continuity/antitonicity of surrogate loss (Lemma 1), Legendre-Fenchel bridge (`TauCeti.fenchelConjugate`), singleton tilted estimates (Lemma 2), Lemma 12 (`(M)`, `(D)`, `(S)`, `(E)` + Case `(D)` counterexample & strict-monotone non-singleton example), and SLN Bayes blunting (Lemma 4) |
-| `Papers/arxiv_2106_09920/TwistImproper.lean` | Twist-improperness of focal loss (Lemma 6) and Super Loss (Lemma 13, via `PaperLib`'s `Real.lambertW`, both interior and full `[0, 1]` versions) |
+| `Papers/arxiv_2106_09920/TwistImproper.lean` | Twist-improperness of focal loss (Lemma 6) and Super Loss on extended-real `CPELoss` (`EReal`) losses including `alphaLoss 1` and `alphaLoss (1 / 2)` (Lemma 13, via `PaperLib`'s `Real.lambertW`, both interior and full `[0, 1]` versions) |
 | `Papers/arxiv_2106_09920/AlphaLoss.lean` | Extended `α`-loss regularity (`α ≠ 0`), log-loss (`α = 1`) benchmarks, Lemma 8 parts `(a)–(d)`, closed-form Bayes risk `L̲^α(v)` and canonical link derivative `(L̲^α)'(v)` for `α > 1` |
 | `Papers/arxiv_2106_09920/PopulationBlunting.lean` | Population cross-entropy, binary entropy, and KL divergence (`InformationTheory.binaryKLDiv`), uniform derivative/slope bounds on `α ∈ [1, 2]`, Theorem 9 (general, interior, and SLN `0 < p < 1/2`), and `p = 1/2` boundary counterexample |
 | `Papers/arxiv_2106_09920/PseudoInverseLink.lean` | General clipped link and clipped inverse link (Lemma 17) + asymmetric and zero-derivative counterexamples, `α`-loss CIL (Lemma 18 and its update formula), and Appendix A.7 naive partial-loss clipping remark |
@@ -34,7 +34,7 @@ All declarations live strictly in `namespace Papers.arxiv_2106_09920` and are re
 
 - **Section 3 & Appendix A.1 (Equations (1)–(3), Lemma 1)**: `CPELoss`, `CPELoss.eval`, `CPELoss.pointwiseRisk`, `CPELoss.bayesRisk`, `CPELoss.surrogateLoss`, `CPELoss.concaveOn_bayesRisk`, `CPELoss.continuousOn_bayesRisk`, `CPELoss.convexOn_surrogateLoss`, `CPELoss.continuous_surrogateLoss`, `CPELoss.antitone_surrogateLoss`, `CPELoss.coe_surrogateLoss_eq_fenchelConjugate`.
 - **Section 4 & Appendix A.2 (Equation (4), Lemma 2, Lemma 12, and Appendix A.2 strict-monotone remark)**: `CPELoss.bayesTiltedEstimate`, `CPELoss.ncard_bayesTiltedEstimate_eq_one`, `CPELoss.bayesTiltedEstimate_setLe`, `CPELoss.bayesTiltedEstimate_inter_subset`, `CPELoss.deriv_tilt_mul_deriv_sub_nonpos`, `CPELoss.deriv_lossPos_le_deriv_lossNeg_iff`, `counterexample_proptilt_caseD`, `CPELoss.bayesTiltedEstimate_one_sub_pointwise`, `CPELoss.zero_mem_bayesTiltedEstimate_zero`, `CPELoss.one_mem_bayesTiltedEstimate_one`, `exists_strictMono_nonSingleton_bayesTiltedEstimate`.
-- **Section 4 & Appendix A.3 (Definition 3, Lemma 4, Definition 5, Lemma 6, and Lemma 13 on Super Loss)**: `IsBayesBlunting`, `isBayesBlunting_slnPosterior`, `IsTwistProper`, `IsStrictlyTwistProper`, `not_isTwistProper_focalLoss`, `not_interiorTwistProper_superLoss`, `not_isTwistProper_superLoss`.
+- **Section 4 & Appendix A.3 (Definition 3, Lemma 4, Definition 5, Lemma 6, and Lemma 13 on Super Loss)**: `IsBayesBlunting`, `isBayesBlunting_slnPosterior`, `IsTwistProper`, `IsStrictlyTwistProper`, `not_isTwistProper_focalLoss`, `not_interiorTwistProper_superLoss`, `not_isTwistProper_superLoss`, `not_isTwistProper_superLoss_alphaLoss_one`, `not_isTwistProper_superLoss_alphaLoss_half`, `not_isTwistProper_superLoss_ofReal`.
 - **Section 4 & Appendix A.4 (Definition 7, Lemma 8)**: `alphaLoss`, `alphaTiltedProb`, `alphaLoss_mds`, `bayesTiltedEstimate_alphaLoss_coe`, `bayesTiltedEstimate_alphaLoss_zero`, `bayesTiltedEstimate_alphaLoss_top_half`, `bayesTiltedEstimate_alphaLoss_bot_half`, `tendsto_alphaTiltedProb_atTop`, `tendsto_alphaTiltedProb_atBot`, `isTwistProper_alphaLoss`, `one_le_div_logit_of_isBayesBlunting`, `one_lt_div_logit_of_isInteriorStrictlyBayesBlunting`.
 - **Section 4 & Appendix A.5 (Equations (7)–(9), Theorem 9)**: `pointwiseCE`, `popCrossEntropy`, `popBinEntropy`, `popKLDiv`, `exists_fixed_and_map_popKLDiv_lt`, `exists_fixed_and_map_popKLDiv_lt_of_interior`, `exists_fixed_and_map_popKLDiv_lt_sln`, `counterexample_thmALPHABLUNTING_sln_half`.
 - **Section 4 & Appendix A.6 (Lemmas 14–15, Theorems 10 and 16, and Appendix A.6 remarks)**: `log_one_add_exp_mul_le`, `neg_log_alphaTiltedProb_le`, `neg_log_one_sub_alphaTiltedProb_le`, `popKLDiv_optAlpha_le_binEntropy_sub`, `popCrossEntropy_optAlpha_le`, `secondDeriv_surrogateUpperBound_at_optAlpha`, `example_pm_one_logits`, `binEntropy_est_bound`, `optAlpha_nonpos_iff_logitEdge_nonpos`.
@@ -44,7 +44,7 @@ All declarations live strictly in `namespace Papers.arxiv_2106_09920` and are re
 
 ## Formalization Notes
 
-Several minor mathematical discrepancies and edge-case hypotheses in `arXiv:2106.09920` (2022-01-31 revision) were identified and formally verified (each repaired sharply in the corresponding Lean theorems):
+Several minor mathematical discrepancies and edge-case hypotheses in `arXiv:2106.09920v1` (2022-01-31 revision) were identified and formally verified (each repaired sharply in the corresponding Lean theorems):
 
 1. **Lemma 1 (Section 3 & Appendix A.1) regularity hypothesis (`main.tex:285`)**: The text minimally assumes partial losses are finite on `(0, 1)`, which is not sufficient to guarantee continuity of the Bayes risk `L̲` at the boundary points `{0, 1}` (a nonnegative partial loss finite on `(0, 1)` can produce a discontinuous `bayesRisk` at `v = 0`). The formalization adds `CPELoss.IsWellBehaved` (continuity of `ℓ₁, ℓ_{-1} : [0, 1] → EReal` on `[0, 1]` with no `-∞` values), under which concavity and continuity of `bayesRisk` and convexity, continuity, and antitonicity of `surrogateLoss` are established.
 2. **Lemma 12 (Appendix A.2), Case `(D)` (`main.tex:997`)**: The paper states `\ell_1'(t_\ell(u)) \le \ell_{-1}'(t_\ell(u)) \iff t_\ell'(u) \ge 0` under `(D)` and differentiability of `t_\ell`. For `C^2` partial losses, `t_\ell'(1/2) = 0` or vanishing second derivative forces `\ell_1'(t_\ell(1/2)) = \ell_{-1}'(t_\ell(1/2))`; however, the biconditional can fail for `C^1` (non-`C^2`) strictly convex partial losses whose second derivative diverges at the stationary point. The witness in `Papers.arxiv_2106_09920.counterexample_proptilt_caseD` uses `|v - 1/2|^{4/3}` (`C^1`, not smooth/`C^2`), whose second derivative diverges to `+\infty` at `v = 1/2`, giving `t(u) = 1/2 + (1 - 2u)^3/2` with `t'(1/2) = 0` while `\ell_1'(t(1/2)) > \ell_{-1}'(t(1/2))`. The unconditional second-order concavity inequality `t'(u)(\ell_1'(t(u)) - \ell_{-1}'(t(u))) \le 0` holds generally (`Papers.arxiv_2106_09920.CPELoss.deriv_tilt_mul_deriv_sub_nonpos`), and the biconditional holds once `C^2` partial losses and strict positive curvature are added (`Papers.arxiv_2106_09920.CPELoss.deriv_lossPos_le_deriv_lossNeg_iff`).

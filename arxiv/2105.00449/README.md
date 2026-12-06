@@ -22,6 +22,12 @@ The notes below record compiled-source statement discrepancies identified during
   - `card_linkDiffSet_add_spinDiffSet_le_of_one_le_maxDegree` and `card_linkDiffSet_add_spinDiffSet_le` formalize Proposition 3.6 under the sharp hypothesis `1 ≤ G.maxDegree` (respectively `1 ≤ G.maxDegree ∨ IsEmpty V`).
   - Downstream Theorem 3.7 (`prob_groundState_gap_le_of_orderPreservation`) remains valid unconditionally for **all** finite simple graphs, including nonempty edgeless graphs ($G = \bot$): the $\deg G = 0$ branch is established directly by `isingEnergy_bot_groundState_sub_le`, and verified non-vacuously on `⊥ : SimpleGraph (Fin 2)` in `bot_thmop_deterministic_sanity`.
 
+### 2. Section 4.2 lower bound (`Paper_Stability.tex`, Section 4.2, Equation (4.14), lines 883–886)
+
+- **Compiled statement**: For the $d$-dimensional torus with $N$ vertices, invoking $R_H \ge \sqrt{\sum_b J_b^2}$ (Lemma 3.1) and Cauchy–Schwarz yields
+  $$\frac{1}{\sqrt{N}} \sum_b |J_b| \le R_H.$$
+- **Note**: Because a $d$-dimensional discrete torus $\prod_{k=0}^{d-1} (\mathbb{Z}/L_k\mathbb{Z})$ with $L_k \ge 3$ has $|E| = dN$ edges (rather than $N$), Lemma 3.1 combined with Cauchy–Schwarz directly yields $(dN)^{-1/2} \sum_b |J_b| \le R_H$ (`sum_abs_div_sqrt_edge_rectTorusGraph_le_totalMargin`, `sum_abs_div_sqrt_edge_le_totalMargin`). Nevertheless, the displayed inequality $N^{-1/2} \sum_b |J_b| \le R_H$ remains valid for every $d \in \mathbb{N}$ and all side lengths $L_k \ge 3$ and is proved in `Papers/arxiv_2105_00449/TorusGeneralizations.lean` (`sum_abs_div_sqrt_card_rectTorusGraph_le_totalMargin`, `sum_abs_div_sqrt_card_le_totalMargin`) via a $3d$-matching decomposition.
+
 ## Source & Attribution
 
 - **Title**: *Stability of energy landscape for Ising models*
@@ -35,10 +41,10 @@ The notes below record compiled-source statement discrepancies identified during
 ## Scope
 
 - **Namespace & axioms**: All declarations live inside `namespace Papers.arxiv_2105_00449`. Every theorem and sanity check is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axiomatized theorems.
-- **Mathematical coverage**: Every definition, lemma, proposition, theorem, corollary, and graph-family comparison from Sections 2, 3 (3.1, 3.2, 3.3, 3.4), and 4 (4.1, 4.2) of `Paper_Stability.tex` is formalized on canonical shared carriers (`SimpleGraph`, `ProbabilityTheory.isingHamiltonian`, `Combinatorics.Chessboard.kingGraph`, `SimpleGraph.boxPower`, `ProbabilityTheory.gaussianReal`, `TauCeti.regularizedGamma`, `TauCeti.Probability.chiSquaredMeasure`, `TauCeti.Probability.foldedNormalMeasure`).
+- **Mathematical coverage**: Every definition, lemma, proposition, theorem, corollary, and graph-family comparison from Sections 2, 3 (3.1, 3.2, 3.3, 3.4), and 4 (4.1, 4.2) of `Paper_Stability.tex` is formalized on canonical shared carriers (`SimpleGraph`, `ProbabilityTheory.isingHamiltonian`, `Combinatorics.Chessboard.kingGraph`, `SimpleGraph.piBoxProd`, `SimpleGraph.boxPower`, `ProbabilityTheory.gaussianReal`, `TauCeti.regularizedGamma`, `TauCeti.Probability.chiSquaredMeasure`, `TauCeti.Probability.foldedNormalMeasure`).
 - **Formalization note & proof notes**:
   - Proposition 3.6 (Section 3.3) fails on nonempty edgeless graphs (`G.maxDegree = 0`); `card_linkDiffSet_add_spinDiffSet_le` records the sharp amended hypothesis `1 ≤ G.maxDegree ∨ IsEmpty V`, while `prob_groundState_gap_le_of_orderPreservation` (Theorem 3.7) still holds unconditionally for all finite simple graphs via `isingEnergy_bot_groundState_sub_le`. See `## Formalization Notes`.
-  - In Section 4.2 (Equation (4.14), lines 884–886), invoking Lemma 3.1 with Cauchy–Schwarz on $|E| = dN$ couplings directly yields $(dN)^{-1/2} \sum_b |J_b| \le R_H$ (`sum_abs_div_sqrt_edge_le_totalMargin`), whereas the displayed inequality $N^{-1/2} \sum_b |J_b| \le R_H$ (`sum_abs_div_sqrt_card_le_totalMargin`) holds for all $d, n \in \mathbb{N}$ and is proved via a $3d$-matching decomposition.
+  - Section 4.2 (Equations (4.13)–(4.14), lines 875–886) is formalized for general rectangular $d$-dimensional discrete tori $\prod_{k=0}^{d-1} (\mathbb{Z}/L_k\mathbb{Z})$ with $L_k \ge 3$ (`rectTorusGraph`) as well as the cubic specialization `torusGraph d (n + 3)`. Invoking Lemma 3.1 with Cauchy–Schwarz on $|E| = dN$ couplings directly yields $(dN)^{-1/2} \sum_b |J_b| \le R_H$ (`sum_abs_div_sqrt_edge_rectTorusGraph_le_totalMargin`), whereas the displayed inequality $N^{-1/2} \sum_b |J_b| \le R_H$ (`sum_abs_div_sqrt_card_rectTorusGraph_le_totalMargin`) holds for all $d \in \mathbb{N}$ and $L_k \ge 3$ and is proved via a $3d$-matching decomposition.
 - **Non-theorem figures, tables & open problems**:
   - Section 3.4 Figure 1 (minimum binary-expansion digit plots), Section 4.1 Table 1 (numerical evaluations of the right-hand side of Theorem 4.1), and Section 4.2 Figures 3–4 (stochastic cellular automata simulations of $R_H / N$ in dimensions $1, 2, 3$) are numerical illustrations and are not separate mathematical claims.
   - Section 4.2 notes as an open problem that $\lim_{N \to \infty} R_H / N$ is conjectured to exist almost surely on the $d$-dimensional torus ($d \ge 2$); no theorem in the paper assumes this conjecture.
@@ -47,14 +53,13 @@ The notes below record compiled-source statement discrepancies identified during
 
 | File | Paper Section | Key Declarations |
 |:--- |:--- |:--- |
-| [`Papers/arxiv_2105_00449.lean`](Papers/arxiv_2105_00449/) | Umbrella export | Re-exports all eight modules |
 | [`Defs.lean`](Papers/arxiv_2105_00449/Defs.lean) | Sections 2–3 | `isingEnergy`, `totalMargin`, `graphSizeParam`, `couplingsEnergy`, `IsPerturbedWithin`, `binaryTrunc`, `IsGroundState`, `spinDiffSet`, `linkDiffSet` |
 | [`OrderPreservation.lean`](Papers/arxiv_2105_00449/OrderPreservation.lean) | Sections 2, 3.1 | `sqrt_variance_le_totalMargin`, `sqrt_couplingsEnergy_le_totalMargin`, `order_preservation`, `order_preservation_binaryTrunc` |
 | [`GroundStateStability.lean`](Papers/arxiv_2105_00449/GroundStateStability.lean) | Sections 3.2–3.3 | `isingEnergy_groundState_sub_le`, `prob_groundState_gap_le_of_Linfty`, `card_linkDiffSet_le_maxDegree_mul_min`, `card_linkDiffSet_add_spinDiffSet_le`, `isingEnergy_bot_groundState_sub_le`, `prob_groundState_gap_le_of_orderPreservation` |
 | [`GraphExamples.lean`](Papers/arxiv_2105_00449/GraphExamples.lean) | Section 3.4 | `one_sub_regularizedGamma_antitone`, `prob_groundState_gap_le_completeGraph`, `completeGraph_bound_comparison`, `maxDegree_kingGraph_rectBoard`, `card_edgeFinset_kingGraph_rectBoard`, `kingGraph_op_sharper_than_Linfty`, `graphSizeParam_lt_starGraph_op`, `starGraph_Linfty_sharper_than_op` |
 | [`TorusCompression.lean`](Papers/arxiv_2105_00449/TorusCompression.lean) | Section 4 | `ignoredVerts`, `retainedVerts`, `spliceConfig`, `abs_isingEnergy_sub_splice_le_sum_degree`, `abs_isingEnergy_cycleGraph_sub_splice_le`, `lem41_bounds`, `lem41_tendsto_ae` |
 | [`OneDimTorus.lean`](Papers/arxiv_2105_00449/OneDimTorus.lean) | Section 4.1 | `gaussAbsLtProb`, `integral_card_ignoredVerts`, `integral_sq_card_ignoredVerts`, `paleyZygmund_nonneg`, `prob_cycleGraph_compression_inter`, `prob_cycleGraph_compression_pow_le`, `prob_cycleGraph_compression_pow_eventually` |
-| [`TorusGeneralizations.lean`](Papers/arxiv_2105_00449/TorusGeneralizations.lean) | Section 4.2 | `torusGraph`, `totalMargin_torusGraph_le`, `limsup_totalMargin_torusGraph_ae`, `sum_abs_div_sqrt_edge_le_totalMargin`, `sum_abs_div_sqrt_card_le_totalMargin` |
+| [`TorusGeneralizations.lean`](Papers/arxiv_2105_00449/TorusGeneralizations.lean) | Section 4.2 | `rectTorusGraph`, `torusGraph`, `totalMargin_rectTorusGraph_le`, `limsup_totalMargin_rectTorusGraph_ae`, `limsup_totalMargin_torusGraph_ae`, `sum_abs_div_sqrt_edge_rectTorusGraph_le_totalMargin`, `sum_abs_div_sqrt_card_rectTorusGraph_le_totalMargin`, `sum_abs_div_sqrt_card_le_totalMargin` |
 | [`Errata.lean`](Papers/arxiv_2105_00449/Errata.lean) | Section 3.3 (Proposition 3.6) | `edgeless_fin_one_counterexample`, `edgeless_fin_two_counterexample`, `prop_unif_W_add_D_holds_iff`, `bot_thmop_deterministic_sanity` |
 
 ## Source Correspondence Summary
@@ -79,7 +84,7 @@ The notes below record compiled-source statement discrepancies identified during
   - Lemma 4.2 (`Paper_Stability.tex:718-729`) → `lem41_bounds`, `lem41_tendsto_ae`
   - Lemma 4.3 (`Paper_Stability.tex:746-755`) → `integral_card_ignoredVerts`, `integral_sq_card_ignoredVerts`
   - Theorem 4.1 (`Paper_Stability.tex:659-675`) → `prob_cycleGraph_compression_inter` (Equation (4.2)), `prob_cycleGraph_compression_pow_le`, `prob_cycleGraph_compression_pow_eventually` (Equation (4.3))
-  - Section 4.2 Equations (4.13)–(4.14) (`Paper_Stability.tex:875-886`) → `totalMargin_torusGraph_le`, `limsup_totalMargin_torusGraph_ae`, `sum_abs_div_sqrt_edge_le_totalMargin`, `sum_abs_div_sqrt_card_le_totalMargin`
+  - Section 4.2 Equations (4.13)–(4.14) (`Paper_Stability.tex:875-886`) → `rectTorusGraph`, `totalMargin_rectTorusGraph_le`, `limsup_totalMargin_rectTorusGraph_ae`, `sum_abs_div_sqrt_edge_rectTorusGraph_le_totalMargin`, `sum_abs_div_sqrt_card_rectTorusGraph_le_totalMargin` (and cubic `torusGraph` specializations `totalMargin_torusGraph_le`, `limsup_totalMargin_torusGraph_ae`, `sum_abs_div_sqrt_edge_le_totalMargin`, `sum_abs_div_sqrt_card_le_totalMargin`)
 
 ## Verification
 
@@ -89,5 +94,5 @@ Verified on frozen `HEAD` via:
 lake build
 lake exe runLinter --no-build
 lake exe module-system Papers.arxiv_2105_00449
-lake exe axioms --module Papers.arxiv_2105_00449
+lake exe axioms --root Papers
 ```

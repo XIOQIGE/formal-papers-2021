@@ -45,7 +45,7 @@ distance over `ZMod 4`, and the rate-`4/8` octacode `𝒪₈` (`main.tex:68-72, 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2103.05592v1`), §2.3 and §3.3
-  (``).
+  (Example 3.30).
 
 ## Formalization Notes
 
@@ -181,7 +181,7 @@ end LeadingSystematic
 section LeeAndOctacode
 
 /-- Lee weight of an element in `ZMod 4`: `0 ↦ 0`, `1 ↦ 1`, `2 ↦ 2`, `3 ↦ 1`. -/
-def leeWeightZMod4 (x : ZMod 4) : ℕ :=
+@[expose] def leeWeightZMod4 (x : ZMod 4) : ℕ :=
   min x.val (4 - x.val)
 
 @[simp]
@@ -236,7 +236,7 @@ theorem leeMinDist_def {ι : Type*} [Fintype ι] (C : Set (ι → ZMod 4)) :
 
 /-- The `4 × 4` matrix `A` defining the rate-`4/8` octacode `𝒪₈` over `ZMod 4`
 (`main.tex:353-355`). -/
-def octacodeMatrix : Matrix (Fin 4) (Fin 4) (ZMod 4) :=
+@[expose] def octacodeMatrix : Matrix (Fin 4) (Fin 4) (ZMod 4) :=
   Matrix.of fun i j ↦ match i, j with
     | 0, 0 => 3 | 0, 1 => 1 | 0, 2 => 2 | 0, 3 => 1
     | 1, 0 => 1 | 1, 1 => 2 | 1, 2 => 3 | 1, 3 => 1

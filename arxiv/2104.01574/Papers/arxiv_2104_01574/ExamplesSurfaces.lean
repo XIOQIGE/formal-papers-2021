@@ -27,7 +27,7 @@ import TauCeti.Geometry.Manifold.VectorField.Regularity
 /-!
 # Surfaces, the shoe surface, central projection, and Clairaut equation (Example 4.3)
 
-Formalization of Example 4.3 (1)–(2) (`\label{example2}`, Section 4) of Takashi Nishimura's paper
+Formalization of Example 4.3 (1)–(2) (Section 4) of Takashi Nishimura's paper
 *Hyperplane families creating envelopes* (`arXiv:2104.01574`, Nonlinearity 2022) in Lean with
 standard Lean axioms:
 * General graph surfaces `φ(x, y) = (x, y, φ₁(x, y))` with unique critical point at `0`, moving

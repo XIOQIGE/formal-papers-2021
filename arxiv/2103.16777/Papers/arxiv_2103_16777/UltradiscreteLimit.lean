@@ -91,8 +91,7 @@ bifurcation"* (`arXiv:2103.16777v1`).
 ## Formalization notes
 
 Two statement discrepancies in Section 3 (Lengyel model reduction, Eqs. (4-3)–(4-4b) in
-`arXiv:2103.16777v1`) are documented in `Papers/arxiv_2103_16777/README.md`
-(`## Formalization Notes`) and formalized here:
+`arXiv:2103.16777v1`) are documented in `README.md` (`## Formalization Notes`) and formalized here:
 1. The stated inequality $T \ge \max\{0, X_n + M - R, Y_n - X_n, |X_n| - S\}$ omits
    $\max(0, 2 X_n) - Y_n \le T$, which is needed to reduce the denominator
    $\max(0, 2 X_n, T + Y_n)$ to $T + Y_n$ (`lengyel_paper_bound_counterexample`,
@@ -103,7 +102,7 @@ Two statement discrepancies in Section 3 (Lengyel model reduction, Eqs. (4-3)–
    for $\varepsilon > 0$ (`lengyel_exp_param_inconsistent_of_nonneg`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped Topology
@@ -309,6 +308,7 @@ section SelkovContinuous
 
 /-- Planar vector field of the continuous Sel'kov glycolysis oscillator model with parameters
 `a` and `b`. -/
+@[nolint defsWithUnderscore]
 def selkovVecField (a b : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (-p.1 + a * p.2 + p.1 ^ 2 * p.2, b - a * p.2 - p.1 ^ 2 * p.2)
 
@@ -316,9 +316,10 @@ def selkovVecField (a b : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
 @[simp, grind =]
 lemma selkovVecField_apply (a b x y : ℝ) :
     selkovVecField a b (x, y) = (-x + a * y + x ^ 2 * y, b - a * y - x ^ 2 * y) :=
-  rfl
+  by rfl
 
 /-- Steady state $(b, b / (a + b^2))$ of the continuous Sel'kov vector field for `a > 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def selkovEquilibrium (a b : ℝ) : ℝ × ℝ :=
   (b, b / (a + b ^ 2))
 
@@ -326,7 +327,7 @@ noncomputable def selkovEquilibrium (a b : ℝ) : ℝ × ℝ :=
 @[simp, grind =]
 lemma selkovEquilibrium_apply (a b : ℝ) :
     selkovEquilibrium a b = (b, b / (a + b ^ 2)) :=
-  rfl
+  by rfl
 
 /-- The point `selkovEquilibrium a b` is an equilibrium of `selkovVecField a b` whenever `a > 0`. -/
 theorem selkovVecField_equilibrium {a : ℝ} (ha : 0 < a) (b : ℝ) :
@@ -354,6 +355,7 @@ theorem eq_selkovEquilibrium_of_selkovVecField_eq_zero {a b : ℝ} (ha : 0 < a) 
   rw [hx, hy, selkovEquilibrium_apply]
 
 /-- Jacobian matrix of `selkovVecField a b` evaluated at `selkovEquilibrium a b`. -/
+@[nolint defsWithUnderscore]
 noncomputable def selkovJacobianMatrix (a b : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦
     if i = 0 then (if j = 0 then -1 + 2 * b ^ 2 / (a + b ^ 2) else a + b ^ 2)
@@ -541,6 +543,7 @@ section SelkovUltradiscrete
 
 /-- Tropical discretization step map of the continuous Sel'kov model with step size `dt` and
 parameters `a` and `b`. -/
+@[nolint defsWithUnderscore]
 noncomputable def selkovTropicalStep (dt a b : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   ((p.1 + dt * (a * p.2 + p.1 ^ 2 * p.2)) / (1 + dt),
     (p.2 + dt * b) / (1 + dt * (a + p.1 ^ 2)))
@@ -551,7 +554,7 @@ lemma selkovTropicalStep_apply (dt a b x y : ℝ) :
     selkovTropicalStep dt a b (x, y) =
       ((x + dt * (a * y + x ^ 2 * y)) / (1 + dt),
         (y + dt * b) / (1 + dt * (a + x ^ 2))) :=
-  rfl
+  by rfl
 
 /-- Continuous-time consistency of the tropical Sel'kov discretization as `dt → 0`: the first
 derivative with respect to `dt` at `dt = 0` equals `selkovVecField a b p`. -/
@@ -585,6 +588,7 @@ theorem selkovTropicalStep_hasDerivAt_zero (a b : ℝ) (p : ℝ × ℝ) :
     ring
 
 /-- Ultradiscrete evolution step map obtained from the tropical Sel'kov discretization. -/
+@[nolint defsWithUnderscore]
 def selkovUltradiscreteStep (T A B : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (max p.1 (T + max (A + p.2) (2 * p.1 + p.2)) - max 0 T,
     max p.2 (T + B) - max 0 (T + max A (2 * p.1)))
@@ -595,7 +599,7 @@ lemma selkovUltradiscreteStep_apply (T A B X Y : ℝ) :
     selkovUltradiscreteStep T A B (X, Y) =
       (max X (T + max (A + Y) (2 * X + Y)) - max 0 T,
         max Y (T + B) - max 0 (T + max A (2 * X))) :=
-  rfl
+  by rfl
 
 private lemma exp_sq_div (u ε : ℝ) : Real.exp (u / ε) ^ 2 = Real.exp (2 * u / ε) := by
   rw [sq, ← Real.exp_add]
@@ -715,12 +719,13 @@ theorem selkovUltradiscreteStep_eq_normalForm {T A B X Y : ℝ} (hA : A = 0)
 
 end SelkovUltradiscrete
 
-/-! ### 4. Lengyel Model, Ultradiscretization, Errata Repair, and Conjugacy -/
+/-! ### 4. Lengyel Model, Ultradiscretization, Reduction Repair, and Conjugacy -/
 
 section LengyelModel
 
 /-- Planar vector field of the continuous Lengyel model for the chlorine dioxide–iodine–malonic
 acid reaction with parameters `r` and `s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lengyelVecField (r s : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (r - p.1 - 4 * p.1 * p.2 / (1 + p.1 ^ 2), p.1 * (1 - s * p.2 / (1 + p.1 ^ 2)))
 
@@ -729,9 +734,10 @@ noncomputable def lengyelVecField (r s : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
 lemma lengyelVecField_apply (r s x y : ℝ) :
     lengyelVecField r s (x, y) =
       (r - x - 4 * x * y / (1 + x ^ 2), x * (1 - s * y / (1 + x ^ 2))) :=
-  rfl
+  by rfl
 
 /-- Positive equilibrium of the continuous Lengyel vector field for `r > 0` and `s > 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lengyelEquilibrium (r s : ℝ) : ℝ × ℝ :=
   (r * s / (s + 4), (1 + (r * s / (s + 4)) ^ 2) / s)
 
@@ -739,7 +745,7 @@ noncomputable def lengyelEquilibrium (r s : ℝ) : ℝ × ℝ :=
 @[simp, grind =]
 lemma lengyelEquilibrium_apply (r s : ℝ) :
     lengyelEquilibrium r s = (r * s / (s + 4), (1 + (r * s / (s + 4)) ^ 2) / s) :=
-  rfl
+  by rfl
 
 /-- The point `lengyelEquilibrium r s` is an equilibrium of `lengyelVecField r s` whenever
 `s > 0`. -/
@@ -792,6 +798,7 @@ theorem eq_lengyelEquilibrium_of_lengyelVecField_eq_zero {r s : ℝ} (hr : 0 < r
   rw [hy_eq, hx_eq, lengyelEquilibrium_apply]
 
 /-- Jacobian matrix of `lengyelVecField r s` evaluated at `lengyelEquilibrium r s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lengyelJacobianMatrix (r s : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   let x : ℝ := r * s / (s + 4)
   Matrix.of fun i j ↦
@@ -1017,6 +1024,7 @@ theorem lengyel_hopf_witness :
 
 /-- Tropical discretization step map of the Lengyel model with time-step parameters `dt1`, `dt2`
 and reaction parameters `r`, `s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lengyelTropicalStep (dt1 dt2 r s : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   ((dt2 * p.1 + dt1 * r) / (1 + dt1 * (4 * p.2 / (1 + p.1 ^ 2))),
     (p.2 + dt1 * p.1) / (1 + dt1 * (s * p.1 / (1 + p.1 ^ 2))))
@@ -1027,7 +1035,7 @@ lemma lengyelTropicalStep_apply (dt1 dt2 r s x y : ℝ) :
     lengyelTropicalStep dt1 dt2 r s (x, y) =
       ((dt2 * x + dt1 * r) / (1 + dt1 * (4 * y / (1 + x ^ 2))),
         (y + dt1 * x) / (1 + dt1 * (s * x / (1 + x ^ 2)))) :=
-  rfl
+  by rfl
 
 /-- Continuous-time consistency of the tropical Lengyel discretization with `dt1 = dt` and
 `dt2 = 1 - dt` as `dt → 0`: the first derivative with respect to `dt` at `dt = 0` equals
@@ -1070,6 +1078,7 @@ theorem lengyelTropicalStep_hasDerivAt_zero (r s : ℝ) (p : ℝ × ℝ) :
 
 /-- Intermediate max-plus evolution map obtained directly in the $\varepsilon \to 0^+$ ultradiscrete
 limit of `lengyelTropicalStep`. -/
+@[nolint defsWithUnderscore]
 def lengyelIntermediateUltradiscrete (T M R S : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (max (M + p.1) (T + R) + max 0 (2 * p.1) - max 0 (max (2 * p.1) (T + p.2)),
     max p.2 (T + p.1) + max 0 (2 * p.1) - max 0 (max (2 * p.1) (T + S + p.1)))
@@ -1080,9 +1089,10 @@ lemma lengyelIntermediateUltradiscrete_apply (T M R S X Y : ℝ) :
     lengyelIntermediateUltradiscrete T M R S (X, Y) =
       (max (M + X) (T + R) + max 0 (2 * X) - max 0 (max (2 * X) (T + Y)),
         max Y (T + X) + max 0 (2 * X) - max 0 (max (2 * X) (T + S + X))) :=
-  rfl
+  by rfl
 
 /-- Reduced ultradiscrete Lengyel evolution map with parameters `R` and `S`. -/
+@[nolint defsWithUnderscore]
 def lengyelUltradiscreteStep (R S : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (R - p.2 + max 0 (2 * p.1), -S + max 0 (2 * p.1))
 
@@ -1090,7 +1100,7 @@ def lengyelUltradiscreteStep (R S : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
 @[simp, grind =]
 lemma lengyelUltradiscreteStep_apply (R S X Y : ℝ) :
     lengyelUltradiscreteStep R S (X, Y) = (R - Y + max 0 (2 * X), -S + max 0 (2 * X)) :=
-  rfl
+  by rfl
 
 /-- Ultradiscrete limit of the tropical Lengyel step map: under exponential scaling of parameters
 and state variables, $\varepsilon \log(\dots)$ converges to
@@ -1248,6 +1258,7 @@ theorem lengyelIntermediateUltradiscrete_eq_repaired {T M R S X Y : ℝ}
   ext <;> dsimp <;> ring
 
 /-- Plane reflection involution $(x, y) \mapsto (x, -y)$ as an equivalence. -/
+@[expose, nolint defsWithUnderscore]
 def yNegEquiv : (ℝ × ℝ) ≃ (ℝ × ℝ) where
   toFun p := (p.1, -p.2)
   invFun p := (p.1, -p.2)
@@ -1257,14 +1268,15 @@ def yNegEquiv : (ℝ × ℝ) ≃ (ℝ × ℝ) where
 /-- Pointwise evaluation of `yNegEquiv`. -/
 @[simp, grind =]
 lemma yNegEquiv_apply (p : ℝ × ℝ) : yNegEquiv p = (p.1, -p.2) :=
-  rfl
+  by rfl
 
 /-- Inverse evaluation of `yNegEquiv`. -/
 @[simp, grind =]
 lemma yNegEquiv_symm_apply (p : ℝ × ℝ) : yNegEquiv.symm p = (p.1, -p.2) :=
-  rfl
+  by rfl
 
 /-- Plane reflection involution $(x, y) \mapsto (x, -y)$ as a homeomorphism. -/
+@[expose, nolint defsWithUnderscore]
 def yNegHomeomorph : (ℝ × ℝ) ≃ₜ (ℝ × ℝ) where
   toEquiv := yNegEquiv
   continuous_toFun := continuous_fst.prodMk continuous_snd.neg
@@ -1273,17 +1285,17 @@ def yNegHomeomorph : (ℝ × ℝ) ≃ₜ (ℝ × ℝ) where
 /-- Underlying equivalence of `yNegHomeomorph`. -/
 @[simp, grind =]
 lemma yNegHomeomorph_toEquiv : yNegHomeomorph.toEquiv = yNegEquiv :=
-  rfl
+  by rfl
 
 /-- Pointwise evaluation of `yNegHomeomorph`. -/
 @[simp, grind =]
 lemma yNegHomeomorph_apply (p : ℝ × ℝ) : yNegHomeomorph p = (p.1, -p.2) :=
-  rfl
+  by rfl
 
 /-- Inverse evaluation of `yNegHomeomorph`. -/
 @[simp, grind =]
 lemma yNegHomeomorph_symm_apply (p : ℝ × ℝ) : yNegHomeomorph.symm p = (p.1, -p.2) :=
-  rfl
+  by rfl
 
 /-- Conjugacy of the reduced ultradiscrete Lengyel map at `(R, S) = (0, B)` under `yNegEquiv`
 to the normal-form ultradiscrete Hopf map. -/

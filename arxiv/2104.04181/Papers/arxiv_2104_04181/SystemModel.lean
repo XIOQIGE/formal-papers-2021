@@ -11,12 +11,14 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.LinearAlgebra.Matrix.PerronReducible
 public import PaperLib.Probability.Filtering.KalmanRecursion
 public import PaperLib.Probability.MarkovChain.FiniteMixing
 public import PaperLib.Probability.MarkovProcess.IntertwiningDuality
-public import Papers.arxiv_2104_04181.MatrixPrelims
 public import TauCeti.Probability.Kernel.PMF
 public import TauCeti.Probability.Process.MarkovChain
+
+import Papers.arxiv_2104_04181.MatrixPrelims
 
 /-!
 # Remote Estimation Model, LTI Covariance Growth, and Mean-Square Stability
@@ -27,46 +29,46 @@ covariance time-update recursion $\zeta_n(\mathbf{X}) = \mathbf{A}_n \mathbf{X} 
 cycle sum cost $g_n(T)$, quadratic growth bounds (`lem:c` lower bound, uniform bound when
 $\rho(\mathbf{A}_n) < 1$, and repaired upper bound), Markov fading channels with transition kernel
 on `TauCeti.Probability.markovChainLaw`, admissible scheduling policies, and average mean-square
-stability (`longterm`) from Section 2 of `arXiv:2104.04181v1`.
+stability (`longterm`) from Section 2 of `arXiv:2104.04181v3`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2104.04181».DiscreteLTI`,
-  `Papers.«arxiv-2104.04181».DiscreteLTI.IsSteadyStateKalman`: LTI process parameters
+- `Papers.arxiv_2104_04181.DiscreteLTI`,
+  `Papers.arxiv_2104_04181.DiscreteLTI.IsSteadyStateKalman`: LTI process parameters
   $(\mathbf{A}, \mathbf{C}, \mathbf{W}, \mathbf{V}, \bar{\mathbf{P}})$ and steady-state local
-  Kalman filter covariance fixed-point condition (`\ref{sub:1}`).
-- `Papers.«arxiv-2104.04181».zeta`, `Papers.«arxiv-2104.04181».traceErr`,
-  `Papers.«arxiv-2104.04181».cycleCost`: open-loop covariance iteration (`\ref{eq:v}`),
-  step MSE (`\ref{eq:c}`), and cycle MSE (`\ref{g_fun}`).
-- `Papers.«arxiv-2104.04181».vecCov_ltiErrorStep_eq`,
-  `Papers.«arxiv-2104.04181».integral_dotProduct_ltiErrorStep`: stochastic second-order covariance
-  realization of `zeta` (`\ref{general_form}`).
-- `Papers.«arxiv-2104.04181».lemma_c_lower`, `Papers.«arxiv-2104.04181».lemma_c_lower_sum`,
-  `Papers.«arxiv-2104.04181».lemma_c_upper_repaired`,
-  `Papers.«arxiv-2104.04181».traceErr_uniform_bound_of_perronRoot_lt_one`: sharp asymptotic trace
-  growth bounds (`\ref{lem:c}`).
-- `Papers.«arxiv-2104.04181».MarkovFadingChannel`,
-  `Papers.«arxiv-2104.04181».channelOnSet`,
-  `Papers.«arxiv-2104.04181».MarkovFadingChannel.channelLaw`,
-  `Papers.«arxiv-2104.04181».AdmissibleAction`, `Papers.«arxiv-2104.04181».Policy`: Markov channel
-  and gateway scheduler models (`\ref{ass:pre-channel}`, `\ref{ass:no-redundent}`).
-- `Papers.«arxiv-2104.04181».closedLoopKernel`, `Papers.«arxiv-2104.04181».closedLoopLaw`,
-  `Papers.«arxiv-2104.04181».avgMSE`, `Papers.«arxiv-2104.04181».IsStableUnder`,
-  `Papers.«arxiv-2104.04181».IsStabilizable`: closed-loop Markov chain and average mean-square
-  stability (`\ref{longterm}`).
+  Kalman filter covariance fixed-point condition (`Eqs. (2a)–(2c)`).
+- `Papers.arxiv_2104_04181.zeta`, `Papers.arxiv_2104_04181.traceErr`,
+  `Papers.arxiv_2104_04181.cycleCost`: open-loop covariance iteration (`Eq. (9)`),
+  step MSE (`Eq. (10)`), and cycle MSE (`Eq. (28)`).
+- `Papers.arxiv_2104_04181.vecCov_ltiErrorStep_eq`,
+  `Papers.arxiv_2104_04181.integral_dotProduct_ltiErrorStep`: stochastic second-order covariance
+  realization of `zeta` (`Eq. (8)`).
+- `Papers.arxiv_2104_04181.lemma_c_lower`, `Papers.arxiv_2104_04181.lemma_c_lower_sum`,
+  `Papers.arxiv_2104_04181.lemma_c_upper_repaired`,
+  `Papers.arxiv_2104_04181.traceErr_uniform_bound_of_perronRoot_lt_one`: sharp asymptotic trace
+  growth bounds (`Lemma 1`).
+- `Papers.arxiv_2104_04181.MarkovFadingChannel`,
+  `Papers.arxiv_2104_04181.channelOnSet`,
+  `Papers.arxiv_2104_04181.MarkovFadingChannel.channelLaw`,
+  `Papers.arxiv_2104_04181.AdmissibleAction`, `Papers.arxiv_2104_04181.Policy`: Markov channel
+  and gateway scheduler models (`Assumption 1`, `Assumption 2`).
+- `Papers.arxiv_2104_04181.closedLoopKernel`, `Papers.arxiv_2104_04181.closedLoopLaw`,
+  `Papers.arxiv_2104_04181.avgMSE`, `Papers.arxiv_2104_04181.IsStableUnder`,
+  `Papers.arxiv_2104_04181.IsStabilizable`: closed-loop Markov chain and average mean-square
+  stability (`Definition 1, Eq. (13)`).
 
 ## Source correspondence
 
-- `\label{sys}`, `\label{sub:1}`: `DiscreteLTI`, `DiscreteLTI.IsSteadyStateKalman`,
+- `Eq. (1)`, `Eqs. (2a)–(2c)`: `DiscreteLTI`, `DiscreteLTI.IsSteadyStateKalman`,
   `DiscreteLTI.isWellPosedStateSpaceCov`.
-- `\label{general_form}`, `\label{eq:v}`, `\label{eq:c}`, `\label{trace}`:
+- `Eq. (8)`, `Eq. (9)`, `Eq. (10)`, `Eq. (11)`:
   `vecCov_ltiErrorStep_eq`, `zeta`, `traceErr`.
-- `\label{lem:c}`: `lemma_c_lower`, `lemma_c_lower_sum`, `lemma_c_upper_repaired`,
+- `Lemma 1`: `lemma_c_lower`, `lemma_c_lower_sum`, `lemma_c_upper_repaired`,
   `lemma_c_upper_of_one_le_perronRoot`.
-- `\label{ass:pre-channel}`, `\label{ass:no-redundent}`, `\label{eq:schedule_0}`:
+- `Assumption 1`, `Assumption 2`, `Eq. (12)`:
   `channelOnSet`, `MarkovFadingChannel.channelLaw`, `AdmissibleAction`, `Policy`,
   `closedLoopKernel`, `closedLoopLaw`.
-- `\label{longterm}`: `avgMSE`, `IsStableUnder`, `IsStabilizable`, `IsStabilizableAt`.
+- `Definition 1` (`Eq. (13)`): `avgMSE`, `IsStableUnder`, `IsStabilizable`, `IsStabilizableAt`.
 
 ## Source notes
 
@@ -76,7 +78,7 @@ $\max(\rho(\mathbf{A}_n)^2, 1) + \varepsilon$, while `lemma_c_upper_of_one_le_pe
 the exact bound when $\rho(\mathbf{A}_n) \ge 1$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_04181
 
@@ -114,7 +116,7 @@ theorem DiscreteLTI.isWellPosedStateSpaceCov {l r : Type*} (p : DiscreteLTI l r)
   ⟨p.cov_pbar_pos_semidef, fun _ ↦ p.cov_w_pos_def.posSemidef, fun _ ↦ p.cov_v_pos_def⟩
 
 /-- Covariance time-update operator $\zeta(\mathbf{X}) = \mathbf{A} \mathbf{X} \mathbf{A}^\top +
-\mathbf{W}$ (`ProbabilityTheory.kalmanTimeUpdateCov A 1 W X`, `\ref{eq:v}`). -/
+\mathbf{W}$ (`ProbabilityTheory.kalmanTimeUpdateCov A 1 W X`, `Eq. (9)`). -/
 def zeta {l : Type*} [Fintype l] [DecidableEq l] (A W X : Matrix l l ℝ) : Matrix l l ℝ :=
   ProbabilityTheory.kalmanTimeUpdateCov A 1 W X
 
@@ -130,8 +132,8 @@ theorem zeta_posDef {l : Type*} [Fintype l] [DecidableEq l] (A : Matrix l l ℝ)
   rw [zeta_def]
   exact hW.posSemidef_add (hX.mul_mul_conjTranspose_same A)
 
-/-- Steady-state local Kalman filter fixed-point condition (`\ref{sub:1}`, `draft_v1.tex`
-L215–228): $\bar{\mathbf{P}}$ is fixed by one local prediction step $\zeta(\bar{\mathbf{P}})$
+/-- Steady-state local Kalman filter fixed-point condition (`Eqs. (2a)–(2c)`, `draft_v1.tex`
+L232–249): $\bar{\mathbf{P}}$ is fixed by one local prediction step $\zeta(\bar{\mathbf{P}})$
 followed by a Kalman measurement update with $(\mathbf{C}, \mathbf{V})$. -/
 def DiscreteLTI.IsSteadyStateKalman {l r : Type*} [Fintype l] [DecidableEq l]
     [Fintype r] [DecidableEq r] (p : DiscreteLTI l r) : Prop :=
@@ -142,14 +144,14 @@ lemma DiscreteLTI.isSteadyStateKalman_def {l r : Type*} [Fintype l] [DecidableEq
     [Fintype r] [DecidableEq r] (p : DiscreteLTI l r) :
     p.IsSteadyStateKalman =
       (ProbabilityTheory.kalmanMeasUpdateCov p.matC p.covV
-        (zeta p.matA p.covW p.covPbar) = p.covPbar) := rfl
+        (zeta p.matA p.covW p.covPbar) = p.covPbar) := by rfl
 
 @[simp]
 lemma DiscreteLTI.isSteadyStateKalman_iff {l r : Type*} [Fintype l] [DecidableEq l]
     [Fintype r] [DecidableEq r] (p : DiscreteLTI l r) :
     p.IsSteadyStateKalman ↔
       ProbabilityTheory.kalmanMeasUpdateCov p.matC p.covV
-        (zeta p.matA p.covW p.covPbar) = p.covPbar := Iff.rfl
+        (zeta p.matA p.covW p.covPbar) = p.covPbar := by rfl
 
 /-- Precision-form criterion for `DiscreteLTI.IsSteadyStateKalman` when $\mathbf{C} = \mathbf{I}$,
 $\bar{\mathbf{P}} \succ 0$, and $\mathbf{V}^{-1} = \bar{\mathbf{P}}^{-1} -
@@ -206,7 +208,7 @@ private lemma vecCov_neg_vec {Ω ι : Type*} [MeasurableSpace Ω] (P : Measure �
   change cov[fun ω ↦ -X ω i, fun ω ↦ -X ω j; P] = cov[fun ω ↦ X ω i, fun ω ↦ X ω j; P]
   rw [covariance_fun_neg_left, covariance_fun_neg_right, neg_neg]
 
-/-- Second-order error covariance recursion (`\ref{general_form}`): if initial error $\mathbf{e}_0$
+/-- Second-order error covariance recursion (`Eq. (8)`): if initial error $\mathbf{e}_0$
 and noise sequence $\{\mathbf{w}_k\}$ are uncorrelated with covariances $\bar{\mathbf{P}}$ and
 $\mathbf{W}$, then $\mathrm{Cov}(\mathbf{e}_k) = \zeta^k(\bar{\mathbf{P}})$. -/
 theorem vecCov_ltiErrorStep_eq {l Ω : Type*} [Fintype l] [DecidableEq l] [MeasurableSpace Ω]
@@ -256,7 +258,7 @@ private lemma vecMean_ltiErrorStep_zero {l Ω : Type*} [Fintype l] [MeasurableSp
       (fun i ↦ (memLp_ltiErrorStep A he₀ hw k i).integrable (by norm_num)), ih, hmw k]
     simp
 
-/-- Mean-square error trace identity (`\ref{eq:c}`, `\ref{trace}`): for zero-mean second-order LTI
+/-- Mean-square error trace identity (`Eq. (10)`, `Eq. (11)`): for zero-mean second-order LTI
 errors and noises, $\mathbb{E}[\|\mathbf{e}_k\|_2^2] = \mathrm{Tr}(\zeta^k(\bar{\mathbf{P}}))$. -/
 theorem integral_dotProduct_ltiErrorStep {l Ω : Type*} [Fintype l] [DecidableEq l]
     [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] (A W Pbar : Matrix l l ℝ)
@@ -298,7 +300,7 @@ theorem zeta_iterate_eq {l : Type*} [Fintype l] [DecidableEq l]
       Matrix.transpose_pow]
 
 /-- Trace estimation error cost $c_n(i) = \mathrm{Tr}(\zeta_n^i(\bar{\mathbf{P}}_n))$
-(`\ref{eq:c}`). -/
+(`Eq. (10)`). -/
 noncomputable def traceErr {l r : Type*} [Fintype l] (p : DiscreteLTI l r) (i : ℕ) : ℝ := by
   classical
   exact ((zeta p.matA p.covW)^[i] p.covPbar).trace
@@ -306,6 +308,7 @@ noncomputable def traceErr {l r : Type*} [Fintype l] (p : DiscreteLTI l r) (i : 
 /-- Definitional formula for `traceErr` with an explicit `[DecidableEq l]` instance. -/
 lemma traceErr_def {l r : Type*} [Fintype l] [DecidableEq l] (p : DiscreteLTI l r) (i : ℕ) :
     traceErr p i = ((zeta p.matA p.covW)^[i] p.covPbar).trace := by
+  let _ := p.matA
   dsimp only [traceErr]
   convert rfl
 
@@ -314,7 +317,7 @@ theorem traceErr_eq_sum {l r : Type*} [Fintype l] [DecidableEq l] (p : DiscreteL
     (i : ℕ) :
     traceErr p i = (p.matA ^ i * p.covPbar * (p.matA ^ i)ᵀ).trace +
       ∑ j ∈ Finset.range i, (p.matA ^ j * p.covW * (p.matA ^ j)ᵀ).trace := by
-  rw [traceErr_def, zeta_iterate_eq, Matrix.trace_add, Matrix.trace_sum]
+  rw [traceErr_def p i, zeta_iterate_eq, Matrix.trace_add, Matrix.trace_sum]
 
 private lemma posSemidef_trace_nonneg {l : Type*} [Fintype l] {P : Matrix l l ℝ}
     (hP : P.PosSemidef) : 0 ≤ P.trace :=
@@ -369,13 +372,13 @@ theorem trace_covW_le_traceErr {l r : Type*} [Fintype l] (p : DiscreteLTI l r) {
             (p.cov_w_pos_def.posSemidef.mul_mul_conjTranspose_same (p.matA ^ j))) h0mem
   linarith
 
-/-- Estimation cycle cumulative cost $g_n(T) = \sum_{j=1}^T c_n(j)$ (`\ref{g_fun}`). -/
+/-- Estimation cycle cumulative cost $g_n(T) = \sum_{j=1}^T c_n(j)$ (`Eq. (28)`). -/
 noncomputable def cycleCost {l r : Type*} [Fintype l] (p : DiscreteLTI l r) (T : ℕ) : ℝ :=
   ∑ j ∈ Finset.Icc 1 T, traceErr p j
 
 /-- Definitional unfolding of `cycleCost`. -/
 lemma cycleCost_def {l r : Type*} [Fintype l] (p : DiscreteLTI l r) (T : ℕ) :
-    cycleCost p T = ∑ j ∈ Finset.Icc 1 T, traceErr p j := rfl
+    cycleCost p T = ∑ j ∈ Finset.Icc 1 T, traceErr p j := by rfl
 
 /-- `cycleCost p T` is nonnegative. -/
 theorem cycleCost_nonneg {l r : Type*} [Fintype l] (p : DiscreteLTI l r) (T : ℕ) :
@@ -432,7 +435,7 @@ theorem traceErr_uniform_bound_of_perronRoot_lt_one {l r : Type*} [Fintype l]
       _ = κ₂ / (1 - q) := by ring
   linarith
 
-/-- Repaired upper bound for `\ref{lem:c}` valid for all $\rho(\mathbf{A}) \ge 0$:
+/-- Repaired upper bound for `Lemma 1` valid for all $\rho(\mathbf{A}) \ge 0$:
 for every $\varepsilon > 0$, $c(i) < \kappa\,(\max(\rho(\mathbf{A})^2, 1) + \varepsilon)^i$
 for all $i \ge 0$. -/
 theorem lemma_c_upper_repaired {l r : Type*} [Fintype l] (p : DiscreteLTI l r)
@@ -484,7 +487,7 @@ theorem lemma_c_upper_repaired {l r : Type*} [Fintype l] (p : DiscreteLTI l r)
         have : κ * r₂ ^ i = (κ₁ + κ₂ / δ) * r₂ ^ i + r₂ ^ i := by dsimp [κ]; ring
         linarith
 
-/-- Original upper bound of `\ref{lem:c}` holds whenever $\rho(\mathbf{A}) \ge 1$. -/
+/-- Original upper bound of `Lemma 1` holds whenever $\rho(\mathbf{A}) \ge 1$. -/
 theorem lemma_c_upper_of_one_le_perronRoot {l r : Type*} [Fintype l] (p : DiscreteLTI l r)
     (hge : 1 ≤ perronRoot p.matA) {ε : ℝ} (hε : 0 < ε) :
     ∃ κ : ℝ, 0 < κ ∧ ∀ i : ℕ, traceErr p i < κ * (perronRoot p.matA ^ 2 + ε) ^ i := by
@@ -519,7 +522,7 @@ theorem cycleCost_le_of_one_le_perronRoot {l r : Type*} [Fintype l] (p : Discret
         exact sub_le_self _ zero_le_one
     _ = (κ₀ * r / (r - 1)) * r ^ T := by rw [pow_succ]; ring
 
-/-- Lower-bound sum form of `\ref{lem:c}`:
+/-- Lower-bound sum form of `Lemma 1`:
 $c(i) \ge \eta \sum_{k=0}^{i-1} \rho(\mathbf{A})^{2k}$. -/
 theorem lemma_c_lower_sum {l r : Type*} [Fintype l] [Nonempty l] (p : DiscreteLTI l r) :
     ∃ η : ℝ, 0 < η ∧ ∀ i : ℕ, η * ∑ k ∈ Finset.range i, perronRoot p.matA ^ (2 * k) ≤
@@ -538,7 +541,7 @@ theorem lemma_c_lower_sum {l r : Type*} [Fintype l] [Nonempty l] (p : DiscreteLT
         ∑ k ∈ Finset.range i, (p.matA ^ k * p.covW * (p.matA ^ k)ᵀ).trace :=
         le_add_of_nonneg_left hp
 
-/-- Lower bound of `\ref{lem:c}`: $\exists \eta > 0$, $c(i) \ge \eta\,\rho(\mathbf{A})^{2i}$
+/-- Lower bound of `Lemma 1`: $\exists \eta > 0$, $c(i) \ge \eta\,\rho(\mathbf{A})^{2i}$
 for all $i \ge 1$. -/
 theorem lemma_c_lower {l r : Type*} [Fintype l] [Nonempty l] (p : DiscreteLTI l r) :
     ∃ η : ℝ, 0 < η ∧ ∀ i : ℕ, 1 ≤ i → η * perronRoot p.matA ^ (2 * i) ≤ traceErr p i := by
@@ -593,7 +596,7 @@ structure MarkovFadingChannel (S : Type*) [Fintype S] [DecidableEq S] (M : ℕ) 
   drop_mem_icc : ∀ s m, dropProb s m ∈ Set.Icc (0 : ℝ) 1
 
 /-- Smart constructor for a binary on/off Markov fading channel (`isOn s m = true` indicates
-reliable transmission on channel `m` at channel state `s`, matching `\ref{eq:Ev}`, `\ref{sys}`). -/
+reliable transmission on channel `m` at channel state `s`, matching `Eq. (15)`, `Eq. (1)`). -/
 def MarkovFadingChannel.ofBinary {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (transMat : Matrix S S ℝ) (isOn : S → Fin M → Bool)
     (hStoch : ProbabilityTheory.IsStochasticMatrix transMat)
@@ -611,7 +614,7 @@ lemma MarkovFadingChannel.ofBinary_transMat {S : Type*} [Fintype S] [DecidableEq
     (transMat : Matrix S S ℝ) (isOn : S → Fin M → Bool)
     (hStoch : ProbabilityTheory.IsStochasticMatrix transMat)
     (hIrr : transMat.IsIrreducible) (hAp : transMat.IsAperiodic) :
-    (MarkovFadingChannel.ofBinary transMat isOn hStoch hIrr hAp).transMat = transMat := rfl
+    (MarkovFadingChannel.ofBinary transMat isOn hStoch hIrr hAp).transMat = transMat := by rfl
 
 @[simp]
 lemma MarkovFadingChannel.ofBinary_dropProb {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
@@ -619,7 +622,7 @@ lemma MarkovFadingChannel.ofBinary_dropProb {S : Type*} [Fintype S] [DecidableEq
     (hStoch : ProbabilityTheory.IsStochasticMatrix transMat)
     (hIrr : transMat.IsIrreducible) (hAp : transMat.IsAperiodic) (s : S) (m : Fin M) :
     (MarkovFadingChannel.ofBinary transMat isOn hStoch hIrr hAp).dropProb s m =
-      if isOn s m then 0 else 1 := rfl
+      if isOn s m then 0 else 1 := by rfl
 
 /-- Binary-channel on-state subset $\tilde{\mathcal{S}}_m \subseteq \mathcal{S}$
 (`draft_v1.tex` eq. (4)). -/
@@ -628,11 +631,11 @@ def channelOnSet {S : Type*} {M : ℕ} (isOn : S → Fin M → Bool) (m : Fin M)
 
 /-- Definitional expansion of `channelOnSet`. -/
 lemma channelOnSet_def {S : Type*} {M : ℕ} (isOn : S → Fin M → Bool) (m : Fin M) :
-    channelOnSet isOn m = {s | isOn s m = true} := rfl
+    channelOnSet isOn m = {s | isOn s m = true} := by rfl
 
 @[simp]
 lemma mem_channelOnSet_iff {S : Type*} {M : ℕ} (isOn : S → Fin M → Bool) (m : Fin M) (s : S) :
-    s ∈ channelOnSet isOn m ↔ isOn s m = true := Iff.rfl
+    s ∈ channelOnSet isOn m ↔ isOn s m = true := by rfl
 
 instance instDecidableMemChannelOnSet {S : Type*} {M : ℕ} (isOn : S → Fin M → Bool)
     (m : Fin M) (s : S) : Decidable (s ∈ channelOnSet isOn m) :=
@@ -677,6 +680,7 @@ noncomputable def MarkovFadingChannel.channelPMF {S : Type*} [Fintype S] [Decida
 lemma MarkovFadingChannel.channelPMF_apply {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (s s' : S) :
     ch.channelPMF s s' = ENNReal.ofReal (ch.transMat s s') := by
+  let _ := ch.transMat
   simp [MarkovFadingChannel.channelPMF]
 
 /-- Markov transition kernel of the fading channel on `S`. -/
@@ -689,7 +693,7 @@ noncomputable def MarkovFadingChannel.channelKernel {S : Type*} [Fintype S] [Dec
 lemma MarkovFadingChannel.channelKernel_def {S : Type*} [Fintype S] [DecidableEq S]
     [MeasurableSpace S] [MeasurableSingletonClass S] {M : ℕ}
     (ch : MarkovFadingChannel S M) :
-    ch.channelKernel = Kernel.ofPMF ch.channelPMF := rfl
+    ch.channelKernel = Kernel.ofPMF ch.channelPMF := by rfl
 
 instance instIsMarkovKernelChannelKernel {S : Type*} [Fintype S] [DecidableEq S]
     [MeasurableSpace S] [MeasurableSingletonClass S] {M : ℕ}
@@ -707,7 +711,7 @@ noncomputable def MarkovFadingChannel.channelLaw {S : Type*} [Fintype S] [Decida
 lemma MarkovFadingChannel.channelLaw_def {S : Type*} [Fintype S] [DecidableEq S]
     [MeasurableSpace S] [MeasurableSingletonClass S] {M : ℕ} (ch : MarkovFadingChannel S M)
     (μ₀ : PMF S) :
-    ch.channelLaw μ₀ = TauCeti.Probability.markovChainLaw μ₀.toMeasure ch.channelKernel := rfl
+    ch.channelLaw μ₀ = TauCeti.Probability.markovChainLaw μ₀.toMeasure ch.channelKernel := by rfl
 
 instance instIsProbabilityMeasureChannelLaw {S : Type*} [Fintype S] [DecidableEq S]
     [MeasurableSpace S] [MeasurableSingletonClass S] {M : ℕ} (ch : MarkovFadingChannel S M)
@@ -720,7 +724,18 @@ theorem MarkovFadingChannel.channelLaw_map_eval_zero {S : Type*} [Fintype S] [De
     [MeasurableSpace S] [MeasurableSingletonClass S] {M : ℕ} (ch : MarkovFadingChannel S M)
     (μ₀ : PMF S) :
     (ch.channelLaw μ₀).map (fun ω ↦ ω 0) = μ₀.toMeasure := by
-  rw [MarkovFadingChannel.channelLaw_def, TauCeti.Probability.markovChainLaw_map_eval_zero]
+  have hlaw : ch.channelLaw μ₀ =
+      TauCeti.Probability.markovChainLaw μ₀.toMeasure ch.channelKernel :=
+    MarkovFadingChannel.channelLaw_def ch μ₀
+  have hmap :
+      (TauCeti.Probability.markovChainLaw μ₀.toMeasure ch.channelKernel).map
+        (fun ω ↦ ω 0) = μ₀.toMeasure :=
+    TauCeti.Probability.markovChainLaw_map_eval_zero μ₀.toMeasure ch.channelKernel
+  calc
+    (ch.channelLaw μ₀).map (fun ω ↦ ω 0)
+        = (TauCeti.Probability.markovChainLaw μ₀.toMeasure ch.channelKernel).map
+            (fun ω ↦ ω 0) := by rw [hlaw]
+    _ = μ₀.toMeasure := hmap
 
 /-- One-step marginal of `MarkovFadingChannel.channelLaw` started at `s₀` equals
 `(ch.channelPMF s₀).toMeasure` (`draft_v1.tex` eq. (3)). -/
@@ -728,13 +743,16 @@ theorem MarkovFadingChannel.channelLaw_map_eval_one {S : Type*} [Fintype S] [Dec
     [MeasurableSpace S] [MeasurableSingletonClass S] {M : ℕ} (ch : MarkovFadingChannel S M)
     (s₀ : S) :
     (ch.channelLaw (PMF.pure s₀)).map (fun ω ↦ ω 1) = (ch.channelPMF s₀).toMeasure := by
-  rw [MarkovFadingChannel.channelLaw_def,
-    show (fun ω : ℕ → S ↦ ω 1) = (fun x ↦ x (0 + 1)) from rfl,
-    TauCeti.Probability.markovChainLaw_map_eval_succ,
-    TauCeti.Probability.markovChainLaw_map_eval_zero,
-    MarkovFadingChannel.channelKernel_def, ← PMF.toMeasure_bind, PMF.pure_bind]
+  have hlaw := MarkovFadingChannel.channelLaw_def ch (PMF.pure s₀)
+  have hev : (fun ω : ℕ → S ↦ ω 1) = (fun x ↦ x (0 + 1)) := rfl
+  have hsucc := TauCeti.Probability.markovChainLaw_map_eval_succ
+    (PMF.pure s₀).toMeasure ch.channelKernel 0
+  have hzero := TauCeti.Probability.markovChainLaw_map_eval_zero
+    (PMF.pure s₀).toMeasure ch.channelKernel
+  have hker := MarkovFadingChannel.channelKernel_def ch
+  rw [hlaw, hev, hsucc, hzero, hker, ← PMF.toMeasure_bind, PMF.pure_bind]
 
-/-- Admissible scheduling assignment at a single time slot (`\ref{ass:no-redundent}`): each sensor
+/-- Admissible scheduling assignment at a single time slot (`Assumption 2`): each sensor
 takes at most one channel (`Option (Fin M)`) and each channel carries at most one sensor. -/
 @[ext]
 structure AdmissibleAction (N M : ℕ) where
@@ -761,7 +779,7 @@ lemma AdmissibleAction.single_assign_ne (N M : ℕ) {n k : Fin N} (hk : k ≠ n)
   simp [AdmissibleAction.single, hk]
 
 /-- Deterministic stationary scheduling policy $\pi(\phi(t), \mathbf{h}(t-1))$
-(`\ref{eq:schedule_0}`). -/
+(`Eq. (12)`). -/
 abbrev Policy (N M : ℕ) (S : Type*) := (Fin N → ℕ) → S → AdmissibleAction N M
 
 /-- Bernoulli transmission-outcome PMF for a single scheduled/unscheduled sensor at channel state
@@ -784,18 +802,21 @@ noncomputable def sensorOutcomePMF {S : Type*} [Fintype S] [DecidableEq S] {M : 
 lemma sensorOutcomePMF_none {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (s_cur : S) :
     sensorOutcomePMF ch s_cur none false = 1 := by
+  let _ := ch.dropProb
   simp [sensorOutcomePMF]
 
 @[simp]
 lemma sensorOutcomePMF_some_false {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (s_cur : S) (m : Fin M) :
     sensorOutcomePMF ch s_cur (some m) false = ENNReal.ofReal (ch.dropProb s_cur m) := by
+  let _ := ch.dropProb
   simp [sensorOutcomePMF]
 
 @[simp]
 lemma sensorOutcomePMF_some_true {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (s_cur : S) (m : Fin M) :
     sensorOutcomePMF ch s_cur (some m) true = ENNReal.ofReal (1 - ch.dropProb s_cur m) := by
+  let _ := ch.dropProb
   simp [sensorOutcomePMF]
 
 /-- Product PMF of independent conditionally distributed packet outcomes across all `N` sensors. -/
@@ -810,6 +831,7 @@ noncomputable def jointOutcomePMF {S : Type*} [Fintype S] [DecidableEq S] {N M :
 lemma jointOutcomePMF_apply {S : Type*} [Fintype S] [DecidableEq S] {N M : ℕ}
     (ch : MarkovFadingChannel S M) (s_cur : S) (a : AdmissibleAction N M) (γ : Fin N → Bool) :
     jointOutcomePMF ch s_cur a γ = ∏ n : Fin N, sensorOutcomePMF ch s_cur (a.assign n) (γ n) := by
+  let _ := (ch.dropProb, a.assign)
   simp [jointOutcomePMF]
 
 /-- One-step closed-loop AoI-and-channel transition PMF under policy `π`. -/
@@ -824,17 +846,18 @@ lemma closedLoopStepPMF_def {S : Type*} [Fintype S] [DecidableEq S] {N M : ℕ}
     (ch : MarkovFadingChannel S M) (π : Policy N M S) (st : (Fin N → ℕ) × S) :
     closedLoopStepPMF ch π st = (ch.channelPMF st.2).bind fun s_cur ↦
       (jointOutcomePMF ch s_cur (π st.1 st.2)).map fun γ ↦
-        (fun n ↦ if γ n then 1 else st.1 n + 1, s_cur) := rfl
+        (fun n ↦ if γ n then 1 else st.1 n + 1, s_cur) := by rfl
 
 /-- Closed-loop Markov kernel on `(Fin N → ℕ) × S` induced by `ch` and policy `π`. -/
-noncomputable def closedLoopKernel {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S]
-    [MeasurableSingletonClass S] {N M : ℕ} (ch : MarkovFadingChannel S M) (π : Policy N M S) :
+@[expose] noncomputable def closedLoopKernel {S : Type*} [Fintype S] [DecidableEq S]
+    [MeasurableSpace S] [MeasurableSingletonClass S] {N M : ℕ}
+    (ch : MarkovFadingChannel S M) (π : Policy N M S) :
     Kernel ((Fin N → ℕ) × S) ((Fin N → ℕ) × S) :=
   Kernel.ofPMF (closedLoopStepPMF ch π)
 
 lemma closedLoopKernel_def {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S]
     [MeasurableSingletonClass S] {N M : ℕ} (ch : MarkovFadingChannel S M) (π : Policy N M S) :
-    closedLoopKernel ch π = Kernel.ofPMF (closedLoopStepPMF ch π) := rfl
+    closedLoopKernel ch π = Kernel.ofPMF (closedLoopStepPMF ch π) := by rfl
 
 instance instIsMarkovKernelClosedLoopKernel {S : Type*} [Fintype S] [DecidableEq S]
     [MeasurableSpace S] [MeasurableSingletonClass S] {N M : ℕ}
@@ -845,16 +868,17 @@ instance instIsMarkovKernelClosedLoopKernel {S : Type*} [Fintype S] [DecidableEq
 
 /-- Path probability measure of the closed-loop AoI-and-channel chain started from `μ₀`
 (`TauCeti.Probability.markovChainLaw`). -/
-noncomputable def closedLoopLaw {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S]
-    [MeasurableSingletonClass S] {N M : ℕ} (ch : MarkovFadingChannel S M) (π : Policy N M S)
-    (μ₀ : PMF ((Fin N → ℕ) × S)) : Measure (ℕ → (Fin N → ℕ) × S) :=
+@[expose] noncomputable def closedLoopLaw {S : Type*} [Fintype S] [DecidableEq S]
+    [MeasurableSpace S] [MeasurableSingletonClass S] {N M : ℕ}
+    (ch : MarkovFadingChannel S M) (π : Policy N M S) (μ₀ : PMF ((Fin N → ℕ) × S)) :
+    Measure (ℕ → (Fin N → ℕ) × S) :=
   TauCeti.Probability.markovChainLaw μ₀.toMeasure (closedLoopKernel ch π)
 
 lemma closedLoopLaw_def {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S]
     [MeasurableSingletonClass S] {N M : ℕ} (ch : MarkovFadingChannel S M) (π : Policy N M S)
     (μ₀ : PMF ((Fin N → ℕ) × S)) :
     closedLoopLaw ch π μ₀ =
-      TauCeti.Probability.markovChainLaw μ₀.toMeasure (closedLoopKernel ch π) := rfl
+      TauCeti.Probability.markovChainLaw μ₀.toMeasure (closedLoopKernel ch π) := by rfl
 
 instance instIsProbabilityMeasureClosedLoopLaw {S : Type*} [Fintype S] [DecidableEq S]
     [MeasurableSpace S] [MeasurableSingletonClass S] {N M : ℕ}
@@ -870,7 +894,8 @@ noncomputable def rhoMax {N : ℕ} [NeZero N] {l r : Fin N → Type*} [∀ n, Fi
 
 lemma rhoMax_def {N : ℕ} [NeZero N] {l r : Fin N → Type*} [∀ n, Fintype (l n)]
     (proc : (n : Fin N) → DiscreteLTI (l n) (r n)) :
-    rhoMax proc = Finset.univ.sup' Finset.univ_nonempty fun n ↦ Matrix.perronRoot (proc n).matA :=
+    rhoMax proc =
+      Finset.univ.sup' Finset.univ_nonempty fun n ↦ Matrix.perronRoot (proc n).matA := by
   rfl
 
 /-- Existence of a process achieving `rhoMax`. -/
@@ -899,9 +924,9 @@ lemma stepTraceMSE_def {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace 
     (ch : MarkovFadingChannel S M) (π : Policy N M S) (μ₀ : PMF ((Fin N → ℕ) × S))
     (p : DiscreteLTI l r) (n : Fin N) (t : ℕ) :
     stepTraceMSE ch π μ₀ p n t =
-      ∫⁻ ω, ENNReal.ofReal (traceErr p ((ω t).1 n)) ∂(closedLoopLaw ch π μ₀) := rfl
+      ∫⁻ ω, ENNReal.ofReal (traceErr p ((ω t).1 n)) ∂(closedLoopLaw ch π μ₀) := by rfl
 
-/-- Long-term average mean-square estimation error $J_n$ (`\ref{longterm}`). -/
+/-- Long-term average mean-square estimation error $J_n$ (`Definition 1, Eq. (13)`). -/
 noncomputable def avgMSE {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S]
     [MeasurableSingletonClass S] {N M : ℕ} {l r : Type*} [Fintype l]
     (ch : MarkovFadingChannel S M) (π : Policy N M S) (μ₀ : PMF ((Fin N → ℕ) × S))
@@ -916,10 +941,10 @@ lemma avgMSE_def {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S]
     (p : DiscreteLTI l r) (n : Fin N) :
     avgMSE ch π μ₀ p n = Filter.limsup
       (fun T : ℕ ↦ (∑ t ∈ Finset.range T, stepTraceMSE ch π μ₀ p n t) / (T : ℝ≥0∞))
-      Filter.atTop := rfl
+      Filter.atTop := by rfl
 
 /-- Average mean-square stability of a policy `π` from initial state distribution `μ₀`
-(`Definition 1`, `\ref{longterm}`). -/
+(Definition 1, Eq. (13)). -/
 def IsStableUnder {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S]
     [MeasurableSingletonClass S] {N M : ℕ} {l r : Fin N → Type*} [∀ n, Fintype (l n)]
     (ch : MarkovFadingChannel S M) (proc : (n : Fin N) → DiscreteLTI (l n) (r n))
@@ -930,7 +955,7 @@ lemma isStableUnder_iff {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace
     [MeasurableSingletonClass S] {N M : ℕ} {l r : Fin N → Type*} [∀ n, Fintype (l n)]
     (ch : MarkovFadingChannel S M) (proc : (n : Fin N) → DiscreteLTI (l n) (r n))
     (π : Policy N M S) (μ₀ : PMF ((Fin N → ℕ) × S)) :
-    IsStableUnder ch proc π μ₀ ↔ (∑ n : Fin N, avgMSE ch π μ₀ (proc n) n) < ⊤ := Iff.rfl
+    IsStableUnder ch proc π μ₀ ↔ (∑ n : Fin N, avgMSE ch π μ₀ (proc n) n) < ⊤ := by rfl
 
 /-- Uniform mean-square stabilizability across all valid initial AoI and channel states
 (`Definition 1`). -/
@@ -945,7 +970,7 @@ lemma isStabilizable_iff {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpac
     (ch : MarkovFadingChannel S M) (proc : (n : Fin N) → DiscreteLTI (l n) (r n)) :
     IsStabilizable ch proc ↔
       ∃ π : Policy N M S, ∀ (φ₀ : Fin N → ℕ) (_ : ∀ n, 1 ≤ φ₀ n) (s₀ : S),
-        IsStableUnder ch proc π (PMF.pure (φ₀, s₀)) := Iff.rfl
+        IsStableUnder ch proc π (PMF.pure (φ₀, s₀)) := by rfl
 
 /-- Stabilizability from a given initial AoI configuration `φ₀` and initial channel state `s₀`. -/
 def IsStabilizableAt {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S]
@@ -959,8 +984,17 @@ lemma isStabilizableAt_iff {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSp
     (ch : MarkovFadingChannel S M) (proc : (n : Fin N) → DiscreteLTI (l n) (r n))
     (φ₀ : Fin N → ℕ) (s₀ : S) :
     IsStabilizableAt ch proc φ₀ s₀ ↔
-      ∃ π : Policy N M S, IsStableUnder ch proc π (PMF.pure (φ₀, s₀)) := Iff.rfl
+      ∃ π : Policy N M S, IsStableUnder ch proc π (PMF.pure (φ₀, s₀)) := by rfl
 
 end MarkovChannelsAndPolicies
+
+attribute [nolint defsWithUnderscore]
+  DiscreteLTI.matA DiscreteLTI.matC DiscreteLTI.covW DiscreteLTI.covV DiscreteLTI.covPbar zeta
+  DiscreteLTI.IsSteadyStateKalman ltiErrorStep traceErr cycleCost MarkovFadingChannel.transMat
+  MarkovFadingChannel.dropProb MarkovFadingChannel.ofBinary channelOnSet
+  instDecidableMemChannelOnSet MarkovFadingChannel.channelPMF MarkovFadingChannel.channelKernel
+  MarkovFadingChannel.channelLaw AdmissibleAction.assign AdmissibleAction.single Policy
+  sensorOutcomePMF jointOutcomePMF closedLoopStepPMF closedLoopKernel closedLoopLaw rhoMax
+  stepTraceMSE avgMSE IsStableUnder IsStabilizable IsStabilizableAt
 
 end Papers.arxiv_2104_04181

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bo-Yan Xi, Fuzhen Zhang, "Some matrix
-   inequalities of log-majorization type", arXiv:2103.06174, https://arxiv.org/abs/2103.06174,
+   inequalities of log-majorization type", arXiv:2103.06174 (v1), https://arxiv.org/abs/2103.06174,
    DOI: https://doi.org/10.4153/s0008439521000102. Original paper copyright (c) 2021 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -11,64 +11,68 @@ module
 -/
 
 public import Papers.arxiv_2103_06174.Defs
-public import Papers.arxiv_2103_06174.MainResults
 
 import PaperLib.Analysis.Matrix.CongruenceDiag
 import PaperLib.Analysis.Matrix.ProductEigenvalues
 import PaperLib.Analysis.Matrix.SchurTriangular
+import Papers.arxiv_2103_06174.MainResults
 import TauCeti.Analysis.Matrix.L2OpNorm
 
 /-!
 # Hua–Marcus Inequalities for Contractive Matrices
 
 This module formalizes the forward Hua–Marcus inequalities from Section 4 of Xi and Zhang
-(`arXiv:2103.06174`):
+(`arXiv:2103.06174v1`):
 
 1. **Contractive Schur-complement identity** (`hua_matrix_identity`):
    `(1 - Bᴴ * B) + (A - B)ᴴ * (1 - A * Aᴴ)⁻¹ * (A - B) =`
    `(1 - Bᴴ * A) * (1 - Aᴴ * A)⁻¹ * (1 - Aᴴ * B)`
    for strictly contractive `A`.
 2. **Subsequence singular-value lower bound for strict contractions**
-   (`subsequence_singularValues_sub_strictContraction_ge`, Theorem 4.1): lower bound on
+   (`subsequence_singularValues_sub_strictContraction_ge`, Theorem 4.3, Eq. (4.6)): lower bound on
    `∏ t : Fin k, singularValue₀ (1 - Aᴴ * B) (finIdx (I t)) ^ 2` for `A, B ∈ \mathcal{SC}_{n × n}`.
 3. **Hua's determinant inequalities and Marcus's eigenvalue/singular-value inequalities**:
-   * `hua_det_inequality_refined` (Corollary 4.1), `hua_det_inequality`, and
-     `hua_det_inequality_weak`.
-   * `hua_det_inequality_eq_iff` (Hua's equality characterization for `n ≥ 2`) and
-     `hua_det_inequality_fin_one_counterexample` (explicit `Fin 1` counterexample showing equality
-     holds identically for `n = 1`).
+   * `hua_det_inequality_refined` (Corollary 4.1), `hua_det_inequality` (Theorem 4.1, Eq. (4.1)),
+     and `hua_det_inequality_weak` (Theorem 4.1, Eq. (4.2)).
+   * `hua_det_inequality_fin_one_counterexample` (explicit `Fin 1` counterexample),
+     `hua_det_inequality_fin_one_eq` (equality identity for all `1 × 1` matrices),
+     `hua_det_inequality_eq_iff` (Hua's equality characterization for `n ≥ 2`), and
+     `hua_det_inequality_eq_iff_of_one_le` (sharp `n = 1 ∨ A = B` characterization for `n ≥ 1`).
    * `eigenModulus₀` (with `eigenModulus₀_def`, `eigenModulus₀_apply`, `eigenModulus₀_nonneg`,
      `eigenModulus₀_antitone`), `marcus_singularValues_inequality`, and
      `marcus_eigenvalues_inequality` for contractive matrices `A, B ∈ \mathcal{C}_{n × n}`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2103.06174».eigenModulus₀`, `Papers.«arxiv-2103.06174».eigenModulus₀_def`,
-  `Papers.«arxiv-2103.06174».eigenModulus₀_apply`,
-  `Papers.«arxiv-2103.06174».eigenModulus₀_nonneg`,
-  `Papers.«arxiv-2103.06174».eigenModulus₀_antitone`
-* `Papers.«arxiv-2103.06174».hua_matrix_identity`
-* `Papers.«arxiv-2103.06174».subsequence_singularValues_sub_strictContraction_ge`
-* `Papers.«arxiv-2103.06174».hua_det_inequality_refined`
-* `Papers.«arxiv-2103.06174».hua_det_inequality`
-* `Papers.«arxiv-2103.06174».hua_det_inequality_weak`
-* `Papers.«arxiv-2103.06174».hua_det_inequality_eq_iff`
-* `Papers.«arxiv-2103.06174».hua_det_inequality_fin_one_counterexample`
-* `Papers.«arxiv-2103.06174».marcus_singularValues_inequality`
-* `Papers.«arxiv-2103.06174».marcus_eigenvalues_inequality`
+* `Papers.arxiv_2103_06174.eigenModulus₀`, `Papers.arxiv_2103_06174.eigenModulus₀_def`,
+  `Papers.arxiv_2103_06174.eigenModulus₀_apply`,
+  `Papers.arxiv_2103_06174.eigenModulus₀_nonneg`,
+  `Papers.arxiv_2103_06174.eigenModulus₀_antitone`
+* `Papers.arxiv_2103_06174.hua_matrix_identity`
+* `Papers.arxiv_2103_06174.subsequence_singularValues_sub_strictContraction_ge`
+* `Papers.arxiv_2103_06174.hua_det_inequality_refined`
+* `Papers.arxiv_2103_06174.hua_det_inequality`
+* `Papers.arxiv_2103_06174.hua_det_inequality_weak`
+* `Papers.arxiv_2103_06174.hua_det_inequality_fin_one_counterexample`
+* `Papers.arxiv_2103_06174.hua_det_inequality_fin_one_eq`
+* `Papers.arxiv_2103_06174.hua_det_inequality_eq_iff`
+* `Papers.arxiv_2103_06174.hua_det_inequality_eq_iff_of_one_le`
+* `Papers.arxiv_2103_06174.marcus_singularValues_inequality`
+* `Papers.arxiv_2103_06174.marcus_eigenvalues_inequality`
 
 ## Source correspondence
 
-* `main.tex` (Section 4, lines 590–735: Theorems `\label{thm-Hua-1}`,
-  `\label{thm-MM}`, `\label{thm4}` and Corollary `\label{cor2.1}`) of `arXiv:2103.06174`.
+* `main.tex` (Section 4, lines 590–735: Theorems 4.1–4.3 and Corollary 4.1) of
+  `arXiv:2103.06174v1`.
 
 ## Formalization notes
 
-* In Theorem 4.0 (`\label{thm-Hua-1}`, `main.tex:616`), the equality criterion `"Equality in (4.2)
-  holds if and only if A = B"` fails for `n = 1` (permitted by `"let n be a positive integer"`,
-  `main.tex:139`), where equality holds for all `A, B ∈ \mathcal{SC}_{1 × 1}`
-  (`hua_det_inequality_fin_one_counterexample`), and holds for `n ≥ 2`
-  (`hua_det_inequality_eq_iff`).
+* In Theorem 4.1 (`main.tex:616`), the equality criterion `"Equality in (4.1) holds if and only
+  if A = B"` fails for `n = 1` (permitted by `"let n be a positive integer"`, `main.tex:139`),
+  where equality holds identically for all `1 × 1` matrices (`hua_det_inequality_fin_one_eq`,
+  witnessed by `hua_det_inequality_fin_one_counterexample`). The strict equivalence `A = B` holds
+  for `n ≥ 2` (`hua_det_inequality_eq_iff`), and for `n ≥ 1` equality holds if and only if
+  `n = 1 ∨ A = B` (`hua_det_inequality_eq_iff_of_one_le`).
 -/
 
 public section
@@ -544,7 +548,7 @@ section Identities
 
 variable {𝕜 n : Type*} [RCLike 𝕜] [Fintype n] [DecidableEq n]
 
-/-- **Contractive Schur-complement identity** (`\label{EqZ:iden1}`, `main.tex:690`): for a
+/-- **Contractive Schur-complement identity** (Eq. (4.8), `main.tex:689-690`): for a
 strictly contractive matrix `A` and any matrix `B` of the same size,
 `(1 - Bᴴ * B) + (A - B)ᴴ * (1 - A * Aᴴ)⁻¹ * (A - B) =`
 `(1 - Bᴴ * A) * (1 - Aᴴ * A)⁻¹ * (1 - Aᴴ * B)`. -/
@@ -612,13 +616,13 @@ theorem hua_matrix_identity {A B : Matrix n n 𝕜} (hA : IsStrictContractive A)
         abel_nf
 end Identities
 
-/-! ### 2. Theorem 4.1: Subsequence Singular-Value Lower Bound for Strict Contractions -/
+/-! ### 2. Theorem 4.3: Subsequence Singular-Value Lower Bound for Strict Contractions -/
 
-section Theorem41
+section Theorem43
 
 variable {𝕜 : Type*} [RCLike 𝕜]
 
-/-- **Theorem 4.1** (`\label{thm4}`, `\label{thm4-1Z}`, `main.tex:662-671`): for strictly
+/-- **Theorem 4.3** (Eq. (4.6), `main.tex:662-671`): for strictly
 contractive matrices `A, B : Matrix (Fin n) (Fin n) 𝕜`, `1 ≤ k ≤ n`, and any strictly increasing
 index subsequence `I : Fin k ↪o Fin n`,
 `∏ t, (1 - λ_t(AᴴA))(1 - λ_{n-1-I(t)}(BᴴB)) +`
@@ -761,7 +765,7 @@ theorem subsequence_singularValues_sub_strictContraction_ge {n k : ℕ} (hk1 : 1
   rw [hterm1, hterm3] at hstep3
   linarith [hstep3, hterm2, hFH_prod_le]
 
-end Theorem41
+end Theorem43
 
 /-! ### 3. Corollary 4.1, Hua's Determinant Inequalities, and Marcus's Inequalities -/
 
@@ -769,7 +773,7 @@ section HuaAndMarcus
 
 variable {𝕜 : Type*} [RCLike 𝕜]
 
-/-- **Corollary 4.1** (`\label{cor2.1}`, `main.tex:727-734`): setting `k = n` in Theorem 4.1 gives
+/-- **Corollary 4.1** (`main.tex:727-734`): setting `k = n` in Theorem 4.3 gives
 the refined Hua determinant inequality for `A, B ∈ \mathcal{SC}_{n × n}` (`1 ≤ n`). -/
 theorem hua_det_inequality_refined {n : ℕ} (hn : 1 ≤ n) {A B : Matrix (Fin n) (Fin n) 𝕜}
     (hA : IsStrictContractive A) (hB : IsStrictContractive B) :
@@ -920,7 +924,7 @@ theorem hua_det_inequality_refined {n : ℕ} (hn : 1 ≤ n) {A B : Matrix (Fin n
   rw [hterm1, hterm2, hterm3, hrhs] at hthm
   linarith
 
-/-- **Hua's determinant inequality** (`\label{thm-Hua-2}`, `main.tex:609-611`): for strictly
+/-- **Hua's determinant inequality** (Theorem 4.1, Eq. (4.1), `main.tex:607-611`): for strictly
 contractive matrices `A, B : Matrix (Fin n) (Fin n) 𝕜` (`1 ≤ n`),
 `det(1 - Aᴴ A) det(1 - Bᴴ B) + |det(A - B)|² ≤ |det(1 - Aᴴ B)|²`. -/
 theorem hua_det_inequality {n : ℕ} (hn : 1 ≤ n) {A B : Matrix (Fin n) (Fin n) 𝕜}
@@ -934,7 +938,7 @@ theorem hua_det_inequality {n : ℕ} (hn : 1 ≤ n) {A B : Matrix (Fin n) (Fin n
     mul_nonneg (mul_nonneg (two_pow_sub_two_nonneg hn) (Real.sqrt_nonneg _)) (norm_nonneg _)
   linarith
 
-/-- **Hua's determinant inequality (weak form)** (`\label{thm-Hua-2z}`, `main.tex:613-615`): for
+/-- **Hua's determinant inequality (weak form)** (Theorem 4.1, Eq. (4.2), `main.tex:612-615`): for
 strictly contractive matrices `A, B : Matrix (Fin n) (Fin n) 𝕜` (`1 ≤ n`),
 `det(1 - Aᴴ A) det(1 - Bᴴ B) ≤ |det(1 - Aᴴ B)|²`. -/
 theorem hua_det_inequality_weak {n : ℕ} (hn : 1 ≤ n) {A B : Matrix (Fin n) (Fin n) 𝕜}
@@ -944,7 +948,7 @@ theorem hua_det_inequality_weak {n : ℕ} (hn : 1 ≤ n) {A B : Matrix (Fin n) (
   have h := hua_det_inequality hn hA hB
   nlinarith [sq_nonneg ‖(A - B).det‖]
 
-/-- **Counterexample for `n = 1` in Hua's equality claim** (`\label{thm-Hua-1}`, `main.tex:616`):
+/-- **Counterexample for `n = 1` in Hua's equality claim** (Theorem 4.1, `main.tex:616`):
 for `A = 0` and `B = diag(1 / 2)` in `\mathcal{SC}_{1 × 1}`, `A ≠ B` yet equality holds in
 `hua_det_inequality`. -/
 theorem hua_det_inequality_fin_one_counterexample :
@@ -987,7 +991,42 @@ theorem hua_det_inequality_fin_one_counterexample :
   rw [abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
   norm_num
 
-/-- **Hua's equality characterization for `n ≥ 2`** (`\label{thm-Hua-1}`, `main.tex:616`, repaired
+/-- **Hua's determinant equality identity at `n = 1`** (Theorem 4.1, `main.tex:616`): for any
+`1 × 1` matrices `A, B : Matrix (Fin 1) (Fin 1) 𝕜`, equality holds identically in Eq. (4.1),
+explaining why the strict equality characterization requires `2 ≤ n`. -/
+theorem hua_det_inequality_fin_one_eq (A B : Matrix (Fin 1) (Fin 1) 𝕜) :
+    RCLike.re (1 - Aᴴ * A).det * RCLike.re (1 - Bᴴ * B).det + ‖(A - B).det‖ ^ 2 =
+      ‖(1 - Aᴴ * B).det‖ ^ 2 := by
+  let a : 𝕜 := A 0 0
+  let b : 𝕜 := B 0 0
+  have h1A : (1 - Aᴴ * A).det = 1 - star a * a := by
+    rw [Matrix.det_unique]
+    simp [a, Matrix.mul_apply]
+  have h1B : (1 - Bᴴ * B).det = 1 - star b * b := by
+    rw [Matrix.det_unique]
+    simp [b, Matrix.mul_apply]
+  have hAB : (A - B).det = a - b := by
+    rw [Matrix.det_unique]
+    simp [a, b]
+  have h1AB : (1 - Aᴴ * B).det = 1 - star a * b := by
+    rw [Matrix.det_unique]
+    simp [a, b, Matrix.mul_apply]
+  rw [h1A, h1B, hAB, h1AB]
+  have hrealA : ((RCLike.re (1 - star a * a) : ℝ) : 𝕜) = 1 - star a * a :=
+    RCLike.conj_eq_iff_re.mp (by simp [RCLike.star_def, mul_comm])
+  have hrealB : ((RCLike.re (1 - star b * b) : ℝ) : 𝕜) = 1 - star b * b :=
+    RCLike.conj_eq_iff_re.mp (by simp [RCLike.star_def, mul_comm])
+  have hnorm_sub : ((‖a - b‖ ^ 2 : ℝ) : 𝕜) = (a - b) * star (a - b) := by
+    rw [RCLike.ofReal_pow, ← RCLike.mul_conj, ← RCLike.star_def]
+  have hnorm_rhs : ((‖1 - star a * b‖ ^ 2 : ℝ) : 𝕜) =
+      (1 - star a * b) * star (1 - star a * b) := by
+    rw [RCLike.ofReal_pow, ← RCLike.mul_conj, ← RCLike.star_def]
+  apply RCLike.ofReal_injective (K := 𝕜)
+  rw [RCLike.ofReal_add, RCLike.ofReal_mul, hrealA, hrealB, hnorm_sub, hnorm_rhs]
+  simp only [star_sub, star_one, star_mul, star_star]
+  ring
+
+/-- **Hua's equality characterization for `n ≥ 2`** (Theorem 4.1, `main.tex:616`, repaired
 from `n ≥ 1` to `n ≥ 2`): for `2 ≤ n` and `A, B ∈ \mathcal{SC}_{n × n}`,
 `det(1 - Aᴴ A) det(1 - Bᴴ B) + |det(A - B)|² = |det(1 - Aᴴ B)|²` if and only if `A = B`. -/
 theorem hua_det_inequality_eq_iff {n : ℕ} (hn : 2 ≤ n) {A B : Matrix (Fin n) (Fin n) 𝕜}
@@ -1116,7 +1155,23 @@ theorem hua_det_inequality_eq_iff {n : ℕ} (hn : 2 ≤ n) {A B : Matrix (Fin n)
       RCLike.norm_ofReal, RCLike.ofReal_re, abs_of_nonneg (posDef_re_det_pos hB).le]
     ring
 
-/-- **Marcus's singular-value inequality** (`\label{thm1-Marcus}`, `main.tex:645-647`): for
+/-- **Hua's equality characterization under `1 ≤ n`** (Theorem 4.1, `main.tex:616`): for `1 ≤ n`
+and `A, B ∈ \mathcal{SC}_{n × n}`, equality in Eq. (4.1) holds if and only if `n = 1 ∨ A = B`. -/
+theorem hua_det_inequality_eq_iff_of_one_le {n : ℕ} (hn : 1 ≤ n) {A B : Matrix (Fin n) (Fin n) 𝕜}
+    (hA : IsStrictContractive A) (hB : IsStrictContractive B) :
+    RCLike.re (1 - Aᴴ * A).det * RCLike.re (1 - Bᴴ * B).det + ‖(A - B).det‖ ^ 2 =
+        ‖(1 - Aᴴ * B).det‖ ^ 2 ↔
+      n = 1 ∨ A = B := by
+  rcases eq_or_lt_of_le hn with rfl | hn2
+  · exact ⟨fun _ ↦ Or.inl rfl, fun _ ↦ hua_det_inequality_fin_one_eq A B⟩
+  · constructor
+    · intro heq
+      exact Or.inr ((hua_det_inequality_eq_iff hn2 hA hB).mp heq)
+    · rintro (h1 | rfl)
+      · omega
+      · exact (hua_det_inequality_eq_iff hn2 hA hB).mpr rfl
+
+/-- **Marcus's singular-value inequality** (Eq. (4.5), `main.tex:645-647`): for
 contractive matrices `A, B : Matrix (Fin n) (Fin n) 𝕜` and `k ≤ n`,
 `∏ t : Fin k, (1 - λ_t(AᴴA))(1 - λ_t(BᴴB)) ≤ ∏ t : Fin k, σ_{n-1-t}(1 - AᴴB)²`. -/
 theorem marcus_singularValues_inequality {n k : ℕ} (hk : k ≤ n)
@@ -1253,7 +1308,7 @@ theorem marcus_singularValues_inequality {n k : ℕ} (hk : k ≤ n)
   have hg1 : g 1 = B := by simp [g]
   simpa only [hf1, hg1] using hlim
 
-/-- **Marcus's eigenvalue inequality** (`\label{thm-MM}`, `\label{thm1-MarcusZ}`,
+/-- **Marcus's eigenvalue inequality** (Theorem 4.2, Eq. (4.4),
 `main.tex:631-636`): for contractive complex matrices `A, B : Matrix (Fin n) (Fin n) ℂ` and
 `k ≤ n`,
 `∏ t : Fin k, (1 - λ_t(AᴴA))(1 - λ_t(BᴴB)) ≤ ∏ t : Fin k, |λ_{n-1-t}(1 - AᴴB)|²`. -/

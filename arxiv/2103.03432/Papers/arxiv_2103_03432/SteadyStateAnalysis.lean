@@ -28,19 +28,15 @@ Method"* (`arXiv:2103.03432v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-* Appendix B (`\label{sec:appendix_intuition}`, lines 1476–1514 of
-  `privacy.tex`), Assumption 1
-  (`\label{ass:converge_to_consensus}`), Remark 6 (`\label{rmk:r_inf_different_degree}`), and
-  eqs. (37)–(38) (`\label{eq:r_inf_relation}`, `\label{eq:hat_r_inf_relation}`):
+* Appendix B (lines 1476–1514 of `privacy.tex`), Assumption 1, Remark 6, and eqs. (37)–(38):
   `vandermonde_moment_syncEncoded_invariant`, `transpose_vandermondeRect_sum_syncEncoded_invariant`,
   `vandermonde_moment_limit_eq_initial`, `IsConsensusPoint`,
   `consensus_fixed_iff_forall_projEncodedMatrix_fixed`,
   `exists_vandermondeRect_mulVec_of_projEncodedMatrix_fixed`,
   `eq_steadyState_of_consensus_fixed_and_moment`, `diffDegree_witness_consensus_eq_three`.
-* Remark 7 (`\label{rem:high_dim}`, lines 539 and 1356–1358): `syncStateVec`, `syncEncodedVec`,
+* Remark 7 (lines 539 and 1356–1358): `syncStateVec`, `syncEncodedVec`,
   `reconstructState_syncEncodedVec`, `tendsto_syncStateVec_iff`.
-* Section VI.A Footnote 5 (eq. (36) `\label{eq:converntional_consensus_alg}`, lines 1388–1406)
-  and Section VI.A–B Figure 1 (`\label{sec:simu}`, `\label{Fig:graph}`, `fig_graph.png`,
+* Section VI.A Footnote 5 (eq. (36), lines 1388–1406) and Section VI.A–B Figure 1 (`fig_graph.png`,
   lines 1363–1430): `conventionalConsensusStep`, `conventionalConsensusRun`,
   `tendsto_conventionalConsensusRun`, `literalAllVertexConsensusStep`,
   `literalAllVertexConsensusRun_cycleGraph_six_diverges`, `fig1Graph`, `fig1Keys`,
@@ -48,8 +44,8 @@ Method"* (`arXiv:2103.03432v1`), under standard Lean axioms.
 
 ## Formalization notes
 
-In `arXiv:2103.03432v1`, Section VI.A Footnote 5 (`privacy.tex`, lines 1388–1392, eq. (36)
-`\label{eq:converntional_consensus_alg}`) writes the conventional undirected consensus baseline as
+In `arXiv:2103.03432v1`, Section VI.A Footnote 5 (`privacy.tex`, lines 1388–1392, eq. (36)) writes
+the conventional undirected consensus baseline as
 $x_i(t + 1) = x_i(t) + \overline{\gamma} \sum_{j \in \mathcal{V}} (x_j(t) - x_i(t))$ with step size
 $\overline{\gamma} \in (0, 1 / d_{\max})$, summing over all vertices $\mathcal{V}$ rather than
 the neighborhood $\mathcal{N}_i$ (cf. Olfati-Saber et al. [36] and Figure 2(b)). Summing literally
@@ -196,9 +192,9 @@ theorem transpose_vandermondeRect_limit_eq_initial (G : SimpleGraph (Fin N)) [De
     transpose_vandermondeRect_sum_apply]
   exact vandermonde_moment_limit_eq_initial G hs γ hp hp_le x₀ a₀ c hlim (Nat.le_of_lt_succ ℓ.2)
 
-/-- Consensus-point predicate on stacked channel-major vectors:
-$r_\infty = \overline{r}_\infty \otimes \mathbf{1}_N$ for some $\overline{r}_\infty \in
-\mathbb{R}^M$. -/
+/-- Assumption 1 (Appendix B, `privacy.tex:1489–1491`): consensus-point predicate on stacked
+channel-major vectors $r_\infty = \overline{r}_\infty \otimes \mathbf{1}_N$ for some
+$\overline{r}_\infty \in \mathbb{R}^M$. -/
 def IsConsensusPoint (rInf : Fin M × Fin N → ℝ) : Prop :=
   ∃ rBar : Fin M → ℝ, rInf = fun ki ↦ rBar ki.1
 theorem isConsensusPoint_def (rInf : Fin M × Fin N → ℝ) :
@@ -656,8 +652,9 @@ theorem tendsto_conventionalConsensusRun_of_mul_lt_one {G : SimpleGraph (Fin N)}
     simp_rw [hconst, Fin.sum_univ_one, Nat.cast_one, div_one]
     exact tendsto_const_nhds
 
-/-- Deterministic average-consensus convergence under $\overline{\gamma} \in (0, 1 / d_{\max})$ on
-any connected network of $N \ge 2$ agents (where $d_{\max} \ge 1$ guarantees $d_{\max} \ne 0$). -/
+/-- Footnote 5, eq. (36) (Section VI.A, `privacy.tex:1388–1392`, intended neighbor-sum update):
+deterministic average-consensus convergence under $\overline{\gamma} \in (0, 1 / d_{\max})$ on any
+connected network of $N \ge 2$ agents (where $d_{\max} \ge 1$ guarantees $d_{\max} \ne 0$). -/
 theorem tendsto_conventionalConsensusRun (hN : 2 ≤ N) {G : SimpleGraph (Fin N)}
     [DecidableRel G.Adj] (hG : G.Connected) {γBar : ℝ} (hγ₀ : 0 < γBar)
     (hγ₁ : γBar < 1 / (G.maxDegree : ℝ)) (x₀ : Fin N → ℝ) (i : Fin N) :
@@ -700,9 +697,10 @@ def literalAllVertexConsensusRun (γBar : ℝ) (x₀ : Fin N → ℝ) : ℕ → 
     literalAllVertexConsensusRun γBar x₀ (t + 1) =
       literalAllVertexConsensusStep γBar (literalAllVertexConsensusRun γBar x₀ t) := by rfl
 
-/-- Counterexample on the connected 6-cycle $C_6$ (`SimpleGraph.cycleGraph 6`, $d_{\max} = 2$)
-with $\overline{\gamma} = 2 / 5 \in (0, 1 / d_{\max})$ and alternating initial state
-$x_0(i) = (-1)^i$ (average $0$): the literal all-vertex sum evolves as
+/-- Counterexample for Footnote 5, eq. (36) (Section VI.A, `privacy.tex:1388–1392`): on the
+connected 6-cycle $C_6$ (`SimpleGraph.cycleGraph 6`, $d_{\max} = 2$) with
+$\overline{\gamma} = 2 / 5 \in (0, 1 / d_{\max})$ and alternating initial state
+$x_0(i) = (-1)^i$ (average $0$), the literal all-vertex sum evolves as
 $x_i(t) = (-7 / 5)^t (-1)^i$ and fails to converge to the initial state average $0$. -/
 theorem literalAllVertexConsensusRun_cycleGraph_six_diverges :
     let G : SimpleGraph (Fin 6) := SimpleGraph.cycleGraph 6

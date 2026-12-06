@@ -46,7 +46,7 @@ proved under standard Lean axioms.
 ## Source correspondence
 
 * `withmorepriors.tex`, Section 2, Appendix B.1, Appendix B.3, Appendix B.4, and Appendix C
-  (`\label{lem:inequalityofanepowerdividedbyoneminusanepower}` application), `arXiv:2105.08478v1`.
+  (Lemma D.1, `withmorepriors.tex:2537-2542` application), `arXiv:2105.08478v1`.
 
 ## Formalization Notes
 
@@ -208,6 +208,31 @@ theorem integral_posteriorMass_hammingShell_le {n : ℕ} {p q : ℝ} {π : Param
     rw [Real.sqrt_div (hπ.pos η).le]
   rwa [hsum] at hbd
 
+private lemma integral_posteriorMass_hammingShell_le_of_le {n : ℕ} {p q : ℝ}
+    {π : ParamSpace n → ℝ} (hp : p ∈ Set.Ioo 0 1) (hq : q ∈ Set.Ioo 0 1)
+    (hπ : IsPosPrior π) (θ : ParamSpace n) (k : ℕ) {M : ℝ} (hM : 0 ≤ M)
+    (hbound : ∀ η ∈ hammingShell n k θ, Real.sqrt (π η / π θ) ≤ M) :
+    ∫ G, posteriorMass p q π (hammingShell n k θ) G ∂(graphMeasure p q θ.1) ≤
+      bernoulliHellingerAffinity p q ^ (k * (n - k)) * (n.choose k : ℝ) * M := by
+  have hsum : ∑ η ∈ hammingShell n k θ, Real.sqrt (π η / π θ) ≤ (n.choose k : ℝ) * M := by
+    calc
+      ∑ η ∈ hammingShell n k θ, Real.sqrt (π η / π θ)
+          ≤ ∑ _ ∈ hammingShell n k θ, M := Finset.sum_le_sum hbound
+      _ = ((hammingShell n k θ).card : ℝ) * M := by rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ (n.choose k : ℝ) * M := by
+        refine mul_le_mul_of_nonneg_right ?_ hM
+        exact_mod_cast card_hammingShell_le_choose n k θ
+  have hρ_pow : 0 ≤ bernoulliHellingerAffinity p q ^ (k * (n - k)) :=
+    pow_nonneg (bernoulliHellingerAffinity_nonneg p q) _
+  calc
+    ∫ G, posteriorMass p q π (hammingShell n k θ) G ∂(graphMeasure p q θ.1)
+        ≤ bernoulliHellingerAffinity p q ^ (k * (n - k)) *
+            ∑ η ∈ hammingShell n k θ, Real.sqrt (π η / π θ) :=
+          integral_posteriorMass_hammingShell_le hp hq hπ θ k
+    _ ≤ bernoulliHellingerAffinity p q ^ (k * (n - k)) * ((n.choose k : ℝ) * M) :=
+        mul_le_mul_of_nonneg_left hsum hρ_pow
+    _ = bernoulliHellingerAffinity p q ^ (k * (n - k)) * (n.choose k : ℝ) * M := by ring
+
 /-- Expected posterior mass of `hammingShell n k θ` bounded via `n.choose k` and a uniform shell
 prior-ratio bound `C`. -/
 theorem integral_posteriorMass_hammingShell_le_choose_mul {n : ℕ} {p q : ℝ}
@@ -215,29 +240,9 @@ theorem integral_posteriorMass_hammingShell_le_choose_mul {n : ℕ} {p q : ℝ}
     (hπ : IsPosPrior π) (θ : ParamSpace n) (k : ℕ) {C : ℝ}
     (hC : ∀ η ∈ hammingShell n k θ, π η / π θ ≤ C) :
     ∫ G, posteriorMass p q π (hammingShell n k θ) G ∂(graphMeasure p q θ.1) ≤
-      bernoulliHellingerAffinity p q ^ (k * (n - k)) * (n.choose k : ℝ) * Real.sqrt C := by
-  have hbase := integral_posteriorMass_hammingShell_le hp hq hπ θ k
-  have hsum : ∑ η ∈ hammingShell n k θ, Real.sqrt (π η / π θ) ≤
-      (n.choose k : ℝ) * Real.sqrt C := by
-    calc
-      ∑ η ∈ hammingShell n k θ, Real.sqrt (π η / π θ)
-          ≤ ∑ _ ∈ hammingShell n k θ, Real.sqrt C :=
-        Finset.sum_le_sum fun η hη ↦ Real.sqrt_le_sqrt (hC η hη)
-      _ = ((hammingShell n k θ).card : ℝ) * Real.sqrt C := by
-        rw [Finset.sum_const, nsmul_eq_mul]
-      _ ≤ (n.choose k : ℝ) * Real.sqrt C := by
-        refine mul_le_mul_of_nonneg_right ?_ (Real.sqrt_nonneg C)
-        exact_mod_cast card_hammingShell_le_choose n k θ
-  have hρ_pow : 0 ≤ bernoulliHellingerAffinity p q ^ (k * (n - k)) :=
-    pow_nonneg (bernoulliHellingerAffinity_nonneg p q) _
-  calc
-    ∫ G, posteriorMass p q π (hammingShell n k θ) G ∂(graphMeasure p q θ.1)
-        ≤ bernoulliHellingerAffinity p q ^ (k * (n - k)) *
-            ∑ η ∈ hammingShell n k θ, Real.sqrt (π η / π θ) := hbase
-    _ ≤ bernoulliHellingerAffinity p q ^ (k * (n - k)) * ((n.choose k : ℝ) * Real.sqrt C) :=
-        mul_le_mul_of_nonneg_left hsum hρ_pow
-    _ = bernoulliHellingerAffinity p q ^ (k * (n - k)) * (n.choose k : ℝ) * Real.sqrt C := by
-        ring
+      bernoulliHellingerAffinity p q ^ (k * (n - k)) * (n.choose k : ℝ) * Real.sqrt C :=
+  integral_posteriorMass_hammingShell_le_of_le hp hq hπ θ k (Real.sqrt_nonneg C) fun η hη ↦
+    Real.sqrt_le_sqrt (hC η hη)
 
 /-- Expected posterior mass of `hammingShell n k θ` bounded via `n.choose k` and the supremum of
 `√(π η / π θ)` over `hammingShell n k θ`. -/
@@ -254,30 +259,11 @@ theorem integral_posteriorMass_hammingShell_le_choose_sup {n : ℕ} {p q : ℝ}
   have hbdd : BddAbove
       ((fun η ↦ Real.sqrt (π η / π θ)) '' (hammingShell n k θ : Set (ParamSpace n))) :=
     (Finset.finite_toSet _).image _ |>.bddAbove
-  have hsum : ∑ η ∈ hammingShell n k θ, Real.sqrt (π η / π θ) ≤ (n.choose k : ℝ) * M := by
-    have hM_nonneg : 0 ≤ M := by
-      obtain ⟨η₀, hη₀⟩ := hne
-      exact le_trans (Real.sqrt_nonneg _)
-        (le_csSup hbdd (Set.mem_image_of_mem _ (Finset.mem_coe.mpr hη₀)))
-    calc
-      ∑ η ∈ hammingShell n k θ, Real.sqrt (π η / π θ)
-          ≤ ∑ _ ∈ hammingShell n k θ, M :=
-        Finset.sum_le_sum fun η hη ↦
-          le_csSup hbdd (Set.mem_image_of_mem _ (Finset.mem_coe.mpr hη))
-      _ = ((hammingShell n k θ).card : ℝ) * M := by rw [Finset.sum_const, nsmul_eq_mul]
-      _ ≤ (n.choose k : ℝ) * M := by
-        refine mul_le_mul_of_nonneg_right ?_ hM_nonneg
-        exact_mod_cast card_hammingShell_le_choose n k θ
-  have hρ_pow : 0 ≤ bernoulliHellingerAffinity p q ^ (k * (n - k)) :=
-    pow_nonneg (bernoulliHellingerAffinity_nonneg p q) _
-  calc
-    ∫ G, posteriorMass p q π (hammingShell n k θ) G ∂(graphMeasure p q θ.1)
-        ≤ bernoulliHellingerAffinity p q ^ (k * (n - k)) *
-            ∑ η ∈ hammingShell n k θ, Real.sqrt (π η / π θ) :=
-          integral_posteriorMass_hammingShell_le hp hq hπ θ k
-    _ ≤ bernoulliHellingerAffinity p q ^ (k * (n - k)) * ((n.choose k : ℝ) * M) :=
-        mul_le_mul_of_nonneg_left hsum hρ_pow
-    _ = bernoulliHellingerAffinity p q ^ (k * (n - k)) * (n.choose k : ℝ) * M := by ring
+  obtain ⟨η₀, hη₀⟩ := hne
+  have hM_nonneg : 0 ≤ M := le_trans (Real.sqrt_nonneg _)
+    (le_csSup hbdd (Set.mem_image_of_mem _ (Finset.mem_coe.mpr hη₀)))
+  exact integral_posteriorMass_hammingShell_le_of_le hp hq hπ θ k hM_nonneg fun η hη ↦
+    le_csSup hbdd (Set.mem_image_of_mem _ (Finset.mem_coe.mpr hη))
 
 /-- Expected posterior mass outside `{θ}` bounded by a binomial-Hellinger shell sum times `√C`,
 given a uniform prior-ratio bound `π η / π θ ≤ C` on `Finset.univ.erase θ`. -/

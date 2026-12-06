@@ -32,9 +32,8 @@ import Mathlib.Tactic.Ring
 /-!
 # HIDD Switching Root, Halley Iteration, and Horner State Updates
 
-Formalization of Section II.A (``) and Section III (``,
-``, ``, ``,
-``, ``) of Carvajal-Rubio, Sánchez-Torres, Defoort,
+Formalization of Section II.A (`conference_041818.tex:206–222`) and Section III
+(`conference_041818.tex:227–263, 325–343`) of Carvajal-Rubio, Sánchez-Torres, Defoort,
 Djemai, and Loukianov (`arXiv:2105.00126v1`, `conference_041818.tex`)
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -70,21 +69,20 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Source correspondence
 
 - `conference_041818.tex` (`arXiv:2105.00126v1`):
-  Section II.A (`conference_041818.tex:206–222`, ``) and Section III
-  (`conference_041818.tex:227–263, 325–343`, ``,
-  ``, ``, ``,
-  ``, ``).
+  Section II.A (Halley iteration at `conference_041818.tex:206–222`) and Section III
+  (precomputed constants, direct state updates, and Horner state updates at
+  `conference_041818.tex:227–263, 325–343`).
 
 ## Formalization Notes
 
-Statement discrepancies are documented collegially in `Papers/arxiv_2105_00126/README.md`:
+Statement discrepancies are documented collegially in `README.md`:
 - `conference_041818.tex:215`: Halley's method is not globally monotone on
   `[0, (b_k - a_0)^(1/(n+1))]` (`halley_not_monotone_on_cauchy_interval`) or even from the
   paper's explicit initial guess `r_{0,0} = ((b_k - a_0)/2)^(1/(n+1))`
   (`halleyInitNeg_not_monotone`). Local cubic convergence around the positive root still holds
   (`exists_ball_iterate_tendsto_halley_hiddRootNeg`).
-- `conference_041818.tex:338` (``): missing grouping parentheses after `-`
-  cause a `2 * hiddBBarStar n τ L lam i n` discrepancy for `i < n`
+- `conference_041818.tex:338` (Horner state update for `b_k < -a_0`): missing grouping
+  parentheses after `-` cause a `2 * hiddBBarStar n τ L lam i n` discrepancy for `i < n`
   (`hiddHornerNextStatePosUnparenthesized_ne_direct`), repaired by `hiddHornerNextStatePos`.
 -/
 
@@ -112,7 +110,7 @@ private theorem rpow_inv_succ_pow {x : ℝ} (hx : 0 ≤ x) (n : ℕ) :
 /-! ### 1. Halley Step, Polynomial Derivatives, Bounds, and Cubic Convergence -/
 
 section HalleyMethod
-/-- Single iteration step of Halley's root-finding method (``). -/
+/-- Single iteration step of Halley's root-finding method (`conference_041818.tex:209–213`). -/
 noncomputable def halleyStep (pVal pDeriv1 pDeriv2 r : ℝ) : ℝ :=
   halleyEvalStep pVal pDeriv1 pDeriv2 r
 /-- Definitional unfolding of `halleyStep`. -/
@@ -670,7 +668,7 @@ end HalleyNonMonotoneNotes
 /-! ### 3. Precomputed Constants, Direct State Update, and Horner Evaluation -/
 
 section StateUpdateRewrites
-/-- Precomputed Taylor factor `τ ^ k / k!` (``). -/
+/-- Precomputed Taylor factor `τ ^ k / k!` (`conference_041818.tex:231`). -/
 noncomputable def hiddPhiSeq (τ : ℝ) (k : ℕ) : ℝ := τ ^ k / (k.factorial : ℝ)
 /-- Definitional unfolding of `hiddPhiSeq`. -/
 theorem hiddPhiSeq_def (τ : ℝ) : hiddPhiSeq τ = fun k ↦ τ ^ k / (k.factorial : ℝ) := by rfl
@@ -678,7 +676,7 @@ theorem hiddPhiSeq_def (τ : ℝ) : hiddPhiSeq τ = fun k ↦ τ ^ k / (k.factor
 @[simp] theorem hiddPhiSeq_apply (τ : ℝ) (k : ℕ) :
     hiddPhiSeq τ k = τ ^ k / (k.factorial : ℝ) := by rfl
 
-/-- Precomputed upper-triangular weight `b̄*_{i+1, j+1}` (``). -/
+/-- Precomputed upper-triangular weight `b̄*_{i+1, j+1}` (`conference_041818.tex:232`). -/
 noncomputable def hiddBBarStar (n : ℕ) (τ L : ℝ) (lam : Fin (n + 1) → ℝ)
     (i j : Fin (n + 1)) : ℝ :=
   (τ ^ ((j : ℕ) - (i : ℕ) + 1) / (((j : ℕ) - (i : ℕ) + 1).factorial : ℝ)) *
@@ -697,7 +695,7 @@ theorem hiddBBarStar_def (n : ℕ) (τ L : ℝ) (lam : Fin (n + 1) → ℝ) : hi
 theorem hiddBBarStar_zero_last (n : ℕ) (τ L : ℝ) (lam : Fin (n + 1) → ℝ) :
     hiddBBarStar n τ L lam 0 ⟨n, Nat.lt_succ_self n⟩ = hiddCoeffA n τ L lam 0 := by
   rw [hiddBBarStar_apply, hiddCoeffA_zero]; simp [div_self (by positivity : (n : ℝ) + 1 ≠ 0)]
-/-- Direct componentwise state update for `b_k > a_0` (``). -/
+/-- Direct componentwise state update for `b_k > a_0` (`conference_041818.tex:240-245`). -/
 noncomputable def hiddDirectNextStateNeg (n : ℕ) (τ L : ℝ) (lam z : Fin (n + 1) → ℝ)
     (r₀ : ℝ) (i : Fin (n + 1)) : ℝ := ∑ j ∈ Finset.Ici i,
   (hiddPhiSeq τ ((j : ℕ) - (i : ℕ)) * z j + hiddBBarStar n τ L lam i j * r₀ ^ (n - (j : ℕ)))
@@ -712,7 +710,7 @@ theorem hiddDirectNextStateNeg_def (n : ℕ) (τ L : ℝ) (lam z : Fin (n + 1) �
       (hiddPhiSeq τ ((j : ℕ) - (i : ℕ)) * z j +
         hiddBBarStar n τ L lam i j * r₀ ^ (n - (j : ℕ))) := by rfl
 
-/-- Direct dead-zone state update for `b_k ∈ [-a_0, a_0]` (``). -/
+/-- Direct dead-zone state update for `b_k ∈ [-a_0, a_0]` (`conference_041818.tex:248-254`). -/
 noncomputable def hiddDirectNextStateMid (n : ℕ) (τ L : ℝ) (lam z : Fin (n + 1) → ℝ)
     (b : ℝ) (i : Fin (n + 1)) : ℝ :=
   if (i : ℕ) = 0 then b + ∑ j : Fin (n + 1), (τ ^ (j : ℕ) / ((j : ℕ).factorial : ℝ)) * z j
@@ -731,7 +729,7 @@ theorem hiddDirectNextStateMid_def (n : ℕ) (τ L : ℝ) (lam z : Fin (n + 1) �
       else hiddBBarStar n τ L lam i ⟨n, Nat.lt_succ_self n⟩ * (b / hiddCoeffA n τ L lam 0) +
         ∑ j ∈ Finset.Ici i, hiddPhiSeq τ ((j : ℕ) - (i : ℕ)) * z j := by rfl
 
-/-- Direct componentwise state update for `b_k < -a_0` (``). -/
+/-- Direct componentwise state update for `b_k < -a_0` (`conference_041818.tex:257-262`). -/
 noncomputable def hiddDirectNextStatePos (n : ℕ) (τ L : ℝ) (lam z : Fin (n + 1) → ℝ)
     (r₀ : ℝ) (i : Fin (n + 1)) : ℝ := ∑ j ∈ Finset.Ici i,
   (hiddPhiSeq τ ((j : ℕ) - (i : ℕ)) * z j - hiddBBarStar n τ L lam i j * r₀ ^ (n - (j : ℕ)))
@@ -767,8 +765,8 @@ private theorem hiddBStar_mulVec_psi_eq_sum (n : ℕ) (τ L : ℝ) (lam : Fin (n
     fun j _ hj ↦ by rw [hiddBStar_of_lt τ (not_le.mp (by simpa using hj)), zero_mul]]
   exact Finset.sum_congr rfl fun j hj ↦ by
     simp [hiddBStar_apply, Fin.val_le_of_le (Finset.mem_Ici.mp hj), hiddPsi_apply]; ring
-/-- Equivalence of `hiddDirectNextStateNeg` (``) and `hiddNextState`
-for `σTilde = -r₀ ^ (n + 1)`, `ξ = -1`, `0 ≤ r₀`. -/
+/-- Equivalence of `hiddDirectNextStateNeg` (`conference_041818.tex:240-245`) and
+`hiddNextState` for `σTilde = -r₀ ^ (n + 1)`, `ξ = -1`, `0 ≤ r₀`. -/
 theorem hiddDirectNextStateNeg_eq_hiddNextState {n : ℕ} (τ L : ℝ) (lam z : Fin (n + 1) → ℝ)
     {r₀ : ℝ} (hr₀ : 0 ≤ r₀) (i : Fin (n + 1)) : hiddDirectNextStateNeg n τ L lam z r₀ i =
     hiddNextState n τ L lam z (-r₀ ^ (n + 1)) (-1) i := by
@@ -776,8 +774,8 @@ theorem hiddDirectNextStateNeg_eq_hiddNextState {n : ℕ} (τ L : ℝ) (lam z : 
     hiddDirectNextStateNeg_apply, Finset.sum_add_distrib]
   congr 1; refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [abs_neg, abs_of_nonneg (pow_nonneg hr₀ _), rpow_pow_succ_div r₀ hr₀ n (n - (j : ℕ))]; ring
-/-- Equivalence of `hiddDirectNextStateMid` (``) and `hiddNextState`
-for `σTilde = 0`, `ξ = -b / a_0` when `a_0 ≠ 0`. -/
+/-- Equivalence of `hiddDirectNextStateMid` (`conference_041818.tex:248-254`) and
+`hiddNextState` for `σTilde = 0`, `ξ = -b / a_0` when `a_0 ≠ 0`. -/
 theorem hiddDirectNextStateMid_eq_hiddNextState {n : ℕ} (τ L : ℝ) (lam z : Fin (n + 1) → ℝ)
     (ha₀ : hiddCoeffA n τ L lam 0 ≠ 0) (b : ℝ) (i : Fin (n + 1)) :
     hiddDirectNextStateMid n τ L lam z b i =
@@ -802,8 +800,8 @@ theorem hiddDirectNextStateMid_eq_hiddNextState {n : ℕ} (τ L : ℝ) (lam z : 
       hiddBBarStar_zero_last, mul_div_cancel₀ b ha₀]
     simp [hiddPhiSeq_apply, div_eq_mul_inv]; ring
   · ring
-/-- Equivalence of `hiddDirectNextStatePos` (``) and `hiddNextState`
-for `σTilde = r₀ ^ (n + 1)`, `ξ = 1`, `0 ≤ r₀`. -/
+/-- Equivalence of `hiddDirectNextStatePos` (`conference_041818.tex:257-262`) and
+`hiddNextState` for `σTilde = r₀ ^ (n + 1)`, `ξ = 1`, `0 ≤ r₀`. -/
 theorem hiddDirectNextStatePos_eq_hiddNextState {n : ℕ} (τ L : ℝ) (lam z : Fin (n + 1) → ℝ)
     {r₀ : ℝ} (hr₀ : 0 ≤ r₀) (i : Fin (n + 1)) :
     hiddDirectNextStatePos n τ L lam z r₀ i = hiddNextState n τ L lam z (r₀ ^ (n + 1)) 1 i := by
@@ -811,7 +809,8 @@ theorem hiddDirectNextStatePos_eq_hiddNextState {n : ℕ} (τ L : ℝ) (lam z : 
     hiddDirectNextStatePos_apply, Finset.sum_sub_distrib, sub_eq_add_neg]
   congr 1; rw [← Finset.sum_neg_distrib]; refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [abs_of_nonneg (pow_nonneg hr₀ _), rpow_pow_succ_div r₀ hr₀ n (n - (j : ℕ)), mul_one]
-/-- Nested Horner evaluation via `NumericalAnalysis.hornerEval` (``). -/
+/-- Nested Horner evaluation via `NumericalAnalysis.hornerEval`
+(`conference_041818.tex:327-341`). -/
 noncomputable def hiddHornerPolyB (n : ℕ) (τ L : ℝ) (lam : Fin (n + 1) → ℝ)
     (r₀ : ℝ) (i : Fin (n + 1)) : ℝ :=
   hornerEval (· + ·) (· * ·) (n - (i : ℕ))
@@ -836,7 +835,7 @@ theorem hiddHornerPolyB_eq_sum (n : ℕ) (τ L : ℝ) (lam : Fin (n + 1) → ℝ
       have := Fin.val_le_of_le (Finset.mem_Ici.mp hj); omega), Fin.ext (by dsimp; omega)⟩)
     (fun k hk ↦ by have := Finset.mem_range.mp hk; dsimp; rw [show n - (n - k) = k by omega])
 
-/-- Horner state update for `b_k > a_0` (``). -/
+/-- Horner state update for `b_k > a_0` (`conference_041818.tex:327-333`). -/
 noncomputable def hiddHornerNextStateNeg (n : ℕ) (τ L : ℝ) (lam z : Fin (n + 1) → ℝ)
     (r₀ : ℝ) (i : Fin (n + 1)) : ℝ :=
   (∑ j ∈ Finset.Ici i, hiddPhiSeq τ ((j : ℕ) - (i : ℕ)) * z j) + hiddHornerPolyB n τ L lam r₀ i
@@ -849,7 +848,8 @@ theorem hiddHornerNextStateNeg_def (n : ℕ) (τ L : ℝ) (lam z : Fin (n + 1) �
     (r₀ : ℝ) (i : Fin (n + 1)) : hiddHornerNextStateNeg n τ L lam z r₀ i = (∑ j ∈ Finset.Ici i,
       hiddPhiSeq τ ((j : ℕ) - (i : ℕ)) * z j) + hiddHornerPolyB n τ L lam r₀ i := by rfl
 
-/-- Corrected Horner state update for `b_k < -a_0` (`` parenthesized). -/
+/-- Corrected Horner state update for `b_k < -a_0`
+(`conference_041818.tex:335-341` parenthesized). -/
 noncomputable def hiddHornerNextStatePos (n : ℕ) (τ L : ℝ) (lam z : Fin (n + 1) → ℝ)
     (r₀ : ℝ) (i : Fin (n + 1)) : ℝ :=
   (∑ j ∈ Finset.Ici i, hiddPhiSeq τ ((j : ℕ) - (i : ℕ)) * z j) - hiddHornerPolyB n τ L lam r₀ i
@@ -953,10 +953,10 @@ theorem hiddOrderThreeWitness :
       fun i ↦ (hiddNextState_eq_horner_or_mid 1 hτ hL hlam i).2.2 hb₃⟩⟩
 end StateUpdateRewrites
 
-/-! ### 4. Formalization Notes: Unparenthesized Sign in `\eqref{eq:Horner_1_2}` -/
+/-! ### 4. Formalization Notes: Unparenthesized Sign in `conference_041818.tex:335-341` -/
 
 section HornerSignNotes
-/-- Literal `\eqref{eq:Horner_1_2}` with unparenthesized `+ b̄*_{i+1,n+1}` (`i < n`). -/
+/-- Literal `conference_041818.tex:335-341` with unparenthesized `+ b̄*_{i+1,n+1}` (`i < n`). -/
 noncomputable def hiddHornerNextStatePosUnparenthesized (n : ℕ) (τ L : ℝ)
     (lam z : Fin (n + 1) → ℝ) (r₀ : ℝ) (i : Fin (n + 1)) : ℝ :=
   if (i : ℕ) < n then (∑ j ∈ Finset.Ici i, hiddPhiSeq τ ((j : ℕ) - (i : ℕ)) * z j) -
@@ -992,7 +992,8 @@ private theorem hiddHornerPolyB_eq_mul_hornerEval {n : ℕ} (τ L : ℝ) (lam : 
     Finset.mul_sum]; simp only [Nat.sub_zero, pow_zero, mul_one]; congr 1
   exact Finset.sum_congr rfl fun k _ ↦ by rw [show (⟨n - (k + 1), by omega⟩ : Fin (n + 1)) =
     ⟨n - 1 - k, by omega⟩ from Fin.ext (by dsimp; omega), pow_succ']; ring
-/-- For `i < n`, unparenthesized `\eqref{eq:Horner_1_2}` exceeds direct by `2 * b̄*_{i+1,n+1}`. -/
+/-- For `i < n`, unparenthesized `conference_041818.tex:335-341` exceeds direct by
+`2 * b̄*_{i+1,n+1}`. -/
 theorem hiddHornerNextStatePosUnparenthesized_sub_direct {n : ℕ} (τ L : ℝ)
     (lam z : Fin (n + 1) → ℝ) (r₀ : ℝ) {i : Fin (n + 1)} (hi : (i : ℕ) < n) :
     hiddHornerNextStatePosUnparenthesized n τ L lam z r₀ i -
@@ -1001,7 +1002,8 @@ theorem hiddHornerNextStatePosUnparenthesized_sub_direct {n : ℕ} (τ L : ℝ)
   rw [hiddHornerNextStatePosUnparenthesized_apply, ite_eq_left_iff.mpr (fun h ↦ absurd hi h),
     ← hiddHornerNextStatePos_eq_direct, hiddHornerNextStatePos_apply,
     hiddHornerPolyB_eq_mul_hornerEval τ L lam r₀ hi]; ring
-/-- For `0 < τ`, `0 < L`, `0 < lam`, `i < n`, unparenthesized `\eqref{eq:Horner_1_2}` ≠ direct. -/
+/-- For `0 < τ`, `0 < L`, `0 < lam`, `i < n`, unparenthesized `conference_041818.tex:335-341`
+differs from direct. -/
 theorem hiddHornerNextStatePosUnparenthesized_ne_direct {n : ℕ} {τ L : ℝ}
     {lam z : Fin (n + 1) → ℝ} (r₀ : ℝ) {i : Fin (n + 1)} (hi : (i : ℕ) < n)
     (hτ : 0 < τ) (hL : 0 < L) (hlam : ∀ l, 0 < lam l) :
@@ -1012,7 +1014,8 @@ theorem hiddHornerNextStatePosUnparenthesized_ne_direct {n : ℕ} {τ L : ℝ}
       (hlam _)) (Real.rpow_pos_of_pos hL _)
   rw [ne_eq, ← sub_eq_zero, hiddHornerNextStatePosUnparenthesized_sub_direct τ L lam z r₀ hi]
   positivity
-/-- Concrete `n = 3` witness exhibiting the `2 * a_0` discrepancy in `\eqref{eq:Horner_1_2}`. -/
+/-- Concrete `n = 3` witness exhibiting the `2 * a_0` discrepancy in
+`conference_041818.tex:335-341`. -/
 theorem hiddHornerNextStatePosUnparenthesized_orderThree_witness :
     let τ : ℝ := 1 / 1000; let L : ℝ := 1
     let lam : Fin 4 → ℝ := ![2, 3, 5, 8]; let z : Fin 4 → ℝ := ![1, 2, -1, 1 / 2]

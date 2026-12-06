@@ -40,8 +40,8 @@ method"* (`arXiv:2106.04786v1`), proved under standard Lean axioms:
 ## Source correspondence
 
 - `SGPMNonMon4Junho2021.tex` (`arXiv:2106.04786v1`), Section 4:
-  - `` (line 567): `tendsto_nu_zero_maxType`.
-  - Remark (line 607): `isStationaryPoint_of_mapClusterPt_maxType`,
+  - Proposition 13 (`SGPMNonMon4Junho2021.tex:567–569`): `tendsto_nu_zero_maxType`.
+  - Remark 7 (`SGPMNonMon4Junho2021.tex:607–609`): `isStationaryPoint_of_mapClusterPt_maxType`,
     `maxType_convergence_finite_or_infinite`.
 
 ## Formalization Notes
@@ -58,7 +58,7 @@ namespace Papers.arxiv_2106_04786
 
 variable {n : ℕ}
 
-/-! ### Max-Type Non-Monotone Line Search Convergence (`pr;gripponuo`, Remark line 607) -/
+/-! ### Max-Type Non-Monotone Line Search Convergence (Proposition 13, Remark 7) -/
 
 section MaxTypeConvergence
 

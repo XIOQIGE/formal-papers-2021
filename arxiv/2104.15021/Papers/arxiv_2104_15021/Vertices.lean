@@ -287,7 +287,7 @@ theorem mem_of_mem_vertexSet {P : Polyhedron R n} {x : Fin n → R} (hx : x ∈ 
 /-- As a set, `vertexSet P` is contained in `P`. -/
 theorem vertexSet_subset_coe (P : Polyhedron R n) :
     (vertexSet P : Set (Fin n → R)) ⊆ (P : Set (Fin n → R)) :=
-  fun _ hx ↦ mem_of_mem_vertexSet hx
+  fun _ hx ↦ mem_of_mem_vertexSet (P := P) hx
 
 /-- The empty polyhedron has no vertices. -/
 @[simp]

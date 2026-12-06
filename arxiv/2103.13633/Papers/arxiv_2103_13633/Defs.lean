@@ -10,10 +10,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.FieldTheory.Finite.QuadraticInvolution
+public import Mathlib.InformationTheory.Hamming
 public import PaperLib.FieldTheory.Finite.SubfieldLattice
-public import PaperLib.InformationTheory.Coding.ResidualGriesmer
-public import TauCeti.InformationTheory.Coding.EuclideanDual
 public import TauCeti.InformationTheory.Coding.Matrix
 
 import Mathlib.FieldTheory.Finite.Trace
@@ -56,9 +54,9 @@ Sections 1 and 3):
 ## Source correspondence
 
 * `main.tex` (`arXiv:2103.13633v1`):
-  * Equation `(\ref{defn-code})` and Section 1/3 defining set $D$:
+  * Definition of code (`main.tex:233`) and Section 1/3 defining set $D$ (`main.tex:238, 296`):
     `definingSet`, `DefiningCoord`, `traceCodeMap`, `traceCode`, `traceCodeGenMatrix`.
-  * Equation `(\ref{eqn-1})` first step (`\wt(\bc(b)) = n - \sharp\{...\}`):
+  * Hamming weight counting step (`main.tex:473`):
     `hammingNorm_traceCodeMap`.
 
 ## Formalization notes
@@ -66,7 +64,7 @@ Sections 1 and 3):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_13633
 
@@ -79,7 +77,7 @@ section SubfieldTower
 variable (K E : Type*) [Field K] [Finite K] [Field E] [Algebra K E]
 
 /-- The intermediate subfield `F_{q^s} = {x ∈ E | x ^ (|K| ^ s) = x}` inside `E / K`. -/
-noncomputable def intermediateSubfield (s : ℕ) : IntermediateField K E :=
+@[expose] noncomputable def intermediateSubfield (s : ℕ) : IntermediateField K E :=
   IntermediateField.frobeniusPow K E s
 
 /-- Definitional expansion of `intermediateSubfield`. -/
@@ -190,7 +188,7 @@ variable (K E : Type*) [Field K] [Finite K] [Field E] [Algebra K E]
 
 /-- The defining set `D = {x ∈ Eˣ | Tr_{F_{q^s} / F_q}(N_{F_{q^{2s}} / F_{q^s}}(x)) + c = 0}`
 for `c : K`. -/
-def definingSet (s : ℕ) (c : K) : Set E :=
+@[expose] def definingSet (s : ℕ) (c : K) : Set E :=
   {x : E | x ≠ 0 ∧
     Algebra.trace K (intermediateSubfield K E s)
       (Algebra.norm (intermediateSubfield K E s) x) + c = 0}
@@ -225,7 +223,7 @@ abbrev DefiningCoord (s : ℕ) (c : K) :=
 
 /-- The `K`-linear encoding map `b ↦ (d ↦ Tr_{E / K}(b * d))` from `E` to
 `DefiningCoord K E s c → K`. -/
-noncomputable def traceCodeMap (s : ℕ) (c : K) :
+@[expose] noncomputable def traceCodeMap (s : ℕ) (c : K) :
     E →ₗ[K] (DefiningCoord K E s c → K) where
   toFun b d := Algebra.trace K E (b * d.1)
   map_add' b₁ b₂ := by ext d; simp [add_mul, map_add]
@@ -245,7 +243,7 @@ theorem traceCodeMap_apply {s : ℕ} {c : K} (b : E) (d : DefiningCoord K E s c)
     traceCodeMap K E s c b d = Algebra.trace K E (b * d.1) := rfl
 
 /-- The `q`-ary linear code `\mathcal{C}_D` with defining set `definingSet K E s c`. -/
-noncomputable def traceCode (s : ℕ) (c : K) :
+@[expose] noncomputable def traceCode (s : ℕ) (c : K) :
     TauCeti.LinearCode K (DefiningCoord K E s c) :=
   LinearMap.range (traceCodeMap K E s c)
 
@@ -261,7 +259,7 @@ theorem mem_traceCode_iff {s : ℕ} {c : K} {w : DefiningCoord K E s c → K} :
 
 /-- Canonical `(2 * s) × |D|` generator matrix of `traceCode K E s c` formed by evaluating
 `traceCodeMap K E s c` on the canonical `K`-basis of `E` of length `2 * s`. -/
-noncomputable def traceCodeGenMatrix [FiniteDimensional K E] {s : ℕ}
+@[expose] noncomputable def traceCodeGenMatrix [FiniteDimensional K E] {s : ℕ}
     (hm : Module.finrank K E = 2 * s) (c : K) :
     Matrix (Fin (2 * s)) (DefiningCoord K E s c) K :=
   Matrix.of fun i d ↦ traceCodeMap K E s c (Module.finBasisOfFinrankEq K E hm i) d

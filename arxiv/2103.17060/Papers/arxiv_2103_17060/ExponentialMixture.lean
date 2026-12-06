@@ -44,8 +44,8 @@ families (`preprint.tex` lines 784–845) of Kimura and Hino, *$\alpha$-Geodesic
 
 - `preprint.tex` lines 329–340: Propositions 2.1–2.4 on flatness of exponential and mixture
   families.
-- `preprint.tex` lines 784–845: Section 4 natural exponential-family geodesics and eq. (814),
-  eq. (817–820), and eq. (825–833).
+- `preprint.tex` lines 784–845: Section 4 natural exponential-family geodesics and line 814,
+  lines 817–820, and lines 825–833.
 
 ## Formalization Notes
 
@@ -119,9 +119,16 @@ an open nonempty domain $\Theta \subseteq \mathbb{R}^n$ (`preprint.tex` L329–3
 
 namespace ExponentialDensityFamily
 
+attribute [nolint defsWithUnderscore]
+  ExponentialDensityFamily.domain
+  ExponentialDensityFamily.sufficientStat
+  ExponentialDensityFamily.carrierLog
+  ExponentialDensityFamily.logPartition
+
 variable (E : ExponentialDensityFamily μ n)
 
-/-- Density of an exponential family at $\theta \in \Theta$ (`preprint.tex` eq. 788). -/
+/-- Density of an exponential family at $\theta \in \Theta$ (`preprint.tex` line 788). -/
+@[nolint defsWithUnderscore]
 noncomputable def densityFun (θ : Fin n → ℝ) (x : X) : ℝ :=
   Real.exp ((∑ r : Fin n, θ r * E.sufficientStat x r) + E.carrierLog x - E.logPartition θ)
 
@@ -180,6 +187,7 @@ private theorem cp_two_log_densityAt {θ : Fin n → ℝ} (hθ : θ ∈ E.domain
       (by norm_num)), coordPartial_const, zero_sub]
 
 /-- Embedded `ParametricDensityFamily` of an exponential family (`preprint.tex` L329–334). -/
+@[nolint defsWithUnderscore]
 noncomputable def toParametric : ParametricDensityFamily μ n where
   domain := E.domain; isOpen_domain := E.isOpen_domain; nonempty_domain := E.nonempty_domain
   density := E.densityAt
@@ -348,6 +356,7 @@ theorem isCoordAlphaFlat_neg_one_iff_zero :
 end ExponentialDensityFamily
 
 /-- Open probability simplex $\{\eta \in \mathbb{R}^n \mid \eta_i > 0,\ \sum_i \eta_i < 1\}$. -/
+@[nolint defsWithUnderscore]
 def openSimplex (n : ℕ) : Set (Fin n → ℝ) := {η | (∀ i, 0 < η i) ∧ ∑ i, η i < 1}
 
 @[simp]
@@ -375,9 +384,12 @@ open simplex (`preprint.tex` L335–340). -/
 
 namespace MixtureDensityFamily
 
+attribute [nolint defsWithUnderscore] MixtureDensityFamily.components
+
 variable (M : MixtureDensityFamily μ n)
 
 /-- Mixture density $p_\eta(x) = (1 - \sum_r \eta_r) p_0(x) + \sum_r \eta_r p_{r+1}(x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def densityFun (η : Fin n → ℝ) (x : X) : ℝ :=
   (1 - ∑ r : Fin n, η r) * M.components 0 x + ∑ r : Fin n, η r * M.components r.succ x
 
@@ -441,6 +453,7 @@ theorem coordPartial_densityFun (η : Fin n → ℝ) (x : X) (i : Fin n) :
   ring
 
 /-- Embedded `ParametricDensityFamily` of a mixture family (`preprint.tex` L335–340). -/
+@[nolint defsWithUnderscore]
 noncomputable def toParametric : ParametricDensityFamily μ n where
   domain := openSimplex n; isOpen_domain := isOpen_openSimplex n
   nonempty_domain := nonempty_openSimplex n; density := M.densityAt
@@ -594,7 +607,7 @@ section ExponentialFamilyGeodesicSection4
 
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} {n : ℕ}
 
-/-- Exponential-family natural geodesic logarithmic interpolation (`preprint.tex` eq. 814). -/
+/-- Exponential-family natural geodesic logarithmic interpolation (`preprint.tex` line 814). -/
 theorem ExponentialDensityFamily.log_geodesic_eq (E : ExponentialDensityFamily μ n)
     {θ_p θ_q : Fin n → ℝ} (hp : θ_p ∈ E.domain) (hq : θ_q ∈ E.domain)
     {lam : ℝ} (hlam : ((1 - lam) • θ_p + lam • θ_q) ∈ E.domain) (x : X) :
@@ -610,7 +623,8 @@ theorem ExponentialDensityFamily.log_geodesic_eq (E : ExponentialDensityFamily �
   simp_rw [mul_assoc, ← Finset.mul_sum]
   ring
 
-/-- Exponential-family natural geodesic $f$-interpolation identity (`preprint.tex` eq. 817–820). -/
+/-- Exponential-family natural geodesic $f$-interpolation identity (`preprint.tex` lines 817–820).
+-/
 theorem ExponentialDensityFamily.density_geodesic_eq_fInterp (E : ExponentialDensityFamily μ n)
     {θ_p θ_q : Fin n → ℝ} (hp : θ_p ∈ E.domain) (hq : θ_q ∈ E.domain)
     {lam : ℝ} (hlam : ((1 - lam) • θ_p + lam • θ_q) ∈ E.domain) (x : X) :
@@ -624,12 +638,12 @@ theorem ExponentialDensityFamily.density_geodesic_eq_fInterp (E : ExponentialDen
   ring
 
 /-- Section 4 reduction $D_{\mathrm{GS}}^{(1,\lambda)}[p_{\theta_p} \Vert p_{\theta_q}] =
-\lambda D_{\mathrm{KL}}[p_{\theta_p} \Vert p_{\theta_q}]$ (`preprint.tex` eq. 825–833). -/
+\lambda D_{\mathrm{KL}}[p_{\theta_p} \Vert p_{\theta_q}]$ (`preprint.tex` lines 825–833). -/
 theorem ExponentialDensityFamily.alphaGeodesicSkewDiv_one_geodesic
     (E : ExponentialDensityFamily μ n) (θ_p θ_q : Fin n → ℝ) (lam : ℝ) :
     alphaGeodesicSkewDiv 1 lam (E.toParametric.density θ_p) (E.toParametric.density θ_q) =
       lam * klIntegral μ (E.toParametric.density θ_p) (E.toParametric.density θ_q) :=
-  alphaGeodesicSkewDiv_one_left lam _ _
+  alphaGeodesicSkewDiv_one_left lam (E.toParametric.density θ_p) (E.toParametric.density θ_q)
 
 end ExponentialFamilyGeodesicSection4
 

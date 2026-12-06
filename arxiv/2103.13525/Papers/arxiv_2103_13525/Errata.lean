@@ -1,8 +1,8 @@
 module
 
-public import Papers.arxiv_2103_13525.ChannelModel
-public import Papers.arxiv_2103_13525.EMMixture
 public import Papers.arxiv_2103_13525.OutageProbability
+import Papers.arxiv_2103_13525.ChannelModel
+import Papers.arxiv_2103_13525.EMMixture
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
@@ -17,15 +17,15 @@ matching the compiled source verbatim and demonstrating why the repairs in `Chan
 
 * `Papers.arxiv_2103_13525.literalEq12OP`,
   `Papers.arxiv_2103_13525.erratum_eq12_literal_eq_neg_one`,
-  `Papers.arxiv_2103_13525.erratum_eq12_literal_pos_rate_neg`: compiled Eq. `(12)`
-  (`` / ``) omits the mixture weights `ω_i`, yielding `-1` at `R_th ≤ 0`
-  universally and `< 0` even at a strictly positive target rate `R_th = log_2(3/2)`.
+  `Papers.arxiv_2103_13525.erratum_eq12_literal_pos_rate_neg`: Proposition 1 / compiled Eq. `(12)`
+  (`Lopez_Martinez_WCL2021-0814.tex:248-255`) omits the mixture weights `ω_i`, yielding `-1` at
+  `R_th ≤ 0` universally and `< 0` even at a strictly positive target rate `R_th = log_2(3/2)`.
 * `Papers.arxiv_2103_13525.literalEq10Responsibility`,
   `Papers.arxiv_2103_13525.erratum_eq10_literal_collapses_to_weight`,
   `Papers.arxiv_2103_13525.erratum_eq10_literal_ne_posterior`: compiled Eq. `(10)`
-  (``) writes `(m_i, Ω_i)` instead of `(m_l, Ω_l)` in the denominator,
-  causing every responsibility `τ_{ij}` to collapse identically to the prior weight `ω_i` regardless
-  of the sample `h_j` and to disagree with the true Bayesian E-step posterior.
+  (`Lopez_Martinez_WCL2021-0814.tex:203-206`) writes `(m_i, Ω_i)` instead of `(m_l, Ω_l)` in the
+  denominator, causing every responsibility `τ_{ij}` to collapse identically to the prior weight
+  `ω_i` regardless of the sample `h_j` and to disagree with the true Bayesian E-step posterior.
 * `Papers.arxiv_2103_13525.literalAlg1Delta`,
   `Papers.arxiv_2103_13525.erratum_alg1_delta_and_shape_negative`,
   `Papers.arxiv_2103_13525.erratum_alg1_delta_second_component_denom_mismatch`: Algorithm 1 line
@@ -41,10 +41,9 @@ matching the compiled source verbatim and demonstrating why the repairs in `Chan
 
 * Section II (`Lopez_Martinez_WCL2021-0814.tex:154`): multi-antenna RIS phase cancellation.
 * Section III-A (`Lopez_Martinez_WCL2021-0814.tex:204,210,230,233`): compiled Eq. `(10)`
-  (``), compiled Eq. `(11)` (``), and Algorithm 1
-  (``).
-* Section III-B (`Lopez_Martinez_WCL2021-0814.tex:253`): Proposition 1 / compiled Eq. `(12)`
-  (`` / ``).
+  (line 204), compiled Eq. `(11)` (line 210), and Algorithm 1 (lines 219–244).
+* Section III-B (`Lopez_Martinez_WCL2021-0814.tex:248-255`): Proposition 1 / compiled Eq. `(12)`
+  (line 253).
 
 ## Source discrepancies
 
@@ -67,6 +66,7 @@ section Eq12Erratum
 /-- Unweighted two-term Gamma-ratio difference
 `1 - ∑_{i=0}^1 Γ(m_i, m_i (2^{R_th} - 1) / (Ω_i (P_T / σSq))) / Γ(m_i)`, omitting the mixture
 weights `ω_i`. -/
+@[nolint defsWithUnderscore]
 def literalEq12OP (m Ω : Fin 2 → ℝ) (P_T σSq R_th : ℝ) : ℝ :=
   1 - ∑ i : Fin 2,
     Real.upperIncompleteGamma (m i)
@@ -184,6 +184,7 @@ section EMErratum
 
 /-- Uncorrected E-step ratio evaluating every denominator component density at `(m_i, Ω_i)` rather
 than `(m_l, Ω_l)`. -/
+@[nolint defsWithUnderscore]
 def literalEq10Responsibility {t : ℕ} (ω m Ω : Fin 2 → ℝ) (h : Fin t → ℝ) (i : Fin 2)
     (j : Fin t) : ℝ :=
   ω i * nakagamiPDFReal (m i) (Ω i) (h j) /
@@ -274,6 +275,7 @@ theorem erratum_eq10_literal_ne_posterior :
 
 /-- Uncorrected log-moment ratio evaluating `log Ω_old` at an arbitrary prior scale parameter and
 dividing by component `0`'s responsibility sum `∑_j τ_{0j}` regardless of `i`. -/
+@[nolint defsWithUnderscore]
 def literalAlg1Delta {t : ℕ} (τ : Fin 2 → Fin t → ℝ) (Ω_old : ℝ) (h : Fin t → ℝ)
     (i : Fin 2) : ℝ :=
   (∑ j : Fin t, τ i j * (Real.log Ω_old - Real.log (h j ^ 2))) / ∑ j : Fin t, τ 0 j

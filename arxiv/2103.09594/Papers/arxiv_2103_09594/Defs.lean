@@ -47,6 +47,7 @@ open scoped BigOperators
 open MeasureTheory Filter Asymptotics
 
 /-- One-indexed partial sum `∑_{n=1}^N a_n X_n(ω)` of a random series. -/
+@[nolint defsWithUnderscore]
 noncomputable def partialSum {Ω 𝕜 : Type*} [Ring 𝕜] (a : ℕ → 𝕜) (X : ℕ → Ω → 𝕜)
     (N : ℕ) (ω : Ω) : 𝕜 :=
   ∑ n ∈ Finset.Icc 1 N, a n * X n ω
@@ -90,6 +91,7 @@ theorem partialSum_sub_partialSum {Ω 𝕜 : Type*} [Ring 𝕜] (a : ℕ → �
   rw [← Finset.sum_union hdisj, hunion]
 
 /-- The `L²` Gram / covariance matrix entry `𝔼[X_n \overline{X_m}]` (`main.tex:104`). -/
+@[nolint defsWithUnderscore]
 noncomputable def gramEntry {Ω 𝕜 : Type*} [MeasurableSpace Ω] [RCLike 𝕜]
     (P : Measure Ω) (X : ℕ → Ω → 𝕜) (n m : ℕ) : 𝕜 :=
   ∫ ω, X n ω * starRingEnd 𝕜 (X m ω) ∂P
@@ -117,6 +119,7 @@ theorem norm_gramEntry_comm {Ω 𝕜 : Type*} [MeasurableSpace Ω] [RCLike 𝕜]
 
 /-- Weighted summand `|a_n| |a_m| |𝔼[X_n \overline{X_m}]| log₂(n + 1) log₂(m + 1)`
 appearing in Theorem 1 (`main.tex:108`). -/
+@[nolint defsWithUnderscore]
 noncomputable def menshovWeight {Ω 𝕜 : Type*} [MeasurableSpace Ω] [RCLike 𝕜]
     (P : Measure Ω) (a : ℕ → 𝕜) (X : ℕ → Ω → 𝕜) (p : ℕ+ × ℕ+) : ℝ :=
   ‖a p.1‖ * ‖a p.2‖ * ‖gramEntry P X p.1 p.2‖ *
@@ -151,6 +154,7 @@ theorem menshovWeight_nonneg {Ω 𝕜 : Type*} [MeasurableSpace Ω] [RCLike 𝕜
 
 /-- Symmetric partial sum `∑_{n = -N}^N a_n exp(2π i n t)` of a trigonometric series on
 `𝕋 = AddCircle (1 : ℝ)` (`main.tex:284, 291`). -/
+@[nolint defsWithUnderscore]
 noncomputable def trigPartialSum (a : ℤ → ℂ) (N : ℕ) (t : AddCircle (1 : ℝ)) : ℂ :=
   ∑ n ∈ Finset.Icc (-(N : ℤ)) (N : ℤ), a n * fourier n t
 
@@ -217,6 +221,7 @@ theorem trigPartialSum_eq_add_oneSided (a : ℤ → ℂ) (N : ℕ) (t : AddCircl
 
 /-- Fourier coefficient `\hat{μ}(n) = ∫_𝕋 e^{2π i n t} dμ(t)` of a Borel measure `μ` on
 `AddCircle (1 : ℝ)` (`main.tex:280`). -/
+@[nolint defsWithUnderscore]
 noncomputable def circleMeasureFourier (μ : Measure (AddCircle (1 : ℝ))) (n : ℤ) : ℂ :=
   ∫ t : AddCircle (1 : ℝ), fourier n t ∂μ
 
@@ -270,6 +275,7 @@ theorem gramEntry_fourier (μ : Measure (AddCircle (1 : ℝ))) (n m : ℤ) :
 /-- Fourier dimension of a subset `E ⊆ AddCircle (1 : ℝ)` as defined in `main.tex:297-298`:
 the supremum of `α ∈ [0, 1]` for which there exists a Borel probability measure `μ` supported on
 `E` (`μ Eᶜ = 0`) satisfying `|μ̂(n)|^2 = o(|n|^{-α})` as `|n| → ∞`. -/
+@[nolint defsWithUnderscore]
 noncomputable def circleFourierDim (E : Set (AddCircle (1 : ℝ))) : ℝ :=
   sSup {α : ℝ | 0 ≤ α ∧ α ≤ 1 ∧
     ∃ (μ : Measure (AddCircle (1 : ℝ))), IsProbabilityMeasure μ ∧ μ Eᶜ = 0 ∧

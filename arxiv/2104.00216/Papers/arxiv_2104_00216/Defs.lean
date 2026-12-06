@@ -71,7 +71,7 @@ and the main theorem are documented in `Papers/arxiv_2104_00216/README.md`
 (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_00216
 
@@ -82,6 +82,7 @@ open scoped Moebius
 
 /-- A natural number `a` is a D. H. Lehmer number modulo `q` if `1 ≤ a < q`, `gcd(a, q) = 1`,
 and `a` and its modular inverse modulo `q` have opposite parity (`¬ 2 ∣ a + a⁻¹ mod q`). -/
+@[nolint defsWithUnderscore]
 def IsLehmerNumber (q a : ℕ) : Prop :=
   a ∈ Finset.Icc 1 (q - 1) ∧ a.Coprime q ∧ ¬ 2 ∣ a + Nat.modInvNat a q
 
@@ -99,11 +100,13 @@ theorem isLehmerNumber_iff_dvd (q a : ℕ) :
   constructor <;> rintro ⟨hmem, hcop, hp⟩ <;> exact ⟨hmem, hcop, by omega⟩
 
 /-- Classical decidability predicate for `IsLehmerNumber q`. -/
+@[nolint defsWithUnderscore]
 noncomputable instance instDecidablePredIsLehmerNumber (q : ℕ) :
     DecidablePred (IsLehmerNumber q) :=
   Classical.decPred _
 
 /-- Count `r(q)` of D. H. Lehmer numbers modulo `q`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lehmerCount (q : ℕ) : ℕ := by
   classical
   exact ((Finset.Icc 1 (q - 1)).filter
@@ -131,6 +134,7 @@ theorem lehmerCount_eq_card_isLehmerNumber (q : ℕ) :
 
 /-- Full-interval `2k`-th power moment `M(q, k) = ∑' (a - \bar{a})^{2k}` over D. H. Lehmer numbers
 modulo `q`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lehmerFullSum (q k : ℕ) : ℝ := by
   classical
   exact ∑ a ∈ Finset.Icc 1 q,
@@ -151,6 +155,7 @@ theorem lehmerFullSum_def (q k : ℕ) :
 
 /-- Short-interval `2k`-th power moment `M(x, q, k)` over pairs `1 ≤ a ≤ q`, `1 ≤ b ≤ ⌊xq⌋₊`
 with `gcd(a, q) = gcd(b, q) = 1`, `ab ≡ 1 (mod q)`, and `2 ∣ a + b + 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lehmerShortIntervalSum (x : ℝ) (q k : ℕ) : ℝ := by
   classical
   exact ∑ a ∈ Finset.Icc 1 q, ∑ b ∈ Finset.Icc 1 ⌊x * q⌋₊,
@@ -348,6 +353,7 @@ theorem lehmerShortIntervalSum_one_zero_eq_lehmerCount {q : ℕ} (hq : 2 ≤ q) 
   split_ifs <;> simp
 
 /-- Mixed inverse power moment `∑'_{a=1}^q ∑'_{b ≤ xq, ab ≡ 1 (mod q)} a^r b^s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def inversePowerMoment (x : ℝ) (q r s : ℕ) : ℝ := by
   classical
   exact ∑ a ∈ Finset.Icc 1 q, ∑ b ∈ Finset.Icc 1 ⌊x * q⌋₊,
@@ -387,6 +393,7 @@ theorem inversePowerMoment_eq_sum_modInvNat {x : ℝ} {q : ℕ} (hq : 2 ≤ q) (
 
 /-- Alternating mixed inverse power moment
 `∑'_{a=1}^q ∑'_{b ≤ xq, ab ≡ 1 (mod q)} (-1)^{a+b} a^r b^s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def altInversePowerMoment (x : ℝ) (q r s : ℕ) : ℝ := by
   classical
   exact ∑ a ∈ Finset.Icc 1 q, ∑ b ∈ Finset.Icc 1 ⌊x * q⌋₊,
@@ -480,13 +487,15 @@ theorem lehmerShortIntervalSum_eq_binomial_sum (x : ℝ) (q k : ℕ) :
 /-! ### Exponential sums, incomplete Kloosterman sums, and orthogonality bridges -/
 
 /-- Truncated polynomial-weighted exponential sum `K_M(n, r) = ∑_{a=1}^M a^r e(an/q)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def truncatedPowerExpSum (M q : ℕ) (n : ℤ) (r : ℕ) : ℂ :=
   ∑ a ∈ Finset.Icc 1 M, (a : ℂ) ^ r * CircleMethod.stdExp ((a : ℝ) * n / q)
 
 /-- Definitional unfolding of `truncatedPowerExpSum`. -/
 theorem truncatedPowerExpSum_def (M q : ℕ) (n : ℤ) (r : ℕ) :
     truncatedPowerExpSum M q n r =
-      ∑ a ∈ Finset.Icc 1 M, (a : ℂ) ^ r * CircleMethod.stdExp ((a : ℝ) * n / q) := rfl
+      ∑ a ∈ Finset.Icc 1 M, (a : ℂ) ^ r * CircleMethod.stdExp ((a : ℝ) * n / q) := by
+  rfl
 
 /-- At `M = 0`, `truncatedPowerExpSum 0 q n r = 0`. -/
 @[simp, grind =]
@@ -495,16 +504,19 @@ theorem truncatedPowerExpSum_zero_left (q : ℕ) (n : ℤ) (r : ℕ) :
   simp [truncatedPowerExpSum_def]
 
 /-- Full polynomial-weighted exponential sum `K(n, r) = ∑_{a=1}^q a^r e(an/q)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def powerExpSum (q : ℕ) (n : ℤ) (r : ℕ) : ℂ :=
   truncatedPowerExpSum q q n r
 
 /-- Definitional unfolding of `powerExpSum`. -/
 theorem powerExpSum_def (q : ℕ) (n : ℤ) (r : ℕ) :
-    powerExpSum q n r = ∑ a ∈ Finset.Icc 1 q, (a : ℂ) ^ r * CircleMethod.stdExp ((a : ℝ) * n / q) :=
+    powerExpSum q n r =
+      ∑ a ∈ Finset.Icc 1 q, (a : ℂ) ^ r * CircleMethod.stdExp ((a : ℝ) * n / q) := by
   rfl
 
 /-- Truncated alternating polynomial-weighted exponential sum
 `H_M(n, r) = ∑_{a=1}^M (-1)^a a^r e(an/q)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def truncatedAltPowerExpSum (M q : ℕ) (n : ℤ) (r : ℕ) : ℂ :=
   ∑ a ∈ Finset.Icc 1 M, (-1 : ℂ) ^ a * (a : ℂ) ^ r * CircleMethod.stdExp ((a : ℝ) * n / q)
 
@@ -512,7 +524,8 @@ noncomputable def truncatedAltPowerExpSum (M q : ℕ) (n : ℤ) (r : ℕ) : ℂ 
 theorem truncatedAltPowerExpSum_def (M q : ℕ) (n : ℤ) (r : ℕ) :
     truncatedAltPowerExpSum M q n r =
       ∑ a ∈ Finset.Icc 1 M,
-        (-1 : ℂ) ^ a * (a : ℂ) ^ r * CircleMethod.stdExp ((a : ℝ) * n / q) := rfl
+        (-1 : ℂ) ^ a * (a : ℂ) ^ r * CircleMethod.stdExp ((a : ℝ) * n / q) := by
+  rfl
 
 /-- At `M = 0`, `truncatedAltPowerExpSum 0 q n r = 0`. -/
 @[simp, grind =]
@@ -522,6 +535,7 @@ theorem truncatedAltPowerExpSum_zero_left (q : ℕ) (n : ℤ) (r : ℕ) :
 
 /-- Full alternating polynomial-weighted exponential sum
 `H(n, r) = ∑_{a=1}^q (-1)^a a^r e(an/q)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def altPowerExpSum (q : ℕ) (n : ℤ) (r : ℕ) : ℂ :=
   truncatedAltPowerExpSum q q n r
 
@@ -529,10 +543,12 @@ noncomputable def altPowerExpSum (q : ℕ) (n : ℤ) (r : ℕ) : ℂ :=
 theorem altPowerExpSum_def (q : ℕ) (n : ℤ) (r : ℕ) :
     altPowerExpSum q n r =
       ∑ a ∈ Finset.Icc 1 q,
-        (-1 : ℂ) ^ a * (a : ℂ) ^ r * CircleMethod.stdExp ((a : ℝ) * n / q) := rfl
+        (-1 : ℂ) ^ a * (a : ℂ) ^ r * CircleMethod.stdExp ((a : ℝ) * n / q) := by
+  rfl
 
 /-- Short-interval incomplete Kloosterman sum
 `S(x, m, n; q) = ∑'_{a=1}^q ∑'_{b ≤ xq, ab ≡ 1 (mod q)} e((am + bn)/q)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def incompleteKloostermanSum (x : ℝ) (m n : ℤ) (q : ℕ) : ℂ := by
   classical
   exact ∑ a ∈ Finset.Icc 1 q, ∑ b ∈ Finset.Icc 1 ⌊x * q⌋₊,
@@ -634,6 +650,7 @@ theorem incompleteKloostermanSum_one_eq_kloostermanSum {q : ℕ} (hq : 2 ≤ q) 
     ring
 
 /-- Short-interval coprime exponential sum `∑'_{1 ≤ b ≤ xq} e(bk/q)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coprimeIntervalExpSum (x : ℝ) (q : ℕ) (k : ℤ) : ℂ := by
   classical
   exact ∑ b ∈ Finset.Icc 1 ⌊x * q⌋₊,

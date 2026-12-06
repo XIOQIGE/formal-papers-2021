@@ -13,6 +13,7 @@ module
 public import Papers.arxiv_2105_08478.BetaPrior
 public import Papers.arxiv_2105_08478.PosteriorConcentration
 
+import Papers.arxiv_2105_08478.PriorRatioBounds
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.MeasureTheory.Integral.IntegrableOn
 import Mathlib.Tactic.FieldSimp
@@ -27,10 +28,10 @@ import Mathlib.Tactic.Ring
 Formalizes the maximum a posteriori (MAP) estimator `posteriorMode`, general exact-recovery and
 posterior-convergence-in-probability criteria, Theorem 4.1
 across the uniform-prior Chernoff–Hellinger regime (including the bounded-coefficient link to the
-Mossel–Neeman–Sly critical condition `\label{eq:mnscritical}`) and the repaired dense phase
+Mossel–Neeman–Sly critical condition Eq. (2), `withmorepriors.tex:362`) and the repaired dense phase
 (across folded Bernoulli, Beta-Bernoulli, and uniform-on-class-size priors), shared `n = 2`
-posterior helpers, and counterexamples to all statement-domain errata in `arXiv:2105.08478v1`
-under standard Lean axioms.
+posterior helpers, and counterexamples to all statement-domain discrepancies in
+`arXiv:2105.08478v1` under standard Lean axioms.
 
 ## Main declarations
 
@@ -53,7 +54,7 @@ under standard Lean axioms.
   `posterior_erase_dense_uniformSize`, `tendsto_posterior_erase_dense`,
   `recoversExactly_posteriorMode_dense`, `recoversExactly_posteriorMode_dense_bernoulli`,
   `recoversExactly_posteriorMode_dense_beta`, and `recoversExactly_posteriorMode_dense_uniformSize`.
-- **Shared `n = 2` helpers and errata counterexamples**: `exp_neg_le_inv_two_pow`,
+- **Shared `n = 2` helpers and discrepancy counterexamples**: `exp_neg_le_inv_two_pow`,
   `max_ratio_log_nonneg`, `n2_integral_posteriorMass_singleton_ge_bot`,
   `betaPrior_two_counterexample_lhs`, `neg_log_bernoulliHellingerAffinity_one_sub_ge`,
   `dense_bound_counterexample_flipped_ineq`,
@@ -63,18 +64,19 @@ under standard Lean axioms.
 ## Source correspondence
 
 - `withmorepriors.tex`, Section 1,
-  Section 4.1 (`\label{thm:posteriorintheparameter}`, `L817-823`), and Appendix B.2,
-  `arXiv:2105.08478v1`.
+  Section 4.1 (Theorem 4.1, `withmorepriors.tex:776-811`, and `withmorepriors.tex:817-823`),
+  and Appendix B.2, `arXiv:2105.08478v1`.
 
 ## Formalization Notes
 
-- Dense-phase affinity inequality in `\label{thm:posteriorintheparameter}` (`arXiv:2105.08478v1`):
+- Dense-phase affinity inequality in Theorem 4.1
+  (`withmorepriors.tex:788-791`, `arXiv:2105.08478v1`):
   the theorem writes `c \ge -\log \rho(p_n, q_n)`, under which the claimed bound fails even for
   the uniform prior (`dense_bound_counterexample_flipped_ineq`, `n = 2`, `p = 1/2`, `q = 1/4`,
   `c = 10`). The proof requires the reversed lower bound `c \le -\log \rho(p_n, q_n)`
   (`posterior_erase_dense_le`).
-- Beta-Bernoulli hyperparameter domain in `\label{thm:posteriorintheparameter}`
-  (`arXiv:2105.08478v1`): the dense-phase Beta bound inherits `\alpha, \beta > 0` without
+- Beta-Bernoulli hyperparameter domain in Theorem 4.1 (`withmorepriors.tex:788-791`,
+  `arXiv:2105.08478v1`): the dense-phase Beta bound inherits `\alpha, \beta > 0` without
   `n \ge \alpha + \beta - 2` in the main-text specialization, whereas it fails both when
   `0 < \alpha, \beta < 1` (`posterior_erase_dense_beta_counterexample_of_lt_one`, `n = 2`,
   `\alpha = \beta = 10^{-8}`) and when `1 \le \alpha, \beta` with `n < \alpha + \beta - 2`
@@ -762,23 +764,19 @@ theorem recoversExactly_posteriorMode_dense_bernoulli {p q : ℕ → ℝ}
     θ (max_ratio_log_nonneg hr) hgc hρ
     (Eventually.of_forall fun _ ↦ hasPriorSqrtRatioBound_bernoulliPrior hr le_rfl)
 
-/-- Dense-phase exact recovery of `posteriorMode` for the Beta-Bernoulli prior under `1 ≤ α`,
-`1 ≤ β`, `1 + log 2 < c`, and `c ≤ -log ρ(p n, q n)` eventually. -/
+/-- Dense-phase exact recovery of `posteriorMode` for the Beta-Bernoulli prior under `0 < α`,
+`0 < β`, `1 + log 2 < c`, and `c ≤ -log ρ(p n, q n)` eventually. -/
 theorem recoversExactly_posteriorMode_dense_beta {p q : ℕ → ℝ}
     (hp : ∀ n, p n ∈ Set.Ioo 0 1) (hq : ∀ n, q n ∈ Set.Ioo 0 1)
-    (θ : ∀ n, ParamSpace n) {α β c : ℝ} (hα : 1 ≤ α) (hβ : 1 ≤ β)
+    (θ : ∀ n, ParamSpace n) {α β c : ℝ} (hα : 0 < α) (hβ : 0 < β)
     (hc : 1 + Real.log 2 < c)
     (hρ : ∀ᶠ n in atTop, c ≤ -Real.log (bernoulliHellingerAffinity (p n) (q n))) :
     RecoversExactly p q θ (fun n ↦ posteriorMode n (p n) (q n) (betaPrior n α β)) := by
   have hg_nonneg : 0 ≤ 2 + 2 * Real.log 2 := by
     positivity [Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 2)]
-  have hαβ : ∀ᶠ n : ℕ in atTop, α + β - 2 ≤ n :=
-    tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop (α + β - 2))
   exact recoversExactly_posteriorMode_dense hp hq
-    (eventually_ge_atTop 1 |>.mono fun _ hn ↦
-      isPosPrior_betaPrior hn (by linarith) (by linarith))
-    θ hg_nonneg (by linarith) hρ
-    (hαβ.mono fun _ hn ↦ hasPriorSqrtRatioBound_betaPrior hα hβ hn)
+    (eventually_ge_atTop 1 |>.mono fun _ hn ↦ isPosPrior_betaPrior hn hα hβ)
+    θ hg_nonneg (by linarith) hρ (eventually_hasPriorSqrtRatioBound_betaPrior hα hβ)
 
 /-- Dense-phase exact recovery of `posteriorMode` for the uniform-on-class-size prior under
 `1 + log 2 < 2 * c` and `c ≤ -log ρ(p n, q n)` eventually. -/
@@ -792,7 +790,7 @@ theorem recoversExactly_posteriorMode_dense_uniformSize {p q : ℕ → ℝ}
     θ (by positivity [Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 2)]) hc hρ
     (Eventually.of_forall hasPriorSqrtRatioBound_uniformSizePrior)
 
-/-! ### Section 4: Shared `n = 2` Helpers and Errata Counterexamples -/
+/-! ### Section 4: Shared `n = 2` Helpers and Discrepancy Counterexamples -/
 
 private lemma exp_pow_ge_two_pow (k : ℕ) : (2 : ℝ) ^ k ≤ Real.exp (k : ℝ) := by
   have he2 : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]

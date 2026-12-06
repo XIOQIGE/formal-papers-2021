@@ -110,28 +110,24 @@ solutions of convex semi-infinite optimization problems in finitely many iterati
 
 ## Source correspondence
 
-Anchored to `main.tex` (Sections 1–2, `arXiv:2105.08417`):
-- ``, ``, ``:
-  `Optimization.sipFeasibleSet`.
-- ``: `Papers.arxiv_2105_08417.IsSipApproxSol`.
-- ``: `Papers.arxiv_2105_08417.IsAuxApproxMax`.
-- ``: `Optimization.sipModulus`.
-- ``: `Papers.arxiv_2105_08417.IsSipContinuous`,
+Anchored to `main.tex` (Sections 1–2, `arXiv:2105.08417v1`):
+- Eq. (1.1), Eq. (1.3), and Eq. (1.7): `Optimization.sipFeasibleSet`.
+- Eq. (1.2): `Papers.arxiv_2105_08417.IsSipApproxSol`.
+- Eq. (1.6): `Papers.arxiv_2105_08417.IsAuxApproxMax`.
+- Eq. (1.9): `Optimization.sipModulus`.
+- Condition 2.1: `Papers.arxiv_2105_08417.IsSipContinuous`,
   `Papers.arxiv_2105_08417.IsSipContinuousOn`.
-- ``: `Papers.arxiv_2105_08417.IsSipStrictlyConvex`.
-- ``:
+- Condition 2.2: `Papers.arxiv_2105_08417.IsSipStrictlyConvex`.
+- Proposition 2.3:
   `Papers.arxiv_2105_08417.exists_isMinOn_sip_of_isSipContinuous`,
   `Papers.arxiv_2105_08417.existsUnique_isMinOn_sip_of_isSipStrictlyConvex`.
-- ``
-  (``,
-  ``,
-  ``):
+- Proposition 2.4 (Eq. (2.1), Eq. (2.2), Eq. (2.3)):
   `Optimization.sipStrictFeasibleSet`,
   `Papers.arxiv_2105_08417.sInf_sipFeasibleSet_le_add_sipModulus_paper`,
   `Papers.arxiv_2105_08417.tendsto_and_monotoneOn_sInf_sipFeasibleSet_paper`.
-- Unlabeled Corollary (lines 387–404):
+- Corollary 2.5 (lines 387–404):
   `Papers.arxiv_2105_08417.sInf_sipFeasibleSet_le_add_mul_of_lipschitzOnWith_paper`.
-- Unlabeled Example (lines 420–442):
+- Example 2.6 (lines 420–442):
   `Papers.arxiv_2105_08417.quasiconvex_gap_example`,
   `Papers.arxiv_2105_08417.quasiconvex_gap_witness`.
 
@@ -140,7 +136,7 @@ Anchored to `main.tex` (Sections 1–2, `arXiv:2105.08417`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped NNReal
@@ -158,7 +154,7 @@ variable {E Y ι : Type*}
 /-- A point `x : E` is a `δ`-approximate solution of the `ε`-restricted semi-infinite optimization
 problem on `X : Set E` with objective `f`, constraint family `g`, and parameter subset `Ystar`,
 meaning `TauCeti.IsApproxMinOn f (Optimization.sipFeasibleSet X g ε Ystar) δ x`. -/
-def IsSipApproxSol (X : Set E) (f : E → ℝ) (g : ι → E → Y → ℝ)
+@[expose] def IsSipApproxSol (X : Set E) (f : E → ℝ) (g : ι → E → Y → ℝ)
     (ε : ℝ) (Ystar : Set Y) (δ : ℝ) (x : E) : Prop :=
   TauCeti.IsApproxMinOn f (sipFeasibleSet X g ε Ystar) δ x
 
@@ -242,7 +238,7 @@ theorem exists_isSipApproxSol_of_isCompact [TopologicalSpace E] {X : Set E}
 /-- A point `y : Y` is a `δ`-approximate solution of the auxiliary maximization problem
 `max_{z ∈ Ystar} g i x z`, defined as a `δ`-approximate minimizer of `z ↦ -g i x z` on `Ystar`
 via `TauCeti.IsApproxMinOn`. -/
-def IsAuxApproxMax (g : ι → E → Y → ℝ) (Ystar : Set Y) (i : ι) (x : E)
+@[expose] def IsAuxApproxMax (g : ι → E → Y → ℝ) (Ystar : Set Y) (i : ι) (x : E)
     (δ : ℝ) (y : Y) : Prop :=
   TauCeti.IsApproxMinOn (fun z ↦ -g i x z) Ystar δ y
 
@@ -336,7 +332,7 @@ section Conditions
 /-- Standing continuity condition on metric spaces `X` and `Y` (`X, Y` compact and nonempty) with
 a finite nonempty index set `ι`: `f` is continuous on `X`, and each constraint `g i` is jointly
 continuous on `X × Y`. -/
-def IsSipContinuous {X Y ι : Type*} [MetricSpace X] [MetricSpace Y]
+@[expose] def IsSipContinuous {X Y ι : Type*} [MetricSpace X] [MetricSpace Y]
     (f : X → ℝ) (g : ι → X → Y → ℝ) : Prop :=
   Nonempty X ∧ CompactSpace X ∧ Nonempty Y ∧ CompactSpace Y ∧ Nonempty ι ∧ Finite ι ∧
     Continuous f ∧ ∀ i, Continuous (fun p : X × Y ↦ g i p.1 p.2)
@@ -404,7 +400,7 @@ theorem IsSipContinuous.continuous_g {X Y ι : Type*} [MetricSpace X] [MetricSpa
 /-- Standing continuity condition on a subset `X : Set E` in a metric space `E`, with compact
 nonempty metric parameter space `Y` and finite nonempty index set `ι`: `X` is nonempty and compact,
 `f` is continuous on `X`, and each `g i` is jointly continuous on `X ×ˢ Set.univ`. -/
-def IsSipContinuousOn {E Y ι : Type*} [MetricSpace E] [MetricSpace Y]
+@[expose] def IsSipContinuousOn {E Y ι : Type*} [MetricSpace E] [MetricSpace Y]
     (X : Set E) (f : E → ℝ) (g : ι → E → Y → ℝ) : Prop :=
   X.Nonempty ∧ IsCompact X ∧ Nonempty Y ∧ CompactSpace Y ∧ Nonempty ι ∧ Finite ι ∧
     ContinuousOn f X ∧ ∀ i, ContinuousOn (fun p : E × Y ↦ g i p.1 p.2) (X ×ˢ Set.univ)
@@ -512,6 +508,7 @@ theorem IsSipContinuous.to_isSipContinuousOn {X Y ι : Type*} [MetricSpace X] [M
 with compact nonempty metric parameter space `Y` and finite nonempty index set `ι`: `X` is nonempty,
 compact, and convex, `f` is continuous and strictly convex on `X`, each `g i` is jointly continuous
 on `X ×ˢ Set.univ`, and each `g i · y` is convex on `X`. -/
+@[expose]
 def IsSipStrictlyConvex {E Y ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MetricSpace Y]
     (X : Set E) (f : E → ℝ) (g : ι → E → Y → ℝ) : Prop :=
   X.Nonempty ∧ IsCompact X ∧ Convex ℝ X ∧ Nonempty Y ∧ CompactSpace Y ∧ Nonempty ι ∧ Finite ι ∧
@@ -737,11 +734,11 @@ theorem quasiconvex_gap_example {c : ℝ} (hc : 0 < c) {f : ℝ → ℝ}
     (hgap : sInf (f '' Set.Icc (-2 : ℝ) 2) + c ≤ sInf (f '' Set.Icc (-1 : ℝ) 1)) :
     let X : Set ℝ := Set.Icc (-2) 2
     let Y : Set ℝ := Set.Icc 0 1
-    let g : Unit → ℝ → ℝ → ℝ := fun _ x _ ↦ if x ∈ Set.Icc (-1 : ℝ) 1 then x ^ 2 - 1 else 0
-    ContinuousOn (fun p : ℝ × ℝ ↦ g () p.1 p.2) (X ×ˢ Y) ∧
+    let g : Fin 2 → ℝ → ℝ → ℝ := fun _ x _ ↦ if x ∈ Set.Icc (-1 : ℝ) 1 then x ^ 2 - 1 else 0
+    ContinuousOn (fun p : ℝ × ℝ ↦ g 0 p.1 p.2) (X ×ˢ Y) ∧
       (sipStrictFeasibleSet X g Y).Nonempty ∧
       Convex ℝ X ∧
-      (∀ y ∈ Y, QuasiconvexOn ℝ X (fun x ↦ g () x y)) ∧
+      (∀ y ∈ Y, QuasiconvexOn ℝ X (fun x ↦ g 0 x y)) ∧
       sipStrictFeasibleSet X g Y = Set.Ioo (-1) 1 ∧
       sipFeasibleSet X g 0 Y = X ∧
       (∀ ε ∈ Set.Ioc (0 : ℝ) 1,
@@ -751,9 +748,9 @@ theorem quasiconvex_gap_example {c : ℝ} (hc : 0 < c) {f : ℝ → ℝ}
   intro X Y g
   have hg_eq : ∀ i x y, g i x y = min (x ^ 2 - 1) 0 := fun _ x _ ↦
     quasiconvex_gap_constraint_eq x
-  have hg_cont : ContinuousOn (fun p : ℝ × ℝ ↦ g () p.1 p.2) (X ×ˢ Y) := by
-    have hfun : (fun p : ℝ × ℝ ↦ g () p.1 p.2) = fun p : ℝ × ℝ ↦ min (p.1 ^ 2 - 1) 0 :=
-      funext fun p ↦ hg_eq () p.1 p.2
+  have hg_cont : ContinuousOn (fun p : ℝ × ℝ ↦ g 0 p.1 p.2) (X ×ˢ Y) := by
+    have hfun : (fun p : ℝ × ℝ ↦ g 0 p.1 p.2) = fun p : ℝ × ℝ ↦ min (p.1 ^ 2 - 1) 0 :=
+      funext fun p ↦ hg_eq 0 p.1 p.2
     rw [hfun]
     exact (((continuous_fst.pow 2).sub continuous_const).min continuous_const).continuousOn
   have hconvX : Convex ℝ X := convex_Icc (-2) 2
@@ -771,11 +768,11 @@ theorem quasiconvex_gap_example {c : ℝ} (hc : 0 < c) {f : ℝ → ℝ}
               show 1 - (a + b) = 0 by linarith]
         _ = a * b * (x - y) ^ 2 := by ring
     linarith
-  have hqconv : ∀ y ∈ Y, QuasiconvexOn ℝ X (fun x ↦ g () x y) := by
+  have hqconv : ∀ y ∈ Y, QuasiconvexOn ℝ X (fun x ↦ g 0 x y) := by
     intro y _
-    have heq : (fun x ↦ g () x y) = (fun t : ℝ ↦ min t 0) ∘ (fun x : ℝ ↦ x ^ 2 - 1) := by
+    have heq : (fun x ↦ g 0 x y) = (fun t : ℝ ↦ min t 0) ∘ (fun x : ℝ ↦ x ^ 2 - 1) := by
       ext x
-      exact hg_eq () x y
+      exact hg_eq 0 x y
     rw [heq]
     exact hsq_conv.quasiconvexOn.monotone_comp (monotone_id.min monotone_const)
   have hstrict_eq : sipStrictFeasibleSet X g Y = Set.Ioo (-1) 1 := by
@@ -783,7 +780,7 @@ theorem quasiconvex_gap_example {c : ℝ} (hc : 0 < c) {f : ℝ → ℝ}
     simp only [mem_sipStrictFeasibleSet_iff, mem_Ioo, hg_eq]
     constructor
     · rintro ⟨_, hlt⟩
-      have h0 := hlt 0 ⟨le_rfl, zero_le_one⟩ ()
+      have h0 := hlt 0 ⟨le_rfl, zero_le_one⟩ 0
       have hsq : x ^ 2 - 1 < 0 := (min_lt_iff.mp h0).resolve_right (lt_irrefl 0)
       exact ⟨by nlinarith, by nlinarith⟩
     · intro hx
@@ -834,13 +831,13 @@ theorem quasiconvex_gap_witness {c : ℝ} (hc : 0 < c) :
     let X : Set ℝ := Set.Icc (-2) 2
     let Y : Set ℝ := Set.Icc 0 1
     let f : ℝ → ℝ := fun x ↦ -c * max (|x| - 1) 0
-    let g : Unit → ℝ → ℝ → ℝ := fun _ x _ ↦ if x ∈ Set.Icc (-1 : ℝ) 1 then x ^ 2 - 1 else 0
+    let g : Fin 2 → ℝ → ℝ → ℝ := fun _ x _ ↦ if x ∈ Set.Icc (-1 : ℝ) 1 then x ^ 2 - 1 else 0
     ContinuousOn f X ∧
       sInf (f '' X) + c ≤ sInf (f '' Set.Icc (-1) 1) ∧
-      ContinuousOn (fun p : ℝ × ℝ ↦ g () p.1 p.2) (X ×ˢ Y) ∧
+      ContinuousOn (fun p : ℝ × ℝ ↦ g 0 p.1 p.2) (X ×ˢ Y) ∧
       (sipStrictFeasibleSet X g Y).Nonempty ∧
       Convex ℝ X ∧
-      (∀ y ∈ Y, QuasiconvexOn ℝ X (fun x ↦ g () x y)) ∧
+      (∀ y ∈ Y, QuasiconvexOn ℝ X (fun x ↦ g 0 x y)) ∧
       sipStrictFeasibleSet X g Y = Set.Ioo (-1) 1 ∧
       sipFeasibleSet X g 0 Y = X ∧
       (∀ ε ∈ Set.Ioc (0 : ℝ) 1,
@@ -874,7 +871,9 @@ theorem quasiconvex_gap_witness {c : ℝ} (hc : 0 < c) :
     exact (csInf_le hbdd_X (mem_image_of_mem f h2)).trans_eq hf2
   have hgap : sInf (f '' X) + c ≤ sInf (f '' Set.Icc (-1 : ℝ) 1) := by
     linarith
-  exact ⟨hf_cont, hgap, quasiconvex_gap_example hc hf_cont hgap⟩
+  obtain ⟨hc_g, hs_ne, hconv, hqc, hs_eq, hF0, hbound, hnot⟩ :=
+    quasiconvex_gap_example hc hf_cont hgap
+  exact ⟨hf_cont, hgap, hc_g, hs_ne, hconv, hqc, hs_eq, hF0, hbound, hnot⟩
 
 end MainResults
 

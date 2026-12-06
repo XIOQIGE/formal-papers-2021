@@ -42,15 +42,15 @@ method"* (`arXiv:2106.04786v1`), Section 5.2, proved under standard Lean axioms:
 
 - `SGPMNonMon4Junho2021.tex` (`arXiv:2106.04786v1`), Section 5.2
   (`SubSec:IterCompArm`, lines 793–848):
-  - `` (lines 793–810) and Theorem at line 841 (lines 841–848):
+  - Theorem 21 (`SGPMNonMon4Junho2021.tex:793–810`) and Theorem 24 (lines 841–848):
     `counterexample_th_ccconv`.
 
 ## Formalization Notes
 
-- Section 5.2 (`` at line 793 and Theorem at line 841): telescoping the
-  quadratic distance terms across iterations requires controlling the change from $D_k$ to
-  $D_{k+1}$; repaired under Combettes–Vũ summable metric growth and Loewner-antitone metrics in
-  `IterationComplexity.lean` and `EvaluationComplexity.lean`.
+- Section 5.2 (Theorem 21 at `SGPMNonMon4Junho2021.tex:793` and Theorem 24 at line 841):
+  telescoping the quadratic distance terms across iterations requires controlling the change from
+  $D_k$ to $D_{k+1}$; repaired under Combettes–Vũ summable metric growth and Loewner-antitone
+  metrics in `IterationComplexity.lean` and `EvaluationComplexity.lean`.
 -/
 
 public section
@@ -141,7 +141,7 @@ private lemma cex4Obj_props :
     dsimp only [cex4Obj]
     nlinarith [sq_nonneg (y 0 - x 0), (by norm_num [cex4L] : 0 ≤ cex4L)]
   have hxStar_mem : (0 : EuclideanSpace ℝ (Fin 1)) ∈ solutionSet cex4Obj Set.univ :=
-    ⟨Set.mem_univ _, isMinOn_iff.mpr fun y _ ↦ by
+    mem_solutionSet_iff.mpr ⟨Set.mem_univ _, isMinOn_iff.mpr fun y _ ↦ by
       simp only [cex4Obj, PiLp.zero_apply, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
         zero_pow, mul_zero]
       exact mul_nonneg (by norm_num [cex4L]) (sq_nonneg _)⟩
@@ -201,7 +201,7 @@ private lemma cex4Traj_isAlgRun_and_projR
         (cex4Traj.x k)
         (cex4Traj.x k - (1 : ℝ) • (cex4DSeq k)⁻¹.toEuclideanLin (gradient cex4Obj (cex4Traj.x k)))
       rw [one_smul, hstep_exact k]
-      refine ⟨Set.mem_univ _, fun y _ ↦ ?_⟩
+      refine mem_inexactProjR_iff.mpr ⟨Set.mem_univ _, fun y _ ↦ ?_⟩
       rw [sub_self, map_zero, inner_zero_left]
       exact mul_nonneg (by norm_num) (sq_nonneg _)
   have hx0_pos : ∀ k, 0 < cex4XVal k := fun k ↦ by
@@ -211,6 +211,7 @@ private lemma cex4Traj_isAlgRun_and_projR
       dsimp only [cex4XVal]
       exact mul_pos (by norm_num) (pow_pos (by norm_num [cex4Rate]) k)
   have hAlgRun : cex4Traj.IsAlgRun cex4Obj Set.univ cex4Params := by
+    rw [InexProjSGPTrajectory.isAlgRun_iff]
     refine ⟨hp, Set.mem_univ _, le_rfl, fun k ↦ ?_⟩
     have hx_dec : cex4XVal (k + 1) < cex4XVal k := by
       cases k with
@@ -245,6 +246,7 @@ private lemma cex4Traj_isAlgRun_and_projR
       have hprod : cex4XVal (k + 1) * (cex4XVal (k + 1) - cex4XVal k) ≤ 0 :=
         mul_nonpos_of_nonneg_of_nonpos (hx0_pos (k + 1)).le (sub_nonpos.mpr hx_dec.le)
       nlinarith [hprod, (by norm_num [cex4L] : 0 ≤ cex4L)]
+    rw [InexProjSGPTrajectory.isStep_iff, InexProjSGPTrajectory.isStep1_iff]
     refine ⟨⟨by norm_num [cex4Params, cex4Traj], by norm_num [cex4Params, cex4Traj],
         by norm_num [cex4Params, cex4Traj], by norm_num [cex4Params, cex4Traj], hD_mem k, ?_⟩,
       hw_ne, by norm_num [cex4Traj], by norm_num [cex4Traj], by norm_num [cex4Traj],

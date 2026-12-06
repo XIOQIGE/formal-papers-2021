@@ -153,7 +153,7 @@ theorem continuousAt_siPowerTau (sys : ActiveRISSystem) (Φ H : Matrix (Fin sys.
 `I_N - τ Φ H` is invertible and `P_A(τ) ≤ P_A^max`. -/
 theorem exists_tau_pos_risPower_le (sys : ActiveRISSystem) (Φ H : Matrix (Fin sys.N) (Fin sys.N) ℂ)
     (w : Fin sys.K → Fin sys.M → ℂ) :
-    ∃ τ > 0, IsUnit (1 - (τ • Φ) * H) ∧ siPowerTau sys Φ H w τ ≤ sys.P_a_max := by
+    ∃ τ > 0, IsUnit (1 - (τ • Φ) * H) ∧ siPowerTau sys Φ H w τ ≤ sys.pAMax := by
   have hunit0 : IsUnit (1 - ((0 : ℝ) • Φ) * H) := by
     simp only [zero_smul, zero_mul, sub_zero]
     exact isUnit_one
@@ -165,10 +165,10 @@ theorem exists_tau_pos_risPower_le (sys : ActiveRISSystem) (Φ H : Matrix (Fin s
     hdet_cont.eventually_ne hdet0
   have hpow_cont : ContinuousAt (siPowerTau sys Φ H w) 0 :=
     continuousAt_siPowerTau sys Φ H w hunit0
-  have hpow0 : siPowerTau sys Φ H w 0 < sys.P_a_max := by
+  have hpow0 : siPowerTau sys Φ H w 0 < sys.pAMax := by
     rw [siPowerTau_zero]
     exact sys.hP_a
-  have hev_pow : ∀ᶠ τ in nhds (0 : ℝ), siPowerTau sys Φ H w τ < sys.P_a_max :=
+  have hev_pow : ∀ᶠ τ in nhds (0 : ℝ), siPowerTau sys Φ H w τ < sys.pAMax :=
     hpow_cont.eventually_lt continuousAt_const hpow0
   rcases Metric.eventually_nhds_iff.mp (hev_det.and hev_pow) with ⟨δ, hδ, hprop⟩
   refine ⟨δ / 2, half_pos hδ, ?_, ?_⟩
@@ -188,11 +188,11 @@ invertible on `[0, τ₁]` (`0 < τ₁`) and `P_A^max ≤ P_A(τ₁)`, then ther
 theorem exists_tau_pos_risPower_eq_of_ge (sys : ActiveRISSystem)
     (Φ H : Matrix (Fin sys.N) (Fin sys.N) ℂ) (w : Fin sys.K → Fin sys.M → ℂ)
     {τ₁ : ℝ} (hτ₁ : 0 < τ₁) (hunit : ∀ τ ∈ Set.Icc 0 τ₁, IsUnit (1 - (τ • Φ) * H))
-    (hge : sys.P_a_max ≤ siPowerTau sys Φ H w τ₁) :
-    ∃ τ > 0, IsUnit (1 - (τ • Φ) * H) ∧ siPowerTau sys Φ H w τ = sys.P_a_max := by
+    (hge : sys.pAMax ≤ siPowerTau sys Φ H w τ₁) :
+    ∃ τ > 0, IsUnit (1 - (τ • Φ) * H) ∧ siPowerTau sys Φ H w τ = sys.pAMax := by
   have hcont : ContinuousOn (siPowerTau sys Φ H w) (Set.Icc 0 τ₁) := fun τ hτ ↦
     (continuousAt_siPowerTau sys Φ H w (hunit τ hτ)).continuousWithinAt
-  have hmem : sys.P_a_max ∈ Set.Icc (siPowerTau sys Φ H w 0) (siPowerTau sys Φ H w τ₁) := by
+  have hmem : sys.pAMax ∈ Set.Icc (siPowerTau sys Φ H w 0) (siPowerTau sys Φ H w τ₁) := by
     rw [siPowerTau_zero]
     exact ⟨sys.hP_a.le, hge⟩
   rcases intermediate_value_Icc hτ₁.le hcont hmem with ⟨τ, hτ, heq⟩
@@ -208,7 +208,7 @@ theorem exists_tau_pos_risPower_eq_of_ge (sys : ActiveRISSystem)
 whenever `Φ ≠ 0`. -/
 theorem exists_tau_pos_risPower_eq_of_zero_si (sys : ActiveRISSystem)
     {Φ : Matrix (Fin sys.N) (Fin sys.N) ℂ} (hΦ : Φ ≠ 0) (w : Fin sys.K → Fin sys.M → ℂ) :
-    ∃ τ > 0, siPowerTau sys Φ 0 w τ = sys.P_a_max := by
+    ∃ τ > 0, siPowerTau sys Φ 0 w τ = sys.pAMax := by
   have hΦ_entry : ∃ i j : Fin sys.N, Φ i j ≠ 0 := by
     by_contra hall
     push Not at hall
@@ -232,26 +232,26 @@ theorem exists_tau_pos_risPower_eq_of_zero_si (sys : ActiveRISSystem)
       Finset.sum_nonneg fun _ _ ↦ vecNormSq_nonneg _
     have h2 : 0 < frobNormSq Φ * sys.σvsq := mul_pos hfrob_pos sys.hσvsq
     linarith
-  let τ₁ : ℝ := Real.sqrt (sys.P_a_max / risPower sys Φ w) + 1
+  let τ₁ : ℝ := Real.sqrt (sys.pAMax / risPower sys Φ w) + 1
   have hτ₁ : 0 < τ₁ := by positivity
   have hunit : ∀ τ ∈ Set.Icc 0 τ₁,
       IsUnit (1 - (τ • Φ) * (0 : Matrix (Fin sys.N) (Fin sys.N) ℂ)) := by
     intro τ _
     simp [isUnit_one]
-  have hge : sys.P_a_max ≤ siPowerTau sys Φ 0 w τ₁ := by
+  have hge : sys.pAMax ≤ siPowerTau sys Φ 0 w τ₁ := by
     rw [siPowerTau_zero_si]
-    have hsq_ge : sys.P_a_max / risPower sys Φ w ≤ τ₁ ^ 2 := by
-      have hsub : Real.sqrt (sys.P_a_max / risPower sys Φ w) ≤ τ₁ := by
+    have hsq_ge : sys.pAMax / risPower sys Φ w ≤ τ₁ ^ 2 := by
+      have hsub : Real.sqrt (sys.pAMax / risPower sys Φ w) ≤ τ₁ := by
         dsimp [τ₁]
         linarith
       calc
-        sys.P_a_max / risPower sys Φ w
-            = (Real.sqrt (sys.P_a_max / risPower sys Φ w)) ^ 2 :=
+        sys.pAMax / risPower sys Φ w
+            = (Real.sqrt (sys.pAMax / risPower sys Φ w)) ^ 2 :=
               (Real.sq_sqrt (div_nonneg sys.hP_a.le hpow_pos.le)).symm
         _ ≤ τ₁ ^ 2 := by
-              nlinarith [Real.sqrt_nonneg (sys.P_a_max / risPower sys Φ w)]
+              nlinarith [Real.sqrt_nonneg (sys.pAMax / risPower sys Φ w)]
     calc
-      sys.P_a_max = (sys.P_a_max / risPower sys Φ w) * risPower sys Φ w := by
+      sys.pAMax = (sys.pAMax / risPower sys Φ w) * risPower sys Φ w := by
         field_simp
       _ ≤ τ₁ ^ 2 * risPower sys Φ w :=
         mul_le_mul_of_nonneg_right hsq_ge hpow_pos.le
@@ -267,12 +267,12 @@ theorem exists_siPowerTau_lt_max_all_pos :
     ∃ (sys : ActiveRISSystem) (Φ H : Matrix (Fin sys.N) (Fin sys.N) ℂ)
       (w : Fin sys.K → Fin sys.M → ℂ),
       sys.M = 2 ∧ sys.N = 2 ∧ sys.K = 2 ∧
-      bsPower sys w ≤ sys.P_bs_max ∧ sys.G ≠ 0 ∧ (∀ k n, sys.f k n ≠ 0) ∧
-      sys.σvsq = 1 ∧ sys.P_a_max = 500 ∧ Φ = 1 ∧ H = -(1 / 10 : ℂ) • 1 ∧
+      bsPower sys w ≤ sys.pBsMax ∧ sys.G ≠ 0 ∧ (∀ k n, sys.f k n ≠ 0) ∧
+      sys.σvsq = 1 ∧ sys.pAMax = 500 ∧ Φ = 1 ∧ H = -(1 / 10 : ℂ) • 1 ∧
       ∀ τ : ℝ, 0 < τ →
         IsUnit (1 - (τ • Φ) * H) ∧
         siPowerTau sys Φ H w τ < 400 ∧
-        siPowerTau sys Φ H w τ < sys.P_a_max := by
+        siPowerTau sys Φ H w τ < sys.pAMax := by
   let sys : ActiveRISSystem :=
     { M := 2
       N := 2
@@ -282,8 +282,8 @@ theorem exists_siPowerTau_lt_max_all_pos :
       f := fun k m ↦ if k = 0 then 1 else if m = 0 then 1 else -1
       σsq := 1
       σvsq := 1
-      P_bs_max := 2
-      P_a_max := 500
+      pBsMax := 2
+      pAMax := 500
       hσsq := one_pos
       hσvsq := one_pos
       hP_bs := by norm_num
@@ -291,7 +291,7 @@ theorem exists_siPowerTau_lt_max_all_pos :
   let Φ : Matrix (Fin sys.N) (Fin sys.N) ℂ := 1
   let H : Matrix (Fin sys.N) (Fin sys.N) ℂ := -(1 / 10 : ℂ) • 1
   let w : Fin sys.K → Fin sys.M → ℂ := fun k m ↦ if k = m then 1 else 0
-  have hbs : bsPower sys w ≤ sys.P_bs_max := by
+  have hbs : bsPower sys w ≤ sys.pBsMax := by
     simp [sys, w, bsPower_apply, vecNormSq_apply, Fin.sum_univ_two]
     norm_num
   have hG_ne : sys.G ≠ 0 := by

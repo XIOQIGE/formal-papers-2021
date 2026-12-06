@@ -12,7 +12,9 @@ no endorsement by the original author or copyright holder is implied.
 See README.md.
 -/
 
-public import Papers.arxiv_2105_00179.Defs
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import PaperLib.Topology.MetricSpace.QuasiIsometry
+import Papers.arxiv_2105_00179.Defs
 
 /-!
 # Orthogonal-Projection Induction Engine for Fickett's Stability Theorem

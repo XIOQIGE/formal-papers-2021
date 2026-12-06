@@ -12,19 +12,24 @@ module
 
 public import PaperLib.InformationTheory.Coding.TwoWeightGraph
 public import PaperLib.InformationTheory.Cryptography.SecretSharing.MasseyScheme
-public import Mathlib.FieldTheory.Finite.GaloisField
-public import Papers.arxiv_2103_13633.DualParameters
+public import Papers.arxiv_2103_13633.Defs
+
+import Mathlib.FieldTheory.Finite.GaloisField
+import Papers.arxiv_2103_13633.CharacterSums
+import Papers.arxiv_2103_13633.CodeWeights
+import Papers.arxiv_2103_13633.WeightDistribution
+import Papers.arxiv_2103_13633.DualParameters
 
 /-!
 # Strongly Regular Graphs, Minimality, and Table 1 Parameter Realizations
 
 Formalizes Sections 4 and 5 and Table 1 of Heng, Li, Du, and Chen (`arXiv:2103.13633v1`):
 
-1. **Strongly regular code graphs (Section 4, ``)**:
+1. **Strongly regular code graphs (Section 4, `main.tex:585-598`)**:
    for `ringChar K = 2`, `0 < s`, `Module.finrank K E = 2 * s`, and `c ≠ 0`, `traceCode K E s c`
-   is a projective two-weight `[q^{s-1}(q^s + 1), 2s, q^{2s-2}(q - 1)]` code whose
-   Calderbank–Kantor code graph `(traceCodeGenMatrix K E hm c).codeGraph` is strongly regular
-   with parameters
+   is a projective `[q^{s-1}(q^s + 1), 2s]` code (two-weight for `1 < s`,
+   one-weight `[q + 1, 2, q]_q` for `s = 1`) whose Calderbank–Kantor code graph
+   `(traceCodeGenMatrix K E hm c).codeGraph` is strongly regular with parameters
    `N = q^{2s}`, `K = q^{s-1}(q^s + 1)(q - 1)`, `λ = q^{s-1}(2q - 3 + q^{s-1}(q - 1)^2)`,
    `μ = (q - 1)q^{s-1}(q^s - q^{s-1} + 1)`, and connected.
 2. **Minimality and Massey secret-sharing access structures (Section 5)**:
@@ -32,7 +37,7 @@ Formalizes Sections 4 and 5 and Table 1 of Heng, Li, Du, and Chen (`arXiv:2103.1
    parameter regimes (`c = 0`, `c ≠ 0` with even `q`, and `c ≠ 0` with odd `q`), establishing
    `(traceCode K E s c).IsMinimalCode 1` via
    `TauCeti.LinearCode.isMinimalCode_one_of_card_mul_minDist_gt`.
-3. **Table 1 concrete parameter witnesses (``)**:
+3. **Table 1 concrete parameter witnesses (`main.tex:536-552`)**:
    constructs explicit finite-field extension witnesses `E / K` via `GaloisField` and
    `IntermediateField.frobeniusPow` realizing all eight parameter rows `[n, k, d]_q` of Table 1
    (noting that Row 5 has length `4^(2-1)(4^2 + 1) = 68 ≠ 64`, proved in
@@ -61,12 +66,12 @@ Formalizes Sections 4 and 5 and Table 1 of Heng, Li, Du, and Chen (`arXiv:2103.1
 ## Source correspondence
 
 * `main.tex` (`arXiv:2103.13633v1`):
-  * Section 4 (``): `isSRGWith_codeGraph_traceCode`,
+  * Section 4 (`main.tex:585-598`): `isSRGWith_codeGraph_traceCode`,
     `connected_codeGraph_traceCode`.
   * Section 5 (`Summary and concluding remarks`): `isMinimalCode_traceCode_of_zero`,
     `isMinimalCode_traceCode_of_ne_zero_of_charTwo`, `isMinimalCode_traceCode_of_ne_zero_of_odd`,
     `isMinimalCode_traceCode`.
-  * Table 1 (``): `table1_row1_binary_5_4_2` through
+  * Table 1 (`main.tex:536-552`): `table1_row1_binary_5_4_2` through
     `table1_row8_ternary_30_4_18`.
 -/
 

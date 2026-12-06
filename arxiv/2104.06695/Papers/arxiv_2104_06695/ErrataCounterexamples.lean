@@ -3,35 +3,35 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frederik Geth and James Foster,
    "Improving Optimal Power Flow Relaxations Using 3-Cycle Second-Order Cone Constraints",
-   arXiv:2104.06695 (UnbalancedSDPSOC.tex), https://arxiv.org/abs/2104.06695.
+   arXiv:2104.06695v1 (UnbalancedSDPSOC.tex), https://arxiv.org/abs/2104.06695.
    Original paper copyright (c) 2021 Frederik Geth and James Foster, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
    and proofs translated and formalized in Lean 4; no endorsement by the original authors or
    copyright holders is implied. See README.md. -/
 
-public import Papers.arxiv_2104_06695.ThreeCycleSOC
-public import Papers.arxiv_2104_06695.KVLAndRankOne
+public import Papers.arxiv_2104_06695.Defs
+
+import Papers.arxiv_2104_06695.ThreeCycleSOC
+import Papers.arxiv_2104_06695.KVLAndCompletingSquare
+import Papers.arxiv_2104_06695.KVLAndRankOne
 
 /-!
-# Source Discrepancy Counterexamples (`arXiv:2104.06695`)
+# Source Discrepancy Counterexamples (`arXiv:2104.06695v1`)
 
 This module provides compiling, positive-semidefinite counterexamples witnessing two statement
 discrepancies in the compiled LaTeX source `UnbalancedSDPSOC.tex` of Geth and Foster
-(`arXiv:2104.06695`), accompanying `## Formalization Notes` in
-`Papers/arxiv_2104_06695/README.md`:
+(`arXiv:2104.06695v1`), accompanying `## Formalization Notes` in `README.md`:
 
-1. **Permuted real-value 3-cycle KVL equations** (Section 4.1, lines 528–531,
-   `\eqref{eq_cycle_a_real}`–`\eqref{eq_cycle_b_imag}`): on the genuine rank-1 positive
-   semidefinite lifted voltage matrix `M = voltageOuter3 ![1, i, 1 + i]` (which satisfies every
-   standing assumption of Sections 3 and 4), all four printed real-value permuted KVL equations on
-   lines 528–531 fail, whereas the repaired equations `kvl3RePivot0`, `kvl3ImPivot0`,
-   `kvl3RePivot1`, and `kvl3ImPivot1` in `Papers.arxiv_2104_06695` hold.
-2. **Cross-reference typo in Section 4.2** (line 556): substituting `r = 1, θ = 0` into
-   `\eqref{eq_kk_aa_relax}` (pivot bus 1) is inequivalent to `\eqref{eq_kk_re_cc}` (pivot bus 3,
-   lines 558–559) even on a positive-semidefinite matrix with positive diagonals, whereas
-   substituting `r = 1, θ ∈ {0, π/2}` into `\eqref{eq_kk_cc_relax}` yields `\eqref{eq_kk_re_cc}`
-   and `\eqref{eq_kk_im_cc}` identically.
+1. **Permuted real-value 3-cycle KVL equations** (Section 4.1, lines 528–531): on the genuine
+   rank-1 positive semidefinite lifted voltage matrix `M = voltageOuter3 ![1, i, 1 + i]` (which
+   satisfies every standing assumption of Sections 3 and 4), all four printed real-value permuted
+   KVL equations on lines 528–531 fail, whereas the repaired equations `kvl3RePivot0`,
+   `kvl3ImPivot0`, `kvl3RePivot1`, and `kvl3ImPivot1` in `Papers.arxiv_2104_06695` hold.
+2. **Cross-reference typo in Section 4.2** (line 556): substituting `r = 1, θ = 0` into the
+   pivot-1 family (line 485) is inequivalent to the pivot-3 equality (lines 558–559) even on a
+   positive-semidefinite matrix with positive diagonals, whereas substituting
+   `r = 1, θ ∈ {0, π/2}` into the pivot-3 family (line 499) yields lines 558–561 identically.
 
 ## Main declarations
 
@@ -39,19 +39,18 @@ discrepancies in the compiled LaTeX source `UnbalancedSDPSOC.tex` of Geth and Fo
   `![1, I, 1 + I]`.
 - `Papers.arxiv_2104_06695.errataVoltageWitness_posSemidef_and_rank_one`: proves the lifted
   matrix is PSD of rank 1.
-- `Papers.arxiv_2104_06695.errata_cycle_a_real_counterexample`: refutes printed
-  `\eqref{eq_cycle_a_real}` (line 528).
+- `Papers.arxiv_2104_06695.errata_cycle_a_real_counterexample`: refutes printed line 528.
 - `Papers.arxiv_2104_06695.errata_cycle_a_imag_counterexample`: refutes printed line 529.
 - `Papers.arxiv_2104_06695.errata_cycle_b_real_counterexample`: refutes printed line 530.
-- `Papers.arxiv_2104_06695.errata_cycle_b_imag_counterexample`: refutes printed
-  `\eqref{eq_cycle_b_imag}` (line 531).
+- `Papers.arxiv_2104_06695.errata_cycle_b_imag_counterexample`: refutes printed line 531.
 - `Papers.arxiv_2104_06695.errata_section42_crossref_counterexample`: PSD counterexample showing
-  `\eqref{eq_kk_aa_relax}` at `r = 1, θ = 0` is inequivalent to `\eqref{eq_kk_re_cc}`.
+  pivot-1 equality (line 485) at `r = 1, θ = 0` is inequivalent to pivot-3 equality (lines
+  558–559).
 
 ## Source correspondence
 
-- `UnbalancedSDPSOC.tex`, lines 528–531 (`\eqref{eq_cycle_a_real}`–`\eqref{eq_cycle_b_imag}`) and
-  line 556; documented under `## Formalization Notes` in `Papers/arxiv_2104_06695/README.md`.
+- `UnbalancedSDPSOC.tex`, lines 528–531 and line 556; documented under `## Formalization Notes` in
+  `README.md`.
 -/
 
 public section

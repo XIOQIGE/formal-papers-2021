@@ -23,24 +23,24 @@ Lean with standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.13560».asyncSublinearC0`,
-- `Papers.«arxiv-2103.13560».asyncSublinearC1`,
-- `Papers.«arxiv-2103.13560».asyncSublinearC2`,
-- `Papers.«arxiv-2103.13560».asyncPCPM_sublinear_convergence`,
-- `Papers.«arxiv-2103.13560».asyncStepSize_of_two_le_delay`,
-- `Papers.«arxiv-2103.13560».asyncPCPM_sublinear_convergence_appendix_stepSize`,
-- `Papers.«arxiv-2103.13560».asyncPCPM_sublinear_convergence_of_hasLinearSlaterCQ`.
+- `Papers.arxiv_2103_13560.asyncSublinearC0`,
+- `Papers.arxiv_2103_13560.asyncSublinearC1`,
+- `Papers.arxiv_2103_13560.asyncSublinearC2`,
+- `Papers.arxiv_2103_13560.asyncPCPM_sublinear_convergence`,
+- `Papers.arxiv_2103_13560.asyncStepSize_of_two_le_delay`,
+- `Papers.arxiv_2103_13560.asyncPCPM_sublinear_convergence_appendix_stepSize`,
+- `Papers.arxiv_2103_13560.asyncPCPM_sublinear_convergence_of_hasLinearSlaterCQ`.
 
 ## Source correspondence
 
-- Repaired Theorem 3.2 `\label{thm: sub-linear convergence}` (Equations (28)–(29)) and Appendix B
-  `\label{app: AN-PCPM Proof_1}`: `asyncSublinearC0`, `asyncSublinearC1`, `asyncSublinearC2`,
+- Repaired Theorem 3.2 `thm: sub-linear convergence` (Equations (28)–(29)) and Appendix B
+  `app: AN-PCPM Proof_1`: `asyncSublinearC0`, `asyncSublinearC1`, `asyncSublinearC2`,
   `asyncPCPM_sublinear_convergence`, `asyncStepSize_of_two_le_delay`,
   `asyncPCPM_sublinear_convergence_appendix_stepSize`,
   `asyncPCPM_sublinear_convergence_of_hasLinearSlaterCQ`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Matrix Metric Set Topology
 open scoped InnerProductSpace Matrix.Norms.L2Operator NNReal
@@ -829,7 +829,7 @@ private lemma gamDiff_inner_sum_bound
   exact hsum_step.trans (add_le_add (add_le_add hp1 hp2) hp3)
 
 /-- Ergodic energy constant $C_0$ appearing in the asynchronous $O(1/K)$ convergence bounds. -/
-noncomputable def asyncSublinearC0 {N m : ℕ} {n : Fin N → ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def asyncSublinearC0 {N m : ℕ} {n : Fin N → ℕ}
     (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (τ : ℕ) (ρ : ℝ) (x₀ xStar : BlockVec n) : ℝ :=
   (τ : ℝ) / (2 * ρ) * blockNormSq (x₀ - xStar) +
@@ -843,7 +843,7 @@ theorem asyncSublinearC0_def {N m : ℕ} {n : Fin N → ℕ}
         (τ : ℝ) * (N : ℝ) * ρ * ‖linearCoupling A x₀ - b‖ ^ 2 / 2 := rfl
 
 /-- Coupling residual constant $C_1$ in the asynchronous $O(1/K)$ ergodic convergence bound. -/
-noncomputable def asyncSublinearC1 {N m : ℕ} {n : Fin N → ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def asyncSublinearC1 {N m : ℕ} {n : Fin N → ℕ}
     (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (τ : ℕ) (ρ : ℝ) (x₀ xStar : BlockVec n)
     (lam₀ lamStar : EuclideanSpace ℝ (Fin m)) : ℝ :=
@@ -857,7 +857,7 @@ theorem asyncSublinearC1_def {N m : ℕ} {n : Fin N → ℕ}
       (1 / (2 * ρ)) * (‖lam₀ - lamStar‖ + 1) ^ 2 + asyncSublinearC0 A b τ ρ x₀ xStar := rfl
 
 /-- Objective gap constant $C_2$ in the asynchronous $O(1/K)$ ergodic convergence bound. -/
-noncomputable def asyncSublinearC2 {N m : ℕ} {n : Fin N → ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def asyncSublinearC2 {N m : ℕ} {n : Fin N → ℕ}
     (A : ∀ i : Fin N, Matrix (Fin m) (Fin (n i)) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (τ : ℕ) (ρ : ℝ) (x₀ xStar : BlockVec n)
     (lam₀ lamStar : EuclideanSpace ℝ (Fin m)) : ℝ :=
@@ -870,7 +870,8 @@ theorem asyncSublinearC2_def {N m : ℕ} {n : Fin N → ℕ}
     asyncSublinearC2 A b τ ρ x₀ xStar lam₀ lamStar =
       (1 / (2 * ρ)) * ‖lam₀ - lamStar‖ ^ 2 + asyncSublinearC0 A b τ ρ x₀ xStar := rfl
 
-/-- **Ergodic $O(1/K)$ sublinear convergence of asynchronous $N$-block PCPM**:
+/-- **Ergodic $O(1/K)$ sublinear convergence of asynchronous $N$-block PCPM** (Theorem 3.2,
+`thm: sub-linear convergence`, `main.tex:549-559`, repaired):
 under closed block domains $\mathcal{X}_i$, a linear saddle point $(\mathbf{x}^*, \bm{\lambda}^*)$,
 blockwise strong convexity (`HasStrongConvexObjectives`), bounded delay with non-increasing
 inter-arrival intervals (`HasNonincreasingDelays τ active`), $\rho > 0$, and the scaling-invariant
@@ -1401,7 +1402,8 @@ theorem asyncStepSize_of_two_le_delay {N τ : ℕ} (hτ2 : 2 ≤ τ) (aMaxVal si
   rwa [max_eq_left (by linarith)]
 
 /-- **Ergodic $O(1/K)$ sublinear convergence under the $25 N (\tau - 1)^2 A_{\max}^2$ step-size
-bound**: for all $\tau \ge 2$, $25 N (\tau - 1)^2 A_{\max}^2 \rho \le \sigma_{\min}$ implies
+bound** (Theorem 3.2, `thm: sub-linear convergence`, Appendix B, `main.tex:1109`):
+for all $\tau \ge 2$, $25 N (\tau - 1)^2 A_{\max}^2 \rho \le \sigma_{\min}$ implies
 $(3\tau - 2)^2 N A_{\max}^2 \rho \le \sigma_{\min}$, yielding the $O(1/K)$ ergodic convergence
 bounds of `asyncPCPM_sublinear_convergence`. -/
 theorem asyncPCPM_sublinear_convergence_appendix_stepSize
@@ -1441,7 +1443,8 @@ theorem asyncPCPM_sublinear_convergence_appendix_stepSize
   exact asyncPCPM_sublinear_convergence hX_closed hsaddle hstrong hnd hρ
     (asyncStepSize_of_two_le_delay hτ2 _ _ _ hstep') x₀ hx₀ lam₀
 
-/-- **Ergodic $O(1/K)$ sublinear convergence under Slater's constraint qualification**:
+/-- **Ergodic $O(1/K)$ sublinear convergence under Slater's constraint qualification**
+(Theorem 3.2, `thm: sub-linear convergence`, `main.tex:549-559`):
 given primal optimality `IsLinearPrimalOptimal` and Slater's relative-interior condition
 `HasLinearSlaterCQ`, existence of a saddle-point multiplier $\bm{\lambda}^*$ follows from
 `exists_isLinearSaddlePoint_of_hasLinearSlaterCQ`. -/

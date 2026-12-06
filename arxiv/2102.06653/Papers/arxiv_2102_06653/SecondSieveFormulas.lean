@@ -43,14 +43,16 @@ wheel-6 parameterization `d2Val n = 2 * ((3 * n + 1) / 2) + 1` and its inverse `
   index sequences for `(6 * k + 1) * p` and `(6 * k + 5) * p` (whose additive shift laws hold
   for all `p : ℕ`, while `d2Val` inversion requires `p.Coprime 6`) and starting-sequence links
   for `p = d2Val b`.
-- `d2CutoffReal`, `d2Cutoff`, `d2CutoffReal_eq_nat_div`, `le_d2Cutoff_of_sq_le`,
-  `le_d2Cutoff_d2MaxIdx_of_sq_le`, `d2Cutoff_le_self`, `d2Val_d2Cutoff_le_sqrt_add_two`:
-  the outer-loop prime-index cutoff `⌊√(d2Val e) / 3⌋` and its relation to the paper's real
-  ceiling formula.
+- `d2CutoffReal`, `d2Cutoff`, `d2CutoffPaper`, `d2CutoffReal_eq_nat_div`,
+  `d2CutoffPaper_eq_d2CutoffReal`, `le_d2Cutoff_of_sq_le`, `le_d2CutoffPaper_of_sq_le`,
+  `le_d2Cutoff_d2MaxIdx_of_sq_le`, `le_d2CutoffPaper_d2MaxIdx_of_sq_le`,
+  `d2Cutoff_le_self`, `d2CutoffPaper_le_self`, `d2Val_d2Cutoff_le_sqrt_add_two`:
+  the outer-loop prime-index cutoffs `⌊√(d2Val e) / 3⌋` and Eq. (4.9)'s ceiling formula
+  `(Nat.sqrt (d2Val e - 1) + 1) / 3`.
 
 ## Source correspondence
 
-- Section 4 (``):
+- Section 4 (`Second development of SOE algorithm (D2SOE)`):
   - Eq. (4.2) (`n_{1m} = \lceil (N - 2)/3 \rceil`): `d2LimitPaper`, `d2LimitPaper_eq_d2Idx`,
     `d2LimitPaper_eq_nat_div`, repaired by `d2MaxIdx` and `d2Val_le_iff_le_d2MaxIdx`.
   - Eq. (4.3) (`g = \lceil (4 z^2 + 4 z - 1)/3 \rceil` with `z = \lfloor (3b+1)/2 \rfloor`):
@@ -67,9 +69,11 @@ wheel-6 parameterization `d2Val n = 2 * ((3 * n + 1) / 2) + 1` and its inverse `
     `d2Start_odd_eq_d2Seq2`, `d2Start_odd_add_d2Step₃`, `d2Start_even_eq_d2Seq1`,
     `d2Start_even_add_d2Step₂`, `d2Start_even_sub_d2Step₃`, `dvd_succ_d2Val_iff_odd`.
   - Eqs. (4.8)–(4.9) (`h = \lceil (\sqrt{2\lfloor (3e+1)/2 \rfloor + 1} - 2)/3 \rceil`):
-    `d2CutoffReal`, `d2Cutoff`, `d2CutoffReal_eq_nat_div`, `d2Cutoff_le_d2CutoffReal`,
+    `d2CutoffReal`, `d2Cutoff`, `d2CutoffPaper`, `d2CutoffReal_eq_nat_div`,
+    `d2CutoffPaper_eq_d2CutoffReal`, `d2Cutoff_le_d2CutoffReal`,
     `d2CutoffReal_le_d2Cutoff_add_one`, `le_d2Cutoff_of_sq_le`,
-    `le_d2Cutoff_d2MaxIdx_of_sq_le`.
+    `le_d2CutoffPaper_of_sq_le`, `le_d2Cutoff_d2MaxIdx_of_sq_le`,
+    `le_d2CutoffPaper_d2MaxIdx_of_sq_le`.
 
 ## Formalization Notes
 
@@ -96,13 +100,14 @@ wheel-6 parameterization `d2Val n = 2 * ((3 * n + 1) / 2) + 1` and its inverse `
   `d2Val 65 = 197` is prime (`erratum_item4_misclassified_thirteen`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2102_06653
 
 /-! ### Wheel-6 Limit and Repaired Maximum Index -/
 
 /-- Ceiling wheel-6 index bound `⌈(N - 2) / 3⌉` for upper bound `N`. -/
+@[expose]
 noncomputable def d2LimitPaper (N : ℕ) : ℤ := Int.ceil (((N : ℝ) - 2) / 3)
 
 lemma d2LimitPaper_def (N : ℕ) : d2LimitPaper N = Int.ceil (((N : ℝ) - 2) / 3) := rfl
@@ -138,6 +143,7 @@ theorem d2LimitPaper_mono : Monotone d2LimitPaper := by
 
 /-- The exact maximum wheel-6 index `(2 * ((N - 1) / 2)) / 3` whose value `d2Val n` is at most
 `N` (for `1 ≤ N`). -/
+@[expose]
 def d2MaxIdx (N : ℕ) : ℕ := (2 * ((N - 1) / 2)) / 3
 
 lemma d2MaxIdx_def (N : ℕ) : d2MaxIdx N = (2 * ((N - 1) / 2)) / 3 := rfl
@@ -212,6 +218,7 @@ theorem erratum_d2LimitPaper_strict_misses_eleven :
 /-! ### First Multiple Order -/
 
 /-- Real ceiling formula for the wheel-6 index of the first multiple `(d2Val b) ^ 2`. -/
+@[expose]
 noncomputable def d2StartReal (b : ℕ) : ℤ :=
   Int.ceil ((4 * ((Int.floor (((3 : ℝ) * b + 1) / 2) : ℝ) ^ 2 +
     (Int.floor (((3 : ℝ) * b + 1) / 2) : ℝ)) - 1) / 3)
@@ -223,6 +230,7 @@ lemma d2StartReal_def (b : ℕ) :
 
 /-- The natural-number wheel-6 index `(4 * (z ^ 2 + z) + 1) / 3` (where `z = (3 * b + 1) / 2`)
 of the first multiple `(d2Val b) ^ 2`. -/
+@[expose]
 def d2Start (b : ℕ) : ℕ := (4 * (((3 * b + 1) / 2) ^ 2 + (3 * b + 1) / 2) + 1) / 3
 
 lemma d2Start_def (b : ℕ) :
@@ -316,6 +324,7 @@ theorem self_lt_d2Start_of_pos {b : ℕ} (hb : 0 < b) : b < d2Start b := by
 
 /-- The primary integer step difference `f₁(p) = d2Idx (7 * p) - d2Idx p` within each residue
 sequence. -/
+@[expose]
 noncomputable def d2Step₁ (p : ℤ) : ℤ := d2Idx (7 * p) - d2Idx p
 
 lemma d2Step₁_def (p : ℤ) : d2Step₁ p = d2Idx (7 * p) - d2Idx p := rfl
@@ -325,6 +334,7 @@ theorem d2Step₁_zero : d2Step₁ 0 = 0 := by
   simp [d2Step₁_def]
 
 /-- The first cross-sequence integer step difference `f₂(p) = d2Idx (5 * p) - d2Idx p`. -/
+@[expose]
 noncomputable def d2Step₂ (p : ℤ) : ℤ := d2Idx (5 * p) - d2Idx p
 
 lemma d2Step₂_def (p : ℤ) : d2Step₂ p = d2Idx (5 * p) - d2Idx p := rfl
@@ -334,6 +344,7 @@ theorem d2Step₂_zero : d2Step₂ 0 = 0 := by
   simp [d2Step₂_def]
 
 /-- The second cross-sequence integer step difference `f₃(p) = d2Idx (7 * p) - d2Idx (5 * p)`. -/
+@[expose]
 noncomputable def d2Step₃ (p : ℤ) : ℤ := d2Idx (7 * p) - d2Idx (5 * p)
 
 lemma d2Step₃_def (p : ℤ) : d2Step₃ p = d2Idx (7 * p) - d2Idx (5 * p) := rfl
@@ -355,6 +366,7 @@ theorem d2Step₂_add_d2Step₃ (p : ℤ) : d2Step₂ p + d2Step₃ p = 2 * p :=
     _ = 2 * p := d2Step₁_eq_two_mul p
 
 /-- Natural-number primary step difference `d2IdxNat (7 * p) - d2IdxNat p`. -/
+@[expose]
 def d2Step₁Nat (p : ℕ) : ℕ := d2IdxNat (7 * p) - d2IdxNat p
 
 lemma d2Step₁Nat_def (p : ℕ) : d2Step₁Nat p = d2IdxNat (7 * p) - d2IdxNat p := rfl
@@ -363,6 +375,7 @@ lemma d2Step₁Nat_def (p : ℕ) : d2Step₁Nat p = d2IdxNat (7 * p) - d2IdxNat 
 theorem d2Step₁Nat_zero : d2Step₁Nat 0 = 0 := rfl
 
 /-- Natural-number cross-sequence step difference `d2IdxNat (5 * p) - d2IdxNat p`. -/
+@[expose]
 def d2Step₂Nat (p : ℕ) : ℕ := d2IdxNat (5 * p) - d2IdxNat p
 
 lemma d2Step₂Nat_def (p : ℕ) : d2Step₂Nat p = d2IdxNat (5 * p) - d2IdxNat p := rfl
@@ -371,6 +384,7 @@ lemma d2Step₂Nat_def (p : ℕ) : d2Step₂Nat p = d2IdxNat (5 * p) - d2IdxNat 
 theorem d2Step₂Nat_zero : d2Step₂Nat 0 = 0 := rfl
 
 /-- Natural-number cross-sequence step difference `d2IdxNat (7 * p) - d2IdxNat (5 * p)`. -/
+@[expose]
 def d2Step₃Nat (p : ℕ) : ℕ := d2IdxNat (7 * p) - d2IdxNat (5 * p)
 
 lemma d2Step₃Nat_def (p : ℕ) : d2Step₃Nat p = d2IdxNat (7 * p) - d2IdxNat (5 * p) := rfl
@@ -439,6 +453,7 @@ theorem d2Step₃Nat_mod_five (k : ℕ) : d2Step₃Nat (6 * k + 5) = 4 * k + 3 :
 
 /-- The wheel-6 index sequence `k ↦ d2IdxNat ((6 * k + 1) * p)` for multiples congruent to `p`
 modulo `6 * p`. -/
+@[expose]
 def d2Seq1 (p k : ℕ) : ℕ := d2IdxNat ((6 * k + 1) * p)
 
 lemma d2Seq1_def (p k : ℕ) : d2Seq1 p k = d2IdxNat ((6 * k + 1) * p) := rfl
@@ -453,6 +468,7 @@ theorem d2Seq1_zero_left (k : ℕ) : d2Seq1 0 k = 0 := by
 
 /-- The wheel-6 index sequence `k ↦ d2IdxNat ((6 * k + 5) * p)` for multiples congruent to
 `5 * p` modulo `6 * p`. -/
+@[expose]
 def d2Seq2 (p k : ℕ) : ℕ := d2IdxNat ((6 * k + 5) * p)
 
 lemma d2Seq2_def (p k : ℕ) : d2Seq2 p k = d2IdxNat ((6 * k + 5) * p) := rfl
@@ -616,6 +632,7 @@ theorem erratum_item4_misclassified_thirteen :
 
 /-- Real ceiling cutoff `⌈(√(2 * ⌊(3 * e + 1) / 2⌋ + 1) - 2) / 3⌉` for the outer sieve loop up
 to wheel-6 index `e`. -/
+@[expose]
 noncomputable def d2CutoffReal (e : ℕ) : ℤ :=
   Int.ceil ((Real.sqrt (2 * (Int.floor (((3 : ℝ) * e + 1) / 2) : ℝ) + 1) - 2) / 3)
 
@@ -624,6 +641,7 @@ lemma d2CutoffReal_def (e : ℕ) :
       Int.ceil ((Real.sqrt (2 * (Int.floor (((3 : ℝ) * e + 1) / 2) : ℝ) + 1) - 2) / 3) := rfl
 
 /-- The natural-number wheel-6 outer-loop cutoff `Nat.sqrt (d2Val e) / 3`. -/
+@[expose]
 def d2Cutoff (e : ℕ) : ℕ := Nat.sqrt (d2Val e) / 3
 
 lemma d2Cutoff_def (e : ℕ) : d2Cutoff e = Nat.sqrt (d2Val e) / 3 := rfl
@@ -738,6 +756,46 @@ theorem d2CutoffReal_d2Start (k : ℕ) : d2CutoffReal (d2Start k) = k := by
         omega
     rw [hsqrt, Nat.sub_add_cancel (by omega), ← d2IdxNat_def, d2IdxNat_d2Val]
 
+/-- Natural-number evaluation `(Nat.sqrt (d2Val e - 1) + 1) / 3` of Eq. (4.9)'s ceiling cutoff
+`d2CutoffReal e`. -/
+@[expose]
+def d2CutoffPaper (e : ℕ) : ℕ := (Nat.sqrt (d2Val e - 1) + 1) / 3
+
+lemma d2CutoffPaper_def (e : ℕ) : d2CutoffPaper e = (Nat.sqrt (d2Val e - 1) + 1) / 3 := rfl
+
+@[simp]
+theorem d2CutoffPaper_zero : d2CutoffPaper 0 = 0 := rfl
+
+/-- `d2CutoffPaper e` agrees with Eq. (4.9)'s real ceiling cutoff `d2CutoffReal e` for all
+`e : ℕ`. -/
+theorem d2CutoffPaper_eq_d2CutoffReal (e : ℕ) : (d2CutoffPaper e : ℤ) = d2CutoffReal e :=
+  (d2CutoffReal_eq_nat_div e).symm
+
+/-- `d2Cutoff e` never exceeds `d2CutoffPaper e`. -/
+theorem d2Cutoff_le_d2CutoffPaper (e : ℕ) : d2Cutoff e ≤ d2CutoffPaper e := by
+  have h := d2Cutoff_le_d2CutoffReal e
+  rw [← d2CutoffPaper_eq_d2CutoffReal] at h
+  exact_mod_cast h
+
+/-- `d2CutoffPaper e` exceeds `d2Cutoff e` by at most `1`. -/
+theorem d2CutoffPaper_le_d2Cutoff_add_one (e : ℕ) : d2CutoffPaper e ≤ d2Cutoff e + 1 := by
+  have h := d2CutoffReal_le_d2Cutoff_add_one e
+  rw [← d2CutoffPaper_eq_d2CutoffReal] at h
+  exact_mod_cast h
+
+@[simp]
+theorem d2CutoffPaper_d2Start (k : ℕ) : d2CutoffPaper (d2Start k) = k := by
+  have h := d2CutoffReal_d2Start k
+  rw [← d2CutoffPaper_eq_d2CutoffReal] at h
+  exact_mod_cast h
+
+/-- `d2CutoffPaper` is monotone. -/
+theorem d2CutoffPaper_mono : Monotone d2CutoffPaper := by
+  intro a b hab
+  simp only [d2CutoffPaper_def]
+  exact Nat.div_le_div_right (Nat.add_le_add_right
+    (Nat.sqrt_le_sqrt (Nat.sub_le_sub_right (d2Val_strictMono.monotone hab) 1)) 1)
+
 /-- At `e = 1` (`d2Val 1 = 5`), `d2Cutoff 1 = 0` while `d2CutoffReal 1 = 1` because `√5 > 2`. -/
 theorem d2Cutoff_one_ne_d2CutoffReal_one : d2Cutoff 1 = 0 ∧ d2CutoffReal 1 = 1 := by
   have hd1 : d2Val 1 = 5 := rfl
@@ -772,6 +830,11 @@ theorem le_d2Cutoff_of_sq_le {n₁ e : ℕ} (h : (d2Val n₁) ^ 2 ≤ d2Val e) :
   rw [d2Cutoff_def]
   omega
 
+/-- If `(d2Val n₁) ^ 2 ≤ d2Val e`, then `n₁ ≤ d2CutoffPaper e`. -/
+theorem le_d2CutoffPaper_of_sq_le {n₁ e : ℕ} (h : (d2Val n₁) ^ 2 ≤ d2Val e) :
+    n₁ ≤ d2CutoffPaper e :=
+  (le_d2Cutoff_of_sq_le h).trans (d2Cutoff_le_d2CutoffPaper e)
+
 /-- If `(d2Val n₁) ^ 2 ≤ d2Val e`, then `(n₁ : ℤ) ≤ d2CutoffReal e`. -/
 theorem le_d2CutoffReal_of_sq_le {n₁ e : ℕ} (h : (d2Val n₁) ^ 2 ≤ d2Val e) :
     (n₁ : ℤ) ≤ d2CutoffReal e :=
@@ -788,6 +851,11 @@ theorem le_d2Cutoff_d2MaxIdx_of_sq_le {n₁ N : ℕ} (hN : 1 ≤ N) (h : (d2Val 
     exact d2Val_strictMono.monotone hstart
   exact le_d2Cutoff_of_sq_le hval
 
+/-- If `(d2Val n₁) ^ 2 ≤ N` with `1 ≤ N`, then `n₁ ≤ d2CutoffPaper (d2MaxIdx N)`. -/
+theorem le_d2CutoffPaper_d2MaxIdx_of_sq_le {n₁ N : ℕ} (hN : 1 ≤ N) (h : (d2Val n₁) ^ 2 ≤ N) :
+    n₁ ≤ d2CutoffPaper (d2MaxIdx N) :=
+  (le_d2Cutoff_d2MaxIdx_of_sq_le hN h).trans (d2Cutoff_le_d2CutoffPaper (d2MaxIdx N))
+
 /-- `d2Cutoff e` never exceeds `e`. -/
 theorem d2Cutoff_le_self (e : ℕ) : d2Cutoff e ≤ e := by
   rw [d2Cutoff_def]
@@ -797,6 +865,19 @@ theorem d2Cutoff_le_self (e : ℕ) : d2Cutoff e ≤ e := by
     omega
   have hsqrt : Nat.sqrt (d2Val e) < 3 * e + 3 := Nat.sqrt_lt'.mpr hlt
   omega
+
+/-- `d2CutoffPaper e` never exceeds `e`. -/
+theorem d2CutoffPaper_le_self (e : ℕ) : d2CutoffPaper e ≤ e := by
+  rcases Nat.eq_zero_or_pos e with rfl | he
+  · simp
+  · rw [d2CutoffPaper_def]
+    have hle : d2Val e ≤ 3 * e + 2 := d2Val_le_three_mul_add_two e
+    have hlt : d2Val e - 1 < (3 * e) ^ 2 := by
+      have h9 : 3 * e + 1 < 9 * e ^ 2 := by nlinarith
+      have hsq : (3 * e) ^ 2 = 9 * e ^ 2 := by ring
+      omega
+    have hsqrt : Nat.sqrt (d2Val e - 1) < 3 * e := Nat.sqrt_lt'.mpr hlt
+    omega
 
 /-- `d2Val (d2Cutoff e)` is bounded above by `Nat.sqrt (d2Val e) + 2`. -/
 theorem d2Val_d2Cutoff_le_sqrt_add_two (e : ℕ) :

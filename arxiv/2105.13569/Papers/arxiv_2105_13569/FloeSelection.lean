@@ -23,7 +23,7 @@ nearest-neighbor floe extraction primitives (`selectSmallestRadiusFloe`, `select
 length/membership/additivity/optimality lemmas, list-level conserved aggregate evaluators
 (`listFloeMass`, `listConcentrationSq`, `listLinearMomentum`, `listSpinAngularMomentum`), `Fin`
 indexed sum-to-list bridge (`sum_univ_getElem_map`), and descending-radius `mergeSort` stability
-(`mergeSort_desc_radius_eq_self`) for the Section 3.2 coarsening algorithm (``) of
+(`mergeSort_desc_radius_eq_self`) for the Section 3.2 coarsening algorithm (Algorithm 1) of
 Chen, Deng, and Stechmann, *Superfloe Parameterization with Physics Constraints for Uncertainty
 Quantification of Sea Ice Floes* (`arXiv:2105.13569`).
 
@@ -66,12 +66,12 @@ Quantification of Sea Ice Floes* (`arXiv:2105.13569`).
 ## Source correspondence
 
 In `superfloe_arXiv.tex`:
-* Section 3.1–3.2 (`\eqref{eq:menew}`, `\eqref{eq:spfm}`–`\eqref{eq:spfw}`, Algorithm
-  `\ref{alg:fnr}`, lines 366–443): pairwise merging, smallest-floe and nearest-neighbor selection,
-  descending radius sorting, and list-level invariant sums.
+* Section 3.1–3.2 (Eqs. (3.1), (3.2)–(3.7), Algorithm 1, lines 366–443): pairwise merging,
+  smallest-floe and nearest-neighbor selection, descending radius sorting, and list-level invariant
+  sums.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_13569
 
@@ -90,7 +90,7 @@ theorem mergeTwoFloes_def (ρIce : ℝ) (p₁ p₂ : FloeParticle) :
     mergeTwoFloes ρIce p₁ p₂ =
       mergeFloeCluster (Finset.univ : Finset (Fin 2))
         (fun i ↦ if i = 0 then p₁.geom else p₂.geom)
-        (fun i ↦ if i = 0 then p₁.state else p₂.state) ρIce := rfl
+        (fun i ↦ if i = 0 then p₁.state else p₂.state) ρIce := by rfl
 
 private lemma isPhysical_pair {p₁ p₂ : FloeParticle}
     (hp₁ : IsPhysicalFloe p₁.geom) (hp₂ : IsPhysicalFloe p₂.geom) :
@@ -137,8 +137,9 @@ theorem mergeTwoFloes_spinAngularMomentum {ρIce : ℝ} (hρ : 0 < ρIce) {p₁ 
 /-- Physical admissibility is preserved when merging two physical floes. -/
 theorem isPhysicalFloe_mergeTwoFloes {ρIce : ℝ} (hρ : 0 < ρIce) {p₁ p₂ : FloeParticle}
     (hp₁ : IsPhysicalFloe p₁.geom) (hp₂ : IsPhysicalFloe p₂.geom) :
-    IsPhysicalFloe (mergeTwoFloes ρIce p₁ p₂).geom :=
-  isPhysicalFloe_mergeFloeGeom Finset.univ_nonempty _ (isPhysical_pair hp₁ hp₂) hρ
+    IsPhysicalFloe (mergeTwoFloes ρIce p₁ p₂).geom := by
+  rw [mergeTwoFloes_def, mergeFloeCluster_def]; dsimp only
+  exact isPhysicalFloe_mergeFloeGeom Finset.univ_nonempty _ (isPhysical_pair hp₁ hp₂) hρ
 
 /-! ### 2. Smallest-Radius and Nearest-Neighbor Selection Primitives -/
 
@@ -262,8 +263,10 @@ theorem selectNearestFloe_snd_length (distFn : FloeParticle → FloeParticle →
     (anchor p : FloeParticle) (ps : List FloeParticle) :
     (selectNearestFloe distFn anchor p ps).2.length = ps.length := by
   induction ps generalizing p with
-  | nil => simp [selectNearestFloe]
-  | cons q qs ih => simp only [selectNearestFloe, List.length_cons, ih]
+  | nil => rw [selectNearestFloe_def distFn]
+  | cons q qs ih =>
+    rw [selectNearestFloe_def distFn]
+    simp only [List.length_cons, ih]
 
 /-- Partition membership equivalence for `selectNearestFloe`. -/
 theorem selectNearestFloe_mem (distFn : FloeParticle → FloeParticle → ℝ)
@@ -299,7 +302,7 @@ theorem selectNearestFloe_sum {α : Type*} [AddCommMonoid α] (f : FloeParticle 
   induction ps generalizing p with
   | nil => simp [selectNearestFloe]
   | cons q qs ih =>
-    simp only [selectNearestFloe, List.map_cons, List.sum_cons]
+    simp only [selectNearestFloe, List.map_cons (f := f), List.sum_cons]
     have hih := ih (if distFn anchor q ≤ distFn anchor p then q else p)
     split_ifs at hih ⊢ <;> rw [add_left_comm, hih, add_left_comm]
 
@@ -339,44 +342,45 @@ noncomputable def listFloeMass (ps : List FloeParticle) : ℝ :=
   (ps.map fun p ↦ p.geom.mass).sum
 
 theorem listFloeMass_def (ps : List FloeParticle) :
-    listFloeMass ps = (ps.map fun p ↦ p.geom.mass).sum := rfl
+    listFloeMass ps = (ps.map fun p ↦ p.geom.mass).sum := by rfl
 
 /-- Aggregate squared radius $\sum r_j^2$ over a list of `FloeParticle`s. -/
 noncomputable def listConcentrationSq (ps : List FloeParticle) : ℝ :=
   (ps.map fun p ↦ p.geom.radius ^ 2).sum
 
 theorem listConcentrationSq_def (ps : List FloeParticle) :
-    listConcentrationSq ps = (ps.map fun p ↦ p.geom.radius ^ 2).sum := rfl
+    listConcentrationSq ps = (ps.map fun p ↦ p.geom.radius ^ 2).sum := by rfl
 
 /-- Aggregate total linear momentum $\sum m_j \mathbf{v}_j$ over a list of `FloeParticle`s. -/
 noncomputable def listLinearMomentum (ps : List FloeParticle) : EuclideanSpace ℝ (Fin 2) :=
   (ps.map fun p ↦ p.geom.mass • p.state.vel).sum
 
 theorem listLinearMomentum_def (ps : List FloeParticle) :
-    listLinearMomentum ps = (ps.map fun p ↦ p.geom.mass • p.state.vel).sum := rfl
+    listLinearMomentum ps = (ps.map fun p ↦ p.geom.mass • p.state.vel).sum := by rfl
 
 /-- Aggregate total spin angular momentum $\sum I_j \omega_j$ over a list of `FloeParticle`s. -/
 noncomputable def listSpinAngularMomentum (ps : List FloeParticle) : ℝ :=
   (ps.map fun p ↦ p.geom.momentOfInertia * p.state.angVel).sum
 
 theorem listSpinAngularMomentum_def (ps : List FloeParticle) :
-    listSpinAngularMomentum ps = (ps.map fun p ↦ p.geom.momentOfInertia * p.state.angVel).sum := rfl
+    listSpinAngularMomentum ps = (ps.map fun p ↦ p.geom.momentOfInertia * p.state.angVel).sum := by
+  rfl
 
-@[simp, grind =] theorem listFloeMass_nil : listFloeMass [] = 0 := rfl
+@[simp, grind =] theorem listFloeMass_nil : listFloeMass [] = 0 := by rfl
 @[simp, grind =] theorem listFloeMass_cons (p : FloeParticle) (ps : List FloeParticle) :
     listFloeMass (p :: ps) = p.geom.mass + listFloeMass ps := by simp [listFloeMass]
 
-@[simp, grind =] theorem listConcentrationSq_nil : listConcentrationSq [] = 0 := rfl
+@[simp, grind =] theorem listConcentrationSq_nil : listConcentrationSq [] = 0 := by rfl
 @[simp, grind =] theorem listConcentrationSq_cons (p : FloeParticle) (ps : List FloeParticle) :
     listConcentrationSq (p :: ps) = p.geom.radius ^ 2 + listConcentrationSq ps := by
   simp [listConcentrationSq]
 
-@[simp, grind =] theorem listLinearMomentum_nil : listLinearMomentum [] = 0 := rfl
+@[simp, grind =] theorem listLinearMomentum_nil : listLinearMomentum [] = 0 := by rfl
 @[simp, grind =] theorem listLinearMomentum_cons (p : FloeParticle) (ps : List FloeParticle) :
     listLinearMomentum (p :: ps) = p.geom.mass • p.state.vel + listLinearMomentum ps := by
   simp [listLinearMomentum]
 
-@[simp, grind =] theorem listSpinAngularMomentum_nil : listSpinAngularMomentum [] = 0 := rfl
+@[simp, grind =] theorem listSpinAngularMomentum_nil : listSpinAngularMomentum [] = 0 := by rfl
 @[simp, grind =] theorem listSpinAngularMomentum_cons (p : FloeParticle) (ps : List FloeParticle) :
     listSpinAngularMomentum (p :: ps) =
       p.geom.momentOfInertia * p.state.angVel + listSpinAngularMomentum ps := by
@@ -389,7 +393,7 @@ theorem sum_univ_getElem_map {M : Type*} [AddCommMonoid M] (f : FloeParticle →
     (∑ i : Fin ps.length, f ps[i]) = (ps.map f).sum := by
   induction ps with
   | nil => simp
-  | cons p ps _ => simp [Fin.sum_univ_succ]
+  | cons p ps _ => simp [Fin.sum_univ_succ, List.map_cons (f := f)]
 
 /-- A list of `FloeParticle`s strictly decreasing in radius is a fixed point of descending
 `List.mergeSort`. -/

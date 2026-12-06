@@ -49,7 +49,7 @@ Lean axioms:
   Section 3 (Lemma 3.1, Theorem 3.2, Corollary 3.1, Definition 3.1, Theorem 3.3).
 
 ## Formalization notes
-- See `Papers/arxiv-2104.04801/README.md` (`## Formalization Notes`) for Lemma 3.1,
+- See `README.md` (`## Formalization Notes`) for Lemma 3.1,
   Theorem 3.2, Corollary 3.1, and Theorem 3.3.
 -/
 

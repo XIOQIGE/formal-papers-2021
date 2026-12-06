@@ -40,14 +40,14 @@ of Section 3 of Paul Dommel and Alois Pichler, *Foundations of Multistage Stocha
 
 Source file: `dynamicEquations2021Feb.tex` (`arXiv:2102.07464v1`).
 
-- Lemma (`\label{rem:DoobDynkin-1}`): `doobDynkin_exists_measurable_comp`,
+- Lemma 2.1: `doobDynkin_exists_measurable_comp`,
   `doobDynkin_exists_measurable_comp_iff`, `doobDynkin_exists_measurable_comp_real`.
-- Section `\label{sec:Multistage}`: `processSigma`, `processFiltration`, `IsNonanticipative`,
+- Section 3: `processSigma`, `processFiltration`, `IsNonanticipative`,
   `naturalPathFiltration`, `IsAdaptedNaturalFiltration`, `IsGovernedBy`,
   `isGovernedBy_self_of_nonanticipative`, `IsNonanticipativePolicy`,
   `isNonanticipative_iff_exists_nonanticipativePolicy`, `extendedDoobDynkin_vector`,
   `extendedDoobDynkin_vector_pi`, `extendedDoobDynkin_vector_ae`.
-- Section `\label{sec:ValueProcess}` notation: `prefixVec`, `strictPrefixVec`, `suffixVec`,
+- Section 4 notation: `prefixVec`, `strictPrefixVec`, `suffixVec`,
   `concatPrefixSuffix`, `snocPrefix`, `consSuffix`.
 -/
 

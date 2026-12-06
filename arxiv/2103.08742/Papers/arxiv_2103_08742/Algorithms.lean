@@ -200,11 +200,26 @@ def IsPartialProperty [Zero R] (P : ∀ ⦃k : ℕ⦄, Matrix (Fin k) (Fin k) R 
   ∀ ⦃k : ℕ⦄, 1 ≤ k → ∀ (r : Fin k ↪o Fin m) (c : Fin k ↪o Fin n),
     IsSpecifiedSubmatrix M r c → P (extractSpecifiedSubmatrix M r c)
 
+/-- Definitional characterization of `IsPartialProperty`. -/
+theorem isPartialProperty_def [Zero R] (P : ∀ ⦃k : ℕ⦄, Matrix (Fin k) (Fin k) R → Prop)
+    (M : PartialMatrix m n R) :
+    IsPartialProperty P M ↔
+      ∀ ⦃k : ℕ⦄, 1 ≤ k → ∀ (r : Fin k ↪o Fin m) (c : Fin k ↪o Fin n),
+        IsSpecifiedSubmatrix M r c → P (extractSpecifiedSubmatrix M r c) :=
+  Iff.rfl
+
 /-- A matrix property `Q : ∀ ⦃m n : ℕ⦄, Matrix (Fin m) (Fin n) R → Prop` is *hereditary* if it is
 inherited by all order-embedded submatrices. -/
 def IsHereditaryMatrixProperty (Q : ∀ ⦃m n : ℕ⦄, Matrix (Fin m) (Fin n) R → Prop) : Prop :=
   ∀ ⦃m n m' n' : ℕ⦄ (A : Matrix (Fin m) (Fin n) R)
     (r : Fin m' ↪o Fin m) (c : Fin n' ↪o Fin n), Q A → Q (A.submatrix r c)
+
+/-- Definitional characterization of `IsHereditaryMatrixProperty`. -/
+theorem isHereditaryMatrixProperty_def (Q : ∀ ⦃m n : ℕ⦄, Matrix (Fin m) (Fin n) R → Prop) :
+    IsHereditaryMatrixProperty Q ↔
+      ∀ ⦃m n m' n' : ℕ⦄ (A : Matrix (Fin m) (Fin n) R)
+        (r : Fin m' ↪o Fin m) (c : Fin n' ↪o Fin n), Q A → Q (A.submatrix r c) :=
+  Iff.rfl
 
 /-- If entry `(i, j)` of `M` is unspecified (`M i j = none`), then any fully specified submatrix
 `(r, c)` of `M` avoids either row `i` or column `j`. -/
@@ -245,6 +260,14 @@ def IsPartialHereditaryProperty [Zero R]
     (Q : ∀ ⦃m n : ℕ⦄, Matrix (Fin m) (Fin n) R → Prop) (M : PartialMatrix m n R) : Prop :=
   ∀ ⦃k k' : ℕ⦄, 1 ≤ k → 1 ≤ k' → ∀ (r : Fin k ↪o Fin m) (c : Fin k' ↪o Fin n),
     IsSpecifiedSubmatrix M r c → Q (extractSpecifiedSubmatrix M r c)
+
+/-- Definitional characterization of `IsPartialHereditaryProperty`. -/
+theorem isPartialHereditaryProperty_def [Zero R]
+    (Q : ∀ ⦃m n : ℕ⦄, Matrix (Fin m) (Fin n) R → Prop) (M : PartialMatrix m n R) :
+    IsPartialHereditaryProperty Q M ↔
+      ∀ ⦃k k' : ℕ⦄, 1 ≤ k → 1 ≤ k' → ∀ (r : Fin k ↪o Fin m) (c : Fin k' ↪o Fin n),
+        IsSpecifiedSubmatrix M r c → Q (extractSpecifiedSubmatrix M r c) :=
+  Iff.rfl
 
 /-- For any hereditary matrix property `Q`, `M` satisfies `IsPartialHereditaryProperty Q` if and
 only if both `deleteRow M i` and `deleteCol M j` do whenever `M i j = none`. -/
@@ -410,6 +433,11 @@ def numUnspecified (M : PartialMatrix m n R) : ℕ := #(unspecifiedEntries M)
 @[simp]
 theorem mem_unspecifiedEntries_iff (M : PartialMatrix m n R) (p : Fin m × Fin n) :
     p ∈ unspecifiedEntries M ↔ (M p.1 p.2).isNone = true := by simp [unspecifiedEntries]
+
+/-- Definitional card-of-filter formula for `numUnspecified`. -/
+theorem numUnspecified_eq_card_filter (M : PartialMatrix m n R) :
+    numUnspecified M = #(Finset.univ.filter fun p : Fin m × Fin n ↦ (M p.1 p.2).isNone) := by
+  rw [numUnspecified, unspecifiedEntries]
 
 /-- A partial matrix `M` has `numUnspecified M = 0` iff every entry of `M` is specified. -/
 theorem numUnspecified_eq_zero_iff (M : PartialMatrix m n R) :
@@ -842,6 +870,71 @@ theorem isMaximalBiclique_deleteLeft_counterexample_not_maximal_in_full :
       intro a ha b hb; fin_cases a <;> fin_cases b <;> revert ha hb <;> decide
     have heq := (hmax.2 {0, 1} {1} hbic (by decide) Subset.rfl).1
     revert heq; decide
+
+/-- Membership of `(I, J)` in the union of lifted maximal bicliques of `deleteLeft G i` and
+`deleteRight G j`. -/
+def InDeletedMaximalBicliqueUnion (G : BipartiteGraph (m + 1) (n + 1))
+    (i : Fin (m + 1)) (j : Fin (n + 1))
+    (I : Finset (Fin (m + 1))) (J : Finset (Fin (n + 1))) : Prop :=
+  (∃ I₀, liftSuccAbove i I₀ = I ∧ IsMaximalBiclique (deleteLeft G i) I₀ J) ∨
+    (∃ J₀, liftSuccAbove j J₀ = J ∧ IsMaximalBiclique (deleteRight G j) I J₀)
+
+/-- Definitional unfolding of `InDeletedMaximalBicliqueUnion`. -/
+theorem inDeletedMaximalBicliqueUnion_iff (G : BipartiteGraph (m + 1) (n + 1))
+    (i : Fin (m + 1)) (j : Fin (n + 1))
+    (I : Finset (Fin (m + 1))) (J : Finset (Fin (n + 1))) :
+    InDeletedMaximalBicliqueUnion G i j I J ↔
+      (∃ I₀, liftSuccAbove i I₀ = I ∧ IsMaximalBiclique (deleteLeft G i) I₀ J) ∨
+        (∃ J₀, liftSuccAbove j J₀ = J ∧ IsMaximalBiclique (deleteRight G j) I J₀) :=
+  Iff.rfl
+
+/-- **Sharp Maximal-Biclique Decomposition** (`arXiv:2103.08742v1`, Section 4, line 142):
+When `G i j = false`, the maximal bicliques of `G` coincide precisely with the inclusion-maximal
+elements of the union of lifted maximal bicliques of `G - a_i` and `G - b_j`. -/
+theorem isMaximalBiclique_iff_maximal_in_deletedUnion
+    {G : BipartiteGraph (m + 1) (n + 1)} {i : Fin (m + 1)} {j : Fin (n + 1)}
+    (hnoedge : G i j = false) (I : Finset (Fin (m + 1))) (J : Finset (Fin (n + 1))) :
+    IsMaximalBiclique G I J ↔
+      InDeletedMaximalBicliqueUnion G i j I J ∧
+        ∀ I' J', InDeletedMaximalBicliqueUnion G i j I' J' →
+          I ⊆ I' → J ⊆ J' → I = I' ∧ J = J' := by
+  have hbic_union : ∀ A B, InDeletedMaximalBicliqueUnion G i j A B → IsBiclique G A B := by
+    rintro A B (⟨I₀, rfl, h⟩ | ⟨J₀, rfl, h⟩)
+    · exact (isBiclique_deleteLeft_iff G i I₀ B).mp h.1
+    · exact (isBiclique_deleteRight_iff G j A J₀).mp h.1
+  constructor
+  · intro hmax
+    have hin : InDeletedMaximalBicliqueUnion G i j I J := by
+      rcases isMaximalBiclique_deleteLeft_or_deleteRight_of_isMaximalBiclique hnoedge hmax with
+        ⟨hi, hL⟩ | ⟨hj, hR⟩
+      · exact Or.inl ⟨unliftSuccAbove i I, liftSuccAbove_unliftSuccAbove_of_not_mem hi, hL⟩
+      · exact Or.inr ⟨unliftSuccAbove j J, liftSuccAbove_unliftSuccAbove_of_not_mem hj, hR⟩
+    exact ⟨hin, fun I' J' hU hI hJ ↦ hmax.2 I' J' (hbic_union I' J' hU) hI hJ⟩
+  · rintro ⟨hin, hmaxU⟩
+    refine ⟨hbic_union I J hin, fun I' J' hbic' hI hJ ↦ ?_⟩
+    rcases exists_isMaximalBiclique_superset hbic' with ⟨I'', J'', hmax'', hI'', hJ''⟩
+    have hin'' : InDeletedMaximalBicliqueUnion G i j I'' J'' := by
+      rcases isMaximalBiclique_deleteLeft_or_deleteRight_of_isMaximalBiclique hnoedge hmax'' with
+        ⟨hi'', hL''⟩ | ⟨hj'', hR''⟩
+      · exact Or.inl ⟨unliftSuccAbove i I'', liftSuccAbove_unliftSuccAbove_of_not_mem hi'', hL''⟩
+      · exact Or.inr ⟨unliftSuccAbove j J'', liftSuccAbove_unliftSuccAbove_of_not_mem hj'', hR''⟩
+    rcases hmaxU I'' J'' hin'' (hI.trans hI'') (hJ.trans hJ'') with ⟨rfl, rfl⟩
+    exact ⟨Subset.antisymm hI hI'', Subset.antisymm hJ hJ''⟩
+
+/-- Direct refutation of the literal set equality remarked at `main.tex` line 142: a maximal
+biclique of `G - a_i` need not lift to a maximal biclique of `G`. -/
+theorem not_forall_isMaximalBiclique_deleteLeft_lifts_to_isMaximalBiclique :
+    ¬ ∀ {m n : ℕ} (G : BipartiteGraph (m + 1) (n + 1)) (i : Fin (m + 1)) (j : Fin (n + 1)),
+        G i j = false →
+        ∀ I₀ J, IsMaximalBiclique (deleteLeft G i) I₀ J →
+          IsMaximalBiclique G (liftSuccAbove i I₀) J := by
+  intro h
+  rcases isMaximalBiclique_deleteLeft_counterexample_not_maximal_in_full with
+    ⟨hmaxL, hlift, _, hnotmax⟩
+  have hmaxG := h maxBicliqueUnionCounterexample 0 0 maxBicliqueUnionCounterexample_zero_zero
+    {0} {1} hmaxL
+  rw [hlift] at hmaxG
+  exact hnotmax hmaxG
 
 end MaximalBicliquesAndTheorem3
 

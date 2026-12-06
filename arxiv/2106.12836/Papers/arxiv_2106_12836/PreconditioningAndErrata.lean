@@ -11,8 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2106_12836.TriangularJacobi
-public import Papers.arxiv_2106_12836.DirichletLaplacian3D
 public import PaperLib.NumericalAnalysis.LinearAlgebra.Preconditioning
+public import PaperLib.NumericalAnalysis.LinearAlgebra.Krylov.ConjugateGradient
 public import PaperLib.NumericalAnalysis.LinearAlgebra.Sparsity.Subspaces
 
 import Mathlib.Data.Nat.Choose.Sum
@@ -21,13 +21,10 @@ import Mathlib.Data.Nat.Choose.Sum
 # ILU–SAIT Preconditioning, Runtime Trade-Off, and Source Discrepancy Analysis
 
 Formalization of Section 3.1 (Equation (7), "Balance between the accuracy and iteration
-counts"), the Section 4 /
-Section 4.3 split-preconditioned Conjugate Gradient bridge (re-exporting
-`Papers.arxiv_2106_12836.TriangularJacobi` and `Papers.arxiv_2106_12836.DirichletLaplacian3D`
-for Sections 1–2 and the 3D Dirichlet Laplacian system), and verified source discrepancies of
-Zhongjie Lu, *A sparse approximate inverse for triangular matrices based on Jacobi iteration*
-(`arXiv:2106.12836v2`, updated `2021-11-18`; initial `v1` submitted `2021-06-24`), under standard
-Lean axioms.
+counts"), the Section 4 split-preconditioned Conjugate Gradient bridge, and verified source
+discrepancies of Zhongjie Lu, *A sparse approximate inverse for triangular matrices based on
+Jacobi iteration* (`arXiv:2106.12836v2`, updated `2021-11-18`; initial `v1` submitted
+`2021-06-24`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,11 +44,11 @@ Lean axioms.
   `l2_opNorm_saitBasic_id_sub_inv_le`, `posDef_splitPrecond`,
   `splitPrecond_toEuclideanLin_eq_iff`, `energyNorm_cgIterate_splitPrecond_sub_le_l2CondNumber`,
   `witness_sait_ilu_fin_three`.
-* **Verified source discrepancies & sharp repairs (see `Papers/arxiv_2106_12836/README.md`,
-  `## Formalization Notes`)**: `erratum_binomial_counterexample`,
-  `triangular_pow_eq_binomial_of_commute`, `witness_binomial_commute_fin_two`,
-  `supportPattern_jacobiIterMatrix_eq`, `erratum_support_counterexample_left`,
-  `erratum_support_counterexample_right`, `erratum_index_shift_zero`.
+* **Verified source discrepancies & sharp repairs (see `README.md`, `## Formalization Notes`)**:
+  `erratum_binomial_counterexample`, `triangular_pow_eq_binomial_of_commute`,
+  `witness_binomial_commute_fin_two`, `supportPattern_jacobiIterMatrix_eq`,
+  `erratum_support_counterexample_left`, `erratum_support_counterexample_right`,
+  `erratum_index_shift_zero`.
 -/
 
 public section

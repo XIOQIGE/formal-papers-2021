@@ -163,9 +163,11 @@ private lemma exists_n_gt_balancedBoxCount_delta (C₀ : ℝ) (k m : ℕ) :
     exact mul_lt_mul_of_pos_right hlt_k hrpow_pos
   linarith
 
-/-- There exists a compact, Jordan measurable subset `W ⊆ [0, 1) × [0, 1]` of Lebesgue area zero
-whose balanced-word counting error `#(balancedWordsInRegion n W) - (volume W).toReal / π^2 * n^3`
-is **not** `O(n^2 (log n)^{15/2})` as `n → ∞`. -/
+/-- **Counterexample to the $O(n^2 (\log n)^{15/2})$ remainder of Corollary 3
+(`BalancedWords4.tex:145-149`)**: there exists a compact, Jordan measurable subset
+`W ⊆ [0, 1) × [0, 1]` of Lebesgue area zero whose balanced-word counting error
+`#(balancedWordsInRegion n W) - (volume W).toReal / π^2 * n^3` is **not**
+`O(n^2 (log n)^{15/2})` as `n → ∞`. -/
 theorem exists_compact_jordan_not_isBigO :
     ∃ W : Set (ℝ × ℝ), W ⊆ Set.Ico (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1 ∧
       IsCompact W ∧ IsJordanMeasurable W ∧ MeasureTheory.volume W = 0 ∧
@@ -349,10 +351,11 @@ end JordanRegionErratum
 
 section DyadicRatioSpacing
 
-/-- The large-sieve dyadic rational-ratio spacing sum
+/-- Section 5 dyadic rational-ratio spacing sum at `BalancedWords4.tex:774-776` (in the proof of
+Theorem 2, distinct from Lemma 7 at `BalancedWords4.tex:591-600`):
 $$\sum_{K < m_1, m_2 \le 2K} \sum_{\substack{N < b_1, b_2 \le 2N \\
 |m_1/b_1 - m_2/b_2| < 1/(4LM)}} 1.$$ -/
-@[expose] noncomputable def line776SpacingSum (K L M N : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def line776SpacingSum (K L M N : ℕ) : ℝ :=
   ∑ m₁ ∈ Finset.Ioc K (2 * K), ∑ m₂ ∈ Finset.Ioc K (2 * K),
     ∑ b₁ ∈ Finset.Ioc N (2 * N), ∑ b₂ ∈ Finset.Ioc N (2 * N),
       if |(m₁ : ℝ) / (b₁ : ℝ) - (m₂ : ℝ) / (b₂ : ℝ)| < 1 / (4 * (L : ℝ) * (M : ℝ))
@@ -475,9 +478,10 @@ private lemma card_Ioc_linear_eq_le_gcd {K N m₁ b₁ : ℕ} (hK : 1 ≤ K) (hN
     rfl
   exact (Finset.card_le_card_of_injOn φ hmaps hinj).trans_eq (Finset.card_range d)
 
-/-- Diagonal lower bound for `line776SpacingSum`: for `K = L = M = N`, the equal-ratio pairs
-`m₁ / b₁ = m₂ / b₂` contribute at least `c N^2 log N`, so `line776SpacingSum N N N N` is
-**not** `O(N^2 (N^2 / (4 N^3) + 1))` as `N → ∞`. -/
+/-- **Counterexample to the Section 5 spacing-sum bound (`BalancedWords4.tex:774-776`, in the
+proof of Theorem 2)**: for `K = L = M = N`, the equal-ratio pairs `m₁ / b₁ = m₂ / b₂` contribute
+at least `c N^2 log N`, so `line776SpacingSum N N N N` is **not** `O(N^2 (N^2 / (4 N^3) + 1))`
+as `N → ∞`. -/
 theorem not_isBigO_line776_spacing_sum :
     ¬ ((fun N : ℕ ↦ line776SpacingSum N N N N)
         =O[Filter.atTop]
@@ -785,8 +789,9 @@ theorem not_isBigO_line776_spacing_sum :
     exact (mul_lt_mul_of_pos_right h1 (sq_pos_of_pos hN_pos)).trans_eq (by ring)
   linarith [hlower N hN_ge]
 
-/-- Uniform upper bound for the dyadic rational-ratio spacing sum: there exists `C > 0` such that
-for all integers `1 ≤ K, L, M, N`,
+/-- **Repaired Section 5 spacing-sum bound (`BalancedWords4.tex:774-776`, in the proof of
+Theorem 2)**: uniform upper bound for the dyadic rational-ratio spacing sum: there exists `C > 0`
+such that for all integers `1 ≤ K, L, M, N`,
 `line776SpacingSum K L M N ≤ C * (K * N * Real.log (2 * min K N) + K * N * (N^2 / (L * M) + 1))`.
 -/
 theorem exists_line776SpacingSum_le :

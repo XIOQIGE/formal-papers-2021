@@ -52,13 +52,13 @@ Oster, Sallandt, and Schneider (`arXiv:2104.06108`).
 ## Source correspondence
 
 * `main.tex` (`arXiv:2104.06108`):
-  - `\label{thm:optimality_condition}` (Theorem 3, lines 430–436): `optimalFeedbackLaw`,
+  - Theorem 3 (lines 430–436): `optimalFeedbackLaw`,
     `hamiltonian_eq_optimalFeedbackLaw_add_quad`,
     `policyStageCost_optimalFeedbackLaw_eq_optimalValueFun`.
-  - Section 3 PMP bridge (lines 453–463) and Section 6 Eq. (999) (lines 998–1000):
+  - Section 3 PMP bridge (lines 453–463) and Section 7 Eq. (34) (lines 998–1000):
     `pontryaginOptimalControl`, `pontryaginHamiltonian_unique_min_iff`,
     `openLoopOptimal_init_eq_optimalFeedbackLaw`.
-  - Section 4 `\label{sect:polit}`, `\label{eq:pol_it_time}`
+  - Section 4 and Eq. (14)
     (Algorithm 2, lines 498–556): `localPolicyEval`, `policyIterInterpolatedValue`,
     `policyIterGreedyUpdate`, `localPolicyIterationSeq`, `localPolicyEval_optimalFeedbackLaw_le`.
 

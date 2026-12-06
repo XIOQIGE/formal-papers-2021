@@ -17,7 +17,7 @@ public import Papers.arxiv_2103_12868.Algorithm
 
 This module establishes the exact algebraic expansion and deterministic upper bounds for the
 one-step Lyapunov increment `V(θ_{k+1}, ϑ_{k+1}) - V(θ_k, ϑ_k)` of the regularized high-order
-tuner (`` of McDonald, Cui, Gaudio, and Annaswamy, `arXiv:2103.12868v1`).
+tuner (`Algorithm 1` of McDonald, Cui, Gaudio, and Annaswamy, `arXiv:2103.12868v1`).
 
 ## Main declarations
 
@@ -31,7 +31,8 @@ tuner (`` of McDonald, Cui, Gaudio, and Annaswamy, `arXiv:2103.12868v1`).
 
 ## Source correspondence
 
-* `arXiv:2103.12868v1` (`main.tex`), Appendix ``.
+* `arXiv:2103.12868v1` (`main.tex`), Appendix (`Section 6`, `main.tex:379–855`) and `Eq. (18)`
+  (`main.tex:217–223`).
 -/
 
 public section
@@ -49,6 +50,7 @@ section DeterministicDrift
 variable {N : ℕ}
 
 /-- Exact `φ`-dependent linear-in-`η` multiplier in the one-step Lyapunov increment expansion. -/
+@[nolint defsWithUnderscore]
 def noiseLinFactor (p : HotParams) (φ θStar θ₀ θ ϑ : EuclideanSpace ℝ (Fin N)) : ℝ :=
   let nf := normFactor φ
   let s := ‖φ‖ ^ 2
@@ -78,6 +80,7 @@ theorem noiseLinFactor_def (p : HotParams) (φ θStar θ₀ θ ϑ : EuclideanSpa
   unfold noiseLinFactor; rfl
 
 /-- Uniform `φ`-independent linear noise coefficient bounding `|noiseLinFactor|`. -/
+@[nolint defsWithUnderscore]
 def noiseLinearCoeff (p : HotParams) (θStar θ₀ θ ϑ : EuclideanSpace ℝ (Fin N)) : ℝ :=
   let _ := p
   (13177 / 3072 : ℝ) * ‖θ - ϑ‖ + (26041 / 3072 : ℝ) * ‖ϑ - θStar‖ +
@@ -95,6 +98,7 @@ theorem noiseLinearCoeff_nonneg (p : HotParams) (θStar θ₀ θ ϑ : EuclideanS
   rw [noiseLinearCoeff_def]; positivity
 
 /-- Uniform `φ`-independent quadratic noise coefficient in the one-step Lyapunov bound. -/
+@[nolint defsWithUnderscore]
 def noiseQuadCoeff (p : HotParams) : ℝ :=
   4 * p.γ * p.β * |1 - (3 / 2 : ℝ) * p.β| + 2 * (1 - p.β) * p.γ * p.β + 2 * p.γ
 
@@ -1258,8 +1262,8 @@ private lemma detDeltaV_le {p : HotParams} (hp : p.IsAdmissible)
         (-(16 + p.β ^ 2) * ‖a‖ ^ 2 - p.μ * ((57 * p.β + 1) / (16 * p.β)) * ‖a‖ ^ 2)) := by ring
   linarith only [hsplit, ha_main, hphi, hmu]
 
-/-- Deterministic one-step Lyapunov increment inequality (``) for admissible
-gains `p`:
+/-- Deterministic one-step Lyapunov increment inequality (`Eq. (18)`, `main.tex:217–223`) for
+admissible gains `p`:
 `V(θ_{k+1}, ϑ_{k+1}) - V(θ_k, ϑ_k) ≤ -c₁ V(θ_k, ϑ_k) + c₃ + Z_k η_{k+1} + quadCoeff * η_{k+1}^2`. -/
 theorem lyapV_step_le {p : HotParams} (hp : p.IsAdmissible)
     (φ θStar θ₀ θ ϑ : EuclideanSpace ℝ (Fin N)) (η : ℝ) :

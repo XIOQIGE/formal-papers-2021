@@ -78,20 +78,18 @@ graphs (`arXiv:2105.07731v1`).
 
 ## Source correspondence
 
-- `1d.tex`, Sections 2.2--2.3 (`\label{t:p1-4}`, `\label{e:final}`,
-  `\label{e:threepgf}`): `coeffExtract_prod_one_sub_q_pow_inv`,
-  `coeffExtract_prod_negBinom_field`.
-- `1d.tex`, Section 3.3, Eqs. (3.15)--(3.20) (`\label{e:ceo1}`,
-  `\label{e:fmain}`): `coeffExtract`, `coeffExtract_mk`, `partitionCount`, `partsPartitionCount`,
-  `restrictedPartitions`, `restrictedPartitionCount`, `coeff_prod_one_sub_X_pow_invOfUnit`,
-  `hasProd_euler_partition_series`, `coeffExtract_bivariate_parts_series`,
-  `coeff_coeffExtract_bivariate_parts_series`, `coeffExtract_restricted_partition_series`,
-  `coeffExtract_restricted_partition_series_field`.
-- `1d.tex`, Section 3.3, Eqs. (3.21)--(3.22) (`\label{e:qbin}`):
+- `1d.tex`, Sections 2.2--2.3 (Theorem 2, Eq. (2.7), `1d.tex:242-251`; Corollary 2, Eq. (2.9),
+  `1d.tex:263-268`): `coeffExtract_prod_one_sub_q_pow_inv`, `coeffExtract_prod_negBinom_field`.
+- `1d.tex`, Section 3.3, Eqs. (3.15)--(3.20) (`1d.tex:428-458`): `coeffExtract`, `coeffExtract_mk`,
+  `partitionCount`, `partsPartitionCount`, `restrictedPartitions`, `restrictedPartitionCount`,
+  `coeff_prod_one_sub_X_pow_invOfUnit`, `hasProd_euler_partition_series`,
+  `coeffExtract_bivariate_parts_series`, `coeff_coeffExtract_bivariate_parts_series`,
+  `coeffExtract_restricted_partition_series`, `coeffExtract_restricted_partition_series_field`.
+- `1d.tex`, Section 3.3, Eqs. (3.21)--(3.22) (`1d.tex:459-469`):
   `qBinom_mul_prod_Icc_eq_prod_range`, `qBinom_eq_prod_div_prod`,
   `coeffExtract_prod_one_sub_q_pow_invOfUnit`, `qBinom_eq_sum_restrictedPartitionCount`.
-- `1d.tex`, Section 4.2, Eqs. (4.10)--(4.12) (`\label{e:l1}`):
-  `geomInvSeries`, `coeff_geomInvSeries_pow`, `coeff_one_sub_C_mul_X_invOfUnit_pow`,
+- `1d.tex`, Section 4.2, Eqs. (4.10)--(4.12) (`1d.tex:629-643`): `geomInvSeries`,
+  `coeff_geomInvSeries_pow`, `coeff_one_sub_C_mul_X_invOfUnit_pow`,
   `coeff_one_sub_C_mul_X_pow_inv`, `coeffExtract_prod_geomInvSeries_poly`,
   `coeffExtract_prod_negBinom_poly`, `coeffExtract_prod_negBinom_field`,
   `one_le_constantCoeff_coeffExtract_prod_geomInvSeries_nat`,
@@ -99,7 +97,7 @@ graphs (`arXiv:2105.07731v1`).
 
 ## Formalization Notes
 
-- In Section 3.3, Eq. (3.20) (`\label{e:fmain}`) states the inner sum for $p_S(n, r)$ with lower
+- In Section 3.3, Eq. (3.20) (`1d.tex:453-458`) states the inner sum for $p_S(n, r)$ with lower
   index $n = r$. When $0 \in S$ (as occurs immediately in Eq. (3.22) with
   $S = \{0, 1, \dots, m_1\}$ and throughout Section 4.2 where $S_0(\Pi) = 0$), partitions using
   zero parts can have total sum $0 \le n < r$, so the sharp lower index is $n = 0$; see
@@ -107,7 +105,7 @@ graphs (`arXiv:2105.07731v1`).
   `coeffExtract_restricted_partition_series`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Polynomial PowerSeries
 
@@ -122,12 +120,12 @@ noncomputable def coeffExtract (R : Type*) [Semiring R] (n : ℕ) : R⟦X⟧ →
 
 /-- Explicit unfolding of `coeffExtract` as `PowerSeries.coeff n`. -/
 theorem coeffExtract_def (R : Type*) [Semiring R] (n : ℕ) :
-    coeffExtract R n = PowerSeries.coeff n := rfl
+    coeffExtract R n = PowerSeries.coeff n := by rfl
 
 /-- Applying `coeffExtract R n` to a formal power series `f` extracts `PowerSeries.coeff n f`. -/
 @[simp, grind =]
 theorem coeffExtract_apply {R : Type*} [Semiring R] (n : ℕ) (f : R⟦X⟧) :
-    coeffExtract R n f = PowerSeries.coeff n f := rfl
+    coeffExtract R n f = PowerSeries.coeff n f := by rfl
 
 /-- Extracting the $n$-th coefficient of $A(u) = \sum_{k \ge 0} a_k u^k$ returns $a_n$. -/
 @[grind =]
@@ -144,7 +142,7 @@ def partitionCount (n : ℕ) : ℕ :=
 
 /-- Explicit definition of `partitionCount` as the cardinality of `Nat.Partition n`. -/
 theorem partitionCount_def (n : ℕ) :
-    partitionCount n = Fintype.card (Nat.Partition n) := rfl
+    partitionCount n = Fintype.card (Nat.Partition n) := by rfl
 
 /-- Evaluation $p(0) = 1$ (the empty partition of $0$). -/
 @[simp, grind =]
@@ -164,7 +162,7 @@ def partsPartitionCount (n r : ℕ) : ℕ :=
 /-- Explicit definition of `partsPartitionCount` via filtering `Nat.Partition n` by part count. -/
 theorem partsPartitionCount_def (n r : ℕ) :
     partsPartitionCount n r =
-      (Finset.univ.filter fun P : Nat.Partition n ↦ P.parts.card = r).card := rfl
+      (Finset.univ.filter fun P : Nat.Partition n ↦ P.parts.card = r).card := by rfl
 
 /-- Evaluation $p(0, 0) = 1$. -/
 @[simp, grind =]
@@ -212,12 +210,12 @@ def finsuppToMultisetEmb : (ℕ →₀ ℕ) ↪ Multiset ℕ :=
 
 /-- Explicit definition of `finsuppToMultisetEmb`. -/
 theorem finsuppToMultisetEmb_def :
-    finsuppToMultisetEmb = ⟨Finsupp.toMultiset, Multiset.toFinsupp.symm.injective⟩ := rfl
+    finsuppToMultisetEmb = ⟨Finsupp.toMultiset, Multiset.toFinsupp.symm.injective⟩ := by rfl
 
 /-- Explicit unfolding of `finsuppToMultisetEmb` on `f : ℕ →₀ ℕ`. -/
 @[simp, grind =]
 theorem finsuppToMultisetEmb_apply (f : ℕ →₀ ℕ) :
-    finsuppToMultisetEmb f = f.toMultiset := rfl
+    finsuppToMultisetEmb f = f.toMultiset := by rfl
 
 /-- The finite set of $S$-restricted $r$-part partitions of $n$, represented as multisets
 $M$ of natural numbers of cardinality $r$, all of whose elements belong to $S$, summing to $n$. -/
@@ -228,7 +226,7 @@ def restrictedPartitions (S : Finset ℕ) (n r : ℕ) : Finset (Multiset ℕ) :=
 `finsuppToMultisetEmb`. -/
 theorem restrictedPartitions_def (S : Finset ℕ) (n r : ℕ) :
     restrictedPartitions S n r =
-      ((Finset.finsuppAntidiag S r).map finsuppToMultisetEmb).filter fun M ↦ M.sum = n := rfl
+      ((Finset.finsuppAntidiag S r).map finsuppToMultisetEmb).filter fun M ↦ M.sum = n := by rfl
 
 /-- Membership characterization for `restrictedPartitions S n r`: a multiset $M$ belongs to
 `restrictedPartitions S n r` if and only if $M$ has cardinality $r$, every element of $M$ belongs
@@ -265,7 +263,7 @@ def restrictedPartitionCount (S : Finset ℕ) (n r : ℕ) : ℕ :=
 /-- Explicit definition of `restrictedPartitionCount` as the cardinality of
 `restrictedPartitions S n r`. -/
 theorem restrictedPartitionCount_def (S : Finset ℕ) (n r : ℕ) :
-    restrictedPartitionCount S n r = (restrictedPartitions S n r).card := rfl
+    restrictedPartitionCount S n r = (restrictedPartitions S n r).card := by rfl
 
 /-- At $r = 0$ parts, $p_S(n, 0)$ is $1$ if $n = 0$ and $0$ otherwise. -/
 @[simp, grind =]
@@ -363,7 +361,7 @@ noncomputable def geomInvSeries {R : Type*} [Semiring R] (c : R) : R⟦X⟧ :=
 
 /-- Explicit definition of `geomInvSeries`. -/
 theorem geomInvSeries_def {R : Type*} [Semiring R] (c : R) :
-    geomInvSeries c = PowerSeries.mk fun n ↦ c ^ n := rfl
+    geomInvSeries c = PowerSeries.mk fun n ↦ c ^ n := by rfl
 
 /-- Coefficient extraction from `geomInvSeries c` returns `c ^ n`. -/
 @[simp, grind =]

@@ -18,94 +18,95 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 /-!
 # Sublinear Convergence Rate of the Inertial Projection-Type Method
 
-This module formalizes Section 5 (`\label{Sec:Rate}`) of Yekini Shehu, Olaniyi S. Iyiola,
-Xiao-Huan Li, and Qiao-Li Dong, *Convergence Analysis of Projection Method for Variational
-Inequalities* (`arXiv:2101.09081v1`), establishing the nonasymptotic $O(1/n)$ convergence rate of
-the squared step-projection residual $\|x_{i+1} - w_i\|^2$ for the inertial projection-type
-algorithm, together with the exact stopping characterization $x_{n+1} = w_n \implies x_{n+1} \in
-\mathrm{SOL}$, the resulting $O(1/\varepsilon)$ iteration complexity bound, the zero-inertia
-specialization $\alpha_n = 0$, and a one-dimensional counterexample showing that the minimum over
-$1 \le i \le n$ cannot be dropped at $i = n$ when $\alpha_n = 0$.
+This module formalizes Section 5 (`YN_Weak-PseudoVI_012018__1_.tex:745-840`) of Yekini Shehu,
+Olaniyi S. Iyiola, Xiao-Huan Li, and Qiao-Li Dong, *Convergence Analysis of Projection Method for
+Variational Inequalities* (`arXiv:2101.09081v1`), establishing the nonasymptotic $O(1/n)$
+convergence rate of the squared step-projection residual $\|x_{i+1} - w_i\|^2$ for the inertial
+projection-type algorithm, together with the exact stopping characterization $x_{n+1} = w_n \implies
+x_{n+1} \in \mathrm{SOL}$, the resulting $O(1/\varepsilon)$ iteration complexity bound, the
+zero-inertia specialization $\alpha_n = 0$, and a one-dimensional counterexample showing that the
+minimum over $1 \le i \le n$ cannot be dropped at $i = n$ when $\alpha_n = 0$.
 
 ## Main declarations
 
 - **Convergence-rate constant and parameter bounds**:
-  `Papers.«arxiv-2101.09081».rateConstant`,
-  `Papers.«arxiv-2101.09081».rateConstant_def`,
-  `Papers.«arxiv-2101.09081».rateConstant_apply`,
-  `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.one_le_rateConstant`,
-  `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.rateConstant_pos`.
+  `Papers.arxiv_2101_09081.rateConstant`,
+  `Papers.arxiv_2101_09081.rateConstant_def`,
+  `Papers.arxiv_2101_09081.rateConstant_apply`,
+  `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.one_le_rateConstant`,
+  `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.rateConstant_pos`.
 - **Partial-sum and nonasymptotic $O(1/n)$ bounds**:
-  `Papers.«arxiv-2101.09081».sum_norm_algSeq_succ_sub_algW_sq_le_sharp_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».sum_norm_algSeq_succ_sub_algW_sq_le_sharp`,
-  `Papers.«arxiv-2101.09081».sum_norm_algSeq_succ_sub_algW_sq_le_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».sum_norm_algSeq_succ_sub_algW_sq_le`,
-  `Papers.«arxiv-2101.09081».inf_norm_algSeq_succ_sub_algW_sq_le_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».inf_norm_algSeq_succ_sub_algW_sq_le`,
-  `Papers.«arxiv-2101.09081».inf_norm_algSeq_succ_sub_algW_sq_le_rateConstant`,
-  `Papers.«arxiv-2101.09081».exists_norm_algSeq_succ_sub_algW_sq_le_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».exists_norm_algSeq_succ_sub_algW_sq_le`,
-  `Papers.«arxiv-2101.09081».inf_norm_rawAlgSeq_succ_sub_rawAlgW_sq_le_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».inf_norm_rawAlgSeq_succ_sub_rawAlgW_sq_le`.
+  `Papers.arxiv_2101_09081.sum_norm_algSeq_succ_sub_algW_sq_le_sharp_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.sum_norm_algSeq_succ_sub_algW_sq_le_sharp`,
+  `Papers.arxiv_2101_09081.sum_norm_algSeq_succ_sub_algW_sq_le_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.sum_norm_algSeq_succ_sub_algW_sq_le`,
+  `Papers.arxiv_2101_09081.inf_norm_algSeq_succ_sub_algW_sq_le_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.inf_norm_algSeq_succ_sub_algW_sq_le`,
+  `Papers.arxiv_2101_09081.inf_norm_algSeq_succ_sub_algW_sq_le_rateConstant`,
+  `Papers.arxiv_2101_09081.exists_norm_algSeq_succ_sub_algW_sq_le_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.exists_norm_algSeq_succ_sub_algW_sq_le`,
+  `Papers.arxiv_2101_09081.inf_norm_rawAlgSeq_succ_sub_rawAlgW_sq_le_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.inf_norm_rawAlgSeq_succ_sub_rawAlgW_sq_le`.
 - **Exact stopping optimality, $O(1/\varepsilon)$ complexity, and zero-inertia rate**:
-  `Papers.«arxiv-2101.09081».algW_eq_algZ_of_algSeq_succ_eq_algW`,
-  `Papers.«arxiv-2101.09081».mem_viSolSet_of_algSeq_succ_eq_algW`,
-  `Papers.«arxiv-2101.09081».mem_viSolSet_of_algSeq_succ_eq_algW_raw`,
-  `Papers.«arxiv-2101.09081».exists_norm_algSeq_succ_sub_algW_sq_lt_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».exists_norm_algSeq_succ_sub_algW_sq_lt`,
-  `Papers.«arxiv-2101.09081».inf_norm_algSeq_succ_sub_sq_le_zero_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».inf_norm_algSeq_succ_sub_sq_le_of_zero_inertia`,
-  `Papers.«arxiv-2101.09081».exists_counterexample_zero_inertia_last_iterate`.
+  `Papers.arxiv_2101_09081.algW_eq_algZ_of_algSeq_succ_eq_algW`,
+  `Papers.arxiv_2101_09081.mem_viSolSet_of_algSeq_succ_eq_algW`,
+  `Papers.arxiv_2101_09081.mem_viSolSet_of_algSeq_succ_eq_algW_raw`,
+  `Papers.arxiv_2101_09081.exists_norm_algSeq_succ_sub_algW_sq_lt_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.exists_norm_algSeq_succ_sub_algW_sq_lt`,
+  `Papers.arxiv_2101_09081.inf_norm_algSeq_succ_sub_sq_le_zero_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.inf_norm_algSeq_succ_sub_sq_le_of_zero_inertia`,
+  `Papers.arxiv_2101_09081.exists_counterexample_zero_inertia_last_iterate`.
 
 ## Source correspondence
 
 Anchored to `YN_Weak-PseudoVI_012018__1_.tex` (`arXiv:2101.09081v1`,
-Section 5 `\label{Sec:Rate}`):
+Section 5 `YN_Weak-PseudoVI_012018__1_.tex:745-840`):
 
-- Theorem 5.1 (`\label{t33}`, `\eqref{asusu8}`): `Papers.«arxiv-2101.09081».rateConstant`,
-  `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.one_le_rateConstant`,
-  `Papers.«arxiv-2101.09081».IsAdmissibleParamSchedule.rateConstant_pos`,
-  `Papers.«arxiv-2101.09081».sum_norm_algSeq_succ_sub_algW_sq_le_sharp_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».sum_norm_algSeq_succ_sub_algW_sq_le_sharp`,
-  `Papers.«arxiv-2101.09081».sum_norm_algSeq_succ_sub_algW_sq_le_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».sum_norm_algSeq_succ_sub_algW_sq_le`,
-  `Papers.«arxiv-2101.09081».inf_norm_algSeq_succ_sub_algW_sq_le_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».inf_norm_algSeq_succ_sub_algW_sq_le`,
-  `Papers.«arxiv-2101.09081».inf_norm_algSeq_succ_sub_algW_sq_le_rateConstant`,
-  `Papers.«arxiv-2101.09081».exists_norm_algSeq_succ_sub_algW_sq_le_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».exists_norm_algSeq_succ_sub_algW_sq_le`,
-  `Papers.«arxiv-2101.09081».inf_norm_rawAlgSeq_succ_sub_rawAlgW_sq_le_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».inf_norm_rawAlgSeq_succ_sub_rawAlgW_sq_le`.
-- Remark 5.2 (`\label{Rem:DiscussionConvergence}`):
-  `Papers.«arxiv-2101.09081».algW_eq_algZ_of_algSeq_succ_eq_algW`,
-  `Papers.«arxiv-2101.09081».mem_viSolSet_of_algSeq_succ_eq_algW`,
-  `Papers.«arxiv-2101.09081».mem_viSolSet_of_algSeq_succ_eq_algW_raw`,
-  `Papers.«arxiv-2101.09081».exists_norm_algSeq_succ_sub_algW_sq_lt_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».exists_norm_algSeq_succ_sub_algW_sq_lt`,
-  `Papers.«arxiv-2101.09081».inf_norm_algSeq_succ_sub_sq_le_zero_of_pseudoMonotone`,
-  `Papers.«arxiv-2101.09081».inf_norm_algSeq_succ_sub_sq_le_of_zero_inertia`,
-  `Papers.«arxiv-2101.09081».exists_counterexample_zero_inertia_last_iterate`.
+- Theorem 5.1 (Eq. (43), `YN_Weak-PseudoVI_012018__1_.tex:751-824`):
+  `Papers.arxiv_2101_09081.rateConstant`,
+  `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.one_le_rateConstant`,
+  `Papers.arxiv_2101_09081.IsAdmissibleParamSchedule.rateConstant_pos`,
+  `Papers.arxiv_2101_09081.sum_norm_algSeq_succ_sub_algW_sq_le_sharp_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.sum_norm_algSeq_succ_sub_algW_sq_le_sharp`,
+  `Papers.arxiv_2101_09081.sum_norm_algSeq_succ_sub_algW_sq_le_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.sum_norm_algSeq_succ_sub_algW_sq_le`,
+  `Papers.arxiv_2101_09081.inf_norm_algSeq_succ_sub_algW_sq_le_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.inf_norm_algSeq_succ_sub_algW_sq_le`,
+  `Papers.arxiv_2101_09081.inf_norm_algSeq_succ_sub_algW_sq_le_rateConstant`,
+  `Papers.arxiv_2101_09081.exists_norm_algSeq_succ_sub_algW_sq_le_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.exists_norm_algSeq_succ_sub_algW_sq_le`,
+  `Papers.arxiv_2101_09081.inf_norm_rawAlgSeq_succ_sub_rawAlgW_sq_le_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.inf_norm_rawAlgSeq_succ_sub_rawAlgW_sq_le`.
+- Remark 5.2 (`YN_Weak-PseudoVI_012018__1_.tex:827-840`):
+  `Papers.arxiv_2101_09081.algW_eq_algZ_of_algSeq_succ_eq_algW`,
+  `Papers.arxiv_2101_09081.mem_viSolSet_of_algSeq_succ_eq_algW`,
+  `Papers.arxiv_2101_09081.mem_viSolSet_of_algSeq_succ_eq_algW_raw`,
+  `Papers.arxiv_2101_09081.exists_norm_algSeq_succ_sub_algW_sq_lt_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.exists_norm_algSeq_succ_sub_algW_sq_lt`,
+  `Papers.arxiv_2101_09081.inf_norm_algSeq_succ_sub_sq_le_zero_of_pseudoMonotone`,
+  `Papers.arxiv_2101_09081.inf_norm_algSeq_succ_sub_sq_le_of_zero_inertia`,
+  `Papers.arxiv_2101_09081.exists_counterexample_zero_inertia_last_iterate`.
 
 ## Formalization notes
 
-- **Statement discrepancy in Remark 5.2 (`\label{Rem:DiscussionConvergence}`,
-  `arXiv:2101.09081v1`, lines 839–840)**:
+- **Statement discrepancy in Remark 5.2 (`arXiv:2101.09081v1`,
+  `YN_Weak-PseudoVI_012018__1_.tex:839-840`)**:
   The final sentence of Remark 5.2 states that if $\alpha_n = 0$ for all $n$, then the minimum
-  $\min_{1 \le i \le n}$ in Theorem 5.1 (`\label{t33}`) can be removed by setting $i = n$. Because
-  the Armijo step size $\eta_n = \gamma^{m_n}$ and separating half-space $C_n$ vary with $n$, the
-  step displacements $\|x_{i+1} - x_i\|$ need not be nonincreasing when $\alpha_n = 0$: an early
-  Armijo backtracking step can produce a small first step $\|x_2 - x_1\|$ followed by a larger step
-  $\|x_3 - x_2\|$, violating the unminimized $i = n$ inequality at $n = 2$. This is witnessed on
-  `ℝ` (`C = Set.univ`, where `algSeq` and `rawAlgSeq` coincide) by
-  `Papers.«arxiv-2101.09081».exists_counterexample_zero_inertia_last_iterate` using
+  $\min_{1 \le i \le n}$ in Theorem 5.1 (`YN_Weak-PseudoVI_012018__1_.tex:751-758`) can be removed
+  by setting $i = n$. Because the Armijo step size $\eta_n = \gamma^{m_n}$ and separating half-space
+  $C_n$ vary with $n$, the step displacements $\|x_{i+1} - x_i\|$ need not be nonincreasing when
+  $\alpha_n = 0$: an early Armijo backtracking step can produce a small first step $\|x_2 - x_1\|$
+  followed by a larger step $\|x_3 - x_2\|$, violating the unminimized $i = n$ inequality at
+  $n = 2$. This is witnessed on `ℝ` (`C = Set.univ`, where `algSeq` and `rawAlgSeq` coincide) by
+  `Papers.arxiv_2101_09081.exists_counterexample_zero_inertia_last_iterate` using
   $F(t) = \min(100t, \max(1/2, 2t - 9/10))$, $\sigma = 1/2$, $\gamma = 1/10$, and $x_0 = 1$, for
   which $0 \in \mathrm{SOL}$, $x_2 = 89/100$, $x_3 = 1/100$, and
   $\|x_3 - w_2\|^2 = 484/625 > 1/2 = \|x_0 - 0\|^2 / 2$ (and strictly exceeds
   $\mathrm{rateConstant}(\alpha, 0, \beta)\|x_0 - 0\|^2 / 2$ as well). Retaining
   $\min_{1 \le i \le n}$ while simplifying $w_i = x_i$ and the rate constant to $1$ gives the
   repaired zero-inertia bounds
-  `Papers.«arxiv-2101.09081».inf_norm_algSeq_succ_sub_sq_le_zero_of_pseudoMonotone` and
-  `Papers.«arxiv-2101.09081».inf_norm_algSeq_succ_sub_sq_le_of_zero_inertia`.
+  `Papers.arxiv_2101_09081.inf_norm_algSeq_succ_sub_sq_le_zero_of_pseudoMonotone` and
+  `Papers.arxiv_2101_09081.inf_norm_algSeq_succ_sub_sq_le_of_zero_inertia`.
 -/
 
 public section

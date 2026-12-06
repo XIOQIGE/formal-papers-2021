@@ -36,10 +36,13 @@ and its projective/separable formulation, and points to a compiling Lean 4 count
   $K$ with $\mathrm{char}\,K \neq 2$, every affine substitution $y = t_0 + x$ yields
   $y^2 - 2 t_0 y + (t_0^2 - 1) = 0$, so $C_1 = -2 t_0 = 0$ forces $C_2 = -1 \neq 1$
   (`affine_quadratic_no_normalized_resolvent` in `Papers/arxiv_2107_01006/ResolventForm.lean`).
-- **Formalization**: `Defs.lean` parameterizes Tschirnhaus polynomials homogeneously on
+- **Formalization**: `Defs.lean` parameterizes degree-$< n$ Tschirnhaus polynomials homogeneously on
   $K^n \setminus \{0\}$ via `tschirnhausPoly` ($y = \sum_{i=0}^{n-1} t_i x^i$), so `tschirnhausCoeffForm`
   is genuinely homogeneous of degree $k + 1$ on $K^n$ (`isHomogeneous_tschirnhausCoeffForm`) and
-  closed under nonzero scalar rescaling (`tschirnhausCoeff_smul`).
+  closed under nonzero scalar rescaling (`tschirnhausCoeff_smul`). Correspondingly,
+  `HasDirectParamResolvent` and `HasNormalizedParamResolvent` (`Defs.lean`) allow general
+  Tschirnhaus-admissible transforms $T \in M[X]$ without fixing $t_{n-1} = 1$, under which
+  `admitsNormalizedParamResolvent_of_admitsParamResolvent` (`ResolventForm.lean`) holds.
 
 ---
 
@@ -62,12 +65,16 @@ and its projective/separable formulation, and points to a compiling Lean 4 count
   (`nonseparable_quartic_no_normalized_resolvent` in `Papers/arxiv_2107_01006/ResolventForm.lean`).
 - **Formalization**: `HasDirectParamResolvent`, `HasNormalizedParamResolvent`,
   `AdmitsParamResolvent`, and `AdmitsNormalizedParamResolvent` (`Defs.lean`) require monic
-  separable equations and `Polynomial.TschirnhausAdmissible` transforms (`deg > 1`), under which
-  `admitsNormalizedParamResolvent_of_admitsParamResolvent` (`ResolventForm.lean`) holds in full. In
-  Wiman's and Chebotarev's constructions for `genericPoly`, `tschirnhausAdmissible_and_irreducible_of_alternating`
-  (`GenericGalois.lean`) proves that any nonzero homogeneous vector $t$ satisfying $C_1 = 0$ over
-  an extension preserving the alternating Galois action is automatically Tschirnhaus-admissible and
-  yields an irreducible resolvent with $C_n \neq 0$.
+  separable equations and `Polynomial.TschirnhausAdmissible` transforms (`HasDirectParamResolvent`
+  also accepts `f.natDegree ≤ 1` directly), and the normalized-form, Wiman, and Chebotarev theorems
+  make the classical characteristic-zero ground-field hypothesis (`[CharZero k]`) explicit (used
+  for separability of $y^n + 1 = 0$, primitive-element extensions, polynomial depression, and
+  admissibility from $C_1 = 0$), under which `admitsNormalizedParamResolvent_of_admitsParamResolvent`
+  (`ResolventForm.lean`) holds in full. In Wiman's and Chebotarev's constructions for `genericPoly`,
+  `tschirnhausAdmissible_and_irreducible_of_alternating` (`GenericGalois.lean`) proves that any
+  nonzero homogeneous vector $t$ satisfying $C_1 = 0$ over an extension preserving the alternating
+  Galois action is automatically Tschirnhaus-admissible and yields an irreducible resolvent with
+  $C_n \neq 0$.
 
 ---
 
@@ -112,7 +119,7 @@ and its projective/separable formulation, and points to a compiling Lean 4 count
 - **Source**: https://arxiv.org/abs/2107.01006 (`arXiv:2107.01006v1`); arXiv math.HO (2021)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 

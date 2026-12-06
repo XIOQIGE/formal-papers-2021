@@ -25,7 +25,7 @@ under standard Lean axioms (Section 7.2 continues in `ProbabilisticSophisticatio
 
 - **Section 2.2** (`main.tex:462-489`): `krPiDualEquiv`, `krPiDualEquiv_apply`,
   `krPiDualEquiv_symm_apply`, and `exists_lipZero_family_of_strongDual_piLp`.
-- **Section 7.1** (`\label{spthm,speqn}`, `main.tex:1612-1657`): `Act`, `actW1Dist`, `actMix`,
+- **Section 7.1** (Theorem 7.1, eq. (24), `main.tex:1612-1657`): `Act`, `actW1Dist`, `actMix`,
   `actDiffKR`, `IsActWeaklyAffine`, `IsActAffine`, `act_basiclemma_left`, `act_basiclemma_both`,
   `IsActLipschitz`, `IsActLipZeroMultiUtility`, `actConeOfPreorder`, and Theorem 7.1
   (`act_expected_lipschitz_multi_utility_iff`).
@@ -209,7 +209,7 @@ theorem exists_lipZero_family_of_strongDual_piLp {I : Type*} [Fintype I]
 
 end DirectSumDuality
 
-/-! ### 2. Section 7.1: Anscombe–Aumann acts and Theorem 7.1 (`\label{spthm,speqn}`) -/
+/-! ### 2. Section 7.1: Anscombe–Aumann acts and Theorem 7.1 (eq. (24)) -/
 
 section AnscombeAumannFramework
 
@@ -1006,5 +1006,9 @@ theorem act_expected_lipschitz_multi_utility_iff (e : X)
 end Theorem7_1
 
 end AnscombeAumannFramework
+
+attribute [nolint defsWithUnderscore]
+  Act IsActAffine IsActLipZeroMultiUtility IsActLipschitz IsActWeaklyAffine
+  actConeOfPreorder actDiffKR actMix actW1Dist krPiDualEquiv
 
 end Papers.arxiv_2104_11205

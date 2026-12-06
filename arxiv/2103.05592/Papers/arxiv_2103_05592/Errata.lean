@@ -12,6 +12,7 @@ module
 
 public import PaperLib.Combinatorics.PlanarDistance.Orthogonal
 public import PaperLib.RingTheory.LocalRing.Semilocal.Basic
+public import Mathlib.Algebra.BigOperators.Finprod
 public import Mathlib.Algebra.GroupWithZero.Units.Fintype
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Fintype.Basic
@@ -56,10 +57,13 @@ four discrepancies identified in the compiled text of `arXiv:2103.05592v1`:
 * `Papers.arxiv_2103_05592.isSemilocalRing_zmod4_prod_zmod2`,
   `Papers.arxiv_2103_05592.natCard_maximalSpectrum_zmod4_prod_zmod2`,
   `Papers.arxiv_2103_05592.jacobson_zmod4_prod_zmod2_ne_bot`,
-  `Papers.arxiv_2103_05592.erratum2_zmod4_prod_zmod2`: witness on
+  `Papers.arxiv_2103_05592.residueField_zmod4_prod_zmod2_equiv`,
+  `Papers.arxiv_2103_05592.erratum2_zmod4_prod_zmod2`,
+  `Papers.arxiv_2103_05592.erratum2_prod_residueField_ne`: witness on
   $R = \mathbb{Z}_4 \times \mathbb{Z}_2$ showing $|GL_2(R)| = 576 \ne 36$ and
   $|O_2(R)| = 32 \ne 4$.
-* `Papers.arxiv_2103_05592.erratum3_leftKOrthogonal_zmod4_prod_zmod2`: witness on
+* `Papers.arxiv_2103_05592.erratum3_leftKOrthogonal_zmod4_prod_zmod2`,
+  `Papers.arxiv_2103_05592.erratum3_prod_residueField_ne`: witness on
   $R = \mathbb{Z}_4 \times \mathbb{Z}_2$ showing $|LO_2((0, 0), R)| = 64 \ne 16$.
 * `Papers.arxiv_2103_05592.erratum4_r2_one_add_v`,
   `Papers.arxiv_2103_05592.erratum4_twoSidedKOrthogonalSet_r2_one_add_v_eq`: corrected fourth
@@ -631,6 +635,105 @@ theorem erratum3_leftKOrthogonal_zmod4_prod_zmod2 :
       inferInstance heq
     exact hcongr.trans (by rw [Fintype.card_prod, hl4, hl2])
   · rw [hl2]
+
+/-- Every residue field of `ZMod 4 × ZMod 2` is ring-isomorphic to `ZMod 2`. -/
+theorem residueField_zmod4_prod_zmod2_equiv (m : MaximalSpectrum (ZMod 4 × ZMod 2)) :
+    Nonempty (((ZMod 4 × ZMod 2) ⧸ m.asIdeal) ≃+* ZMod 2) := by
+  rcases maxSpectrum_zmod4_prod_zmod2_eq m with h1 | h2
+  · have hsurj : Function.Surjective (mod2OfZMod4.comp (RingHom.fst (ZMod 4) (ZMod 2))) := by
+      intro y
+      match y with
+      | 0 => exact ⟨0, map_zero _⟩
+      | 1 => exact ⟨1, map_one _⟩
+    exact ⟨(Ideal.quotEquivOfEq h1).trans
+      (RingHom.quotientKerEquivOfSurjective hsurj)⟩
+  · have hsurj : Function.Surjective (RingHom.snd (ZMod 4) (ZMod 2)) :=
+      fun y ↦ ⟨(0, y), rfl⟩
+    exact ⟨(Ideal.quotEquivOfEq h2).trans
+      (RingHom.quotientKerEquivOfSurjective hsurj)⟩
+
+/-- Direct refutation of the unqualified `MaximalSpectrum` product cardinality formulas for `GL₂`
+and `O₂` over the finite semi-local ring `R = ZMod 4 × ZMod 2`. -/
+theorem erratum2_prod_residueField_ne :
+    Nat.card (Matrix.GeneralLinearGroup (Fin 2) (ZMod 4 × ZMod 2)) ≠
+        ∏ᶠ m : MaximalSpectrum (ZMod 4 × ZMod 2),
+          Nat.card (Matrix.GeneralLinearGroup (Fin 2) ((ZMod 4 × ZMod 2) ⧸ m.asIdeal)) ∧
+      Nat.card (Matrix.orthogonalGroup (Fin 2) (ZMod 4 × ZMod 2)) ≠
+        ∏ᶠ m : MaximalSpectrum (ZMod 4 × ZMod 2),
+          Nat.card (Matrix.orthogonalGroup (Fin 2) ((ZMod 4 × ZMod 2) ⧸ m.asIdeal)) := by
+  let _ : Finite (MaximalSpectrum (ZMod 4 × ZMod 2)) :=
+    Finite.of_equiv Bool maximalSpectrumZMod4ProdZMod2EquivBool.symm
+  let _ : Fintype (MaximalSpectrum (ZMod 4 × ZMod 2)) := Fintype.ofFinite _
+  have hcardM : Fintype.card (MaximalSpectrum (ZMod 4 × ZMod 2)) = 2 := by
+    rw [← Nat.card_eq_fintype_card, natCard_maximalSpectrum_zmod4_prod_zmod2]
+  have hgl_fac : ∀ m : MaximalSpectrum (ZMod 4 × ZMod 2),
+      Nat.card (Matrix.GeneralLinearGroup (Fin 2) ((ZMod 4 × ZMod 2) ⧸ m.asIdeal)) = 6 := by
+    intro m
+    obtain ⟨e⟩ := residueField_zmod4_prod_zmod2_equiv m
+    rw [Nat.card_congr (Matrix.GeneralLinearGroup.mapEquiv (Fin 2) e).toEquiv,
+      Nat.card_eq_fintype_card, card_gl_fin2_zmod2]
+  have ho_fac : ∀ m : MaximalSpectrum (ZMod 4 × ZMod 2),
+      Nat.card (Matrix.orthogonalGroup (Fin 2) ((ZMod 4 × ZMod 2) ⧸ m.asIdeal)) = 2 := by
+    intro m
+    obtain ⟨e⟩ := residueField_zmod4_prod_zmod2_equiv m
+    rw [Nat.card_congr (orthogonalGroupMulEquiv e (Fin 2)).toEquiv,
+      Nat.card_eq_fintype_card, card_orthogonalGroup_fin2_eq]
+    decide
+  obtain ⟨_, _, _, hgl, _, ho, _⟩ := erratum2_zmod4_prod_zmod2
+  refine ⟨?_, ?_⟩
+  · rw [Nat.card_eq_fintype_card, hgl, finprod_eq_prod_of_fintype,
+      Finset.prod_congr rfl (fun m _ ↦ hgl_fac m), Finset.prod_const, Finset.card_univ, hcardM]
+    decide
+  · rw [Nat.card_eq_fintype_card, ho, finprod_eq_prod_of_fintype,
+      Finset.prod_congr rfl (fun m _ ↦ ho_fac m), Finset.prod_const, Finset.card_univ, hcardM]
+    decide
+
+/-- Direct refutation of the unqualified `MaximalSpectrum` product cardinality formula for
+`LO₂((0, 0), R)` over the finite semi-local ring `R = ZMod 4 × ZMod 2`. -/
+theorem erratum3_prod_residueField_ne :
+    Nat.card (leftKOrthogonalSubsemigroup ((0, 0) : ZMod 4 × ZMod 2)
+        IsIdempotentElem.zero (Fin 2)) ≠
+      ∏ᶠ m : MaximalSpectrum (ZMod 4 × ZMod 2),
+        Nat.card (leftKOrthogonalSubsemigroup
+          (Ideal.Quotient.mk m.asIdeal ((0, 0) : ZMod 4 × ZMod 2))
+          (IsIdempotentElem.zero.map (Ideal.Quotient.mk m.asIdeal)) (Fin 2)) := by
+  let _ : Finite (MaximalSpectrum (ZMod 4 × ZMod 2)) :=
+    Finite.of_equiv Bool maximalSpectrumZMod4ProdZMod2EquivBool.symm
+  let _ : Fintype (MaximalSpectrum (ZMod 4 × ZMod 2)) := Fintype.ofFinite _
+  have hcardM : Fintype.card (MaximalSpectrum (ZMod 4 × ZMod 2)) = 2 := by
+    rw [← Nat.card_eq_fintype_card, natCard_maximalSpectrum_zmod4_prod_zmod2]
+  have hlo_fac : ∀ m : MaximalSpectrum (ZMod 4 × ZMod 2),
+      Nat.card (leftKOrthogonalSubsemigroup
+        (Ideal.Quotient.mk m.asIdeal ((0, 0) : ZMod 4 × ZMod 2))
+        (IsIdempotentElem.zero.map (Ideal.Quotient.mk m.asIdeal)) (Fin 2)) = 4 := by
+    intro m
+    obtain ⟨e⟩ := residueField_zmod4_prod_zmod2_equiv m
+    let he : leftKOrthogonalSubsemigroup
+          (Ideal.Quotient.mk m.asIdeal ((0, 0) : ZMod 4 × ZMod 2))
+          (IsIdempotentElem.zero.map (Ideal.Quotient.mk m.asIdeal)) (Fin 2) ≃*
+        leftKOrthogonalSubsemigroup (0 : ZMod 2) IsIdempotentElem.zero (Fin 2) := by
+      have h0 : e (Ideal.Quotient.mk m.asIdeal ((0, 0) : ZMod 4 × ZMod 2)) = (0 : ZMod 2) := by
+        change e (Ideal.Quotient.mk m.asIdeal (0 : ZMod 4 × ZMod 2)) = 0
+        rw [map_zero, map_zero]
+      refine (leftKOrthogonalMulEquiv e _ _ (Fin 2)).trans ?_
+      exact
+        { toFun := fun A ↦ ⟨A.1, mem_leftKOrthogonalSubsemigroup.mpr
+            (isLeftKOrthogonal_iff.mpr
+              ((isLeftKOrthogonal_iff.mp (mem_leftKOrthogonalSubsemigroup.mp A.2)).trans
+                (by rw [h0])))⟩
+          invFun := fun A ↦ ⟨A.1, mem_leftKOrthogonalSubsemigroup.mpr
+            (isLeftKOrthogonal_iff.mpr
+              ((isLeftKOrthogonal_iff.mp (mem_leftKOrthogonalSubsemigroup.mp A.2)).trans
+                (by rw [h0])))⟩
+          left_inv := fun _ ↦ Subtype.ext rfl
+          right_inv := fun _ ↦ Subtype.ext rfl
+          map_mul' := fun _ _ ↦ Subtype.ext rfl }
+    rw [Nat.card_congr he.toEquiv, Nat.card_eq_fintype_card, card_leftSubsemigroup_fin2_eq]
+    decide
+  obtain ⟨_, hlo, _⟩ := erratum3_leftKOrthogonal_zmod4_prod_zmod2
+  rw [Nat.card_eq_fintype_card, hlo, finprod_eq_prod_of_fintype,
+    Finset.prod_congr rfl (fun m _ ↦ hlo_fac m), Finset.prod_const, Finset.card_univ, hcardM]
+  decide
 
 end Errata2And3
 

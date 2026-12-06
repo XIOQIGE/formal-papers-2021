@@ -21,9 +21,10 @@ import Mathlib.MeasureTheory.Constructions.Polish.Basic
 Formalization of the two-disk intersection geometry, tangent and orthogonal-midpoint secant
 linearizations, conditional Poisson node-count probability mass functions $p(n'_U \mid n_U)$ and
 $p(n'_R \mid n_R)$, and the concrete Proposition 4 characteristic function on `CRANParameters`
-from Section III (`\label{corr2}`) and Appendix D (`\label{proof_corr2}`, equations (34)–(41) and
-Figure 9, `circles_corr.png`) of Charles Wiame, Claude Oestges, and Luc Vandendorpe, *"Stochastic
-geometry analysis of a distance-based JT scheme in C-RAN"* (`arXiv:2104.06807v1`).
+from Section III (Proposition 4, `main.tex` line 362) and Appendix D (`main.tex` line 534,
+equations (34)–(41) and Figure 9, `circles_corr.png`) of Charles Wiame, Claude Oestges, and Luc
+Vandendorpe, *"Stochastic geometry analysis of a distance-based JT scheme in C-RAN"*
+(`arXiv:2104.06807v1`).
 
 ## Main declarations
 
@@ -52,7 +53,7 @@ geometry analysis of a distance-based JT scheme in C-RAN"* (`arXiv:2104.06807v1`
   `Papers.arxiv_2104_06807.hasSum_condRRHCountPMF`,
   `Papers.arxiv_2104_06807.condRRHCountPMF_eq_prod_poissonMeasure_ratio`:
   conditional RRH count PMF $p(n'_R \mid n_R)$ given $n_R \ge 1$ serving RRHs with $k \ge 1$ RRHs
-  in the intersection $\epsilon$ (equations (38)–(39), `\label{pp}`).
+  in the intersection $\epsilon$ (equations (38)–(39), `main.tex` lines 603–606).
 * `Papers.arxiv_2104_06807.dist_zero_smul_unitDir_sub`,
   `Papers.arxiv_2104_06807.orthoMidpointLensArea`,
   `Papers.arxiv_2104_06807.volume_real_circleLens_orthoMidpoint`,
@@ -76,12 +77,12 @@ geometry analysis of a distance-based JT scheme in C-RAN"* (`arXiv:2104.06807v1`
   `Papers.arxiv_2104_06807.cranCondInterfRRHMeasure_Iio_zero`,
   `Papers.arxiv_2104_06807.charFun_cranCondUsefulDiffMeasure`:
   concrete Proposition 4 conditional probability law and characteristic function on
-  `CRANParameters` (`\label{corr2}`, equations (14)–(17)).
+  `CRANParameters` (`main.tex` line 362, equations (14)–(17)).
 
 ## Source correspondence
 
-* Section III (`\label{corr2}`, equations (14)–(17)) & Appendix D (`\label{proof_corr2}`,
-  equations (34)–(41), `main.tex` lines 567–625):
+* Section III (Proposition 4, `main.tex` line 362, equations (14)–(17)) & Appendix D
+  (`main.tex` line 534, equations (34)–(41), `main.tex` lines 567–625):
   `coopDisk`, `twoDiskLensRegion`, `twoDiskLeftCrescent`, `twoDiskRightCrescent`,
   `volume_real_twoDiskLensRegion`, `linearLensArea`, `linearCrescentArea`,
   `poissonPMF_vandermonde`, `condUserCountPMF`, `hasSum_condUserCountPMF`,
@@ -105,11 +106,11 @@ geometry analysis of a distance-based JT scheme in C-RAN"* (`arXiv:2104.06807v1`
   multiplying by $\pi r_1^2$ in lines 620–624, write $\lambda_U$ instead of $\lambda_R$ in two
   factors of lines 620 and 623, write $(\epsilon \cup \delta)$ in place of the denominator sum
   $\sum_{k=1}^{n_R} p[k \text{ in } \epsilon] p[n_R - k \text{ in } \alpha]$, and multiply by an
-  extra factor $[\chi + \zeta r]$. See `Papers/arxiv-2104.06807/Errata.lean` and
-  `Papers/arxiv-2104.06807/README.md` (`## Formalization Notes`).
+  extra factor $[\chi + \zeta r]$. See `Papers/arxiv_2104_06807/Errata.lean` and
+  `README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -129,7 +130,7 @@ def coopDisk (x : EuclideanSpace ℝ (Fin 2)) (r₁ : ℝ) : Set (EuclideanSpace
 
 /-- Definitional unfolding of `coopDisk`. -/
 theorem coopDisk_def (x : EuclideanSpace ℝ (Fin 2)) (r₁ : ℝ) :
-    coopDisk x r₁ = Metric.closedBall x r₁ := rfl
+    coopDisk x r₁ = Metric.closedBall x r₁ := by rfl
 
 /-- Two-disk intersection lens $\beta = \mathcal{D}(0, r_1) \cap \mathcal{D}(\mathbf{x}, r_1)$
 between the centric user at $0$ and a serving RRH at $\mathbf{x}$ (`main.tex` Figure 9,
@@ -139,7 +140,7 @@ def twoDiskLensRegion (x : EuclideanSpace ℝ (Fin 2)) (r₁ : ℝ) : Set (Eucli
 
 /-- Definitional unfolding of `twoDiskLensRegion`. -/
 theorem twoDiskLensRegion_def (x : EuclideanSpace ℝ (Fin 2)) (r₁ : ℝ) :
-    twoDiskLensRegion x r₁ = EuclideanGeometry.circleLens 0 x r₁ := rfl
+    twoDiskLensRegion x r₁ = EuclideanGeometry.circleLens 0 x r₁ := by rfl
 
 /-- Left crescent $\alpha = \mathcal{D}(0, r_1) \setminus \mathcal{D}(\mathbf{x}, r_1)$
 (`main.tex` Figure 9). -/
@@ -148,7 +149,7 @@ def twoDiskLeftCrescent (x : EuclideanSpace ℝ (Fin 2)) (r₁ : ℝ) : Set (Euc
 
 /-- Definitional unfolding of `twoDiskLeftCrescent`. -/
 theorem twoDiskLeftCrescent_def (x : EuclideanSpace ℝ (Fin 2)) (r₁ : ℝ) :
-    twoDiskLeftCrescent x r₁ = coopDisk 0 r₁ \ coopDisk x r₁ := rfl
+    twoDiskLeftCrescent x r₁ = coopDisk 0 r₁ \ coopDisk x r₁ := by rfl
 
 /-- Right crescent $\gamma = \mathcal{D}(\mathbf{x}, r_1) \setminus \mathcal{D}(0, r_1)$
 (`main.tex` Figure 9). -/
@@ -157,7 +158,7 @@ def twoDiskRightCrescent (x : EuclideanSpace ℝ (Fin 2)) (r₁ : ℝ) : Set (Eu
 
 /-- Definitional unfolding of `twoDiskRightCrescent`. -/
 theorem twoDiskRightCrescent_def (x : EuclideanSpace ℝ (Fin 2)) (r₁ : ℝ) :
-    twoDiskRightCrescent x r₁ = coopDisk x r₁ \ coopDisk 0 r₁ := rfl
+    twoDiskRightCrescent x r₁ = coopDisk x r₁ \ coopDisk 0 r₁ := by rfl
 
 /-- Exact planar Lebesgue area $\mathcal{A}(\beta) = 2 r_1^2 \arccos\big(\frac{d}{2 r_1}\big) -
 \frac{d}{2}\sqrt{4 r_1^2 - d^2}$ for $d = \|\mathbf{x}\| \le 2 r_1$ (`main.tex` eq. (34),
@@ -198,7 +199,7 @@ def linearLensArea (r₁ r : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `linearLensArea`. -/
 theorem linearLensArea_def (r₁ r : ℝ) :
-    linearLensArea r₁ r = EuclideanGeometry.circleLensLinearApprox r₁ r := rfl
+    linearLensArea r₁ r = EuclideanGeometry.circleLensLinearApprox r₁ r := by rfl
 
 /-- Corresponding linearized crescent area $\widetilde{\mathcal{A}}(\alpha) =
 \widetilde{\mathcal{A}}(\gamma) = 2 r_1 r$ (`main.tex` eq. (35)). -/
@@ -207,7 +208,7 @@ def linearCrescentArea (r₁ r : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `linearCrescentArea`. -/
 theorem linearCrescentArea_def (r₁ r : ℝ) :
-    linearCrescentArea r₁ r = 2 * r₁ * r := rfl
+    linearCrescentArea r₁ r = 2 * r₁ * r := by rfl
 
 /-- Sum identity $\widetilde{\mathcal{A}}(\alpha) + \widetilde{\mathcal{A}}(\beta) = \pi r_1^2$
 for `0 < r₁`. -/
@@ -261,7 +262,7 @@ theorem condUserCountPMF_def (μ_α μ_β μ_γ : ℝ) (nU nU' : ℕ) :
     condUserCountPMF μ_α μ_β μ_γ nU nU' =
       (∑ k ∈ Finset.range (min nU nU' + 1),
         poissonPMF μ_α (nU - k) * poissonPMF μ_β k * poissonPMF μ_γ (nU' - k)) /
-        poissonPMF (μ_α + μ_β) nU := rfl
+        poissonPMF (μ_α + μ_β) nU := by rfl
 
 /-- Nonnegativity of `condUserCountPMF` for `0 ≤ μ_α, μ_β, μ_γ`. -/
 theorem condUserCountPMF_nonneg {μ_α μ_β μ_γ : ℝ} (hα : 0 ≤ μ_α) (hβ : 0 ≤ μ_β)
@@ -386,7 +387,7 @@ theorem condUserCountPMF_eq_prod_poissonMeasure_ratio (r_α r_β r_γ : ℝ≥0)
 
 /-- Conditional RRH count PMF $p(n'_R \mid n_R)$ given $n_R \ge 1$ serving RRHs for the centric
 user, requiring at least $k \ge 1$ RRHs in the intersection $\epsilon$ (`main.tex` eqs. (38)–(39),
-`\label{pp}`, line 606). -/
+line 606). -/
 def condRRHCountPMF (μ_α μ_ε μ_δ : ℝ) (nR nR' : ℕ) : ℝ :=
   (∑ k ∈ Finset.Icc 1 (min nR nR'),
     poissonPMF μ_α (nR - k) * poissonPMF μ_ε k * poissonPMF μ_δ (nR' - k)) /
@@ -397,7 +398,7 @@ theorem condRRHCountPMF_def (μ_α μ_ε μ_δ : ℝ) (nR nR' : ℕ) :
     condRRHCountPMF μ_α μ_ε μ_δ nR nR' =
       (∑ k ∈ Finset.Icc 1 (min nR nR'),
         poissonPMF μ_α (nR - k) * poissonPMF μ_ε k * poissonPMF μ_δ (nR' - k)) /
-        (∑ k ∈ Finset.Icc 1 nR, poissonPMF μ_ε k * poissonPMF μ_α (nR - k)) := rfl
+        (∑ k ∈ Finset.Icc 1 nR, poissonPMF μ_ε k * poissonPMF μ_α (nR - k)) := by rfl
 
 /-- Nonnegativity of `condRRHCountPMF` for `0 ≤ μ_α, μ_ε, μ_δ`. -/
 theorem condRRHCountPMF_nonneg {μ_α μ_ε μ_δ : ℝ} (hα : 0 ≤ μ_α) (hε : 0 ≤ μ_ε)
@@ -466,7 +467,7 @@ theorem hasSum_condRRHCountPMF {μ_α μ_ε μ_δ : ℝ} (hα : 0 ≤ μ_α) (h�
 
 /-- Probabilistic derivation of `condRRHCountPMF` from independent Poisson counts
 $N_\alpha \sim \mathrm{Po}(r_\alpha)$, $N_\varepsilon \sim \mathrm{Po}(r_\varepsilon)$,
-$N_\delta \sim \mathrm{Po}(r_\delta)$ on `ℕ × ℕ × ℕ` (`main.tex` eqs. (38)–(39), `\label{pp}`,
+$N_\delta \sim \mathrm{Po}(r_\delta)$ on `ℕ × ℕ × ℕ` (`main.tex` eqs. (38)–(39),
 lines 605–606):
 $\frac{P.\mathrm{real}(\{N_\alpha + N_\varepsilon = n_R\} \cap \{N_\varepsilon + N_\delta =
 n'_R\} \cap \{N_\varepsilon \ge 1\})}
@@ -562,7 +563,7 @@ def orthoMidpointLensArea (r₁ r : ℝ) : ℝ :=
 /-- Definitional unfolding of `orthoMidpointLensArea`. -/
 theorem orthoMidpointLensArea_def (r₁ r : ℝ) :
     orthoMidpointLensArea r₁ r =
-      EuclideanGeometry.circleLensArea r₁ (Real.sqrt (r ^ 2 + (r₁ / 2) ^ 2)) := rfl
+      EuclideanGeometry.circleLensArea r₁ (Real.sqrt (r ^ 2 + (r₁ / 2) ^ 2)) := by rfl
 
 /-- Geometric identification of `orthoMidpointLensArea r₁ r` with the planar Lebesgue measure
 of `circleLens 0 (planarPoint r (r₁ / 2)) r₁` for `0 < r₁` and `0 ≤ r ≤ r₁`. -/
@@ -620,7 +621,7 @@ def chiCorr : ℝ :=
 
 /-- Definitional unfolding of `chiCorr`. -/
 theorem chiCorr_def :
-    chiCorr = 2 * Real.arccos (1 / 4) - (1 / 4) * Real.sqrt (4 - 1 / 4) := rfl
+    chiCorr = 2 * Real.arccos (1 / 4) - (1 / 4) * Real.sqrt (4 - 1 / 4) := by rfl
 
 /-- Strict positivity of `chiCorr`. -/
 theorem chiCorr_pos : 0 < chiCorr := by
@@ -652,7 +653,7 @@ theorem zetaCorr_def (r₁ : ℝ) :
     zetaCorr r₁ =
       r₁⁻¹ *
         ((2 * Real.arccos (Real.sqrt 5 / 4) - (Real.sqrt 5 / 4) * Real.sqrt (4 - 5 / 4)) -
-          chiCorr) := rfl
+          chiCorr) := by rfl
 
 /-- Corrected secant linear approximation $\widetilde{\mathcal{A}}_{\mathrm{corr}}(\epsilon) =
 r_1^2 (\chi_{\mathrm{corr}} + \zeta_{\mathrm{corr}}(r_1) r)$ (`main.tex` eqs. (40)–(41)). -/
@@ -661,7 +662,7 @@ def orthoMidpointLinearArea (r₁ r : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `orthoMidpointLinearArea`. -/
 theorem orthoMidpointLinearArea_def (r₁ r : ℝ) :
-    orthoMidpointLinearArea r₁ r = r₁ ^ 2 * (chiCorr + zetaCorr r₁ * r) := rfl
+    orthoMidpointLinearArea r₁ r = r₁ ^ 2 * (chiCorr + zetaCorr r₁ * r) := by rfl
 
 /-- Corrected crescent complement area
 $\pi r_1^2 - \widetilde{\mathcal{A}}_{\mathrm{corr}}(\epsilon)$ for the regions
@@ -672,7 +673,7 @@ def orthoMidpointLinearCrescentArea (r₁ r : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `orthoMidpointLinearCrescentArea`. -/
 theorem orthoMidpointLinearCrescentArea_def (r₁ r : ℝ) :
-    orthoMidpointLinearCrescentArea r₁ r = Real.pi * r₁ ^ 2 - orthoMidpointLinearArea r₁ r := rfl
+    orthoMidpointLinearCrescentArea r₁ r = Real.pi * r₁ ^ 2 - orthoMidpointLinearArea r₁ r := by rfl
 
 /-- Additivity of `orthoMidpointLinearCrescentArea` and `orthoMidpointLinearArea`. -/
 theorem orthoMidpointLinearCrescentArea_add_orthoMidpointLinearArea (r₁ r : ℝ) :
@@ -804,7 +805,7 @@ def chiPaper : ℝ :=
 
 /-- Definitional unfolding of `chiPaper`. -/
 theorem chiPaper_def :
-    chiPaper = 2 * Real.arccos (Real.sqrt 5 / 4) - (5 / 4) * Real.sqrt (4 - 1 / 4) := rfl
+    chiPaper = 2 * Real.arccos (Real.sqrt 5 / 4) - (5 / 4) * Real.sqrt (4 - 1 / 4) := by rfl
 
 /-- Published slope $\zeta$ in equation (41) (`main.tex` line 613):
 $\frac{1}{r_1}\big(\chi - 2\arccos(1/4) + \frac{1}{4}\sqrt{4 - 1/4}\big)$. -/
@@ -814,7 +815,7 @@ def zetaPaper (r₁ : ℝ) : ℝ :=
 /-- Definitional unfolding of `zetaPaper`. -/
 theorem zetaPaper_def (r₁ : ℝ) :
     zetaPaper r₁ =
-      r₁⁻¹ * (chiPaper - 2 * Real.arccos (1 / 4) + (1 / 4) * Real.sqrt (4 - 1 / 4)) := rfl
+      r₁⁻¹ * (chiPaper - 2 * Real.arccos (1 / 4) + (1 / 4) * Real.sqrt (4 - 1 / 4)) := by rfl
 
 /-! ### Concrete Proposition 4 Conditional Law and Characteristic Function on `CRANParameters` -/
 
@@ -832,7 +833,7 @@ theorem cranCondUserPMF_def (p : CRANParameters) (r : ℝ) (nU nU' : ℕ) :
     cranCondUserPMF p r nU nU' =
       condUserCountPMF (p.lambdaU * linearCrescentArea p.coopRadius r)
         (p.lambdaU * linearLensArea p.coopRadius r)
-        (p.lambdaU * linearCrescentArea p.coopRadius r) nU nU' := rfl
+        (p.lambdaU * linearCrescentArea p.coopRadius r) nU nU' := by rfl
 
 /-- Concrete conditional RRH-count PMF $p(n'_R \mid n_R)$ on `CRANParameters` at serving RRH
 distance $r$ (`main.tex` eq. (39) with corrected orthogonal-midpoint secant lens area
@@ -847,7 +848,7 @@ theorem cranCondRRHPMF_def (p : CRANParameters) (r : ℝ) (nR nR' : ℕ) :
     cranCondRRHPMF p r nR nR' =
       condRRHCountPMF (p.lambdaR * orthoMidpointLinearCrescentArea p.coopRadius r)
         (p.lambdaR * orthoMidpointLinearArea p.coopRadius r)
-        (p.lambdaR * orthoMidpointLinearCrescentArea p.coopRadius r) nR nR' := rfl
+        (p.lambdaR * orthoMidpointLinearCrescentArea p.coopRadius r) nR nR' := by rfl
 
 /-- Concrete conditional inner-interference characteristic function $\phi_T^{\mathrm{corr}}(t
 \mid n_R, n_U, r)$ on `CRANParameters` (`main.tex` Proposition 4, eqs. (16)–(17)). -/
@@ -863,11 +864,11 @@ theorem cranPhiTCorr_def (p : CRANParameters) (nR nU : ℕ) (r t : ℝ) :
       if nR = 0 then 1
       else phiTCorr (cranCondUserPMF p r nU) (cranCondRRHPMF p r nR)
         (fun m ↦ gammaShapeExact m p.numAntennas)
-        (fun m ↦ gammaScaleExact m p.numAntennas) p.pathLossExp r t := rfl
+        (fun m ↦ gammaScaleExact m p.numAntennas) p.pathLossExp r t := by rfl
 
 /-- At `nR = 0`, `cranPhiTCorr` equals `1` (matching `Measure.dirac 0`). -/
 @[simp] theorem cranPhiTCorr_zero (p : CRANParameters) (nU : ℕ) (r t : ℝ) :
-    cranPhiTCorr p 0 nU r t = 1 := rfl
+    cranPhiTCorr p 0 nU r t = 1 := by rfl
 
 /-- For `1 ≤ nR`, `cranPhiTCorr` simplifies to `phiTCorr`. -/
 theorem cranPhiTCorr_eq_phiTCorr (p : CRANParameters) {nR : ℕ} (hnR : 1 ≤ nR) (nU : ℕ)
@@ -876,11 +877,11 @@ theorem cranPhiTCorr_eq_phiTCorr (p : CRANParameters) {nR : ℕ} (hnR : 1 ≤ nR
       phiTCorr (cranCondUserPMF p r nU) (cranCondRRHPMF p r nR)
         (fun m ↦ gammaShapeExact m p.numAntennas)
         (fun m ↦ gammaScaleExact m p.numAntennas) p.pathLossExp r t := by
-  rw [cranPhiTCorr_def, ite_eq_right_iff.mpr fun h ↦ False.elim (by omega)]
+  rw [cranPhiTCorr_def p nR nU r t, ite_eq_right_iff.mpr fun h ↦ False.elim (by omega)]
 
 /-- Concrete conditional characteristic function $\phi_{P_{U'}}(t \mid n_R, n_U)$ of
 $P_{U'} = P_U - \theta P_{I_1}$ on `CRANParameters` (`main.tex` Proposition 4, eq. (14),
-`\label{SandT}`). -/
+line 366). -/
 def cranPhiPUPrime (p : CRANParameters) (θ : ℝ) (nR nU : ℕ) (t : ℝ) : ℂ :=
   (∫ r in p.exclRadius..p.coopRadius,
     usefulLinkCF p.numAntennas p.pathLossExp r t * cranPhiTCorr p nR nU r (-θ * t) *
@@ -891,7 +892,7 @@ theorem cranPhiPUPrime_def (p : CRANParameters) (θ : ℝ) (nR nU : ℕ) (t : �
     cranPhiPUPrime p θ nR nU t =
       (∫ r in p.exclRadius..p.coopRadius,
         usefulLinkCF p.numAntennas p.pathLossExp r t * cranPhiTCorr p nR nU r (-θ * t) *
-          ((2 * r / (p.coopRadius ^ 2 - p.exclRadius ^ 2) : ℝ) : ℂ)) ^ nR := rfl
+          ((2 * r / (p.coopRadius ^ 2 - p.exclRadius ^ 2) : ℝ) : ℂ)) ^ nR := by rfl
 
 /-- Concrete probability law for the inner interference $P_{I_1, i}$ generated by one serving RRH
 at distance $r \in [r_0, r_1]$ conditioned on $(n_R, n_U)$ with $n_R \ge 1$ (totalized to
@@ -912,7 +913,7 @@ theorem cranCondInterfRRHMeasure_def (p : CRANParameters) (nR nU : ℕ) (r : ℝ
           (condInterfPerUserMeasure (cranCondRRHPMF p r nR)
             (fun m ↦ gammaShapeExact m p.numAntennas)
             (fun m ↦ gammaScaleExact m p.numAntennas) p.pathLossExp r)
-      else Measure.dirac 0 := rfl
+      else Measure.dirac 0 := by rfl
 
 /-- Concrete conditional probability law for $P_{U'} = P_U - \theta P_{I_1}$ given $(n_R, n_U)$
 on `CRANParameters` (`main.tex` Proposition 4, eq. (14)). -/
@@ -924,7 +925,7 @@ def cranCondUsefulDiffMeasure (p : CRANParameters) (θ : ℝ) (nR nU : ℕ) : Me
 theorem cranCondUsefulDiffMeasure_def (p : CRANParameters) (θ : ℝ) (nR nU : ℕ) :
     cranCondUsefulDiffMeasure p θ nR nU =
       condTotalUsefulDiffMeasure p.exclRadius p.coopRadius p.numAntennas p.pathLossExp θ
-        (cranCondInterfRRHMeasure p nR nU) nR := rfl
+        (cranCondInterfRRHMeasure p nR nU) nR := by rfl
 
 private lemma measurable_poissonPMF_comp {f : ℝ → ℝ} (hf : Measurable f) (k : ℕ) :
     Measurable fun r : ℝ ↦ poissonPMF (f r) k := by
@@ -1139,7 +1140,7 @@ theorem cranCondInterfRRHMeasure_Iio_zero (p : CRANParameters) (nR nU : ℕ) (r 
     rw [smul_apply, smul_eq_mul, hpow nU', mul_zero]
   · simp
 
-/-- **Proposition 4 specialized to `CRANParameters` (`\label{corr2}`, eqs. (14)–(17))**:
+/-- **Proposition 4 specialized to `CRANParameters` (`main.tex` line 362, eqs. (14)–(17))**:
 for any system parameters `p : CRANParameters`, threshold `θ : ℝ`, cooperative counts `nR nU : ℕ`,
 and frequency `t : ℝ`, the concrete conditional law `cranCondUsefulDiffMeasure p θ nR nU` is a
 probability measure (atomless whenever `1 ≤ nR`) whose characteristic function equals

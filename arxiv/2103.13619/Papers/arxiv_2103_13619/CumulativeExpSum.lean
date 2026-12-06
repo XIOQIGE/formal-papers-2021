@@ -54,8 +54,8 @@ The proof combines:
 
 ## Source correspondence
 
-- `BalancedWords4.tex`, Section 1 (Theorem 2, ``,
-  lines 106–121), Section 3 (``, lines 502–506), and Section 5 (lines 650–831):
+- `BalancedWords4.tex`, Section 1 (Theorem 2, `BalancedWords4.tex:106-121`),
+  Section 3 (Eq. (13), `BalancedWords4.tex:502-506`), and Section 5 (`BalancedWords4.tex:650-831`):
   `Papers.arxiv_2103_13619.exists_abs_one_add_sum_coprimeFracSum_sub_le`,
   `Papers.arxiv_2103_13619.exists_abs_one_add_sum_coprimeFracSum_sub_le_rpow`,
   `Papers.arxiv_2103_13619.one_add_sum_coprimeFracSum_sub_isBigO`.
@@ -1070,8 +1070,9 @@ private lemma coprimeFracSum_zero_right (m : ℕ) (t : ℝ) : coprimeFracSum m t
   intro i _ ⟨_, _, hlt⟩
   linarith [Int.fract_nonneg ((m : ℝ) * (i : ℝ) / (j : ℝ))]
 
-/-- Uniform quantitative asymptotic formula for the cumulative coprime-fraction box count:
-there exists an absolute constant $C > 0$ such that for all integers $n \ge 2$ and all
+/-- **Theorem 2, part 1 cumulative sum (`BalancedWords4.tex:106-110`, sharpened to
+$(\log n)^3`)**: uniform quantitative asymptotic formula for the cumulative coprime-fraction box
+count: there exists an absolute constant $C > 0$ such that for all integers $n \ge 2$ and all
 $t, u \in [0, 1]$,
 $$\left|\left(1 + \sum_{m=1}^{n} A(m, t, u)\right) - \frac{t u}{\pi^2} n^3\right| \le
 C n^2 (\log n)^3.$$ -/
@@ -1254,8 +1255,9 @@ theorem exists_abs_one_add_sum_coprimeFracSum_sub_le :
   have htri2 := abs_add_le ((1 - u) * (1 + (n : ℝ))) (Aplus - u * A1)
   linarith
 
-/-- Uniform quantitative asymptotic formula for the cumulative coprime-fraction box count with
-error $O(n^2 (\log n)^{15/2})$ for all $n \ge 2$ and $t, u \in [0, 1]$. -/
+/-- **Theorem 2, part 1 cumulative sum (`BalancedWords4.tex:106-110`)**: uniform quantitative
+asymptotic formula for the cumulative coprime-fraction box count with error
+$O(n^2 (\log n)^{15/2})$ for all $n \ge 2$ and $t, u \in [0, 1]$. -/
 theorem exists_abs_one_add_sum_coprimeFracSum_sub_le_rpow :
     ∃ C > (0 : ℝ), ∀ (n : ℕ), 2 ≤ n → ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ u ∈ Set.Icc (0 : ℝ) 1,
       |((1 + ∑ m ∈ Finset.Icc 1 n, coprimeFracSum m t u : ℕ) : ℝ) -
@@ -1285,8 +1287,8 @@ theorem exists_abs_one_add_sum_coprimeFracSum_sub_le_rpow :
     _ ≤ C * (n : ℝ) ^ 2 * (32 * (Real.log (n : ℝ)) ^ (15 / 2 : ℝ)) := by gcongr
     _ = (32 * C) * (n : ℝ) ^ 2 * (Real.log (n : ℝ)) ^ (15 / 2 : ℝ) := by ring
 
-/-- Asymptotic `BigO` formulation of the cumulative coprime-fraction box count for any fixed
-$t, u \in [0, 1]$:
+/-- **Theorem 2, part 1 cumulative sum (`BalancedWords4.tex:106-110`)**: asymptotic `BigO`
+formulation of the cumulative coprime-fraction box count for any fixed $t, u \in [0, 1]$:
 $$(1 + \sum_{m=1}^{n} A(m, t, u)) - \frac{t u}{\pi^2} n^3 = O\bigl(n^2 (\log n)^{15/2}\bigr).$$ -/
 theorem one_add_sum_coprimeFracSum_sub_isBigO {t u : ℝ}
     (ht : t ∈ Set.Icc (0 : ℝ) 1) (hu : u ∈ Set.Icc (0 : ℝ) 1) :

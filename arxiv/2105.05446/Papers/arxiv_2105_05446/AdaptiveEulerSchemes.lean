@@ -14,7 +14,7 @@ module
 public import PaperLib.NumericalAnalysis.TimeIntegration.RungeKutta
 public import Papers.arxiv_2105_05446.ImqRbfInterpolation
 public import Papers.arxiv_2105_05446.IqRbfInterpolation
-public import Papers.arxiv_2105_05446.RBFInterpolation
+import Papers.arxiv_2105_05446.RBFInterpolation
 
 /-!
 # IVP Mesh and One-Step Adaptive RBF Euler Schemes (`arXiv:2105.05446`)

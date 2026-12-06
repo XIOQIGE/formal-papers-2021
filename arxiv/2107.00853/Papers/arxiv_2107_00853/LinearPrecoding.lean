@@ -66,10 +66,10 @@ Troshin, Yudakov, and Zaev (`arXiv:2107.00853v6`).
 
 Corresponds to `interacttfssample_cond.tex` (`arXiv:2107.00853v6`):
 - Section 2.2.1 (lines 479–495): MRT precoding, output form, and real signal trace optimality.
-- Section 2.2.2 (`\eqref{Zero-Forcing}`, lines 501–532): ZF precoding,
-  interference cancellation, and diagonal scaling invariance (`theorem_ZF`).
-- Section 2.2.3 (`\eqref{RZF}`, `\eqref{J}`, lines 536–587): RZF positive
-  definiteness, dual form, and completing-the-square optimality and uniqueness (`theorem_RZF`,
+- Section 2.2.2 (Eq. (28), lines 501–532): ZF precoding,
+  interference cancellation, and diagonal scaling invariance (Theorem 2.6).
+- Section 2.2.3 (Eqs. (31), (33), lines 536–587): RZF positive
+  definiteness, dual form, and completing-the-square optimality and uniqueness (Theorem 2.7,
   updated from `F` to `V` in `v6`).
 
 ## Formalization notes
@@ -80,7 +80,7 @@ matrices rather than total-power normalized
 precoders.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2107_00853
 
@@ -138,6 +138,7 @@ end ChannelBridge
 section MRT
 
 /-- Unnormalized Maximum Ratio Transmission (MRT) precoding matrix `W_MRT^0(V) = Vᴴ`. -/
+@[expose]
 def mrtMatrix {ιL : Type*} {T : ℕ} (V : Matrix ιL (Fin T) ℂ) : Matrix (Fin T) ιL ℂ :=
   Vᴴ
 
@@ -151,6 +152,7 @@ theorem mrtMatrix_apply {ιL : Type*} {T : ℕ} (V : Matrix ιL (Fin T) ℂ) (t 
     mrtMatrix V t l = star (V l t) := rfl
 
 /-- Total-power normalized MRT precoding matrix `W_MRT(V) = μ Vᴴ`. -/
+@[expose]
 noncomputable def mrtPrecoder {ιL : Type*} [Fintype ιL] {T : ℕ}
     (V : Matrix ιL (Fin T) ℂ) (P : ℝ) : Matrix (Fin T) ιL ℂ :=
   totalPowerNormalize (mrtMatrix V) P
@@ -167,6 +169,7 @@ theorem mrtPrecoder_apply {ιL : Type*} [Fintype ιL] {T : ℕ}
     mrtPrecoder V P t l = (totalPowerScale (mrtMatrix V) P : ℂ) * star (V l t) := rfl
 
 /-- Per-antenna normalized MRT precoding matrix. -/
+@[expose]
 noncomputable def mrtPerAntennaPrecoder {ιL : Type*} [Fintype ιL] {T : ℕ} [NeZero T]
     (V : Matrix ιL (Fin T) ℂ) (P : ℝ) : Matrix (Fin T) ιL ℂ :=
   perAntennaNormalize (mrtMatrix V) P
@@ -245,7 +248,7 @@ theorem re_trace_mul_mrtPrecoder_le {ιL : Type*} [Fintype ιL] {T : ℕ}
   exact hBound.trans_eq hMRT.symm
 
 /-- In the single-user case (`K = 1`) with row-orthonormal `V` (`V * Vᴴ = 1`), total-power
-normalized MRT precoding `mrtPrecoder V P` achieves `conjEffSINR = suSINR` (`\eqref{SU SINR}`). -/
+normalized MRT precoding `mrtPrecoder V P` achieves `conjEffSINR = suSINR` (Eq. (22)). -/
 theorem singleUser_conjEffSINR_mrtPrecoder_eq_suSINR {T : ℕ} {L : Fin 1 → ℕ}
     (V : Matrix (Σ k : Fin 1, Fin (L k)) (Fin T) ℂ)
     (s : (Σ k : Fin 1, Fin (L k)) → ℝ) (σ P : ℝ)
@@ -273,6 +276,7 @@ end MRT
 section ZF
 
 /-- Unnormalized Zero-Forcing (ZF) precoding matrix `W_ZF^0(V) = Vᴴ (V Vᴴ)⁻¹`. -/
+@[expose]
 noncomputable def zfMatrix {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     (V : Matrix ιL (Fin T) ℂ) : Matrix (Fin T) ιL ℂ :=
   Vᴴ * (V * Vᴴ)⁻¹
@@ -289,6 +293,7 @@ theorem zfMatrix_apply {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     zfMatrix V t l = (Vᴴ * (V * Vᴴ)⁻¹) t l := rfl
 
 /-- Total-power normalized ZF precoding matrix `W_ZF(V) = μ Vᴴ (V Vᴴ)⁻¹`. -/
+@[expose]
 noncomputable def zfPrecoder {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     (V : Matrix ιL (Fin T) ℂ) (P : ℝ) : Matrix (Fin T) ιL ℂ :=
   totalPowerNormalize (zfMatrix V) P
@@ -305,6 +310,7 @@ theorem zfPrecoder_apply {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     zfPrecoder V P t l = (totalPowerScale (zfMatrix V) P : ℂ) * zfMatrix V t l := rfl
 
 /-- Per-antenna normalized ZF precoding matrix. -/
+@[expose]
 noncomputable def zfPerAntennaPrecoder {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     [NeZero T] (V : Matrix ιL (Fin T) ℂ) (P : ℝ) : Matrix (Fin T) ιL ℂ :=
   perAntennaNormalize (zfMatrix V) P
@@ -433,7 +439,7 @@ theorem perAntennaNormalize_zfMatrix_diag_mul {ιL : Type*} [Fintype ιL] [Decid
 
 /-- In the single-user case (`K = 1`) with row-orthonormal `V` (`V * Vᴴ = 1`), total-power
 normalized ZF precoding `zfPrecoder V P` coincides with `mrtPrecoder V P` and achieves
-`conjEffSINR = suSINR` (`\eqref{SU SINR}`). -/
+`conjEffSINR = suSINR` (Eq. (22)). -/
 theorem singleUser_conjEffSINR_zfPrecoder_eq_suSINR {T : ℕ} {L : Fin 1 → ℕ}
     (V : Matrix (Σ k : Fin 1, Fin (L k)) (Fin T) ℂ)
     (s : (Σ k : Fin 1, Fin (L k)) → ℝ) (σ P : ℝ)
@@ -454,6 +460,7 @@ section RZF
 
 /-- Unnormalized Regularized Zero-Forcing (RZF) precoding matrix
 `W_RZF^0(V, λ) = Vᴴ (V Vᴴ + λ I)⁻¹`. -/
+@[expose]
 noncomputable def rzfMatrix {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     (V : Matrix ιL (Fin T) ℂ) (lam : ℝ) : Matrix (Fin T) ιL ℂ :=
   Vᴴ * (V * Vᴴ + (lam : ℂ) • (1 : Matrix ιL ιL ℂ))⁻¹
@@ -470,6 +477,7 @@ theorem rzfMatrix_apply {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     rzfMatrix V lam t l = (Vᴴ * (V * Vᴴ + (lam : ℂ) • (1 : Matrix ιL ιL ℂ))⁻¹) t l := rfl
 
 /-- Total-power normalized RZF precoding matrix `W_RZF(V, λ) = μ Vᴴ (V Vᴴ + λ I)⁻¹`. -/
+@[expose]
 noncomputable def rzfPrecoder {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     (V : Matrix ιL (Fin T) ℂ) (lam P : ℝ) : Matrix (Fin T) ιL ℂ :=
   totalPowerNormalize (rzfMatrix V lam) P
@@ -487,6 +495,7 @@ theorem rzfPrecoder_apply {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ
   rfl
 
 /-- Per-antenna normalized RZF precoding matrix. -/
+@[expose]
 noncomputable def rzfPerAntennaPrecoder {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     [NeZero T] (V : Matrix ιL (Fin T) ℂ) (lam P : ℝ) : Matrix (Fin T) ιL ℂ :=
   perAntennaNormalize (rzfMatrix V lam) P
@@ -556,7 +565,8 @@ theorem rzfMatrix_eq_inv_mul {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : 
     _ = B⁻¹ * Vᴴ * (A * A⁻¹) := by simp only [Matrix.mul_assoc]
     _ = B⁻¹ * Vᴴ := by rw [Matrix.mul_nonsing_inv A hA, Matrix.mul_one]
 
-/-- Regularized least-squares objective `J(W) = ‖F W - I‖^2 + λ ‖W‖^2` (`\eqref{J}`). -/
+/-- Regularized least-squares objective `J(W) = ‖F W - I‖^2 + λ ‖W‖^2` (Eq. (33)). -/
+@[expose]
 noncomputable def rzfObjective {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     (F : Matrix ιL (Fin T) ℂ) (W : Matrix (Fin T) ιL ℂ) (lam : ℝ) : ℝ :=
   ‖F * W - (1 : Matrix ιL ιL ℂ)‖ ^ 2 + lam * ‖W‖ ^ 2

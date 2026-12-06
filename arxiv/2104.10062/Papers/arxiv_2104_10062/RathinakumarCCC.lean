@@ -11,9 +11,10 @@ module
 
 public import Papers.arxiv_2104_10062.Correlation
 public import Papers.arxiv_2104_10062.GeneralizedBoolean
-public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-public import Mathlib.Data.Fintype.Pi
-public import Mathlib.Data.Fintype.Sum
+public import PaperLib.InformationTheory.Coding.ComplementaryCode.MultivariablePhase
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Data.Fintype.Sum
 
 /-!
 # Complex Sequences of Generalized Boolean Functions and Lemma 1 (CCC Construction)
@@ -28,7 +29,8 @@ with Flexible Lengths"* (`arXiv:2104.10062v1`).
 ## Main declarations
 
 - `Papers.arxiv_2104_10062.omegaReal`, `Papers.arxiv_2104_10062.omegaZMod`: complex
-  root-of-unity phase map $\omega_q^x = \exp(2\pi i x / q)$ for real and $\mathbb{Z}_q$ exponents.
+  root-of-unity phase map $\omega_q^x = \exp(2\pi i x / q)$ for real and $\mathbb{Z}_q$ exponents,
+  agreeing with `PaperLib.InformationTheory.rootOfUnity` for $q > 0$ (`omegaZMod_eq_rootOfUnity`).
 - `Papers.arxiv_2104_10062.psiGBF`, `Papers.arxiv_2104_10062.psiGBFCode`: complex sequence
   $\psi(f) = (\omega_q^{f_0}, \dots, \omega_q^{f_{2^m-1}})$ and code map $\psi(\mathcal{C})$
   (Section II-A, lines 334–342).
@@ -50,7 +52,7 @@ with Flexible Lengths"* (`arXiv:2104.10062v1`).
   $\{\psi(C_t), \psi^*(\bar{C}_t) : 0 \le t < 2^k\}$ forms a $(2^{k+1}, 2^{k+1}, 2^m)\text{-CCC}$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_10062
 
@@ -64,12 +66,26 @@ noncomputable def omegaReal (q : ℕ) (x : ℝ) : ℂ :=
   Complex.exp (2 * Real.pi * Complex.I * (x : ℂ) / (q : ℂ))
 
 lemma omegaReal_def (q : ℕ) (x : ℝ) :
-    omegaReal q x = Complex.exp (2 * Real.pi * Complex.I * (x : ℂ) / (q : ℂ)) := rfl
+    omegaReal q x = Complex.exp (2 * Real.pi * Complex.I * (x : ℂ) / (q : ℂ)) := by
+  rw [omegaReal]
 
 /-- Complex root of unity $\omega_q^a = \exp(2\pi i a / q)$ for $a \in \mathbb{Z}_q$ (Section II-A,
 line 335). -/
 noncomputable def omegaZMod (q : ℕ) (a : ZMod q) : ℂ :=
   omegaReal q (a.val : ℝ)
+
+lemma omegaZMod_def (q : ℕ) (a : ZMod q) :
+    omegaZMod q a = omegaReal q (a.val : ℝ) := by
+  rw [omegaZMod]
+
+/-- For $q > 0$, `omegaZMod q` agrees with `PaperLib.InformationTheory.rootOfUnity q`. -/
+theorem omegaZMod_eq_rootOfUnity {q : ℕ} (hq : 0 < q) (a : ZMod q) :
+    omegaZMod q a = PaperLib.InformationTheory.rootOfUnity q hq a := by
+  have : NeZero q := ⟨Nat.ne_of_gt hq⟩
+  have hcast : ((a.val : ℤ) : ZMod q) = a := by simp
+  conv_rhs => rw [← hcast, PaperLib.InformationTheory.rootOfUnity_intCast hq (a.val : ℤ)]
+  rw [omegaZMod, omegaReal]
+  simp only [Complex.ofReal_natCast, Int.cast_natCast]
 
 @[simp]
 lemma omegaReal_zero (q : ℕ) : omegaReal q 0 = 1 := by simp [omegaReal]
@@ -184,7 +200,8 @@ noncomputable def psiGBF {m q : ℕ} (f : GeneralizedBooleanFunction m q) : Fin 
 
 @[simp]
 lemma psiGBF_apply {m q : ℕ} (f : GeneralizedBooleanFunction m q) (r : Fin (2 ^ m)) :
-    psiGBF f r = omegaZMod q (f (binaryVec r)) := rfl
+    psiGBF f r = omegaZMod q (f (binaryVec r)) := by
+  rw [psiGBF]
 
 /-- Code $\psi(\mathcal{C}) = (\psi(g_1), \dots, \psi(g_M))$ associated to an indexed family of GBFs
 (Section II-A, line 341). -/
@@ -195,13 +212,20 @@ noncomputable def psiGBFCode {ι : Type*} {m q : ℕ}
 @[simp]
 lemma psiGBFCode_apply {ι : Type*} {m q : ℕ}
     (C : ι → GeneralizedBooleanFunction m q) (ν : ι) (r : Fin (2 ^ m)) :
-    psiGBFCode C ν r = psiGBF (C ν) r := rfl
+    psiGBFCode C ν r = psiGBF (C ν) r := by
+  rw [psiGBFCode]
 
 /-- Natural-number dot-product expression $(\mathbf{d} + \mathbf{t}) \cdot \mathbf{x} + d x_\gamma$
 for $C_t$ (Equation (6)). -/
 def ctDotNat {m k : ℕ} (j : Fin k → Fin m) (γ : Fin m)
     (t d : Fin k → ZMod 2) (d₀ : ZMod 2) (x : Fin m → ZMod 2) : ℕ :=
   (∑ α : Fin k, ((d α).val + (t α).val) * (x (j α)).val) + d₀.val * (x γ).val
+
+lemma ctDotNat_def {m k : ℕ} (j : Fin k → Fin m) (γ : Fin m)
+    (t d : Fin k → ZMod 2) (d₀ : ZMod 2) (x : Fin m → ZMod 2) :
+    ctDotNat j γ t d d₀ x =
+      (∑ α : Fin k, ((d α).val + (t α).val) * (x (j α)).val) + d₀.val * (x γ).val := by
+  rw [ctDotNat]
 
 /-- Natural-number dot-product expression $(\mathbf{d} + \mathbf{t}) \cdot \bar{\mathbf{x}} +
 \bar{d} x_\gamma$ for $\bar{C}_t$ (Equation (7)). -/
@@ -221,7 +245,8 @@ def gbfCtFunc {m q k : ℕ} (f : GeneralizedBooleanFunction m q) (j : Fin k → 
 lemma gbfCtFunc_apply {m q k : ℕ} (f : GeneralizedBooleanFunction m q) (j : Fin k → Fin m)
     (γ : Fin m) (t d : Fin k → ZMod 2) (d₀ : ZMod 2) (x : Fin m → ZMod 2) :
     gbfCtFunc f j γ t d d₀ x =
-      f x + ((q / 2 : ℕ) : ZMod q) * (ctDotNat j γ t d d₀ x : ZMod q) := rfl
+      f x + ((q / 2 : ℕ) : ZMod q) * (ctDotNat j γ t d d₀ x : ZMod q) := by
+  rw [gbfCtFunc]
 
 /-- Constituent GBF $g^{\mathbf{d}, \mathbf{t}, d} = \tilde{f} + \frac{q}{2}\big((\mathbf{d} +
 \mathbf{t}) \cdot \bar{\mathbf{x}} + \bar{d} x_\gamma\big)$ of code $\bar{C}_t$ in Lemma 1
@@ -234,7 +259,8 @@ def gbfCtBarFunc {m q k : ℕ} (f : GeneralizedBooleanFunction m q) (j : Fin k �
 lemma gbfCtBarFunc_apply {m q k : ℕ} (f : GeneralizedBooleanFunction m q) (j : Fin k → Fin m)
     (γ : Fin m) (t d : Fin k → ZMod 2) (d₀ : ZMod 2) (x : Fin m → ZMod 2) :
     gbfCtBarFunc f j γ t d d₀ x =
-      gbfReversal f x + ((q / 2 : ℕ) : ZMod q) * (ctBarDotNat j γ t d d₀ x : ZMod q) := rfl
+      gbfReversal f x + ((q / 2 : ℕ) : ZMod q) * (ctBarDotNat j γ t d d₀ x : ZMod q) := by
+  rw [gbfCtBarFunc]
 
 /-- Complementary code $C_t$ of $2^{k+1}$ constituent GBFs indexed by
 $(\mathbf{d}, d) \in \mathbb{Z}_2^k \times \mathbb{Z}_2$ for $0 \le t < 2^k$ (Equation (6)). -/
@@ -242,11 +268,23 @@ def codeCt {m q k : ℕ} (f : GeneralizedBooleanFunction m q) (j : Fin k → Fin
     (t : Fin (2 ^ k)) : ((Fin k → ZMod 2) × ZMod 2) → GeneralizedBooleanFunction m q :=
   fun pair ↦ gbfCtFunc f j γ (binaryVec t) pair.1 pair.2
 
+@[simp]
+lemma codeCt_apply {m q k : ℕ} (f : GeneralizedBooleanFunction m q) (j : Fin k → Fin m)
+    (γ : Fin m) (t : Fin (2 ^ k)) (pair : (Fin k → ZMod 2) × ZMod 2) :
+    codeCt f j γ t pair = gbfCtFunc f j γ (binaryVec t) pair.1 pair.2 := by
+  rw [codeCt]
+
 /-- Complementary code $\bar{C}_t$ of $2^{k+1}$ constituent GBFs indexed by
 $(\mathbf{d}, d) \in \mathbb{Z}_2^k \times \mathbb{Z}_2$ for $0 \le t < 2^k$ (Equation (7)). -/
 def codeCtBar {m q k : ℕ} (f : GeneralizedBooleanFunction m q) (j : Fin k → Fin m) (γ : Fin m)
     (t : Fin (2 ^ k)) : ((Fin k → ZMod 2) × ZMod 2) → GeneralizedBooleanFunction m q :=
   fun pair ↦ gbfCtBarFunc f j γ (binaryVec t) pair.1 pair.2
+
+@[simp]
+lemma codeCtBar_apply {m q k : ℕ} (f : GeneralizedBooleanFunction m q) (j : Fin k → Fin m)
+    (γ : Fin m) (t : Fin (2 ^ k)) (pair : (Fin k → ZMod 2) × ZMod 2) :
+    codeCtBar f j γ t pair = gbfCtBarFunc f j γ (binaryVec t) pair.1 pair.2 := by
+  rw [codeCtBar]
 
 /-! ### Character Orthogonality on $\mathbb{Z}_2$ and $\mathbb{Z}_2^k$ -/
 
@@ -664,7 +702,9 @@ theorem codeCrossCorr_psiGBFCode_codeCt_zero {m q k l : ℕ}
   simp only [Equiv.apply_symm_apply, Finset.sum_const, Finset.card_univ, Fintype.card_fun,
     ZMod.card, Fintype.card_fin, nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat, ← Finset.mul_sum]
   rw [sum_vec_zmod2_pow_neg_one (binaryVec t) (binaryVec t')]
-  have hiff : binaryVec t = binaryVec t' ↔ t = t' := (binaryVecEquiv k).injective.eq_iff
+  have hiff : binaryVec t = binaryVec t' ↔ t = t' := by
+    simp only [← binaryVecEquiv_apply]
+    exact (binaryVecEquiv k).injective.eq_iff
   by_cases h : t = t'
   · subst h; simp only [ite_true]
     have hkl : (2 : ℂ) ^ l * (2 : ℂ) ^ k = (2 : ℂ) ^ m := by
@@ -710,6 +750,8 @@ theorem codeCrossCorr_psiGBFCode_codeCt_ne_zero {m q k l : ℕ}
     · simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, vecToNat_binaryVec] at hp ⊢
       exact ⟨hp.1, hp.2⟩
     · rcases p₁ with ⟨a₁, b₁⟩; rcases p₂ with ⟨a₂, b₂⟩; injection h with h1 h2
+      rw [← binaryVecEquiv_apply a₁, ← binaryVecEquiv_apply a₂] at h1
+      rw [← binaryVecEquiv_apply b₁, ← binaryVecEquiv_apply b₂] at h2
       exact Prod.ext ((binaryVecEquiv m).injective h1) ((binaryVecEquiv m).injective h2)
     · rcases q_pair with ⟨x, y⟩
       simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hq_pair
@@ -909,7 +951,7 @@ noncomputable def lemma1CodeSet {m q k : ℕ}
     else
       conjCode (psiGBFCode (codeCtBar f j γ ⟨μ.val - 2 ^ k, sub_two_pow_lt μ⟩)) pair
 
-/-- **Lemma 1** (`\label{lemma3}`, Section II-A, lines 343–375):
+/-- **Lemma 1** (Section II-A, lines 343–375):
 If $f : \mathbb{Z}_2^m \to \mathbb{Z}_q$ is a second-order GBF satisfying the path-after-deletion
 condition of Lemma 1, then $\{\psi(C_t), \psi^*(\bar{C}_t) : 0 \le t < 2^k\}$ forms a
 $(2^{k+1}, 2^{k+1}, 2^m)\text{-CCC}$. -/

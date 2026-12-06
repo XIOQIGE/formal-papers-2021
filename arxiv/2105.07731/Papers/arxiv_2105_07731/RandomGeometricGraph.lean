@@ -54,13 +54,13 @@ of the $k$-hop path count under fixed per-lens sample counts (`arXiv:2105.07731v
   `prob_fixedLensSampleMeasure_kHopCount_eq`, `integral_fixedLensSampleMeasure_pow_kHopCount`.
 
 ## Source correspondence (`1d.tex`, `arXiv:2105.07731v1`)
-- `\label{sec:1drgg}`, lines 224–239, 300–306, 527: `rggVertexSet`, `vZero`, `vOne`, `rgg1d`,
+- Section 3.1 (`1d.tex:224-239, 300-306, 527`): `rggVertexSet`, `vZero`, `vOne`, `rgg1d`,
   `kHopPaths`, `kHopCount`, `kHopPaths_eq_empty_of_le`, `kHopCount_eq_zero_of_le`,
   `oneHopCount_eq`, `oneHopCount_at_one`.
-- `\label{e:range1}`, `\label{e:width}`, lines 527–546: `lens`, `lens_eq_Ioo`,
-  `lens_subset_Ioo_zero_one`, `volume_lens`, `volume_real_lens`, `lens_lt_of_lt`,
-  `kHopPathsEquivLensChains`, `twoHopCount_eq_ncard_lens`.
-- `\label{e:janson}`, lines 552–576: `normLensCoord`, `lensSimplexCell`,
+- Section 2.2, Eq. (2.5) (`1d.tex:226-228`) and Section 4.1.1, Eq. (4.2) (`1d.tex:527-546`):
+  `lens`, `lens_eq_Ioo`, `lens_subset_Ioo_zero_one`, `volume_lens`, `volume_real_lens`,
+  `lens_lt_of_lt`, `kHopPathsEquivLensChains`, `twoHopCount_eq_ncard_lens`.
+- Section 4.1.3, Eq. (4.6) (`1d.tex:552-576`): `normLensCoord`, `lensSimplexCell`,
   `kHopCount_iUnion_range_eq_pathVolume`, `uniformLensMeasure`, `fixedLensSampleMeasure`,
   `prob_fixedLensSampleMeasure_kHopCount_eq`, `integral_fixedLensSampleMeasure_pow_kHopCount`.
 

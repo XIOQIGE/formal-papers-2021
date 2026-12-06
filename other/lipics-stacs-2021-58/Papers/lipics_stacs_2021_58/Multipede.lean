@@ -1170,7 +1170,8 @@ theorem theorem_26 {V W : Type*} [Fintype V] [Fintype W] [DecidableEq V] [Decida
       · exact isoType1Clause_mem_isoFormula (mpGa adj ω) (mpGb adj ω) (.m (eV i) (.empty _))
       · obtain ⟨⟨S, w, b⟩, hflt, rfl⟩ := Finset.mem_image.1 ht3
         obtain ⟨-, hadj_ne, hωb⟩ := Finset.mem_filter.1 hflt
-        refine type3_mem_isoFormula (mpGa adj ω) (mpGb adj ω) (by simp [mpGa, mpGb]) ?_ hadj_ne
+        refine type3_mem_isoFormula (mpGa adj ω) (mpGb adj ω) (by simp)
+          (by cases b <;> simp) (by simp [mpGa, mpGb]) ?_ hadj_ne
         by_cases hw : w = ω
         · subst hw
           have hb : b = true := hωb rfl

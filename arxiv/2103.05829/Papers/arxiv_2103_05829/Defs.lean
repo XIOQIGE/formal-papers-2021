@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xin-long Luo, Hang Xiao, "Generalized
    Continuation Newton Methods and the Trust-Region Updating Strategy for the Underdetermined
-   System", arXiv:2103.05829, https://arxiv.org/abs/2103.05829, DOI:
+   System", arXiv:2103.05829v2, https://arxiv.org/abs/2103.05829, DOI:
    https://doi.org/10.1007/s10915-021-01566-0. Original paper copyright (c) 2021 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,47 +25,48 @@ continuation Newton directions, finite-difference Jacobians, trust-region contin
 and the three discrete iterative transition systems (`Updjk1Iterate`, `ExactJacobianIterate`, and
 `Alg1LiteralIterate`) from Sections 2.2--2.4 of Xin-long Luo and Hang Xiao, *Generalized
 Continuation Newton Methods and the Trust-Region Updating Strategy for the Underdetermined System*
-(`arXiv:2103.05829`), under standard Lean axioms.
+(`arXiv:2103.05829v2`), under standard Lean axioms.
 
 ## Main declarations
 
 * Norms, Moore--Penrose pseudoinverse, and singular values:
-  `Papers.«arxiv-2103.05829».infNorm`, `Papers.«arxiv-2103.05829».clmMoorePenrose`,
-  `Papers.«arxiv-2103.05829».rowMinSingularValue`.
+  `Papers.arxiv_2103_05829.infNorm`, `Papers.arxiv_2103_05829.clmMoorePenrose`,
+  `Papers.arxiv_2103_05829.rowMinSingularValue`.
 * Continuation steps, residual norm, and finite-difference Jacobian:
-  `Papers.«arxiv-2103.05829».newtonStep`, `Papers.«arxiv-2103.05829».gcnmStep`,
-  `Papers.«arxiv-2103.05829».residualNorm`, `Papers.«arxiv-2103.05829».finiteDiffJacobian`.
+  `Papers.arxiv_2103_05829.newtonStep`, `Papers.arxiv_2103_05829.gcnmStep`,
+  `Papers.arxiv_2103_05829.residualNorm`, `Papers.arxiv_2103_05829.finiteDiffJacobian`.
 * Trust-region thresholds, ratios, and time-step update:
-  `Papers.«arxiv-2103.05829».TrustRegionThresholds`,
-  `Papers.«arxiv-2103.05829».defaultThresholds`, `Papers.«arxiv-2103.05829».modelTrustRatio`,
-  `Papers.«arxiv-2103.05829».trustRatio`, `Papers.«arxiv-2103.05829».effectiveTrustRatio`,
-  `Papers.«arxiv-2103.05829».updateDt`, `Papers.«arxiv-2103.05829».updjk1NextJac`.
+  `Papers.arxiv_2103_05829.TrustRegionThresholds`,
+  `Papers.arxiv_2103_05829.defaultThresholds`, `Papers.arxiv_2103_05829.modelTrustRatio`,
+  `Papers.arxiv_2103_05829.trustRatio`, `Papers.arxiv_2103_05829.effectiveTrustRatio`,
+  `Papers.arxiv_2103_05829.updateDt`, `Papers.arxiv_2103_05829.updjk1NextJac`.
 * Iterative transition systems:
-  `Papers.«arxiv-2103.05829».Updjk1Iterate`, `Papers.«arxiv-2103.05829».updjk1Step`,
-  `Papers.«arxiv-2103.05829».updjk1Iter`, `Papers.«arxiv-2103.05829».ExactJacobianIterate`,
-  `Papers.«arxiv-2103.05829».exactJacStep`, `Papers.«arxiv-2103.05829».exactJacIter`,
-  `Papers.«arxiv-2103.05829».Alg1LiteralIterate`, `Papers.«arxiv-2103.05829».alg1LiteralStep`,
-  `Papers.«arxiv-2103.05829».alg1LiteralIter`.
+  `Papers.arxiv_2103_05829.Updjk1Iterate`, `Papers.arxiv_2103_05829.updjk1Step`,
+  `Papers.arxiv_2103_05829.updjk1Iter`, `Papers.arxiv_2103_05829.ExactJacobianIterate`,
+  `Papers.arxiv_2103_05829.exactJacStep`, `Papers.arxiv_2103_05829.exactJacIter`,
+  `Papers.arxiv_2103_05829.Alg1LiteralIterate`, `Papers.arxiv_2103_05829.alg1LiteralStep`,
+  `Papers.arxiv_2103_05829.alg1LiteralIter`.
 
 ## Source correspondence
 
-`ptctrunle_R1.tex` (Sections 2.2--2.4):
-* `\label{SMEDAE}`, `\label{GICNM}`, `\label{GND}`: `clmMoorePenrose`, `newtonStep`, `gcnmStep`.
-* `\label{NUMHESS}`, `\label{TERMCON}`: `finiteDiffJacobian`, `infNorm`.
-* `\label{SVD}`, `\label{UBINVJ}`: `rowMinSingularValue`.
-* `\label{RHOKO}`, `\label{RHOK}`, `\label{TSK1}`: `modelTrustRatio`, `trustRatio`,
+`ptctrunle_R1.tex` (Sections 2.2--2.4, 3, and 4):
+* Eqs. (19), (20), (22) (`ptctrunle_R1.tex:466,473,525`): `clmMoorePenrose`, `newtonStep`,
+  `gcnmStep`.
+* Eqs. (29), (65) (`ptctrunle_R1.tex:641,1317`): `finiteDiffJacobian`, `infNorm`.
+* Eqs. (30), (31) (`ptctrunle_R1.tex:742,751`): `rowMinSingularValue`.
+* Eqs. (24), (26), (27) (`ptctrunle_R1.tex:559,572,583`): `modelTrustRatio`, `trustRatio`,
   `effectiveTrustRatio`, `TrustRegionThresholds`, `defaultThresholds`, `updateDt`.
-* `\label{UPDJK1}`, `\label{ALGGCNMTR}`: `updjk1NextJac`, `Updjk1Iterate`, `updjk1Step`,
-  `updjk1Iter`, `ExactJacobianIterate`, `exactJacStep`, `exactJacIter`, `Alg1LiteralIterate`,
-  `alg1LiteralStep`, `alg1LiteralIter`.
+* Eq. (28) and Algorithm 1 (`ptctrunle_R1.tex:620--624,658--723`): `updjk1NextJac`,
+  `Updjk1Iterate`, `updjk1Step`, `updjk1Iter`, `ExactJacobianIterate`, `exactJacStep`,
+  `exactJacIter`, `Alg1LiteralIterate`, `alg1LiteralStep`, `alg1LiteralIter`.
 
 ## Formalization notes
 
-Algorithm 1 (`\label{ALGGCNMTR}`) nests the Jacobian refresh test `|1 - \rho_k| > \eta_1` inside
-`if (flag_success_trialstep == 1)`, whereas Eq. `\eqref{UPDJK1}` refreshes `J_{k+1} = J(x_{k+1})`
-unconditionally whenever `|1 - \rho_k| > \eta_1`. Both transition rules (`Alg1LiteralIterate` and
-`Updjk1Iterate`) and the non-freezing rule (`ExactJacobianIterate`) are defined here; see
-`README.md#formalization-notes` and `GlobalConvergence.lean`.
+Algorithm 1 (`ptctrunle_R1.tex:682--695`) nests the Jacobian refresh test `|1 - ρ_k| > η_1` inside
+`if (flag_success_trialstep == 1)`, whereas Eq. (28) (`ptctrunle_R1.tex:620--624`) refreshes
+`J_{k+1} = J(x_{k+1})` unconditionally whenever `|1 - ρ_k| > η_1`. Both transition rules
+(`Alg1LiteralIterate` and `Updjk1Iterate`) and the non-freezing rule (`ExactJacobianIterate`) are
+defined here; see `README.md#formalization-notes` and `GlobalConvergence.lean`.
 -/
 
 public section
@@ -313,15 +314,13 @@ def TrustRegionThresholds.Admissible (th : TrustRegionThresholds) : Prop :=
 theorem TrustRegionThresholds.admissible_def (th : TrustRegionThresholds) :
     th.Admissible ↔
       0 < th.etaA ∧ th.etaA ≤ 1 - th.eta2 ∧ 0 < th.eta1 ∧ th.eta1 < th.eta2 ∧ th.eta2 < 1 ∧
-        1 < th.gamma1 ∧ 0 < th.gamma2 ∧ th.gamma2 < 1 ∧ 0 < th.dt0 := by
-  rfl
+        1 < th.gamma1 ∧ 0 < th.gamma2 ∧ th.gamma2 < 1 ∧ 0 < th.dt0 := by rfl
 
 @[simp, grind =]
 theorem TrustRegionThresholds.admissible_iff (th : TrustRegionThresholds) :
     th.Admissible ↔
       0 < th.etaA ∧ th.etaA ≤ 1 - th.eta2 ∧ 0 < th.eta1 ∧ th.eta1 < th.eta2 ∧ th.eta2 < 1 ∧
-        1 < th.gamma1 ∧ 0 < th.gamma2 ∧ th.gamma2 < 1 ∧ 0 < th.dt0 := by
-  rfl
+        1 < th.gamma1 ∧ 0 < th.gamma2 ∧ th.gamma2 < 1 ∧ 0 < th.dt0 := by rfl
 
 theorem TrustRegionThresholds.Admissible.etaA_pos {th : TrustRegionThresholds}
     (hth : th.Admissible) : 0 < th.etaA := hth.1
@@ -369,13 +368,11 @@ def TrustRegionThresholds.Balanced (th : TrustRegionThresholds) : Prop :=
 
 /-- Definitional characterization of `TrustRegionThresholds.Balanced`. -/
 theorem TrustRegionThresholds.balanced_def (th : TrustRegionThresholds) :
-    th.Balanced ↔ th.Admissible ∧ 1 ≤ th.gamma1 * th.gamma2 := by
-  rfl
+    th.Balanced ↔ th.Admissible ∧ 1 ≤ th.gamma1 * th.gamma2 := by rfl
 
 @[simp, grind =]
 theorem TrustRegionThresholds.balanced_iff (th : TrustRegionThresholds) :
-    th.Balanced ↔ th.Admissible ∧ 1 ≤ th.gamma1 * th.gamma2 := by
-  rfl
+    th.Balanced ↔ th.Admissible ∧ 1 ≤ th.gamma1 * th.gamma2 := by rfl
 
 theorem TrustRegionThresholds.Balanced.admissible {th : TrustRegionThresholds}
     (hth : th.Balanced) : th.Admissible := hth.1
@@ -470,22 +467,22 @@ theorem updateDt_def (th : TrustRegionThresholds) (dt rho : ℝ) :
     updateDt th dt rho =
       if |1 - rho| ≤ th.eta1 then th.gamma1 * dt
       else if |1 - rho| < th.eta2 then dt
-      else th.gamma2 * dt := by
-  rfl
+      else th.gamma2 * dt := by rfl
 
 theorem updateDt_of_le (th : TrustRegionThresholds) (dt rho : ℝ) (h : |1 - rho| ≤ th.eta1) :
     updateDt th dt rho = th.gamma1 * dt := by
-  rw [updateDt_def, ite_eq_left h]
+  rw [updateDt_def th dt rho, ite_eq_left h]
 
 theorem updateDt_of_lt_of_lt (th : TrustRegionThresholds) (dt rho : ℝ)
     (h1 : th.eta1 < |1 - rho|) (h2 : |1 - rho| < th.eta2) :
     updateDt th dt rho = dt := by
-  rw [updateDt_def, ite_eq_right (not_le.mpr h1), ite_eq_left h2]
+  rw [updateDt_def th dt rho, ite_eq_right (not_le.mpr h1), ite_eq_left h2]
 
 theorem updateDt_of_ge (th : TrustRegionThresholds) (dt rho : ℝ)
     (h12 : th.eta1 < th.eta2) (h : th.eta2 ≤ |1 - rho|) :
     updateDt th dt rho = th.gamma2 * dt := by
-  rw [updateDt_def, ite_eq_right (not_le.mpr (h12.trans_le h)), ite_eq_right (not_lt.mpr h)]
+  rw [updateDt_def th dt rho, ite_eq_right (not_le.mpr (h12.trans_le h)),
+    ite_eq_right (not_lt.mpr h)]
 
 /-- `updateDt` preserves strict positivity of `dt` for admissible thresholds. -/
 theorem updateDt_pos {th : TrustRegionThresholds} (hth : th.Admissible) {dt : ℝ} (hdt : 0 < dt)
@@ -564,8 +561,7 @@ theorem updjk1NextJac_def {m n : ℕ}
     (Jcur : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (xNext : EuclideanSpace ℝ (Fin n)) (rho : ℝ) :
     updjk1NextJac Jac th Jcur xNext rho =
-      if |1 - rho| ≤ th.eta1 then Jcur else Jac xNext := by
-  rfl
+      if |1 - rho| ≤ th.eta1 then Jcur else Jac xNext := by rfl
 
 end ThresholdsAndRatios
 
@@ -919,8 +915,7 @@ theorem alg1LiteralEffJac_def {m n : ℕ}
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (th : TrustRegionThresholds) (st : Alg1LiteralIterate m n) :
     alg1LiteralEffJac Jac th st =
-      if st.flag ∧ th.eta1 < |1 - st.rho| then Jac st.x else st.jac := by
-  rfl
+      if st.flag ∧ th.eta1 < |1 - st.rho| then Jac st.x else st.jac := by rfl
 
 /-- Effective Newton direction selected at the start of a literal loop iteration: computes
 `newtonStep (alg1LiteralEffJac Jac th st) (F st.x)` when `st.flag = true`, and reuses
@@ -939,8 +934,7 @@ theorem alg1LiteralEffDir_def {m n : ℕ}
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (th : TrustRegionThresholds) (st : Alg1LiteralIterate m n) :
     alg1LiteralEffDir F Jac th st =
-      if st.flag then newtonStep (alg1LiteralEffJac Jac th st) (F st.x) else st.newtonDir := by
-  rfl
+      if st.flag then newtonStep (alg1LiteralEffJac Jac th st) (F st.x) else st.newtonDir := by rfl
 
 /-- Single pass of the literal pseudocode `while` loop, stopping as a fixed point when
 `st.flag = true` and `F st.x = 0`. -/

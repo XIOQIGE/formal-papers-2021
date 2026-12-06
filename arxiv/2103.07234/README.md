@@ -8,7 +8,7 @@ The notes below record mathematical discrepancies identified during the formaliz
 
 ### 1. Joint Network STP vs. Arithmetic Mean of Per-Node Success Probabilities
 
-- **Source location**: Abstract, Section I, and Section III, Equations (5), (7), (13), (15), and (16).
+- **Source location**: Abstract (`main.tex:436`), Section I (`main.tex:482`), and Section III, Equations (5), (7), (13), (15), and (16) (`main.tex:543-546, 555-561, 598-602, 618-625, 638-649`).
 - **Note**: The prose defines the network successful transmission probability (STP) as the probability of the event that *both* cache nodes $\mathrm{C}_1$ and $\mathrm{C}_2$ decode their intended packets correctly, namely $\Pr(\mathrm{ST}) = \Pr(E_1 \cap E_2)$, and the simulation curves in Section IV (Figs. 3–5) evaluate the product $\Pr(E_1)\Pr(E_2)$ across the two independent server-to-cache links. However, the displayed formulas in Equations (5), (7), (13), (15), and (16) write the arithmetic average $\frac{1}{2}(\Pr(E_1) + \Pr(E_2))$ instead of $\Pr(E_1)\Pr(E_2)$.
 - **Counterexample**: Under Method 4 on the paper's benchmark parameters `paperBenchmark` ($\lambda_1 = 1$, $\lambda_2 = 0.1$, $P = 10$, $R = \tilde{R} = 1$) with the feasible corner rate allocation `(R₁, R₂, R̃₁, R̃₂) = (2, 0, 0, 2)` and power split $\alpha = 1/2$, the individual node decoding probabilities are $p_1 = \exp(-(e^2 - 1)/10) \in (0, 1)$ and $p_2 = \exp(-(e^2 - 1)/100) \in (0, 1)$, so $p_1 p_2 < \frac{1}{2}(p_1 + p_2)$ strictly (`exists_method4JointStp_lt_method4AvgStp` and `exists_method4JointStp_ne_method4AvgStp` in [Errata.lean](Papers/arxiv_2103_07234/Errata.lean)).
 - **Formalized statement**: By independence of $(g_1^{\mathrm{LT}}, g_1^{\mathrm{HT}})$ and $(g_2^{\mathrm{LT}}, g_2^{\mathrm{HT}})$, the joint network STP is $\Pr(E_1 \cap E_2) = \Pr(E_1)\Pr(E_2)$ (`probReal_inter_cache1_cache2` in [SystemModel.lean](Papers/arxiv_2103_07234/SystemModel.lean), and `method1JointStp_eq_mul`, `method2JointStp_eq_mul`, `method3JointStp_eq_mul`, and `method4JointStp_eq_mul` in [DecodingMethods.lean](Papers/arxiv_2103_07234/DecodingMethods.lean)).
@@ -17,10 +17,10 @@ The notes below record mathematical discrepancies identified during the formaliz
 
 ### 2. Non-Independence of Same-Node Decoding Events in Methods 1 and 3
 
-- **Source location**: Section III.A, Equation (7), and Section III.C, Equation (15).
+- **Source location**: Section III.A, Equation (7) (`main.tex:555-561`), and Section III.C, Equation (15) (`main.tex:618-625`).
 - **Note**: In Method 1 (Equation (7)), node $\mathrm{C}_1$ succeeds if and only if it decodes the interfering sub-packet $\tilde{X}_1$ via MRC (event $A_1$, probability $\eta_1$) and subsequently decodes $X$ after SIC (event $B_1$, probability $\gamma_1$). Equation (7) writes $\Pr(\mathrm{C}_1\text{ succeeds}) = \eta_1 \gamma_1$ (and symmetrically $\eta_2 \gamma_2$ for $\mathrm{C}_2$). Similarly, in Method 3 (Equation (15)), Equation (15) writes $\Pr(\mathrm{C}_1\text{ succeeds}) = \eta_1 \breve{\gamma}_{11} \breve{\gamma}_{12}$. Because all decoding events at node $\mathrm{C}_i$ depend on the *same* pair of channel power gains $(g_i^{\mathrm{LT}}, g_i^{\mathrm{HT}})$ and are coordinatewise non-decreasing in $(g_i^{\mathrm{LT}}, g_i^{\mathrm{HT}})$, they are positively associated rather than independent, so equality fails in general.
 - **Counterexamples**:
-  - *Method 1*: For $(\lambda_1, \lambda_2, P, R, \tilde{R}) = (1, 1, 1, \frac{1}{2}\log 3, 1)$ and the feasible allocation $(\alpha, R_1, R_2, \tilde{R}_1, \tilde{R}_2) = (\sqrt{2}/2, 0, \log 3, \log(3/2), 2 - \log(3/2))$, $B_1 \subseteq A_1$ holds almost surely on $(0, \infty)^2$, giving $\Pr(A_1 \cap B_1) = \gamma_1 > 0$, whereas $\eta_1 < 1$ because $A_1$ fails on $\{g_1^{\mathrm{LT}} < 1/4, g_1^{\mathrm{HT}} < 1/4\}$; hence $\eta_1 \gamma_1 < \Pr(A_1 \cap B_1)$ (`exists_eta1_mul_gamma1_lt_method1Cache1Prob` in [Errata.lean](Papers/arxiv_2103_07234/Errata.lean)).
+  - *Method 1*: For $(\lambda_1, \lambda_2, P, R, \tilde{R}) = (1, 1, 1, \frac{1}{2}\log 3, 1)$ and the feasible allocation $(\alpha, R_1, R_2, \tilde{R}_1, \tilde{R}_2) = (\sqrt{2}/2, 0, \log 3, \log(3/2), 2 - \log(3/2))$, $B_1 \subseteq A_1$ holds almost surely on $(0, \infty)^2$, giving $\Pr(A_1 \cap B_1) = \gamma_1 > 0$, whereas $\eta_1 < 1$ because $A_1$ fails on $\{g_1^{\mathrm{LT}} < 1/4, g_1^{\mathrm{HT}} < 1/4\}$; hence $\eta_1 \gamma_1 < \Pr(A_1 \cap B_1)$ and `method1ProductStp < method1JointStp` (`exists_eta1_mul_gamma1_lt_method1Cache1Prob` and `exists_method1ProductStp_lt_method1JointStp` in [Errata.lean](Papers/arxiv_2103_07234/Errata.lean)).
   - *Method 3*: On `paperBenchmark` with $(\alpha, R_1, R_2, \tilde{R}_1, \tilde{R}_2) = (\sqrt{2}/2, \log 2, 2 - \log 2, \log 2, 2 - \log 2)$, the LT decoding events imply the MRC events almost surely while $\eta_1 < 1$, yielding `method3ProductStp < method3JointStp` (`exists_method3ProductStp_lt_method3JointStp` in [Errata.lean](Papers/arxiv_2103_07234/Errata.lean)).
 - **Formalized statement**: By Esary–Proschan–Walkup positive association for independent random variables, $\eta_1 \gamma_1 \le \Pr(A_1 \cap B_1)$ and $\eta_1 \breve{\gamma}_{11} \breve{\gamma}_{12} \le \Pr(A_1 \cap C_{11} \cap C_{12})$ hold universally as conservative lower bounds (`eta1_mul_gamma1_le_method1Cache1Prob`, `method1ProductStp_le_method1JointStp`, and `method3ProductStp_le_method3JointStp` in [DecodingMethods.lean](Papers/arxiv_2103_07234/DecodingMethods.lean)).
 
@@ -28,7 +28,7 @@ The notes below record mathematical discrepancies identified during the formaliz
 
 ### 3. Printed Final Integral Formula for $\eta_1$
 
-- **Source location**: Section III.A, Equation (8).
+- **Source location**: Section III.A, Equation (8) (`main.tex:565-572`).
 - **Note**: In the final integral expression for $\eta_1$,
   $$\eta_1 = e^{-\frac{\lambda_1(e^{\tilde{R}_1}-1)}{P}} + \int_{\frac{\alpha^2 e^{\tilde{R}_1}-1}{\alpha^2 P}}^{\frac{e^{\tilde{R}_1}-1}{P}} e^{\lambda_1\left(y + \frac{e^{\tilde{R}_1}-1-Py}{\alpha^2 P - (1-\alpha^2)P(e^{\tilde{R}_1}-1-Py)}\right)}\,\mathrm{d}y,$$
   four algebraic omissions/transpositions appear relative to the preceding conditional-probability step:
@@ -45,7 +45,7 @@ The notes below record mathematical discrepancies identified during the formaliz
 
 ### 4. Unclamped Lower Integration Limits in $\eta_2$ (and $\bar{\gamma}_1, \bar{\gamma}_2$) and Rate-Threshold Substitution in $\gamma_2$
 
-- **Source location**: Section III.A, Equations (9) and (11), and Section III.B, Equation (14).
+- **Source location**: Section III.A, Equations (9) and (11) (`main.tex:574-577, 586-588`), and Section III.B, Equation (14) (`main.tex:604-608`).
 - **Discrepancies**:
   1. *Negative lower integration limits*: In Equation (9), when $(1 - \alpha^2) e^{R_2} < 1$, the lower integration limit $\frac{(1 - \alpha^2) e^{R_2} - 1}{(1 - \alpha^2) P}$ is strictly negative. Because the exponential density $f_{g_2}(y)$ vanishes for $y < 0$, integrating over negative $y$ adds strictly positive spurious mass to $\eta_2$. The same $\max(0, \cdot)$ clamping applies to the lower integration limits of the Jensen upper bounds for $\bar{\gamma}_1$ and $\bar{\gamma}_2$ in Equation (14) when $2(e^R - 1) < \frac{\alpha^2}{1 - \alpha^2}$ or $2(e^{\tilde{R}} - 1) < \frac{1 - \alpha^2}{\alpha^2}$.
   2. *Rate threshold in $\gamma_2$*: Equation (11) states the Jensen upper bound for $\gamma_2$ in terms of $\theta = e^R - 1$ rather than $\tilde{\theta} = e^{\tilde{R}} - 1$, which does not hold when $\tilde{R} < R$.

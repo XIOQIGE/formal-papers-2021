@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bo-Yan Xi, Fuzhen Zhang, "Some matrix
-   inequalities of log-majorization type", arXiv:2103.06174, https://arxiv.org/abs/2103.06174,
+   inequalities of log-majorization type", arXiv:2103.06174 (v1), https://arxiv.org/abs/2103.06174,
    DOI: https://doi.org/10.4153/s0008439521000102. Original paper copyright (c) 2021 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -11,55 +11,53 @@ module
 -/
 
 public import PaperLib.Analysis.Matrix.MultiplicativeMinimax
-public import Papers.arxiv_2103_06174.Defs
-public import Papers.arxiv_2103_06174.ScalarBounds
 
 import PaperLib.Analysis.Matrix.ProductEigenvalues
+import Papers.arxiv_2103_06174.Defs
+import Papers.arxiv_2103_06174.ScalarBounds
 import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 import TauCeti.Analysis.Matrix.PosSemidef.Basic
 
 /-!
 # Subsequence Eigenvalue Product Inequalities for Sums of Positive Semidefinite Matrices
 
-This module formalizes Section 3 of Xi and Zhang (`arXiv:2103.06174`), establishing the
+This module formalizes Section 3 of Xi and Zhang (`arXiv:2103.06174v1`), establishing the
 spectral-flag determinant lower bound, the main subsequence eigenvalue product inequalities for
 sums of positive semidefinite matrices, Oppenheim's and Fiedler's inequalities as specializations,
 and the paper's counterexamples to naive pointwise eigenvalue sum bounds.
 
 ## Main declarations
 
-* `Papers.«arxiv-2103.06174».spectral_flag_det_ge`: determinant lower bound
+* `Papers.arxiv_2103_06174.spectral_flag_det_ge`: determinant lower bound
   `∏ t, λ_{I t}(A) ≤ Re det(U_k^* A U_k)` for an orthonormal frame adapted to the spectral flag
   of a positive semidefinite matrix `A`.
-* `Papers.«arxiv-2103.06174».subsequence_rpow_eigenvalues_add_ge`: fractional-power subsequence
+* `Papers.arxiv_2103_06174.subsequence_rpow_eigenvalues_add_ge`: fractional-power subsequence
   eigenvalue inequality
   `∏ t, λ_{I t}(A)^{1/k} + ∏ t, λ_{n - 1 - t}(B)^{1/k} ≤ ∏ t, λ_{I t}(A + B)^{1/k}`.
-* `Papers.«arxiv-2103.06174».subsequence_eigenvalues_add_ge`: strengthened subsequence eigenvalue
+* `Papers.arxiv_2103_06174.subsequence_eigenvalues_add_ge`: strengthened subsequence eigenvalue
   product inequality with the `(2^k - 2)` geometric-mean cross-term.
-* `Papers.«arxiv-2103.06174».oppenheim_trailing_rpow_eigenvalues_add_ge`: Oppenheim's fractional
+* `Papers.arxiv_2103_06174.oppenheim_trailing_rpow_eigenvalues_add_ge`: Oppenheim's fractional
   product inequality for the `k` smallest eigenvalues.
-* `Papers.«arxiv-2103.06174».leading_rpow_eigenvalues_add_ge`: fractional product inequality for
+* `Papers.arxiv_2103_06174.leading_rpow_eigenvalues_add_ge`: fractional product inequality for
   the `k` largest eigenvalues of `A` and `A + B`.
-* `Papers.«arxiv-2103.06174».two_eigenvalues_add_ge`: product bound for any two eigenvalues
+* `Papers.arxiv_2103_06174.two_eigenvalues_add_ge`: product bound for any two eigenvalues
   `λ_i(A + B) λ_j(A + B)`.
-* `Papers.«arxiv-2103.06174».fiedler_trailing_eigenvalues_add_ge`,
-  `Papers.«arxiv-2103.06174».trailing_eigenvalues_add_geom_ge`, and
-  `Papers.«arxiv-2103.06174».leading_eigenvalues_add_geom_ge`: Fiedler's trailing product
+* `Papers.arxiv_2103_06174.fiedler_trailing_eigenvalues_add_ge`,
+  `Papers.arxiv_2103_06174.trailing_eigenvalues_add_geom_ge`, and
+  `Papers.arxiv_2103_06174.leading_eigenvalues_add_geom_ge`: Fiedler's trailing product
   inequality and its geometric-mean refinements.
-* `Papers.«arxiv-2103.06174».counterexample_pointwise_subsequence_add` and
-  `Papers.«arxiv-2103.06174».counterexample_leading_pointwise_add`: `2 × 2` counterexamples
+* `Papers.arxiv_2103_06174.counterexample_pointwise_subsequence_add` and
+  `Papers.arxiv_2103_06174.counterexample_leading_pointwise_add`: `2 × 2` counterexamples
   refuting naive pointwise eigenvalue sum product bounds.
-* `Papers.«arxiv-2103.06174».main_results_nonvacuity_witness`: concrete non-commuting `2 × 2`
+* `Papers.arxiv_2103_06174.main_results_nonvacuity_witness`: concrete non-commuting `2 × 2`
   positive definite witness verifying joint satisfiability of the standing hypotheses.
 
 ## Source correspondence
 
-* `main.tex` (Section 3, Theorem 3.1 `\label{thm10}`,
-  `\label{thm10-1z}`, `\label{thm10-1}`, `\label{KeyLemma}`, lines 383–479; Oppenheim
-  `\label{Mink-2}`, lines 498–500; Corollary 3.1 `\label{cor2020Dec6a}`, lines 502–508;
-  Corollary 3.2 `\label{cor2020Dec6a}`, lines 512–520; Remark `\label{thm10-1z2020Dec6}`,
-  lines 522–536; Corollary 3.3 `\label{cor1-2}`, `\label{cor1-21a}`, `\label{cor1-21b}`,
-  `\label{cor1-21c}`, lines 547–563; Remark, lines 572–583) of `arXiv:2103.06174`.
+* `main.tex` (Section 3, Theorem 3.1, Eqs. (3.2)–(3.4), lines 383–479; Oppenheim Eq. (1.2),
+  lines 498–500; Corollary 3.1, lines 502–508; Corollary 3.2, lines 512–520; Remark, Eq. (3.6),
+  lines 522–536; Corollary 3.3, Eqs. (3.7)–(3.9), lines 547–563; Remark, lines 572–583) of
+  `arXiv:2103.06174v1`.
 
 ## Formalization notes
 
@@ -154,7 +152,7 @@ private lemma partial_isometry_subseq_diag_det_ge {𝕜 : Type*} [RCLike 𝕜] {
     rw [Fin.prod_univ_succ]
     exact hmul.trans hstep
 
-/-- **Spectral-flag determinant lower bound** (`\label{KeyLemma}`, `main.tex:399-446`): for a
+/-- **Spectral-flag determinant lower bound** (Eq. (3.4), `main.tex:399-446`): for a
 positive semidefinite matrix `A : Matrix (Fin n) (Fin n) 𝕜`, an increasing index subsequence
 `I : Fin k ↪o Fin n` (`1 ≤ k`), and any orthonormal frame
 `x : Fin k → EuclideanSpace 𝕜 (Fin n)` with each `x t` in the span of the first `(I t).1 + 1`
@@ -321,7 +319,7 @@ end KeyLemma
 
 section MainTheorems
 
-/-- **Theorem 3.1 (fractional-power subsequence bound)** (`\label{thm10-1z}`, `main.tex:385-388`):
+/-- **Theorem 3.1 (fractional-power subsequence bound)** (Eq. (3.2), `main.tex:385-388`):
 for `n × n` positive semidefinite matrices `A` and `B`, `1 ≤ k ≤ n`, and any strictly increasing
 index sequence `I : Fin k ↪o Fin n`,
 `∏ t, λ_{I t}(A)^{1/k} + ∏ t, λ_{n - 1 - t}(B)^{1/k} ≤ ∏ t, λ_{I t}(A + B)^{1/k}`. -/
@@ -401,7 +399,7 @@ theorem subsequence_rpow_eigenvalues_add_ge {𝕜 : Type*} [RCLike 𝕜] {n k : 
       ((hA.add hB).conjTranspose_mul_mul_same Uk).re_det_nonneg hxAB hexp_nonneg
   linarith
 
-/-- **Theorem 3.1 (strengthened subsequence product bound)** (`\label{thm10-1}`,
+/-- **Theorem 3.1 (strengthened subsequence product bound)** (Eq. (3.3),
 `main.tex:390-394`): for `n × n` positive semidefinite matrices `A` and `B`, `1 ≤ k ≤ n`, and any
 strictly increasing index sequence `I : Fin k ↪o Fin n`,
 `∏ t, λ_{I t}(A) + ∏ t, λ_{n - 1 - t}(B) + (2^k - 2) * √(∏ t, λ_{I t}(A) λ_{n - 1 - t}(B)) ≤`
@@ -471,7 +469,7 @@ end MainTheorems
 
 section Corollaries
 
-/-- **Oppenheim's inequality** (`\label{Mink-2}`, `main.tex:498-499`): specializing
+/-- **Oppenheim's inequality** (Eq. (1.2), `main.tex:498-499`): specializing
 `subsequence_rpow_eigenvalues_add_ge` to the `k` smallest eigenvalues gives
 `∏ t, λ_{n - 1 - t}(A)^{1/k} + ∏ t, λ_{n - 1 - t}(B)^{1/k} ≤ ∏ t, λ_{n - 1 - t}(A + B)^{1/k}`. -/
 theorem oppenheim_trailing_rpow_eigenvalues_add_ge {𝕜 : Type*} [RCLike 𝕜] {n k : ℕ}
@@ -523,7 +521,7 @@ theorem oppenheim_trailing_rpow_eigenvalues_add_ge {𝕜 : Type*} [RCLike 𝕜] 
   rw [hA_eq, hAB_eq] at h
   exact h
 
-/-- **Corollary 3.1** (`\label{cor2020Dec6a}`, `main.tex:502-508`): fractional-power inequality for
+/-- **Corollary 3.1** (Eq. (3.5), `main.tex:502-508`): fractional-power inequality for
 the `k` largest eigenvalues of `A` and `A + B`:
 `∏ t, λ_t(A)^{1/k} + ∏ t, λ_{n - 1 - t}(B)^{1/k} ≤ ∏ t, λ_t(A + B)^{1/k}`. -/
 theorem leading_rpow_eigenvalues_add_ge {𝕜 : Type*} [RCLike 𝕜] {n k : ℕ}
@@ -558,7 +556,7 @@ theorem leading_rpow_eigenvalues_add_ge {𝕜 : Type*} [RCLike 𝕜] {n k : ℕ}
   rw [hA_eq, hAB_eq] at h
   exact h
 
-/-- **Corollary 3.2** (`\label{cor2020Dec6a}`, `main.tex:512-520`): for `2 ≤ n` and any two indices
+/-- **Corollary 3.2** (`main.tex:512-520`): for `2 ≤ n` and any two indices
 `i < j` in `Fin n`,
 `λ_i(A) λ_j(A) + λ_{n - 2}(B) λ_{n - 1}(B) + 2 √(λ_i(A) λ_j(A) λ_{n - 2}(B) λ_{n - 1}(B)) ≤`
 `λ_i(A + B) λ_j(A + B)`. -/
@@ -608,7 +606,7 @@ theorem two_eigenvalues_add_ge {𝕜 : Type*} [RCLike 𝕜] {n : ℕ} (hn : 2 �
     ring
   rwa [hinner] at h
 
-/-- **Corollary 3.3(a)** (`\label{cor1-21a}`, `main.tex:550`): Fiedler's trailing eigenvalue
+/-- **Corollary 3.3(a)** (Eq. (3.7), `main.tex:550`): Fiedler's trailing eigenvalue
 product inequality
 `∏ t, (λ_{n - 1 - t}(A) + λ_{n - 1 - t}(B)) ≤ ∏ t, λ_{n - 1 - t}(A + B)`. -/
 theorem fiedler_trailing_eigenvalues_add_ge {𝕜 : Type*} [RCLike 𝕜] {n k : ℕ}
@@ -621,7 +619,7 @@ theorem fiedler_trailing_eigenvalues_add_ge {𝕜 : Type*} [RCLike 𝕜] {n k : 
       (hA.add hB).isHermitian.eigenvalues₀ (Fin.rev (Fin.castLE (by simpa using hk) t)) :=
   hA.fiedler_prod_rev_eigenvalues₀_add hk hB
 
-/-- **Corollary 3.3(b)** (`\label{cor1-21b}`, `main.tex:551-554`): geometric-mean refinement of
+/-- **Corollary 3.3(b)** (Eq. (3.8), `main.tex:551-554`): geometric-mean refinement of
 Fiedler's second inequality for the `k` smallest eigenvalues (`1 ≤ k ≤ n`):
 `∏ t, λ_{n - 1 - t}(A) + ∏ t, λ_{n - 1 - t}(B) +`
 `(2^k - 2) * √(∏ t, λ_{n - 1 - t}(A) λ_{n - 1 - t}(B)) ≤ ∏ t, λ_{n - 1 - t}(A + B)`. -/
@@ -645,7 +643,7 @@ theorem trailing_eigenvalues_add_geom_ge {𝕜 : Type*} [RCLike 𝕜] {n k : ℕ
     (fun _ ↦ hB.eigenvalues₀_nonneg _)
   exact hscalar.trans (fiedler_trailing_eigenvalues_add_ge hk hA hB)
 
-/-- **Corollary 3.3(c)** (`\label{cor1-21c}`, `main.tex:558-561`): geometric-mean product bound
+/-- **Corollary 3.3(c)** (Eq. (3.9), `main.tex:558-561`): geometric-mean product bound
 for the `k` largest eigenvalues (`1 ≤ k ≤ n`):
 `∏ t, λ_t(A) + ∏ t, λ_{n - 1 - t}(B) + (2^k - 2) * √(∏ t, λ_t(A) λ_{n - 1 - t}(B)) ≤`
 `∏ t, λ_t(A + B)`. -/
@@ -727,7 +725,7 @@ private lemma eigenvalues₀_diag_fin_two_swap {𝕜 : Type*} [RCLike 𝕜] {a b
   rw [charpoly_diagonal, Fin.prod_univ_two]
   simp [mul_comm]
 
-/-- **Counterexample remark after Corollary 3.2** (`\label{thm10-1z2020Dec6}`,
+/-- **Counterexample remark after Corollary 3.2** (Eq. (3.6),
 `main.tex:522-536`): the stronger pointwise product bound
 `∏ t, (λ_{I t}(A) + λ_{n - 1 - t}(B)) ≤ ∏ t, λ_{I t}(A + B)` fails in general. Taking
 `A = B = diag(1, 0)` and `k = 2` (`I = id`), the left-hand side of the paper's display is

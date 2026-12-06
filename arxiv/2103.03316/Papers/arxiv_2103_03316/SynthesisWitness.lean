@@ -28,10 +28,9 @@ for uncertainty quantification* (`arXiv:2103.03316`, 2021-03-04):
 
 1. **Spatial $L^2(D_s, \mu)$ bridge (`HilbertKLBasis.ae_setIntegral_covKernel_eigenfun`,
    `HilbertKLBasis.ae_linearPC_eq_kl_reconstruction`)**: instantiates `HilbertKLBasis` directly on
-   `H = Lp ℝ 2 (μ.restrict D_s)`, proving that the eigenfunctions satisfy equation `(14)`
-   (``), spatial orthonormality, equation `(16)` (``), and
-   $\mu$-a.e. equality between the linear PC surrogate (``) and its KL
-   reconstruction (``).
+   `H = Lp ℝ 2 (μ.restrict D_s)`, proving that the eigenfunctions satisfy equation `(14)`,
+   spatial orthonormality, equation `(16)`, and $\mu$-a.e. equality between the linear PC
+   surrogate and its KL reconstruction.
 2. **Concrete non-degenerate Gaussian + PDE + four-subdomain DD + §5 benchmark witnesses**:
    - `exists_intendedDomain_basisAdaptation_witness`: Gaussian product space, 4-subdomain
      decomposition of `(0, 1]`, non-degenerate 2-mode $L^2(D_0)$ KL basis, log-normal diffusion
@@ -39,6 +38,10 @@ for uncertainty quantification* (`arXiv:2103.03316`, 2021-03-04):
    - `exists_fourSubdomain_interface_steadyState_witness`: 4-subdomain $0$/$1$ interface linear
      system (`interfaceFluxSystemMatrix`, `IsTridiagonal`) + `linearDiffusion_dd_global_gluing`
      matching `linearDiffusionSteadyState` (`u(t, x) = 2 - x`).
+   - `exists_transient_linearDiffusion_dd_witness`: 4-subdomain partition of the open domain
+     `(0, 1)`, continuous-time transient `IsLinearDiffusionInterfaceMatched` gluing with genuinely
+     time-varying `α i t`, and two-step time-stepped `linearDiffusionStep_dd_global_gluing` with
+     distinct step-by-step scalar `α`.
    - `exists_section5_stochastic_benchmarks_witness`: §5.1 and §5.2 log-normal Gaussian processes,
      4-subdomain `IsRichardsInterfaceMatched` hydrostatic gluing on `[0, 10]`, and failure of
      nonlinear Richards superposition vs. linear diffusion superposition.
@@ -52,6 +55,7 @@ for uncertainty quantification* (`arXiv:2103.03316`, 2021-03-04):
 - `Papers.arxiv_2103_03316.concreteSineHeatSol`, `isLinearDiffusionSol_concreteSineHeatSol`
 - `Papers.arxiv_2103_03316.exists_intendedDomain_basisAdaptation_witness`
 - `Papers.arxiv_2103_03316.exists_fourSubdomain_interface_steadyState_witness`
+- `Papers.arxiv_2103_03316.exists_transient_linearDiffusion_dd_witness`
 - `Papers.arxiv_2103_03316.exists_section5_stochastic_benchmarks_witness`
 - `Papers.arxiv_2103_03316.exists_richards_fixedPoint_nonvacuity_witness`
 
@@ -96,7 +100,7 @@ theorem HilbertKLBasis.adaptMatrix_eq_basisAdaptationCoeff_L2 {d : ℕ}
     (hu : ∀ j, ⇑(uLp j) =ᵐ[μ.restrict D_s] uRaw j)
     (B : HilbertKLBasis uLp) (i j : Fin d) :
     B.adaptMatrix i j = basisAdaptationCoeff μ D_s (B.eigval i) (uRaw j) (B.eigenfun i) := by
-  rw [HilbertKLBasis.adaptMatrix_apply, basisAdaptationCoeff_def, L2.inner_def]
+  rw [B.adaptMatrix_apply, basisAdaptationCoeff_def, L2.inner_def]
   congr 1
   refine integral_congr_ae ?_
   filter_upwards [hu j] with x hx
@@ -117,8 +121,8 @@ theorem HilbertKLBasis.setIntegral_eigenfun_mul_eq_delta {d : ℕ}
   simp [RCLike.inner_apply, conj_trivial, mul_comm]
 
 /-- On `H = Lp ℝ 2 (μ.restrict D_s)`, every positive-eigenvalue Hilbert KL eigenfunction `\phi_i`
-satisfies the concrete Fredholm integral eigenvalue equation `(14)` (``)
-`\mu`-almost everywhere on `D_s`:
+satisfies the concrete Fredholm integral eigenvalue equation `(14)` `\mu`-almost everywhere on
+`D_s`:
 `\int_{D_s} C_{u_g}^{s,t}(x_1, x_2) \phi_i(x_1) d\mu(x_1) = \mu_i \phi_i(x_2)`. -/
 theorem HilbertKLBasis.ae_setIntegral_covKernel_eigenfun {d : ℕ}
     (μ : Measure X) (D_s : Set X)
@@ -187,8 +191,8 @@ theorem HilbertKLBasis.ae_setIntegral_covKernel_eigenfun {d : ℕ}
   simp_rw [← hinner_eq]
   rw [← hsum, hopx, hrhs, Pi.smul_apply, smul_eq_mul]
 
-/-- Almost-everywhere spatial bridge between the linear PC surrogate (``,
-``) and the subdomain Hilbert KL reconstruction (``):
+/-- Almost-everywhere spatial bridge between the linear PC surrogate and the subdomain Hilbert KL
+reconstruction:
 `u_0(t, x) + \sum_j u_j(x) \xi_j = u_0(t, x) + \sum_i \sqrt{\mu_i} (\sum_j a_{ij} \xi_j) \phi_i(x)`
 `\mu`-a.e. on `D_s`. -/
 theorem HilbertKLBasis.ae_linearPC_eq_kl_reconstruction {T : Type*} {d : ℕ}
@@ -297,7 +301,7 @@ eigenvalue, unit eigenfunction norm, and unit adaptation-matrix row norm, a non-
 stochastic 1D diffusion solution family with log-normal random diffusivity `a(ω) = exp(ξ₁(ω))`, and
 exact Section 5 Smolyak sparse-grid cost reductions. -/
 theorem exists_intendedDomain_basisAdaptation_witness :
-    let P : Measure (Fin 2 → ℝ) := Measure.pi fun _ : Fin 2 ↦ gaussianReal 0 1
+    (let P : Measure (Fin 2 → ℝ) := Measure.pi fun _ : Fin 2 ↦ gaussianReal 0 1
     IsProbabilityMeasure P ∧
     HasLaw (id : (Fin 2 → ℝ) → (Fin 2 → ℝ)) P P ∧
     IsDomainDecomposition (Ioc (0 : ℝ) 1) linearBenchmarkFourSubdomains ∧
@@ -311,7 +315,7 @@ theorem exists_intendedDomain_basisAdaptation_witness :
       0 < B.eigval 0 ∧
       ‖B.eigenfun 0‖ = 1 ∧
       ∑ j : Fin 2, (B.adaptMatrix 0 j) ^ 2 = 1) ∧
-    4 * smolyakGridCount 5 5 + smolyakGridCount 10 2 < smolyakGridCount 10 5 := by
+    4 * smolyakGridCount 5 5 + smolyakGridCount 10 2 < smolyakGridCount 10 5) := by
   dsimp only
   let P : Measure (Fin 2 → ℝ) := Measure.pi fun _ : Fin 2 ↦ gaussianReal 0 1
   have hProb : IsProbabilityMeasure P := inferInstance
@@ -504,7 +508,7 @@ theorem exists_fourSubdomain_interface_steadyState_witness :
       rw [this]; exact (differentiableAt_const _).add (differentiableAt_id.const_mul _)
   have hFlux := (subdomainSuperposition_fluxContinuity_iff nodes a v₀ φL φR 1
     (fun s ↦ hDiffPt s _) (fun s ↦ hDiffPt s _) uLeft uRight α).mpr hSys
-  have hGlue := linearDiffusion_dd_global_gluing (Ici 1) nodes hMono a (fun _ _ ↦ 0)
+  have hGlue := linearDiffusion_dd_global_gluing (Ici 1) (by norm_num) nodes hMono a (fun _ _ ↦ 0)
     (fun _ x ↦ 2 - x) v₀ φL φR hv₀ hφL hφR uLeft uRight α
   have h0 : nodes 0 = 0 := linearBenchmarkNodes_partition_properties.2.1
   have h4 : nodes (Fin.last 4) = 1 := linearBenchmarkNodes_partition_properties.2.2.1
@@ -782,6 +786,396 @@ theorem exists_richards_fixedPoint_nonvacuity_witness :
     intro hAll
     have h0 := hAll 0 (mem_univ 0) 0
     linarith
+
+private lemma isLinearDiffusionStepSol_expLeft {xL xR : ℝ} (hx : xL < xR) :
+    let D := Real.exp (xR - xL) - Real.exp (xL - xR)
+    let φ : ℝ → ℝ := fun x ↦ (Real.exp (xR - x) - Real.exp (x - xR)) / D
+    (∀ x, DifferentiableAt ℝ φ x) ∧
+    IsLinearDiffusionStepSol xL xR 1 (fun _ ↦ 1) (fun _ ↦ 0) 1 0 φ := by
+  intro D φ
+  have hD : D ≠ 0 := by
+    have hlt : xL - xR < xR - xL := by linarith
+    exact sub_ne_zero.mpr (Real.exp_lt_exp.mpr hlt).ne'
+  have hdx : ∀ x : ℝ, HasDerivAt φ ((-Real.exp (xR - x) - Real.exp (x - xR)) / D) x := by
+    intro x
+    have h1 : HasDerivAt (fun y : ℝ ↦ Real.exp (xR - y)) (-Real.exp (xR - x)) x := by
+      simpa using ((hasDerivAt_const x xR).sub (hasDerivAt_id x)).exp
+    have h2 : HasDerivAt (fun y : ℝ ↦ Real.exp (y - xR)) (Real.exp (x - xR)) x := by
+      simpa using ((hasDerivAt_id x).sub (hasDerivAt_const x xR)).exp
+    convert (h1.sub h2).div_const D using 1
+  have hfq : linearStepFlux (fun _ ↦ 1) φ =
+      fun y ↦ (-Real.exp (xR - y) - Real.exp (y - xR)) / D := by
+    ext y
+    rw [linearStepFlux_def, (hdx y).deriv, one_mul]
+  have hfderiv : ∀ x : ℝ, HasDerivAt (linearStepFlux (fun _ ↦ 1) φ) (φ x) x := by
+    intro x
+    rw [hfq]
+    have h1a : HasDerivAt (fun y : ℝ ↦ Real.exp (xR - y)) (-Real.exp (xR - x)) x := by
+      simpa using ((hasDerivAt_const x xR).sub (hasDerivAt_id x)).exp
+    have h1 : HasDerivAt (fun y : ℝ ↦ -Real.exp (xR - y)) (Real.exp (xR - x)) x :=
+      h1a.neg.congr_deriv (neg_neg _)
+    have h2 : HasDerivAt (fun y : ℝ ↦ Real.exp (y - xR)) (Real.exp (x - xR)) x := by
+      simpa using ((hasDerivAt_id x).sub (hasDerivAt_const x xR)).exp
+    convert (h1.sub h2).div_const D using 1
+  have hCont : ContinuousOn φ (Icc xL xR) :=
+    fun x _ ↦ (hdx x).continuousAt.continuousWithinAt
+  rw [isLinearDiffusionStepSol_iff]
+  refine ⟨fun x ↦ (hdx x).differentiableAt, hCont, fun x _ ↦
+    ⟨(hdx x).differentiableAt, (hfderiv x).differentiableAt, ?_⟩, ?_⟩
+  · rw [(hfderiv x).deriv, one_mul, sub_self]
+  · constructor
+    · simp [φ, D, div_self hD]
+    · simp [φ]
+
+private lemma isLinearDiffusionStepSol_expRight {xL xR : ℝ} (hx : xL < xR) :
+    let D := Real.exp (xR - xL) - Real.exp (xL - xR)
+    let φ : ℝ → ℝ := fun x ↦ (Real.exp (x - xL) - Real.exp (xL - x)) / D
+    (∀ x, DifferentiableAt ℝ φ x) ∧
+    IsLinearDiffusionStepSol xL xR 1 (fun _ ↦ 1) (fun _ ↦ 0) 0 1 φ := by
+  intro D φ
+  have hD : D ≠ 0 := by
+    have hlt : xL - xR < xR - xL := by linarith
+    exact sub_ne_zero.mpr (Real.exp_lt_exp.mpr hlt).ne'
+  have hdx : ∀ x : ℝ, HasDerivAt φ ((Real.exp (x - xL) + Real.exp (xL - x)) / D) x := by
+    intro x
+    have h1 : HasDerivAt (fun y : ℝ ↦ Real.exp (y - xL)) (Real.exp (x - xL)) x := by
+      simpa using ((hasDerivAt_id x).sub (hasDerivAt_const x xL)).exp
+    have h2 : HasDerivAt (fun y : ℝ ↦ Real.exp (xL - y)) (-Real.exp (xL - x)) x := by
+      simpa using ((hasDerivAt_const x xL).sub (hasDerivAt_id x)).exp
+    convert (h1.sub h2).div_const D using 1
+    ring
+  have hfq : linearStepFlux (fun _ ↦ 1) φ =
+      fun y ↦ (Real.exp (y - xL) + Real.exp (xL - y)) / D := by
+    ext y
+    rw [linearStepFlux_def, (hdx y).deriv, one_mul]
+  have hfderiv : ∀ x : ℝ, HasDerivAt (linearStepFlux (fun _ ↦ 1) φ) (φ x) x := by
+    intro x
+    rw [hfq]
+    have h1 : HasDerivAt (fun y : ℝ ↦ Real.exp (y - xL)) (Real.exp (x - xL)) x := by
+      simpa using ((hasDerivAt_id x).sub (hasDerivAt_const x xL)).exp
+    have h2 : HasDerivAt (fun y : ℝ ↦ Real.exp (xL - y)) (-Real.exp (xL - x)) x := by
+      simpa using ((hasDerivAt_const x xL).sub (hasDerivAt_id x)).exp
+    convert (h1.add h2).div_const D using 1
+  have hCont : ContinuousOn φ (Icc xL xR) :=
+    fun x _ ↦ (hdx x).continuousAt.continuousWithinAt
+  rw [isLinearDiffusionStepSol_iff]
+  refine ⟨fun x ↦ (hdx x).differentiableAt, hCont, fun x _ ↦
+    ⟨(hdx x).differentiableAt, (hfderiv x).differentiableAt, ?_⟩, ?_⟩
+  · rw [(hfderiv x).deriv, one_mul, sub_self]
+  · constructor
+    · simp [φ]
+    · simp [φ, D, div_self hD]
+
+private lemma isLinearDiffusionStepSol_quad_exact (xL xR k : ℝ) :
+    let u : ℝ → ℝ := fun x ↦ k * (x * (1 - x))
+    (∀ x, DifferentiableAt ℝ u x) ∧
+    IsLinearDiffusionStepSol xL xR 1 (fun _ ↦ 1) (fun x ↦ k * (2 + x - x ^ 2))
+      (u xL) (u xR) u := by
+  intro u
+  have hdx : ∀ x : ℝ, HasDerivAt u (k * (1 - 2 * x)) x := by
+    intro x
+    have h1sub : HasDerivAt (fun y : ℝ ↦ 1 - y) (0 - 1) x :=
+      (hasDerivAt_const x (1 : ℝ)).sub (hasDerivAt_id x)
+    have hp : HasDerivAt (fun y : ℝ ↦ y * (1 - y)) (1 * (1 - x) + x * (0 - 1)) x :=
+      (hasDerivAt_id x).mul h1sub
+    convert hp.const_mul k using 1
+    ring
+  have hfq : linearStepFlux (fun _ ↦ 1) u = fun y ↦ k * (1 - 2 * y) := by
+    ext y
+    rw [linearStepFlux_def, (hdx y).deriv, one_mul]
+  have hfderiv : ∀ x : ℝ, HasDerivAt (linearStepFlux (fun _ ↦ 1) u) (-2 * k) x := by
+    intro x
+    rw [hfq]
+    have hl : HasDerivAt (fun y : ℝ ↦ 1 - 2 * y) (-2) x :=
+      ((hasDerivAt_const x (1 : ℝ)).sub ((hasDerivAt_id x).const_mul 2)).congr_deriv (by ring)
+    convert hl.const_mul k using 1
+    ring
+  have hCont : ContinuousOn u (Icc xL xR) :=
+    fun x _ ↦ (hdx x).continuousAt.continuousWithinAt
+  rw [isLinearDiffusionStepSol_iff]
+  refine ⟨fun x ↦ (hdx x).differentiableAt, hCont, fun x _ ↦
+    ⟨(hdx x).differentiableAt, (hfderiv x).differentiableAt, ?_⟩, rfl, rfl⟩
+  rw [(hfderiv x).deriv]
+  simp only [u]
+  ring
+
+private lemma isLinearDiffusionStepSol_sub_basis {xL xR c : ℝ} {a rhs : ℝ → ℝ}
+    {u φL φR : ℝ → ℝ} {αL αR : ℝ}
+    (hu : IsLinearDiffusionStepSol xL xR c a rhs αL αR u)
+    (hφL : IsLinearDiffusionStepSol xL xR c a (fun _ ↦ 0) 1 0 φL)
+    (hφR : IsLinearDiffusionStepSol xL xR c a (fun _ ↦ 0) 0 1 φR) :
+    IsLinearDiffusionStepSol xL xR c a rhs 0 0 (fun x ↦ u x - αL * φL x - αR * φR x) := by
+  rw [isLinearDiffusionStepSol_iff] at hu hφL hφR ⊢
+  refine ⟨((hu.1).sub ((hφL.1).const_smul αL)).sub ((hφR.1).const_smul αR), fun x hx ↦ ?_, ?_⟩
+  · rcases hu.2.1 x hx with ⟨hxu, hfu, hpdeu⟩
+    rcases hφL.2.1 x hx with ⟨hxL, hfL, hpdeL⟩
+    rcases hφR.2.1 x hx with ⟨hxR, hfR, hpdeR⟩
+    have hfq_eq : (fun y ↦ linearStepFlux a (fun z ↦ u z - αL * φL z - αR * φR z) y) =ᶠ[𝓝 x]
+        fun y ↦ linearStepFlux a u y - αL * linearStepFlux a φL y -
+          αR * linearStepFlux a φR y := by
+      filter_upwards [isOpen_Ioo.mem_nhds hx] with y hy
+      have huy := (hu.2.1 y hy).1; have hLy := (hφL.2.1 y hy).1; have hRy := (hφR.2.1 y hy).1
+      simp only [linearStepFlux_def]
+      have hd1 : deriv (fun z ↦ u z - αL * φL z - αR * φR z) y =
+          deriv (fun z ↦ u z - αL * φL z) y - deriv (fun z ↦ αR * φR z) y :=
+        deriv_sub (huy.sub (hLy.const_mul αL)) (hRy.const_mul αR)
+      have hd2 : deriv (fun z ↦ u z - αL * φL z) y =
+          deriv u y - deriv (fun z ↦ αL * φL z) y := deriv_sub huy (hLy.const_mul αL)
+      rw [hd1, hd2, deriv_const_mul _ hLy, deriv_const_mul _ hRy]
+      ring
+    have hfq := ((hfu.hasDerivAt.sub (hfL.hasDerivAt.const_mul αL)).sub
+      (hfR.hasDerivAt.const_mul αR)).congr_of_eventuallyEq hfq_eq
+    refine ⟨(hxu.sub (hxL.const_mul αL)).sub (hxR.const_mul αR), hfq.differentiableAt, ?_⟩
+    rw [hfq.deriv]
+    linear_combination hpdeu - αL * hpdeL - αR * hpdeR
+  · simp [hu.2.2.1, hu.2.2.2, hφL.2.2.1, hφL.2.2.2, hφR.2.2.1, hφR.2.2.2]
+
+/-- Joint witness for open-domain partitioning, continuous-time transient DD with time-varying
+traces, and semi-discrete time-stepped scalar `0`/`1` DD across two distinct time steps:
+1. `linearBenchmarkFourSubdomainsOpen` is an exact pairwise-disjoint `IsDomainDecomposition` of
+   `(0, 1)`.
+2. For `concreteSineHeatSol 1` on `linearBenchmarkNodes`, `IsLinearDiffusionInterfaceMatched` holds
+   for all `t ∈ univ` with genuinely time-varying traces `α t = u(t, x_k)` (`α 0 1 ≠ α 0 0`), and
+   `glue_global_properties` glues to a continuous global solution on `[0, 1]`.
+3. For two semi-discrete Helmholtz steps (`c = 1`, `a = 1`, `rhs_k(x) = k * (2 + x - x^2)` for
+   `k = 1, 2`), scalar `0`/`1` basis functions `φL, φR` yield matched tridiagonal systems
+   `M *ᵥ α_k = rhs_k` with distinct step-wise weights (`α₂ 0 ≠ α₁ 0`) and smooth glued solutions
+   matching `k * x * (1 - x)`. -/
+theorem exists_transient_linearDiffusion_dd_witness :
+    IsDomainDecomposition (Ioo (0 : ℝ) 1) linearBenchmarkFourSubdomainsOpen ∧
+    (let nodes := linearBenchmarkNodes
+     let αT : Fin 3 → ℝ → ℝ := fun i t ↦ concreteSineHeatSol 1 t (nodes i.castSucc.succ)
+     let uGlued := glueLinearDiffusionSubdomains nodes (fun _ ↦ concreteSineHeatSol 1)
+     IsLinearDiffusionInterfaceMatched univ nodes (fun _ ↦ 1) (fun _ _ ↦ 0) 0 0
+       (fun x ↦ Real.sin (Real.pi * x)) αT (fun _ ↦ concreteSineHeatSol 1) ∧
+     αT 0 1 ≠ αT 0 0 ∧
+     (∀ t : ℝ, ContinuousOn (uGlued t) (Icc 0 1) ∧ uGlued t 0 = 0 ∧ uGlued t 1 = 0)) ∧
+    (∃ (φL φR : Fin 4 → ℝ → ℝ)
+       (v₀₁ v₀₂ : Fin 4 → ℝ → ℝ) (α₁ α₂ : Fin 3 → ℝ),
+      α₁ ≠ α₂ ∧
+      (let nodes := linearBenchmarkNodes
+       let M := interfaceFluxSystemMatrix
+         (fun s ↦ linearStepFluxWithin (Icc (nodes s.castSucc) (nodes s.succ)) (fun _ ↦ 1) (φL s)
+           (nodes s.castSucc))
+         (fun s ↦ linearStepFluxWithin (Icc (nodes s.castSucc) (nodes s.succ)) (fun _ ↦ 1) (φR s)
+           (nodes s.castSucc))
+         (fun s ↦ linearStepFluxWithin (Icc (nodes s.castSucc) (nodes s.succ)) (fun _ ↦ 1) (φL s)
+           (nodes s.succ))
+         (fun s ↦ linearStepFluxWithin (Icc (nodes s.castSucc) (nodes s.succ)) (fun _ ↦ 1) (φR s)
+           (nodes s.succ))
+       let rhs₁ := interfaceFluxRHS
+         (fun s ↦ linearStepFluxWithin (Icc (nodes s.castSucc) (nodes s.succ)) (fun _ ↦ 1)
+           (v₀₁ s) (nodes s.castSucc))
+         (fun s ↦ linearStepFluxWithin (Icc (nodes s.castSucc) (nodes s.succ)) (fun _ ↦ 1)
+           (v₀₁ s) (nodes s.succ))
+         (fun s ↦ linearStepFluxWithin (Icc (nodes s.castSucc) (nodes s.succ)) (fun _ ↦ 1) (φR s)
+           (nodes s.castSucc))
+         (fun s ↦ linearStepFluxWithin (Icc (nodes s.castSucc) (nodes s.succ)) (fun _ ↦ 1) (φL s)
+           (nodes s.succ)) 0 0
+       let rhs₂ := interfaceFluxRHS
+         (fun s ↦ linearStepFluxWithin (Icc (nodes s.castSucc) (nodes s.succ)) (fun _ ↦ 1)
+           (v₀₂ s) (nodes s.castSucc))
+         (fun s ↦ linearStepFluxWithin (Icc (nodes s.castSucc) (nodes s.succ)) (fun _ ↦ 1)
+           (v₀₂ s) (nodes s.succ))
+         (fun s ↦ linearStepFluxWithin (Icc (nodes s.castSucc) (nodes s.succ)) (fun _ ↦ 1) (φR s)
+           (nodes s.castSucc))
+         (fun s ↦ linearStepFluxWithin (Icc (nodes s.castSucc) (nodes s.succ)) (fun _ ↦ 1) (φL s)
+           (nodes s.succ)) 0 0
+       let uSub₁ : Fin 4 → ℝ → ℝ := fun s x ↦
+         v₀₁ s x + extendInterfaceVals 0 0 α₁ s.castSucc * φL s x +
+           extendInterfaceVals 0 0 α₁ s.succ * φR s x
+       let uSub₂ : Fin 4 → ℝ → ℝ := fun s x ↦
+         v₀₂ s x + extendInterfaceVals 0 0 α₂ s.castSucc * φL s x +
+           extendInterfaceVals 0 0 α₂ s.succ * φR s x
+       M.IsTridiagonal ∧
+       M.mulVec α₁ = rhs₁ ∧
+       M.mulVec α₂ = rhs₂ ∧
+       ContinuousOn (glueLinearDiffusionStepSubdomains nodes uSub₁) (Icc 0 1) ∧
+       ContinuousOn (glueLinearDiffusionStepSubdomains nodes uSub₂) (Icc 0 1) ∧
+       (∀ s : Fin 4, IsLinearDiffusionStepSol (nodes s.castSucc) (nodes s.succ) 1 (fun _ ↦ 1)
+         (fun x ↦ 1 * (2 + x - x ^ 2)) (extendInterfaceVals 0 0 α₁ s.castSucc)
+         (extendInterfaceVals 0 0 α₁ s.succ) (glueLinearDiffusionStepSubdomains nodes uSub₁)) ∧
+       (∀ s : Fin 4, IsLinearDiffusionStepSol (nodes s.castSucc) (nodes s.succ) 1 (fun _ ↦ 1)
+         (fun x ↦ 2 * (2 + x - x ^ 2)) (extendInterfaceVals 0 0 α₂ s.castSucc)
+         (extendInterfaceVals 0 0 α₂ s.succ)
+         (glueLinearDiffusionStepSubdomains nodes uSub₂)))) := by
+  have hDD : IsDomainDecomposition (Ioo (0 : ℝ) 1) linearBenchmarkFourSubdomainsOpen := by
+    rw [isDomainDecomposition_def]
+    exact ⟨iUnion_linearBenchmarkFourSubdomainsOpen,
+      pairwise_disjoint_linearBenchmarkFourSubdomainsOpen⟩
+  have hMono : StrictMono linearBenchmarkNodes := linearBenchmarkNodes_partition_properties.1
+  have h0 : linearBenchmarkNodes 0 = 0 := linearBenchmarkNodes_partition_properties.2.1
+  have h4 : linearBenchmarkNodes (Fin.last 4) = 1 := linearBenchmarkNodes_partition_properties.2.2.1
+  refine ⟨hDD, ?_, ?_⟩
+  · dsimp only
+    have hSin := isLinearDiffusionSol_concreteSineHeatSol univ 1
+    have hMatch := hSin.toIsLinearDiffusionInterfaceMatched hMono h0 h4
+    have hGlue := hMatch.glue_global_properties hMono h0 h4
+    refine ⟨hMatch, ?_, fun t ↦ ⟨hGlue.1 t (mem_univ t), hGlue.2.1 t (mem_univ t)⟩⟩
+    have hpi : 0 < Real.sin (Real.pi * linearBenchmarkNodes (0 : Fin 3).castSucc.succ) := by
+      have hn : linearBenchmarkNodes (0 : Fin 3).castSucc.succ = 1 / 4 := by
+        simp [linearBenchmarkNodes_def]
+      rw [hn]
+      refine Real.sin_pos_of_pos_of_lt_pi (by positivity) ?_
+      linarith [Real.pi_pos]
+    have hexp : Real.exp (-1 * Real.pi ^ 2 * 1) ≠ Real.exp (-1 * Real.pi ^ 2 * 0) := by
+      intro hEq
+      have harg := Real.exp_injective hEq
+      have hp2 : 0 < Real.pi ^ 2 := pow_pos Real.pi_pos 2
+      linarith
+    intro hEq
+    exact hexp (mul_right_cancel₀ hpi.ne' hEq)
+  · let nodes := linearBenchmarkNodes
+    let D : Fin 4 → ℝ := fun s ↦
+      Real.exp (nodes s.succ - nodes s.castSucc) - Real.exp (nodes s.castSucc - nodes s.succ)
+    let φL : Fin 4 → ℝ → ℝ := fun s x ↦
+      (Real.exp (nodes s.succ - x) - Real.exp (x - nodes s.succ)) / D s
+    let φR : Fin 4 → ℝ → ℝ := fun s x ↦
+      (Real.exp (x - nodes s.castSucc) - Real.exp (nodes s.castSucc - x)) / D s
+    let uEx : ℝ → ℝ → ℝ := fun k x ↦ k * (x * (1 - x))
+    let α₁ : Fin 3 → ℝ := fun i ↦ uEx 1 (nodes i.castSucc.succ)
+    let α₂ : Fin 3 → ℝ := fun i ↦ uEx 2 (nodes i.castSucc.succ)
+    let v₀₁ : Fin 4 → ℝ → ℝ := fun s x ↦
+      uEx 1 x - extendInterfaceVals 0 0 α₁ s.castSucc * φL s x -
+        extendInterfaceVals 0 0 α₁ s.succ * φR s x
+    let v₀₂ : Fin 4 → ℝ → ℝ := fun s x ↦
+      uEx 2 x - extendInterfaceVals 0 0 α₂ s.castSucc * φL s x -
+        extendInterfaceVals 0 0 α₂ s.succ * φR s x
+    have hDiffφL : ∀ s x, DifferentiableAt ℝ (φL s) x := fun s ↦
+      (isLinearDiffusionStepSol_expLeft (hMono s.castSucc_lt_succ)).1
+    have hφL : ∀ s, IsLinearDiffusionStepSol (nodes s.castSucc) (nodes s.succ) 1 (fun _ ↦ 1)
+        (fun _ ↦ 0) 1 0 (φL s) := fun s ↦
+      (isLinearDiffusionStepSol_expLeft (hMono s.castSucc_lt_succ)).2
+    have hDiffφR : ∀ s x, DifferentiableAt ℝ (φR s) x := fun s ↦
+      (isLinearDiffusionStepSol_expRight (hMono s.castSucc_lt_succ)).1
+    have hφR : ∀ s, IsLinearDiffusionStepSol (nodes s.castSucc) (nodes s.succ) 1 (fun _ ↦ 1)
+        (fun _ ↦ 0) 0 1 (φR s) := fun s ↦
+      (isLinearDiffusionStepSol_expRight (hMono s.castSucc_lt_succ)).2
+    have hExt : ∀ k (s : Fin 4),
+        (extendInterfaceVals 0 0 (fun i : Fin 3 ↦ uEx k (nodes i.castSucc.succ)) s.castSucc =
+          uEx k (nodes s.castSucc)) ∧
+        (extendInterfaceVals 0 0 (fun i : Fin 3 ↦ uEx k (nodes i.castSucc.succ)) s.succ =
+          uEx k (nodes s.succ)) := by
+      intro k s
+      constructor
+      · by_cases hs0 : s.val = 0
+        · have hsEq : (s.castSucc : Fin 5) = 0 := Fin.ext hs0
+          rw [hsEq, extendInterfaceVals_zero, show nodes 0 = 0 from h0]
+          simp [uEx]
+        · let i : Fin 3 := ⟨s.val - 1, by omega⟩
+          have hsEq : (s.castSucc : Fin 5) = i.castSucc.succ := Fin.ext (by simp [i]; omega)
+          rw [hsEq, extendInterfaceVals_castSucc_succ]
+      · by_cases hs3 : s.val = 3
+        · have hsEq : (s.succ : Fin 5) = Fin.last 4 := Fin.ext (by simp [hs3])
+          rw [hsEq, extendInterfaceVals_last, show nodes (Fin.last 4) = 1 from h4]
+          simp [uEx]
+        · let i : Fin 3 := ⟨s.val, by omega⟩
+          have hsEq : (s.succ : Fin 5) = i.castSucc.succ := Fin.ext rfl
+          rw [hsEq, extendInterfaceVals_castSucc_succ]
+    have hv₀ : ∀ (k : ℝ) (v₀ : Fin 4 → ℝ → ℝ),
+        (v₀ = fun s x ↦
+          uEx k x -
+            extendInterfaceVals 0 0 (fun i : Fin 3 ↦ uEx k (nodes i.castSucc.succ)) s.castSucc *
+              φL s x -
+            extendInterfaceVals 0 0 (fun i : Fin 3 ↦ uEx k (nodes i.castSucc.succ)) s.succ *
+              φR s x) →
+        (∀ s x, DifferentiableAt ℝ (v₀ s) x) ∧
+        (∀ s, IsLinearDiffusionStepSol (nodes s.castSucc) (nodes s.succ) 1 (fun _ ↦ 1)
+          (fun x ↦ k * (2 + x - x ^ 2)) 0 0 (v₀ s)) := by
+      intro k v₀ hv₀Eq
+      subst hv₀Eq
+      refine ⟨fun s x ↦ ?_, fun s ↦ ?_⟩
+      · exact (((isLinearDiffusionStepSol_quad_exact (nodes s.castSucc) (nodes s.succ) k).1 x).sub
+          ((hDiffφL s x).const_mul _)).sub ((hDiffφR s x).const_mul _)
+      · have hq := (isLinearDiffusionStepSol_quad_exact (nodes s.castSucc) (nodes s.succ) k).2
+        have hE := hExt k s
+        dsimp only [uEx] at hE
+        dsimp only at hq
+        rw [← hE.1, ← hE.2] at hq
+        exact isLinearDiffusionStepSol_sub_basis hq (hφL s) (hφR s)
+    obtain ⟨hDiffv₁, hv₀₁⟩ := hv₀ 1 v₀₁ rfl
+    obtain ⟨hDiffv₂, hv₀₂⟩ := hv₀ 2 v₀₂ rfl
+    have hDiffL₁ : ∀ s : Fin 4,
+        DifferentiableWithinAt ℝ (v₀₁ s) (Icc (nodes s.castSucc) (nodes s.succ))
+          (nodes s.castSucc) ∧
+        DifferentiableWithinAt ℝ (φL s) (Icc (nodes s.castSucc) (nodes s.succ))
+          (nodes s.castSucc) ∧
+        DifferentiableWithinAt ℝ (φR s) (Icc (nodes s.castSucc) (nodes s.succ))
+          (nodes s.castSucc) :=
+      fun s ↦ ⟨(hDiffv₁ s _).differentiableWithinAt,
+        (hDiffφL s _).differentiableWithinAt, (hDiffφR s _).differentiableWithinAt⟩
+    have hDiffR₁ : ∀ s : Fin 4,
+        DifferentiableWithinAt ℝ (v₀₁ s) (Icc (nodes s.castSucc) (nodes s.succ)) (nodes s.succ) ∧
+        DifferentiableWithinAt ℝ (φL s) (Icc (nodes s.castSucc) (nodes s.succ)) (nodes s.succ) ∧
+        DifferentiableWithinAt ℝ (φR s) (Icc (nodes s.castSucc) (nodes s.succ))
+          (nodes s.succ) :=
+      fun s ↦ ⟨(hDiffv₁ s _).differentiableWithinAt,
+        (hDiffφL s _).differentiableWithinAt, (hDiffφR s _).differentiableWithinAt⟩
+    have hDiffL₂ : ∀ s : Fin 4,
+        DifferentiableWithinAt ℝ (v₀₂ s) (Icc (nodes s.castSucc) (nodes s.succ))
+          (nodes s.castSucc) ∧
+        DifferentiableWithinAt ℝ (φL s) (Icc (nodes s.castSucc) (nodes s.succ))
+          (nodes s.castSucc) ∧
+        DifferentiableWithinAt ℝ (φR s) (Icc (nodes s.castSucc) (nodes s.succ))
+          (nodes s.castSucc) :=
+      fun s ↦ ⟨(hDiffv₂ s _).differentiableWithinAt,
+        (hDiffφL s _).differentiableWithinAt, (hDiffφR s _).differentiableWithinAt⟩
+    have hDiffR₂ : ∀ s : Fin 4,
+        DifferentiableWithinAt ℝ (v₀₂ s) (Icc (nodes s.castSucc) (nodes s.succ)) (nodes s.succ) ∧
+        DifferentiableWithinAt ℝ (φL s) (Icc (nodes s.castSucc) (nodes s.succ)) (nodes s.succ) ∧
+        DifferentiableWithinAt ℝ (φR s) (Icc (nodes s.castSucc) (nodes s.succ))
+          (nodes s.succ) :=
+      fun s ↦ ⟨(hDiffv₂ s _).differentiableWithinAt,
+        (hDiffφL s _).differentiableWithinAt, (hDiffφR s _).differentiableWithinAt⟩
+    have hFluxEq : ∀ (k : ℝ) (v₀ : Fin 4 → ℝ → ℝ) (α : Fin 3 → ℝ),
+        (∀ s x, v₀ s x + extendInterfaceVals 0 0 α s.castSucc * φL s x +
+          extendInterfaceVals 0 0 α s.succ * φR s x = uEx k x) →
+        ∀ i : Fin 3,
+        linearStepFluxWithin (Icc (nodes i.castSucc.castSucc) (nodes i.castSucc.succ)) (fun _ ↦ 1)
+          (fun y ↦ v₀ i.castSucc y +
+            extendInterfaceVals 0 0 α i.castSucc.castSucc * φL i.castSucc y +
+            extendInterfaceVals 0 0 α i.castSucc.succ * φR i.castSucc y)
+          (nodes i.castSucc.succ) =
+        linearStepFluxWithin (Icc (nodes i.succ.castSucc) (nodes i.succ.succ)) (fun _ ↦ 1)
+          (fun y ↦ v₀ i.succ y +
+            extendInterfaceVals 0 0 α i.succ.castSucc * φL i.succ y +
+            extendInterfaceVals 0 0 α i.succ.succ * φR i.succ y)
+          (nodes i.succ.castSucc) := by
+      intro k v₀ α hEqSub i
+      have hfnL : (fun y ↦ v₀ i.castSucc y +
+          extendInterfaceVals 0 0 α i.castSucc.castSucc * φL i.castSucc y +
+          extendInterfaceVals 0 0 α i.castSucc.succ * φR i.castSucc y) = uEx k :=
+        funext (hEqSub i.castSucc)
+      have hfnR : (fun y ↦ v₀ i.succ y +
+          extendInterfaceVals 0 0 α i.succ.castSucc * φL i.succ y +
+          extendInterfaceVals 0 0 α i.succ.succ * φR i.succ y) = uEx k :=
+        funext (hEqSub i.succ)
+      rw [linearStepFluxWithin_def, linearStepFluxWithin_def, hfnL, hfnR]
+      have hDiffEx := (isLinearDiffusionStepSol_quad_exact 0 1 k).1
+      have huL := uniqueDiffOn_Icc (hMono i.castSucc.castSucc_lt_succ)
+        (nodes i.castSucc.succ) ⟨(hMono i.castSucc.castSucc_lt_succ).le, le_rfl⟩
+      have huR := uniqueDiffOn_Icc (hMono i.succ.castSucc_lt_succ)
+        (nodes i.succ.castSucc) ⟨le_rfl, (hMono i.succ.castSucc_lt_succ).le⟩
+      have hin : (i.succ.castSucc : Fin 5) = i.castSucc.succ := Fin.ext rfl
+      have hDiffR : DifferentiableAt ℝ (uEx k) (nodes i.succ.castSucc) := hDiffEx _
+      rw [(hDiffEx _).derivWithin huL, hDiffR.derivWithin huR, hin]
+    have hSys₁ := (linearDiffusionStep_fluxContinuity_iff nodes hMono (fun _ ↦ 1) v₀₁ φL φR
+      hDiffL₁ hDiffR₁ 0 0 α₁).mp (hFluxEq 1 v₀₁ α₁ (fun _ _ ↦ by dsimp [v₀₁]; ring))
+    have hSys₂ := (linearDiffusionStep_fluxContinuity_iff nodes hMono (fun _ ↦ 1) v₀₂ φL φR
+      hDiffL₂ hDiffR₂ 0 0 α₂).mp (hFluxEq 2 v₀₂ α₂ (fun _ _ ↦ by dsimp [v₀₂]; ring))
+    have hGlue₁ := linearDiffusionStep_dd_global_gluing nodes hMono 1 (fun _ ↦ 1)
+      (fun x ↦ 1 * (2 + x - x ^ 2)) v₀₁ φL φR hv₀₁ hφL hφR 0 0 α₁
+    have hGlue₂ := linearDiffusionStep_dd_global_gluing nodes hMono 1 (fun _ ↦ 1)
+      (fun x ↦ 2 * (2 + x - x ^ 2)) v₀₂ φL φR hv₀₂ hφL hφR 0 0 α₂
+    have hCont₁ := hGlue₁.1
+    have hCont₂ := hGlue₂.1
+    rw [show nodes 0 = 0 from h0, show nodes (Fin.last 4) = 1 from h4] at hCont₁ hCont₂
+    refine ⟨φL, φR, v₀₁, v₀₂, α₁, α₂, ?_, isTridiagonal_interfaceFluxSystemMatrix _ _ _ _,
+      hSys₁, hSys₂, hCont₁, hCont₂, hGlue₁.2.2.1, hGlue₂.2.2.1⟩
+    intro hEqα
+    have h0Eq := congrFun hEqα 0
+    simp only [α₁, α₂, uEx, nodes, linearBenchmarkNodes_def] at h0Eq
+    norm_num at h0Eq
 
 end ConcreteWitness
 

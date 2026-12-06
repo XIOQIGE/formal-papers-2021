@@ -24,7 +24,7 @@ import Mathlib.Tactic.NormNum
 This module formalizes the single-nucleotide substitution bit-error analysis of Seong-Joon Park,
 Yongwoo Lee, and Jong-Seon No, *"Iterative DNA Coding Scheme With GC Balance and Run-Length
 Constraints Using a Greedy Algorithm"* (`arXiv:2103.03540v1`), covering Section III-B.1 Table 1
-(`\label{table_error}`) and Section IV-A (`\label{section_simulation_mapping}`):
+(`main.tex:636–650`) and Section IV-A (`main.tex:949–953`):
 
 1. **Valid single-nucleotide substitutions in $\mathbf{X}_2$**:
    - Single-nucleotide substitution `substituteDNA3` and the set `validSingleSubstitutions b₁ b₂`
@@ -45,39 +45,38 @@ Constraints Using a Greedy Algorithm"* (`arXiv:2103.03540v1`), covering Section 
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.03540».substituteDNA3`,
-  `Papers.«arxiv-2103.03540».validSingleSubstitutions`,
-  `Papers.«arxiv-2103.03540».card_validSingleSubstitutions`,
-  `Papers.«arxiv-2103.03540».totalSubstitutionBitError`,
-  `Papers.«arxiv-2103.03540».avgSubstitutionBitError`
-- `Papers.«arxiv-2103.03540».subErrorProbPercent`,
-  `Papers.«arxiv-2103.03540».sum_subErrorProbPercent`,
-  `Papers.«arxiv-2103.03540».proposedAvgBitError`,
-  `Papers.«arxiv-2103.03540».proposedAvgBitErrorNormalized`,
-  `Papers.«arxiv-2103.03540».distinctSymbolPairs`,
-  `Papers.«arxiv-2103.03540».totalRandomBitError`,
-  `Papers.«arxiv-2103.03540».randomAvgBitError`,
-  `Papers.«arxiv-2103.03540».proposedAvgBitError_lt_randomAvgBitError`,
-  `Papers.«arxiv-2103.03540».abs_sub_randomAvgBitError_proposedAvgBitError`,
-  `Papers.«arxiv-2103.03540».abs_relativeBitErrorReduction`
+- `Papers.arxiv_2103_03540.substituteDNA3`,
+  `Papers.arxiv_2103_03540.validSingleSubstitutions`,
+  `Papers.arxiv_2103_03540.card_validSingleSubstitutions`,
+  `Papers.arxiv_2103_03540.totalSubstitutionBitError`,
+  `Papers.arxiv_2103_03540.avgSubstitutionBitError`
+- `Papers.arxiv_2103_03540.subErrorProbPercent`,
+  `Papers.arxiv_2103_03540.sum_subErrorProbPercent`,
+  `Papers.arxiv_2103_03540.proposedAvgBitError`,
+  `Papers.arxiv_2103_03540.proposedAvgBitErrorNormalized`,
+  `Papers.arxiv_2103_03540.distinctSymbolPairs`,
+  `Papers.arxiv_2103_03540.totalRandomBitError`,
+  `Papers.arxiv_2103_03540.randomAvgBitError`,
+  `Papers.arxiv_2103_03540.proposedAvgBitError_lt_randomAvgBitError`,
+  `Papers.arxiv_2103_03540.abs_sub_randomAvgBitError_proposedAvgBitError`,
+  `Papers.arxiv_2103_03540.abs_relativeBitErrorReduction`
 
 ## Source correspondence
 
-- `arXiv:2103.03540v1`, Section III-B.1, Table 1 (`\label{table_error}`, lines 636–650),
-  lines 740–774, and Section IV-A (`\label{section_simulation_mapping}`, lines 949–953) —
-  `substituteDNA3`, `validSingleSubstitutions`, `card_validSingleSubstitutions`,
-  `totalSubstitutionBitError`, `avgSubstitutionBitError`, `subErrorProbPercent`,
-  `sum_subErrorProbPercent`, `proposedAvgBitError`, `proposedAvgBitErrorNormalized`,
-  `distinctSymbolPairs`, `totalRandomBitError`, `randomAvgBitError`,
-  `proposedAvgBitError_lt_randomAvgBitError`, `abs_sub_randomAvgBitError_proposedAvgBitError`,
-  `abs_relativeBitErrorReduction`.
+- `arXiv:2103.03540v1`, Section III-B.1, Table 1 (`main.tex:636–650`), `main.tex:740–774`, and
+  Section IV-A (`main.tex:949–953`) — `substituteDNA3`, `validSingleSubstitutions`,
+  `card_validSingleSubstitutions`, `totalSubstitutionBitError`, `avgSubstitutionBitError`,
+  `subErrorProbPercent`, `sum_subErrorProbPercent`, `proposedAvgBitError`,
+  `proposedAvgBitErrorNormalized`, `distinctSymbolPairs`, `totalRandomBitError`,
+  `randomAvgBitError`, `proposedAvgBitError_lt_randomAvgBitError`,
+  `abs_sub_randomAvgBitError_proposedAvgBitError`, `abs_relativeBitErrorReduction`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_03540
 
@@ -92,7 +91,7 @@ def substituteDNA3 (w : Fin 3 → Nucleotide) (pos : Fin 3) (b : Nucleotide) :
   Function.update w pos b
 
 lemma substituteDNA3_def (w : Fin 3 → Nucleotide) (pos : Fin 3) (b : Nucleotide) :
-    substituteDNA3 w pos b = Function.update w pos b := rfl
+    substituteDNA3 w pos b = Function.update w pos b := by rfl
 
 @[simp, grind =] lemma substituteDNA3_self (w : Fin 3 → Nucleotide) (pos : Fin 3)
     (b : Nucleotide) :
@@ -116,7 +115,7 @@ lemma validSingleSubstitutions_def (b₁ b₂ : Nucleotide) :
     validSingleSubstitutions b₁ b₂ =
       Finset.univ.filter fun e ↦
         greedyDNAMap e.1 e.2.1 = b₁ ∧
-          substituteDNA3 (greedyDNAMap e.1) e.2.1 b₂ = greedyDNAMap e.2.2 := rfl
+          substituteDNA3 (greedyDNAMap e.1) e.2.1 b₂ = greedyDNAMap e.2.2 := by rfl
 
 @[simp, grind =] lemma mem_validSingleSubstitutions_iff {b₁ b₂ : Nucleotide}
     {e : Symbol48 × Fin 3 × Symbol48} :
@@ -244,7 +243,7 @@ def totalSubstitutionBitError (b₁ b₂ : Nucleotide) : ℕ :=
 lemma totalSubstitutionBitError_def (b₁ b₂ : Nucleotide) :
     totalSubstitutionBitError b₁ b₂ =
       ∑ e ∈ validSingleSubstitutions b₁ b₂,
-        hammingDist (symbolToBits e.1) (symbolToBits e.2.2) := rfl
+        hammingDist (symbolToBits e.1) (symbolToBits e.2.2) := by rfl
 
 private lemma totalSubstitutionBitError_eq_sum (b₁ b₂ : Nucleotide) :
     totalSubstitutionBitError b₁ b₂ =
@@ -328,7 +327,7 @@ def avgSubstitutionBitError (b₁ b₂ : Nucleotide) : ℚ :=
 
 lemma avgSubstitutionBitError_def (b₁ b₂ : Nucleotide) :
     avgSubstitutionBitError b₁ b₂ =
-      (totalSubstitutionBitError b₁ b₂ : ℚ) / ((validSingleSubstitutions b₁ b₂).card : ℚ) := rfl
+      (totalSubstitutionBitError b₁ b₂ : ℚ) / ((validSingleSubstitutions b₁ b₂).card : ℚ) := by rfl
 
 /-- Average substitution bit error is symmetric under swapping `b₁` and `b₂`. -/
 theorem avgSubstitutionBitError_comm (b₁ b₂ : Nucleotide) :
@@ -448,7 +447,7 @@ theorem avgSubstitutionBitError_decimal_approximations :
   norm_num
 
 /-- Experimental base-to-base substitution error probability percentages ($\%$) across the 12
-directed base pairs from Table 1 (`\label{table_error}`). -/
+directed base pairs from Table 1 (`main.tex:636–650`). -/
 def subErrorProbPercent (b₁ b₂ : Nucleotide) : ℚ :=
   match b₁.val, b₂.val with
   | 2, 0 => 14133 / 1000 -- G to A (14.133%)
@@ -470,40 +469,40 @@ def subErrorProbPercent (b₁ b₂ : Nucleotide) : ℚ :=
   fin_cases b <;> rfl
 
 @[simp, grind =] lemma subErrorProbPercent_G_A :
-    subErrorProbPercent nucleotideG nucleotideA = 14133 / 1000 := rfl
+    subErrorProbPercent nucleotideG nucleotideA = 14133 / 1000 := by rfl
 
 @[simp, grind =] lemma subErrorProbPercent_G_T :
-    subErrorProbPercent nucleotideG nucleotideT = 13773 / 1000 := rfl
+    subErrorProbPercent nucleotideG nucleotideT = 13773 / 1000 := by rfl
 
 @[simp, grind =] lemma subErrorProbPercent_C_A :
-    subErrorProbPercent nucleotideC nucleotideA = 8894 / 1000 := rfl
+    subErrorProbPercent nucleotideC nucleotideA = 8894 / 1000 := by rfl
 
 @[simp, grind =] lemma subErrorProbPercent_C_T :
-    subErrorProbPercent nucleotideC nucleotideT = 7842 / 1000 := rfl
+    subErrorProbPercent nucleotideC nucleotideT = 7842 / 1000 := by rfl
 
 @[simp, grind =] lemma subErrorProbPercent_T_C :
-    subErrorProbPercent nucleotideT nucleotideC = 7142 / 1000 := rfl
+    subErrorProbPercent nucleotideT nucleotideC = 7142 / 1000 := by rfl
 
 @[simp, grind =] lemma subErrorProbPercent_A_G :
-    subErrorProbPercent nucleotideA nucleotideG = 7067 / 1000 := rfl
+    subErrorProbPercent nucleotideA nucleotideG = 7067 / 1000 := by rfl
 
 @[simp, grind =] lemma subErrorProbPercent_T_A :
-    subErrorProbPercent nucleotideT nucleotideA = 7050 / 1000 := rfl
+    subErrorProbPercent nucleotideT nucleotideA = 7050 / 1000 := by rfl
 
 @[simp, grind =] lemma subErrorProbPercent_A_T :
-    subErrorProbPercent nucleotideA nucleotideT = 7046 / 1000 := rfl
+    subErrorProbPercent nucleotideA nucleotideT = 7046 / 1000 := by rfl
 
 @[simp, grind =] lemma subErrorProbPercent_T_G :
-    subErrorProbPercent nucleotideT nucleotideG = 6948 / 1000 := rfl
+    subErrorProbPercent nucleotideT nucleotideG = 6948 / 1000 := by rfl
 
 @[simp, grind =] lemma subErrorProbPercent_G_C :
-    subErrorProbPercent nucleotideG nucleotideC = 6889 / 1000 := rfl
+    subErrorProbPercent nucleotideG nucleotideC = 6889 / 1000 := by rfl
 
 @[simp, grind =] lemma subErrorProbPercent_A_C :
-    subErrorProbPercent nucleotideA nucleotideC = 6826 / 1000 := rfl
+    subErrorProbPercent nucleotideA nucleotideC = 6826 / 1000 := by rfl
 
 @[simp, grind =] lemma subErrorProbPercent_C_G :
-    subErrorProbPercent nucleotideC nucleotideG = 6387 / 1000 := rfl
+    subErrorProbPercent nucleotideC nucleotideG = 6387 / 1000 := by rfl
 
 /-- The rounded 3-decimal substitution percentages in Table 1 sum to $99.997\%$. -/
 theorem sum_subErrorProbPercent :
@@ -557,7 +556,7 @@ def proposedAvgBitError : ℚ :=
 lemma proposedAvgBitError_def :
     proposedAvgBitError =
       ∑ b₁ : Nucleotide, ∑ b₂ : Nucleotide,
-        (subErrorProbPercent b₁ b₂ / 100) * avgSubstitutionBitError b₁ b₂ := rfl
+        (subErrorProbPercent b₁ b₂ / 100) * avgSubstitutionBitError b₁ b₂ := by rfl
 
 /-- Exact rational evaluation of `proposedAvgBitError`: $656717 / 280000 \approx 2.3454179$
 bits. -/
@@ -633,7 +632,7 @@ def distinctSymbolPairs : Finset (Symbol48 × Symbol48) :=
   Finset.univ.filter fun p ↦ p.1 < p.2
 
 lemma distinctSymbolPairs_def :
-    distinctSymbolPairs = Finset.univ.filter fun p ↦ p.1 < p.2 := rfl
+    distinctSymbolPairs = Finset.univ.filter fun p ↦ p.1 < p.2 := by rfl
 
 @[simp, grind =] lemma mem_distinctSymbolPairs_iff {p : Symbol48 × Symbol48} :
     p ∈ distinctSymbolPairs ↔ p.1 < p.2 := by
@@ -657,7 +656,7 @@ def totalRandomBitError : ℕ :=
 
 lemma totalRandomBitError_def :
     totalRandomBitError =
-      ∑ p ∈ distinctSymbolPairs, hammingDist (symbolToBits p.1) (symbolToBits p.2) := rfl
+      ∑ p ∈ distinctSymbolPairs, hammingDist (symbolToBits p.1) (symbolToBits p.2) := by rfl
 
 private lemma totalRandomBitError_eq_sum :
     totalRandomBitError =
@@ -678,7 +677,7 @@ def randomAvgBitError : ℚ :=
   (totalRandomBitError : ℚ) / (distinctSymbolPairs.card : ℚ)
 
 lemma randomAvgBitError_def :
-    randomAvgBitError = (totalRandomBitError : ℚ) / (distinctSymbolPairs.card : ℚ) := rfl
+    randomAvgBitError = (totalRandomBitError : ℚ) / (distinctSymbolPairs.card : ℚ) := by rfl
 
 /-- Exact rational evaluation of `randomAvgBitError`: $3328 / 1128 = 416 / 141$ bits. -/
 theorem randomAvgBitError_eq :

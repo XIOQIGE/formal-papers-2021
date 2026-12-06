@@ -31,37 +31,36 @@ import Mathlib.MeasureTheory.Measure.Prod
 Identification of classical shock solutions `(χ, N)` on `extensibleRegion σ (Icc 0 T)` (and on
 half-open intervals `[0, T)`) with the global d'Alembert extension `barChi χ₀ χ₁ σ₀` via finite
 speed of propagation along characteristic lines, together with derivative identifications and
-verification of the `L^∞` velocity erratum in Definition 3.2 when `ζ > 0`.
+verification of the `L^∞` velocity discrepancy in Definition 3.2 when `ζ > 0`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2102.07600».IsShockSolutionOn.eqOn_barChi`: finite-speed-of-propagation
+- `Papers.arxiv_2102_07600.IsShockSolutionOn.eqOn_barChi`: finite-speed-of-propagation
   identification `χ = barChi χ₀ χ₁ σ₀` on `extensibleRegion σ (Icc 0 T)`.
-- `Papers.«arxiv-2102.07600».IsShockSolutionOn.partialS_eq_barChi`,
-  `Papers.«arxiv-2102.07600».IsShockSolutionOn.partialT_eq_barChi`,
-  `Papers.«arxiv-2102.07600».IsShockSolutionOn.partialSS_eq_barChi`,
-  `Papers.«arxiv-2102.07600».IsShockSolutionOn.partialST_eq_barChi`,
-  `Papers.«arxiv-2102.07600».IsShockSolutionOn.partialTS_eq_barChi`: agreement of first and
+- `Papers.arxiv_2102_07600.IsShockSolutionOn.partialS_eq_barChi`,
+  `Papers.arxiv_2102_07600.IsShockSolutionOn.partialT_eq_barChi`,
+  `Papers.arxiv_2102_07600.IsShockSolutionOn.partialSS_eq_barChi`,
+  `Papers.arxiv_2102_07600.IsShockSolutionOn.partialST_eq_barChi`,
+  `Papers.arxiv_2102_07600.IsShockSolutionOn.partialTS_eq_barChi`: agreement of first and
   second partial derivatives with `barChi` on `extensibleRegion σ (Icc 0 T)`.
-- `Papers.«arxiv-2102.07600».IsShockSolutionOnIco.exists_restrict`,
-  `Papers.«arxiv-2102.07600».IsShockSolutionOnIco.eq_barChi`,
-  `Papers.«arxiv-2102.07600».IsShockSolutionOnIco.partialS_eq_barChi`,
-  `Papers.«arxiv-2102.07600».IsShockSolutionOnIco.partialT_eq_barChi`,
-  `Papers.«arxiv-2102.07600».IsShockSolutionOnIco.mem_charDomain`: characteristic domain
+- `Papers.arxiv_2102_07600.IsShockSolutionOnIco.exists_restrict`,
+  `Papers.arxiv_2102_07600.IsShockSolutionOnIco.eq_barChi`,
+  `Papers.arxiv_2102_07600.IsShockSolutionOnIco.partialS_eq_barChi`,
+  `Papers.arxiv_2102_07600.IsShockSolutionOnIco.partialT_eq_barChi`,
+  `Papers.arxiv_2102_07600.IsShockSolutionOnIco.mem_charDomain`: characteristic domain
   inclusion and `barChi` representation on half-open intervals `[0, T)`.
-- `Papers.«arxiv-2102.07600».IsShockSolutionOn.not_memLp_top_partialT`: verification that
+- `Papers.arxiv_2102_07600.IsShockSolutionOn.not_memLp_top_partialT`: verification that
   `∂_t χ ∉ L^∞([0, ∞) × [0, T])` whenever `ζ > 0`.
 
 ## Source correspondence
 
 - Finite-speed-of-propagation identification and characteristic representation:
-  `LongMotionSLStrings2.tex`, Section 3.2 (proof of Theorem
-  `\label{p:wellposedness}` and Proposition `\label{p:cont_criterion}`) and Section 4.2
-  (`\label{eq:finite_speed}`).
+  `LongMotionSLStrings2.tex`, Section 3.2 (proof of Theorem 3.3, `p:wellposedness`,
+  and Proposition 3.4, `p:cont_criterion`) and Section 4.2 (`eq:finite_speed`).
 
 ## Formalization Notes
 
-- In Definition 3.2 (`\label{d:diss_solution}`), `∂_t χ ∈ L^∞([0, ∞) × [0, T])` cannot hold when
+- In Definition 3.2 (`d:diss_solution`), `∂_t χ ∈ L^∞([0, ∞) × [0, T])` cannot hold when
   `ζ > 0` (`IsShockSolutionOn.not_memLp_top_partialT`), because `χ_t` grows linearly in `s` as
   `s → ∞`.
 -/

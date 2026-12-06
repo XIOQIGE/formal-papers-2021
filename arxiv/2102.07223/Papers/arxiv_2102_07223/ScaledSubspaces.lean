@@ -55,17 +55,17 @@ interior-point method of B. Kheirfam (`arXiv:2102.07223v1`), proved under standa
 ## Source correspondence
 
 Corresponds to Section 4.2 (`main.tex`, lines 421–453) of `arXiv:2102.07223v1`:
-- Section 4.2, Equation `(20)` (``, lines 421–434): `inScaledNullSpace`,
+- Section 4.2, Equation `(28)` (`main.tex:421–434`): `inScaledNullSpace`,
   `inScaledRowSpace`, `existsUnique_orthoMeetPoint`, `orthoMeetPoint`, `two_mul_omegaVal_eq`,
   `two_mul_omegaVal_le`.
-- Section 4.2, Equation `(21)` (``, lines 435–438):
+- Section 4.2, Equation `(29)` (`main.tex:435–438`):
   `vecNorm_orthoMeetPoint_le_div_inf`.
-- Section 4.2, Equation `(22)` (``, lines 439–453):
+- Section 4.2, Equation `(30)` (`main.tex:439–453`):
   `vecNorm_one_sub_le_four_mul_proximity`, `vecNorm_le_sqrt_card_add_four_mul_proximity`,
   `one_sub_four_mul_proximity_le_apply`, `vecNorm_orthoMeetPoint_le`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 open Optimization.InteriorPoint (vecNorm vecNorm_def vecNorm_zero vecNorm_nonneg vecNorm_sq
@@ -81,7 +81,7 @@ variable {m n : Type*}
 
 /-- Membership in the null space `N(Ā)` of the scaled matrix `Ā = A diag(x / v)`, stated without
 decidable equality on `n`: `A *ᵥ (fun j ↦ (x j / v j) * u j) = 0`. -/
-def inScaledNullSpace [Fintype n] (A : Matrix m n ℝ) (x v u : n → ℝ) : Prop :=
+@[expose] def inScaledNullSpace [Fintype n] (A : Matrix m n ℝ) (x v u : n → ℝ) : Prop :=
   A *ᵥ (fun j ↦ (x j / v j) * u j) = 0
 
 /-- Definitional unfolding of `inScaledNullSpace`. -/
@@ -94,7 +94,7 @@ theorem inScaledNullSpace_def [Fintype n] (A : Matrix m n ℝ) (x v u : n → �
 
 /-- Membership in the row space `N(Ā)⊥` of the scaled matrix `Ā = A diag(x / v)`, stated without
 decidable equality on `n`: `∃ y, w = fun j ↦ (x j / v j) * (Aᵀ *ᵥ y) j`. -/
-def inScaledRowSpace [Fintype m] (A : Matrix m n ℝ) (x v w : n → ℝ) : Prop :=
+@[expose] def inScaledRowSpace [Fintype m] (A : Matrix m n ℝ) (x v w : n → ℝ) : Prop :=
   ∃ y : m → ℝ, w = fun j ↦ (x j / v j) * (Aᵀ *ᵥ y) j
 
 /-- Definitional unfolding of `inScaledRowSpace`. -/
@@ -253,6 +253,7 @@ theorem existsUnique_orthoMeetPoint [Fintype m] [Fintype n] {A : Matrix m n ℝ}
 
 /-- Totalized selector for the unique intersection point `q` of `dxScaled + N(Ā)` and
 `dsScaled + N(Ā)⊥`, defaulting to `0` when no such point exists. -/
+@[expose]
 noncomputable def orthoMeetPoint [Fintype m] [Fintype n] (A : Matrix m n ℝ)
     (x v dxScaled dsScaled : n → ℝ) : n → ℝ :=
   @dite _

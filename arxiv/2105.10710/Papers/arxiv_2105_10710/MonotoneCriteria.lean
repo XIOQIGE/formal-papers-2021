@@ -17,8 +17,8 @@ import «Papers».arxiv_2105_10710.MajorizationDecomposition
 /-!
 # Multiplicative and Additive Monotonicity Criteria on the Majorization Poset
 
-This file formalizes Theorem A / Theorem 2.3 (``) and Theorem B / Theorem 2.4
-(``) of Addea Gupta, *Diophantus Equations and Partially Ordered Sets*
+This file formalizes Theorem A / Theorem 2.3 and Theorem B / Theorem 2.4
+of Addea Gupta, *Diophantus Equations and Partially Ordered Sets*
 (`arXiv:2105.10710`), proved under standard Lean axioms.
 
 ## Main declarations
@@ -27,24 +27,26 @@ This file formalizes Theorem A / Theorem 2.3 (``) and Theorem B / Theorem 2.4
 * `Papers.arxiv_2105_10710.PosSeq.evalSum`: sum `f(a₁) + ⋯ + f(aₙ)` along a sequence `a`.
 * `Papers.arxiv_2105_10710.prod_ge_of_majorizes_of_strictMono_ratio` and
   `Papers.arxiv_2105_10710.prod_eq_iff_of_majorizes_of_strictMono_ratio`:
-  Theorem A / Theorem 2.3 (``, strictly increasing ratio case).
+  Theorem A / Theorem 2.3 (strictly increasing ratio case).
 * `Papers.arxiv_2105_10710.prod_le_of_majorizes_of_strictAnti_ratio` and
   `Papers.arxiv_2105_10710.prod_eq_iff_of_majorizes_of_strictAnti_ratio`:
-  Theorem A / Theorem 2.3 (``, strictly decreasing ratio case).
+  Theorem A / Theorem 2.3 (strictly decreasing ratio case).
 * `Papers.arxiv_2105_10710.sum_ge_of_majorizes_of_strictMono_diff` and
   `Papers.arxiv_2105_10710.sum_eq_iff_of_majorizes_of_strictMono_diff`:
-  Theorem B / Theorem 2.4 (``, strictly increasing difference case).
+  Theorem B / Theorem 2.4 (strictly increasing difference case).
 * `Papers.arxiv_2105_10710.sum_le_of_majorizes_of_strictAnti_diff` and
   `Papers.arxiv_2105_10710.sum_eq_iff_of_majorizes_of_strictAnti_diff`:
-  Theorem B / Theorem 2.4 (``, strictly decreasing difference case).
-* `Papers.arxiv_2105_10710.monotoneCriteria_nonvacuous`: joint-hypothesis non-vacuity witness.
+  Theorem B / Theorem 2.4 (strictly decreasing difference case).
+* `Papers.arxiv_2105_10710.monotoneCriteria_nonvacuous` and
+  `Papers.arxiv_2105_10710.monotoneCriteria_weakSum_nonvacuous`: joint-hypothesis non-vacuity
+  witnesses (equal-sum and weak-sum cases).
 
 ## Source correspondence
 
-* Section 1 (`Project.tex`, lines 80–85) and Section 2, Theorem 2.3 (``,
-  `Project.tex`, lines 178–201): `prod_ge_of_majorizes_of_strictMono_ratio` and companions.
-* Section 1 (`Project.tex`, lines 93–98) and Section 2, Theorem 2.4 (``,
-  `Project.tex`, lines 203–216): `sum_ge_of_majorizes_of_strictMono_diff` and companions.
+* Section 1 (`Project.tex`, lines 80–85) and Section 2, Theorem 2.3
+  (`Project.tex`, lines 178–201): `prod_ge_of_majorizes_of_strictMono_ratio` and companions.
+* Section 1 (`Project.tex`, lines 93–98) and Section 2, Theorem 2.4
+  (`Project.tex`, lines 203–216): `sum_ge_of_majorizes_of_strictMono_diff` and companions.
 
 ## Source notes
 
@@ -58,8 +60,8 @@ hypotheses that we record explicitly here (with concrete examples in
    `bₖ = 1` (e.g. `[2, 2] ≻ [2, 1]`) requires either equal total sum (`a.sum = b.sum`) or
    monotonicity between `1` and `2`: `f 1 ≤ f 2` for the inequality and `f 1 < f 2` for strict
    equality characterization in the increasing-ratio / increasing-difference cases, and
-   `f 2 ≤ f 1` / `f 2 < f 1` in the decreasing-ratio / decreasing-difference cases. Both the
-   equal-sum and weak-majorization forms are proved below.
+   `f 2 ≤ f 1` / `f 2 < f 1` in the decreasing-ratio / decreasing-difference cases. Each theorem
+   below is stated in a unified form covering both equal-sum and weak-majorization cases.
 -/
 
 public section
@@ -69,7 +71,7 @@ namespace Papers.arxiv_2105_10710
 namespace PosSeq
 
 /-- Evaluate the product `f(a₁) ⋯ f(aₙ)` along a sequence `a` of positive integers. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def evalProd (f : ℕ → ℝ) (a : PosSeq) : ℝ :=
   (a.toList.map fun x : ℕ+ ↦ f (x : ℕ)).prod
 
@@ -106,7 +108,7 @@ theorem evalProd_inv {f : ℕ → ℝ} (a : PosSeq) :
     simp only [evalProd_cons, ih, mul_inv]
 
 /-- Evaluate the sum `f(a₁) + ⋯ + f(aₙ)` along a sequence `a` of positive integers. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def evalSum (f : ℕ → ℝ) (a : PosSeq) : ℝ :=
   (a.toList.map fun x : ℕ+ ↦ f (x : ℕ)).sum
 
@@ -144,7 +146,7 @@ theorem evalSum_neg (f : ℕ → ℝ) (a : PosSeq) :
 
 end PosSeq
 
-/-! ### Theorem A / Theorem 2.3 (``) -/
+/-! ### Theorem A / Theorem 2.3 -/
 
 private theorem sum_replace_lastMax_aux (p₁ p₂ : List ℕ+) (x : ℕ+) (hx : 2 ≤ (x : ℕ)) :
     (PosSeq.ofList (p₁ ++ ⟨(x : ℕ) - 1, by omega⟩ :: p₂)).sum + 1 =
@@ -302,7 +304,7 @@ private theorem prod_ge_of_majorizes_of_strictMono_ratio_aux
         _ = (PosSeq.ofList p₁).evalProd f *
               (f (x' : ℕ) * (f (x : ℕ) / f (x' : ℕ)) * (PosSeq.ofList p₂).evalProd f) := by ring
 
-/-- **Theorem A / Theorem 2.3 (``, strictly increasing ratio, inequality)**:
+/-- **Theorem A / Theorem 2.3 (strictly increasing ratio, inequality)**:
 Suppose `f : ℕ → ℝ` satisfies `f 0 = 1`, `0 < f x` for all `x`, and `x ↦ f (x + 1) / f x` is
 strictly increasing. If `(a₁, …, aₙ) ≻ (b₁, …, bₖ)` are non-increasing sequences of positive
 integers satisfying either `a.sum = b.sum` or `f 1 ≤ f 2`, then `f(a₁) ⋯ f(aₙ) ≥ f(b₁) ⋯ f(bₖ)`. -/
@@ -467,7 +469,7 @@ private theorem prod_gt_of_majorizes_of_strictMono_ratio_of_ne
         _ = (PosSeq.ofList p₁).evalProd f *
               (f (x' : ℕ) * (f (x : ℕ) / f (x' : ℕ)) * (PosSeq.ofList p₂).evalProd f) := by ring
 
-/-- **Theorem A / Theorem 2.3 (``, strictly increasing ratio, equality)**:
+/-- **Theorem A / Theorem 2.3 (strictly increasing ratio, equality)**:
 Suppose `f : ℕ → ℝ` satisfies `f 0 = 1`, `0 < f x` for all `x`, and `x ↦ f (x + 1) / f x` is
 strictly increasing. If `(a₁, …, aₙ) ≻ (b₁, …, bₖ)` are non-increasing sequences of positive
 integers satisfying either `a.sum = b.sum` or `f 1 < f 2`, then equality
@@ -500,7 +502,7 @@ private theorem strictMono_inv_ratio_of_strictAnti {f : ℕ → ℝ} (hfpos : �
   rw [div_eq_mul_inv, inv_inv, div_eq_mul_inv, inv_inv]
   linarith
 
-/-- **Theorem A / Theorem 2.3 (``, strictly decreasing ratio, inequality)**:
+/-- **Theorem A / Theorem 2.3 (strictly decreasing ratio, inequality)**:
 Suppose `f : ℕ → ℝ` satisfies `f 0 = 1`, `0 < f x` for all `x`, and `x ↦ f (x + 1) / f x` is
 strictly decreasing. If `(a₁, …, aₙ) ≻ (b₁, …, bₖ)` are non-increasing sequences of positive
 integers satisfying either `a.sum = b.sum` or `f 2 ≤ f 1`, then `f(a₁) ⋯ f(aₙ) ≤ f(b₁) ⋯ f(bₖ)`. -/
@@ -518,7 +520,7 @@ theorem prod_le_of_majorizes_of_strictAnti_ratio
   rw [PosSeq.evalProd_inv, PosSeq.evalProd_inv] at hinv
   exact (inv_le_inv₀ (PosSeq.evalProd_pos hfpos b) (PosSeq.evalProd_pos hfpos a)).mp hinv
 
-/-- **Theorem A / Theorem 2.3 (``, strictly decreasing ratio, equality)**:
+/-- **Theorem A / Theorem 2.3 (strictly decreasing ratio, equality)**:
 Suppose `f : ℕ → ℝ` satisfies `f 0 = 1`, `0 < f x` for all `x`, and `x ↦ f (x + 1) / f x` is
 strictly decreasing. If `(a₁, …, aₙ) ≻ (b₁, …, bₖ)` are non-increasing sequences of positive
 integers satisfying either `a.sum = b.sum` or `f 2 < f 1`, then equality
@@ -537,7 +539,7 @@ theorem prod_eq_iff_of_majorizes_of_strictAnti_ratio
   rw [PosSeq.evalProd_inv, PosSeq.evalProd_inv, inv_inj] at hiff
   exact hiff
 
-/-! ### Theorem B / Theorem 2.4 (``) -/
+/-! ### Theorem B / Theorem 2.4 -/
 
 private theorem strictMono_exp_ratio_of_strictMono_diff {f : ℕ → ℝ}
     (hmono : StrictMono fun x : ℕ ↦ f (x + 1) - f x) :
@@ -547,7 +549,7 @@ private theorem strictMono_exp_ratio_of_strictMono_diff {f : ℕ → ℝ}
   rw [← Real.exp_sub, ← Real.exp_sub, Real.exp_lt_exp]
   exact hmono hmn
 
-/-- **Theorem B / Theorem 2.4 (``, strictly increasing difference, inequality)**:
+/-- **Theorem B / Theorem 2.4 (strictly increasing difference, inequality)**:
 Suppose `f : ℕ → ℝ` satisfies `f 0 = 0` and `x ↦ f (x + 1) - f x` is strictly increasing.
 If `(a₁, …, aₙ) ≻ (b₁, …, bₖ)` are non-increasing sequences of positive integers satisfying either
 `a.sum = b.sum` or `f 1 ≤ f 2`, then `f(a₁) + ⋯ + f(aₙ) ≥ f(b₁) + ⋯ + f(bₖ)`. -/
@@ -564,7 +566,7 @@ theorem sum_ge_of_majorizes_of_strictMono_diff
   rw [PosSeq.evalProd_exp, PosSeq.evalProd_exp, Real.exp_le_exp] at hexp
   exact hexp
 
-/-- **Theorem B / Theorem 2.4 (``, strictly increasing difference, equality)**:
+/-- **Theorem B / Theorem 2.4 (strictly increasing difference, equality)**:
 Suppose `f : ℕ → ℝ` satisfies `f 0 = 0` and `x ↦ f (x + 1) - f x` is strictly increasing.
 If `(a₁, …, aₙ) ≻ (b₁, …, bₖ)` are non-increasing sequences of positive integers satisfying either
 `a.sum = b.sum` or `f 1 < f 2`, then equality `f(a₁) + ⋯ + f(aₙ) = f(b₁) + ⋯ + f(bₖ)` holds if
@@ -582,7 +584,7 @@ theorem sum_eq_iff_of_majorizes_of_strictMono_diff
   rw [PosSeq.evalProd_exp, PosSeq.evalProd_exp, Real.exp_eq_exp] at hiff
   exact hiff
 
-/-- **Theorem B / Theorem 2.4 (``, strictly decreasing difference, inequality)**:
+/-- **Theorem B / Theorem 2.4 (strictly decreasing difference, inequality)**:
 Suppose `f : ℕ → ℝ` satisfies `f 0 = 0` and `x ↦ f (x + 1) - f x` is strictly decreasing.
 If `(a₁, …, aₙ) ≻ (b₁, …, bₖ)` are non-increasing sequences of positive integers satisfying either
 `a.sum = b.sum` or `f 2 ≤ f 1`, then `f(a₁) + ⋯ + f(aₙ) ≤ f(b₁) + ⋯ + f(bₖ)`. -/
@@ -603,7 +605,7 @@ theorem sum_le_of_majorizes_of_strictAnti_diff
   rw [PosSeq.evalSum_neg, PosSeq.evalSum_neg, neg_le_neg_iff] at hneg
   exact hneg
 
-/-- **Theorem B / Theorem 2.4 (``, strictly decreasing difference, equality)**:
+/-- **Theorem B / Theorem 2.4 (strictly decreasing difference, equality)**:
 Suppose `f : ℕ → ℝ` satisfies `f 0 = 0` and `x ↦ f (x + 1) - f x` is strictly decreasing.
 If `(a₁, …, aₙ) ≻ (b₁, …, bₖ)` are non-increasing sequences of positive integers satisfying either
 `a.sum = b.sum` or `f 2 < f 1`, then equality `f(a₁) + ⋯ + f(aₙ) = f(b₁) + ⋯ + f(bₖ)` holds if
@@ -686,6 +688,65 @@ theorem monotoneCriteria_nonvacuous :
     by norm_num, fun _ ↦ by positivity, hf_mono, ?_,
     by norm_num, fun _ ↦ by positivity, hg_anti, ?_,
     by norm_num, hh_mono, ?_, by norm_num, hk_anti, ?_⟩
+  · simp only [PosSeq.evalProd_cons, PosSeq.evalProd_nil, PNat.val_ofNat]; norm_num
+  · simp only [PosSeq.evalProd_cons, PosSeq.evalProd_nil, PNat.val_ofNat]; norm_num
+  · simp only [PosSeq.evalSum_cons, PosSeq.evalSum_nil, PNat.val_ofNat]; norm_num
+  · simp only [PosSeq.evalSum_cons, PosSeq.evalSum_nil, PNat.val_ofNat]; norm_num
+
+/-- Weak-majorization (`a.sum > b.sum`) non-vacuity witness for Theorem A / Theorem 2.3 and
+Theorem B / Theorem 2.4: `a = [4, 2]` and `b = [3, 2]` are non-increasing sequences with
+`Majorizes a b`, `b.sum < a.sum`, and `a ≠ b`, together with functions realizing the `f 1 < f 2`
+/ `g 2 < g 1` / `h 1 < h 2` / `k 2 < k 1` side conditions and strict inequalities. -/
+theorem monotoneCriteria_weakSum_nonvacuous :
+    let a := PosSeq.ofList [4, 2]
+    let b := PosSeq.ofList [3, 2]
+    let f : ℕ → ℝ := fun x ↦ (2 : ℝ) ^ (x * (x - 1) / 2)
+    let g : ℕ → ℝ := fun x ↦ (1 / 2 : ℝ) ^ (x * (x - 1) / 2)
+    let h : ℕ → ℝ := fun x ↦ (x : ℝ) ^ 2
+    let k : ℕ → ℝ := fun x ↦ -((x : ℝ) ^ 2)
+    a.IsNonIncreasing ∧ b.IsNonIncreasing ∧ Majorizes a b ∧ b.sum < a.sum ∧ a ≠ b ∧
+      f 0 = 1 ∧ (∀ x : ℕ, 0 < f x) ∧ (StrictMono fun x : ℕ ↦ f (x + 1) / f x) ∧
+      f 1 < f 2 ∧ b.evalProd f < a.evalProd f ∧
+      g 0 = 1 ∧ (∀ x : ℕ, 0 < g x) ∧ (StrictAnti fun x : ℕ ↦ g (x + 1) / g x) ∧
+      g 2 < g 1 ∧ a.evalProd g < b.evalProd g ∧
+      h 0 = 0 ∧ (StrictMono fun x : ℕ ↦ h (x + 1) - h x) ∧
+      h 1 < h 2 ∧ b.evalSum h < a.evalSum h ∧
+      k 0 = 0 ∧ (StrictAnti fun x : ℕ ↦ k (x + 1) - k x) ∧
+      k 2 < k 1 ∧ a.evalSum k < b.evalSum k := by
+  dsimp only
+  have ha : (PosSeq.ofList [4, 2]).IsNonIncreasing := by simp [PosSeq.isNonIncreasing_ofList]
+  have hb : (PosSeq.ofList [3, 2]).IsNonIncreasing := by simp [PosSeq.isNonIncreasing_ofList]
+  have hab : Majorizes (PosSeq.ofList [4, 2]) (PosSeq.ofList [3, 2]) := by
+    rw [majorizes_def]
+    refine ⟨by simp, fun i hi ↦ ?_, by rw [PosSeq.sum_ofList, PosSeq.sum_ofList]; decide⟩
+    simp only [PosSeq.length_ofList, List.length_cons, List.length_nil] at hi
+    rcases i with _ | _ | _ | i <;>
+      first | (simp only [PosSeq.take_ofList, PosSeq.sum_ofList]; decide) | omega
+  have hf_mono : StrictMono fun x : ℕ ↦
+      (2 : ℝ) ^ ((x + 1) * (x + 1 - 1) / 2) / (2 : ℝ) ^ (x * (x - 1) / 2) := by
+    have hr : (fun x : ℕ ↦
+        (2 : ℝ) ^ ((x + 1) * (x + 1 - 1) / 2) / (2 : ℝ) ^ (x * (x - 1) / 2)) =
+        fun x : ℕ ↦ (2 : ℝ) ^ x := by
+      ext x; rw [Nat.add_sub_cancel, tri_succ_eq, pow_add, mul_div_cancel_left₀ _ (by positivity)]
+    rw [hr]; exact pow_right_strictMono₀ one_lt_two
+  have hg_anti : StrictAnti fun x : ℕ ↦
+      (1 / 2 : ℝ) ^ ((x + 1) * (x + 1 - 1) / 2) / (1 / 2 : ℝ) ^ (x * (x - 1) / 2) := by
+    have hr : (fun x : ℕ ↦
+        (1 / 2 : ℝ) ^ ((x + 1) * (x + 1 - 1) / 2) / (1 / 2 : ℝ) ^ (x * (x - 1) / 2)) =
+        fun x : ℕ ↦ (1 / 2 : ℝ) ^ x := by
+      ext x; rw [Nat.add_sub_cancel, tri_succ_eq, pow_add, mul_div_cancel_left₀ _ (by positivity)]
+    rw [hr]; exact pow_right_strictAnti₀ (by norm_num) (by norm_num)
+  have hh_mono : StrictMono fun x : ℕ ↦ ((x + 1 : ℕ) : ℝ) ^ 2 - (x : ℝ) ^ 2 := by
+    intro m n hmn; have hlt : (m : ℝ) < (n : ℝ) := Nat.cast_lt.mpr hmn
+    dsimp only; push_cast; nlinarith
+  have hk_anti : StrictAnti fun x : ℕ ↦ -(((x + 1 : ℕ) : ℝ) ^ 2) - -((x : ℝ) ^ 2) := by
+    intro m n hmn; have hlt : (m : ℝ) < (n : ℝ) := Nat.cast_lt.mpr hmn
+    dsimp only; push_cast; nlinarith
+  refine ⟨ha, hb, hab, by rw [PosSeq.sum_ofList, PosSeq.sum_ofList]; decide,
+    by rw [ne_eq, PosSeq.ext_iff]; decide,
+    by norm_num, fun _ ↦ by positivity, hf_mono, by norm_num, ?_,
+    by norm_num, fun _ ↦ by positivity, hg_anti, by norm_num, ?_,
+    by norm_num, hh_mono, by norm_num, ?_, by norm_num, hk_anti, by norm_num, ?_⟩
   · simp only [PosSeq.evalProd_cons, PosSeq.evalProd_nil, PNat.val_ofNat]; norm_num
   · simp only [PosSeq.evalProd_cons, PosSeq.evalProd_nil, PNat.val_ofNat]; norm_num
   · simp only [PosSeq.evalSum_cons, PosSeq.evalSum_nil, PNat.val_ofNat]; norm_num

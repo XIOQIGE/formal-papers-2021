@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wanchun Liu, Daniel E. Quevedo, Karl H.
    Johansson, Branka Vucetic, Yonghui Li, "Stability Conditions for Remote State Estimation of
-   Multiple Systems over Multiple Markov Fading Channels", arXiv:2104.04181 (v1),
+   Multiple Systems over Multiple Markov Fading Channels", arXiv:2104.04181 (v3),
    https://arxiv.org/abs/2104.04181. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,43 +15,44 @@ public import PaperLib.LinearAlgebra.Matrix.Substochastic
 public import Papers.arxiv_2104_04181.SystemModel
 
 import Mathlib.Analysis.Normed.Algebra.GelfandFormula
+import Papers.arxiv_2104_04181.MatrixPrelims
 
 /-!
 # Spectral Quality Indicators, Channel Error Matrices, and Bellman Lower Bounds
 
-Error and success probability matrices $\mathbf{E}(\mathbf{v})$ (`\ref{eq:Ev}`) and
-$\tilde{\mathbf{E}}(\mathbf{v})$ (`\ref{eq:Xi0}`), length-$L$ spectral quality indicators
-$\lambda_L$ (`\ref{eq:lambda_main}`) and asymptotic indicator
-$\lambda_\infty = \liminf_{L\to\infty}\lambda_L = \inf_{L\ge 1}\lambda_L$ (`\ref{eq:lambda_inf}`),
-uniform positive-step reachability (`\ref{lem:nec_pos}`), and the finite-horizon Bellman
-minimization operator used for necessity in Section 3 of `arXiv:2104.04181v1`.
+Error and success probability matrices $\mathbf{E}(\mathbf{v})$ (`Eq. (15)`) and
+$\tilde{\mathbf{E}}(\mathbf{v})$ (`Eq. (30)`), length-$L$ spectral quality indicators
+$\lambda_L$ (`Eq. (17)`) and asymptotic indicator
+$\lambda_\infty = \liminf_{L\to\infty}\lambda_L = \inf_{L\ge 1}\lambda_L$ (`Eq. (16)`),
+uniform positive-step reachability (`Lemma 4`), and the finite-horizon Bellman
+minimization operator used for necessity in Section 3 of `arXiv:2104.04181v3`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2104.04181».errMatrix`, `Papers.«arxiv-2104.04181».succMatrix`: channel
+- `Papers.arxiv_2104_04181.errMatrix`, `Papers.arxiv_2104_04181.succMatrix`: channel
   error and success matrices $\mathbf{E}(\mathbf{v})$ and $\tilde{\mathbf{E}}(\mathbf{v})$.
-- `Papers.«arxiv-2104.04181».rowProjMat`, `Papers.«arxiv-2104.04181».matSum`: coordinate
+- `Papers.arxiv_2104_04181.rowProjMat`, `Papers.arxiv_2104_04181.matSum`: coordinate
   diagonal projection $\mathbf{L}_m$ and total entry sum $\vartheta(\mathbf{A})$.
-- `Papers.«arxiv-2104.04181».wordProduct`, `Papers.«arxiv-2104.04181».lambdaL`,
-  `Papers.«arxiv-2104.04181».lambdaInf`: spectral channel quality indicators $\lambda_L$ and
+- `Papers.arxiv_2104_04181.wordProduct`, `Papers.arxiv_2104_04181.lambdaL`,
+  `Papers.arxiv_2104_04181.lambdaInf`: spectral channel quality indicators $\lambda_L$ and
   $\lambda_\infty$.
-- `Papers.«arxiv-2104.04181».lambdaInf_eq_iInf`,
-  `Papers.«arxiv-2104.04181».lambdaInf_le_lambdaL`,
-  `Papers.«arxiv-2104.04181».exists_lambdaL_lt_of_lambdaInf_lt`: infimum characterization of
-  $\lambda_\infty$ and finite-block approximants (`Remark 1`, `\ref{eq:suf_rho}`).
-- `Papers.«arxiv-2104.04181».lemma_nec_pos`: uniform multi-step reachability of a positive
-  transmission probability (`\ref{lem:nec_pos}`).
-- `Papers.«arxiv-2104.04181».bellmanOp`,
-  `Papers.«arxiv-2104.04181».exists_state_lambdaInf_pow_le_bellmanOp`: Bellman lower-bound
+- `Papers.arxiv_2104_04181.lambdaInf_eq_iInf`,
+  `Papers.arxiv_2104_04181.lambdaInf_le_lambdaL`,
+  `Papers.arxiv_2104_04181.exists_lambdaL_lt_of_lambdaInf_lt`: infimum characterization of
+  $\lambda_\infty$ and finite-block approximants (`Remark 1`, `Eq. (56)`).
+- `Papers.arxiv_2104_04181.lemma_nec_pos`: uniform multi-step reachability of a positive
+  transmission probability (`Lemma 4`).
+- `Papers.arxiv_2104_04181.bellmanOp`,
+  `Papers.arxiv_2104_04181.exists_state_lambdaInf_pow_le_bellmanOp`: Bellman lower-bound
   recursion giving a state $i^\star$ with $(T_{\mathrm{bell}}^L \mathbf{1})_{i^\star} \ge
   \lambda_\infty^L$.
 
 ## Source correspondence
 
-- `\label{eq:Ev}`, `\label{eq:Xi0}`: `errMatrix`, `succMatrix`, `errMatrix_add_succMatrix`.
-- `\label{eq:lambda_main}`, `\label{eq:lambda_inf}`: `lambdaL`, `lambdaInf`, `lambdaInf_eq_iInf`.
-- `\label{lem:nec_pos}`: `lemma_nec_pos`.
-- `\label{lem:tech}` (repaired necessity bridge): `perronRoot_le_sup'_matSum_rowProjMat`,
+- `Eq. (15)`, `Eq. (30)`: `errMatrix`, `succMatrix`, `errMatrix_add_succMatrix`.
+- `Eq. (17)`, `Eq. (16)`: `lambdaL`, `lambdaInf`, `lambdaInf_eq_iInf`.
+- `Lemma 4`: `lemma_nec_pos`.
+- `Lemma 5` (repaired necessity bridge): `perronRoot_le_sup'_matSum_rowProjMat`,
   `bellmanOp`, `bellmanOp_iterate_le_wordProduct_mulVec`,
   `exists_state_lambdaInf_pow_le_bellmanOp`.
 
@@ -63,7 +64,7 @@ Bellman lower-bound operator `bellmanOp` as the necessity bridge, and `lambdaInf
 $\lambda_\infty = \inf_{L \ge 1}\lambda_L$ consistently with `Remark 1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_04181
 
@@ -76,7 +77,7 @@ def matSum {S₁ S₂ : Type*} [Fintype S₁] [Fintype S₂] (A : Matrix S₁ S�
   ∑ i : S₁, ∑ j : S₂, A i j
 
 lemma matSum_def {S₁ S₂ : Type*} [Fintype S₁] [Fintype S₂] (A : Matrix S₁ S₂ ℝ) :
-    matSum A = ∑ i : S₁, ∑ j : S₂, A i j := rfl
+    matSum A = ∑ i : S₁, ∑ j : S₂, A i j := by rfl
 
 lemma matSum_nonneg {S₁ S₂ : Type*} [Fintype S₁] [Fintype S₂] {A : Matrix S₁ S₂ ℝ}
     (hA : ∀ i j, 0 ≤ A i j) : 0 ≤ matSum A :=
@@ -87,7 +88,7 @@ lemma matSum_mono {S₁ S₂ : Type*} [Fintype S₁] [Fintype S₂] {A B : Matri
   Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ hAB i j
 
 /-- Right-multiplication by a row-substochastic matrix does not increase $\vartheta(\cdot)$
-(used in `\ref{eq:ineq_v}`). -/
+(used in `Eq. (65)`). -/
 theorem matSum_mul_le_of_isRowSubstochastic {S : Type*} [Fintype S] {A B : Matrix S S ℝ}
     (hA : ∀ i j, 0 ≤ A i j) (hB : B.IsRowSubstochastic) : matSum (A * B) ≤ matSum A :=
   Finset.sum_le_sum fun i _ ↦ hB.rowSum_mul_le hA i
@@ -98,7 +99,7 @@ def rowProjMat {S : Type*} [DecidableEq S] (m : S) : Matrix S S ℝ :=
 
 @[simp]
 lemma rowProjMat_apply {S : Type*} [DecidableEq S] (m i j : S) :
-    rowProjMat m i j = if i = m ∧ j = m then 1 else 0 := rfl
+    rowProjMat m i j = if i = m ∧ j = m then 1 else 0 := by rfl
 
 lemma rowProjMat_nonneg {S : Type*} [DecidableEq S] (m i j : S) : 0 ≤ rowProjMat m i j := by
   by_cases h : i = m ∧ j = m <;> simp [h]
@@ -119,12 +120,12 @@ theorem matSum_rowProjMat_mul {S : Type*} [Fintype S] [DecidableEq S] (m : S)
     simp [rowProjMat_mul_apply, him]
   · simp
 
-/-- Packet error probability matrix $\mathbf{E}(\mathbf{v})$ (`\ref{eq:Ev}`, `\ref{theo:main2}`). -/
+/-- Packet error probability matrix $\mathbf{E}(\mathbf{v})$ (`Eq. (15)`, `v1 Theorem 3`). -/
 def errMatrix {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (v : S → Fin M) : Matrix S S ℝ :=
   fun i j ↦ ch.transMat i j * ch.dropProb j (v i)
 
-/-- Successful transmission probability matrix $\tilde{\mathbf{E}}(\mathbf{v})$ (`\ref{eq:Xi0}`). -/
+/-- Successful transmission probability matrix $\tilde{\mathbf{E}}(\mathbf{v})$ (`Eq. (30)`). -/
 def succMatrix {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (v : S → Fin M) : Matrix S S ℝ :=
   fun i j ↦ ch.transMat i j * (1 - ch.dropProb j (v i))
@@ -132,12 +133,12 @@ def succMatrix {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
 @[simp]
 lemma errMatrix_apply {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (v : S → Fin M) (i j : S) :
-    errMatrix ch v i j = ch.transMat i j * ch.dropProb j (v i) := rfl
+    errMatrix ch v i j = ch.transMat i j * ch.dropProb j (v i) := by rfl
 
 @[simp]
 lemma succMatrix_apply {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (v : S → Fin M) (i j : S) :
-    succMatrix ch v i j = ch.transMat i j * (1 - ch.dropProb j (v i)) := rfl
+    succMatrix ch v i j = ch.transMat i j * (1 - ch.dropProb j (v i)) := by rfl
 
 lemma errMatrix_ofBinary_apply {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (transMat : Matrix S S ℝ) (isOn : S → Fin M → Bool)
@@ -152,7 +153,7 @@ theorem errMatrix_add_succMatrix {S : Type*} [Fintype S] [DecidableEq S] {M : �
     (ch : MarkovFadingChannel S M) (v : S → Fin M) :
     errMatrix ch v + succMatrix ch v = ch.transMat := by
   ext i j
-  simp only [Matrix.add_apply, errMatrix_apply, succMatrix_apply]
+  simp only [Matrix.add_apply, errMatrix_apply ch, succMatrix_apply ch]
   ring
 
 theorem errMatrix_nonneg {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
@@ -217,7 +218,7 @@ private lemma perronRoot_le_sup'_mulVec_one {S : Type*} [Fintype S] [Nonempty S]
     exact Finset.le_sup' (fun i' ↦ (A *ᵥ 1) i') (Finset.mem_univ i)
   exact (NNReal.coe_le_coe.mpr (Finset.sup_le hrow)).trans_eq (Real.coe_toNNReal supVal hsup_nn)
 
-/-- Row-sum spectral-radius bound in terms of coordinate projections (`\ref{lem:tech}` repaired):
+/-- Row-sum spectral-radius bound in terms of coordinate projections (`Lemma 5` repaired):
 $\rho(\mathbf{A}) \le \max_{i} \vartheta(\mathbf{L}_i \mathbf{A})$ for any nonnegative matrix
 $\mathbf{A}$. -/
 theorem perronRoot_le_sup'_matSum_rowProjMat {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
@@ -236,19 +237,20 @@ def wordProduct {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
 
 lemma wordProduct_def {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) {L : ℕ} (vSeq : Fin L → (S → Fin M)) :
-    wordProduct ch vSeq = (List.ofFn fun l : Fin L ↦ errMatrix ch (vSeq l)).prod := rfl
+    wordProduct ch vSeq = (List.ofFn fun l : Fin L ↦ errMatrix ch (vSeq l)).prod := by rfl
 
 @[simp]
 lemma wordProduct_zero {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) (vSeq : Fin 0 → (S → Fin M)) :
     wordProduct ch vSeq = 1 := by
+  let _ := ch.transMat
   simp [wordProduct]
 
 lemma wordProduct_snoc {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) {L : ℕ} (vSeq : Fin (L + 1) → (S → Fin M)) :
     wordProduct ch vSeq =
       wordProduct ch (fun j : Fin L ↦ vSeq j.castSucc) * errMatrix ch (vSeq (Fin.last L)) := by
-  dsimp only [wordProduct]
+  rw [wordProduct_def ch, wordProduct_def ch]
   rw [List.ofFn_succ', List.concat_eq_append, List.prod_append, List.prod_singleton]
 
 lemma wordProduct_nonneg {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
@@ -289,7 +291,7 @@ theorem perronRoot_wordProduct_le_one {S : Type*} [Fintype S] [DecidableEq S] [N
   refine hle.trans (Finset.sup'_le Finset.univ_nonempty _ fun i _ ↦ ?_)
   simpa [Matrix.mulVec, dotProduct] using (wordProduct_isRowSubstochastic ch vSeq).rowSum_le_one i
 
-/-- Channel error spectral indicator $\lambda_L$ (`\ref{eq:lambda_main}`). -/
+/-- Channel error spectral indicator $\lambda_L$ (`Eq. (17)`). -/
 noncomputable def lambdaL {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ} [NeZero M]
     (ch : MarkovFadingChannel S M) (L : ℕ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty
@@ -299,21 +301,21 @@ lemma lambdaL_def {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ} [NeZero M]
     (ch : MarkovFadingChannel S M) (L : ℕ) :
     lambdaL ch L = Finset.univ.inf' Finset.univ_nonempty
       fun vSeq : Fin L → (S → Fin M) ↦
-        (Matrix.perronRoot (wordProduct ch vSeq)) ^ (1 / (L : ℝ)) := rfl
+        (Matrix.perronRoot (wordProduct ch vSeq)) ^ (1 / (L : ℝ)) := by rfl
 
 /-- Asymptotic spectral quality indicator $\lambda_\infty = \liminf_{L\to\infty} \lambda_L$
-(`\ref{eq:lambda_inf}`). -/
+(`Eq. (16)`). -/
 noncomputable def lambdaInf {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ} [NeZero M]
     (ch : MarkovFadingChannel S M) : ℝ :=
   Filter.liminf (lambdaL ch) Filter.atTop
 
 lemma lambdaInf_def {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ} [NeZero M]
     (ch : MarkovFadingChannel S M) :
-    lambdaInf ch = Filter.liminf (lambdaL ch) Filter.atTop := rfl
+    lambdaInf ch = Filter.liminf (lambdaL ch) Filter.atTop := by rfl
 
 theorem lambdaL_nonneg {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ} [NeZero M]
     (ch : MarkovFadingChannel S M) (L : ℕ) : 0 ≤ lambdaL ch L := by
-  rw [lambdaL, Finset.le_inf'_iff]
+  rw [lambdaL_def ch, Finset.le_inf'_iff]
   intro vSeq _
   exact Real.rpow_nonneg (perronRoot_nonneg _) _
 
@@ -326,8 +328,9 @@ theorem lambdaL_le_one {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S] {M :
 
 theorem lambdaL_le_perronRoot_rpow {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ} [NeZero M]
     (ch : MarkovFadingChannel S M) {L : ℕ} (vSeq : Fin L → (S → Fin M)) :
-    lambdaL ch L ≤ (Matrix.perronRoot (wordProduct ch vSeq)) ^ (1 / (L : ℝ)) :=
-  Finset.inf'_le _ (Finset.mem_univ vSeq)
+    lambdaL ch L ≤ (Matrix.perronRoot (wordProduct ch vSeq)) ^ (1 / (L : ℝ)) := by
+  rw [lambdaL_def ch]
+  exact Finset.inf'_le _ (Finset.mem_univ vSeq)
 
 theorem exists_wordProduct_eq_lambdaL {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ} [NeZero M]
     (ch : MarkovFadingChannel S M) (L : ℕ) :
@@ -386,7 +389,7 @@ theorem lambdaL_mul_le {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ} [NeZero
     field_simp [hk0, hL0]
   rw [hmul, hvSeq]
 
-/-- Infimum characterization of $\lambda_\infty$ (`\ref{eq:lambda_inf}`, `Remark 1`):
+/-- Infimum characterization of $\lambda_\infty$ (`Eq. (16)`, `Remark 1`):
 $\lambda_\infty = \inf_{L \ge 1} \lambda_L$. -/
 theorem lambdaInf_eq_iInf {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S] {M : ℕ}
     [NeZero M] (ch : MarkovFadingChannel S M) :
@@ -434,7 +437,7 @@ theorem lambdaInf_le_one {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S] {M
     [NeZero M] (ch : MarkovFadingChannel S M) : lambdaInf ch ≤ 1 :=
   (lambdaInf_le_lambdaL ch (L := 1) le_rfl).trans (lambdaL_le_one ch 1)
 
-/-- Finite-block approximation to $\lambda_\infty$ (`\ref{eq:suf_rho}`): if
+/-- Finite-block approximation to $\lambda_\infty$ (`Eq. (56)`): if
 $\lambda_\infty < \theta$, then there exist $L \ge 1$ and $\mathbf{v}_1,\dots,\mathbf{v}_L$
 with $\rho(\mathbf{E}(\mathbf{v}_1)\cdots\mathbf{E}(\mathbf{v}_L)) < \theta^L$. -/
 theorem exists_lambdaL_lt_of_lambdaInf_lt {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
@@ -501,7 +504,7 @@ private def necStepVal {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
   matSum (rowProjMat m * wordProduct ch (fun j : Fin l.1 ↦ vNat j.1) *
     succMatrix ch (vNat l.1))
 
-/-- Uniform positive multi-step transmission reachability (`\ref{lem:nec_pos}`): if at least one
+/-- Uniform positive multi-step transmission reachability (`Lemma 4`): if at least one
 channel selection has nonzero success matrix $\tilde{\mathbf{E}}(\mathbf{v}) \neq \mathbf{0}$,
 there exist $L \ge 1$ and $\xi > 0$ such that any length-$(L-1)$ selection followed by any
 $\mathbf{v}_L$ with $\tilde{\mathbf{E}}(\mathbf{v}_L) \neq \mathbf{0}$ achieves success
@@ -625,12 +628,13 @@ def bellmanOp {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ} [NeZero M]
 lemma bellmanOp_apply {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ} [NeZero M]
     (ch : MarkovFadingChannel S M) (u : S → ℝ) (i : S) :
     bellmanOp ch u i = Finset.univ.inf' Finset.univ_nonempty
-      fun m : Fin M ↦ ∑ j : S, ch.transMat i j * ch.dropProb j m * u j := rfl
+      fun m : Fin M ↦ ∑ j : S, ch.transMat i j * ch.dropProb j m * u j := by rfl
 
 lemma bellmanOp_le_sum {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ} [NeZero M]
     (ch : MarkovFadingChannel S M) (u : S → ℝ) (i : S) (m : Fin M) :
-    bellmanOp ch u i ≤ ∑ j : S, ch.transMat i j * ch.dropProb j m * u j :=
-  Finset.inf'_le _ (Finset.mem_univ m)
+    bellmanOp ch u i ≤ ∑ j : S, ch.transMat i j * ch.dropProb j m * u j := by
+  rw [bellmanOp_apply ch]
+  exact Finset.inf'_le _ (Finset.mem_univ m)
 
 lemma bellmanOp_nonneg {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ} [NeZero M]
     (ch : MarkovFadingChannel S M) {u : S → ℝ} (hu : ∀ i, 0 ≤ u i) (i : S) :
@@ -654,7 +658,7 @@ lemma bellmanOp_mono {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ} [NeZero M
 lemma bellmanOp_le_errMatrix_mulVec {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ} [NeZero M]
     (ch : MarkovFadingChannel S M) (v : S → Fin M) (u : S → ℝ) (i : S) :
     bellmanOp ch u i ≤ (errMatrix ch v *ᵥ u) i := by
-  simp only [bellmanOp, Matrix.mulVec, dotProduct, errMatrix_apply]
+  simp only [bellmanOp_apply ch, Matrix.mulVec, dotProduct, errMatrix_apply ch]
   exact Finset.inf'_le _ (Finset.mem_univ (v i))
 
 lemma exists_errMatrix_mulVec_eq_bellmanOp {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
@@ -673,8 +677,7 @@ lemma exists_errMatrix_mulVec_eq_bellmanOp {S : Type*} [Fintype S] [DecidableEq 
 lemma wordProduct_succ_cons {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ}
     (ch : MarkovFadingChannel S M) {k : ℕ} (v₀ : S → Fin M) (vTail : Fin k → (S → Fin M)) :
     wordProduct ch (Fin.cons v₀ vTail) = errMatrix ch v₀ * wordProduct ch vTail := by
-  dsimp only [wordProduct]
-  rw [List.ofFn_succ]
+  rw [wordProduct_def ch, wordProduct_def ch, List.ofFn_succ]
   simp [List.prod_cons]
 
 /-- Realizability of finite-horizon Bellman iterates as word products:
@@ -754,6 +757,9 @@ theorem exists_state_lambdaInf_pow_le_bellmanOp {S : Type*} [Fintype S] [Decidab
     _ = (bellmanOp ch)^[L] (1 : S → ℝ) iStar := congr_fun hvSeq iStar
 
 end NecessityReachabilityAndBellman
+
+attribute [nolint defsWithUnderscore]
+  matSum rowProjMat errMatrix succMatrix wordProduct lambdaL lambdaInf bellmanOp
 
 end Papers.arxiv_2104_04181
 

@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Formalizes the remaining corollaries of Section 4 of Joseph Amal Nathan,
 *"$\pi$ and Arc-Length"* (`arXiv:2104.09788v1`, `pi-rnl-rev_3.tex:166-212`):
 
-- **Corollary 6** (`\label{al}`, `pi-rnl-rev_3.tex:179-199`):
+- **Corollary 6** (Eqs. (10)–(11), `pi-rnl-rev_3.tex:179-199`):
   `tendsto_mvt_riemann_sum_arcLength` and `cavex_arcLength_integral_eq` prove that on a cavex
   segment $[c, d]$, the regular-partition Mean-Value-Theorem Riemann sums
   $\sum_{j=1}^n \sqrt{1 + [f'(\bar{x}_j)]^2}\,\Delta x_n$ converge to
@@ -33,7 +33,7 @@ Formalizes the remaining corollaries of Section 4 of Joseph Amal Nathan,
   common endpoints, a concave or convex curve contained inside the region bounded by another
   concave/convex curve and their common chord has smaller (and strictly smaller when distinct)
   arc-length.
-- **Corollary 7** (`\label{C7}`, `pi-rnl-rev_3.tex:200-205`):
+- **Corollary 7** (`pi-rnl-rev_3.tex:200-205`):
   `circleCircumference`, `quarterCircle_arcLength_eq`, `circle_circumference_formula`, and
   `circle_circumference_eq_sSup_sInf_perimeters` establish $\mathcal{C} = 2\pi r$ and connect it
   to the polygon perimeter bounds of Theorem 1.
@@ -43,7 +43,7 @@ Formalizes the remaining corollaries of Section 4 of Joseph Amal Nathan,
   $\pi = \mathcal{C}/(2r)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_09788
 
@@ -97,9 +97,10 @@ private lemma uniformContinuousOn_arcIntegrand {f : ℝ → ℝ} {c d : ℝ} (hf
     ((continuousOn_const.add ((slopeAt_continuousOn_of_cavex hf).pow 2)).sqrt)
   exact isCompact_Icc.uniformContinuousOn_of_continuous hcont
 
-/-- Corollary 6: for any cavex segment $f$ on $[c, d]$, any choice
-of Mean-Value-Theorem points $\bar{x}_{n,j} \in (x_{n,j}, x_{n,j+1})$ on the regular
-$(n + 1)$-subinterval partitions satisfies
+/-- Corollary 6: for any cavex segment $f$ on $[c, d]$, choosing Mean-Value-Theorem points
+$\bar{x}_{n,j} \in (x_{n,j}, x_{n,j+1})$ (via `Classical.choose (exists_hasDerivAt_eq_slope ...)`;
+every valid MVT point yields the same slope) on the regular $(n + 1)$-subinterval partitions
+satisfies
 $\lim_{n \to \infty} \sum_{j=0}^{n} \sqrt{1 + [f'(\bar{x}_{n,j})]^2}\,\frac{d - c}{n + 1} =
 \int_c^d \sqrt{1 + [f'(x)]^2}\,dx$, and both equal the arc-length $\mathcal{L}$. -/
 theorem tendsto_mvt_riemann_sum_arcLength {f : ℝ → ℝ} {c d : ℝ} (hf : IsCavexOn f c d) :
@@ -772,7 +773,7 @@ theorem convex_inner_curve_strictly_shorter {f₁ f₂ : ℝ → ℝ} {c d : ℝ
 /-- Circumference $\mathcal{C}$ of a Euclidean circle of radius $r$, defined as four times the
 arc-length of the symmetric quarter-circle graph $y = \sqrt{r^2 - x^2}$ on
 $[-r/\sqrt{2}, r/\sqrt{2}]$. -/
-noncomputable def circleCircumference (r : ℝ) : ℝ :=
+@[expose] noncomputable def circleCircumference (r : ℝ) : ℝ :=
   4 * graphArcLength (fun x ↦ Real.sqrt (r ^ 2 - x ^ 2)) (-r / Real.sqrt 2) (r / Real.sqrt 2)
 
 /-- Helper: on $[-r/\sqrt{2}, r/\sqrt{2}]$ ($r > 0$), $r^2 - x^2 \ge r^2 / 2 > 0$. -/
@@ -989,7 +990,7 @@ theorem circle_circumference_formula {r : ℝ} (hr : 0 < r) :
   rw [circleCircumference, quarterCircle_arcLength_eq hr]
   ring
 
-/-- Corollary 7 (`\label{C7}`, polygon characterization): for any $k \ge 3$ and $r > 0$,
+/-- Corollary 7 (polygon characterization): for any $k \ge 3$ and $r > 0$,
 $\mathrm{LUB}(\{P_n^L\}) = \mathrm{GLB}(\{P_n^U\}) = \mathcal{C} = 2\pi r$. -/
 theorem circle_circumference_eq_sSup_sInf_perimeters {k : ℕ} (hk : 3 ≤ k) {r : ℝ} (hr : 0 < r) :
     sSup (Set.range (inscribedPerimeter k r)) = circleCircumference r ∧
@@ -998,10 +999,13 @@ theorem circle_circumference_eq_sSup_sInf_perimeters {k : ℕ} (hk : 3 ≤ k) {r
   have hmonoP := (inscribedPerimeter_and_area_strictMono hk hr).1.monotone
   have hantiP := (circumscribedPerimeter_and_area_strictAnti hk hr).1.antitone
   have hPL_lim : Tendsto (inscribedPerimeter k r) atTop (𝓝 (2 * Real.pi * r)) := by
-    have h1 : Tendsto (fun n ↦ 2 * inscribedArea k r n / r) atTop (𝓝 (2 * circleArea r / r)) :=
-      (tendsto_const_nhds.mul hAL).div_const r
-    have h2 : (fun n ↦ 2 * inscribedArea k r n / r) = inscribedPerimeter k r := by
-      ext n; rw [inscribedArea_def]; field_simp [hr.ne']
+    have hAL_shift : Tendsto (fun n ↦ inscribedArea k r (n + 1)) atTop (𝓝 (circleArea r)) :=
+      hAL.comp (tendsto_add_atTop_nat 1)
+    have h1 : Tendsto (fun n ↦ 2 * inscribedArea k r (n + 1) / r) atTop
+        (𝓝 (2 * circleArea r / r)) :=
+      (tendsto_const_nhds.mul hAL_shift).div_const r
+    have h2 : (fun n ↦ 2 * inscribedArea k r (n + 1) / r) = inscribedPerimeter k r := by
+      ext n; rw [inscribedArea_succ_eq]; field_simp [hr.ne']
     rw [h2, circleArea_eq_pi_mul_sq hr.le] at h1
     have h3 : 2 * (Real.pi * r ^ 2) / r = 2 * Real.pi * r := by field_simp [hr.ne']
     rwa [h3] at h1
@@ -1016,8 +1020,8 @@ theorem circle_circumference_eq_sSup_sInf_perimeters {k : ℕ} (hk : 3 ≤ k) {r
   have hbddL : BddAbove (Set.range (inscribedPerimeter k r)) := by
     refine ⟨2 * Real.pi * r, ?_⟩
     rintro _ ⟨n, rfl⟩
-    have hA := (area_sandwich_bounds hk hr n).1.le
-    rw [inscribedArea_def, circleArea_eq_pi_mul_sq hr.le] at hA
+    have hA := (area_sandwich_bounds hk hr (n + 1)).1.le
+    rw [inscribedArea_succ_eq, circleArea_eq_pi_mul_sq hr.le] at hA
     nlinarith
   have hbddU : BddBelow (Set.range (circumscribedPerimeter k r)) := by
     refine ⟨2 * Real.pi * r, ?_⟩

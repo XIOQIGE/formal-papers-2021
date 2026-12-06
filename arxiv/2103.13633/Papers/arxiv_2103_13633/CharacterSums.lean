@@ -60,16 +60,16 @@ Formalizes Section 2 (Preliminaries) and Lemmas 4–6 of Heng, Li, Du, and Chen
 ## Source correspondence
 
 * `main.tex` (`arXiv:2103.13633v1`):
-  * Lemma 1 (``): `quadraticGaussSum_eq`,
+  * Lemma 1 (`main.tex:270-278`): `quadraticGaussSum_eq`,
     `quadraticGaussSum_mod_four_eq_one`, `quadraticGaussSum_mod_four_eq_three`
     (recalled from `PaperLib.NumberTheory.GaussSum.QuadraticFiniteField`).
-  * Lemma 2 (``): `sum_addChar_quadratic_of_odd`
+  * Lemma 2 (`main.tex:281-284`): `sum_addChar_quadratic_of_odd`
     (recalled from `PaperLib.NumberTheory.GaussSum.QuadraticFiniteField`).
-  * Lemma 3 (``): `sum_mulShift_stdAddChar_quadratic_of_charTwo`
+  * Lemma 3 (`main.tex:287-293`): `sum_mulShift_stdAddChar_quadratic_of_charTwo`
     (recalled from `PaperLib.NumberTheory.GaussSum.QuadraticFiniteField`).
-  * Lemma 4 (``): `deltaSum`, `deltaSum_eval`, `deltaSum_one_zero`.
-  * Lemma 5 (``): `card_definingCoord_of_zero`, `card_definingCoord_of_ne_zero`.
-  * Lemma 6 (`` and ``):
+  * Lemma 4 (`main.tex:299-313`): `deltaSum`, `deltaSum_eval`, `deltaSum_one_zero`.
+  * Lemma 5 (`main.tex:317-325`): `card_definingCoord_of_zero`, `card_definingCoord_of_ne_zero`.
+  * Lemma 6 (`main.tex:336-359`):
     `charTripleSum`, `charTripleSum_eq_sub_sum_sq`, `charTripleSum_of_zero`,
     `charTripleSum_of_ne_zero_of_charTwo`, `charTripleSum_of_ne_zero_of_odd`.
 -/
@@ -368,10 +368,10 @@ end CharacterHelpers
 
 section LengthAndDelta
 
-/-- The exponential sum `\Delta(a, b, c)` of Lemma 4 (``):
+/-- The exponential sum `\Delta(a, b, c)` of Lemma 4 (`main.tex:299-313`):
 `∑_{y ∈ Kˣ} \varphi(y c) ∑_{x ∈ Eˣ} \varphi(y (\mathrm{Tr}_{F_s/K}(a \mathrm{N}_{E/F_s}(x)) +`
 `\mathrm{Tr}_{E/K}(b x)))`. -/
-noncomputable def deltaSum (K E : Type*) [Field K] [Fintype K] [DecidableEq K]
+@[expose] noncomputable def deltaSum (K E : Type*) [Field K] [Fintype K] [DecidableEq K]
     [Field E] [Fintype E] [DecidableEq E] [Algebra K E] (s : ℕ)
     (a : intermediateSubfield K E s) (b : E) (c : K) : ℂ :=
   ∑ y ∈ Finset.univ.erase (0 : K), AddChar.FiniteField.stdAddChar K (y * c) *
@@ -379,6 +379,18 @@ noncomputable def deltaSum (K E : Type*) [Field K] [Fintype K] [DecidableEq K]
       AddChar.FiniteField.stdAddChar K
         (y * (Algebra.trace K (intermediateSubfield K E s)
           (a * Algebra.norm (intermediateSubfield K E s) x) + Algebra.trace K E (b * x)))
+
+/-- Definitional expansion of `deltaSum`. -/
+theorem deltaSum_def (K E : Type*) [Field K] [Fintype K] [DecidableEq K]
+    [Field E] [Fintype E] [DecidableEq E] [Algebra K E] (s : ℕ)
+    (a : intermediateSubfield K E s) (b : E) (c : K) :
+    deltaSum K E s a b c =
+      ∑ y ∈ Finset.univ.erase (0 : K), AddChar.FiniteField.stdAddChar K (y * c) *
+        ∑ x ∈ Finset.univ.erase (0 : E),
+          AddChar.FiniteField.stdAddChar K
+            (y * (Algebra.trace K (intermediateSubfield K E s)
+              (a * Algebra.norm (intermediateSubfield K E s) x) +
+              Algebra.trace K E (b * x))) := rfl
 
 /-- **Evaluation of `\Delta(a, b, c)` (Lemma 4)**:
 for `0 < s`, `[E : K] = 2 * s`, `a ≠ 0`, `b : E`, and `c : K`, writing
@@ -434,7 +446,7 @@ theorem deltaSum_eval {K E : Type*} [Field K] [Fintype K] [DecidableEq K]
     · simp only [hcT, ↓reduceIte]
       ring
 
-/-- Specialization `\Delta(1, 0, c)` used in Lemma 5 and Theorem 1. -/
+/-- Specialization `\Delta(1, 0, c)` used in Lemma 5 and Theorem 7. -/
 theorem deltaSum_one_zero {K E : Type*} [Field K] [Fintype K] [DecidableEq K]
     [Field E] [Fintype E] [DecidableEq E] [Algebra K E] {s : ℕ}
     (hm : Module.finrank K E = 2 * s) (hs : 0 < s) (c : K) :
@@ -585,7 +597,7 @@ end LengthAndDelta
 
 section TripleSum
 
-/-- The triple exponential sum `S_c(b)` of Lemma 6 (``):
+/-- The triple exponential sum `S_c(b)` of Lemma 6 (`main.tex:336-359`):
 `∑_{x ∈ Eˣ} ∑_{y ∈ Kˣ} ∑_{z ∈ Kˣ} \varphi(z c) \varphi(y \mathrm{Tr}_{E/K}(b x) +`
 `z \mathrm{Tr}_{F_s/K}(\mathrm{N}_{E/F_s}(x)))`. -/
 @[expose] noncomputable def charTripleSum (K E : Type*) [Field K] [Fintype K] [DecidableEq K]
@@ -599,7 +611,7 @@ section TripleSum
               z * Algebra.trace K (intermediateSubfield K E s)
                 (Algebra.norm (intermediateSubfield K E s) x))
 
-/-- Reduction of `charTripleSum` to a quadratic character sum over `K` (``):
+/-- Reduction of `charTripleSum` to a quadratic character sum over `K` (`main.tex:386`):
 `S_c(b) = -∑_{y ∈ Kˣ} ∑_{z ∈ Kˣ} \varphi(z c) + q^s ∑_{z ∈ Kˣ} \varphi(z c) -`
 `q^s ∑_{z ∈ Kˣ} \varphi(z c) ∑_{y ∈ K}`
 `\varphi(-\mathrm{Tr}_{F_s/K}(\mathrm{N}_{E/F_s}(b) / z) y^2)`. -/

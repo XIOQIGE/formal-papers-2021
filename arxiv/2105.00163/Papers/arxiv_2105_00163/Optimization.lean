@@ -20,9 +20,9 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 /-!
 # Optimal Placement and Element Response for Autonomous RISs
 
-This module formalizes the constrained SNR maximization problem (``),
+This module formalizes the constrained SNR maximization problem (Eq. (13)),
 the closed-form optimal phase and amplitude response, the reduced one-dimensional placement
-objective, the Cauchy–Schwarz upper bound, and Proposition 1 (``,
+objective, the Cauchy–Schwarz upper bound, and Proposition 1 (`Paper.tex`, lines 773–799,
 sufficiency and strengthened converse characterizing optimal placement, amplitudes, and phases)
 for the autonomous RIS link model (`arXiv:2105.00163v1`, Section IV.C and Appendix).
 
@@ -34,28 +34,28 @@ for the autonomous RIS link model (`arXiv:2105.00163v1`, Section IV.C and Append
 - `Papers.arxiv_2105_00163.AutonomousRISLink.optPhase`, `optAmp`, `reducedSnrFactor`,
   `cophasedPositionCoeff`: closed-form optimal phase response $\varphi_{p,l}^*$, optimal
   amplitude response $A_{p,l}^*$, reduced placement objective $G(r_{1,h})$, and position-dependent
-  SNR prefactor $F(r_{1,h})$ (``).
+  SNR prefactor $F(r_{1,h})$ (Eq. (18)).
 - `Papers.arxiv_2105_00163.AutonomousRISLink.snr_optConfig_eq`, `snr_le_reducedSnrFactor`:
   exact evaluation at the optimal configuration and global Cauchy–Schwarz + triangle-inequality
   SNR upper bound.
 - `Papers.arxiv_2105_00163.AutonomousRISLink.proposition_problem_solution_on`,
   `proposition_problem_solution`, `proposition_problem_solution_converse`: sufficiency and
-  necessity of Proposition 1 (``), including uniqueness of optimal
+  necessity of Proposition 1 (`Paper.tex`, lines 773–799), including uniqueness of optimal
   amplitudes and co-phasing of optimal phases up to a common global phase shift.
 
 ## Source correspondence
 
 Anchored to `Paper.tex` (`arXiv:2105.00163v1`):
-- Section IV.C (`IsFeasibleConfig` ``, `optPhase`
-  ``, `optAmp` ``,
-  `reducedSnrFactor` ``,
+- Section IV.C (`IsFeasibleConfig` Eq. (13), `optPhase`
+  Eq. (15), `optAmp` Eq. (16),
+  `reducedSnrFactor` Eq. (17),
   `proposition_problem_solution_on`, `proposition_problem_solution`,
-  `proposition_problem_solution_converse` ``).
-- Appendix (`cophasedPositionCoeff` ``).
+  `proposition_problem_solution_converse` Proposition 1).
+- Appendix (`cophasedPositionCoeff` Eq. (18)).
 
 ## Formalization Notes
 
-In Proposition 1 (`Paper.tex`, lines 773–799), feasibility of `\eqref{optimization_problem}`
+In Proposition 1 (`Paper.tex`, lines 773–799), feasibility of Eq. (13)
 ($0 < P_{\mathrm{RIS}} < P_{\mathrm{harv}}^{\max}(0)$) is required for $A_{p,l}^* \in (0, 1)$
 and for $G(r_{1,h})$ to attain a global maximum on $\mathbb{R}$. A counterexample to the literal
 unconditioned statement is formalized in `Papers/arxiv_2105_00163/Errata.lean`.
@@ -69,13 +69,12 @@ section Definitions
 
 variable (L : AutonomousRISLink)
 
-/-- Feasibility predicate for ``:
+/-- Feasibility predicate for Eq. (13):
 $P_{\mathrm{harv}}(r_{1,h}, \mathbf{A}) = P_{\mathrm{RIS}}$ and $0 < A_{p,l} < 1$ for all
 $(p, l)$. -/
 def AutonomousRISLink.IsFeasibleConfig (r1h : ℝ) (amp : Fin L.mx → Fin L.my → ℝ) : Prop :=
   L.harvestedPower r1h amp = L.risPower ∧ ∀ p l, 0 < amp p l ∧ amp p l < 1
 
-@[simp]
 lemma AutonomousRISLink.isFeasibleConfig_iff (r1h : ℝ) (amp : Fin L.mx → Fin L.my → ℝ) :
     L.IsFeasibleConfig r1h amp ↔
       L.harvestedPower r1h amp = L.risPower ∧ ∀ p l, 0 < amp p l ∧ amp p l < 1 :=
@@ -86,7 +85,6 @@ $0 < P_{\mathrm{RIS}} < M_s H(r_{1,h})$. -/
 def AutonomousRISLink.IsFeasiblePlacement (r1h : ℝ) : Prop :=
   0 < L.risPower ∧ L.risPower < L.maxHarvestedPower r1h
 
-@[simp]
 lemma AutonomousRISLink.isFeasiblePlacement_iff (r1h : ℝ) :
     L.IsFeasiblePlacement r1h ↔ 0 < L.risPower ∧ L.risPower < L.maxHarvestedPower r1h :=
   Iff.rfl
@@ -104,7 +102,7 @@ lemma AutonomousRISLink.IsFeasibleConfig.isFeasiblePlacement {r1h : ℝ}
     exact L.harvestedPower_lt_maxHarvestedPower_of_mem_Ioo r1h h.2
 
 /-- Optimal RU phase response $\varphi_{p,l}^*(r_{1,h}) =
--\frac{2\pi(r_{1_{p,l}} + r_{2_{p,l}})}{\lambda}$ (``). -/
+-\frac{2\pi(r_{1_{p,l}} + r_{2_{p,l}})}{\lambda}$ (Eq. (15)). -/
 noncomputable def AutonomousRISLink.optPhase (r1h : ℝ) (p : Fin L.mx) (l : Fin L.my) : ℝ :=
   -(2 * Real.pi * (L.txElementDist r1h p l + L.rxElementDist r1h p l) / L.wavelength)
 
@@ -114,7 +112,7 @@ lemma AutonomousRISLink.optPhase_def (r1h : ℝ) (p : Fin L.mx) (l : Fin L.my) :
   rfl
 
 /-- Optimal common RU amplitude response $A_{p,l}^*(r_{1,h})$
-(``). -/
+(Eq. (16)). -/
 noncomputable def AutonomousRISLink.optAmp (r1h : ℝ) : ℝ :=
   √(1 -
       L.risPower * (r1h ^ 2 + L.risPerpDist ^ 2 + (L.risHeight - L.txHeight) ^ 2) /
@@ -130,7 +128,7 @@ lemma AutonomousRISLink.optAmp_def (r1h : ℝ) :
   rfl
 
 /-- Reduced one-dimensional SNR placement objective $G(r_{1,h})$
-(``). -/
+(Eq. (17)). -/
 noncomputable def AutonomousRISLink.reducedSnrFactor (r1h : ℝ) : ℝ :=
   (Real.cos (L.incidenceAngle r1h) * Real.cos (L.departureAngle r1h) /
       ((r1h ^ 2 + L.risPerpDist ^ 2 + (L.risHeight - L.txHeight) ^ 2) *
@@ -154,7 +152,7 @@ lemma AutonomousRISLink.reducedSnrFactor_def (r1h : ℝ) :
   rfl
 
 /-- Positive position-dependent SNR prefactor $F(r_{1,h})$ from
-``. -/
+Eq. (18). -/
 noncomputable def AutonomousRISLink.cophasedPositionCoeff (r1h : ℝ) : ℝ :=
   16 * L.txPower * L.txMaxGain * L.rxMaxGain * (L.wavelength / (4 * Real.pi)) ^ 4 *
     (Real.cos (L.incidenceAngle r1h) * Real.cos (L.departureAngle r1h) /
@@ -533,16 +531,16 @@ lemma AutonomousRISLink.snr_le_reducedSnrFactor (r1h : ℝ)
 
 end AlgebraicReduction
 
-/-! ### 2. Proposition 1 (``): Global Optimality and Necessity -/
+/-! ### 2. Proposition 1 (`Paper.tex`, lines 773–799): Global Optimality and Necessity -/
 
 section MainProposition
 
 variable (L : AutonomousRISLink)
 
-/-- **Proposition 1 (``, domain-general form)**:
+/-- **Proposition 1 (`Paper.tex`, lines 773–799, domain-general form)**:
 For any placement domain $S \subseteq \mathbb{R}$ containing at least one feasible RIS placement,
 if $r_{1,h}^* \in S$ maximizes $G(r_{1,h})$ on $S$, then $(r_{1,h}^*, A_{p,l}^*(r_{1,h}^*),
-\varphi_{p,l}^*(r_{1,h}^*))$ is feasible for `` and globally maximizes
+\varphi_{p,l}^*(r_{1,h}^*))$ is feasible for Eq. (13) and globally maximizes
 $\rho_s(r_{1,h}, \mathbf{A}, \boldsymbol{\varphi})$ over all $r_{1,h} \in S$ and all feasible
 $(\mathbf{A}, \boldsymbol{\varphi})$. -/
 theorem AutonomousRISLink.proposition_problem_solution_on (S : Set ℝ)
@@ -564,8 +562,8 @@ theorem AutonomousRISLink.proposition_problem_solution_on (S : Set ℝ)
   refine (L.snr_le_reducedSnrFactor r1h hamp phase).trans ?_
   exact mul_le_mul_of_nonneg_left (hMax hr1hS) (scaleCoeff_pos L).le
 
-/-- **Proposition 1 (``, unconstrained horizontal coordinate)**:
-Whenever the optimization problem `` is feasible
+/-- **Proposition 1 (`Paper.tex`, lines 773–799, unconstrained horizontal coordinate)**:
+Whenever the optimization problem Eq. (13) is feasible
 (`∃ r0 amp0, L.IsFeasibleConfig r0 amp0`), any global maximizer $r_{1,h}^*$ of $G(r_{1,h})$
 yields a feasible configuration
 $(r_{1,h}^*, \mathbf{A}^*(r_{1,h}^*), \boldsymbol{\varphi}^*(r_{1,h}^*))$
@@ -583,7 +581,7 @@ theorem AutonomousRISLink.proposition_problem_solution
     L.proposition_problem_solution_on Set.univ ⟨r0, Set.mem_univ r0, hr0.isFeasiblePlacement⟩ hMax
   exact ⟨h.1, fun r1h amp phase hamp ↦ h.2 r1h (Set.mem_univ r1h) amp phase hamp⟩
 
-/-- **Converse of Proposition 1 (`` necessity)**:
+/-- **Converse of Proposition 1 (`Paper.tex`, lines 773–799, necessity)**:
 If $(r_{1,h}^*, \mathbf{A}^*, \boldsymbol{\varphi}^*)$ with $r_{1,h}^* \in S$ is feasible and
 globally maximizes $\rho_s$ over all feasible configurations in $S$, then $r_{1,h}^*$ maximizes
 $G(r_{1,h})$ on $S$, $A_{p,l}^* = A_{p,l}^*(r_{1,h}^*)$ for every RU $(p, l)$, and the RU phases

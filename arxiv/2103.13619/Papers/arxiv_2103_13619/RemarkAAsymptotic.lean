@@ -42,8 +42,7 @@ established uniformly for all $t, u \in [0, 1]$ and specialized to fixed $t, u \
 
 ## Source correspondence
 
-- `BalancedWords4.tex`, Section 5, Remark 10 (``,
-  lines 832–840):
+- `BalancedWords4.tex`, Section 5, Remark 10 (`BalancedWords4.tex:832-840`):
   `Papers.arxiv_2103_13619.exists_abs_coprimeFracSum_sub_le`,
   `Papers.arxiv_2103_13619.coprimeFracSum_sub_isBigO`.
 
@@ -1344,9 +1343,9 @@ private lemma abs_coprimeFracSum_sub_le_of_prime_rat {m p r : ℕ} (hm : 100 ≤
       (u * ((coprimeFracSum m t 1 : ℝ) - 3 * t * (m : ℝ) ^ 2 / Real.pi ^ 2)),
     abs_add_le (1 - u) (Aplus - u * A1)]
 
-/-- Uniform quantitative asymptotic error bound for the single-level coprime fraction counting
-function `Papers.arxiv_2103_13619.coprimeFracSum` ($A(m, t, u)$): there exists an absolute
-constant $C > 0$ such that for all $m \ge 2$ and all $t, u \in [0, 1]$,
+/-- **Remark 10 (`BalancedWords4.tex:832-840`)**: uniform quantitative asymptotic error bound for
+`Papers.arxiv_2103_13619.coprimeFracSum` ($A(m, t, u)$): there exists an absolute constant $C > 0$
+such that for all $m \ge 2$ and all $t, u \in [0, 1]$,
 $$|A(m, t, u) - 3 t u m^2 / \pi^2| \le C m^{3/2} (\log m)^{9/2}.$$ -/
 theorem exists_abs_coprimeFracSum_sub_le :
     ∃ C > (0 : ℝ), ∀ (m : ℕ), 2 ≤ m → ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ u ∈ Set.Icc (0 : ℝ) 1,
@@ -1465,7 +1464,7 @@ theorem exists_abs_coprimeFracSum_sub_le :
       rw [abs_le] at hbd1 hbd2 ⊢; dsimp only [C_big] at *
       constructor <;> linarith [hM_mono ht1_le, hM_mono ht_le_t2]
 
-/-- Asymptotic formula for the single-level coprime fraction counting function
+/-- **Remark 10 (`BalancedWords4.tex:832-840`)**: asymptotic formula for
 `Papers.arxiv_2103_13619.coprimeFracSum`: for any fixed $t, u \in [0, 1]$,
 $$A(m, t, u) - \frac{3 t u m^2}{\pi^2} = O\bigl(m^{3/2} (\log m)^{9/2}\bigr)$$
 as $m \to \infty$. -/

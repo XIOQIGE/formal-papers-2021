@@ -78,7 +78,7 @@ theorem pdim_strictMono_on_faceSet {P Q Q' : Polyhedron R n}
 /-- `pdim` is strictly monotone on the face lattice `FaceLattice P`. -/
 theorem pdim_faceLattice_strictMono (P : Polyhedron R n) :
     StrictMono (fun Q : FaceLattice P ↦ pdim Q.1) :=
-  fun Q Q' hlt ↦ pdim_strictMono_on_faceSet Q.2 Q'.2 (lt_faceLattice_iff.mp hlt)
+  fun Q Q' hlt ↦ pdim_strictMono_on_faceSet (P := P) Q.2 Q'.2 (lt_faceLattice_iff.mp hlt)
 
 /-- Every `1`-dimensional face of `P` is a vertex singleton `pt x` (`face_dim1`). -/
 theorem face_dim1 {P Q : Polyhedron R n} (hQ : Q ∈ faceSet P) (hd : pdim Q = 1) :
@@ -500,11 +500,11 @@ theorem faceRank_def (P F : Polyhedron R n) :
 
 /-- The rank of `⊥` is `0`. -/
 @[simp]
-theorem faceRank_bot (P : Polyhedron R n) : faceRank P ⊥ = 0 := by simp [faceRank_def]
+theorem faceRank_bot (P : Polyhedron R n) : faceRank P ⊥ = 0 := by simp [faceRank_def P]
 
 /-- Formula for `faceRank P F` when `F ≠ ⊥`. -/
 theorem faceRank_of_ne_bot (P : Polyhedron R n) {F : Polyhedron R n} (hne : F ≠ ⊥) :
-    faceRank P F = pdim F - Module.finrank R (linealitySpace P) := by simp [faceRank_def, hne]
+    faceRank P F = pdim F - Module.finrank R (linealitySpace P) := by simp [faceRank_def P, hne]
 
 /-- For a pointed polyhedron `P`, `faceRank P F` coincides with `pdim F`. -/
 @[simp]
@@ -537,7 +537,7 @@ theorem faceRank_strictMono_on_faceSet {P Q Q' : Polyhedron R n}
 /-- `faceRank P` is strictly monotone on `FaceLattice P`. -/
 theorem faceRank_faceLattice_strictMono (P : Polyhedron R n) :
     StrictMono (fun Q : FaceLattice P ↦ faceRank P Q.1) :=
-  fun Q Q' hlt ↦ faceRank_strictMono_on_faceSet Q.2 Q'.2 (lt_faceLattice_iff.mp hlt)
+  fun Q Q' hlt ↦ faceRank_strictMono_on_faceSet (P := P) Q.2 Q'.2 (lt_faceLattice_iff.mp hlt)
 
 /-- Universal gradedness with `faceRank P` for an arbitrary polyhedron `P`. -/
 theorem graded_faceRank {P Q Q' : Polyhedron R n}

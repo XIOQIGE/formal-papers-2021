@@ -15,26 +15,25 @@ public import Papers.arxiv_2102_02692.SlerpMobi
 /-!
 # Antipodal Geodesic Choices on the `n`-Sphere (`Proposition 7.2`)
 
-This module formalizes the second half of Section 7 (`\label{sec.Slerp}`, Proposition 7.2
-`\label{Slerp2}` and the three examples of antipodal direction fields `v : Sⁿ → Sⁿ` on `S¹`
-and `S²`) of Fatelo and Martins-Ferreira, *Mobility spaces and geodesics for the n-sphere*
-(`arXiv:2102.02692v1`).
+This module formalizes the second half of Section 7 (Proposition 7.2 and the three examples of
+antipodal direction fields `v : Sⁿ → Sⁿ` on `S¹` and `S²`) of Fatelo and Martins-Ferreira,
+*Mobility spaces and geodesics for the n-sphere* (`arXiv:2102.02692v1`).
 
 ## Main declarations
 
 - `Papers.arxiv_2102_02692.slerpAntipodalOp`,
-  `Papers.arxiv_2102_02692.mobiSpaceSphereAntipodal`: Proposition 7.2 (`\label{Slerp2}`),
+  `Papers.arxiv_2102_02692.mobiSpaceSphereAntipodal`: Proposition 7.2,
   extending SLERP to the full unit sphere `Metric.sphere (0 : E) 1` via any orthogonal even map
   `v : Sⁿ → Sⁿ` (`v (-x) = v x` and `⟪x, v x⟫ = 0`).
 - `Papers.arxiv_2102_02692.circleAntipodalDir`,
-  `Papers.arxiv_2102_02692.mobiSpaceCircleAntipodal`: Example 1 on `S¹` (Section 7, L1192).
+  `Papers.arxiv_2102_02692.mobiSpaceCircleAntipodal`: Example 1 on `S¹` (Section 7).
 - `Papers.arxiv_2102_02692.sphereTwoNorthPoleDir`,
   `Papers.arxiv_2102_02692.mobiSpaceSphereTwoNorthPole`: Example 2 on `S²` routing antipodal
-  non-polar points through the north pole and poles through `(1, 0, 0)` (Section 7, L1201).
+  non-polar points through the north pole and poles through `(1, 0, 0)` (Section 7).
 - `Papers.arxiv_2102_02692.sphereTwoEquatorialDirPaper`,
   `Papers.arxiv_2102_02692.not_even_sphereTwoEquatorialDirPaper`,
   `Papers.arxiv_2102_02692.not_space_homo_sphereTwoEquatorialDirPaper`:
-  literal spherical-coordinate Example 3 (`\theta = 0` at both poles, Section 7, L1209) and its
+  literal spherical-coordinate Example 3 (`θ = 0` at both poles, Section 7) and its
   counterexample at the poles.
 - `Papers.arxiv_2102_02692.sphereTwoEquatorialDir`,
   `Papers.arxiv_2102_02692.mobiSpaceSphereTwoEquatorial`: pole-repaired Example 3 on `S²`
@@ -42,11 +41,11 @@ and `S²`) of Fatelo and Martins-Ferreira, *Mobility spaces and geodesics for th
 
 ## Source correspondence
 
-- Proposition 7.2 (`\label{Slerp2}`, Equation (51), `\label{qaqc2}`)
-- Section 7 examples of `v : Sⁿ → Sⁿ` on `S¹` and `S²` (L1191–1223)
+- Proposition 7.2 (Equation (51))
+- Section 7 examples of `v : Sⁿ → Sⁿ` on `S¹` and `S²`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2102_02692
 
@@ -69,7 +68,8 @@ lemma norm_cos_smul_add_sin_smul_eq_one {x w : Metric.sphere (0 : E) 1}
   exact (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp hsq
 
 /-- Extended SLERP ternary operation on `Metric.sphere (0 : E) 1` using an orthogonal direction
-choice `v : Sⁿ → Sⁿ` for antipodal pairs `y = -x` (Proposition 7.2, `\label{Slerp2}`). -/
+choice `v : Sⁿ → Sⁿ` for antipodal pairs `y = -x` (Proposition 7.2). -/
+@[nolint defsWithUnderscore]
 noncomputable def slerpAntipodalOp
     (v : Metric.sphere (0 : E) 1 → Metric.sphere (0 : E) 1)
     (hv_ortho : ∀ x : Metric.sphere (0 : E) 1, ⟪(x : E), (v x : E)⟫ = 0)
@@ -123,7 +123,7 @@ lemma inner_slerp_eq_cos_arccos_sub {x y : Metric.sphere (0 : E) 1} (hxy : x ≠
     field_simp [hsin]
     rw [mul_comm θ c, mul_comm θ (1 - c), htrig]
 
-/-- Equation `(51)` (`\label{qaqc2}`): inner-product identity for `slerpAntipodalOp` valid for all
+/-- Equation `(51)`: inner-product identity for `slerpAntipodalOp` valid for all
 pairs `(x, y)` on `Sⁿ`, including antipodal pairs `y = -x`. -/
 theorem inner_slerpAntipodalOp
     (v : Metric.sphere (0 : E) 1 → Metric.sphere (0 : E) 1)
@@ -175,10 +175,10 @@ lemma arccos_inner_slerpAntipodalOp
     rw [show Ω * ((c : ℝ) - (a : ℝ)) = -(Ω * -((c : ℝ) - (a : ℝ))) by ring, Real.cos_neg]
     exact Real.arccos_cos hmem'.1 hmem'.2
 
-/-- Proposition 7.2 (`\label{Slerp2}`): for any even, orthogonal unit direction map `v : Sⁿ → Sⁿ`
+/-- Proposition 7.2: for any even, orthogonal unit direction map `v : Sⁿ → Sⁿ`
 (`v (-x) = v x` and `⟪x, v x⟫ = 0`), `slerpAntipodalOp` makes the entire unit sphere `Sⁿ` into a
 `unitInterval`-mobi space. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 noncomputable def mobiSpaceSphereAntipodal
     (v : Metric.sphere (0 : E) 1 → Metric.sphere (0 : E) 1)
     (hv_even : ∀ x : Metric.sphere (0 : E) 1, v (-x) = v x)
@@ -580,8 +580,9 @@ lemma circle_norm_sq (x : Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1) :
   rw [EuclideanSpace.norm_sq_eq] at h1
   simpa [Fin.sum_univ_two] using h1
 
-/-- Example 1 on `S¹` (Section 7, L1192): `v(cos θ, sin θ) = (-sin θ, cos θ)` for `θ ∈ [0, π)`
+/-- Example 1 on `S¹` (Section 7): `v(cos θ, sin θ) = (-sin θ, cos θ)` for `θ ∈ [0, π)`
 and `(sin θ, -cos θ)` for `θ ∈ [π, 2π)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def circleAntipodalDir
     (x : Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1) :
     Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 :=
@@ -660,8 +661,8 @@ theorem circleAntipodalDir_ortho (x : Metric.sphere (0 : EuclideanSpace ℝ (Fin
     ring
 
 /-- Example 1 on `S¹` (`mobiSpaceCircleAntipodal`): `S¹` as a `unitInterval`-mobi space
-(Section 7, L1192). -/
-@[instance_reducible]
+(Section 7). -/
+@[instance_reducible, nolint defsWithUnderscore]
 noncomputable def mobiSpaceCircleAntipodal :
     MobiSpace unitInterval (Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1) :=
   mobiSpaceSphereAntipodal circleAntipodalDir circleAntipodalDir_even circleAntipodalDir_ortho
@@ -674,8 +675,9 @@ lemma sphereTwo_norm_sq (x : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
   rw [EuclideanSpace.norm_sq_eq] at h1
   simpa [Fin.sum_univ_three] using h1
 
-/-- Example 2 on `S²` (Section 7, L1201): routes non-polar antipodal pairs through the north pole
+/-- Example 2 on `S²` (Section 7): routes non-polar antipodal pairs through the north pole
 and routes the poles `(0, 0, ±1)` through `(1, 0, 0)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sphereTwoNorthPoleDir
     (x : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
     Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 :=
@@ -791,23 +793,25 @@ theorem sphereTwoNorthPoleDir_ortho (x : Metric.sphere (0 : EuclideanSpace ℝ (
       (x : EuclideanSpace ℝ (Fin 3)) 2 * hr_sq
 
 /-- Example 2 on `S²` (`mobiSpaceSphereTwoNorthPole`): `S²` as a `unitInterval`-mobi space
-(Section 7, L1201). -/
-@[instance_reducible]
+(Section 7). -/
+@[instance_reducible, nolint defsWithUnderscore]
 noncomputable def mobiSpaceSphereTwoNorthPole :
     MobiSpace unitInterval (Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :=
   mobiSpaceSphereAntipodal sphereTwoNorthPoleDir sphereTwoNorthPoleDir_even
     sphereTwoNorthPoleDir_ortho
 
 /-- North pole `(0, 0, 1) ∈ S²`. -/
+@[nolint defsWithUnderscore]
 noncomputable def northPoleTwo : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 :=
   ⟨!₂[0, 0, 1], by
     rw [mem_sphere_zero_iff_norm, ← sq_eq_sq₀ (norm_nonneg _) zero_le_one,
       EuclideanSpace.norm_sq_eq]
     simp [Fin.sum_univ_three]⟩
 
-/-- Literal spherical-coordinate Example 3 on `S²` (`main.tex` L1209–1223), which assigns
-`(\theta, \varphi) = (0, 0)` at the north pole `(0, 0, 1)` (giving `(0, 1, 0)`) and
-`(\theta, \varphi) = (0, \pi)` at the south pole `(0, 0, -1)` (giving `(0, -1, 0)`). -/
+/-- Literal spherical-coordinate Example 3 on `S²` (Section 7, Example 3), which assigns
+`(θ, φ) = (0, 0)` at the north pole `(0, 0, 1)` (giving `(0, 1, 0)`) and
+`(θ, φ) = (0, π)` at the south pole `(0, 0, -1)` (giving `(0, -1, 0)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def sphereTwoEquatorialDirPaper
     (x : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
     Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 :=
@@ -885,7 +889,7 @@ lemma sphereTwoEquatorialDirPaper_ortho
       Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
     ring
 
-/-- Pole-value parity counterexample (Section 7, Example 3, `main.tex` L1209–1223): the literal
+/-- Pole-value parity counterexample (Section 7, Example 3): the literal
 spherical-coordinate definition `sphereTwoEquatorialDirPaper` fails `v(-x) = v(x)` at the poles
 `(0, 0, ±1)`. -/
 theorem not_even_sphereTwoEquatorialDirPaper :
@@ -897,7 +901,7 @@ theorem not_even_sphereTwoEquatorialDirPaper :
   dsimp [sphereTwoEquatorialDirPaper, northPoleTwo] at h
   norm_num at h
 
-/-- Pole-value `(X5)` counterexample (Section 7, Example 3, `main.tex` L1209–1223):
+/-- Pole-value `(X5)` counterexample (Section 7, Example 3):
 `slerpAntipodalOp` with `sphereTwoEquatorialDirPaper` violates axiom `(X5)` (`space_homo`) at
 `(northPoleTwo, 1, 1/2, 0, -northPoleTwo)`. -/
 theorem not_space_homo_sphereTwoEquatorialDirPaper :
@@ -942,8 +946,9 @@ theorem not_space_homo_sphereTwoEquatorialDirPaper :
   dsimp [sphereTwoEquatorialDirPaper, northPoleTwo, half] at h
   norm_num [show Real.pi * (1 / 2 : ℝ) = Real.pi / 2 by ring] at h
 
-/-- Pole-repaired Example 3 on `S²` (Section 7, L1209–1223): maps both poles `(0, 0, ±1)` to
+/-- Pole-repaired Example 3 on `S²` (Section 7, Example 3): maps both poles `(0, 0, ±1)` to
 `(0, 1, 0)` and rotates the horizontal meridian angle `θ` by `±π/2` according to hemisphere. -/
+@[nolint defsWithUnderscore]
 noncomputable def sphereTwoEquatorialDir
     (x : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
     Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 :=
@@ -1046,8 +1051,8 @@ theorem sphereTwoEquatorialDir_ortho (x : Metric.sphere (0 : EuclideanSpace ℝ 
     ring
 
 /-- Pole-repaired Example 3 on `S²` (`mobiSpaceSphereTwoEquatorial`): `S²` as a
-`unitInterval`-mobi space (Section 7, L1209). -/
-@[instance_reducible]
+`unitInterval`-mobi space (Section 7). -/
+@[instance_reducible, nolint defsWithUnderscore]
 noncomputable def mobiSpaceSphereTwoEquatorial :
     MobiSpace unitInterval (Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :=
   mobiSpaceSphereAntipodal sphereTwoEquatorialDir sphereTwoEquatorialDir_even

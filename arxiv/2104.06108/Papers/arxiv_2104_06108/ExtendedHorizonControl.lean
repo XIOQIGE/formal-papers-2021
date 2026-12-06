@@ -23,18 +23,16 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Macro-Stride Error Propagation, Extended-Horizon Policy Iteration, and Control Regularization
 
-Formalizes Section 7 (`\label{sect:compare}`, `main.tex:898–1008`, `fig:horizon`,
-`eq:regularizer2`) of Oster, Sallandt, and Schneider (`arXiv:2104.06108`) under standard Lean
-axioms:
+Formalizes Section 7 (`main.tex:898–1008`, Figure 4, Eq. (34)) of Oster, Sallandt, and
+Schneider (`arXiv:2104.06108`) under standard Lean axioms:
 * Open-loop multi-step macro-stride backward error bounds (`(L / m) * δ`, stride-`2` halving,
   and direct terminal-`T` regression without accumulation).
-* Hybrid extended-horizon policy iteration (`fig:horizon`): optimizing a local feedback policy `α`
+* Hybrid extended-horizon policy iteration (Figure 4): optimizing a local feedback policy `α`
   on `[t₀, t₁]` against evaluation of a precomputed policy `αHat` on `[t₁, t_H]` and terminal
   approximation `vHat` at `t_H`, with spliced trajectory admissibility, concatenated flow
   identity, hybrid Howard policy improvement, `(L / 3) * δ` stride-3 macro error propagation, and
   a concrete `EuclideanSpace ℝ (Fin 2)` witness on `[0, 1]` with `t₀ = 0, t₁ = 1 / 3, t_H = 1`.
-* PINN-style control-gradient and mixed-`H^2` Sobolev regularized empirical regression
-  (`eq:regularizer2`).
+* PINN-style control-gradient and mixed-`H^2` Sobolev regularized empirical regression (Eq. (34)).
 
 ## Source correspondence (`main.tex`)
 
@@ -45,7 +43,7 @@ axioms:
   `eLpNorm_top_sub_optimalValueFun_stride_two_zero_le`,
   `abs_sub_optimalValueFun_directTerminal_le`,
   `eLpNorm_top_sub_optimalValueFun_directTerminal_le`.
-* `\label{fig:horizon}` (lines 951–992): `extendedHorizonPolicy`, `extendedHorizonPolicyEval`,
+* Figure 4 (lines 951–992): `extendedHorizonPolicy`, `extendedHorizonPolicyEval`,
   `isClosedLoopTrajOn_extendedHorizonPolicy_splice`,
   `extendedHorizonPolicyEval_eq_integral_add_flow`,
   `extendedHorizonPolicyEval_eq_policyStageCost_splice`,
@@ -54,13 +52,13 @@ axioms:
   `abs_sub_optimalValueFun_extendedHorizon_macro_le`,
   `abs_sub_optimalValueFun_extendedHorizon_stride_three_le`,
   `extendedHorizon_integrator_euclidean_fin2_witness`.
-* `\label{eq:regularizer2}` (lines 995–1008): `controlAdjointGrad`, `inner_controlAdjointGrad`,
+* Eq. (34) (lines 995–1008): `controlAdjointGrad`, `inner_controlAdjointGrad`,
   `controlRegularizedLoss`, `empiricalLeastSquaresLoss_le_controlRegularizedLoss`,
   `controlRegularizedLoss_nonneg`, `controlRegularizedLoss_eq_zero_of_pontryagin`.
 
 ## Formalization notes
 
-None mathematically substantive in this module (in `\eqref{eq:regularizer2}` lines 1003–1005, the
+None mathematically substantive in this module (in Eq. (34) lines 1003–1005, the
 printed sample index `l = 1..L` collides with the time-step index `l` and control sample index
 `x_i`, and `g(t, x_i)` prints `t` for `t_l`; we index samples uniformly by `j : Fin J` at time
 `t₀` and formalize the mixed-Sobolev penalty `δ * ‖v‖_{H^2_mix}` via
@@ -892,7 +890,7 @@ theorem extendedHorizon_integrator_euclidean_fin2_witness :
 end ExtendedHorizonWitness
 end ExtendedHorizonPolicyIteration
 
-/-! ### 3. Control-Gradient and Mixed-$H^2$ Regularized Empirical Loss (`\eqref{eq:regularizer2}`)
+/-! ### 3. Control-Gradient and Mixed-$H^2$ Regularized Empirical Loss (Eq. (34))
 -/
 
 section ControlGradientRegularizer
@@ -921,7 +919,7 @@ theorem inner_controlAdjointGrad {E : Type*} [NormedAddCommGroup E] [NormedSpace
   rw [controlAdjointGrad_apply, InnerProductSpace.toDual_symm_apply]; rfl
 
 /-- Control-gradient and mixed-Sobolev regularized empirical regression objective
-(`\eqref{eq:regularizer2}`) on $[a, b]^d$. -/
+(Eq. (34)) on $[a, b]^d$. -/
 noncomputable def controlRegularizedLoss {d J : ℕ} (a b : ℝ)
     (g : ℝ → (Fin d → ℝ) → (U →L[ℝ] (Fin d → ℝ))) (RInv : U →L[ℝ] U) (t₀ η δReg : ℝ)
     (samples : Fin J → (Fin d → ℝ)) (uSamples : Fin J → U) (target v : (Fin d → ℝ) → ℝ) : ℝ :=

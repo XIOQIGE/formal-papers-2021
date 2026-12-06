@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2103_07234.SystemModel
-public import Papers.arxiv_2103_07234.ExponentialIntegrals
+import Papers.arxiv_2103_07234.ExponentialIntegrals
 public import Papers.arxiv_2103_07234.DecodingMethods
 import Mathlib.Analysis.Complex.ExponentialBounds
 
@@ -41,35 +41,35 @@ Transmission"* (`arXiv:2103.07234v1`), under standard Lean axioms:
 
 ## Main declarations
 
-* `Papers.«arxiv-2103.07234».exists_method4JointStp_lt_method4AvgStp` and
-  `Papers.«arxiv-2103.07234».exists_method4JointStp_ne_method4AvgStp`: counterexamples showing
+* `Papers.arxiv_2103_07234.exists_method4JointStp_lt_method4AvgStp` and
+  `Papers.arxiv_2103_07234.exists_method4JointStp_ne_method4AvgStp`: counterexamples showing
   `method4JointStp < method4AvgStp` and `method4JointStp ≠ method4AvgStp` on `paperBenchmark`.
-* `Papers.«arxiv-2103.07234».exists_eta1_mul_gamma1_lt_method1Cache1Prob`: counterexample showing
-  `η₁ γ₁ < method1Cache1Prob` in Method 1.
-* `Papers.«arxiv-2103.07234».exists_method3ProductStp_lt_method3JointStp`: counterexample showing
+* `Papers.arxiv_2103_07234.exists_eta1_mul_gamma1_lt_method1Cache1Prob` and
+  `Papers.arxiv_2103_07234.exists_method1ProductStp_lt_method1JointStp`: counterexamples showing
+  `η₁ γ₁ < method1Cache1Prob` and `method1ProductStp < method1JointStp` in Method 1.
+* `Papers.arxiv_2103_07234.exists_method3ProductStp_lt_method3JointStp`: counterexample showing
   `method3ProductStp < method3JointStp` on `paperBenchmark` in Method 3.
-* `Papers.«arxiv-2103.07234».paperPrintedEq8Rhs` and
-  `Papers.«arxiv-2103.07234».exists_eta1_ne_paperPrintedEq8Rhs`: counterexample showing `η₁`
-  differs from the printed integral formula in Equation `(8)` (`\label{eq:eqeta11}`).
-* `Papers.«arxiv-2103.07234».paperPrintedEq9Rhs`,
-  `Papers.«arxiv-2103.07234».exists_eta2_ne_paperPrintedEq9Rhs`, and
-  `Papers.«arxiv-2103.07234».exists_gamma2_gt_eq11_with_theta1`: counterexamples for the unclamped
-  lower limit in `η₂` (Equation `(9)`, `\label{eq:Eqeta22}`) and the `θ₁` substitution in the
-  Jensen bound for `γ₂` (Equation `(11)`, `\label{eq:eqgamma2}`).
+* `Papers.arxiv_2103_07234.paperPrintedEq8Rhs` and
+  `Papers.arxiv_2103_07234.exists_eta1_ne_paperPrintedEq8Rhs`: counterexample showing `η₁`
+  differs from the printed integral formula in Equation `(8)`.
+* `Papers.arxiv_2103_07234.paperPrintedEq9Rhs`,
+  `Papers.arxiv_2103_07234.exists_eta2_ne_paperPrintedEq9Rhs`, and
+  `Papers.arxiv_2103_07234.exists_gamma2_gt_eq11_with_theta1`: counterexamples for the unclamped
+  lower limit in `η₂` (Equation `(9)`) and the `θ₁` substitution in the Jensen bound for `γ₂`
+  (Equation `(11)`).
 
 ## Source correspondence
 
-* Section III (`\label{eq:eqSTPdef}` Eq. `(5)`, `\label{eq:eqSTPdef1}` Eq. `(7)`,
-  `\label{eq:eqoptprob}` Eq. `(12)`, `\label{eq:eqSTPdef3}` Eq. `(13)`, `\label{eq:eqSTPdef2}`
-  Eq. `(15)`, `\label{eq:eqSTPdef4}` Eq. `(16)`): `exists_method4JointStp_lt_method4AvgStp`,
+* Section III (`main.tex:543-561, 598-602, 618-625, 638-649`, Eqs. `(5)`, `(7)`, `(12)`, `(13)`,
+  `(15)`, `(16)`): `exists_method4JointStp_lt_method4AvgStp`,
   `exists_method4JointStp_ne_method4AvgStp`, `exists_eta1_mul_gamma1_lt_method1Cache1Prob`,
-  `exists_method3ProductStp_lt_method3JointStp`.
-* Section III.A (`\label{eq:eqeta11}` Eq. `(8)`, `\label{eq:Eqeta22}` Eq. `(9)`,
-  `\label{eq:eqgamma2}` Eq. `(11)`): `paperPrintedEq8Rhs`, `exists_eta1_ne_paperPrintedEq8Rhs`,
-  `paperPrintedEq9Rhs`, `exists_eta2_ne_paperPrintedEq9Rhs`, `exists_gamma2_gt_eq11_with_theta1`.
+  `exists_method1ProductStp_lt_method1JointStp`, `exists_method3ProductStp_lt_method3JointStp`.
+* Section III.A (`main.tex:565-577, 586-588`, Eqs. `(8)`, `(9)`, `(11)`): `paperPrintedEq8Rhs`,
+  `exists_eta1_ne_paperPrintedEq8Rhs`, `paperPrintedEq9Rhs`, `exists_eta2_ne_paperPrintedEq9Rhs`,
+  `exists_gamma2_gt_eq11_with_theta1`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -202,7 +202,7 @@ private lemma probReal_log_add_log_pos
     positivity
   exact lt_of_lt_of_le hA_pos (measureReal_mono hAE)
 
-/-! ### Erratum 1: Joint STP vs. per-node arithmetic average -/
+/-! ### Discrepancy 1: Joint STP vs. per-node arithmetic average -/
 
 /-- Counterexample on `paperBenchmark` with a corner rate split showing that the exact joint
 successful transmission probability under Method 4 is strictly less than the per-node arithmetic
@@ -277,7 +277,7 @@ theorem exists_method4JointStp_ne_method4AvgStp :
   obtain ⟨params, alloc, hfeas, h0, h1, hlt⟩ := exists_method4JointStp_lt_method4AvgStp
   exact ⟨params, alloc, hfeas, h0, h1, hlt.ne⟩
 
-/-! ### Erratum 2: Non-independence of same-node decoding events in Methods 1 and 3 -/
+/-! ### Discrepancy 2: Non-independence of same-node decoding events in Methods 1 and 3 -/
 
 /-- Counterexample showing that in Method 1, the product `η₁ γ₁` can be strictly less than the
 exact single-cache decoding probability `method1Cache1Prob` because the post-SIC packet event can
@@ -375,6 +375,63 @@ theorem exists_eta1_mul_gamma1_lt_method1Cache1Prob :
   refine ⟨params, alloc, hfeas, hα0, hα1, ?_⟩
   rw [hcache_eq]
   exact mul_lt_of_lt_one_left hgamma1_pos heta1_lt
+
+/-- Counterexample showing that in Method 1, the 4-factor product approximation
+`method1ProductStp` can be strictly less than `method1JointStp` due to positive association of
+same-node events. -/
+theorem exists_method1ProductStp_lt_method1JointStp :
+    ∃ (params : CodedCachingParams) (alloc : ResourceAllocation),
+      IsFeasibleAllocation params alloc ∧ 0 < alloc.alpha ∧ alloc.alpha < 1 ∧
+      method1ProductStp params alloc (canonicalRayleighNetwork params) <
+        method1JointStp params alloc (canonicalRayleighNetwork params) := by
+  obtain ⟨params, alloc, hfeas, hα0, hα1, hlt1⟩ := exists_eta1_mul_gamma1_lt_method1Cache1Prob
+  let net := canonicalRayleighNetwork params
+  have heta2_pos : 0 < eta2 params alloc net := by
+    have hle : net.prob.real {ω | alloc.r12 ≤ Real.log (1 + params.power * net.g2LT ω)} ≤
+        eta2 params alloc net := by
+      refine ENNReal.toReal_mono (measure_ne_top net.prob _) (measure_mono_ae ?_)
+      filter_upwards [net.ae_pos_g2LT, net.ae_pos_g2HT] with ω hx hy
+      intro hlt
+      change alloc.r12 ≤ Real.log (1 + alloc.alpha ^ 2 * params.power * net.g2HT ω /
+        (1 + (1 - alloc.alpha ^ 2) * params.power * net.g2HT ω) + params.power * net.g2LT ω)
+      have hsinr : 0 ≤ alloc.alpha ^ 2 * params.power * net.g2HT ω /
+          (1 + (1 - alloc.alpha ^ 2) * params.power * net.g2HT ω) := by
+        have h1 := alloc.alpha_sq_nonneg
+        have h2 := alloc.one_sub_alpha_sq_nonneg
+        have h3 := params.power_pos.le
+        positivity
+      have harg : 0 < 1 + params.power * net.g2LT ω := by
+        have h3 := params.power_pos.le
+        positivity
+      exact le_trans hlt (Real.log_le_log harg (by linarith))
+    have hlt_pos :
+        0 < net.prob.real {ω | alloc.r12 ≤ Real.log (1 + params.power * net.g2LT ω)} := by
+      rw [probReal_le_log_one_add_mul_expMeasure params.lambda2_pos params.power_pos
+        alloc.r12_nonneg net.law_g2LT]
+      exact Real.exp_pos _
+    exact lt_of_lt_of_le hlt_pos hle
+  have hgamma2_pos : 0 < gamma2 params alloc net := by
+    change 0 < net.prob.real {ω | 2 * params.rate2 ≤
+      Real.log (1 + params.power * net.g2LT ω) +
+        Real.log (1 + (1 - alloc.alpha ^ 2) * params.power * net.g2HT ω)}
+    exact probReal_log_add_log_pos params.lambda2_pos params.power_pos
+      (sub_pos.mpr (by nlinarith [alloc.alpha_nonneg]))
+      net.measurable_g2LT net.measurable_g2HT net.indepFun_g2 net.law_g2LT net.law_g2HT
+  have hpos2 : 0 < eta2 params alloc net * gamma2 params alloc net := mul_pos heta2_pos hgamma2_pos
+  have hle2 :
+      eta2 params alloc net * gamma2 params alloc net ≤ method1Cache2Prob params alloc net :=
+    eta2_mul_gamma2_le_method1Cache2Prob params alloc net
+  refine ⟨params, alloc, hfeas, hα0, hα1, ?_⟩
+  rw [method1JointStp_eq_mul]
+  have h1 :
+      method1ProductStp params alloc net <
+        method1Cache1Prob params alloc net * (eta2 params alloc net * gamma2 params alloc net) :=
+    mul_lt_mul_of_pos_right hlt1 hpos2
+  have h2 :
+      method1Cache1Prob params alloc net * (eta2 params alloc net * gamma2 params alloc net) ≤
+        method1Cache1Prob params alloc net * method1Cache2Prob params alloc net :=
+    mul_le_mul_of_nonneg_left hle2 (method1Cache1Prob_nonneg params alloc net)
+  exact h1.trans_le h2
 
 /-- Counterexample on `paperBenchmark` showing that in Method 3, the 6-factor product
 approximation `method3ProductStp` can be strictly less than `method3JointStp` because the LT
@@ -529,13 +586,13 @@ theorem exists_method3ProductStp_lt_method3JointStp :
   rw [hprod_eq]
   exact mul_lt_of_lt_one_left hB_pos heta_prod_lt
 
-/-! ### Erratum 3: Printed final integral formula for `η₁` -/
+/-! ### Discrepancy 3: Printed final integral formula for `η₁` -/
 
 /-- Literal printed right-hand side of the final integral expression for `η₁` in Equation `(8)`
-(`\label{eq:eqeta11}`) of the source preprint, with unclamped lower limit, missing `λ₁`
+(`main.tex:565-572`) of the source preprint, with unclamped lower limit, missing `λ₁`
 prefactor, positive exponent sign `+λ₁`, and swapped weights `α²` and `1 - α²` in the exponent
 denominator. -/
-def paperPrintedEq8Rhs (params : CodedCachingParams) (alloc : ResourceAllocation) : ℝ :=
+@[expose] def paperPrintedEq8Rhs (params : CodedCachingParams) (alloc : ResourceAllocation) : ℝ :=
   Real.exp (-(params.lambda1 * (Real.exp alloc.r21 - 1) / params.power)) +
     ∫ y in ((alloc.alpha ^ 2 * Real.exp alloc.r21 - 1) / (alloc.alpha ^ 2 * params.power))..
         ((Real.exp alloc.r21 - 1) / params.power),
@@ -652,12 +709,12 @@ theorem exists_eta1_ne_paperPrintedEq8Rhs :
   have heta1_le : eta1 params alloc net ≤ 1 := eta1_le_one params alloc net
   exact ⟨params, alloc, hfeas, hα0, hα1, (heta1_le.trans_lt hrhs_gt).ne⟩
 
-/-! ### Erratum 4: Unclamped lower limit for `η₂` and `θ₁` substitution in `γ₂` -/
+/-! ### Discrepancy 4: Unclamped lower limit for `η₂` and `θ₁` substitution in `γ₂` -/
 
 /-- Literal printed right-hand side of the final integral expression for `η₂` in Equation `(9)`
-(`\label{eq:Eqeta22}`) of the source preprint, omitting `max 0` clamping on the lower integration
+(`main.tex:574-577`) of the source preprint, omitting `max 0` clamping on the lower integration
 limit. -/
-def paperPrintedEq9Rhs (params : CodedCachingParams) (alloc : ResourceAllocation) : ℝ :=
+@[expose] def paperPrintedEq9Rhs (params : CodedCachingParams) (alloc : ResourceAllocation) : ℝ :=
   Real.exp (-(params.lambda2 * (Real.exp alloc.r12 - 1) / params.power)) +
     ∫ y in (((1 - alloc.alpha ^ 2) * Real.exp alloc.r12 - 1) /
         ((1 - alloc.alpha ^ 2) * params.power))..((Real.exp alloc.r12 - 1) / params.power),
@@ -823,7 +880,7 @@ theorem exists_eta2_ne_paperPrintedEq9Rhs :
   linarith
 
 /-- Counterexample showing that substituting `θ₁ = e^{R} - 1` in place of `θ₂ = e^{R̃} - 1`
-in the Jensen upper bound for `γ₂` (Equation `(11)`, `\label{eq:eqgamma2}`) yields a value
+in the Jensen upper bound for `γ₂` (Equation `(11)`, `main.tex:586-588`) yields a value
 strictly smaller than `γ₂` (for instance, at `(λ₂, P, α, R, R̃) = (1, 1, 1 / 2, 2, 0)`, where
 `γ₂ = 1` while the `θ₁` expression is `< 1`). -/
 theorem exists_gamma2_gt_eq11_with_theta1 :

@@ -22,34 +22,34 @@ the synchronous $N$-block Predictor-Corrector Proximal Multiplier (PCPM) algorit
 ## Main declarations
 
 - **Lipschitz coupling, step-size conditions, and saddle-point distance**:
-  - `Papers.«arxiv-2103.13560».HasLipschitzCoupling`,
-    `Papers.«arxiv-2103.13560».IsAdmissibleStepSize`,
-    `Papers.«arxiv-2103.13560».isAdmissibleStepSize_iff_le_min`,
-    `Papers.«arxiv-2103.13560».exists_isAdmissibleStepSize`,
-    `Papers.«arxiv-2103.13560».pcpmSaddleDistSq`.
+  - `Papers.arxiv_2103_13560.HasLipschitzCoupling`,
+    `Papers.arxiv_2103_13560.IsAdmissibleStepSize`,
+    `Papers.arxiv_2103_13560.isAdmissibleStepSize_iff_le_min`,
+    `Papers.arxiv_2103_13560.exists_isAdmissibleStepSize`,
+    `Papers.arxiv_2103_13560.pcpmSaddleDistSq`.
 - **Young's inequality, Lyapunov descent, and vanishing residuals**:
-  - `Papers.«arxiv-2103.13560».inner_le_young_sq`,
-    `Papers.«arxiv-2103.13560».pcpmIter_x_mem`,
-    `Papers.«arxiv-2103.13560».pcpm_lyapunov_descent_le`,
-    `Papers.«arxiv-2103.13560».pcpm_residuals_tendsto_zero`.
+  - `Papers.arxiv_2103_13560.inner_le_young_sq`,
+    `Papers.arxiv_2103_13560.pcpmIter_x_mem`,
+    `Papers.arxiv_2103_13560.pcpm_lyapunov_descent_le`,
+    `Papers.arxiv_2103_13560.pcpm_residuals_tendsto_zero`.
 - **Global convergence (Theorem 2.4)**:
-  - `Papers.«arxiv-2103.13560».pcpm_global_convergence`,
-    `Papers.«arxiv-2103.13560».pcpm_global_convergence_of_hasSlaterCQ`.
+  - `Papers.arxiv_2103_13560.pcpm_global_convergence`,
+    `Papers.arxiv_2103_13560.pcpm_global_convergence_of_hasSlaterCQ`.
 
 ## Source correspondence
 
 - Standing Lipschitz assumption (Assumption 2.2, `main.tex` line 245) and admissible step sizes
-  `\label{eq: step size}` (Equation (18)): `HasLipschitzCoupling`, `IsAdmissibleStepSize`.
-- Vector Young inequality `\label{eq: N-PCPM Young's Inequality}` (Equation (40)), Lyapunov descent
-  `\label{eq: N-PCPM sequence inequality}` (Equation (46)), and residual convergence
-  `\label{eq: 5 sequence convergence}` (Equation (49)): `inner_le_young_sq`,
+  `eq: step size` (Equation (18)): `HasLipschitzCoupling`, `IsAdmissibleStepSize`.
+- Vector Young inequality `eq: N-PCPM Young's Inequality` (Equation (40)), Lyapunov descent
+  `eq: N-PCPM sequence inequality` (Equation (46)), and residual convergence
+  `eq: 5 sequence convergence` (Equation (49)): `inner_le_young_sq`,
   `pcpm_lyapunov_descent_le`, `pcpm_residuals_tendsto_zero`.
-- Global convergence (`\label{thm: N-PCPM global convergence}`, Theorem 2.4, Appendix A.2):
+- Global convergence (`thm: N-PCPM global convergence`, Theorem 2.4, Appendix A.2):
   `pcpm_global_convergence`, `pcpm_global_convergence_of_hasSlaterCQ`.
 
 ## Formalization Notes
 
-- In Appendix A.2 (`\label{app: N-PCPM Proof_2}`), the squared-norm chain inequalities in
+- In Appendix A.2 (`app: N-PCPM Proof_2`), the squared-norm chain inequalities in
   Equations (50) and (52) (`main.tex` lines 857–862 and 870–876) write
   $\lVert a - c \rVert^2 \le \lVert a - b \rVert^2 + \lVert b - c \rVert^2$, omitting the factor of
   $2$ (or cross term $2\langle a - b, b - c \rangle$). The Lean proof of
@@ -59,7 +59,7 @@ the synchronous $N$-block Predictor-Corrector Proximal Multiplier (PCPM) algorit
   since $a - b \to 0$ and $b - c$ is bounded.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Matrix Metric Set Topology
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator NNReal
@@ -72,8 +72,9 @@ section AssumptionsAndDistance
 
 variable {N m M : ℕ} {n : Fin N → ℕ}
 
-/-- Blockwise Lipschitz continuity of each coupling inequality summand $g_{ji}$ on $\mathcal{X}_i$
-with nonnegative modulus $L_{ji} \ge 0$. -/
+/-- Blockwise Lipschitz continuity (Assumption 2.2, `main.tex:245-247`) of each coupling
+inequality summand $g_{ji}$ on $\mathcal{X}_i$ with nonnegative modulus $L_{ji} \ge 0$. -/
+@[expose, nolint defsWithUnderscore]
 def HasLipschitzCoupling (X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i))))
     (g : Fin M → ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
     (L : Fin M → Fin N → ℝ) : Prop :=
@@ -87,9 +88,10 @@ theorem hasLipschitzCoupling_def (X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fi
       (∀ (j : Fin M) (i : Fin N), 0 ≤ L j i ∧
         ∀ x₁ ∈ X i, ∀ x₂ ∈ X i, |g j i x₁ - g j i x₂| ≤ L j i * ‖x₁ - x₂‖) := rfl
 
-/-- Admissible synchronous PCPM step-size condition in cleared-denominator form:
-$\rho > 0$ and $\rho (A_{\max} + M L_{\max}) \le 1 - \varepsilon$,
+/-- Admissible synchronous PCPM step-size condition (`eq: step size`, `main.tex:306-308`)
+in cleared-denominator form: $\rho > 0$ and $\rho (A_{\max} + M L_{\max}) \le 1 - \varepsilon$,
 $\rho (N A_{\max}) \le 1 - \varepsilon$, and $\rho (N L_{\max}) \le 1 - \varepsilon$. -/
+@[expose, nolint defsWithUnderscore]
 def IsAdmissibleStepSize (N M : ℕ) (aMaxVal lMaxVal ε ρ : ℝ) : Prop :=
   0 < ρ ∧
     ρ * (aMaxVal + (M : ℝ) * lMaxVal) ≤ 1 - ε ∧
@@ -142,6 +144,7 @@ theorem exists_isAdmissibleStepSize (N M : ℕ) (aMaxVal lMaxVal : ℝ) {ε : �
 
 /-- Squared primal-dual distance $\sum_{i=1}^N \lVert \mathbf{x}_i - \mathbf{x}_i^* \rVert_2^2 +
 \lVert \bm{\lambda} - \bm{\lambda}^* \rVert_2^2 + \lVert \bm{\mu} - \bm{\mu}^* \rVert_2^2$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def pcpmSaddleDistSq (s : PCPMState N m M n) (xStar : BlockVec n)
     (lamStar : EuclideanSpace ℝ (Fin m)) (muStar : EuclideanSpace ℝ (Fin M)) : ℝ :=
   blockNormSq (s.x - xStar) + ‖s.lam - lamStar‖ ^ 2 + ‖s.mu - muStar‖ ^ 2
@@ -185,8 +188,8 @@ end AssumptionsAndDistance
 
 section LyapunovAndResiduals
 
-/-- **Vector Young's inequality**: for any vectors $\mathbf{z}_1, \mathbf{z}_2$ in a real inner
-product space and $\delta \ne 0$,
+/-- **Vector Young's inequality** (`eq: N-PCPM Young's Inequality`, `main.tex:785-787`):
+for any vectors $\mathbf{z}_1, \mathbf{z}_2$ in a real inner product space and $\delta \ne 0$,
 $\langle \mathbf{z}_1, \mathbf{z}_2 \rangle \le \frac{1}{2\delta^2}\lVert \mathbf{z}_1 \rVert^2
 + \frac{\delta^2}{2}\lVert \mathbf{z}_2 \rVert^2$. -/
 theorem inner_le_young_sq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -240,7 +243,8 @@ theorem pcpmIter_x_mem
   exact (pcpmPrimalStep_mem_and_isMinOn A _ _ hX_ne hX_closed hf_conv hf_cont hg_conv hg_cont
     (pcpmPredictorNu_mem_nonnegOrthant _ _ _ _) hρ i).1
 
-/-- **One-step Lyapunov descent inequality**: starting from any primal-feasible state
+/-- **One-step Lyapunov descent inequality** (`eq: N-PCPM sequence inequality`,
+`main.tex:827-829`): starting from any primal-feasible state
 $\mathbf{x} \in \prod_{i=1}^N \mathcal{X}_i$ and an admissible step size $\rho$, the squared
 distance to any saddle point drops by at least $\varepsilon$ times the sum of all five squared step
 residuals. -/
@@ -375,7 +379,8 @@ theorem pcpm_lyapunov_descent_le
   rw [pcpmSaddleDistSq_def, pcpmSaddleDistSq_def]
   linarith [hcomb, hcross_A, hcross_g, hterm1, hterm2, hterm3, hterm4, hterm5]
 
-/-- Lyapunov telescoping convergence of step residuals: for any $0 < \varepsilon$, admissible step
+/-- Lyapunov telescoping convergence of step residuals (`eq: 5 sequence convergence`,
+`main.tex:848-850`): for any $0 < \varepsilon$, admissible step
 size $\rho$, and saddle point, all five squared step residuals (as well as
 $\lVert \bm{\lambda}^{k+1} - \bm{\lambda}^k \rVert_2^2$ and
 $\lVert \bm{\mu}^{k+1} - \bm{\mu}^k \rVert_2^2$) vanish as $k \to \infty$. -/
@@ -582,7 +587,8 @@ private lemma antitone_pcpmSaddleDistSq_succ
       xStar lamStar muStar ≤ _
     nlinarith
 
-/-- **Global convergence of synchronous $N$-block PCPM**: given a saddle point, nonempty closed
+/-- **Global convergence of synchronous $N$-block PCPM** (Theorem 2.4,
+`thm: N-PCPM global convergence`, `main.tex:304-311`): given a saddle point, nonempty closed
 convex block sets $\mathcal{X}_i$, continuous convex block objectives and Lipschitz convex coupling
 functions, and an admissible step size $\rho$, every trajectory from an arbitrary starting point
 $(\mathbf{x}^0, \bm{\lambda}^0, \bm{\mu}^0)$ converges to a saddle point
@@ -1061,7 +1067,8 @@ theorem pcpm_global_convergence
     linarith [blockNormSq_nonneg ((seq k).x - xInf), sq_nonneg ‖(seq k).lam - lamInf‖]
   exact ⟨xInf, lamInf, muInf, hsInf, hdist_tendsto, hx_tendsto, hlam_tendsto, hmu_tendsto⟩
 
-/-- **Global convergence under Slater's constraint qualification and primal attainment**:
+/-- **Global convergence under Slater's constraint qualification and primal attainment**
+(Theorem 2.4, `thm: N-PCPM global convergence`, `main.tex:304-311`):
 Slater's relative-interior condition and convexity yield a saddle point via
 `exists_isSaddlePoint_of_hasSlaterCQ_of_isPrimalOptimal`, so every synchronous PCPM trajectory
 converges globally to a saddle point. -/

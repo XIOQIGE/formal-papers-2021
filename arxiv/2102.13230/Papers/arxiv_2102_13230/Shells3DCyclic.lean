@@ -9,12 +9,15 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2102_13230.Shells3D
+public import Papers.arxiv_2102_13230.Defs
+
+import Papers.arxiv_2102_13230.Shells2D
+import Papers.arxiv_2102_13230.Shells3D
 
 /-!
 # Classification of 3-Cyclic Shells
 
-Formalizes Section 3.8 and Theorem 3.9 of Arocha and Fernández-Hidalgo (`arXiv:2102.13230`,
+Formalizes Section 3.7 and Theorem 3.9 of Arocha and Fernández-Hidalgo (`arXiv:2102.13230`,
 `shells.tex`, lines 231–286), classifying all ways of closing a $3$-lineal shell with one final
 facet into a $3$-cyclic shell:
 - **Theorem 3.9 (`classification_threeCyclicShell`, `classification_threeCyclicShell_of_four_le`)**:
@@ -25,7 +28,7 @@ facet into a $3$-cyclic shell:
 
 ## Source correspondence & errata
 
-- `shells.tex` (Section 3.8, Theorem 3.9).
+- `shells.tex` (Section 3.7, Theorem 3.9).
 - Source discrepancies: `shells.tex` Theorem 3.9 omits the $3$-page book exclusion at $k = 3$,
   falsified
   by `book3D` / `complexBook3D`; repaired via `hno_book` (`classification_threeCyclicShell`) and
@@ -33,7 +36,7 @@ facet into a $3$-cyclic shell:
   `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2102_13230
 
@@ -44,9 +47,10 @@ section Classification3Cyclic
 private lemma isLinealShellFacets_init_of_cyclic3 {V : Type*} [DecidableEq V] {m : ℕ}
     {H : Fin (m + 1) → Finset V} (hH : IsCyclicShellFacets 3 (m + 1) H) :
     IsLinealShellFacets 3 m (fun i : Fin m ↦ H i.castSucc) := by
-  rcases hH with ⟨hn, hk, hinj, hcard, hinter⟩
-  refine ⟨hn, by omega, hinj.comp (Fin.castSucc_injective _), fun i ↦ hcard i.castSucc,
-    fun i j hij ↦ ?_⟩
+  rcases isCyclicShellFacets_iff.mp hH with ⟨hn, hk, hinj, hcard, hinter⟩
+  refine isLinealShellFacets_iff.mpr
+    ⟨hn, by omega, hinj.comp (Fin.castSucc_injective _), fun i ↦ hcard i.castSucc,
+      fun i j hij ↦ ?_⟩
   have h := hinter i.castSucc j.castSucc hij
   have hjlt := j.2
   simp only [Fin.val_castSucc, Nat.add_sub_cancel] at h
@@ -63,8 +67,9 @@ private theorem close_3LW_of_three_le {V : Type*} [DecidableEq V] {m : ℕ}
     {H : Fin (m + 1) → Finset V} (hH : IsCyclicShellFacets 3 (m + 1) H) (hm : 3 ≤ m)
     (hinit : RealizesModel (fun i : Fin m ↦ H i.castSucc) (facets3LW m)) :
     RealizesModel H (facets3CW (m + 1)) := by
-  obtain ⟨f, hfinj, hfeq⟩ := hinit
-  have hcard := hH.2.2.2.1; have hinter := hH.2.2.2.2
+  obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp hinit
+  have hcard := (isCyclicShellFacets_iff.mp hH).2.2.2.1
+  have hinter := (isCyclicShellFacets_iff.mp hH).2.2.2.2
   have hlast : ((Finset.univ.filter fun r : Fin (m + 3) ↦ f r ∈ H (Fin.last m)) ∩
       facets3LW m ⟨m - 1, by omega⟩).card = 3 :=
     filter_inter_card_eq hfinj hfeq (by
@@ -123,7 +128,7 @@ private lemma cyc3_all_inter {m n : ℕ} {V : Type*} [DecidableEq V]
     ∀ i : Fin m, ((Finset.univ.filter fun r : Fin n ↦ f r ∈ H (Fin.last m)) ∩ M i).card =
       if m = i.1 + 1 ∨ i.1 = 0 then 3 else 2 := fun i ↦
   filter_inter_card_eq hfinj hfeq (by
-    have h := hH.2.2.2.2 i.castSucc (Fin.last m) (by simp)
+    have h := (isCyclicShellFacets_iff.mp hH).2.2.2.2 i.castSucc (Fin.last m) (by simp)
     simpa only [Fin.val_last, Fin.val_castSucc, Nat.add_sub_cancel, and_true,
       Nat.reduceSubDiff] using h)
 
@@ -199,17 +204,18 @@ private lemma close_3LW2_spans {V : Type*} [DecidableEq V] {H : Fin 3 → Finset
     (hno_book : ∀ i j l : Fin 3, i ≠ j → j ≠ l → i ≠ l → (H i ∩ H j ∩ H l).card ≤ 2)
     (hinit : RealizesModel (fun i : Fin 2 ↦ H i.castSucc) (facets3LW 2)) :
     SpansShell H (facets3CW 3) := by
-  obtain ⟨f, hfinj, hfeq⟩ := hinit
-  rcases cyc_3LW2_candidates _ ((card_filter_le hfinj _).trans (hH.2.2.2.1 2).le)
+  obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp hinit
+  have hcard2 := (isCyclicShellFacets_iff.mp hH).2.2.2.1 2
+  rcases cyc_3LW2_candidates _ ((card_filter_le hfinj _).trans hcard2.le)
     (cyc3_all_inter hH hfinj hfeq) with hT | hT | hT | hT
   · exact spansShell_of_realizesModel
-      (realizesModel_map_equiv (realizesModel_extend_four hfinj hfeq (hH.2.2.2.1 2) (by decide) hT)
+      (realizesModel_map_equiv (realizesModel_extend_four hfinj hfeq hcard2 (by decide) hT)
         (permOfList ![0, 1, 2, 3, 4] ![0, 1, 2, 3, 4] (by decide) (by decide)) (by decide))
   · exact spansShell_of_realizesModel
-      (realizesModel_map_equiv (realizesModel_extend_four hfinj hfeq (hH.2.2.2.1 2) (by decide) hT)
+      (realizesModel_map_equiv (realizesModel_extend_four hfinj hfeq hcard2 (by decide) hT)
         (permOfList ![0, 3, 2, 4, 1] ![0, 4, 2, 1, 3] (by decide) (by decide)) (by decide))
   · exact spansShell_of_realizesModel
-      (realizesModel_map_equiv (realizesModel_extend_four hfinj hfeq (hH.2.2.2.1 2) (by decide) hT)
+      (realizesModel_map_equiv (realizesModel_extend_four hfinj hfeq hcard2 (by decide) hT)
         (permOfList ![0, 3, 2, 1, 4] ![0, 3, 2, 1, 4] (by decide) (by decide)) (by decide))
   · exfalso
     have hm0 : ∀ x : Fin 5, x ∈ ({1, 3, 4} : Finset (Fin 5)) → x ∈ facets3LW 2 0 := by decide
@@ -235,28 +241,37 @@ theorem classification_threeCyclicShell {V : Type*} [DecidableEq V] {k : ℕ}
     (hno_book : ∀ i j l : Fin k, i ≠ j → j ≠ l → i ≠ l → (H i ∩ H j ∩ H l).card ≤ 2) :
     SpansShell H (facets3CW k) ∨ SpansShell H facets3CE5 ∨
       SpansShell H facets3CE6 ∨ SpansShell H facetsCS6 ∨ SpansShell H facetsCF8 := by
-  have hk3 : 3 ≤ k := hH.2.1
+  have hk3 : 3 ≤ k := (isCyclicShellFacets_iff.mp hH).2.1
   obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
   have hm2 : 2 ≤ m := by omega
-  have hcard := hH.2.2.2.1
-  rcases orderedModel3L_of_isLinealShellFacets (isLinealShellFacets_init_of_cyclic3 hH) with
+  have hcard := (isCyclicShellFacets_iff.mp hH).2.2.2.1
+  rcases orderedModel3L_iff.mp
+      (orderedModel3L_of_isLinealShellFacets (isLinealShellFacets_init_of_cyclic3 hH)) with
     h1 | ⟨hm4, h2⟩ | ⟨hm5, h2 | h2 | h2⟩ | ⟨hm6, h2 | h2 | h2⟩ | ⟨hm7, h2 | h2⟩ | ⟨hm8, h2 | h2⟩
   · by_cases hm2_eq : m = 2
     · subst hm2_eq; exact Or.inl (close_3LW2_spans hH hno_book h1)
     · exact Or.inl (spansShell_of_realizesModel (close_3LW_of_three_le hH (by omega) h1))
-  · subst hm4; obtain ⟨f, hfinj, hfeq⟩ := h2
+  · subst hm4; obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp h2
     have hT := cyc_3LE4_candidates _ ((card_filter_le hfinj _).trans (hcard 4).le)
       (cyc3_all_inter hH hfinj hfeq)
-    exact Or.inr (Or.inl (spansShell_trans (spansShell_of_realizesModel
-      (realizesModel_extend_four hfinj hfeq (hcard 4) (by decide) hT))
+    have hmod_eq : (Fin.lastCases ({0, 1, 4, 5} : Finset (Fin 6))
+        (fun j : Fin 4 ↦ facets3LE4Fin ⟨j.1, by omega⟩)) = facets3CE5Fin := by
+      funext i; fin_cases i <;> rfl
+    have hreal' := realizesModel_extend_four hfinj hfeq (hcard 4) (by decide) hT
+    rw [hmod_eq] at hreal'
+    exact Or.inr (Or.inl (spansShell_trans (spansShell_of_realizesModel hreal')
       spansShell_facets3CE5Fin))
-  · subst hm5; obtain ⟨f, hfinj, hfeq⟩ := h2
+  · subst hm5; obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp h2
     have hT := cyc_3LE5_candidates _ ((card_filter_le hfinj _).trans (hcard 5).le)
       (cyc3_all_inter hH hfinj hfeq)
-    exact Or.inr (Or.inr (Or.inl (spansShell_trans (spansShell_of_realizesModel
-      (realizesModel_extend_four hfinj hfeq (hcard 5) (by decide) hT))
+    have hmod_eq : (Fin.lastCases ({0, 2, 5, 6} : Finset (Fin 7))
+        (fun j : Fin 5 ↦ facets3LE5Fin ⟨j.1, by omega⟩)) = facets3CE6Fin := by
+      funext i; fin_cases i <;> rfl
+    have hreal' := realizesModel_extend_four hfinj hfeq (hcard 5) (by decide) hT
+    rw [hmod_eq] at hreal'
+    exact Or.inr (Or.inr (Or.inl (spansShell_trans (spansShell_of_realizesModel hreal')
       spansShell_facets3CE6Fin)))
-  · subst hm5; obtain ⟨f, hfinj, hfeq⟩ := h2
+  · subst hm5; obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp h2
     have hT := cyc_3LE5_rev_candidates _ ((card_filter_le hfinj _).trans (hcard 5).le)
       (cyc3_all_inter hH hfinj hfeq)
     let σ : Equiv.Perm (Fin 6) :=
@@ -270,7 +285,7 @@ theorem classification_threeCyclicShell {V : Type*} [DecidableEq V] {k : ℕ}
     exact Or.inr (Or.inr (Or.inl (spansShell_trans (spansShell_of_realizesModel hreal')
       (spansShell_trans (spansShell_symm (spansShell_comp_perm facets3CE6Fin σ))
         spansShell_facets3CE6Fin))))
-  · subst hm5; obtain ⟨f, hfinj, hfeq⟩ := h2
+  · subst hm5; obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp h2
     have hT := cyc_LS5_candidates _ ((card_filter_le hfinj _).trans (hcard 5).le)
       (cyc3_all_inter hH hfinj hfeq)
     have hmod_eq : (Fin.lastCases ({0, 1, 2, 3} : Finset (Fin 6))
@@ -279,16 +294,16 @@ theorem classification_threeCyclicShell {V : Type*} [DecidableEq V] {k : ℕ}
     have hreal' := realizesModel_extend_four hfinj hfeq (hcard 5) (by decide) hT
     rw [hmod_eq] at hreal'
     exact Or.inr (Or.inr (Or.inr (Or.inl (spansShell_of_realizesModel hreal'))))
-  · subst hm6; obtain ⟨f, hfinj, hfeq⟩ := h2
+  · subst hm6; obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp h2
     exact False.elim (cyc_3LE6_impossible _ ((card_filter_le hfinj _).trans (hcard 6).le)
       (cyc3_all_inter hH hfinj hfeq))
-  · subst hm6; obtain ⟨f, hfinj, hfeq⟩ := h2
+  · subst hm6; obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp h2
     exact False.elim (cyc_3LE6_rev_impossible _ ((card_filter_le hfinj _).trans (hcard 6).le)
       (cyc3_all_inter hH hfinj hfeq))
-  · subst hm6; obtain ⟨f, hfinj, hfeq⟩ := h2
+  · subst hm6; obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp h2
     exact False.elim (cyc_LF6_impossible _ ((card_filter_le hfinj _).trans (hcard 6).le)
       (cyc3_all_inter hH hfinj hfeq))
-  · subst hm7; obtain ⟨f, hfinj, hfeq⟩ := h2
+  · subst hm7; obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp h2
     have hT := cyc_LF7_candidates _ ((card_filter_le hfinj _).trans (hcard 7).le)
       (cyc3_all_inter hH hfinj hfeq)
     have hmod_eq : (Fin.lastCases ({0, 2, 6, 7} : Finset (Fin 8))
@@ -297,7 +312,7 @@ theorem classification_threeCyclicShell {V : Type*} [DecidableEq V] {k : ℕ}
     have hreal' := realizesModel_extend_four hfinj hfeq (hcard 7) (by decide) hT
     rw [hmod_eq] at hreal'
     exact Or.inr (Or.inr (Or.inr (Or.inr (spansShell_of_realizesModel hreal'))))
-  · subst hm7; obtain ⟨f, hfinj, hfeq⟩ := h2
+  · subst hm7; obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp h2
     have hT := cyc_LF7_rev_candidates _ ((card_filter_le hfinj _).trans (hcard 7).le)
       (cyc3_all_inter hH hfinj hfeq)
     let σ : Equiv.Perm (Fin 8) :=
@@ -310,10 +325,10 @@ theorem classification_threeCyclicShell {V : Type*} [DecidableEq V] {k : ℕ}
     rw [hmod_eq] at hreal'
     exact Or.inr (Or.inr (Or.inr (Or.inr (spansShell_trans (spansShell_of_realizesModel hreal')
       (spansShell_symm (spansShell_comp_perm facetsCF8 σ))))))
-  · subst hm8; obtain ⟨f, hfinj, hfeq⟩ := h2
+  · subst hm8; obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp h2
     exact False.elim (cyc_LF8_impossible _ ((card_filter_le hfinj _).trans (hcard 8).le)
       (cyc3_all_inter hH hfinj hfeq))
-  · subst hm8; obtain ⟨f, hfinj, hfeq⟩ := h2
+  · subst hm8; obtain ⟨f, hfinj, hfeq⟩ := realizesModel_iff.mp h2
     exact False.elim (cyc_LF8_rev_impossible _ ((card_filter_le hfinj _).trans (hcard 8).le)
       (cyc3_all_inter hH hfinj hfeq))
 
@@ -325,16 +340,17 @@ theorem classification_threeCyclicShell_of_four_le {V : Type*} [DecidableEq V] {
       SpansShell H facets3CE6 ∨ SpansShell H facetsCS6 ∨ SpansShell H facetsCF8 := by
   refine classification_threeCyclicShell hH fun i j l hij hjl hil ↦ ?_
   by_contra hgt
+  have hinter := (isCyclicShellFacets_iff.mp hH).2.2.2.2
   have h3 : ∀ a b : Fin k, a ≠ b → 3 ≤ (H a ∩ H b).card →
       b.1 = a.1 + 1 ∨ a.1 = b.1 + 1 ∨ (a.1 = 0 ∧ b.1 = k - 1) ∨ (b.1 = 0 ∧ a.1 = k - 1) := by
     intro a b hab hc3
     rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hab) with hlt | hgt'
-    · have hc := hH.2.2.2.2 a b hlt; split_ifs at hc with hcond
+    · have hc := hinter a b hlt; split_ifs at hc with hcond
       · rcases hcond with h1 | ⟨h2', h3'⟩
         · exact Or.inl h1
         · exact Or.inr (Or.inr (Or.inl ⟨h2', h3'⟩))
       · omega
-    · have hc := hH.2.2.2.2 b a hgt'; rw [Finset.inter_comm] at hc; split_ifs at hc with hcond
+    · have hc := hinter b a hgt'; rw [Finset.inter_comm] at hc; split_ifs at hc with hcond
       · rcases hcond with h1 | ⟨h2', h3'⟩
         · exact Or.inr (Or.inl h1)
         · exact Or.inr (Or.inr (Or.inr ⟨h2', h3'⟩))
@@ -356,7 +372,7 @@ theorem classification_threeCyclicShell_of_four_le {V : Type*} [DecidableEq V] {
 
 /-- Three-page book of tetrahedra on `Fin 6` sharing triangle `{0, 1, 2}`: a $3$-cyclic shell
 with $k = 3$ facets falsifying the unguarded $3$-cyclic classification. -/
-def book3D : Fin 3 → Finset (Fin 6) :=
+@[expose] def book3D : Fin 3 → Finset (Fin 6) :=
   ![{0, 1, 2, 3}, {0, 1, 2, 4}, {0, 1, 2, 5}]
 
 /-- The $3$-dimensional abstract simplicial complex on `Fin 6` spanned by `book3D`. -/
@@ -371,7 +387,7 @@ theorem isCyclicShellFacets_book3D : IsCyclicShellFacets 3 3 book3D := by
 
 /-- `complexBook3D` is a genuine $3$-cyclic shell on `Fin 6`. -/
 theorem isCyclicShell_complexBook3D : IsCyclicShell 3 complexBook3D 3 book3D :=
-  ⟨isCyclicShellFacets_book3D, rfl⟩
+  isCyclicShell_iff.mpr ⟨isCyclicShellFacets_book3D, rfl⟩
 
 /-- `book3D` covers all vertices of `Fin 6`. -/
 theorem book3D_covers : ∀ v : Fin 6, ∃ i : Fin 3, v ∈ book3D i := by

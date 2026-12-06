@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vojtech Dvorak, Ohad Klein, "Probability
-   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005,
+   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005v2,
    https://arxiv.org/abs/2104.10005, DOI: https://doi.org/10.1137/21m1428212. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Tactic
 # Near-Extremal `7 / 64` Analysis: Proposition 6.1 and Family `F₁` Core
 
 This module formalizes the DP-independent core arguments of Section 6 and Section 6.1 of
-`arXiv:2104.10005` under standard Lean axioms:
+`arXiv:2104.10005v2` under standard Lean axioms:
 
 - **Central binomial and stopped-walk reflection helpers**: `choose_two_mul_div_four_pow_le`,
   `choose_half_div_two_pow_le`, and `half_stoppedSuccessProb_le_cubeProb_abs_ge`.
@@ -36,13 +36,12 @@ This module formalizes the DP-independent core arguments of Section 6 and Sectio
 - `editedarxivjune.tex`:
   - Section 6, Proposition 6.1 (lines 1054–1060): `prop_a1_ge_14_15`.
   - Section 6, family definitions (line 1062): `InFamilyF1`, `InFamilyF2`, `InFamilyF3`.
-  - Section 6.1 (`\label{fami1}`, `\eqref{goalf1}`, `\eqref{verysimple}`, lines 1100–1137):
+  - Section 6.1 (Eq. (41), Eq. (42), lines 1100–1137):
     `tailP1`, `tailP2`, `tailP3`, `quarter_sum_tailP_le_cubeProb_abs_ge`, `tailP3_le_tailP2`,
     `seven_div_32_le_of_sum_three_ge_one`, `bigCount`.
-  - Section 6.1, Claim 6.1 (`\label{aroundhalffirst}`, lines 1143–1149):
-    `claim_f1_aroundhalffirst`.
-  - Section 6.1, Claim 6.2 (`\label{exampleone}`, lines 1151–1161): `claim_f1_exampleone`.
-  - Section 6.1, Corollary 6.1 (`\label{resttiny}`, lines 1214–1216): `cor_f1_resttiny`.
+  - Section 6.1, Claim 6.4 (lines 1143–1149): `claim_f1_aroundhalffirst`.
+  - Section 6.1, Claim 6.5 (lines 1151–1161): `claim_f1_exampleone`.
+  - Section 6.1, Corollary 6.7 (lines 1214–1216): `cor_f1_resttiny`.
 -/
 
 public section
@@ -252,7 +251,7 @@ theorem inFamilyF1_def (δ : ℝ) {n : ℕ} :
         1 / 2 - δ ≤ a ⟨1, by omega⟩ := by exact rfl
 
 /-- Characterization of `InFamilyF1`. -/
-@[simp, grind =]
+@[grind =]
 theorem inFamilyF1_iff (δ : ℝ) {n : ℕ} (a : Fin n → ℝ) :
     InFamilyF1 δ a ↔
       ∃ h2 : 2 ≤ n, IsNormalizedWeights a ∧
@@ -280,7 +279,7 @@ theorem inFamilyF2_def (δ : ℝ) {n : ℕ} :
         |a ⟨1, by omega⟩ - 1 / 3| ≤ δ := by exact rfl
 
 /-- Characterization of `InFamilyF2`. -/
-@[simp, grind =]
+@[grind =]
 theorem inFamilyF2_iff (δ : ℝ) {n : ℕ} (a : Fin n → ℝ) :
     InFamilyF2 δ a ↔
       ∃ h2 : 2 ≤ n, IsNormalizedWeights a ∧
@@ -303,7 +302,7 @@ theorem inFamilyF3_def (δ : ℝ) {n : ℕ} :
         1 / 3 - δ ≤ a ⟨2, by omega⟩ := by exact rfl
 
 /-- Characterization of `InFamilyF3`. -/
-@[simp, grind =]
+@[grind =]
 theorem inFamilyF3_iff (δ : ℝ) {n : ℕ} (a : Fin n → ℝ) :
     InFamilyF3 δ a ↔
       ∃ h3 : 3 ≤ n, IsNormalizedWeights a ∧
@@ -389,7 +388,7 @@ theorem tailP3_le_tailP2 {n : ℕ} (hn : 2 ≤ n) {a : Fin n → ℝ} (ha : Anti
   rw [Set.mem_ofPred_eq] at hω ⊢
   linarith
 
-/-- Antichain shortcut (`\eqref{verysimple}`, `\eqref{veryeasy}`): if `a₂ + a₃ + a₄ ≥ 1`, then
+/-- Antichain shortcut (Eq. (42), Eq. (56)): if `a₂ + a₃ + a₄ ≥ 1`, then
 `Pr[|X| ≥ 1] ≥ 7 / 32`. -/
 theorem seven_div_32_le_of_sum_three_ge_one {n : ℕ} (hn : 5 ≤ n) {a : Fin n → ℝ}
     (ha : IsNormalizedWeights a)
@@ -627,7 +626,7 @@ private theorem cubeProb_few_block_successes_le {ι : Type*} [Fintype ι] {M K :
 
 /-! ### Section 6.1: Family `F₁(10⁻⁹)` Structural Claims -/
 
-/-- Claim 6.1: in `F₁(10⁻⁹)`, if `Pr[|X| ≥ 1] < 7 / 32`, then the
+/-- Claim 6.4: in `F₁(10⁻⁹)`, if `Pr[|X| ≥ 1] < 7 / 32`, then the
 squared sum of small weights is at most `240000 * δ²` (and strictly less than `δ / 1000`). -/
 theorem claim_f1_aroundhalffirst {n : ℕ} {a : Fin n → ℝ}
     (hF1 : InFamilyF1 (1 / 10 ^ 9) a)
@@ -763,7 +762,7 @@ theorem claim_f1_aroundhalffirst {n : ℕ} {a : Fin n → ℝ}
     linarith
   exact ⟨hmain, lt_of_le_of_lt hmain (by nlinarith)⟩
 
-/-- Claim 6.2: in `F₁(10⁻⁹)` with small tail variance and
+/-- Claim 6.5: in `F₁(10⁻⁹)` with small tail variance and
 `a₂ + a₃ + a₄ < 1` (whenever `5 ≤ n`), both `a₄` and `a₅` are big (`6 ≤ bigCount`). -/
 theorem claim_f1_exampleone {n : ℕ} {a : Fin n → ℝ}
     (hF1 : InFamilyF1 (1 / 10 ^ 9) a)
@@ -873,7 +872,7 @@ theorem claim_f1_exampleone {n : ℕ} {a : Fin n → ℝ}
   have hprod : a ⟨1, by omega⟩ * ∑ i ∈ S15, a i < (1 / 2 - δ) * (3 / 2 - δ) := by nlinarith
   nlinarith
 
-/-- Corollary 6.1: when the squared sum of small weights is `< δ / 1000`
+/-- Corollary 6.7: when the squared sum of small weights is `< δ / 1000`
 with `0 < δ ≤ 10⁻⁹`, the tail sum of small weights satisfies `Pr[|∑_{i ≥ k₀} aᵢ εᵢ| ≥ 10⁻⁴] < 10⁻³`.
 -/
 theorem cor_f1_resttiny {n : ℕ} {a : Fin n → ℝ} {k₀ : ℕ} {δ : ℝ}

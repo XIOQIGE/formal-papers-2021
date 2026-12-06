@@ -58,7 +58,7 @@ namespace Papers.arxiv_2105_13463
 
 open Filter Topology
 
-@[expose] public section
+public section
 
 section NormBounds
 
@@ -70,7 +70,7 @@ noncomputable def opSupNorm (Y : Set E) (Ψ : E → E) : ℝ :=
 
 /-- Definitional unfolding of `opSupNorm`. -/
 lemma opSupNorm_def (Y : Set E) (Ψ : E → E) :
-    opSupNorm Y Ψ = sSup ((fun y ↦ ‖Ψ y‖) '' Y) :=
+    opSupNorm Y Ψ = sSup ((fun y ↦ ‖Ψ y‖) '' Y) := by
   rfl
 
 /-- Pointwise bound `‖Ψ y‖ ≤ opSupNorm Y Ψ` on a compact set `Y` for continuous `Ψ`. -/
@@ -106,18 +106,19 @@ def solSet (Y : Set E) (F : E → E) : Set E :=
 
 /-- Definitional unfolding of `solSet`. -/
 lemma solSet_def (Y : Set E) (F : E → E) :
-    solSet Y F = {x : E | GameTheory.IsVariationalInequalitySol Y F x} :=
+    solSet Y F = {x : E | GameTheory.IsVariationalInequalitySol Y F x} := by
   rfl
 
 /-- Membership characterization of `solSet`. -/
 @[simp, grind =]
 lemma mem_solSet_iff {Y : Set E} {F : E → E} {x : E} :
-    x ∈ solSet Y F ↔ GameTheory.IsVariationalInequalitySol Y F x :=
-  Iff.rfl
+    x ∈ solSet Y F ↔ GameTheory.IsVariationalInequalitySol Y F x := by
+  rfl
 
 /-- Every point of `solSet Y F` lies in `Y`. -/
-lemma solSet_subset {Y : Set E} {F : E → E} : solSet Y F ⊆ Y :=
-  fun _ hx ↦ hx.mem
+lemma solSet_subset {Y : Set E} {F : E → E} : solSet Y F ⊆ Y := by
+  intro _ hx
+  exact hx.mem
 
 /-- Under monotonicity and continuity of `F` on a convex set `Y`, `solSet Y F` is convex. -/
 theorem solSet_convex {Y : Set E} (hconv : Convex ℝ Y) {F : E → E}
@@ -152,14 +153,14 @@ def IsNestedVISol (Y : Set E) (F G : E → E) (x : E) : Prop :=
 
 /-- Definitional unfolding of `IsNestedVISol`. -/
 lemma isNestedVISol_def (Y : Set E) (F G : E → E) (x : E) :
-    IsNestedVISol Y F G x = GameTheory.IsVariationalInequalitySol (solSet Y F) G x :=
+    IsNestedVISol Y F G x = GameTheory.IsVariationalInequalitySol (solSet Y F) G x := by
   rfl
 
 /-- Equivalence unfolding `IsNestedVISol`. -/
 @[simp, grind =]
 lemma isNestedVISol_iff {Y : Set E} {F G : E → E} {x : E} :
-    IsNestedVISol Y F G x ↔ GameTheory.IsVariationalInequalitySol (solSet Y F) G x :=
-  Iff.rfl
+    IsNestedVISol Y F G x ↔ GameTheory.IsVariationalInequalitySol (solSet Y F) G x := by
+  rfl
 
 /-- An operator `G : E → E` is *monotone plus* on `Y` if it is monotone on `Y` and
 $\langle G(x) - G(y), x - y \rangle = 0 \implies G(x) = G(y)$ for all $x, y \in Y$. -/
@@ -170,15 +171,15 @@ def IsMonotonePlusOn (Y : Set E) (G : E → E) : Prop :=
 /-- Definitional unfolding of `IsMonotonePlusOn`. -/
 lemma isMonotonePlusOn_def (Y : Set E) (G : E → E) :
     IsMonotonePlusOn Y G = (GameTheory.IsMonotoneOperatorOn Y G ∧
-      ∀ x ∈ Y, ∀ y ∈ Y, inner ℝ (G x - G y) (x - y) = 0 → G x = G y) :=
+      ∀ x ∈ Y, ∀ y ∈ Y, inner ℝ (G x - G y) (x - y) = 0 → G x = G y) := by
   rfl
 
 /-- Equivalence unfolding `IsMonotonePlusOn`. -/
-@[simp, grind =]
+@[grind =]
 lemma isMonotonePlusOn_iff {Y : Set E} {G : E → E} :
     IsMonotonePlusOn Y G ↔ GameTheory.IsMonotoneOperatorOn Y G ∧
-      ∀ x ∈ Y, ∀ y ∈ Y, inner ℝ (G x - G y) (x - y) = 0 → G x = G y :=
-  Iff.rfl
+      ∀ x ∈ Y, ∀ y ∈ Y, inner ℝ (G x - G y) (x - y) = 0 → G x = G y := by
+  rfl
 
 /-- The Tikhonov regularized operator $\Phi_\tau(x) = F(x) + \tau^{-1} G(x)$. -/
 noncomputable def tikhonovOp (F G : E → E) (τ : ℝ) (x : E) : E :=
@@ -186,13 +187,13 @@ noncomputable def tikhonovOp (F G : E → E) (τ : ℝ) (x : E) : E :=
 
 /-- Definitional unfolding of `tikhonovOp`. -/
 lemma tikhonovOp_def (F G : E → E) (τ : ℝ) :
-    tikhonovOp F G τ = fun x ↦ F x + τ⁻¹ • G x :=
+    tikhonovOp F G τ = fun x ↦ F x + τ⁻¹ • G x := by
   rfl
 
 /-- Pointwise evaluation of `tikhonovOp`. -/
 @[simp, grind =]
 lemma tikhonovOp_apply (F G : E → E) (τ : ℝ) (x : E) :
-    tikhonovOp F G τ x = F x + τ⁻¹ • G x :=
+    tikhonovOp F G τ x = F x + τ⁻¹ • G x := by
   rfl
 
 /-- The Tikhonov operator `tikhonovOp F G τ` is monotone on `Y` whenever `F` and `G` are monotone
@@ -262,24 +263,24 @@ def IsApproxVISol (K : Set E) (Ψ : E → E) (ε : ℝ) (x : E) : Prop :=
 
 /-- Definitional unfolding of `IsApproxVISol`. -/
 lemma isApproxVISol_def (K : Set E) (Ψ : E → E) (ε : ℝ) (x : E) :
-    IsApproxVISol K Ψ ε x = (x ∈ K ∧ ∀ y ∈ K, -ε ≤ inner ℝ (Ψ x) (y - x)) :=
+    IsApproxVISol K Ψ ε x = (x ∈ K ∧ ∀ y ∈ K, -ε ≤ inner ℝ (Ψ x) (y - x)) := by
   rfl
 
 /-- Logical equivalence unfolding `IsApproxVISol`. -/
-@[simp, grind =]
+@[grind =]
 lemma isApproxVISol_iff {K : Set E} {Ψ : E → E} {ε : ℝ} {x : E} :
-    IsApproxVISol K Ψ ε x ↔ x ∈ K ∧ ∀ y ∈ K, -ε ≤ inner ℝ (Ψ x) (y - x) :=
-  Iff.rfl
+    IsApproxVISol K Ψ ε x ↔ x ∈ K ∧ ∀ y ∈ K, -ε ≤ inner ℝ (Ψ x) (y - x) := by
+  rfl
 
 /-- Membership extraction from `IsApproxVISol`. -/
 lemma IsApproxVISol.mem {K : Set E} {Ψ : E → E} {ε : ℝ} {x : E}
-    (h : IsApproxVISol K Ψ ε x) : x ∈ K :=
-  h.1
+    (h : IsApproxVISol K Ψ ε x) : x ∈ K := by
+  exact h.1
 
 /-- Variational inequality bound extraction from `IsApproxVISol`. -/
 lemma IsApproxVISol.le_inner {K : Set E} {Ψ : E → E} {ε : ℝ} {x y : E}
-    (h : IsApproxVISol K Ψ ε x) (hy : y ∈ K) : -ε ≤ inner ℝ (Ψ x) (y - x) :=
-  h.2 y hy
+    (h : IsApproxVISol K Ψ ε x) (hy : y ∈ K) : -ε ≤ inner ℝ (Ψ x) (y - x) := by
+  exact h.2 y hy
 
 /-- Zero-tolerance approximate primal VI solution coincides with exact VI solution. -/
 theorem isApproxVISol_zero_iff {K : Set E} {Ψ : E → E} {x : E} :
@@ -294,24 +295,24 @@ def IsApproxDualVISol (K : Set E) (Ψ : E → E) (ε : ℝ) (x : E) : Prop :=
 
 /-- Definitional unfolding of `IsApproxDualVISol`. -/
 lemma isApproxDualVISol_def (K : Set E) (Ψ : E → E) (ε : ℝ) (x : E) :
-    IsApproxDualVISol K Ψ ε x = (x ∈ K ∧ ∀ y ∈ K, -ε ≤ inner ℝ (Ψ y) (y - x)) :=
+    IsApproxDualVISol K Ψ ε x = (x ∈ K ∧ ∀ y ∈ K, -ε ≤ inner ℝ (Ψ y) (y - x)) := by
   rfl
 
 /-- Logical equivalence unfolding `IsApproxDualVISol`. -/
-@[simp, grind =]
+@[grind =]
 lemma isApproxDualVISol_iff {K : Set E} {Ψ : E → E} {ε : ℝ} {x : E} :
-    IsApproxDualVISol K Ψ ε x ↔ x ∈ K ∧ ∀ y ∈ K, -ε ≤ inner ℝ (Ψ y) (y - x) :=
-  Iff.rfl
+    IsApproxDualVISol K Ψ ε x ↔ x ∈ K ∧ ∀ y ∈ K, -ε ≤ inner ℝ (Ψ y) (y - x) := by
+  rfl
 
 /-- Membership extraction from `IsApproxDualVISol`. -/
 lemma IsApproxDualVISol.mem {K : Set E} {Ψ : E → E} {ε : ℝ} {x : E}
-    (h : IsApproxDualVISol K Ψ ε x) : x ∈ K :=
-  h.1
+    (h : IsApproxDualVISol K Ψ ε x) : x ∈ K := by
+  exact h.1
 
 /-- Variational inequality bound extraction from `IsApproxDualVISol`. -/
 lemma IsApproxDualVISol.le_inner {K : Set E} {Ψ : E → E} {ε : ℝ} {x y : E}
-    (h : IsApproxDualVISol K Ψ ε x) (hy : y ∈ K) : -ε ≤ inner ℝ (Ψ y) (y - x) :=
-  h.2 y hy
+    (h : IsApproxDualVISol K Ψ ε x) (hy : y ∈ K) : -ε ≤ inner ℝ (Ψ y) (y - x) := by
+  exact h.2 y hy
 
 /-- For a monotone operator `Ψ` on `K`, every `ε`-approximate primal VI solution is also an
 `ε`-approximate dual VI solution. -/
@@ -332,14 +333,14 @@ noncomputable def naturalResidual (K : Set E) (hne : K.Nonempty) (hcomp : IsComp
 lemma naturalResidual_def (K : Set E) (hne : K.Nonempty) (hcomp : IsComplete K)
     (hconv : Convex ℝ K) (Ψ : E → E) (x : E) :
     naturalResidual K hne hcomp hconv Ψ x =
-      ‖GameTheory.hilbertProjection K hne hcomp hconv (x - Ψ x) - x‖ :=
+      ‖GameTheory.hilbertProjection K hne hcomp hconv (x - Ψ x) - x‖ := by
   rfl
 
 /-- Nonnegativity of `naturalResidual`. -/
 lemma naturalResidual_nonneg (K : Set E) (hne : K.Nonempty) (hcomp : IsComplete K)
     (hconv : Convex ℝ K) (Ψ : E → E) (x : E) :
-    0 ≤ naturalResidual K hne hcomp hconv Ψ x :=
-  norm_nonneg _
+    0 ≤ naturalResidual K hne hcomp hconv Ψ x := by
+  exact norm_nonneg _
 
 /-- The natural residual vanishes at `x` if and only if `x` solves `VI(K, Ψ)`. -/
 theorem naturalResidual_eq_zero_iff (K : Set E) (hne : K.Nonempty) (hcomp : IsComplete K)
@@ -368,7 +369,7 @@ structure PataIterate (E : Type*) where
   wHist : ℕ → E
 
 /-- Initial state $k = 0$ of PATA starting at $w^0 = z^0 = y^0 \in Y$ with $i = l = 0$. -/
-def pataInit (y₀ : E) : PataIterate E where
+@[expose] def pataInit (y₀ : E) : PataIterate E where
   y := y₀
   z := y₀
   outerIdx := 0
@@ -377,7 +378,7 @@ def pataInit (y₀ : E) : PataIterate E where
   wHist := fun _ ↦ y₀
 
 /-- One step $k \mapsto k + 1$ of PATA (Algorithm `al:algo`, steps `(S.1)`–`(S.4)`). -/
-noncomputable def pataNext (Y : Set E) (hne : Y.Nonempty) (hcomp : IsComplete Y)
+@[expose] noncomputable def pataNext (Y : Set E) (hne : Y.Nonempty) (hcomp : IsComplete Y)
     (hconv : Convex ℝ Y) (F G : E → E) (barEps barTau gamma : ℕ → ℝ)
     (k : ℕ) (s : PataIterate E) : PataIterate E := by
   classical
@@ -405,7 +406,7 @@ noncomputable def pataNext (Y : Set E) (hne : Y.Nonempty) (hcomp : IsComplete Y)
       wHist := s.wHist }
 
 /-- Full PATA trajectory $k \mapsto (y^k, z^k, i_k, l_k, y^{\le k}, w^{\le i_k})$. -/
-noncomputable def pataSeq (Y : Set E) (hne : Y.Nonempty) (hcomp : IsComplete Y)
+@[expose] noncomputable def pataSeq (Y : Set E) (hne : Y.Nonempty) (hcomp : IsComplete Y)
     (hconv : Convex ℝ Y) (F G : E → E) (barEps barTau gamma : ℕ → ℝ)
     (y₀ : E) : ℕ → PataIterate E
   | 0 => pataInit y₀

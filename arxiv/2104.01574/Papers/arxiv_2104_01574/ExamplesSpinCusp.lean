@@ -44,8 +44,8 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Uniform spin of affine tangent lines, Example 4.1 (4) (`\label{example1}`): Section 4,
-  together with the cross-reference in Remark 1.1 (3) (`\label{remark1}`).
+* Uniform spin of affine tangent lines, Example 4.1 (4): Section 4,
+  together with the cross-reference in Remark 1.1 (3) (Section 1).
 
 ## Formalization notes
 

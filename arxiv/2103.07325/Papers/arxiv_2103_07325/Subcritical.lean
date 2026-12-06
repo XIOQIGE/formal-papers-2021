@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lyuben Lichev, "The giant component after
-   percolation of product graphs", arXiv:2103.07325v1, https://arxiv.org/abs/2103.07325, DOI:
+   percolation of product graphs", arXiv:2103.07325v2, https://arxiv.org/abs/2103.07325, DOI:
    https://doi.org/10.1002/jgt.22758. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,6 +13,7 @@ module
 public import Papers.arxiv_2103_07325.SubcriticalShells
 
 import Papers.arxiv_2103_07325.ExplorationDomination
+import Papers.arxiv_2103_07325.SlicePercolation
 
 /-!
 # Subcritical Largest-Component Upper Bound for Percolation on Product Graphs
@@ -36,8 +37,8 @@ standard Lean axioms.
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2103.07325v1`): Section 1.2 Theorem 1.1(a)
-(``, lines 154–160) and Section 3 (``, lines 271–308).
+`main.tex` (`arXiv:2103.07325v2`): Section 1.2 Theorem 1.1(a)
+(lines 154–160) and Section 3 (lines 271–308).
 
 ## Formalization Notes
 

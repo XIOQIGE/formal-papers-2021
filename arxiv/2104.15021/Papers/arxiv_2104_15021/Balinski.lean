@@ -86,7 +86,7 @@ theorem adj_symm {P : Polyhedron R n} {v w : Fin n → R} (h : adj P v w) : adj 
 
 /-- Vertex adjacency is irreflexive. -/
 theorem adj_loopless (P : Polyhedron R n) (v : Fin n → R) : ¬ adj P v v :=
-  fun h ↦ h.1 rfl
+  fun (h : adj P v v) ↦ h.1 rfl
 
 /-- Left endpoint of an adjacent pair is a vertex (`Lemma adj_vtxl`). -/
 theorem adj_vtxl {P : Polyhedron R n} {v w : Fin n → R} (h : adj P v w) : v ∈ vertexSet P := by

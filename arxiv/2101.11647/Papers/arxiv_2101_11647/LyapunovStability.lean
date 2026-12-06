@@ -24,25 +24,25 @@ import TauCeti.LinearAlgebra.Eigenspace.Matrix
 /-!
 # Quadratic Lyapunov Stability, Contraction Thresholds, and Clamped Co-Design
 
-Formalizes Sections III-A–III-B (`\label{sec3.Comm_Control_Codesign}`) and Appendices A–B
-(`\label{App.lemma1}`, `\label{App.lemma2}`) of `arXiv:2101.11647v1` under standard Lean axioms.
+Formalizes Sections III-A–III-B (lines 329–426) and Appendices A–B
+(lines 678–744) of `arXiv:2101.11647v1` under standard Lean axioms.
 
-## Source correspondence (`IEEE_TCOM_V2_JH.tex`)
+## Source correspondence (`IEEE_TCOM_V2_JH.tex`, `arXiv:2101.11647v1`)
 
-- `\label{Lyapunov_fun}` (lines 350–351): `quadLyapunov`, `sqrtWeightedNormSq`,
+- Eq. (23) (lines 350–351): `quadLyapunov`, `sqrtWeightedNormSq`,
   `sqrtWeightedNormSq_eq_quadLyapunov`, `continuous_lyapunov_discrepancy`.
-- `\label{lemma_1}`, `\label{Lyapunov_Expec}`, `\label{lemm1.1b}`–`\label{lemm1.2}` (lines
-  352–360, 680–690): `quadLyapunov_sub`, `integral_quadLyapunov_eq_add_trace_vecCov`,
+- Lemma 1, Eq. (24), Appendix A Eqs. (47)–(49) (lines 352–360, 680–690):
+  `quadLyapunov_sub`, `integral_quadLyapunov_eq_add_trace_vecCov`,
   `lemma1_condExp_quadLyapunov`, `lemma1_integral_quadLyapunov_uncorrelated`,
   `lemma1_integral_quadLyapunov_sub`.
-- `\label{Future_Lyapunov}`, `\label{eqopt1e}`, `\label{lemm2.1}`–`\label{lemm2.11}` (lines
-  362–376, 699–738): `openLoopLyapunovExp`–`integral_quadLyapunov_regimeNextState`, `IsP1Feasible`.
-- `\label{Stability_Constraints}`, `\label{eq32}`–`\label{eq33e}`, `\label{lemm2.4}`,
-  `\label{lemm2.12}` (lines 378–398, 708–744): `paperUlThreshold`–`repairedCoupledThreshold`,
-  `ulVarianceGain_sub_paperUlDenom`, `repaired_joint_contraction_iff`–
-  `cesaroLimsupReal_expected_drift_dl_only_iff`, `lemma2_forward_counterexample`,
-  `lemma2_converse_counterexample`, `cesaroLimsupReal_drift_converse_oscillating_counterexample`.
-- `\label{eqopt2}`, `\label{eqopt1_1a}`–`\label{eqopt1_1c}` (lines 416–426):
+- Eq. (25), Problem P1 Eqs. (26a)–(26e), Appendix B Eqs. (50)–(56) (lines 362–376,
+  699–738): `openLoopLyapunovExp`–`integral_quadLyapunov_regimeNextState`, `IsP1Feasible`.
+- Lemma 2 Eqs. (27)–(29), Appendix B Eqs. (53), (57) (lines 378–398, 708–744):
+  `paperUlThreshold`–`repairedCoupledThreshold`, `ulVarianceGain_sub_paperUlDenom`,
+  `repaired_joint_contraction_iff`–`cesaroLimsupReal_expected_drift_dl_only_iff`,
+  `lemma2_forward_counterexample`, `lemma2_converse_counterexample`,
+  `cesaroLimsupReal_drift_converse_oscillating_counterexample`.
+- Problem P2, Eqs. (30a)–(30d) (lines 416–426):
   `cesaroLimsup_txIndicator_eq`–`isP2Feasible_repaired_of_isP1Feasible_coupled`,
   `isP1Feasible_decoupled_not_isP2Feasible_counterexample`.
 
@@ -50,10 +50,10 @@ Formalizes Sections III-A–III-B (`\label{sec3.Comm_Control_Codesign}`) and App
 
 1. Line 351 writes $(A^c)^\top \mathcal{Z} + \mathcal{Z} A^c = -I_D$ for Schur-stable $A^c$,
    admitting no $\mathcal{Z} \succ 0$ (`continuous_lyapunov_discrepancy`), unlike Stein's law.
-2. Appendix B `\label{lemm2.2}` step (3) (lines 708, 731) omits
+2. Appendix B Eq. (51) step (3) (lines 708, 731) omits
    $\mathrm{Tr}[((A^c)^\top \mathcal{Z} B\Phi + (B\Phi)^\top \mathcal{Z} A^c)\mathcal{J}^u]$
    (`ulVarianceGain_sub_paperUlDenom`).
-3. Lemma 2 (`\label{eq32}`–`\label{eq33e}`) groups
+3. Lemma 2 (Eqs. (27)–(29)) groups
    $\|(A^c - \zeta I)\hat{x}^u\|_{\mathcal{Z}^{1/2}}^2$ and takes Cesàro `limsup`, invalidating
    both directions (`lemma2_forward_counterexample`, `lemma2_converse_counterexample`); drift
    converse needs `hlim` (`cesaroLimsupReal_le_of_drift_nonpos`,
@@ -61,7 +61,7 @@ Formalizes Sections III-A–III-B (`\label{sec3.Comm_Control_Codesign}`) and App
    (`isP1Feasible_decoupled_not_isP2Feasible_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2101_11647
 
@@ -72,6 +72,7 @@ section QuadraticLyapunov
 variable {d p : Type*} [Fintype d] [Fintype p]
 
 /-- Quadratic Lyapunov value $\mathcal{L}(x) = x^\top \mathcal{Z} x$. -/
+@[expose]
 def quadLyapunov (Z : Matrix d d ℝ) (x : d → ℝ) : ℝ := x ⬝ᵥ (Z *ᵥ x)
 
 /-- Definitional formula for `quadLyapunov`. -/
@@ -119,6 +120,7 @@ open scoped ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 variable {d : Type*} [Fintype d]
 
 /-- Matrix-square-root weighted squared norm $\|\mathcal{Z}^{1/2} x\|_2^2$ via `CFC.sqrt`. -/
+@[expose]
 noncomputable def sqrtWeightedNormSq (Z : Matrix d d ℝ) (x : d → ℝ) : ℝ :=
   let _ := Classical.decEq d; ‖toLp 2 (CFC.sqrt Z *ᵥ x)‖ ^ 2
 
@@ -226,6 +228,7 @@ theorem integral_quadLyapunov_of_vecMean_eq_zero (Z : Matrix d d ℝ) {e : Ω �
 
 /-- Expected current Lyapunov value $\|\hat{x}^u\|_{\mathcal{Z}^{1/2}}^2 +
 \mathrm{Tr}(\mathcal{Z} \mathcal{J}^u)$. -/
+@[expose]
 noncomputable def currentLyapunovExp (Z : Matrix d d ℝ) (xHat : d → ℝ) (Ju : Matrix d d ℝ) : ℝ :=
   sqrtWeightedNormSq Z xHat + (Z * Ju).trace
 
@@ -320,6 +323,7 @@ variable {Ω m d p : Type*} [MeasurableSpace Ω]
 
 /-- Second-order zero-mean uncorrelatedness predicate for the five single-step plant, estimation,
 and prediction error vectors $(e^u, v^u, e^d, v^d, w)$ on $(\Omega, \mu)$. -/
+@[expose]
 def IsStepNoiseRealization (μ : Measure Ω) (Ju Vu : Matrix d d ℝ) (Jd Vd : Matrix p p ℝ)
     (W : Matrix d d ℝ) (eu vu : Ω → d → ℝ) (ed vd : Ω → p → ℝ) (w : Ω → d → ℝ) : Prop :=
   (∀ i, MemLp (eu · i) 2 μ) ∧ (∀ i, MemLp (vu · i) 2 μ) ∧ (∀ i, MemLp (ed · i) 2 μ) ∧
@@ -343,6 +347,7 @@ private lemma isVecUncorrelated_sub_mulVec {q r : Type*} [Fintype q] {μ : Measu
 variable [Fintype d] [Fintype p]
 
 /-- Closed-form open-loop expected future Lyapunov value. -/
+@[expose]
 noncomputable def openLoopLyapunovExp (A : Matrix d d ℝ) (B : Matrix d p ℝ) (Φ : Matrix p d ℝ)
     (Z : Matrix d d ℝ) (xHat : d → ℝ) (Ju : Matrix d d ℝ) (Jd : Matrix p p ℝ)
     (W : Matrix d d ℝ) : ℝ :=
@@ -350,12 +355,14 @@ noncomputable def openLoopLyapunovExp (A : Matrix d d ℝ) (B : Matrix d p ℝ) 
     (Aᵀ * Z * A * Ju).trace + (Bᵀ * Z * B * Jd).trace + (Z * W).trace
 
 /-- Uplink Lyapunov variance reduction achieved by switching $\xi^u$ from $0$ to $1$. -/
+@[expose]
 def ulVarianceGain (A : Matrix d d ℝ) (B : Matrix d p ℝ) (Φ : Matrix p d ℝ)
     (Z Ju Vu : Matrix d d ℝ) : ℝ :=
   ((Aᵀ * Z * A - (closedLoopMatrix A B Φ)ᵀ * Z * closedLoopMatrix A B Φ) * Ju).trace -
     ((B * Φ)ᵀ * Z * (B * Φ) * Vu).trace
 
 /-- Downlink Lyapunov variance reduction achieved by switching $\xi^d$ from $0$ to $1$. -/
+@[expose]
 def dlVarianceGain (B : Matrix d p ℝ) (Z : Matrix d d ℝ) (Jd Vd : Matrix p p ℝ) : ℝ :=
   (Bᵀ * Z * B * (Jd - Vd)).trace
 
@@ -516,6 +523,7 @@ end RegimeIntegrals
 
 /-- Feasibility of scheduling and transmit-power trajectories for per-step Lyapunov contraction
 across $1$-indexed epochs $k + 1$. -/
+@[expose]
 def IsP1Feasible [Fintype m] (A : m → Matrix d d ℝ) (B : m → Matrix d p ℝ)
     (Φ : m → Matrix p d ℝ) (Z : m → Matrix d d ℝ) (ζ : m → ℝ) (PuMax PdMax snrThU snrThD N₀ : ℝ)
     (Hu : m → ℕ → Matrix d d ℝ) (Hd : m → ℕ → Matrix p p ℝ) (xHat : m → ℕ → d → ℝ)
@@ -543,6 +551,7 @@ variable (A : Matrix d d ℝ) (B : Matrix d p ℝ) (Φ : Matrix p d ℝ) (Z : Ma
 
 /-- Grouped-prediction stability numerator with
 $\|(A^c - \zeta I)\hat{x}^u\|_{\mathcal{Z}^{1/2}}^2$. -/
+@[expose]
 noncomputable def paperStabilityNumerator [DecidableEq d] (ζ : ℝ) (xHat : d → ℝ)
     (Ju : Matrix d d ℝ) (Jd : Matrix p p ℝ) (W : Matrix d d ℝ) : ℝ :=
   sqrtWeightedNormSq Z ((closedLoopMatrix A B Φ - ζ • 1) *ᵥ xHat) +
@@ -551,11 +560,13 @@ noncomputable def paperStabilityNumerator [DecidableEq d] (ζ : ℝ) (xHat : d �
 /-- Feedback-gain uplink trace difference
 $\mathrm{Tr}((B\Phi)^\top \mathcal{Z} B\Phi \mathcal{J}^u) -
 \mathrm{Tr}((B\Phi)^\top \mathcal{Z} B\Phi V^u)$. -/
+@[expose]
 def paperUlDenom (Ju Vu : Matrix d d ℝ) : ℝ :=
   ((B * Φ)ᵀ * Z * (B * Φ) * Ju).trace - ((B * Φ)ᵀ * Z * (B * Φ) * Vu).trace
 
 /-- Input-gain downlink trace difference
 $\mathrm{Tr}(B^\top \mathcal{Z} B \mathcal{J}^d) - \mathrm{Tr}(B^\top \mathcal{Z} B V^d)$. -/
+@[expose]
 def paperDlDenom (Jd Vd : Matrix p p ℝ) : ℝ :=
   (Bᵀ * Z * B * Jd).trace - (Bᵀ * Z * B * Vd).trace
 
@@ -565,17 +576,20 @@ theorem paperDlDenom_eq_dlVarianceGain (Jd Vd : Matrix p p ℝ) :
   rw [paperDlDenom, dlVarianceGain, Matrix.mul_sub, Matrix.trace_sub]
 
 /-- Grouped-numerator uplink threshold ratio `paperStabilityNumerator / paperUlDenom`. -/
+@[expose]
 noncomputable def paperUlThreshold [DecidableEq d] (ζ : ℝ) (xHat : d → ℝ) (Ju Vu : Matrix d d ℝ)
     (Jd : Matrix p p ℝ) (W : Matrix d d ℝ) : ℝ :=
   paperStabilityNumerator A B Φ Z ζ xHat Ju Jd W / paperUlDenom B Φ Z Ju Vu
 
 /-- Grouped-numerator downlink threshold ratio `paperStabilityNumerator / paperDlDenom`. -/
+@[expose]
 noncomputable def paperDlThreshold [DecidableEq d] (ζ : ℝ) (xHat : d → ℝ) (Ju : Matrix d d ℝ)
     (Jd Vd : Matrix p p ℝ) (W : Matrix d d ℝ) : ℝ :=
   paperStabilityNumerator A B Φ Z ζ xHat Ju Jd W / paperDlDenom B Z Jd Vd
 
 /-- Grouped-numerator coupled threshold ratio
 `paperStabilityNumerator / (paperUlDenom + paperDlDenom)`. -/
+@[expose]
 noncomputable def paperCoupledThreshold [DecidableEq d] (ζ : ℝ) (xHat : d → ℝ)
     (Ju Vu : Matrix d d ℝ) (Jd Vd : Matrix p p ℝ) (W : Matrix d d ℝ) : ℝ :=
   paperStabilityNumerator A B Φ Z ζ xHat Ju Jd W /
@@ -583,6 +597,7 @@ noncomputable def paperCoupledThreshold [DecidableEq d] (ζ : ℝ) (xHat : d →
 
 /-- Exact open-loop Lyapunov drift numerator with
 $\|A^c \hat{x}^u\|_{\mathcal{Z}^{1/2}}^2 - \zeta \|\hat{x}^u\|_{\mathcal{Z}^{1/2}}^2$. -/
+@[expose]
 noncomputable def repairedStabilityNumerator (ζ : ℝ) (xHat : d → ℝ) (Ju : Matrix d d ℝ)
     (Jd : Matrix p p ℝ) (W : Matrix d d ℝ) : ℝ :=
   (sqrtWeightedNormSq Z (closedLoopMatrix A B Φ *ᵥ xHat) - ζ * sqrtWeightedNormSq Z xHat) +
@@ -605,16 +620,19 @@ theorem openLoopLyapunovExp_sub_eq_repairedStabilityNumerator (ζ : ℝ) (xHat :
     Matrix.sub_mul, Matrix.smul_mul, Matrix.trace_sub, Matrix.trace_smul, smul_eq_mul]; ring
 
 /-- Repaired decoupled uplink transmission threshold. -/
+@[expose]
 noncomputable def repairedUlThreshold (ζ : ℝ) (xHat : d → ℝ) (Ju Vu : Matrix d d ℝ)
     (Jd : Matrix p p ℝ) (W : Matrix d d ℝ) : ℝ :=
   repairedStabilityNumerator A B Φ Z ζ xHat Ju Jd W / ulVarianceGain A B Φ Z Ju Vu
 
 /-- Repaired decoupled downlink transmission threshold. -/
+@[expose]
 noncomputable def repairedDlThreshold (ζ : ℝ) (xHat : d → ℝ) (Ju : Matrix d d ℝ)
     (Jd Vd : Matrix p p ℝ) (W : Matrix d d ℝ) : ℝ :=
   repairedStabilityNumerator A B Φ Z ζ xHat Ju Jd W / dlVarianceGain B Z Jd Vd
 
 /-- Repaired coupled uplink-downlink transmission threshold. -/
+@[expose]
 noncomputable def repairedCoupledThreshold (ζ : ℝ) (xHat : d → ℝ) (Ju Vu : Matrix d d ℝ)
     (Jd Vd : Matrix p p ℝ) (W : Matrix d d ℝ) : ℝ :=
   repairedStabilityNumerator A B Φ Z ζ xHat Ju Jd W /
@@ -886,6 +904,7 @@ theorem le_iff_clampUnit_le_of_le_one {m α : ℝ} (hm : m ≤ 1) (hα : α = 0 
   · simp [hm, clampUnit_le_one]
 
 /-- Feasibility predicate for the clamped time-averaged co-design reformulation. -/
+@[expose]
 def IsP2Feasible [Fintype m] (PuMax PdMax snrThU snrThD N₀ : ℝ)
     (Hu : m → ℕ → Matrix d d ℝ) (Hd : m → ℕ → Matrix p p ℝ)
     (mU mD mUD αu αd Pu Pd : m → ℕ → ℝ) : Prop :=

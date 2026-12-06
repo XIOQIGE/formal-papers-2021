@@ -14,6 +14,7 @@ public import Papers.arxiv_2104_12942.Defs
 public import Mathlib.Data.Nat.ModEq
 public import Mathlib.Data.Nat.PadicValNat
 
+import PaperLib.FieldTheory.Finite.PowerGcd
 import Mathlib.Algebra.CharP.Two
 import TauCeti.FieldTheory.Finite.FrobeniusFixed
 
@@ -61,14 +62,14 @@ This module formalizes Section 3 of Wang and Zheng (`arXiv:2104.12942v1`), estab
 ## Source correspondence
 
 - `main.tex` (Section 3, `arXiv:2104.12942v1`):
-  - `\label{lem:inversepcn}`: `isPcN_pow_inv_iff_of_ne_zero`, `isPcN_pow_inv_iff_of_zero`,
+  - Lemma 8: `isPcN_pow_inv_iff_of_ne_zero`, `isPcN_pow_inv_iff_of_zero`,
     `isPcN_pow_inv_of_zero_or_pm_one`, `isPcN_pow_inv_of_gold`.
-  - `\label{thm:PcNmonomials}`: `gold_isPcN_iff`.
-  - `\label{cor:PcNmonomials}`: `evenChar_isPcN_of_frobenius`,
+  - Theorem 9: `gold_isPcN_iff`.
+  - Corollary 11: `evenChar_isPcN_of_frobenius`,
     `evenChar_isPcN_of_gold_frobenius`, `evenChar_isPcN_of_gold_frobenius_inv`,
     `IsEvenCharPcNExponentCondition`, `evenChar_isPcN_of_condition`.
-  - Example 10: `evenChar_example_m6`.
-  - Conjecture 11: `EvenCharPcNConjecture`, `evenCharPcNConjecture_def`,
+  - Example 12: `evenChar_example_m6`.
+  - Conjecture 13: `EvenCharPcNConjecture`, `evenCharPcNConjecture_def`,
     `evenChar_isPcN_of_conjecture_rhs`.
 
 ## Formalization Notes
@@ -76,7 +77,7 @@ This module formalizes Section 3 of Wang and Zheng (`arXiv:2104.12942v1`), estab
 None in this module (see `Papers/arxiv_2104_12942/Errata.lean` for paper-level errata items).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_12942
 
@@ -623,10 +624,11 @@ theorem evenChar_isPcN_of_gold_frobenius_inv {K : Type*} [Field K] [Finite K] {m
     IsPcN K c (fun x ↦ x ^ d') :=
   (isPcN_pow_inv_of_gold hK hm hk hval rfl hd' hinv hc_fix hc1).2
 
-/-- The sufficient exponent-and-multiplier condition of Corollary 9 for $F(x) = x^d$ to be
+/-- The sufficient exponent-and-multiplier condition of Corollary 11 for $F(x) = x^d$ to be
 $c$-$\mathrm{PcN}$ over $\mathbb{F}_{2^m}$: either $d = 2^j$ ($0 \le j < m$) with $c \neq 1$, or
 $d = 2^j (2^k + 1)$ or its positive modular inverse modulo $2^m - 1$ for some $0 \le j < m$ and
 $k > 0$ with $v_2(m) \le v_2(k)$ and $c \in \mathbb{F}_{2^{\gcd(k, m)}} \setminus \{1\}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsEvenCharPcNExponentCondition (K : Type*) [Field K] (m d : ℕ) (c : K) : Prop :=
   (∃ j < m, d = 2 ^ j ∧ c ≠ 1) ∨
     (∃ (j k : ℕ), j < m ∧ 0 < k ∧ padicValNat 2 m ≤ padicValNat 2 k ∧
@@ -742,13 +744,14 @@ theorem evenChar_example_m6 {K : Type*} [Field K] [Finite K] (hK : Nat.card K = 
     exact ⟨3, 2, by decide, by decide, by omega, by simpa [hg2] using hc4, hc1,
       Or.inr ⟨by decide, by decide⟩⟩
 
-/-- **Wang–Zheng $\mathrm{PcN}$ monomial conjecture over $\mathbb{F}_{2^m}$** (Conjecture 11 of
+/-- **Wang–Zheng $\mathrm{PcN}$ monomial conjecture over $\mathbb{F}_{2^m}$** (Conjecture 13 of
 Wang and Zheng, *Several classes of PcN power functions over finite fields*, `arXiv:2104.12942v1`,
 2021): for every finite field $K$ of order $2^m$ ($m > 0$), exponent $0 < d < 2^m$, and
 $c \in K$, $F(x) = x^d$ is $c$-$\mathrm{PcN}$ over $K$ if and only if either $d = 2^j$
 ($0 \le j < m$) with $c \neq 1$, or $d = 2^j (2^k + 1)$ or its multiplicative inverse modulo
 $2^m - 1$ for some $0 \le j < m$ and $k > 0$ with $v_2(m) \le v_2(k)$ and
 $c \in \mathbb{F}_{2^{\gcd(k, m)}} \setminus \{1\}$. -/
+@[expose, nolint defsWithUnderscore]
 def EvenCharPcNConjecture.{u} : Prop :=
   ∀ (K : Type u) [Field K] [Finite K] (m d : ℕ) (c : K),
     0 < m → Nat.card K = 2 ^ m → 0 < d → d < 2 ^ m →

@@ -50,11 +50,11 @@ from `PaperLib.Geometry.Euclidean.PeriodicTorus`.
 ## Source correspondence
 
 In `superfloe_arXiv.tex`:
-* Section 3.2 (Algorithm `\ref{alg:fnr}`, lines 402–443): isolated-floe threshold
+* Section 3.2 (Algorithm 1, lines 402–443): isolated-floe threshold
   $\sqrt{2}(r_1 + r_2)$ and periodic wrap-around distance on the square domain `[0, L_d)^2`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_13569
 
@@ -66,7 +66,7 @@ open Real
 noncomputable def isolatedThreshold (r₁ r₂ : ℝ) : ℝ := Real.sqrt 2 * (r₁ + r₂)
 
 theorem isolatedThreshold_def (r₁ r₂ : ℝ) :
-    isolatedThreshold r₁ r₂ = Real.sqrt 2 * (r₁ + r₂) := rfl
+    isolatedThreshold r₁ r₂ = Real.sqrt 2 * (r₁ + r₂) := by rfl
 
 /-- Minimum periodic wrap-around distance on a square domain `[0, L_d)^2` along the 9 neighboring
 integer period shifts `(n₀, n₁) ∈ {-1, 0, 1}²`. -/
@@ -82,7 +82,7 @@ theorem periodicTorusDist_def (domainLen : ℝ) (x y : EuclideanSpace ℝ (Fin 2
       [((-1 : ℤ), (-1 : ℤ)), (-1, 0), (-1, 1), (0, -1), (0, 0), (0, 1), (1, -1), (1, 0),
         (1, 1)].foldl
         (fun acc sh ↦ min acc (dist x (y + WithLp.toLp 2 ![domainLen * sh.1, domainLen * sh.2])))
-        (dist x y) := rfl
+        (dist x y) := by rfl
 
 /-- The periodic torus distance on `[0, domainLen)^2` never exceeds the raw Euclidean distance. -/
 theorem periodicTorusDist_le_dist (domainLen : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) :
@@ -291,7 +291,7 @@ noncomputable def torusFloePos (domainLen : ℝ) (p : FloeParticle) :
   EuclideanGeometry.periodicTorusMk domainLen p.state.pos
 
 theorem torusFloePos_def (domainLen : ℝ) (p : FloeParticle) :
-    torusFloePos domainLen p = EuclideanGeometry.periodicTorusMk domainLen p.state.pos := rfl
+    torusFloePos domainLen p = EuclideanGeometry.periodicTorusMk domainLen p.state.pos := by rfl
 
 /-- Canonical quotient metric distance between two floe particles on
 `EuclideanGeometry.PeriodicTorus (Fin 2) domainLen`. -/
@@ -300,7 +300,7 @@ noncomputable def torusFloeDist (domainLen : ℝ) (p₁ p₂ : FloeParticle) : �
 
 theorem torusFloeDist_def (domainLen : ℝ) (p₁ p₂ : FloeParticle) :
     torusFloeDist domainLen p₁ p₂ =
-      dist (torusFloePos domainLen p₁) (torusFloePos domainLen p₂) := rfl
+      dist (torusFloePos domainLen p₁) (torusFloePos domainLen p₂) := by rfl
 
 theorem torusFloeDist_symm (domainLen : ℝ) (p₁ p₂ : FloeParticle) :
     torusFloeDist domainLen p₁ p₂ = torusFloeDist domainLen p₂ p₁ :=
@@ -312,7 +312,7 @@ theorem torusFloeDist_nonneg (domainLen : ℝ) (p₁ p₂ : FloeParticle) :
 
 theorem torusFloeDist_self (domainLen : ℝ) (p : FloeParticle) :
     torusFloeDist domainLen p p = 0 :=
-  dist_self _
+  dist_self (torusFloePos domainLen p)
 
 theorem torusFloeDist_triangle (domainLen : ℝ) (p₁ p₂ p₃ : FloeParticle) :
     torusFloeDist domainLen p₁ p₃ ≤

@@ -34,22 +34,21 @@ extensions.
 
 ## Main declarations
 
-- `Papers.«arxiv-2102.07600».extendHalfLineC1`: `C^1` linear Taylor extension from `[σ₀, ∞)` to
+- `Papers.arxiv_2102_07600.extendHalfLineC1`: `C^1` linear Taylor extension from `[σ₀, ∞)` to
   `ℝ`.
-- `Papers.«arxiv-2102.07600».contDiff_extendHalfLineC1`,
-  `Papers.«arxiv-2102.07600».exists_extendHalfLineC1_deriv_bound`: `C^1` regularity and uniform
+- `Papers.arxiv_2102_07600.contDiff_extendHalfLineC1`,
+  `Papers.arxiv_2102_07600.exists_extendHalfLineC1_deriv_bound`: `C^1` regularity and uniform
   derivative bound on `[σ₀ - δ, ∞)`.
-- `Papers.«arxiv-2102.07600».extendHalfLineC2`: `C^2` quadratic Taylor extension from `[σ₀, ∞)` to
+- `Papers.arxiv_2102_07600.extendHalfLineC2`: `C^2` quadratic Taylor extension from `[σ₀, ∞)` to
   `ℝ`.
-- `Papers.«arxiv-2102.07600».contDiff_extendHalfLineC2`,
-  `Papers.«arxiv-2102.07600».exists_extendHalfLineC2_deriv_bounds`: `C^2` regularity and uniform
+- `Papers.arxiv_2102_07600.contDiff_extendHalfLineC2`,
+  `Papers.arxiv_2102_07600.exists_extendHalfLineC2_deriv_bounds`: `C^2` regularity and uniform
   strict `(η, N₁)` derivative bounds on `[σ₀ - δ, ∞)`.
 
 ## Source correspondence
 
 - Half-line `C^1` and `C^2` initial-data extensions:
-  `LongMotionSLStrings2.tex`, Section 3.2 (proof of Theorem
-  `\label{p:wellposedness}`).
+  `LongMotionSLStrings2.tex`, Section 3.2 (proof of Theorem 3.3, `p:wellposedness`).
 
 ## Formalization notes
 

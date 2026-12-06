@@ -31,12 +31,12 @@ import Mathlib.Tactic.Ring
 /-!
 # The Riccati Chain: Complete First Integrals, Remark 2, and General Solutions
 
-Formalizes Section 5.2–5.3 (`\label{seccionR}`, Corollary 1 `\label{integralnuevariccati}`,
-Equations (49)–(53), Remark 2 `\label{wsRiccati}`/`\label{IsRiccatiorden4}`, and Table 2
-`\label{SR}`) of C. Muriel and M. C. Nucci, *Generalized symmetries, first integrals, and exact
+Formalizes Section 5.2–5.3 (Corollary 1,
+Equations (49)–(53), Remark 2, and Table 2)
+of C. Muriel and M. C. Nucci, *Generalized symmetries, first integrals, and exact
 solutions of chains of differential equations* (`arXiv:2104.04800v1`):
 
-1. **Corollary 1 (`\label{integralnuevariccati}`, Eq. (49)–(50) `\label{InRiccati}`)**:
+1. **Corollary 1 (Eq. (49)–(50))**:
    the `(n + 1)`-st first integral `I_{(n;n+1)} = H^R_{n,n+1} / R_{n-1}` satisfying
    `A_n(I_{(n;n+1)}) = 0`, trajectory constancy on `{R_{n-1} ≠ 0}`, exact `n × n` Jacobian
    determinant `det(\bar{\mathcal{M}}_R) = R_{-1} / (R_{n-1})^{n+1} = (1 / k) / (R_{n-1})^{n+1} ≠ 0`
@@ -46,12 +46,12 @@ solutions of chains of differential equations* (`arXiv:2104.04800v1`):
    `∂_t` recursion `∂_t I_{(n;i)} = I_{(n;i-1)}` (`partialT_riccatiFirstIntegral`,
    `iterPartialT_riccatiFirstIntegral`) and explicit formulas for `ρ_{4,5}, ..., ρ_{4,1}` and
    `I_{(4,5)}, I_{(4,4)}, I_{(4,3)}, I_{(4,2)}` of the fourth-order Riccati equation `R_4 = 0`.
-3. **General solutions (Eq. (53) `\label{chachiR}` and Table 2 `\label{SR}`)**:
+3. **General solutions (Eq. (53) and Table 2)**:
    explicit rational solutions of `R_1 = 0, ..., R_4 = 0` on any open set with nonzero denominator
    (with corrected `n = 3, 4` coefficients).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_04800
 
@@ -59,6 +59,7 @@ open Finset Matrix Real
 
 /-- Extended basis of `n` first integrals `I_{(n;i)} = H^R_{n,i} / R_{n-1}` (`2 ≤ i ≤ n + 1`)
 for the `n`-th order Riccati equation `R_n = 0` (Eq. (49)). -/
+@[nolint defsWithUnderscore]
 noncomputable def riccatiFirstIntegral (k : ℝ) (n i : ℕ) (p : JetPoint) : ℝ :=
   riccatiSymPolyH k n i p / riccatiPoly k (n - 1) p
 
@@ -249,7 +250,7 @@ private lemma restrictedTotalDeriv_riccatiSymPolyH_top_global {k : ℝ} (hk : k 
   simp_rw [← mul_sum]
   linear_combination htop_cancel
 
-/-- **Corollary 1 (`\label{integralnuevariccati}`, Eq. (49))**:
+/-- **Corollary 1 (Eq. (49))**:
 `A_n(I_{(n;n+1)}) = 0` on `{R_{n-1} ≠ 0}` for `k ≠ 0` and `n ≥ 1` (no `u_0` condition needed). -/
 theorem restrictedTotalDeriv_riccatiExtraFirstIntegral {k : ℝ} (hk : k ≠ 0) {n : ℕ} (hn : 1 ≤ n)
     {p : JetPoint} (hRn1 : riccatiPoly k (n - 1) p ≠ 0) :
@@ -321,13 +322,15 @@ theorem restrictedTotalDeriv_riccatiExtraFirstIntegral {k : ℝ} (hk : k ≠ 0) 
   ring
 
 /-- `n × n` Jacobian submatrix `M̄_R = ∂(I_{(n;2)}, ..., I_{(n;n+1)}) / ∂(u_0, u_1, ..., u_{n-1})`
-formed by the last `n` columns of `M_R` (Corollary 1, Eq. (50) `\label{matrizMR}`). -/
+formed by the last `n` columns of `M_R` (Corollary 1, Eq. (50)). -/
+@[nolint defsWithUnderscore]
 noncomputable def riccatiSubJacobianM (k : ℝ) (n : ℕ) (p : JetPoint) :
     Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun a b ↦ partialU b.1 (riccatiFirstIntegral k n (a.1 + 2)) p
 
 /-- `n × (n + 1)` full Jacobian matrix
 `M_R = ∂(I_{(n;2)}, ..., I_{(n;n+1)}) / ∂(t, u_0, ..., u_{n-1})` (Eq. (50)). -/
+@[nolint defsWithUnderscore]
 noncomputable def riccatiFullJacobianM (k : ℝ) (n : ℕ) (p : JetPoint) :
     Matrix (Fin n) (Fin (n + 1)) ℝ :=
   Matrix.of fun a j ↦
@@ -540,7 +543,7 @@ private lemma det_riccatiReducedMatrix (k : ℝ) (d : ℕ) (p : JetPoint) :
           rw [← pow_add, show d + d = 2 * d by ring]
     _ = -(1 / k) := by simp
 
-/-- **Corollary 1 (`\label{integralnuevariccati}`, Eq. (50) `\label{matrizMR}`)**:
+/-- **Corollary 1 (Eq. (50))**:
 For all `n ≥ 1`, `k : ℝ`, and any jet point `p` with `R_{n-1}(p) ≠ 0` (even when `u_0 = 0`), the
 `n × n` Jacobian submatrix
 `M̄_R = ∂(I_{(n;2)}, ..., I_{(n;n+1)}) / ∂(u_0, ..., u_{n-1})` has determinant
@@ -821,7 +824,7 @@ theorem riccatiFirstIntegral_const_on_solution {k : ℝ} (hk : k ≠ 0) {n i : �
         (hφ.contDiffAt (hs_open.mem_nhds ht)) (hRn1 t ht) (hRn t ht)).deriv)
       ht₁ ht₂
 
-/-- **Remark 2 (`\label{wsRiccati}`, Eq. (21) `\label{Jder}`)**:
+/-- **Remark 2 (Eq. (21))**:
 `∂_t(I_{(n;i)}) = I_{(n;i-1)}` for `1 < i` (so `I_{(n;2)}, ..., I_{(n;n)}` can be generated from
 `I_{(n;n+1)}` by successive derivations with respect to `t`). -/
 theorem partialT_riccatiFirstIntegral (k : ℝ) (n : ℕ) {i : ℕ} (hi : 1 < i) (p : JetPoint) :
@@ -892,7 +895,7 @@ theorem remark2_riccati_order4 (k : ℝ) {p : JetPoint} (hR3 : riccatiPoly k 3 p
     by field_simp [hR3']; ring,
     by field_simp [hR3']; ring⟩
 
-/-! ### 3. General Solutions of the Riccati Chain (Eq. (53) & Table 2 `\label{SR}`) -/
+/-! ### 3. General Solutions of the Riccati Chain (Eq. (53) & Table 2) -/
 
 /-- **Eq. (53) and Table 2**:
 Explicit general solutions of the first four Riccati chain equations `R_1 = 0, ..., R_4 = 0` on any

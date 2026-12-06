@@ -120,7 +120,8 @@ private lemma isOrder4_of_aux {m : ℕ} (P : PairSplittingScheme m) (h3 : P.IsOr
 /-! ### Section 1: Triple-Composition Fourth-Order Schemes -/
 
 /-- Step weights `γ` for Yoshida's real 4th-order scheme (`Schro-RC-R1tex.tex:229-230`). -/
-@[expose] def yoshida4Gamma : Fin 3 → ℂ :=
+@[expose, nolint defsWithUnderscore]
+def yoshida4Gamma : Fin 3 → ℂ :=
   let g : ℂ := 1 / (2 - (((2 : ℝ) ^ (1 / 3 : ℝ) : ℝ) : ℂ)); ![g, 1 - 2 * g, g]
 theorem yoshida4Gamma_def : yoshida4Gamma =
     let g : ℂ := 1 / (2 - (((2 : ℝ) ^ (1 / 3 : ℝ) : ℝ) : ℂ)); ![g, 1 - 2 * g, g] := rfl
@@ -128,7 +129,8 @@ theorem yoshida4Gamma_def : yoshida4Gamma =
     (let g : ℂ := 1 / (2 - (((2 : ℝ) ^ (1 / 3 : ℝ) : ℝ) : ℂ)); ![g, 1 - 2 * g, g]) j := rfl
 
 /-- Yoshida's real 4th-order splitting scheme `\mathcal{S}^{[4]}` (`Schro-RC-R1tex.tex:229-232`). -/
-@[expose] def yoshida4Scheme : ComplexSplittingScheme 3 := strangCompose3 yoshida4Gamma
+@[expose, nolint defsWithUnderscore]
+def yoshida4Scheme : ComplexSplittingScheme 3 := strangCompose3 yoshida4Gamma
 theorem yoshida4Scheme_def : yoshida4Scheme = strangCompose3 yoshida4Gamma := rfl
 
 private lemma cbrt2_real_cube : ((2 : ℝ) ^ (1 / 3 : ℝ)) ^ 3 = 2 := by
@@ -177,8 +179,9 @@ theorem yoshida4Gamma_order5_error_gt : 5 < ‖∑ j : Fin 3, yoshida4Gamma j ^ 
     (by nlinarith : 0 ≤ 2 * (cR ^ 2 - 1)) (pow_pos (by linarith) 5)
   rw [← neg_div, show -(2 * (1 - cR ^ 2)) = 2 * (cR ^ 2 - 1) by ring]; norm_num at hdiv; linarith
 
-/-- Step weights `γ` for `\Psi_{P,c}^{[4]}` (`Schro-RC-R1tex.tex:235-239`, Eq. `(\ref{palin})`). -/
-@[expose] def psiPc4Gamma (k : Fin 2) : Fin 3 → ℂ :=
+/-- Step weights `γ` for `\Psi_{P,c}^{[4]}` (`Schro-RC-R1tex.tex:235-239`, Eq. `(1.7)`). -/
+@[expose, nolint defsWithUnderscore]
+def psiPc4Gamma (k : Fin 2) : Fin 3 → ℂ :=
   let c : ℂ := (((2 : ℝ) ^ (1 / 3 : ℝ) : ℝ) : ℂ) *
     Complex.exp (2 * Complex.I * Real.pi * ((k.val + 1 : ℕ) : ℂ) / 3)
   let g : ℂ := 1 / (2 - c); ![g, 1 - 2 * g, g]
@@ -192,7 +195,8 @@ theorem psiPc4Gamma_def (k : Fin 2) : psiPc4Gamma k =
     let g : ℂ := 1 / (2 - c); ![g, 1 - 2 * g, g]) j := rfl
 
 /-- Palindromic complex 4th-order splitting schemes `\Psi_{P,c}^{[4]}` (`k = 1, 2`). -/
-@[expose] def psiPc4Scheme (k : Fin 2) : ComplexSplittingScheme 3 :=
+@[expose, nolint defsWithUnderscore]
+def psiPc4Scheme (k : Fin 2) : ComplexSplittingScheme 3 :=
   strangCompose3 (psiPc4Gamma k)
 theorem psiPc4Scheme_def (k : Fin 2) : psiPc4Scheme k = strangCompose3 (psiPc4Gamma k) := rfl
 
@@ -336,9 +340,9 @@ theorem psiPc4Gamma_order5_error_lt (k : Fin 2) :
     rw [hnorm_sq]; norm_num at hdiv ⊢; linarith
   nlinarith [norm_nonneg (∑ j : Fin 3, psiPc4Gamma k j ^ 5)]
 
-/-- Step weights `γ` for `\Psi_{SC,c}^{[4]}` (`Schro-RC-R1tex.tex:242-245`,
-Eq. `(\ref{sym-conj})`). -/
-@[expose] def psiSCc4Gamma (sign : ℝ) : Fin 3 → ℂ :=
+/-- Step weights `γ` for `\Psi_{SC,c}^{[4]}` (`Schro-RC-R1tex.tex:242-245`, Eq. `(1.8)`). -/
+@[expose, nolint defsWithUnderscore]
+def psiSCc4Gamma (sign : ℝ) : Fin 3 → ℂ :=
   let g₁ : ℂ := (1 / 4 : ℂ) + (sign : ℂ) * (Complex.I / 4) * ((Real.sqrt (5 / 3) : ℝ) : ℂ)
   let g₃ : ℂ := (1 / 4 : ℂ) - (sign : ℂ) * (Complex.I / 4) * ((Real.sqrt (5 / 3) : ℝ) : ℂ)
   ![g₁, 1 / 2, g₃]
@@ -352,7 +356,8 @@ theorem psiSCc4Gamma_def (sign : ℝ) : psiSCc4Gamma sign =
     ![g₁, 1 / 2, g₃]) j := rfl
 
 /-- Symmetric-conjugate complex 4th-order splitting schemes `\Psi_{SC,c}^{[4]}` (`sign = ±1`). -/
-@[expose] def psiSCc4Scheme (sign : ℝ) : ComplexSplittingScheme 3 :=
+@[expose, nolint defsWithUnderscore]
+def psiSCc4Scheme (sign : ℝ) : ComplexSplittingScheme 3 :=
   strangCompose3 (psiSCc4Gamma sign)
 theorem psiSCc4Scheme_def (sign : ℝ) : psiSCc4Scheme sign = strangCompose3 (psiSCc4Gamma sign) :=
   rfl
@@ -412,13 +417,15 @@ theorem psiSCc4Gamma_order5_error_eq {sign : ℝ} (hs : sign = 1 ∨ sign = -1) 
 /-! ### Section 2: Order-3 Complex Splitting Schemes -/
 
 /-- Parameter `α = 1 / 2 + i √3 / 6` for `\Psi_{SC,c}^{[3]}` (`Schro-RC-R1tex.tex:285`). -/
-@[expose] def psiSCc3Alpha : ℂ := (1 / 2 : ℂ) + ((Real.sqrt 3 / 6 : ℝ) : ℂ) * Complex.I
+@[expose, nolint defsWithUnderscore]
+def psiSCc3Alpha : ℂ := (1 / 2 : ℂ) + ((Real.sqrt 3 / 6 : ℝ) : ℂ) * Complex.I
 theorem psiSCc3Alpha_def :
     psiSCc3Alpha = (1 / 2 : ℂ) + ((Real.sqrt 3 / 6 : ℝ) : ℂ) * Complex.I := rfl
 
 /-- Two-stage symmetric-conjugate 3rd-order scheme `\Psi_{SC,c}^{[3]}`
-(`Schro-RC-R1tex.tex:289-291, 684`, Eqs. `(\ref{split31})` and `(\ref{split33})`). -/
-@[expose] def psiSCc3Scheme : ComplexSplittingScheme 2 where
+(`Schro-RC-R1tex.tex:289-291, 684`, Eqs. `(1.11)` and `(4.3)`). -/
+@[expose, nolint defsWithUnderscore]
+def psiSCc3Scheme : ComplexSplittingScheme 2 where
   a := ![psiSCc3Alpha, star psiSCc3Alpha]
   b := ![psiSCc3Alpha / 2, 1 / 2, star psiSCc3Alpha / 2]
 theorem psiSCc3Scheme_def : psiSCc3Scheme =
@@ -470,8 +477,9 @@ theorem eval_psiSCc3Scheme {R : Type*} [NormedRing R] [NormedAlgebra ℂ R] [Com
     ComplexSplittingScheme.eval_scale]
 
 /-- Three-stage symmetric-conjugate 3rd-order scheme `\Psi_{SC,r}^{[3]}`
-(`Schro-RC-R1tex.tex:676-680`, Eq. `(\ref{split32})`). -/
-@[expose] def psiSCr3Scheme : ComplexSplittingScheme 3 where
+(`Schro-RC-R1tex.tex:676-680`, Eq. `(4.2)`). -/
+@[expose, nolint defsWithUnderscore]
+def psiSCr3Scheme : ComplexSplittingScheme 3 where
   a := ![3 / 10, 2 / 5, 3 / 10]
   b :=
     let b₁ : ℂ := (13 / 126 : ℂ) - ((Real.sqrt (59 / 2) / 63 : ℝ) : ℂ) * Complex.I
@@ -516,14 +524,16 @@ theorem psiSCr3Scheme_toPair_isOrder3 : psiSCr3Scheme.toPair.IsOrder3 := by
 /-! ### Section 3: Real Projection, Order-4 Accuracy, and Order-7 Pseudo-Symmetry -/
 
 /-- Entrywise real part projection of a complex matrix (`Schro-RC-R1tex.tex:293-294`). -/
-@[expose] def realProj {N : ℕ} (M : Matrix (Fin N) (Fin N) ℂ) : Matrix (Fin N) (Fin N) ℝ :=
+@[expose, nolint defsWithUnderscore]
+def realProj {N : ℕ} (M : Matrix (Fin N) (Fin N) ℂ) : Matrix (Fin N) (Fin N) ℝ :=
   M.map Complex.re
 theorem realProj_def {N : ℕ} (M : Matrix (Fin N) (Fin N) ℂ) : realProj M = M.map Complex.re := rfl
 @[simp] theorem realProj_apply {N : ℕ} (M : Matrix (Fin N) (Fin N) ℂ) (i j : Fin N) :
     realProj M i j = (M i j).re := rfl
 
 /-- Entrywise complexification of a real matrix. -/
-@[expose] def liftReal {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) : Matrix (Fin N) (Fin N) ℂ :=
+@[expose, nolint defsWithUnderscore]
+def liftReal {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) : Matrix (Fin N) (Fin N) ℂ :=
   A.map Complex.ofReal
 theorem liftReal_def {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) : liftReal A = A.map Complex.ofReal :=
     rfl

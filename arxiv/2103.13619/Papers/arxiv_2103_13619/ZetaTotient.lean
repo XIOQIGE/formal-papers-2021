@@ -73,11 +73,11 @@ The contour-shift asymptotics for `totientCesaroSum` and `totientTriangleSum`, t
 
 ## Source correspondence
 
-* `BalancedWords4.tex`, Section 1 (Introduction, equation
-  ``) and Section 3 (equation ``):
+* `BalancedWords4.tex`, Section 1 (Introduction, Eq. (1) at `BalancedWords4.tex:68-71`)
+  and Section 3 (Eq. (6) at `BalancedWords4.tex:371-375`):
   `Papers.arxiv_2103_13619.totientTriangleSum`,
   `Papers.arxiv_2103_13619.cast_totientTriangleSum_eq`.
-* `BalancedWords4.tex`, Section 3 (proof of Lemma ``):
+* `BalancedWords4.tex`, Section 3 (proof of Lemma 6, `BalancedWords4.tex:309-363`):
   `Papers.arxiv_2103_13619.LSeries_totient_eq_div_riemannZeta`,
   `Papers.arxiv_2103_13619.totientCesaroSum_eq_vertical_integral`, and
   `Papers.arxiv_2103_13619.exists_korobov_vinogradov_riemannZeta_inv_bound` (the
@@ -90,7 +90,7 @@ The contour-shift asymptotics for `totientCesaroSum` and `totientTriangleSum`, t
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Real Filter Finset Set MeasureTheory Metric Asymptotics
 open scoped Topology FourierTransform
@@ -101,7 +101,7 @@ namespace Papers.arxiv_2103_13619
 
 /-- Continuous Cesàro-weighted Euler totient sum `∑_{1 ≤ m ≤ ⌊x⌋₊} (x - m) φ(m)` for `x : ℝ`
 (equal to `0` when `x < 1`). -/
-noncomputable def totientCesaroSum (x : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def totientCesaroSum (x : ℝ) : ℝ :=
   ∑ m ∈ Finset.Icc 1 ⌊x⌋₊, (x - (m : ℝ)) * (Nat.totient m : ℝ)
 
 theorem totientCesaroSum_def (x : ℝ) :
@@ -115,7 +115,7 @@ theorem totientCesaroSum_apply (x : ℝ) :
 
 /-- Discrete triangular Euler totient sum `1 + ∑_{1 ≤ j ≤ n} (n + 1 - j) φ(j)`, which counts
 balanced binary words of length `n` (`B(n, 1, 1)`). -/
-def totientTriangleSum (n : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] def totientTriangleSum (n : ℕ) : ℕ :=
   1 + ∑ j ∈ Finset.Icc 1 n, (n + 1 - j) * Nat.totient j
 
 theorem totientTriangleSum_def (n : ℕ) :

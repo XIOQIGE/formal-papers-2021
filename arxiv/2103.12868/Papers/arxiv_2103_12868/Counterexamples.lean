@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2103_12868.Algorithm
+public import Mathlib.Topology.MetricSpace.HausdorffDistance
 
 import Mathlib.Probability.BorelCantelli
 import Mathlib.Probability.ConditionalExpectation
@@ -43,8 +44,11 @@ the stochastic high-order tuner stability and convergence analysis:
 
 * `Papers.arxiv_2103_12868.heavyTailHotModel`: `HotStochasticModel 1 (ℕ → Bool)` with bounded
   conditional second moments (`σMaxSq = 1`, `dMax = 0`) and unbounded Bernoulli shocks.
-* `Papers.arxiv_2103_12868.exists_hotStochasticModel_ae_unbounded`: almost-sure unboundedness of
-  both `M.lyapProcess k ω` and `‖M.ϑ k ω - M.θStar‖` for `M = heavyTailHotModel`.
+* `Papers.arxiv_2103_12868.exists_hotStochasticModel_ae_unbounded`,
+  `Papers.arxiv_2103_12868.not_ae_bounded_of_hotStochasticModel`,
+  `Papers.arxiv_2103_12868.not_ae_expConverge_Icc_of_hotStochasticModel`: almost-sure unboundedness
+  and explicit refutations of the literal almost-sure conclusions of `Theorem 4.1` and
+  `Theorem 4.2` under `Eq. (1)`–`Eq. (4)` alone.
 * `Papers.arxiv_2103_12868.fairCoinMeasure`,
   `Papers.arxiv_2103_12868.not_condExp_max_sub_le_max_condExp_sub`: explicit counterexample to
   `E[max(V₁ - K, 0) | ⊥] ≤ max(E[V₁ - K | ⊥], 0)` for every `K ≥ 2`.
@@ -52,8 +56,9 @@ the stochastic high-order tuner stability and convergence analysis:
 ## Source correspondence
 
 * `arXiv:2103.12868v1` (`main.tex`).
-* `` (lines 206–275) and `` (lines 281–332): counterexample
-  `exists_hotStochasticModel_ae_unbounded` under ``–``.
+* `Theorem 4.1` (`main.tex:206–275`) and `Theorem 4.2` (`main.tex:281–332`): counterexamples
+  `exists_hotStochasticModel_ae_unbounded`, `not_ae_bounded_of_hotStochasticModel`, and
+  `not_ae_expConverge_Icc_of_hotStochasticModel` under `Eq. (1)`–`Eq. (4)` (`main.tex:96–104`).
 * `main.tex:269` and `main.tex:322–328`: conditional truncation Jensen step refuted by
   `not_condExp_max_sub_le_max_condExp_sub`.
 -/
@@ -65,7 +70,7 @@ namespace Papers.arxiv_2103_12868
 noncomputable section
 
 open MeasureTheory ProbabilityTheory Filter
-open scoped InnerProductSpace MeasureTheory ENNReal
+open scoped InnerProductSpace MeasureTheory ENNReal Topology
 
 /-! ## 1. Block Schedule and Bernoulli Product Measure -/
 
@@ -518,6 +523,7 @@ private lemma stronglyAdapted_heavyState :
 /-- Heavy-tailed Bernoulli stochastic linear regression model on `ℕ → Bool` satisfying all
 conditional first- and second-moment bounds (`dMax = 0`, `σMaxSq = 1`) and parameter
 admissibility, while generating unbounded rare shocks. -/
+@[nolint defsWithUnderscore]
 def heavyTailHotModel : HotStochasticModel 1 (ℕ → Bool) where
   mΩ := inferInstance
   P := heavyMeasure
@@ -733,6 +739,75 @@ theorem exists_hotStochasticModel_ae_unbounded :
         ¬ BddAbove (Set.range fun k ↦ ‖M.ϑ k ω - M.θStar‖) :=
   ⟨heavyTailHotModel, heavyTailHotModel_ae_unbounded⟩
 
+/-- Explicit refutation of `Theorem 4.1` (`main.tex:206–209`) under `Eq. (1)`–`Eq. (4)` alone:
+there exists a non-degenerate `HotStochasticModel 1 (ℕ → Bool)` with `dMax = 0`, `σMaxSq = 1`, and
+zero initial states for which almost-sure `ℓ_∞` boundedness fails. -/
+theorem not_ae_bounded_of_hotStochasticModel :
+    ∃ M : HotStochasticModel 1 (ℕ → Bool),
+      M.dMax = 0 ∧ M.σMaxSq = 1 ∧ (∀ ω, M.θ 0 ω = 0 ∧ M.ϑ 0 ω = 0) ∧
+        ¬ (∀ᵐ ω ∂M.P,
+          BddAbove (Set.range fun k ↦ ‖M.ϑ k ω - M.θStar‖) ∧
+          BddAbove (Set.range fun k ↦ ‖M.θ k ω - M.ϑ k ω‖)) := by
+  refine ⟨heavyTailHotModel, rfl, rfl, fun _ ↦ ⟨rfl, rfl⟩, fun h ↦ ?_⟩
+  let _ : MeasurableSpace (ℕ → Bool) := heavyTailHotModel.mΩ
+  have : IsProbabilityMeasure heavyTailHotModel.P := heavyTailHotModel.prob
+  have hfalse : ∀ᵐ (_ : ℕ → Bool) ∂heavyTailHotModel.P, False := by
+    filter_upwards [heavyTailHotModel_ae_unbounded, h] with ω ⟨_, h_unbdd⟩ ⟨h_bdd, _⟩
+    exact h_unbdd h_bdd
+  exact hfalse.exists.choose_spec
+
+/-- Explicit refutation of `Theorem 4.2` (`main.tex:281–284`) under `Eq. (1)`–`Eq. (4)` alone:
+for `M = heavyTailHotModel`, almost every path fails to converge to `[0, K]` for every `K ≥ 0`,
+and in particular fails exponential convergence of `max (V_k - K) 0` to `0` for every
+`α ∈ (0, driftC1 M.params)` and `K = expSetBoundK ... α`. -/
+theorem not_ae_expConverge_Icc_of_hotStochasticModel :
+    ∃ M : HotStochasticModel 1 (ℕ → Bool),
+      M.dMax = 0 ∧ M.σMaxSq = 1 ∧ (∀ ω, M.θ 0 ω = 0 ∧ M.ϑ 0 ω = 0) ∧
+      (∀ᵐ ω ∂M.P, ∀ K : ℝ, 0 ≤ K →
+        ¬ Tendsto (fun k ↦ Metric.infDist (M.lyapProcess k ω) (Set.Icc 0 K)) atTop (𝓝 0)) ∧
+      (∀ α ∈ Set.Ioo (0 : ℝ) (driftC1 M.params),
+        let K := expSetBoundK (driftC1 M.params) (driftC2 M.dMax)
+          (driftCHat M.params M.dMax M.σMaxSq M.θStar M.θ₀) α
+        ¬ (∀ᵐ ω ∂M.P, ∃ C ≥ (0 : ℝ), ∀ k : ℕ,
+          max (M.lyapProcess k ω - K) 0 ≤ C * (1 - α) ^ k)) := by
+  refine ⟨heavyTailHotModel, rfl, rfl, fun _ ↦ ⟨rfl, rfl⟩, ?_, ?_⟩
+  · refine heavyTailHotModel_ae_unbounded.mono fun ω ⟨h_unbdd, _⟩ K hK htend ↦ ?_
+    have hne : (Set.Icc (0 : ℝ) K).Nonempty := ⟨0, le_rfl, hK⟩
+    obtain ⟨N₀, hN₀⟩ := Metric.tendsto_atTop.mp htend 1 zero_lt_one
+    let B₀ := Finset.sup' (Finset.range (N₀ + 1)) ⟨0, Finset.mem_range.mpr (Nat.succ_pos N₀)⟩
+      fun k ↦ heavyTailHotModel.lyapProcess k ω
+    apply h_unbdd
+    refine ⟨max B₀ (K + 1), ?_⟩
+    rintro _ ⟨k, rfl⟩
+    by_cases hk : k ≤ N₀
+    · exact (Finset.le_sup' (fun j ↦ heavyTailHotModel.lyapProcess j ω)
+        (Finset.mem_range.mpr (Nat.lt_succ_of_le hk))).trans (le_max_left _ _)
+    · have hk_ge : N₀ ≤ k := by omega
+      have hdist_lt : Metric.infDist (heavyTailHotModel.lyapProcess k ω) (Set.Icc 0 K) < 1 := by
+        simpa [Real.dist_eq, abs_of_nonneg Metric.infDist_nonneg] using hN₀ k hk_ge
+      obtain ⟨y, hy_mem, hy_dist⟩ := (Metric.infDist_lt_iff hne).mp hdist_lt
+      have hVy : heavyTailHotModel.lyapProcess k ω - y ≤ 1 := by
+        rw [Real.dist_eq] at hy_dist
+        exact (le_abs_self _).trans hy_dist.le
+      exact (show heavyTailHotModel.lyapProcess k ω ≤ K + 1 by
+        linarith only [hy_mem.2, hVy]).trans (le_max_right _ _)
+  · intro α hα K h_ae
+    let _ : MeasurableSpace (ℕ → Bool) := heavyTailHotModel.mΩ
+    have : IsProbabilityMeasure heavyTailHotModel.P := heavyTailHotModel.prob
+    have h1α_nn : 0 ≤ 1 - α := by
+      linarith only [driftC1_lt_one heavyTailHotModel.params_admissible, hα.2]
+    have h1α_le : 1 - α ≤ 1 := by linarith only [hα.1]
+    have hfalse : ∀ᵐ (_ : ℕ → Bool) ∂heavyTailHotModel.P, False := by
+      filter_upwards [heavyTailHotModel_ae_unbounded, h_ae] with ω ⟨h_unbdd, _⟩ ⟨C, hC, hbound⟩
+      apply h_unbdd
+      refine ⟨K + C, ?_⟩
+      rintro _ ⟨k, rfl⟩
+      have hpow : (1 - α) ^ k ≤ 1 := pow_le_one₀ h1α_nn h1α_le
+      have hk := hbound k
+      have hmul : C * (1 - α) ^ k ≤ C := mul_le_of_le_one_right hC hpow
+      linarith only [le_max_left (heavyTailHotModel.lyapProcess k ω - K) 0, hk, hmul]
+    exact hfalse.exists.choose_spec
+
 end HeavyTailConstruction
 
 /-! ## 4. Jensen Direction Discrepancy on the Truncated Lyapunov Excess -/
@@ -740,6 +815,7 @@ end HeavyTailConstruction
 section JensenDiscrepancy
 
 /-- Fair Bernoulli coin probability measure `(1 / 2) • (δ_false + δ_true)` on `Bool`. -/
+@[nolint defsWithUnderscore]
 def fairCoinMeasure : Measure Bool :=
   (1 / 2 : ℝ≥0∞) • (Measure.dirac false + Measure.dirac true)
 

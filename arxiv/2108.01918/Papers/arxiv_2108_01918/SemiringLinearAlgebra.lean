@@ -19,6 +19,7 @@ public import Mathlib.Algebra.Ring.CompTypeclasses
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Card
 public import Mathlib.LinearAlgebra.Basis.Defs
+public import Mathlib.LinearAlgebra.Dimension.Basic
 public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 public import Mathlib.RingTheory.LocalRing.Defs
 public import Mathlib.RingTheory.PrincipalIdealDomain
@@ -1365,20 +1366,31 @@ abbrev SemiringSemilinearEquiv {R R' : Type*} [Semiring R] [Semiring R'] (μ : R
   @LinearEquiv R R' _ _ μ.toRingHom μ.symm.toRingHom
     (RingHomInvPair.of_ringEquiv μ) (RingHomInvPair.of_ringEquiv_symm μ) V V' _ _ _ _
 
-variable {R R' V V' : Type*} [Semiring R] [Semiring R']
+section SemiringCollineations
+
+universe uR uR' uV uV'
+
+variable {R : Type uR} {R' : Type uR'} {V : Type uV} {V' : Type uV'}
+variable [Semiring R] [Semiring R']
 variable [AddCommMonoid V] [Module R V] [AddCommMonoid V'] [Module R' V']
 
 /-- A bijection `σ : Submodule R V ≃ Submodule R' V'` between associated projective spaces
-(lattices of subsemimodules) is a semiring collineation if it preserves inclusion. -/
+(lattices of subsemimodules) is a semiring collineation if `V` and `V'` have equal rank
+(`dim V = dim V'`) and `σ` preserves inclusion. -/
 def IsSemiringCollineation (σ : Submodule R V ≃ Submodule R' V') : Prop :=
-  ∀ U₁ U₂ : Submodule R V, U₁ ≤ U₂ → σ U₁ ≤ σ U₂
+  Cardinal.lift.{uV', uV} (Module.rank R V) = Cardinal.lift.{uV, uV'} (Module.rank R' V') ∧
+    ∀ U₁ U₂ : Submodule R V, U₁ ≤ U₂ → σ U₁ ≤ σ U₂
 
 theorem isSemiringCollineation_def (σ : Submodule R V ≃ Submodule R' V') :
-    IsSemiringCollineation σ = ∀ U₁ U₂ : Submodule R V, U₁ ≤ U₂ → σ U₁ ≤ σ U₂ := by rfl
+    IsSemiringCollineation σ =
+      (Cardinal.lift.{uV', uV} (Module.rank R V) = Cardinal.lift.{uV, uV'} (Module.rank R' V') ∧
+        ∀ U₁ U₂ : Submodule R V, U₁ ≤ U₂ → σ U₁ ≤ σ U₂) := by rfl
 
 @[simp]
 theorem isSemiringCollineation_iff (σ : Submodule R V ≃ Submodule R' V') :
-    IsSemiringCollineation σ ↔ ∀ U₁ U₂ : Submodule R V, U₁ ≤ U₂ → σ U₁ ≤ σ U₂ := by rfl
+    IsSemiringCollineation σ ↔
+      Cardinal.lift.{uV', uV} (Module.rank R V) = Cardinal.lift.{uV, uV'} (Module.rank R' V') ∧
+        ∀ U₁ U₂ : Submodule R V, U₁ ≤ U₂ → σ U₁ ≤ σ U₂ := by rfl
 
 /-- Every semiring semi-linear equivalence induces an order isomorphism of subsemimodule
 lattices. -/
@@ -1409,7 +1421,12 @@ projective spaces of subsemimodules. -/
 theorem SemiringSemilinearEquiv.isSemiringCollineation {μ : R ≃+* R'}
     (e : SemiringSemilinearEquiv μ V V') :
     IsSemiringCollineation e.submoduleOrderIso.toEquiv :=
-  fun _ _ h ↦ e.submoduleOrderIso.monotone h
+  let _ : RingHomInvPair μ.toRingHom μ.symm.toRingHom := RingHomInvPair.of_ringEquiv μ
+  let _ : RingHomInvPair μ.symm.toRingHom μ.toRingHom := RingHomInvPair.of_ringEquiv_symm μ
+  ⟨lift_rank_eq_of_equiv_equiv μ e.toAddEquiv μ.bijective fun r m ↦ e.map_smulₛₗ r m,
+    fun _ _ h ↦ e.submoduleOrderIso.monotone h⟩
+
+end SemiringCollineations
 
 end SemiringSemilinearAndCollineations
 

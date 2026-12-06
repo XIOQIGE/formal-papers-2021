@@ -22,13 +22,13 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 /-!
 # Sections 4.7 (Part 2) & 6.2: Levin's Characterization and Representation of the Affine Core
 
-Formalizes Theorem 4.14 (`\label{levinthm}`, `main.tex:1372-1406`) and Section 6.2 / Theorem 6.3
+Formalizes Theorem 4.14 (`main.tex:1372-1406`) and Section 6.2 / Theorem 6.3
 (`main.tex:1580-1608`) of Ok & Weaver, *Lipschitz Bernoulli utility functions*
-(`arXiv:2104.11205`) under standard Lean axioms:
+(`arXiv:2104.11205v1`) under standard Lean axioms:
 
 1. **Finite convex mixtures on $\Delta_1(X)$**: `finsetConvexMix` and its `deltaOneMeasure`,
    `pDiffKR`, and integration identities.
-2. **Theorem 4.14 (`isLipschitzPreorder_iff_isLevinLipschitz`, `\label{levinthm}`)**: an affine
+2. **Theorem 4.14 (`isLipschitzPreorder_iff_isLevinLipschitz`)**: an affine
    preorder `r` on `TauCeti.WassersteinSpace 1 X` is a Lipschitz preorder if and only if it is
    Lipschitz in the sense of Levin (`IsLevinLipschitz`) for `w1MetricSpace X`.
 3. **Theorem 6.3 (`affineCore_isLevinLipschitz`, `affineCore_expected_lipschitz_multi_utility`,
@@ -42,7 +42,7 @@ Formalizes Theorem 4.14 (`\label{levinthm}`, `main.tex:1372-1406`) and Section 6
    Lipschitz function on `X`.)
 
 - **Axioms**: standard Lean axioms only.
-- **Source correspondence**: Section 4.7 (`main.tex:1372-1406`, `\label{levinthm}`) and Section
+- **Source correspondence**: Section 4.7 (`main.tex:1372-1406`, Theorem 4.14) and Section
   6.2 (`main.tex:1580-1608`).
 -/
 
@@ -177,7 +177,7 @@ theorem integral_finsetConvexMix {ι : Type*} (s : Finset ι) (w : ι → ℝ)
 
 end FinsetConvexMix
 
-/-! ### 2. Theorem 4.14: Levin's Characterization (`\label{levinthm}`, `main.tex:1372-1406`) -/
+/-! ### 2. Theorem 4.14: Levin's Characterization (`main.tex:1372-1406`) -/
 
 section Theorem4_14
 
@@ -526,5 +526,7 @@ theorem affineCore_expected_lipschitz_multi_utility_lipZero (e : X)
     ⟨hlip, haff⟩
 
 end Theorem6_3
+
+attribute [nolint defsWithUnderscore] finsetConvexMix
 
 end Papers.arxiv_2104_11205

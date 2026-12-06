@@ -52,9 +52,9 @@ under standard Lean axioms for Section 2 and Section 7 of Oster, Sallandt, and S
 ## Source correspondence
 
 * `main.tex` (`arXiv:2104.06108`):
-  - `\label{eq:rhs}` and line 391 (lines 384–392, 404) — `exists_admissibleControlTrajOn_univ`,
+  - Eq. (2) and line 391 (lines 384–392, 404) — `exists_admissibleControlTrajOn_univ`,
     `controlTrajectory`, `controlTrajectory_spec`, `IsAdmissibleControlTrajOn.norm_sub_init_le`.
-  - Section 7.2 (`\label{subsec:burgers}`, lines 1142–1148, Allen–Cahn cubic drift) —
+  - Section 8.2 (lines 1142–1148, Allen–Cahn cubic drift) —
     `exists_admissibleControlTrajOn_univ_of_dissipative`,
     `exists_admissibleControlTrajOn_allenCahn_euclidean_fin2`.
 

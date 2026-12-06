@@ -52,7 +52,7 @@ standard Lean axioms.
 ## Source correspondence
 
 From `main.tex` (`arXiv:2105.05341v1`), Section 3.4:
-- Eq. (`\ref{eq:r}`, line 244): `singleCutParamSeq`, `singleCutParamSeq_eq_reconstructedParamVec`.
+- Eq. (9) (line 244): `singleCutParamSeq`, `singleCutParamSeq_eq_reconstructedParamVec`.
 - Eq. (10) (line 249) and Eq. (11) (line 253): `singleCutVariance`,
   `singleCutVariance_div_eq_withinGroupVariance`.
 - Kernel `g` (line 297) and variance identity (line 294): `singleCutWeight`,
@@ -63,7 +63,7 @@ From `main.tex` (`arXiv:2105.05341v1`), Section 3.4:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function Set
 open scoped BigOperators
@@ -75,6 +75,7 @@ namespace Papers.arxiv_2105_05341
 /-- Reconstructed `V`-dimensional single-cut parameter sequence `\hat{r}_t` at time `t` from
 encoded binary sequences `E : Fin V → ℕ → ℕ`, sample horizon `N`, and per-coordinate single
 change-point estimates `τHat : Fin V → ℕ`. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def singleCutParamSeq {V : ℕ} (E : Fin V → ℕ → ℕ) (N : ℕ) (τHat : Fin V → ℕ)
     (t : ℕ) : EuclideanSpace ℝ (Fin V) :=
   WithLp.toLp 2 fun j : Fin V ↦
@@ -110,6 +111,7 @@ theorem singleCutParamSeq_eq_reconstructedParamVec {V : ℕ} (E : Fin V → ℕ 
 
 /-- Single-cut within-group variance statistic `\hat{G}(\gamma)` at proportion cut `γ`,
 splitting `(0, N]` at `m = ⌊N γ⌋`. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def singleCutVariance {V : ℕ} (r : ℕ → EuclideanSpace ℝ (Fin V)) (N : ℕ)
     (γ : ℝ) : ℝ :=
   let m := Nat.floor ((N : ℝ) * γ)
@@ -142,7 +144,7 @@ theorem singleCutVariance_div_eq_withinGroupVariance {V : ℕ}
 
 /-- Piecewise-rational variance weight kernel `g(x, γ)` comparing a coordinate cut ratio `x`
 against candidate cut ratio `γ`. -/
-noncomputable def singleCutWeight (x γ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore, expose] noncomputable def singleCutWeight (x γ : ℝ) : ℝ :=
   if x ≤ γ then (x / γ) * (1 - x / γ)
   else ((1 - x) / (1 - γ)) * (1 - (1 - x) / (1 - γ))
 

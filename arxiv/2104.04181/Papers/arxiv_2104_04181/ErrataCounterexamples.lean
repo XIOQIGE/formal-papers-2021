@@ -13,80 +13,82 @@ module
 
 public import Papers.arxiv_2104_04181.SpecialCases
 
+import Papers.arxiv_2104_04181.MatrixPrelims
+
 /-!
 # Source Discrepancy Counterexamples and Joint Intended-Domain Witnesses
 
 Constructs concrete counterexamples on canonical system and channel carriers satisfying all
-standing hypotheses of `arXiv:2104.04181v1` (`DiscreteLTI` with $\mathbf{W} \succ 0$,
+standing hypotheses of `arXiv:2104.04181v3` (`DiscreteLTI` with $\mathbf{W} \succ 0$,
 $\mathbf{V} \succ 0$, $\bar{\mathbf{P}} \succeq 0$, and `MarkovFadingChannel` with row-stochastic,
 irreducible, aperiodic transition matrix $\mathbf{M}$), paired with sharp repaired statements and
 multi-sensor, multi-channel, multi-dimensional intended-domain non-vacuity witnesses for Theorem 1.
 
 ## Main declarations
 
-- `Papers.«arxiv-2104.04181».errata1Process`,
-  `Papers.«arxiv-2104.04181».isSteadyStateKalman_errata1Process`,
-  `Papers.«arxiv-2104.04181».counterexample_lemma_c_upper`: stable two-dimensional LTI process with
+- `Papers.arxiv_2104_04181.errata1Process`,
+  `Papers.arxiv_2104_04181.isSteadyStateKalman_errata1Process`,
+  `Papers.arxiv_2104_04181.counterexample_lemma_c_upper`: stable two-dimensional LTI process with
   $\rho(\mathbf{A}) = 1 / 2 \in (0, 1)$, steady-state local Kalman covariance
   $\bar{\mathbf{P}} = \frac{1}{2}\mathbf{I}_2$, and $c(i) \ge 2$ for $i \ge 1$, refuting the
-  literal upper bound of `\ref{lem:c}` at $\varepsilon = 1 / 4$ (paired with
+  literal upper bound of `Lemma 1` at $\varepsilon = 1 / 4$ (paired with
   `lemma_c_upper_repaired` in `SystemModel`).
-- `Papers.«arxiv-2104.04181».errata2Channel`,
-  `Papers.«arxiv-2104.04181».errata2Policy`,
-  `Papers.«arxiv-2104.04181».counterexample_lemma_G_reducible`: primitive binary two-state,
+- `Papers.arxiv_2104_04181.errata2Channel`,
+  `Papers.arxiv_2104_04181.errata2Policy`,
+  `Papers.arxiv_2104_04181.counterexample_lemma_G_reducible`: primitive binary two-state,
   two-channel model and Type-II selection rule yielding $\mathbf{G} = \mathbf{I}_2$, which is
   reducible and admits distinct positive stationary probability vectors in the null space of
-  $(\mathbf{I} - \mathbf{G})^\top$ (`\ref{lem:G}`, paired with `lemma_G_unichain_repaired` in
+  $(\mathbf{I} - \mathbf{G})^\top$ (`Lemma 2`, paired with `lemma_G_unichain_repaired` in
   `Necessity`).
-- `Papers.«arxiv-2104.04181».errata3Channel`,
-  `Papers.«arxiv-2104.04181».errata3Seq`,
-  `Papers.«arxiv-2104.04181».errata3ClosedLoopPolicy`,
-  `Papers.«arxiv-2104.04181».errata3Dist`,
-  `Papers.«arxiv-2104.04181».counterexample_lemma_C_only`: primitive binary two-state, two-channel
+- `Papers.arxiv_2104_04181.errata3Channel`,
+  `Papers.arxiv_2104_04181.errata3Seq`,
+  `Papers.arxiv_2104_04181.errata3ClosedLoopPolicy`,
+  `Papers.arxiv_2104_04181.errata3Dist`,
+  `Papers.arxiv_2104_04181.counterexample_lemma_C_only`: primitive binary two-state, two-channel
   model and dyadic Type-II policy on `errata1Process` whose pre-cycle chain $\mathbf{G}$ is
   unichain with unique pre-cycle state $1$ and almost-sure cycle termination, satisfying
   `IsStableUnder` ($J < \infty$) and `cycleRenewalRatio < ⊤` while $\mathsf{E}[T] = \infty$ and
-  $\mathsf{E}[C] = \infty$ (`\ref{lem:C_only}`, paired with `lemma_C_only` and
+  $\mathsf{E}[C] = \infty$ (`Lemma 3`, paired with `lemma_C_only` and
   `lemma_C_only_of_one_le_perronRoot` in `Necessity`).
-- `Papers.«arxiv-2104.04181».swapMat`,
-  `Papers.«arxiv-2104.04181».counterexample_lemma_tech_swap`,
-  `Papers.«arxiv-2104.04181».lambdaStateL`,
-  `Papers.«arxiv-2104.04181».lambdaStateInf`,
-  `Papers.«arxiv-2104.04181».lambdaStateInf_le_lambdaInf`,
-  `Papers.«arxiv-2104.04181».counterexample_lambda_m_inf_ne_lambdaInf`: permutation-matrix
-  counterexample ($0 \neq 1$) to `\ref{lem:tech}`, repaired per-state inequality
+- `Papers.arxiv_2104_04181.swapMat`,
+  `Papers.arxiv_2104_04181.counterexample_lemma_tech_swap`,
+  `Papers.arxiv_2104_04181.lambdaStateL`,
+  `Papers.arxiv_2104_04181.lambdaStateInf`,
+  `Papers.arxiv_2104_04181.lambdaStateInf_le_lambdaInf`,
+  `Papers.arxiv_2104_04181.counterexample_lambda_m_inf_ne_lambdaInf`: permutation-matrix
+  counterexample ($0 \neq 1$) to `Lemma 5`, repaired per-state inequality
   $\lambda_{m, \infty} \le \lambda_\infty$, and primitive binary Markov-channel counterexample
   ($0 \neq 1 / 2$) to $\max_m \lambda_{m, \infty} = \lambda_\infty$.
-- `Papers.«arxiv-2104.04181».errata4Channel`,
-  `Papers.«arxiv-2104.04181».counterexample_remark_4_elementwise`,
-  `Papers.«arxiv-2104.04181».remark_4_repaired_right_mul`: primitive binary Markov-channel
+- `Papers.arxiv_2104_04181.errata4Channel`,
+  `Papers.arxiv_2104_04181.counterexample_remark_4_elementwise`,
+  `Papers.arxiv_2104_04181.remark_4_repaired_right_mul`: primitive binary Markov-channel
   counterexample to the elementwise inequality $\min_{\mathbf{v}'} \mathbf{V}(\mathbf{v}')\mathbf{M}
-  \le \mathbf{E}(\mathbf{v})$ in Remark 4 (`\ref{coro:compare}`), together with the repaired
+  \le \mathbf{E}(\mathbf{v})$ in `v1` Remark 4, together with the repaired
   right-multiplied domination $\mathbf{M}\mathbf{V}(\mathbf{v}^\star) \le \mathbf{E}(\mathbf{v})$
   and cyclic spectral-radius identity.
-- `Papers.«arxiv-2104.04181».intendedDomainChannel`,
-  `Papers.«arxiv-2104.04181».intendedDomainProc`,
-  `Papers.«arxiv-2104.04181».unstableDomainProc`,
-  `Papers.«arxiv-2104.04181».intended_domain_stabilizable`,
-  `Papers.«arxiv-2104.04181».intended_domain_not_stabilizable`,
-  `Papers.«arxiv-2104.04181».intended_domain_nonvacuity`: concrete $N = 2$, $M = 2$, two-dimensional
+- `Papers.arxiv_2104_04181.intendedDomainChannel`,
+  `Papers.arxiv_2104_04181.intendedDomainProc`,
+  `Papers.arxiv_2104_04181.unstableDomainProc`,
+  `Papers.arxiv_2104_04181.intended_domain_stabilizable`,
+  `Papers.arxiv_2104_04181.intended_domain_not_stabilizable`,
+  `Papers.arxiv_2104_04181.intended_domain_nonvacuity`: concrete $N = 2$, $M = 2$, two-dimensional
   correlated steady-state Kalman witnesses verifying both directions of `theorem_1_iff`.
 
 ## Source correspondence
 
-- `\label{lem:c}` (`draft_v1.tex` L304–308): `errata1Process`,
+- `Lemma 1` (`draft_v1.tex` L326–330): `errata1Process`,
   `isSteadyStateKalman_errata1Process`, `perronRoot_errata1Process`,
   `two_le_traceErr_errata1Process`, `counterexample_lemma_c_upper`.
-- `\label{lem:G}` (`draft_v1.tex` L511–536): `errata2Channel`, `errata2Policy`,
+- `Lemma 2` (`draft_v1.tex` L562–587): `errata2Channel`, `errata2Policy`,
   `preCycleMat_errata2`, `counterexample_lemma_G_reducible`.
-- `\label{lem:C_only}` (`draft_v1.tex` L579–583): `errata3Channel`, `errata3Seq`,
+- `Lemma 3` (`draft_v1.tex` L631–634): `errata3Channel`, `errata3Seq`,
   `errata3ClosedLoopPolicy`, `errata3Dist`, `counterexample_lemma_C_only`.
-- `\label{eq:lambda_m}`, `\label{lem:tech}` (`draft_v1.tex` L611–617, L737, L740–749): `swapMat`,
+- `Eq. (39)`, `Lemma 5` (`draft_v1.tex` L662–668, L788, L791–800): `swapMat`,
   `counterexample_lemma_tech_swap`, `lambdaStateL`, `lambdaStateInf`,
   `lambdaStateInf_le_lambdaInf`, `counterexample_lambda_m_inf_ne_lambdaInf`.
-- `\label{coro:compare}`, `Remark 4` (`draft_v1.tex` L962–979): `errata4Channel`,
+- `v1 Remark 4`, `Remark 4` (`v1` L962–979): `errata4Channel`,
   `counterexample_remark_4_elementwise`, `remark_4_repaired_right_mul`.
-- `\label{theo:main}` (intended-domain non-vacuity): `intendedDomainChannel`,
+- `Theorem 1` (intended-domain non-vacuity): `intendedDomainChannel`,
   `intendedDomainProc`, `unstableDomainProc`, `intended_domain_stabilizable`,
   `intended_domain_not_stabilizable`, `intended_domain_nonvacuity`.
 
@@ -94,7 +96,7 @@ multi-sensor, multi-channel, multi-dimensional intended-domain non-vacuity witne
 
 Documents and machine-checks the four statement discrepancies of `arXiv:2104.04181v3` recorded in
 `README.md#formalization-notes` (Lemma 1, Lemma 2, Lemma 3, and Lemma 5 / Eq. (39)), together
-with the Remark 4 counterexample from `arXiv:2104.04181v1` (omitted in `v3`).
+with the Remark 4 counterexample from the earlier `v1` preprint (omitted in `v3`).
 -/
 
 public section
@@ -104,14 +106,15 @@ namespace Papers.arxiv_2104_04181
 open Matrix ProbabilityTheory Finset
 open scoped ENNReal
 
-/-! ### 1. Counterexample to the literal upper bound in Lemma 1 (`\ref{lem:c}`) -/
+/-! ### 1. Counterexample to the literal upper bound in Lemma 1 -/
 
 section CounterexampleLemma1
 
 /-- Two-dimensional stable `DiscreteLTI` process with $\mathbf{A} = \frac{1}{2}\mathbf{I}_2$,
 $\mathbf{C} = \mathbf{I}_2$, $\mathbf{W} = \mathbf{I}_2 \succ 0$,
 $\mathbf{V} = \frac{9}{10}\mathbf{I}_2 \succ 0$, and $\bar{\mathbf{P}} = \frac{1}{2}\mathbf{I}_2
-\succ 0$, satisfying the steady-state local Kalman filter fixed-point equation (`\ref{sub:1}`). -/
+\succ 0$, satisfying the steady-state local Kalman filter fixed-point equation
+(`Eqs. (2a)–(2c)`). -/
 noncomputable def errata1Process : DiscreteLTI (Fin 2) (Fin 2) where
   matA := (1 / 2 : ℝ) • 1
   matC := 1
@@ -123,7 +126,7 @@ noncomputable def errata1Process : DiscreteLTI (Fin 2) (Fin 2) where
   cov_pbar_pos_semidef := (Matrix.PosDef.smul Matrix.PosDef.one (by norm_num)).posSemidef
 
 /-- `errata1Process` satisfies the steady-state local Kalman filter fixed-point condition
-`DiscreteLTI.IsSteadyStateKalman` (`draft_v1.tex` L215–228). -/
+`DiscreteLTI.IsSteadyStateKalman` (`draft_v1.tex` L232–249). -/
 theorem isSteadyStateKalman_errata1Process : errata1Process.IsSteadyStateKalman := by
   refine DiscreteLTI.isSteadyStateKalman_of_matC_one errata1Process rfl
     (Matrix.PosDef.smul Matrix.PosDef.one (by norm_num)) ?_
@@ -162,7 +165,7 @@ private lemma nat_cast_lt_two_pow (n : ℕ) : (n : ℝ) < (2 : ℝ) ^ n := by
 
 /-- On the steady-state Kalman process `errata1Process` ($\rho(\mathbf{A}) = 1 / 2 \in (0, 1)$,
 $\mathbf{W} = \mathbf{I}_2 \succ 0$), the literal upper bound
-$c(i) < \kappa(\rho(\mathbf{A})^2 + \varepsilon)^i$ of `\ref{lem:c}` (`draft_v1.tex` L306) fails
+$c(i) < \kappa(\rho(\mathbf{A})^2 + \varepsilon)^i$ of `Lemma 1` (`draft_v1.tex` L326–330) fails
 at $\varepsilon = 1 / 4$, since $(\rho(\mathbf{A})^2 + 1 / 4)^i = (1 / 2)^i \to 0$ whereas
 $c(i) \ge 2$ for all $i \ge 1$. (See `lemma_c_upper_repaired` for the valid bound with
 $\max(\rho(\mathbf{A})^2, 1) + \varepsilon$.) -/
@@ -196,7 +199,7 @@ theorem counterexample_lemma_c_upper :
 
 end CounterexampleLemma1
 
-/-! ### 2. Counterexample to irreducibility and stationary uniqueness in Lemma 2 (`\ref{lem:G}`) -/
+/-! ### 2. Counterexample to irreducibility and stationary uniqueness in Lemma 2 -/
 
 section CounterexampleLemma2
 
@@ -308,7 +311,7 @@ theorem preCycleMat_errata2 : preCycleMat errata2Channel errata2Policy = 1 := by
 both channel states have positive pre-cycle self-transition probability ($\bar{M}_1 = \bar{M} = 2$,
 so $\mathbf{G}' = \mathbf{G} = \mathbf{I}_2$), yet $\mathbf{G}$ is reducible and
 $(\mathbf{I} - \mathbf{G})^\top$ admits distinct strictly positive probability vectors in its null
-space (`\ref{lem:G}`, `draft_v1.tex` L513–536). -/
+space (`Lemma 2`, `draft_v1.tex` L562–587). -/
 theorem counterexample_lemma_G_reducible :
     IsTypeIIPolicy errata2Channel errata2Policy ∧
     preCycleMat errata2Channel errata2Policy = 1 ∧
@@ -338,7 +341,7 @@ theorem counterexample_lemma_G_reducible :
 
 end CounterexampleLemma2
 
-/-! ### 3. Counterexample to Lemma 3 (`\ref{lem:C_only}`) under infinite mean cycle length -/
+/-! ### 3. Counterexample to Lemma 3 () under infinite mean cycle length -/
 
 section CounterexampleLemma3
 
@@ -349,7 +352,7 @@ noncomputable def errata3Channel : MarkovFadingChannel (Fin 2) 2 :=
   MarkovFadingChannel.ofBinary uniformHalfMat (fun s m ↦ decide (s = 1 ∧ m = 1))
     uniformHalfMat_isStochastic uniformHalfMat_isIrreducible uniformHalfMat_isAperiodic
 
-/-- Dyadic Type-II single-sensor channel-selection sequence (`\ref{lem:C_only}` counterexample):
+/-- Dyadic Type-II single-sensor channel-selection sequence (`Lemma 3` counterexample):
 selects the active channel `1` precisely at even dyadic cycle steps $k + 1 = 2^{r+1}$ ($r \ge 0$,
 i.e., $\phi = 2^{r+1}$) and the always-off channel `0` otherwise. -/
 def errata3Seq : ℕ → (Fin 2 → Fin 2) :=
@@ -362,7 +365,7 @@ def errata3ClosedLoopPolicy : Policy 1 2 (Fin 2) :=
 
 /-- Pre-cycle absorption-length distribution
 $p(k) = \vartheta(\mathbf{L}_1 \tilde{\mathbf{\Xi}}(k))$ from the unique recurrent pre-cycle
-state $1$ (`\ref{prob}`, `\ref{T}`, `\ref{C}`). -/
+state $1$ (`Eq. (35)`, `Eq. (36)`, `Eq. (37)`). -/
 noncomputable def errata3Dist (k : ℕ) : ℝ≥0∞ :=
   ENNReal.ofReal (matSum (rowProjMat (1 : Fin 2) * tildeXiMat errata3Channel errata3Seq k))
 
@@ -602,8 +605,8 @@ private lemma isStableUnder_errata3 :
       (fun _ ht ↦ absurd ht (Nat.not_lt_zero _)) (fun t _ ↦ hstep t))
     ENNReal.ofReal_lt_top
 
-/-- **Counterexample to the literal statement of Lemma 3 (`\ref{lem:C_only}`, `draft_v1.tex`
-L579–583)**: on the steady-state Kalman process `errata1Process` ($\rho(\mathbf{A}) = 1 / 2 < 1$)
+/-- **Counterexample to the literal statement of Lemma 3 (, `draft_v1.tex`
+L631–634)**: on the steady-state Kalman process `errata1Process` ($\rho(\mathbf{A}) = 1 / 2 < 1$)
 and primitive binary Markov fading channel `errata3Channel` under the dyadic Type-II policy
 `errata3Seq` / `errata3ClosedLoopPolicy`:
 1. `errata1Process` satisfies `IsSteadyStateKalman` with $0 < \rho(\mathbf{A}) < 1$;
@@ -711,7 +714,7 @@ private lemma perronRoot_swapMat : Matrix.perronRoot swapMat = 1 :=
     zero_le_one
     (fun i ↦ by fin_cases i <;> simp [swapMat, Fin.sum_univ_two])
 
-/-- Counterexample to Lemma 5 (`\ref{lem:tech}`, `draft_v1.tex` L740–749): for the constant
+/-- Counterexample to Lemma 5 (, `draft_v1.tex` L791–800): for the constant
 permutation-matrix sequence $\mathbf{M}_k = \mathtt{swapMat}$, every coordinate projection
 $\mathbf{L}_i \mathbf{M}_1 \cdots \mathbf{M}_L$ is nilpotent at odd $L$, giving
 $\max_i \liminf_{L \to \infty} \rho(\mathbf{L}_i \mathbf{M}_1 \cdots \mathbf{M}_L)^{1/L} = 0$,
@@ -777,7 +780,7 @@ theorem counterexample_lemma_tech_swap :
 /-- Per-state length-`L` spectral indicator
 $\lambda_{m, L} = \min_{\mathbf{v}_1,\dots,\mathbf{v}_L}
 \rho(\mathbf{L}_m \mathbf{E}(\mathbf{v}_1)\cdots\mathbf{E}(\mathbf{v}_L))^{1/L}$
-(`draft_v1.tex` L615–617). -/
+(`draft_v1.tex` L666–668). -/
 @[expose]
 noncomputable def lambdaStateL {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ} [NeZero M]
     (ch : MarkovFadingChannel S M) (m : S) (L : ℕ) : ℝ :=
@@ -791,7 +794,7 @@ lemma lambdaStateL_def {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ} [NeZero
         (Matrix.perronRoot (rowProjMat m * wordProduct ch vSeq)) ^ (1 / (L : ℝ)) := rfl
 
 /-- Per-state asymptotic spectral indicator
-$\lambda_{m, \infty} = \liminf_{L \to \infty} \lambda_{m, L}$ (`\ref{eq:lambda_m}`). -/
+$\lambda_{m, \infty} = \liminf_{L \to \infty} \lambda_{m, L}$ (`Eq. (39)`). -/
 @[expose]
 noncomputable def lambdaStateInf {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ} [NeZero M]
     (ch : MarkovFadingChannel S M) (m : S) : ℝ :=
@@ -801,7 +804,7 @@ lemma lambdaStateInf_def {S : Type*} [Fintype S] [DecidableEq S] {M : ℕ} [NeZe
     (ch : MarkovFadingChannel S M) (m : S) :
     lambdaStateInf ch m = Filter.liminf (lambdaStateL ch m) Filter.atTop := rfl
 
-/-- Repaired spectral inequality (`\ref{lem:tech}` / `\ref{eq:lambda_m}`): the per-state
+/-- Repaired spectral inequality (`Lemma 5` / `Eq. (39)`): the per-state
 indicator $\lambda_{m, \infty}$ never exceeds $\lambda_\infty$, even though equality can fail. -/
 theorem lambdaStateInf_le_lambdaInf {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
     {M : ℕ} [NeZero M] (ch : MarkovFadingChannel S M) (m : S) :
@@ -940,7 +943,7 @@ theorem lambdaStateL_errata2Channel (m : Fin 2) {L : ℕ} (hL : 1 ≤ L) :
   exact le_antisymm hle hnn
 
 /-- Counterexample to $\max_{m \in \bar{\mathcal{M}}} \lambda_{m, \infty} = \lambda_\infty$
-(`draft_v1.tex` L737) on the genuine irreducible aperiodic binary channel `errata2Channel`:
+(`draft_v1.tex` L788) on the genuine irreducible aperiodic binary channel `errata2Channel`:
 $\lambda_{m, \infty} = 0$ for every state $m$, whereas $\lambda_\infty = 1 / 2$. -/
 theorem counterexample_lambda_m_inf_ne_lambdaInf :
     Finset.univ.sup' Finset.univ_nonempty (lambdaStateInf errata2Channel) = 0 ∧
@@ -966,7 +969,7 @@ theorem counterexample_lambda_m_inf_ne_lambdaInf :
 
 end CounterexampleLemma5
 
-/-! ### 5. Counterexample and repaired domination for Remark 4 (`\ref{coro:compare}`) -/
+/-! ### 5. Counterexample and repaired domination for `v1` Remark 4 -/
 
 section CounterexampleRemark4
 
@@ -978,7 +981,7 @@ noncomputable def errata4Channel : MarkovFadingChannel (Fin 2) 2 :=
 
 /-- Counterexample to the literal elementwise inequality
 $\min_{\mathbf{v}'} \mathbf{V}(\mathbf{v}')\mathbf{M} \le \mathbf{E}(\mathbf{v})$ in Remark 4
-(`\ref{coro:compare}`, `draft_v1.tex` L972–978): on `errata4Channel`, for $\mathbf{v} \equiv 0$ and
+(`v1` L972–978, `v1 Remark 4`): on `errata4Channel`, for $\mathbf{v} \equiv 0$ and
 every $\mathbf{v}'$, $[\mathbf{V}(\mathbf{v}')\mathbf{M}]_{0, 1} = 1 / 2 > 0 =
 [\mathbf{E}(\mathbf{v})]_{0, 1}$. -/
 theorem counterexample_remark_4_elementwise :
@@ -990,7 +993,7 @@ theorem counterexample_remark_4_elementwise :
   rw [Matrix.diagonal_mul]
   simp [errata4Channel, uniformHalfMat]
 
-/-- Repaired domination for Remark 4 (`\ref{coro:compare}`): choosing at each state $s$ a channel
+/-- Repaired domination for `v1` Remark 4: choosing at each state $s$ a channel
 $v^\star(s) \in \arg\min_m d_{s, m}$ gives the entrywise bound
 $\mathbf{M}\mathbf{V}(\mathbf{v}^\star) \le \mathbf{E}(\mathbf{v})$ for every $\mathbf{v}$, and
 $\rho(\mathbf{V}(\mathbf{v}^\star)\mathbf{M}) = \rho(\mathbf{M}\mathbf{V}(\mathbf{v}^\star))$ by
@@ -1017,7 +1020,7 @@ theorem remark_4_repaired_right_mul {S : Type*} [Fintype S] [DecidableEq S]
 
 end CounterexampleRemark4
 
-/-! ### 6. Joint intended-domain non-vacuity witnesses for Theorem 1 (`\ref{theo:main}`) -/
+/-! ### 6. Joint intended-domain non-vacuity witnesses for Theorem 1 () -/
 
 section IntendedDomainWitnesses
 
@@ -1450,7 +1453,7 @@ theorem intended_domain_not_stabilizable :
 
 /-- Combined non-vacuity certificate verifying that `intendedDomainChannel`, `intendedDomainProc`,
 and `unstableDomainProc` inhabit the non-degenerate multi-sensor, multi-channel, multi-dimensional,
-steady-state Kalman regime of `arXiv:2104.04181v1` and exercise both directions of
+steady-state Kalman regime of `arXiv:2104.04181v3` and exercise both directions of
 `theorem_1_iff`. -/
 theorem intended_domain_nonvacuity :
     (∀ n, (intendedDomainProc n).IsSteadyStateKalman) ∧
@@ -1472,5 +1475,10 @@ theorem intended_domain_nonvacuity :
   · simp [intendedDomainProc, symmMat2]
 
 end IntendedDomainWitnesses
+
+attribute [nolint defsWithUnderscore]
+  errata1Process swapMat errata2Channel errata2Policy errata3Channel errata3Seq
+  errata3ClosedLoopPolicy errata3Dist lambdaStateL lambdaStateInf errata4Channel
+  intendedDomainChannel intendedDomainProc unstableDomainProc
 
 end Papers.arxiv_2104_04181

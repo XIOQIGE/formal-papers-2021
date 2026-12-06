@@ -10,11 +10,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.FieldTheory.Finite.QuadraticSquareRoot
 public import Papers.arxiv_2104_12942.Defs
+public import Mathlib.Data.Nat.PadicValNat
 
+import PaperLib.FieldTheory.Finite.PowerGcd
 import PaperLib.FieldTheory.Finite.SubfieldLattice
-import Mathlib.Data.Nat.PadicValNat
+import Papers.arxiv_2104_12942.OddCharHelpers
 import Mathlib.RingTheory.AdjoinRoot
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -40,6 +41,11 @@ odd-characteristic finite fields $\mathbb{F}_{p^m}$:
   ${}_{-1}\Delta_F \ge (p^{\gcd(k, m)} + 1)/2 > 1$, so $F$ is not $(-1)$-$\mathrm{PcN}$.
 - `half_pow_add_one_cDiffUniformity_eq_of_gt`: when $v_2(k) < v_2(m)$,
   ${}_{-1}\Delta_F = (p^{\gcd(k, m)} + 1)/2$.
+- `half_pow_add_one_cDiffUniformity_eq_of_le`: for $0 < k < m$ and $v_2(k) \le v_2(m)$
+  (covering both $v_2(k) < v_2(m)$ and the boundary case $v_2(k) = v_2(m)$),
+  ${}_{-1}\Delta_F = (p^{\gcd(k, m)} + 1)/2$.
+- `half_pow_add_one_lemma3`: full 1-to-1 repaired statement of Section 2, Lemma 3 for
+  $1 \le k < m$ and $m \ge 3$.
 
 ## Main declarations
 
@@ -47,305 +53,30 @@ odd-characteristic finite fields $\mathbb{F}_{p^m}$:
 - `half_pow_add_one_isPcN_iff`
 - `half_pow_add_one_cDiffUniformity_ge_of_gt`
 - `half_pow_add_one_cDiffUniformity_eq_of_gt`
+- `half_pow_add_one_cDiffUniformity_eq_of_le`
+- `half_pow_add_one_lemma3`
 
 ## Source correspondence
 
-- `main.tex` (Section 2).
+- `main.tex` (Section 2, Lemma 3).
 
 ## Formalization Notes
 
-None in this module (see `Papers/arxiv_2104_12942/Errata.lean` for paper-level errata items).
+- Section 2, Lemma 3 (`main.tex:268-270`) misstates the $(-1)$-$\mathrm{PcN}$ condition as
+  $v_2(m) \le v_2(k) + 1$; the true criterion is $v_2(m) < v_2(k)$ (`half_pow_add_one_isPcN_iff`),
+  and in the complementary regime $v_2(k) \le v_2(m)$ (with $1 \le k < m$) one has
+  ${}_{-1}\Delta_F = (p^{\gcd(k, m)} + 1) / 2$ (`half_pow_add_one_cDiffUniformity_eq_of_le`,
+  `half_pow_add_one_lemma3`). See also `Papers/arxiv_2104_12942/Errata.lean`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Polynomial
 
 namespace Papers.arxiv_2104_12942
 
 /-!
-### 1. Arithmetic, finite-field, and quadratic-extension helpers
--/
-
-section Helpers
-
-lemma ringChar_eq_of_natCard_eq_pow {p m : ℕ} (hp : p.Prime) (_hm : 0 < m)
-    {K : Type*} [Field K] [Finite K] (hK : Nat.card K = p ^ m) :
-    ringChar K = p := by
-  let _ : Fintype K := Fintype.ofFinite K
-  obtain ⟨q, hq⟩ := CharP.exists K
-  obtain ⟨n, hq_prime, hn⟩ := FiniteField.card K q
-  have hcard : q ^ (n : ℕ) = p ^ m := by rw [← hn, ← Nat.card_eq_fintype_card, hK]
-  have hqp : q = p := (Nat.Prime.eq_one_or_self_of_dvd hp q
-    (hq_prime.dvd_of_dvd_pow (hcard ▸ dvd_pow_self q n.property.ne'))).resolve_left hq_prime.ne_one
-  subst hqp
-  exact CharP.ringChar_of_prime_eq_zero hq_prime (CharP.cast_eq_zero K q)
-
-lemma neg_one_ne_one_of_odd_prime {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hm : 0 < m)
-    {K : Type*} [Field K] [Finite K] (hK : Nat.card K = p ^ m) :
-    (-1 : K) ≠ 1 := by
-  have hrc : ringChar K = p := ringChar_eq_of_natCard_eq_pow hp hm hK
-  exact Ring.neg_one_ne_one_of_char_ne_two (hrc ▸ hp2)
-
-lemma two_ne_zero_of_odd_prime {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hm : 0 < m)
-    {K : Type*} [Field K] [Finite K] (hK : Nat.card K = p ^ m) :
-    (2 : K) ≠ 0 := by
-  intro h2
-  apply neg_one_ne_one_of_odd_prime hp hp2 hm hK
-  linear_combination -h2
-
-lemma pow_natCard_eq_self_in_field {K : Type*} [Field K] [Finite K] (x : K) :
-    x ^ Nat.card K = x := by
-  let _ : Fintype K := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card]; exact FiniteField.pow_card x
-
-lemma pow_natCard_sub_one_eq_one_in_field {K : Type*} [Field K] [Finite K]
-    {x : K} (hx : x ≠ 0) :
-    x ^ (Nat.card K - 1) = 1 := by
-  let _ : Fintype K := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card]; exact FiniteField.pow_card_sub_one_eq_one x hx
-
-lemma units_pow_natCard_sub_one_eq_one {K : Type*} [Field K] [Finite K] (u : Kˣ) :
-    u ^ (Nat.card K - 1) = 1 :=
-  Units.ext (by
-    rw [Units.val_pow_eq_pow_val, Units.val_one]
-    exact pow_natCard_sub_one_eq_one_in_field u.ne_zero)
-
-lemma pow_eq_pow_of_modEq {K : Type*} [Field K] [Finite K] {a b : ℕ}
-    (ha : 0 < a) (hb : 0 < b) (hmod : a ≡ b [MOD Nat.card K - 1]) (x : K) :
-    x ^ a = x ^ b := by
-  rcases eq_or_ne x 0 with rfl | hx
-  · rw [zero_pow ha.ne', zero_pow hb.ne']
-  · let u : Kˣ := Units.mk0 x hx
-    have hu : u ^ a = u ^ b := by
-      rw [pow_eq_pow_iff_modEq]
-      exact hmod.of_dvd (orderOf_dvd_iff_pow_eq_one.mpr (units_pow_natCard_sub_one_eq_one u))
-    exact (Units.val_pow_eq_pow_val u a).symm.trans
-      ((congrArg Units.val hu).trans (Units.val_pow_eq_pow_val u b))
-
-lemma odd_pow_modEq_one_or_three {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    p ^ k % 4 = 1 ∨ p ^ k % 4 = 3 := by
-  rcases (hp.odd_of_ne_two hp2).pow (n := k) with ⟨t, ht⟩; omega
-
-lemma even_of_padicValNat_two_pos {k : ℕ} (hk : 0 < k) (hv : 0 < padicValNat 2 k) :
-    Even k := by
-  have h2 : 2 ^ 1 ∣ k := (Nat.pow_dvd_iff_le_multiplicity (by decide) hk.ne').mpr
-    (by rw [← Nat.padicValNat_def]; exact hv)
-  rw [pow_one] at h2; exact even_iff_two_dvd.mpr h2
-
-lemma pow_modEq_one_of_even {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk : Even k) :
-    p ^ k ≡ 1 [MOD 4] := by
-  rcases hk with ⟨r, rfl⟩
-  rcases (hp.odd_of_ne_two hp2).pow (n := r) with ⟨t, ht⟩
-  change p ^ (r + r) % 4 = 1 % 4
-  rw [← two_mul, mul_comm 2 r, pow_mul, ht]
-  have : (2 * t + 1) ^ 2 = 4 * (t ^ 2 + t) + 1 := by ring
-  omega
-
-lemma pow_add_one_div_two_mul_two {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    2 * ((p ^ k + 1) / 2) = p ^ k + 1 := by
-  rcases (hp.odd_of_ne_two hp2).pow (n := k) with ⟨t, ht⟩; omega
-
-lemma odd_pow_add_one_div_two_of_modEq_one {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hmod : p ^ k ≡ 1 [MOD 4]) :
-    Odd ((p ^ k + 1) / 2) := by
-  rcases (hp.odd_of_ne_two hp2).pow (n := k) with ⟨t, ht⟩
-  have hm : p ^ k % 4 = 1 := hmod
-  exact ⟨(p ^ k - 1) / 4, by omega⟩
-
-lemma even_pow_add_one_div_two_of_modEq_three {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hmod : p ^ k ≡ 3 [MOD 4]) :
-    Even ((p ^ k + 1) / 2) := by
-  rcases (hp.odd_of_ne_two hp2).pow (n := k) with ⟨t, ht⟩
-  have hm : p ^ k % 4 = 3 := hmod
-  exact ⟨(p ^ k + 1) / 4, by omega⟩
-
-lemma padicValNat_two_eq_zero_of_modEq_three {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hk : 0 < k) (hmod : p ^ k ≡ 3 [MOD 4]) :
-    padicValNat 2 k = 0 := by
-  by_contra hne
-  have h1 : p ^ k % 4 = 1 :=
-    pow_modEq_one_of_even hp hp2 (even_of_padicValNat_two_pos hk (Nat.pos_of_ne_zero hne))
-  have h3 : p ^ k % 4 = 3 := hmod
-  omega
-
-lemma not_isSquare_neg_one_of_modEq_three {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hm : 0 < m) {K : Type*} [Field K] [Finite K] (hK : Nat.card K = p ^ m)
-    (hm3 : p ^ m ≡ 3 [MOD 4]) :
-    ¬ IsSquare (-1 : K) := by
-  rintro ⟨r, hr⟩
-  have hr0 : r ≠ 0 := by rintro rfl; simp at hr
-  have hr2 : r ^ 2 = -1 := by simpa [sq] using hr.symm
-  have hr4 : r ^ 4 = 1 := by calc r ^ 4 = (r ^ 2) ^ 2 := by ring
-    _ = 1 := by rw [hr2]; ring
-  have hflt : r ^ (p ^ m - 1) = 1 := by rw [← hK]; exact pow_natCard_sub_one_eq_one_in_field hr0
-  have hm_val : p ^ m % 4 = 3 := hm3
-  rw [show p ^ m - 1 = 4 * ((p ^ m - 1) / 4) + 2 by omega, pow_add, pow_mul, hr4, one_pow,
-    one_mul, hr2] at hflt
-  exact neg_one_ne_one_of_odd_prime hp hp2 hm hK hflt
-
-private lemma isPcN_pow_inv_iff_of_ne_zero {K : Type*} [Field K] [Finite K] {c : K}
-    (hc0 : c ≠ 0) (hc1 : c ≠ 1) {d e : ℕ} (hd : 0 < d) (he : 0 < e)
-    (hinv : d * e ≡ 1 [MOD Nat.card K - 1]) :
-    IsPcN K c (fun x ↦ x ^ d) ↔ IsPcN K ((c⁻¹) ^ e) (fun x ↦ x ^ e) := by
-  have hpow_de : ∀ z : K, (z ^ d) ^ e = z := fun z ↦ by
-    rw [← pow_mul]; simpa using pow_eq_pow_of_modEq (mul_pos hd he) zero_lt_one hinv z
-  have hpow_ed : ∀ z : K, (z ^ e) ^ d = z := fun z ↦ by
-    rw [← pow_mul, mul_comm]; simpa using pow_eq_pow_of_modEq (mul_pos hd he) zero_lt_one hinv z
-  have hce1 : (c⁻¹) ^ e ≠ 1 := fun h1 ↦ hc1 (inv_eq_one.mp (by
-    have h2 := congrArg (fun z : K ↦ z ^ d) h1; rwa [hpow_ed, one_pow] at h2))
-  have hdir : ∀ {c₀ : K} {d₀ e₀ : ℕ}, c₀ ≠ 0 → c₀ ≠ 1 →
-      (∀ z : K, (z ^ d₀) ^ e₀ = z) → (∀ z : K, (z ^ e₀) ^ d₀ = z) →
-      IsPcN K c₀ (fun x ↦ x ^ d₀) → IsPcN K ((c₀⁻¹) ^ e₀) (fun x ↦ x ^ e₀) := by
-    intro c₀ d₀ e₀ hc₀0 hc₀1 hde hed hpcn
-    have hce₀1 : (c₀⁻¹) ^ e₀ ≠ 1 := fun h1 ↦ hc₀1 (inv_eq_one.mp (by
-      have h2 := congrArg (fun z : K ↦ z ^ d₀) h1; rwa [hed, one_pow] at h2))
-    rw [isPcN_iff_forall_existsUnique hc₀1] at hpcn
-    rw [isPcN_iff_forall_existsUnique hce₀1]
-    intro a b
-    obtain ⟨x₀, hx₀, huniq⟩ := hpcn b a
-    refine ⟨c₀ * x₀ ^ d₀, ?_, ?_⟩
-    · simp only [cDeriv_apply] at hx₀ ⊢
-      have hsub : (x₀ + b) ^ d₀ - a = c₀ * x₀ ^ d₀ := by linear_combination hx₀
-      rw [← hsub, sub_add_cancel, hde, hsub, ← mul_pow, inv_mul_cancel_left₀ hc₀0, hde]; ring
-    · intro y hy
-      simp only [cDeriv_apply] at hy
-      have hx : cDeriv K c₀ (fun z ↦ z ^ d₀) b ((c₀⁻¹) ^ e₀ * y ^ e₀) = a := by
-        simp only [cDeriv_apply]
-        have hxa : (c₀⁻¹) ^ e₀ * y ^ e₀ + b = (y + a) ^ e₀ := by linear_combination -hy
-        rw [hxa, hed, mul_pow, hed, hed, mul_inv_cancel_left₀ hc₀0]; ring
-      have h1 := congrArg (fun z : K ↦ c₀ * z ^ d₀) (huniq _ hx)
-      rwa [mul_pow, hed, hed, mul_inv_cancel_left₀ hc₀0] at h1
-  refine ⟨hdir hc0 hc1 hpow_de hpow_ed, fun h ↦ ?_⟩
-  have hce0 : (c⁻¹) ^ e ≠ 0 := pow_ne_zero e (inv_ne_zero hc0)
-  have hcc : (((c⁻¹) ^ e)⁻¹) ^ d = c := by
-    rw [← inv_pow, inv_inv, hpow_ed]
-  simpa only [hcc] using hdir hce0 hce1 hpow_ed hpow_de h
-
-/-- Quadratic extension `AdjoinRoot (X ^ 2 - C ω)` attached to a non-square `ω : K`. -/
-abbrev QuadExt {K : Type*} [Field K] (ω : K) : Type _ :=
-  AdjoinRoot (Polynomial.X ^ 2 - Polynomial.C ω : K[X])
-
-lemma irreducible_X_sq_sub_C {K : Type*} [Field K] {ω : K} (hω : ¬ IsSquare ω) :
-    Irreducible (Polynomial.X ^ 2 - Polynomial.C ω : K[X]) := by
-  have hmonic : (Polynomial.X ^ 2 - Polynomial.C ω : K[X]).Monic := by
-    rw [sub_eq_add_neg, ← Polynomial.C_neg]
-    exact Polynomial.monic_X_pow_add_C (-ω) two_ne_zero
-  have hdeg : (Polynomial.X ^ 2 - Polynomial.C ω : K[X]).natDegree = 2 := by
-    rw [sub_eq_add_neg, ← Polynomial.C_neg]
-    exact Polynomial.natDegree_X_pow_add_C
-  refine ⟨fun hu ↦ by have := Polynomial.natDegree_eq_zero_of_isUnit hu; omega, fun p q hpq ↦ ?_⟩
-  have hp0 : p ≠ 0 := by rintro rfl; simp [hpq] at hmonic
-  have hq0 : q ≠ 0 := by rintro rfl; simp [hpq] at hmonic
-  have hsum : p.natDegree + q.natDegree = 2 := by
-    rw [← Polynomial.natDegree_mul hp0 hq0, ← hpq, hdeg]
-  rcases Nat.eq_zero_or_pos p.natDegree with hp_deg | _
-  · left; rw [Polynomial.isUnit_iff]
-    refine ⟨p.coeff 0, isUnit_iff_ne_zero.mpr fun h0 ↦ hp0 (by
-      rw [Polynomial.eq_C_of_natDegree_eq_zero hp_deg, h0, map_zero]),
-      (Polynomial.eq_C_of_natDegree_eq_zero hp_deg).symm⟩
-  · rcases Nat.eq_zero_or_pos q.natDegree with hq_deg | _
-    · right; rw [Polynomial.isUnit_iff]
-      refine ⟨q.coeff 0, isUnit_iff_ne_zero.mpr fun h0 ↦ hq0 (by
-        rw [Polynomial.eq_C_of_natDegree_eq_zero hq_deg, h0, map_zero]),
-        (Polynomial.eq_C_of_natDegree_eq_zero hq_deg).symm⟩
-    · exfalso
-      have hp1 : p.natDegree = 1 := by omega
-      have hp_form := Polynomial.eq_X_add_C_of_natDegree_le_one hp1.le
-      have ha_ne : p.coeff 1 ≠ 0 := fun h0 ↦ by
-        rw [hp_form, h0, map_zero, zero_mul, zero_add] at hp1; simp at hp1
-      let r : K := -p.coeff 0 / p.coeff 1
-      have hpr : p.eval r = 0 := by
-        rw [hp_form]
-        simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
-          Polynomial.eval_X, r]
-        field_simp [ha_ne]; ring
-      have hfr : (Polynomial.X ^ 2 - Polynomial.C ω : K[X]).eval r = 0 := by
-        rw [hpq, Polynomial.eval_mul, hpr, zero_mul]
-      simp only [Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X,
-        Polynomial.eval_C, sub_eq_zero] at hfr
-      exact hω ⟨r, by rw [← sq, hfr]⟩
-
-lemma exists_not_isSquare_of_odd_prime {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hm : 0 < m)
-    {K : Type*} [Field K] [Finite K] (hK : Nat.card K = p ^ m) :
-    ∃ ω : K, ¬ IsSquare ω := by
-  by_contra hall
-  push Not at hall
-  have hsurj : Function.Surjective (fun x : K ↦ x ^ 2) := fun ω ↦ by
-    obtain ⟨r, hr⟩ := hall ω; exact ⟨r, by dsimp only; rw [sq, hr]⟩
-  exact neg_one_ne_one_of_odd_prime hp hp2 hm hK
-    ((Finite.injective_iff_surjective.symm.mp hsurj) (by ring : (-1 : K) ^ 2 = (1 : K) ^ 2))
-
-lemma quadExt_natCard {K : Type*} [Field K] [Finite K] {ω : K} (hω : ¬ IsSquare ω) :
-    @Nat.card (QuadExt ω) = (Nat.card K) ^ 2 := by
-  have : Fact (Irreducible (Polynomial.X ^ 2 - Polynomial.C ω : K[X])) :=
-    ⟨irreducible_X_sq_sub_C hω⟩
-  have hmonic : (Polynomial.X ^ 2 - Polynomial.C ω : K[X]).Monic := by
-    rw [sub_eq_add_neg, ← Polynomial.C_neg]; exact Polynomial.monic_X_pow_add_C (-ω) two_ne_zero
-  have hdeg : (Polynomial.X ^ 2 - Polynomial.C ω : K[X]).natDegree = 2 := by
-    rw [sub_eq_add_neg, ← Polynomial.C_neg]; exact Polynomial.natDegree_X_pow_add_C
-  have hfin : Module.finrank K (QuadExt ω) = 2 := by
-    rw [(AdjoinRoot.powerBasis' hmonic).finrank]; simp [AdjoinRoot.powerBasis', hdeg]
-  have : Module.Finite K (QuadExt ω) := (AdjoinRoot.powerBasis' hmonic).finite
-  have : Finite (QuadExt ω) := Module.finite_of_finite K
-  rw [Module.natCard_eq_pow_finrank (K := K) (V := QuadExt ω), hfin]
-
-lemma quadExt_isSquare_algebraMap {K : Type*} [Field K] [Finite K] {ω : K}
-    (hω : ¬ IsSquare ω) (x : K) :
-    @IsSquare (QuadExt ω) _ (algebraMap K (QuadExt ω) x) := by
-  have : Fact (Irreducible (Polynomial.X ^ 2 - Polynomial.C ω : K[X])) :=
-    ⟨irreducible_X_sq_sub_C hω⟩
-  have hmonic : (Polynomial.X ^ 2 - Polynomial.C ω : K[X]).Monic := by
-    rw [sub_eq_add_neg, ← Polynomial.C_neg]; exact Polynomial.monic_X_pow_add_C (-ω) two_ne_zero
-  have hdeg : (Polynomial.X ^ 2 - Polynomial.C ω : K[X]).natDegree = 2 := by
-    rw [sub_eq_add_neg, ← Polynomial.C_neg]; exact Polynomial.natDegree_X_pow_add_C
-  have hfin : Module.finrank K (QuadExt ω) = 2 := by
-    rw [(AdjoinRoot.powerBasis' hmonic).finrank]; simp [AdjoinRoot.powerBasis', hdeg]
-  have : Module.Finite K (QuadExt ω) := (AdjoinRoot.powerBasis' hmonic).finite
-  have : Finite (QuadExt ω) := Module.finite_of_finite K
-  exact FiniteField.isSquare_algebraMap_of_two_dvd_finrank ⟨1, hfin⟩ x
-
-lemma frobenius_pow_add_sub_helpers {p k : ℕ} (hp : p.Prime)
-    {E : Type*} [Field E] [CharP E p] (a b : E) :
-    (a + b) ^ (p ^ k + 1) + (a - b) ^ (p ^ k + 1) =
-      2 * (a ^ (p ^ k + 1) + b ^ (p ^ k + 1)) ∧
-    (a + b) ^ (p ^ k + 1) - (a - b) ^ (p ^ k + 1) =
-      2 * (a ^ (p ^ k) * b + a * b ^ (p ^ k)) := by
-  have : ExpChar E p := ExpChar.prime hp
-  have h1 : (a + b) ^ (p ^ k + 1) = (a ^ (p ^ k) + b ^ (p ^ k)) * (a + b) := by
-    rw [pow_succ, add_pow_expChar_pow]
-  have h2 : (a - b) ^ (p ^ k + 1) = (a ^ (p ^ k) - b ^ (p ^ k)) * (a - b) := by
-    rw [pow_succ, sub_pow_expChar_pow]
-  rw [h1, h2]
-  refine ⟨by ring, by ring⟩
-
-lemma two_pow_add_one_eq_four {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {E : Type*} [Field E] [CharP E p] :
-    (2 : E) ^ (p ^ k + 1) = 4 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h2_ne : (2 : ZMod p) ≠ 0 := fun h0 ↦ by
-    obtain ⟨t, ht⟩ := (ZMod.natCast_eq_zero_iff 2 p).mp h0
-    have hdvd : p ∣ 2 := ⟨t, ht⟩
-    have := Nat.le_of_dvd zero_lt_two hdvd
-    have := hp.two_le
-    exact hp2 (by omega)
-  have hflt : (2 : ZMod p) ^ (p - 1) = 1 := ZMod.pow_card_sub_one_eq_one h2_ne
-  have hpk : (2 : ZMod p) ^ (p ^ k) = 2 := by
-    induction k with
-    | zero => simp
-    | succ n ih =>
-      rw [pow_succ, pow_mul, ih]
-      calc (2 : ZMod p) ^ p = (2 : ZMod p) ^ (p - 1 + 1) := by rw [Nat.sub_add_cancel hp.pos]
-        _ = (2 : ZMod p) ^ (p - 1) * 2 := pow_succ _ _
-        _ = 2 := by rw [hflt, one_mul]
-  have h4 : (2 : ZMod p) ^ (p ^ k + 1) = 4 := by rw [pow_succ, hpk]; norm_num
-  have hcast := congrArg (ZMod.castHom (dvd_refl p) E) h4
-  simpa only [map_pow, map_ofNat] using hcast
-
-end Helpers
-
-/-!
-### 2. Half-power monomials $x^{(p^k + 1)/2}$
+### 1. Half-power monomials $x^{(p^k + 1)/2}$
 -/
 
 section HalfPowerMonomial
@@ -449,6 +180,22 @@ private lemma eq_neg_one_of_add_inv_eq_neg_two {E : Type*} [Field E] {A B : E}
     linear_combination A ^ 2 * hsum - A * hinv
   exact add_eq_zero_iff_eq_neg.mp (sq_eq_zero_iff.mp ((mul_eq_zero.mp hmul).resolve_left hA))
 
+private lemma quadExt_props {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hm : 0 < m)
+    {K : Type*} [Field K] [Finite K] (hK : Nat.card K = p ^ m) {ω : K} (hω : ¬ IsSquare ω)
+    [Fact (Irreducible (Polynomial.X ^ 2 - Polynomial.C ω : K[X]))] :
+    Nat.card (QuadExt ω) = p ^ (m * 2) ∧ Finite (QuadExt ω) ∧ CharP (QuadExt ω) p ∧
+      (2 : QuadExt ω) ≠ 0 ∧ (-1 : QuadExt ω) ≠ 1 := by
+  have hcardE : Nat.card (QuadExt ω) = p ^ (m * 2) := by rw [quadExt_natCard hω, hK, ← pow_mul]
+  have hfin : Finite (QuadExt ω) :=
+    Nat.finite_of_card_ne_zero (by rw [hcardE]; exact pow_ne_zero _ hp.ne_zero)
+  have hrcE : ringChar (QuadExt ω) = p := ringChar_eq_of_natCard_eq_pow hp (by omega) hcardE
+  have hcp : CharP (QuadExt ω) p := by
+    have hc : CharP (QuadExt ω) (ringChar (QuadExt ω)) := inferInstance
+    rwa [hrcE] at hc
+  have h2E : (2 : QuadExt ω) ≠ 0 := two_ne_zero_of_odd_prime hp hp2 (by omega) hcardE
+  have hm1 : (-1 : QuadExt ω) ≠ 1 := neg_one_ne_one_of_odd_prime hp hp2 (by omega) hcardE
+  exact ⟨hcardE, hfin, hcp, h2E, hm1⟩
+
 private lemma exists_quadExt_unit_witness {p k m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hm : 0 < m) {K : Type*} [Field K] [Finite K] (hK : Nat.card K = p ^ m)
     {ω : K} (hω : ¬ IsSquare ω)
@@ -463,13 +210,7 @@ private lemma exists_quadExt_unit_witness {p k m : ℕ} (hp : p.Prime) (hp2 : p 
   let E := QuadExt ω
   set e := (p ^ k + 1) / 2
   have he_mul : 2 * e = p ^ k + 1 := pow_add_one_div_two_mul_two hp hp2
-  have hcardE : Nat.card E = p ^ (m * 2) := by rw [quadExt_natCard hω, hK, ← pow_mul]
-  have : Finite E := Nat.finite_of_card_ne_zero (by rw [hcardE]; exact pow_ne_zero _ hp.ne_zero)
-  have hrcE : ringChar E = p := ringChar_eq_of_natCard_eq_pow hp (by omega) hcardE
-  have : CharP E p := by
-    have hcp : CharP E (ringChar E) := inferInstance
-    rwa [hrcE] at hcp
-  have h2E : (2 : E) ≠ 0 := two_ne_zero_of_odd_prime hp hp2 (by omega) hcardE
+  obtain ⟨_, _, _, h2E, _⟩ := quadExt_props hp hp2 hm hK hω
   have h4E : (4 : E) ≠ 0 := by
     intro h4; apply h2E
     have hmul : (2 : E) * 2 = 0 := by linear_combination h4
@@ -622,13 +363,7 @@ theorem half_pow_add_one_isPcN_of_lt {p k m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   have : Fact (Irreducible (Polynomial.X ^ 2 - Polynomial.C ω : K[X])) :=
     ⟨irreducible_X_sq_sub_C hω⟩
   let E := QuadExt ω
-  have hcardE : Nat.card E = p ^ (m * 2) := by rw [quadExt_natCard hω, hK, ← pow_mul]
-  have : Finite E := Nat.finite_of_card_ne_zero (by rw [hcardE]; exact pow_ne_zero _ hp.ne_zero)
-  have hrcE : ringChar E = p := ringChar_eq_of_natCard_eq_pow hp (by omega) hcardE
-  have : CharP E p := by
-    have hcp : CharP E (ringChar E) := inferInstance
-    rwa [hrcE] at hcp
-  have h2E : (2 : E) ≠ 0 := two_ne_zero_of_odd_prime hp hp2 (by omega) hcardE
+  obtain ⟨_, _, _, h2E, _⟩ := quadExt_props hp hp2 hm hK hω
   have hgcd_sub : Nat.gcd (p ^ k + 1) (2 * (p ^ m - 1)) = 2 := by
     rw [← he_mul, Nat.gcd_mul_left]
     have hc := Nat.gcd_pow_add_one_div_two_pow_sub_one_of_modEq_one hp hp2 hk hm hk1
@@ -936,162 +671,8 @@ private lemma pow_half_eq_neg_of_not_isSquare {q : ℕ} (hq_odd : Odd q) {F : Ty
   have heul : z ^ (Nat.card F / 2) = -1 := TauCeti.FiniteField.pow_card_div_two_eq_neg_one hz
   rw [hF] at heul; rw [he, pow_succ, heul, neg_one_mul]
 
-private lemma bool_eq_of_ite_neg {F : Type*} [Field F] {x : F} (hx : x ≠ 0) (h2 : (2 : F) ≠ 0)
-    {b₁ b₂ : Bool} (h : (if b₁ then -x else x) = (if b₂ then -x else x)) :
-    b₁ = b₂ := by
-  cases b₁ <;> cases b₂ <;> simp only [Bool.false_eq_true, ↓reduceIte] at h
-  · rfl
-  · exact absurd ((mul_eq_zero.mp (by linear_combination h : (2 : F) * x = 0)).resolve_right hx) h2
-  · exact absurd ((mul_eq_zero.mp (by linear_combination -h : (2 : F) * x = 0)).resolve_right hx) h2
-  · rfl
-
-private lemma exists_isSquare_not_isSquare_add_one {p d : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hd : 0 < d) (hd1 : p ^ d ≡ 1 [MOD 4]) {F : Type*} [Field F] [Finite F]
-    (hF : Nat.card F = p ^ d) :
-    ∃ x₀ : F, x₀ ≠ 0 ∧ IsSquare x₀ ∧ ¬ IsSquare (x₀ + 1) := by
-  classical
-  let _ : Fintype F := Fintype.ofFinite F
-  set q := p ^ d
-  have hq_mod : q % 4 = 1 := hd1
-  have hp3 : 3 ≤ p := by have := hp.two_le; omega
-  have hq_ge3 : 3 ≤ q := hp3.trans ((pow_one p).symm.trans_le (Nat.pow_le_pow_right hp.pos hd))
-  have hq_ge5 : 5 ≤ q := by omega
-  have h2F : (2 : F) ≠ 0 := two_ne_zero_of_odd_prime hp hp2 hd hF
-  have hm1_sq : IsSquare (-1 : F) := by
-    have hdvd2 : 2 ∣ Nat.card F - 1 := by rw [hF]; omega
-    have hev : Even ((Nat.card F - 1) / 2) := by rw [hF]; exact ⟨(q - 1) / 4, by omega⟩
-    obtain ⟨r, hr⟩ := (TauCeti.FiniteField.exists_pow_eq_iff_pow_card_sub_one_div_eq_one
-      hdvd2 (neg_ne_zero.mpr one_ne_zero)).mpr hev.neg_one_pow
-    exact ⟨r, by rw [← sq, hr]⟩
-  have hcardUnits : Fintype.card Fˣ = q - 1 := by
-    rw [Fintype.card_units, ← Nat.card_eq_fintype_card, hF]
-  let S : Finset F := Finset.univ.filter fun x : F ↦ x ≠ 0 ∧ IsSquare x
-  have hS_card : 2 * S.card = q - 1 := by
-    have hex_u : ∀ s : S, ∃ u : Fˣ, (u : F) ^ 2 = s.1 := by
-      rintro ⟨x, hx⟩
-      obtain ⟨hx0, r, hr⟩ := (Finset.mem_filter.mp hx).2
-      exact ⟨Units.mk0 r (fun h0 ↦ hx0 (by rw [hr, h0, mul_zero])), by simp [sq, hr]⟩
-    let r : S → Fˣ := fun s ↦ (hex_u s).choose
-    have hr_sq : ∀ s : S, (r s : F) ^ 2 = s.1 := fun s ↦ (hex_u s).choose_spec
-    let g : S × Bool → Fˣ := fun sb ↦ if sb.2 then -r sb.1 else r sb.1
-    have hg_bij : Function.Bijective g := by
-      refine ⟨fun ⟨s₁, b₁⟩ ⟨s₂, b₂⟩ h ↦ ?_, fun u ↦ ?_⟩
-      · have hsq : (g (s₁, b₁) : F) ^ 2 = (g (s₂, b₂) : F) ^ 2 := by rw [congrArg Units.val h]
-        have hs12 : s₁ = s₂ := Subtype.ext (by
-          rw [← hr_sq s₁, ← hr_sq s₂]
-          cases b₁ <;> cases b₂ <;>
-            simp only [g, Bool.false_eq_true, ↓reduceIte, Units.val_neg, neg_sq] at hsq ⊢ <;>
-            exact hsq)
-        subst hs12
-        have hv := congrArg Units.val h
-        simp only [g, apply_ite Units.val, Units.val_neg] at hv
-        exact Prod.ext rfl (bool_eq_of_ite_neg (r s₁).ne_zero h2F hv)
-      · let s : S := ⟨(u : F) ^ 2, Finset.mem_filter.mpr
-          ⟨Finset.mem_univ _, pow_ne_zero 2 u.ne_zero, ⟨u, sq _⟩⟩⟩
-        rcases sq_eq_sq_iff_eq_or_eq_neg.mp (hr_sq s) with hu_eq | hu_neg
-        · exact ⟨(s, false), Units.ext (by simpa [g] using hu_eq)⟩
-        · exact ⟨(s, true), Units.ext (by
-            simp only [g, ↓reduceIte, Units.val_neg]; linear_combination -hu_neg)⟩
-    have hcard_eq := Fintype.card_of_bijective hg_bij
-    rw [Fintype.card_prod, Fintype.card_coe, Fintype.card_bool, hcardUnits, mul_comm] at hcard_eq
-    exact hcard_eq
-  by_contra hall
-  push Not at hall
-  let P : Finset (F × F) := Finset.univ.filter fun uv : F × F ↦ uv.1 ^ 2 - uv.2 ^ 2 = 1
-  have hP_card : P.card = q - 1 := by
-    have hu_sub : ∀ t : Fˣ,
-        ((t : F) + ((t⁻¹ : Fˣ) : F)) / 2 - (((t⁻¹ : Fˣ) : F) - (t : F)) / 2 = (t : F) := by
-      intro t; apply mul_left_cancel₀ h2F
-      rw [mul_sub, mul_div_cancel₀ _ h2F, mul_div_cancel₀ _ h2F]; ring
-    have hu_add : ∀ t : Fˣ,
-        ((t : F) + ((t⁻¹ : Fˣ) : F)) / 2 + (((t⁻¹ : Fˣ) : F) - (t : F)) / 2 =
-          ((t⁻¹ : Fˣ) : F) := by
-      intro t; apply mul_left_cancel₀ h2F
-      rw [mul_add, mul_div_cancel₀ _ h2F, mul_div_cancel₀ _ h2F]; ring
-    let h : Fˣ → P := fun t ↦
-      ⟨(((t : F) + ((t⁻¹ : Fˣ) : F)) / 2, (((t⁻¹ : Fˣ) : F) - (t : F)) / 2),
-        Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
-          have hdiff : (((t : F) + ((t⁻¹ : Fˣ) : F)) / 2) ^ 2 -
-              ((((t⁻¹ : Fˣ) : F) - (t : F)) / 2) ^ 2 =
-              (((t : F) + ((t⁻¹ : Fˣ) : F)) / 2 - (((t⁻¹ : Fˣ) : F) - (t : F)) / 2) *
-              (((t : F) + ((t⁻¹ : Fˣ) : F)) / 2 + (((t⁻¹ : Fˣ) : F) - (t : F)) / 2) := by ring
-          rw [hdiff, hu_sub, hu_add, Units.mul_inv]⟩⟩
-    have hh_bij : Function.Bijective h := by
-      refine ⟨fun t₁ t₂ ht ↦ ?_, fun ⟨⟨u, v⟩, huv⟩ ↦ ?_⟩
-      · have hp1 := congrArg (fun p : P ↦ p.1.1 - p.1.2) ht
-        dsimp only [h] at hp1; rw [hu_sub t₁, hu_sub t₂] at hp1; exact Units.ext hp1
-      · have hprod : (u - v) * (u + v) = 1 := by
-          linear_combination (Finset.mem_filter.mp huv).2
-        have hne : u - v ≠ 0 := left_ne_zero_of_mul_eq_one hprod
-        let t : Fˣ := Units.mk0 (u - v) hne
-        have ht_inv : ((t⁻¹ : Fˣ) : F) = u + v := by
-          apply mul_left_cancel₀ hne
-          change (t : F) * ((t⁻¹ : Fˣ) : F) = (u - v) * (u + v)
-          rw [Units.mul_inv, hprod]
-        refine ⟨t, Subtype.ext (Prod.ext ?_ ?_)⟩
-        · change ((t : F) + ((t⁻¹ : Fˣ) : F)) / 2 = u
-          rw [show (t : F) = u - v from rfl, ht_inv]; field_simp [h2F]; ring
-        · change (((t⁻¹ : Fˣ) : F) - (t : F)) / 2 = v
-          rw [show (t : F) = u - v from rfl, ht_inv]; field_simp [h2F]; ring
-    have hcard_eq := Fintype.card_of_bijective hh_bij
-    rw [Fintype.card_coe, hcardUnits] at hcard_eq; exact hcard_eq.symm
-  obtain ⟨r, hr⟩ := hm1_sq
-  have hr2 : r ^ 2 = -1 := by rw [sq, ← hr]
-  have hr0 : r ≠ 0 := by rintro rfl; simp at hr2
-  let S' := S.erase (-1)
-  have hS'_card : S'.card = S.card - 1 := Finset.card_erase_of_mem
-    (Finset.mem_filter.mpr ⟨Finset.mem_univ _, neg_ne_zero.mpr one_ne_zero, ⟨r, hr⟩⟩)
-  have hex_uv : ∀ s : S', ∃ uv : F × F, uv.1 ^ 2 = s.1 + 1 ∧ uv.2 ^ 2 = s.1 := by
-    rintro ⟨x, hx⟩
-    have hx_s := (Finset.mem_filter.mp (Finset.mem_erase.mp hx).2).2
-    obtain ⟨v, hv⟩ := hx_s.2
-    obtain ⟨u, hu⟩ := hall x hx_s.1 hx_s.2
-    exact ⟨(u, v), by rw [sq, ← hu], by rw [sq, ← hv]⟩
-  let uOf : S' → F := fun s ↦ (hex_uv s).choose.1
-  let vOf : S' → F := fun s ↦ (hex_uv s).choose.2
-  have huOf_sq : ∀ s : S', uOf s ^ 2 = s.1 + 1 := fun s ↦ (hex_uv s).choose_spec.1
-  have hvOf_sq : ∀ s : S', vOf s ^ 2 = s.1 := fun s ↦ (hex_uv s).choose_spec.2
-  have huOf_ne : ∀ s : S', uOf s ≠ 0 := fun s h0 ↦ by
-    have hsq := huOf_sq s; rw [h0] at hsq
-    exact (Finset.mem_erase.mp s.2).1 (by linear_combination -hsq)
-  have hvOf_ne : ∀ s : S', vOf s ≠ 0 := fun s h0 ↦ by
-    have hsq := hvOf_sq s; rw [h0] at hsq
-    exact (Finset.mem_filter.mp (Finset.mem_erase.mp s.2).2).2.1 (by linear_combination -hsq)
-  let Φ : Bool ⊕ (S' × (Bool × Bool)) → P := fun z ↦
-    match z with
-    | Sum.inl b => ⟨(0, if b then -r else r),
-        Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
-          cases b <;> simp only [↓reduceIte, Bool.false_eq_true] <;> linear_combination -hr2⟩⟩
-    | Sum.inr (s, (bu, bv)) =>
-      ⟨(if bu then -uOf s else uOf s, if bv then -vOf s else vOf s),
-        Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
-          have h1 : (if bu then -uOf s else uOf s) ^ 2 = s.1 + 1 := by cases bu <;> simp [huOf_sq]
-          have h2 : (if bv then -vOf s else vOf s) ^ 2 = s.1 := by cases bv <;> simp [hvOf_sq]
-          dsimp only; rw [h1, h2]; ring⟩⟩
-  have hΦ_inj : Function.Injective Φ := by
-    intro z₁ z₂ hz
-    obtain ⟨h1, h2⟩ := Prod.mk.inj (congrArg Subtype.val hz)
-    have hite_ne : ∀ {x : F} (hx : x ≠ 0) (b : Bool), (if b then -x else x) ≠ 0 := by
-      intro x hx b; cases b <;> simp [hx]
-    rcases z₁ with b₁ | ⟨s₁, bu₁, bv₁⟩ <;> rcases z₂ with b₂ | ⟨s₂, bu₂, bv₂⟩ <;>
-      simp only [Φ] at h1 h2
-    · rw [bool_eq_of_ite_neg hr0 h2F h2]
-    · exact absurd h1.symm (hite_ne (huOf_ne s₂) bu₂)
-    · exact absurd h1 (hite_ne (huOf_ne s₁) bu₁)
-    · have hs12 : s₁ = s₂ := Subtype.ext (by
-        rw [← hvOf_sq s₁, ← hvOf_sq s₂]
-        have hv_sq := congrArg (fun x : F ↦ x ^ 2) h2
-        cases bv₁ <;> cases bv₂ <;>
-          simp only [Bool.false_eq_true, ↓reduceIte, neg_sq] at hv_sq ⊢ <;> exact hv_sq)
-      subst hs12
-      rw [bool_eq_of_ite_neg (huOf_ne s₁) h2F h1, bool_eq_of_ite_neg (hvOf_ne s₁) h2F h2]
-  have hle_card := Fintype.card_le_of_injective Φ hΦ_inj
-  simp only [Fintype.card_sum, Fintype.card_bool, Fintype.card_prod, Fintype.card_coe, hS'_card,
-    hP_card] at hle_card
-  omega
-
 /-- **Sharp $(-1)$-$\mathrm{PcN}$ characterization for $F(x) = x^{(p^k + 1)/2}$ (repaired
-Section 2, Lemma 3 `\label{lem:pk+1div2}`, `arXiv:2104.12942v1`)**:
+Section 2, Lemma 3, `arXiv:2104.12942v1`)**:
 For an odd prime $p$ and positive integers $k, m$, the half-power monomial $F(x) = x^{(p^k + 1)/2}$
 is $(-1)$-$\mathrm{PcN}$ over any finite field $K$ of cardinality $p^m$ if and only if
 $v_2(m) < v_2(k)$. -/
@@ -1192,13 +773,47 @@ theorem half_pow_add_one_isPcN_iff {p k m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       rw [isPcN_iff_forall_bijective hc1] at hpcn
       exact hne_K ((hpcn 1).1 (hderiv_x₀.trans hderiv_m1.symm))
 
+private lemma exists_odd_mul_pow_add_one {p a d : ℕ} (hp : Odd p) (hdvd : d ∣ a)
+    (hq : Odd (a / d)) :
+    ∃ q : ℕ, p ^ a + 1 = (p ^ d + 1) * q ∧ Odd q := by
+  obtain ⟨r, hr⟩ := hq
+  have ha : a = d * (2 * r + 1) := by rw [← hr, Nat.mul_div_cancel' hdvd]
+  rw [ha, pow_mul]
+  set x := p ^ d
+  have hx_odd : Odd x := hp.pow
+  have hx_pos : 1 ≤ x := hx_odd.pos
+  clear hr ha
+  induction r with
+  | zero => exact ⟨1, by ring, odd_one⟩
+  | succ n ih =>
+    obtain ⟨q, hq_eq, hq_odd⟩ := ih
+    have hq_pos : 1 ≤ q := hq_odd.pos
+    have hge : x - 1 ≤ x ^ 2 * q := by
+      have h1 : x ≤ x ^ 2 := by nlinarith
+      have h2 : x ^ 2 ≤ x ^ 2 * q := Nat.le_mul_of_pos_right _ hq_pos
+      omega
+    refine ⟨x ^ 2 * q - (x - 1), ?_, ?_⟩
+    · zify [hx_pos, hge]
+      have hq_z : (x : ℤ) ^ (2 * n + 1) + 1 = ((x : ℤ) + 1) * (q : ℤ) := by exact_mod_cast hq_eq
+      rw [show 2 * (n + 1) + 1 = 2 * n + 1 + 2 by ring, pow_add,
+        show (x : ℤ) ^ (2 * n + 1) = ((x : ℤ) + 1) * (q : ℤ) - 1 by linear_combination hq_z]
+      ring
+    · obtain ⟨u, hu⟩ := hx_odd
+      obtain ⟨v, hv⟩ := hq_odd
+      refine ⟨(2 * u + 1) ^ 2 * v + 2 * u ^ 2 + u, ?_⟩
+      zify [hx_pos, hge]
+      have hu_z : (x : ℤ) = 2 * u + 1 := by exact_mod_cast hu
+      have hv_z : (q : ℤ) = 2 * v + 1 := by exact_mod_cast hv
+      rw [hu_z, hv_z]
+      ring
+
 private lemma gcd_pow_add_one_two_mul_pow_add_one_dvd {p k m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hk : 0 < k) (hm : 0 < m) (hlt : padicValNat 2 k < padicValNat 2 m) :
+    (hk : 0 < k) (_hm : 0 < m) (hle : padicValNat 2 k ≤ padicValNat 2 m) :
     Nat.gcd (p ^ k + 1) (2 * (p ^ m + 1)) ∣ p ^ Nat.gcd k m + 1 := by
   have hp_odd : Odd p := hp.odd_of_ne_two hp2
   have hp1 : 1 ≤ p := hp.one_lt.le
   set g := Nat.gcd k m
-  have hq_odd : Odd (k / g) := odd_div_gcd_of_padicValNat_le hk hlt.le
+  have hq_odd : Odd (k / g) := odd_div_gcd_of_padicValNat_le hk hle
   set G := Nat.gcd (p ^ k + 1) (2 * (p ^ m + 1))
   have hG_2g : G ∣ 2 * (p ^ (2 * g) - 1) := by
     have hmul : G ∣ Nat.gcd (2 * (p ^ (2 * k) - 1)) (2 * (p ^ (2 * m) - 1)) := by
@@ -1213,7 +828,6 @@ private lemma gcd_pow_add_one_two_mul_pow_add_one_dvd {p k m : ℕ} (hp : p.Prim
         rw [mul_comm 2 m, pow_mul, hsq, Nat.add_sub_cancel]; ring
     rwa [Nat.gcd_mul_left, Nat.pow_sub_one_gcd_pow_sub_one, Nat.gcd_mul_left] at hmul
   obtain ⟨t, ht⟩ := hp_odd.pow (n := g)
-  have ht' : p ^ g = 2 * t + 1 := ht
   have hG_8 : G ∣ 8 * (p ^ g + 1) := by
     have hsub : p ^ g - 1 = 2 * t := by omega
     have hfac : 2 * (p ^ (2 * g) - 1) = (4 * (p ^ g + 1)) * t := by
@@ -1237,81 +851,61 @@ private lemma gcd_pow_add_one_two_mul_pow_add_one_dvd {p k m : ℕ} (hp : p.Prim
     exact dvd_trans hG_mul (by
       rw [show 8 * (p ^ g + 1) = (4 * (p ^ g + 1)) * 2 by ring]
       exact Nat.mul_dvd_mul_left _ hgcd_Gt)
-  have h2dvd_G : 2 ∣ G := by
-    refine Nat.dvd_gcd ?_ (dvd_mul_right 2 _)
-    rcases hp_odd.pow (n := k) with ⟨tk, htk⟩; exact ⟨tk + 1, by omega⟩
-  obtain ⟨s, hs⟩ := h2dvd_G
-  have hm1 : p ^ m ≡ 1 [MOD 4] :=
-    pow_modEq_one_of_even hp hp2 (even_of_padicValNat_two_pos hm (by omega))
-  have hnot8_G : ¬ 8 ∣ G := by
-    intro h8
-    have h8m : 8 ∣ 2 * (p ^ m + 1) := dvd_trans h8 (Nat.gcd_dvd_right _ _)
-    have hm_val : p ^ m % 4 = 1 := hm1
-    omega
-  rcases Nat.even_or_odd t with ⟨u, rfl⟩ | ⟨u, rfl⟩
-  · have hg1 : p ^ g % 4 = 1 := by omega
-    have hk1 : p ^ k % 4 = 1 := by
-      obtain ⟨r, hr⟩ := hq_odd
-      have hk_eq : k = g * (2 * r + 1) := by rw [← hr, Nat.mul_div_cancel' (Nat.gcd_dvd_left k m)]
-      rw [hk_eq, pow_mul, Nat.pow_mod, hg1]; norm_num
-    have hnot2_s : ¬ 2 ∣ s := by
-      intro h2s
-      have h4G : 4 ∣ G := by rw [hs]; exact Nat.mul_dvd_mul_left 2 h2s
-      have h4k : 4 ∣ p ^ k + 1 := dvd_trans h4G (Nat.gcd_dvd_left _ _)
-      omega
-    have hpg : p ^ g + 1 = 2 * (2 * u + 1) := by omega
-    have hs_dvd : s ∣ 8 * (2 * u + 1) := by
-      rw [hs, hpg] at hG_8
-      exact Nat.dvd_of_mul_dvd_mul_left zero_lt_two (by convert hG_8 using 1; ring)
-    have hcop_s : Nat.Coprime s 8 :=
-      (Nat.Coprime.pow_left 3 ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hnot2_s)).symm
-    rw [hs, hpg]
-    exact Nat.mul_dvd_mul_left 2 (hcop_s.dvd_of_dvd_mul_left hs_dvd)
-  · have hpg : p ^ g + 1 = 4 * (u + 1) := by omega
-    have hnot4_s : ¬ 4 ∣ s := fun h4s ↦ hnot8_G (by
-      rw [hs]; exact dvd_trans (Nat.mul_dvd_mul_left 2 h4s) ⟨1, by ring⟩)
-    have hs_dvd : s ∣ 16 * (u + 1) := by
-      rw [hs, hpg] at hG_8
-      exact Nat.dvd_of_mul_dvd_mul_left zero_lt_two (by convert hG_8 using 1; ring)
-    have hs_dvd' : s ∣ 2 * (u + 1) := by
-      by_cases h2s : 2 ∣ s
-      · obtain ⟨s', rfl⟩ := h2s
-        have hnot2' : ¬ 2 ∣ s' := fun h2' ↦ hnot4_s (Nat.mul_dvd_mul_left 2 h2')
-        have hs'_dvd : s' ∣ 8 * (u + 1) :=
-          Nat.dvd_of_mul_dvd_mul_left zero_lt_two (by convert hs_dvd using 1; ring)
-        have hcop' : Nat.Coprime s' 8 :=
-          (Nat.Coprime.pow_left 3 ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hnot2')).symm
-        exact Nat.mul_dvd_mul_left 2 (hcop'.dvd_of_dvd_mul_left hs'_dvd)
-      · have hcop' : Nat.Coprime s 16 :=
-          (Nat.Coprime.pow_left 4 ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr h2s)).symm
-        exact dvd_trans (hcop'.dvd_of_dvd_mul_left hs_dvd) ⟨2, by ring⟩
-    rw [hs, hpg, show 4 * (u + 1) = 2 * (2 * (u + 1)) by ring]
-    exact Nat.mul_dvd_mul_left 2 hs_dvd'
+  obtain ⟨q, hq_eq, hq_odd'⟩ := exists_odd_mul_pow_add_one hp_odd (Nat.gcd_dvd_left k m) hq_odd
+  have hG_q : G ∣ (p ^ g + 1) * q := hq_eq ▸ Nat.gcd_dvd_left _ _
+  have hgcd_dvd : G ∣ (p ^ g + 1) * Nat.gcd q 8 := by
+    rw [← Nat.gcd_mul_left]
+    exact Nat.dvd_gcd hG_q (by rw [mul_comm]; exact hG_8)
+  have hcop : Nat.Coprime q 8 :=
+    (Nat.Coprime.pow_left 3 ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr
+      (even_iff_two_dvd.not.mp (Nat.not_even_iff_odd.mpr hq_odd')))).symm
+  rwa [hcop, mul_one] at hgcd_dvd
 
-/-- **Exact $(-1)$-differential uniformity when $v_2(k) < v_2(m)$ (Section 2, Lemma 3
-`\label{lem:pk+1div2}`, `arXiv:2104.12942v1`)**:
-For an odd prime $p$ and positive integers $k, m$ with $v_2(k) < v_2(m)$, the half-power
-monomial $F(x) = x^{(p^k + 1)/2}$ has exact $(-1)$-differential uniformity
-${}_{-1}\Delta_F = (p^{\gcd(k, m)} + 1) / 2$ over any finite field $K$ of cardinality $p^m$. -/
-theorem half_pow_add_one_cDiffUniformity_eq_of_gt {p k m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+private lemma half_pow_add_one_cDiffUniformity_le_of_le {p k m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hk : 0 < k) (hm : 0 < m) {K : Type*} [Field K] [Finite K] (hK : Nat.card K = p ^ m)
-    (hlt : padicValNat 2 k < padicValNat 2 m) :
-    cDiffUniformity K (-1) (fun x ↦ x ^ ((p ^ k + 1) / 2)) = (p ^ Nat.gcd k m + 1) / 2 := by
+    (hle : padicValNat 2 k ≤ padicValNat 2 m) :
+    cDiffUniformity K (-1) (fun x ↦ x ^ ((p ^ k + 1) / 2)) ≤ (p ^ Nat.gcd k m + 1) / 2 := by
   let _ : Fintype K := Fintype.ofFinite K
   set e := (p ^ k + 1) / 2
   set g := Nat.gcd k m
   set M := (p ^ g + 1) / 2
-  refine le_antisymm ?_ (half_pow_add_one_cDiffUniformity_ge_of_gt hp hp2 hk hm hK hlt).1
   have hc1 : (-1 : K) ≠ 1 := neg_one_ne_one_of_odd_prime hp hp2 hm hK
   have he_mul : 2 * e = p ^ k + 1 := pow_add_one_div_two_mul_two hp hp2
   have he_pos : 0 < e := by
     have : 2 ≤ p ^ k + 1 := by have := Nat.one_le_pow k p hp.pos; omega
     omega
   have hM_mul : 2 * M = p ^ g + 1 := pow_add_one_div_two_mul_two hp hp2
-  have hgcd_e : Nat.gcd e (Nat.card K - 1) = M := by
-    rw [hK, Nat.gcd_pow_add_one_div_two_pow_sub_one hp hp2 hk hm, ite_eq_right (not_le.mpr hlt)]
-  rw [cDiffUniformity_pow_of_ne_one hc1 he_pos, hgcd_e]
-  refine max_le (Finset.sup_le fun b _ ↦ ?_) le_rfl
+  have hg_pos : 1 ≤ g := Nat.gcd_pos_of_pos_left m hk
+  have hp3 : 3 ≤ p := by have := hp.two_le; omega
+  have hpow3 : 3 ≤ p ^ g := by
+    calc 3 ≤ p := hp3
+      _ = p ^ 1 := (pow_one p).symm
+      _ ≤ p ^ g := Nat.pow_le_pow_right hp.pos hg_pos
+  have hM_ge2 : 2 ≤ M := by omega
+  have hgcd_e_le : Nat.gcd e (Nat.card K - 1) ≤ M := by
+    rw [hK, Nat.gcd_pow_add_one_div_two_pow_sub_one hp hp2 hk hm]
+    split_ifs
+    · omega
+    · omega
+    · exact le_rfl
+  have hgcd_sub_dvd : Nat.gcd (p ^ k + 1) (2 * (p ^ m - 1)) ∣ 2 * M := by
+    rw [← he_mul, Nat.gcd_mul_left, Nat.gcd_pow_add_one_div_two_pow_sub_one hp hp2 hk hm]
+    split_ifs with hv h4
+    · have hq_odd := odd_div_gcd_of_padicValNat_le hk hle
+      obtain ⟨q, hq_eq, hq_odd'⟩ :=
+        exists_odd_mul_pow_add_one (hp.odd_of_ne_two hp2) (Nat.gcd_dvd_left k m) hq_odd
+      have h4_pg : 4 ∣ (p ^ g + 1) * q := hq_eq ▸ h4
+      have hcop4 : Nat.Coprime 4 q :=
+        Nat.Coprime.pow_left 2 ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr
+          (even_iff_two_dvd.not.mp (Nat.not_even_iff_odd.mpr hq_odd')))
+      rw [hM_mul]
+      exact hcop4.dvd_of_dvd_mul_right h4_pg
+    · rw [mul_one, hM_mul]
+      rcases (hp.odd_of_ne_two hp2).pow (n := g) with ⟨t, ht⟩
+      exact ⟨t + 1, by omega⟩
+    · exact dvd_refl _
+  rw [cDiffUniformity_pow_of_ne_one hc1 he_pos]
+  refine max_le (Finset.sup_le fun b _ ↦ ?_) hgcd_e_le
   rw [cDiffCount_def]
   let Sol := { x : K // cDeriv K (-1) (fun z ↦ z ^ e) 1 x = b }
   by_cases hsol : IsEmpty Sol
@@ -1321,17 +915,9 @@ theorem half_pow_add_one_cDiffUniformity_eq_of_gt {p k m : ℕ} (hp : p.Prime) (
   have : Fact (Irreducible (Polynomial.X ^ 2 - Polynomial.C ω : K[X])) :=
     ⟨irreducible_X_sq_sub_C hω⟩
   let E := QuadExt ω
-  have hcardE : Nat.card E = p ^ (m * 2) := by rw [quadExt_natCard hω, hK, ← pow_mul]
-  have : Finite E := Nat.finite_of_card_ne_zero (by rw [hcardE]; exact pow_ne_zero _ hp.ne_zero)
-  have hrcE : ringChar E = p := ringChar_eq_of_natCard_eq_pow hp (by omega) hcardE
-  have : CharP E p := by
-    have hcp : CharP E (ringChar E) := inferInstance; rwa [hrcE] at hcp
-  have h2E : (2 : E) ≠ 0 := two_ne_zero_of_odd_prime hp hp2 (by omega) hcardE
-  have hm1_ne1_E : (-1 : E) ≠ 1 := neg_one_ne_one_of_odd_prime hp hp2 (by omega) hcardE
-  have hgcd_sub : Nat.gcd (p ^ k + 1) (2 * (p ^ m - 1)) = 2 * M := by
-    rw [← he_mul, Nat.gcd_mul_left, ← hK, hgcd_e]
+  obtain ⟨_, _, _, h2E, hm1_ne1_E⟩ := quadExt_props hp hp2 hm hK hω
   have hgcd_add_dvd : Nat.gcd (p ^ k + 1) (2 * (p ^ m + 1)) ∣ 2 * M := by
-    rw [hM_mul]; exact gcd_pow_add_one_two_mul_pow_add_one_dvd hp hp2 hk hm hlt
+    rw [hM_mul]; exact gcd_pow_add_one_two_mul_pow_add_one_dvd hp hp2 hk hm hle
   have hgcd_pm : Nat.gcd (p ^ m - 1) (p ^ m + 1) = 2 := by
     apply Nat.dvd_antisymm
     · have hsub := Nat.dvd_sub (Nat.gcd_dvd_right (p ^ m - 1) (p ^ m + 1))
@@ -1402,31 +988,70 @@ theorem half_pow_add_one_cDiffUniformity_eq_of_gt {p k m : ℕ} (hp : p.Prime) (
           h | h
         · have hν1 : ν₀ = 1 := Units.ext h
           exact h_card_of_all_dvd 1 fun δ ↦ δ.2.2.elim
-            (fun hsub ↦ hdvd_common hgcd_sub.dvd
+            (fun hsub ↦ hdvd_common hgcd_sub_dvd
               (δ.2.1.trans (hν1.trans (one_pow _).symm)) hsub (one_pow _))
             (fun hadd ↦ hdvd_common hgcd_add_dvd
               (δ.2.1.trans (hν1.trans (one_pow _).symm)) hadd (one_pow _))
         · have hνm1 : ν₀ = -1 := Units.ext h
-          have hnot4 : ¬ 4 ∣ p ^ k + 1 := by
-            rintro ⟨r, hr⟩
-            have hhalf_odd : Odd ((p ^ m + 1) / 2) := odd_pow_add_one_div_two_of_modEq_one hp hp2
-              (pow_modEq_one_of_even hp hp2 (even_of_padicValNat_two_pos hm (by omega)))
-            have h2_mul : 2 * (p ^ m + 1) * r = (p ^ k + 1) * ((p ^ m + 1) / 2) := by
-              conv_lhs => rw [← pow_add_one_div_two_mul_two hp hp2]
-              rw [hr]; ring
-            have hpow1 : (δ₂.1 ^ (2 * (p ^ m + 1))) ^ r = 1 := by rw [hδ₂_add, one_pow]
-            rw [← pow_mul, h2_mul, pow_mul, δ₂.2.1, hνm1, hhalf_odd.neg_one_pow] at hpow1
-            exact hm1_ne1_E (congrArg Units.val hpow1)
-          have hk1 : p ^ k ≡ 1 [MOD 4] :=
-            (odd_pow_modEq_one_or_three hp hp2 (k := k)).resolve_right (fun h3 ↦ hnot4 (by omega))
+          have hk1 : p ^ k ≡ 1 [MOD 4] := by
+            rcases odd_pow_modEq_one_or_three hp hp2 (k := m) with hm1 | hm3
+            · have hnot4 : ¬ 4 ∣ p ^ k + 1 := by
+                rintro ⟨r, hr⟩
+                have hhalf_odd : Odd ((p ^ m + 1) / 2) :=
+                  odd_pow_add_one_div_two_of_modEq_one hp hp2 hm1
+                have h2_mul : 2 * (p ^ m + 1) * r = (p ^ k + 1) * ((p ^ m + 1) / 2) := by
+                  conv_lhs => rw [← pow_add_one_div_two_mul_two hp hp2]
+                  rw [hr]; ring
+                have hpow1 : (δ₂.1 ^ (2 * (p ^ m + 1))) ^ r = 1 := by rw [hδ₂_add, one_pow]
+                rw [← pow_mul, h2_mul, pow_mul, δ₂.2.1, hνm1, hhalf_odd.neg_one_pow] at hpow1
+                exact hm1_ne1_E (congrArg Units.val hpow1)
+              exact (odd_pow_modEq_one_or_three hp hp2 (k := k)).resolve_right
+                (fun h3 ↦ hnot4 (by omega))
+            · exfalso
+              have hvm0 : padicValNat 2 m = 0 :=
+                padicValNat_two_eq_zero_of_modEq_three hp hp2 hm hm3
+              have hvk0 : padicValNat 2 k = 0 := by omega
+              have hk_odd : Odd k := by
+                rw [← Nat.not_even_iff_odd]; intro hk_ev
+                have hle1 : 1 ≤ padicValNat 2 k := by
+                  rw [Nat.padicValNat_def]
+                  exact (Nat.pow_dvd_iff_le_multiplicity (by decide) hk.ne').mp
+                    (by rw [pow_one]; exact even_iff_two_dvd.mp hk_ev)
+                omega
+              have hp3_mod : p % 4 = 3 := by
+                rcases odd_pow_modEq_one_or_three hp hp2 (k := 1) with hp1 | hp3
+                · simp only [pow_one] at hp1
+                  have : p ^ m % 4 = 1 := by rw [Nat.pow_mod, hp1]; norm_num
+                  omega
+                · simpa only [pow_one] using hp3
+              have hk3 : p ^ k % 4 = 3 := by
+                obtain ⟨rk, rfl⟩ := hk_odd
+                have h2m : p ^ 2 % 4 = 1 := by
+                  rw [pow_two, Nat.mul_mod, hp3_mod]
+                rw [pow_add, pow_mul, pow_one, Nat.mul_mod, Nat.pow_mod, h2m]
+                simp [hp3_mod]
+              obtain ⟨rk, hrk⟩ : 4 ∣ p ^ k + 1 := ⟨(p ^ k + 1) / 4, by omega⟩
+              have hhalf_m_odd : Odd ((p ^ m - 1) / 2) := by
+                rcases (hp.odd_of_ne_two hp2).pow (n := m) with ⟨tm, htm⟩
+                exact ⟨(p ^ m - 3) / 4, by omega⟩
+              have h2_mul : 2 * (p ^ m - 1) * rk = (p ^ k + 1) * ((p ^ m - 1) / 2) := by
+                have hsub_mul : 2 * ((p ^ m - 1) / 2) = p ^ m - 1 := by
+                  rcases (hp.odd_of_ne_two hp2).pow (n := m) with ⟨tm, htm⟩; omega
+                calc 2 * (p ^ m - 1) * rk
+                    = 2 * (2 * ((p ^ m - 1) / 2)) * rk := by rw [hsub_mul]
+                  _ = 4 * rk * ((p ^ m - 1) / 2) := by ring
+                  _ = (p ^ k + 1) * ((p ^ m - 1) / 2) := by rw [hrk]
+              have hpow1 : (δ₁.1 ^ (2 * (p ^ m - 1))) ^ rk = 1 := by rw [hδ₁_sub, one_pow]
+              rw [← pow_mul, h2_mul, pow_mul, δ₁.2.1, hνm1, hhalf_m_odd.neg_one_pow] at hpow1
+              exact hm1_ne1_E (congrArg Units.val hpow1)
           obtain ⟨δm, _, hδm_pk, hδm_sub, hδm_add⟩ := exists_quadExt_neg_one_root hp hp2 hK hk1 hω
           exact h_card_of_all_dvd δm fun δ ↦ δ.2.2.elim
             (fun hsub ↦
-              hdvd_common hgcd_sub.dvd (δ.2.1.trans (hνm1.trans hδm_pk.symm)) hsub hδm_sub)
+              hdvd_common hgcd_sub_dvd (δ.2.1.trans (hνm1.trans hδm_pk.symm)) hsub hδm_sub)
             (fun hadd ↦
               hdvd_common hgcd_add_dvd (δ.2.1.trans (hνm1.trans hδm_pk.symm)) hadd hδm_add)
       · push Not at hex_add
-        exact h_card_of_all_dvd δ₁.1 fun δ ↦ hdvd_common hgcd_sub.dvd
+        exact h_card_of_all_dvd δ₁.1 fun δ ↦ hdvd_common hgcd_sub_dvd
           (δ.2.1.trans δ₁.2.1.symm) (δ.2.2.resolve_right (hex_add δ)) hδ₁_sub
     · push Not at hex_sub
       obtain ⟨δ₂⟩ := hfib_empty
@@ -1485,6 +1110,349 @@ theorem half_pow_add_one_cDiffUniformity_eq_of_gt {p k m : ℕ} (hp : p.Prime) (
       exact Prod.ext rfl (bool_eq_of_ite_neg δ₁.1.ne_zero h2E hv)
   have hle_sol := Nat.card_le_card_of_injective ψ hψ_inj
   rw [Nat.card_prod, show Nat.card Bool = 2 by simp] at hle_sol; change Nat.card Sol ≤ M; omega
+
+/-- **Exact $(-1)$-differential uniformity when $v_2(k) < v_2(m)$ (Section 2, Lemma 3,
+`arXiv:2104.12942v1`)**:
+For an odd prime $p$ and positive integers $k, m$ with $v_2(k) < v_2(m)$, the half-power
+monomial $F(x) = x^{(p^k + 1)/2}$ has exact $(-1)$-differential uniformity
+${}_{-1}\Delta_F = (p^{\gcd(k, m)} + 1) / 2$ over any finite field $K$ of cardinality $p^m$. -/
+theorem half_pow_add_one_cDiffUniformity_eq_of_gt {p k m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+    (hk : 0 < k) (hm : 0 < m) {K : Type*} [Field K] [Finite K] (hK : Nat.card K = p ^ m)
+    (hlt : padicValNat 2 k < padicValNat 2 m) :
+    cDiffUniformity K (-1) (fun x ↦ x ^ ((p ^ k + 1) / 2)) = (p ^ Nat.gcd k m + 1) / 2 :=
+  le_antisymm (half_pow_add_one_cDiffUniformity_le_of_le hp hp2 hk hm hK hlt.le)
+    (half_pow_add_one_cDiffUniformity_ge_of_gt hp hp2 hk hm hK hlt).1
+
+private lemma half_pow_add_one_cDiffUniformity_ge_of_eq {p k m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+    (hk : 0 < k) (hkm : k < m) {K : Type*} [Field K] [Finite K] (hK : Nat.card K = p ^ m)
+    (heq : padicValNat 2 k = padicValNat 2 m) :
+    (p ^ Nat.gcd k m + 1) / 2 ≤ cDiffUniformity K (-1) (fun x ↦ x ^ ((p ^ k + 1) / 2)) := by
+  let _ : Fintype K := Fintype.ofFinite K
+  have hm : 0 < m := hk.trans hkm
+  set g := Nat.gcd k m
+  set e := (p ^ k + 1) / 2
+  set M := (p ^ g + 1) / 2
+  have hg_pos : 1 ≤ g := Nat.gcd_pos_of_pos_left m hk
+  have he_mul : 2 * e = p ^ k + 1 := pow_add_one_div_two_mul_two hp hp2
+  have hM_mul : 2 * M = p ^ g + 1 := pow_add_one_div_two_mul_two hp hp2
+  have hq_odd : Odd (k / g) := odd_div_gcd_of_padicValNat_le hk heq.le
+  have hr_odd : Odd (m / g) := by
+    change Odd (m / Nat.gcd k m)
+    rw [Nat.gcd_comm]
+    exact odd_div_gcd_of_padicValNat_le hm (by rw [heq])
+  have hm_ge_3g : 3 * g ≤ m := by
+    have hgm : g * (m / g) = m := Nat.mul_div_cancel' (Nat.gcd_dvd_right k m)
+    have hgt1 : 1 < m / g := by
+      by_contra hle1
+      have h1 : m ≤ g := by nlinarith [Nat.zero_le g]
+      have h2 : g ≤ k := Nat.le_of_dvd hk (Nat.gcd_dvd_left k m)
+      omega
+    have hge3 : 3 ≤ m / g := by
+      rcases hr_odd with ⟨t, ht⟩; omega
+    nlinarith
+  have hp_odd : Odd p := hp.odd_of_ne_two hp2
+  obtain ⟨qk, hqk_eq, _⟩ := exists_odd_mul_pow_add_one hp_odd (Nat.gcd_dvd_left k m) hq_odd
+  obtain ⟨qm, hqm_eq, _⟩ := exists_odd_mul_pow_add_one hp_odd (Nat.gcd_dvd_right k m) hr_odd
+  have hdvd_k : p ^ g + 1 ∣ p ^ k + 1 := ⟨qk, hqk_eq⟩
+  have hdvd_m : p ^ g + 1 ∣ p ^ m + 1 := ⟨qm, hqm_eq⟩
+  obtain ⟨ω, hω⟩ := exists_not_isSquare_of_odd_prime hp hp2 hm hK
+  have : Fact (Irreducible (Polynomial.X ^ 2 - Polynomial.C ω : K[X])) :=
+    ⟨irreducible_X_sq_sub_C hω⟩
+  let E := QuadExt ω
+  obtain ⟨hcardE, _, _, h2E, hm1_ne1_E⟩ := quadExt_props hp hp2 hm hK hω
+  have : ExpChar E p := ExpChar.prime hp
+  have h4E : (4 : E) ≠ 0 := by
+    rw [show (4 : E) = 2 * 2 by ring]; exact mul_ne_zero h2E h2E
+  have h2pow_pm : (2 : E) ^ (p ^ m) = 2 := by
+    have h4 : (2 : E) ^ (p ^ m + 1) = 4 := two_pow_add_one_eq_four hp hp2
+    rw [pow_succ] at h4
+    apply mul_left_cancel₀ h2E
+    linear_combination h4
+  let _ : Fintype E := Fintype.ofFinite E
+  have hcard_Eu : Nat.card Eˣ = (p ^ m - 1) * (p ^ m + 1) := by
+    rw [Nat.card_eq_fintype_card, Fintype.card_units, ← Nat.card_eq_fintype_card, hcardE]
+    zify [Nat.one_le_pow m p hp.pos, Nat.one_le_pow (m * 2) p hp.pos]
+    rw [pow_mul]; ring
+  obtain ⟨ζ, hζ⟩ := IsCyclic.exists_generator (α := Eˣ)
+  have hord_ζ : orderOf ζ = (p ^ m - 1) * (p ^ m + 1) := by
+    rw [orderOf_eq_card_of_forall_mem_zpowers hζ, hcard_Eu]
+  set δ₀ : Eˣ := ζ ^ (p ^ m - 1)
+  have hord_δ₀ : orderOf δ₀ = p ^ m + 1 := by
+    rw [orderOf_pow, hord_ζ, Nat.gcd_eq_right (dvd_mul_right _ _),
+      Nat.mul_div_cancel_left _ (Nat.sub_pos_of_lt (Nat.one_lt_pow hm.ne' hp.one_lt))]
+  set η : Eˣ := δ₀ ^ qm
+  have hord_η : orderOf η = p ^ g + 1 := by
+    rw [orderOf_pow, hord_δ₀, show p ^ m + 1 = (p ^ g + 1) * qm from hqm_eq,
+      Nat.gcd_eq_right (dvd_mul_left qm _), Nat.mul_div_cancel _ (by
+        have hpos : 0 < (p ^ g + 1) * qm := hqm_eq ▸ Nat.succ_pos _
+        exact Nat.pos_of_mul_pos_left hpos)]
+  have hη_pm : η ^ (p ^ m + 1) = 1 := by
+    rw [← orderOf_dvd_iff_pow_eq_one, hord_η]; exact hdvd_m
+  have hη_pk : η ^ (p ^ k + 1) = 1 := by
+    rw [← orderOf_dvd_iff_pow_eq_one, hord_η]; exact hdvd_k
+  have hδ₀_pm : δ₀ ^ (p ^ m + 1) = 1 := by
+    rw [← hord_δ₀]; exact pow_orderOf_eq_one δ₀
+  have hrange_eq : ∀ z : E, z ^ (p ^ m) = z → ∃ y : K, algebraMap K E y = z := by
+    intro z hz
+    let poly : E[X] := Polynomial.X ^ (p ^ m) - Polynomial.X
+    have h1_lt : 1 < p ^ m := Nat.one_lt_pow hm.ne' hp.one_lt
+    have hpoly_ne : poly ≠ 0 := by
+      intro h0
+      have hcoef := congrArg (fun q : E[X] ↦ q.coeff (p ^ m)) h0
+      simp only [poly, Polynomial.coeff_sub, Polynomial.coeff_X_pow, Polynomial.coeff_X,
+        ↓reduceIte, Polynomial.coeff_zero] at hcoef
+      rw [ite_eq_right h1_lt.ne] at hcoef
+      exact one_ne_zero (sub_zero (1 : E) ▸ hcoef)
+    have hpoly_deg : poly.natDegree ≤ p ^ m := by
+      dsimp only [poly]
+      exact (Polynomial.natDegree_sub_le _ _).trans
+        (max_le (Polynomial.natDegree_X_pow_le _) (Polynomial.natDegree_X_le.trans h1_lt.le))
+    let _ : Fintype K := Fintype.ofFinite K
+    let img : Finset E := Finset.univ.image (algebraMap K E)
+    have himg_sub : img ⊆ poly.roots.toFinset := by
+      intro w hw
+      rcases Finset.mem_image.mp hw with ⟨y, _, rfl⟩
+      rw [Multiset.mem_toFinset, Polynomial.mem_roots hpoly_ne]
+      simp only [poly, Polynomial.IsRoot.def, Polynomial.eval_sub, Polynomial.eval_pow,
+        Polynomial.eval_X, sub_eq_zero, ← map_pow, ← hK, pow_natCard_eq_self_in_field]
+    have himg_card : img.card = p ^ m := by
+      rw [Finset.card_image_of_injective _ (algebraMap K E).injective, Finset.card_univ,
+        ← Nat.card_eq_fintype_card, hK]
+    have hroots_card : poly.roots.toFinset.card ≤ p ^ m :=
+      (Multiset.toFinset_card_le _).trans (poly.card_roots'.trans hpoly_deg)
+    have hset_eq : img = poly.roots.toFinset :=
+      Finset.eq_of_subset_of_card_le himg_sub (by omega)
+    have hz_mem : z ∈ poly.roots.toFinset := by
+      rw [Multiset.mem_toFinset, Polynomial.mem_roots hpoly_ne]
+      simp only [poly, Polynomial.IsRoot.def, Polynomial.eval_sub, Polynomial.eval_pow,
+        Polynomial.eval_X, sub_eq_zero]; exact hz
+    rw [← hset_eq] at hz_mem
+    rcases Finset.mem_image.mp hz_mem with ⟨y, _, hy⟩
+    exact ⟨y, hy⟩
+  let δOf : Fin M → Eˣ := fun j ↦ η ^ (j : ℕ) * δ₀
+  let vOf : Fin M → E := fun j ↦ ((δOf j : E) + ((δOf j)⁻¹ : Eˣ)) / 2
+  have hδOf_pm : ∀ j : Fin M, (δOf j) ^ (p ^ m + 1) = 1 := fun j ↦ by
+    dsimp only [δOf]; rw [mul_pow, ← pow_mul, mul_comm (j : ℕ), pow_mul, hη_pm, one_pow,
+      hδ₀_pm, mul_one]
+  have hvOf_fix : ∀ j : Fin M, (vOf j) ^ (p ^ m) = vOf j := fun j ↦ by
+    dsimp only [vOf]
+    have hpm_u : δOf j ^ (p ^ m) = (δOf j)⁻¹ := by
+      apply mul_right_cancel (b := δOf j)
+      rw [← pow_succ, hδOf_pm j, inv_mul_cancel]
+    have hpm1 : ((δOf j : E) ^ (p ^ m) : E) = (((δOf j)⁻¹ : Eˣ) : E) := by
+      rw [← Units.val_pow_eq_pow_val, hpm_u]
+    have hpm2 : (((δOf j)⁻¹ : Eˣ) : E) ^ (p ^ m) = (δOf j : E) := by
+      rw [← Units.val_pow_eq_pow_val, inv_pow, hpm_u, inv_inv]
+    rw [div_pow, h2pow_pm, add_pow_expChar_pow, hpm1, hpm2, add_comm]
+  let yOf : Fin M → K := fun j ↦ (hrange_eq (vOf j) (hvOf_fix j)).choose
+  have hyOf_spec : ∀ j : Fin M, algebraMap K E (yOf j) = vOf j :=
+    fun j ↦ (hrange_eq (vOf j) (hvOf_fix j)).choose_spec
+  let xOf : Fin M → K := fun j ↦ yOf j ^ 2 - 1
+  have hfrob := frobenius_pow_add_sub_helpers (p := p) (k := k) (E := E) hp
+  have h2pow : (2 : E) ^ (p ^ k + 1) = 4 := two_pow_add_one_eq_four hp hp2
+  have hcDeriv_const : ∀ j : Fin M,
+      2 * algebraMap K E (cDeriv K (-1) (fun z ↦ z ^ e) 1 (xOf j)) =
+        (δ₀ : E) ^ (p ^ k + 1) + ((δ₀⁻¹ : Eˣ) : E) ^ (p ^ k + 1) := by
+    intro j
+    let u : E := ((δOf j : E) - ((δOf j)⁻¹ : Eˣ)) / 2
+    have hxv : algebraMap K E (xOf j + 1) = vOf j ^ 2 := by
+      simp only [xOf, map_add, map_sub, map_pow, map_one, hyOf_spec]; ring
+    have hxu : algebraMap K E (xOf j) = u ^ 2 := by
+      simp only [xOf, map_sub, map_pow, map_one, hyOf_spec, vOf, u]
+      have hinv : (δOf j : E) * (((δOf j)⁻¹ : Eˣ) : E) = 1 := Units.mul_inv (δOf j)
+      field_simp [h2E]; linear_combination 4 * hinv
+    have h1 : algebraMap K E (cDeriv K (-1) (fun z ↦ z ^ e) 1 (xOf j)) =
+        vOf j ^ (p ^ k + 1) + u ^ (p ^ k + 1) := by
+      simp only [cDeriv_apply, map_sub, map_mul, map_neg, map_one, map_pow]
+      rw [← he_mul, pow_mul, pow_mul, hxv, hxu]; ring
+    have h2 : vOf j ^ (p ^ k + 1) + u ^ (p ^ k + 1) =
+        2 * ((δOf j : E) ^ (p ^ k + 1) + (((δOf j)⁻¹ : Eˣ) : E) ^ (p ^ k + 1)) / 4 := by
+      dsimp only [vOf, u]
+      rw [div_pow, div_pow, h2pow, ← add_div, (hfrob (δOf j : E) (((δOf j)⁻¹ : Eˣ) : E)).1]
+    have hδ_pk : δOf j ^ (p ^ k + 1) = δ₀ ^ (p ^ k + 1) := by
+      dsimp only [δOf]; rw [mul_pow, ← pow_mul, mul_comm (j : ℕ), pow_mul, hη_pk, one_pow,
+        one_mul]
+    have hδ_inv_pk : (δOf j)⁻¹ ^ (p ^ k + 1) = δ₀⁻¹ ^ (p ^ k + 1) := by
+      rw [inv_pow, hδ_pk, ← inv_pow]
+    have h3 : (δOf j : E) ^ (p ^ k + 1) + (((δOf j)⁻¹ : Eˣ) : E) ^ (p ^ k + 1) =
+        (δ₀ : E) ^ (p ^ k + 1) + ((δ₀⁻¹ : Eˣ) : E) ^ (p ^ k + 1) := by
+      simp only [← Units.val_pow_eq_pow_val, hδ_pk, hδ_inv_pk]
+    rw [h1, h2, h3]; field_simp [h4E]; ring
+  have hM_pos : 0 < M := by
+    have hp3 : 3 ≤ p := by have := hp.two_le; omega
+    have : 3 ≤ p ^ g := calc 3 ≤ p := hp3
+      _ = p ^ 1 := (pow_one p).symm
+      _ ≤ p ^ g := Nat.pow_le_pow_right hp.pos hg_pos
+    omega
+  set j₀ : Fin M := ⟨0, hM_pos⟩
+  set b : K := cDeriv K (-1) (fun z ↦ z ^ e) 1 (xOf j₀)
+  have hx_sol : ∀ j : Fin M, cDeriv K (-1) (fun z ↦ z ^ e) 1 (xOf j) = b := by
+    intro j
+    apply (algebraMap K E).injective
+    apply mul_left_cancel₀ h2E
+    rw [hcDeriv_const j, hcDeriv_const j₀]
+  let φ : Fin M → { x : K // cDeriv K (-1) (fun z ↦ z ^ e) 1 x = b } :=
+    fun j ↦ ⟨xOf j, hx_sol j⟩
+  have hφ_inj : Function.Injective φ := by
+    intro i j hij
+    have hx_eq : xOf i = xOf j := congrArg Subtype.val hij
+    have hv_sq : vOf i ^ 2 = vOf j ^ 2 := by
+      have h1 : algebraMap K E (xOf i + 1) = algebraMap K E (xOf j + 1) := by rw [hx_eq]
+      simp only [xOf, map_add, map_sub, map_pow, map_one, hyOf_spec] at h1
+      linear_combination h1
+    have hδ_cases : δOf i = δOf j ∨ δOf i = -δOf j ∨
+        δOf i * δOf j = 1 ∨ δOf i * δOf j = -1 := by
+      let A : E := (δOf i : E); let B : E := (δOf j : E)
+      have hA0 : A ≠ 0 := (δOf i).ne_zero
+      have hB0 : B ≠ 0 := (δOf j).ne_zero
+      have hA_inv : (((δOf i)⁻¹ : Eˣ) : E) = A⁻¹ := Units.val_inv_eq_inv_val _
+      have hB_inv : (((δOf j)⁻¹ : Eˣ) : E) = B⁻¹ := Units.val_inv_eq_inv_val _
+      rcases sq_eq_sq_iff_eq_or_eq_neg.mp hv_sq with hv_eq | hv_neg
+      · have hAB : A + A⁻¹ = B + B⁻¹ := by
+          dsimp only [vOf] at hv_eq; rw [hA_inv, hB_inv] at hv_eq
+          change (A + A⁻¹) / 2 = (B + B⁻¹) / 2 at hv_eq
+          apply mul_left_cancel₀ h2E
+          calc (2 : E) * (A + A⁻¹) = (2 : E) * (2 * ((A + A⁻¹) / 2)) := by
+                rw [mul_div_cancel₀ _ h2E]
+            _ = (2 : E) * (2 * ((B + B⁻¹) / 2)) := by rw [hv_eq]
+            _ = (2 : E) * (B + B⁻¹) := by rw [mul_div_cancel₀ _ h2E]
+        have hfac : (A - B) * (A * B - 1) = 0 := by
+          have hmul : (A * B) * ((A + A⁻¹) - (B + B⁻¹)) = (A - B) * (A * B - 1) := by
+            field_simp [hA0, hB0]; ring
+          rw [hAB, sub_self, mul_zero] at hmul; exact hmul.symm
+        rcases mul_eq_zero.mp hfac with h1 | h2
+        · exact Or.inl (Units.ext (sub_eq_zero.mp h1))
+        · exact Or.inr (Or.inr (Or.inl (Units.ext (sub_eq_zero.mp h2))))
+      · have hAB : A + A⁻¹ = -(B + B⁻¹) := by
+          dsimp only [vOf] at hv_neg; rw [hA_inv, hB_inv] at hv_neg
+          change (A + A⁻¹) / 2 = -((B + B⁻¹) / 2) at hv_neg
+          apply mul_left_cancel₀ h2E
+          calc (2 : E) * (A + A⁻¹) = (2 : E) * (2 * ((A + A⁻¹) / 2)) := by
+                rw [mul_div_cancel₀ _ h2E]
+            _ = (2 : E) * (2 * (-((B + B⁻¹) / 2))) := by rw [hv_neg]
+            _ = (2 : E) * -(B + B⁻¹) := by rw [mul_neg, mul_div_cancel₀ _ h2E]
+        have hfac : (A + B) * (A * B + 1) = 0 := by
+          have hmul : (A * B) * ((A + A⁻¹) + (B + B⁻¹)) = (A + B) * (A * B + 1) := by
+            field_simp [hA0, hB0]; ring
+          rw [hAB, neg_add_cancel, mul_zero] at hmul; exact hmul.symm
+        rcases mul_eq_zero.mp hfac with h1 | h2
+        · exact Or.inr (Or.inl (Units.ext (eq_neg_of_add_eq_zero_left h1)))
+        · exact Or.inr (Or.inr (Or.inr (Units.ext (eq_neg_of_add_eq_zero_left h2))))
+    have hnot_prod : ∀ {s : Eˣ}, s = 1 ∨ s = -1 → δOf i * δOf j = s → False := by
+      intro s hs hprod
+      have hpow2 : (δOf i * δOf j) ^ (p ^ g + 1) = 1 := by
+        rw [hprod, ← hM_mul]; rcases hs with rfl | rfl
+        · exact one_pow _
+        · rw [(even_two_mul M).neg_pow, one_pow]
+      have hδ₀_2 : δ₀ ^ (2 * (p ^ g + 1)) = 1 := by
+        have h1 : (δOf i * δOf j) ^ (p ^ g + 1) =
+            (η ^ (p ^ g + 1)) ^ ((i : ℕ) + (j : ℕ)) * δ₀ ^ (2 * (p ^ g + 1)) := by
+          dsimp only [δOf]
+          calc ((η ^ (i : ℕ) * δ₀) * (η ^ (j : ℕ) * δ₀)) ^ (p ^ g + 1)
+              = (η ^ ((i : ℕ) + (j : ℕ)) * δ₀ ^ 2) ^ (p ^ g + 1) := by
+                rw [mul_mul_mul_comm, ← pow_add, ← sq]
+            _ = (η ^ ((i : ℕ) + (j : ℕ))) ^ (p ^ g + 1) * (δ₀ ^ 2) ^ (p ^ g + 1) := mul_pow _ _ _
+            _ = (η ^ (p ^ g + 1)) ^ ((i : ℕ) + (j : ℕ)) * δ₀ ^ (2 * (p ^ g + 1)) := by
+                rw [pow_right_comm, ← pow_mul δ₀ 2]
+        have hη_eq1 : η ^ (p ^ g + 1) = 1 := by rw [← hord_η]; exact pow_orderOf_eq_one η
+        rw [hpow2, hη_eq1, one_pow, one_mul] at h1
+        exact h1.symm
+      have hdvd_ord : p ^ m + 1 ∣ 2 * (p ^ g + 1) := by
+        rw [← hord_δ₀, orderOf_dvd_iff_pow_eq_one]; exact hδ₀_2
+      have hle_ord : p ^ m + 1 ≤ 2 * (p ^ g + 1) := Nat.le_of_dvd (by omega) hdvd_ord
+      have hpg3 : 3 ≤ p ^ g := by
+        have hp3 : 3 ≤ p := by have := hp.two_le; omega
+        calc 3 ≤ p := hp3
+          _ = p ^ 1 := (pow_one p).symm
+          _ ≤ p ^ g := Nat.pow_le_pow_right hp.pos hg_pos
+      have hpow_3g : (p ^ g) ^ 3 ≤ p ^ m := by
+        rw [← pow_mul, mul_comm g 3]; exact Nat.pow_le_pow_right hp.pos hm_ge_3g
+      have h9pg : 9 * p ^ g ≤ (p ^ g) ^ 3 := by rw [pow_succ, pow_two]; nlinarith
+      omega
+    have heq_of_eq : ∀ {a b : Fin M}, δOf a = δOf b → a = b := by
+      intro a b hab
+      wlog hle : (a : ℕ) ≤ (b : ℕ) generalizing a b
+      · exact (this hab.symm (le_of_not_ge hle)).symm
+      have hη_eq : η ^ (a : ℕ) = η ^ (b : ℕ) :=
+        mul_right_cancel (by simpa only [δOf] using hab)
+      have hpow_diff : η ^ ((b : ℕ) - (a : ℕ)) = 1 := by
+        apply mul_left_cancel (a := η ^ (a : ℕ))
+        rw [← pow_add, Nat.add_sub_cancel' hle, mul_one, hη_eq]
+      have hdvd_diff : 2 * M ∣ (b : ℕ) - (a : ℕ) := by
+        rw [hM_mul, ← hord_η, orderOf_dvd_iff_pow_eq_one]; exact hpow_diff
+      have hdiff_zero : (b : ℕ) - (a : ℕ) = 0 := by
+        by_contra hne
+        have := Nat.le_of_dvd (Nat.pos_of_ne_zero hne) hdvd_diff
+        omega
+      exact Fin.ext (by omega)
+    have hnot_neg : ∀ {a b : Fin M}, δOf a = -δOf b → False := by
+      intro a b hab
+      wlog hle : (a : ℕ) ≤ (b : ℕ) generalizing a b
+      · exact this (by rw [hab, neg_neg]) (le_of_not_ge hle)
+      have hη_neg : η ^ (a : ℕ) = -η ^ (b : ℕ) := by
+        apply mul_right_cancel (b := δ₀)
+        simpa only [δOf, neg_mul] using hab
+      have hsq_eq : (η ^ (b : ℕ)) ^ 2 = (η ^ (a : ℕ)) ^ 2 := by rw [hη_neg, neg_sq]
+      have hpow_diff : η ^ (2 * ((b : ℕ) - (a : ℕ))) = 1 := by
+        apply mul_left_cancel (a := η ^ (2 * (a : ℕ)))
+        rw [← pow_add, ← mul_add, Nat.add_sub_cancel' hle, mul_one, mul_comm 2 (a : ℕ),
+          mul_comm 2 (b : ℕ), pow_mul, pow_mul, hsq_eq]
+      have hdvd_diff : 2 * M ∣ 2 * ((b : ℕ) - (a : ℕ)) := by
+        rw [hM_mul, ← hord_η, orderOf_dvd_iff_pow_eq_one]; exact hpow_diff
+      have hdiff_zero : (b : ℕ) - (a : ℕ) = 0 := by
+        by_contra hne
+        have hM_dvd : M ∣ (b : ℕ) - (a : ℕ) := Nat.dvd_of_mul_dvd_mul_left zero_lt_two hdvd_diff
+        have := Nat.le_of_dvd (Nat.pos_of_ne_zero hne) hM_dvd
+        omega
+      have hab_eq : (a : ℕ) = (b : ℕ) := by omega
+      rw [hab_eq] at hη_neg
+      exact hm1_ne1_E (by
+        have h1 : ((η ^ (b : ℕ) : Eˣ) : E) = -((η ^ (b : ℕ) : Eˣ) : E) := by
+          simpa only [Units.val_neg] using congrArg Units.val hη_neg
+        apply mul_left_cancel₀ (η ^ (b : ℕ)).ne_zero
+        calc ((η ^ (b : ℕ) : Eˣ) : E) * (-1) = -((η ^ (b : ℕ) : Eˣ) : E) := by ring
+          _ = ((η ^ (b : ℕ) : Eˣ) : E) := h1.symm
+          _ = ((η ^ (b : ℕ) : Eˣ) : E) * 1 := by ring)
+    rcases hδ_cases with h | h | h | h
+    · exact heq_of_eq h
+    · exact absurd h hnot_neg
+    · exact absurd h (hnot_prod (Or.inl rfl))
+    · exact absurd h (hnot_prod (Or.inr rfl))
+  have hle := Nat.card_le_card_of_injective φ hφ_inj
+  rw [Nat.card_fin] at hle
+  exact hle.trans (by
+    rw [← cDiffCount_def]
+    exact cDiffCount_le_cDiffUniformity (-1) _ (fun _ ↦ one_ne_zero))
+
+/-- **Exact $(-1)$-differential uniformity for $0 < k < m$ and $v_2(k) \le v_2(m)$
+(repaired Section 2, Lemma 3, `arXiv:2104.12942v1`)**:
+For an odd prime $p$ and positive integers $k < m$ with $v_2(k) \le v_2(m)$ (covering both
+$v_2(k) < v_2(m)$ and the boundary case $v_2(k) = v_2(m)$), the half-power monomial
+$F(x) = x^{(p^k + 1)/2}$ has exact $(-1)$-differential uniformity
+${}_{-1}\Delta_F = (p^{\gcd(k, m)} + 1) / 2$ over any finite field $K$ of cardinality $p^m$. -/
+theorem half_pow_add_one_cDiffUniformity_eq_of_le {p k m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+    (hk : 0 < k) (hkm : k < m) {K : Type*} [Field K] [Finite K] (hK : Nat.card K = p ^ m)
+    (hle : padicValNat 2 k ≤ padicValNat 2 m) :
+    cDiffUniformity K (-1) (fun x ↦ x ^ ((p ^ k + 1) / 2)) = (p ^ Nat.gcd k m + 1) / 2 := by
+  rcases lt_or_eq_of_le hle with hlt | heq
+  · exact half_pow_add_one_cDiffUniformity_eq_of_gt hp hp2 hk (hk.trans hkm) hK hlt
+  · exact le_antisymm
+      (half_pow_add_one_cDiffUniformity_le_of_le hp hp2 hk (hk.trans hkm) hK hle)
+      (half_pow_add_one_cDiffUniformity_ge_of_eq hp hp2 hk hkm hK heq)
+
+/-- **Full repaired Section 2, Lemma 3 (`arXiv:2104.12942v1`)**:
+For an odd prime $p$ and integers $1 \le k < m$ with $m \ge 3$, $F(x) = x^{(p^k + 1)/2}$ over
+a finite field $K$ of cardinality $p^m$ is $(-1)$-$\mathrm{PcN}$ if and only if $v_2(m) < v_2(k)$,
+and otherwise ${}_{-1}\Delta_F = (p^{\gcd(k, m)} + 1) / 2$. -/
+theorem half_pow_add_one_lemma3 {p k m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+    (hk : 1 ≤ k) (hkm : k < m) (hm3 : 3 ≤ m)
+    {K : Type*} [Field K] [Finite K] (hK : Nat.card K = p ^ m) :
+    (IsPcN K (-1) (fun x ↦ x ^ ((p ^ k + 1) / 2)) ↔ padicValNat 2 m < padicValNat 2 k) ∧
+    (¬ padicValNat 2 m < padicValNat 2 k →
+      cDiffUniformity K (-1) (fun x ↦ x ^ ((p ^ k + 1) / 2)) =
+        (p ^ Nat.gcd k m + 1) / 2) :=
+  ⟨half_pow_add_one_isPcN_iff hp hp2 hk (by omega) hK,
+    fun hnot ↦ half_pow_add_one_cDiffUniformity_eq_of_le hp hp2 hk hkm hK (not_lt.mp hnot)⟩
 
 end HalfPowerMonomial
 

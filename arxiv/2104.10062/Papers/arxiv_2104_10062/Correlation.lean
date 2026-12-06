@@ -9,10 +9,8 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Complex.Exponential
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Data.Fintype.Prod
-public import Mathlib.Data.Int.Interval
+public import PaperLib.InformationTheory.Coding.ComplementaryCode.AperiodicCorrelation
+import Mathlib.Data.Fintype.Prod
 
 /-!
 # Aperiodic Correlations, Z-Complementary Code Sets, and Block Concatenation
@@ -25,18 +23,22 @@ Lengths"* (`arXiv:2104.10062v1`).
 ## Main declarations
 
 - `Papers.arxiv_2104_10062.aperiodicCrossCorr`: aperiodic cross-correlation function (ACCF)
-  $\theta(\mathbf{y}_1, \mathbf{y}_2)(\tau)$ of two length-$N$ complex sequences (Equation (1)).
+  $\theta(\mathbf{y}_1, \mathbf{y}_2)(\tau)$ of two length-$N$ complex sequences (Equation (1)),
+  reusing `PaperLib.InformationTheory.aperiodicCrossCorr`.
 - `Papers.arxiv_2104_10062.aperiodicAutoCorr`: aperiodic auto-correlation function (AACF)
-  $\theta(\mathbf{y}_1, \mathbf{y}_1)(\tau)$.
+  $\theta(\mathbf{y}_1, \mathbf{y}_1)(\tau)$, reusing
+  `PaperLib.InformationTheory.aperiodicAutoCorr`.
 - `Papers.arxiv_2104_10062.aperiodicCrossCorr_eq_sum_filter`: representation of the ACCF as a sum
   over index pairs $(i, j) \in \mathrm{Fin} N \times \mathrm{Fin} N$ with
   $i - j = \tau$.
 - `Papers.arxiv_2104_10062.codeCrossCorr`: code ACCF
   $\theta(\mathcal{S}_{\mu_1}, \mathcal{S}_{\mu_2})(\tau) =
   \sum_{\nu=0}^{M-1} \theta(\mathbf{s}_\nu^{\mu_1}, \mathbf{s}_\nu^{\mu_2})(\tau)$ (Equation (3)).
-- `Papers.arxiv_2104_10062.IsZCCS`: Definition 1 for a $(K, Z)\text{-ZCCS}_M^N$ code set.
+- `Papers.arxiv_2104_10062.IsZCCS`: Definition 1 for a $(K, Z)\text{-ZCCS}_M^N$ code set, with
+  equivalence `isZCCS_iff_isTypeIZCCS` to `PaperLib.InformationTheory.IsTypeIZCCS` for $Z > 0$.
 - `Papers.arxiv_2104_10062.IsCCC`: Definition 1 specialization to a $(K, K, N)\text{-CCC}$ set of
-  complete complementary codes ($K = M$ and $Z = N$).
+  complete complementary codes ($K = M$ and $Z = N$), reusing
+  `PaperLib.InformationTheory.IsCompleteComplementaryCode`.
 - `Papers.arxiv_2104_10062.IsOptimalZCCS`: optimality of a $(K, Z)\text{-ZCCS}_M^N$ achieving the
   theoretical bound equality $K = M \lfloor N / Z \rfloor$.
 - `Papers.arxiv_2104_10062.blockConcatSeq`, `Papers.arxiv_2104_10062.blockConcatCode`,
@@ -46,7 +48,7 @@ Lengths"* (`arXiv:2104.10062v1`).
   correlation decompositions underlying Equations (17), (18), (23), (26), and Remark 2.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_10062
 
@@ -56,16 +58,74 @@ open scoped BigOperators
 
 /-- Aperiodic cross-correlation function (ACCF) $\theta(\mathbf{y}_1, \mathbf{y}_2)(\tau)$ between
 two complex-valued sequences $\mathbf{y}_1, \mathbf{y}_2$ of length $N$ at integer shift $\tau$
-(Equation (1)). -/
-noncomputable def aperiodicCrossCorr {N : ℕ} (y₁ y₂ : Fin N → ℂ) (τ : ℤ) : ℂ :=
-  if h₁ : 0 ≤ τ ∧ τ < (N : ℤ) then
-    ∑ i : Fin (N - τ.toNat),
-      y₁ ⟨i.val + τ.toNat, by omega⟩ * star (y₂ ⟨i.val, by omega⟩)
-  else if h₂ : -(N : ℤ) < τ ∧ τ < 0 then
-    ∑ i : Fin (N - (-τ).toNat),
-      y₁ ⟨i.val, by omega⟩ * star (y₂ ⟨i.val + (-τ).toNat, by omega⟩)
-  else
-    0
+(Equation (1)), reusing `PaperLib.InformationTheory.aperiodicCrossCorr`. -/
+abbrev aperiodicCrossCorr {N : ℕ} (y₁ y₂ : Fin N → ℂ) (τ : ℤ) : ℂ :=
+  PaperLib.InformationTheory.aperiodicCrossCorr y₁ y₂ τ
+
+/-- The aperiodic cross-correlation equals the sum of $y_1(j)\,\overline{y_2(i)}$ over all index
+pairs $(j, i) \in \mathrm{Fin} N \times \mathrm{Fin} N$ satisfying $j - i = \tau$. -/
+theorem aperiodicCrossCorr_eq_sum_filter {N : ℕ} (y₁ y₂ : Fin N → ℂ) (τ : ℤ) :
+    aperiodicCrossCorr y₁ y₂ τ =
+      ∑ p ∈ Finset.univ.filter (fun p : Fin N × Fin N ↦ (p.1.val : ℤ) - (p.2.val : ℤ) = τ),
+        y₁ p.1 * star (y₂ p.2) :=
+  PaperLib.InformationTheory.aperiodicCrossCorr_eq_sum_diffPairs y₁ y₂ τ
+
+/-- Aperiodic auto-correlation function (AACF) $\theta(\mathbf{y}, \mathbf{y})(\tau)$ of a
+length-$N$ complex sequence $\mathbf{y}$, reusing
+`PaperLib.InformationTheory.aperiodicAutoCorr`. -/
+abbrev aperiodicAutoCorr {N : ℕ} (y : Fin N → ℂ) (τ : ℤ) : ℂ :=
+  PaperLib.InformationTheory.aperiodicAutoCorr y τ
+
+lemma aperiodicAutoCorr_def {N : ℕ} (y : Fin N → ℂ) (τ : ℤ) :
+    aperiodicAutoCorr y τ = aperiodicCrossCorr y y τ :=
+  PaperLib.InformationTheory.aperiodicAutoCorr_def y τ
+
+lemma aperiodicCrossCorr_of_nonneg {N : ℕ} (y₁ y₂ : Fin N → ℂ) {τ : ℤ}
+    (h0 : 0 ≤ τ) (hN : τ < (N : ℤ)) :
+    aperiodicCrossCorr y₁ y₂ τ =
+      ∑ i : Fin (N - τ.toNat),
+        y₁ ⟨i.val + τ.toNat, by omega⟩ * star (y₂ ⟨i.val, by omega⟩) := by
+  rw [aperiodicCrossCorr_eq_sum_filter]
+  refine (Finset.sum_bij
+    (fun (i : Fin (N - τ.toNat)) _ ↦ (⟨i.val + τ.toNat, by omega⟩, ⟨i.val, by omega⟩))
+    (fun i _ ↦ ?_) (fun i₁ _ i₂ _ h ↦ ?_) (fun p hp ↦ ?_) (fun _ _ ↦ rfl)).symm
+  · rw [Finset.mem_filter]
+    exact ⟨Finset.mem_univ _, by dsimp; omega⟩
+  · injection h with _ hsnd
+    exact Fin.ext (Fin.mk.inj hsnd)
+  · rw [Finset.mem_filter] at hp
+    rcases p with ⟨⟨j, hj⟩, ⟨i, hi⟩⟩
+    dsimp at hp
+    refine ⟨⟨i, by omega⟩, Finset.mem_univ _, ?_⟩
+    ext <;> dsimp; omega
+
+lemma aperiodicCrossCorr_of_neg {N : ℕ} (y₁ y₂ : Fin N → ℂ) {τ : ℤ}
+    (hN : -(N : ℤ) < τ) (h0 : τ < 0) :
+    aperiodicCrossCorr y₁ y₂ τ =
+      ∑ i : Fin (N - (-τ).toNat),
+        y₁ ⟨i.val, by omega⟩ * star (y₂ ⟨i.val + (-τ).toNat, by omega⟩) := by
+  rw [aperiodicCrossCorr_eq_sum_filter]
+  refine (Finset.sum_bij
+    (fun (i : Fin (N - (-τ).toNat)) _ ↦ (⟨i.val, by omega⟩, ⟨i.val + (-τ).toNat, by omega⟩))
+    (fun i _ ↦ ?_) (fun i₁ _ i₂ _ h ↦ ?_) (fun p hp ↦ ?_) (fun _ _ ↦ rfl)).symm
+  · rw [Finset.mem_filter]
+    exact ⟨Finset.mem_univ _, by dsimp; omega⟩
+  · injection h with hfst _
+    exact Fin.ext (Fin.mk.inj hfst)
+  · rw [Finset.mem_filter] at hp
+    rcases p with ⟨⟨j, hj⟩, ⟨i, hi⟩⟩
+    dsimp at hp
+    refine ⟨⟨j, by omega⟩, Finset.mem_univ _, ?_⟩
+    ext <;> dsimp; omega
+
+lemma aperiodicCrossCorr_of_ge {N : ℕ} (y₁ y₂ : Fin N → ℂ) {τ : ℤ} (h : (N : ℤ) ≤ τ) :
+    aperiodicCrossCorr y₁ y₂ τ = 0 :=
+  PaperLib.InformationTheory.aperiodicCrossCorr_eq_zero_of_le y₁ y₂ (le_trans h (le_abs_self τ))
+
+lemma aperiodicCrossCorr_of_le_neg {N : ℕ} (y₁ y₂ : Fin N → ℂ) {τ : ℤ} (h : τ ≤ -(N : ℤ)) :
+    aperiodicCrossCorr y₁ y₂ τ = 0 :=
+  PaperLib.InformationTheory.aperiodicCrossCorr_eq_zero_of_le y₁ y₂
+    (by rw [abs_of_nonpos (by omega)]; omega)
 
 lemma aperiodicCrossCorr_def {N : ℕ} (y₁ y₂ : Fin N → ℂ) (τ : ℤ) :
     aperiodicCrossCorr y₁ y₂ τ =
@@ -76,101 +136,21 @@ lemma aperiodicCrossCorr_def {N : ℕ} (y₁ y₂ : Fin N → ℂ) (τ : ℤ) :
         ∑ i : Fin (N - (-τ).toNat),
           y₁ ⟨i.val, by omega⟩ * star (y₂ ⟨i.val + (-τ).toNat, by omega⟩)
       else
-        0 := rfl
-
-/-- Aperiodic auto-correlation function (AACF) $\theta(\mathbf{y}, \mathbf{y})(\tau)$ of a
-length-$N$ complex sequence $\mathbf{y}$. -/
-noncomputable def aperiodicAutoCorr {N : ℕ} (y : Fin N → ℂ) (τ : ℤ) : ℂ :=
-  aperiodicCrossCorr y y τ
-
-@[simp]
-lemma aperiodicAutoCorr_def {N : ℕ} (y : Fin N → ℂ) (τ : ℤ) :
-    aperiodicAutoCorr y τ = aperiodicCrossCorr y y τ := rfl
-
-lemma aperiodicCrossCorr_of_nonneg {N : ℕ} (y₁ y₂ : Fin N → ℂ) {τ : ℤ}
-    (h0 : 0 ≤ τ) (hN : τ < (N : ℤ)) :
-    aperiodicCrossCorr y₁ y₂ τ =
-      ∑ i : Fin (N - τ.toNat),
-        y₁ ⟨i.val + τ.toNat, by omega⟩ * star (y₂ ⟨i.val, by omega⟩) := by
-  unfold aperiodicCrossCorr
-  split_ifs <;> first | rfl | omega
-
-lemma aperiodicCrossCorr_of_neg {N : ℕ} (y₁ y₂ : Fin N → ℂ) {τ : ℤ}
-    (hN : -(N : ℤ) < τ) (h0 : τ < 0) :
-    aperiodicCrossCorr y₁ y₂ τ =
-      ∑ i : Fin (N - (-τ).toNat),
-        y₁ ⟨i.val, by omega⟩ * star (y₂ ⟨i.val + (-τ).toNat, by omega⟩) := by
-  unfold aperiodicCrossCorr
-  split_ifs <;> first | rfl | omega
-
-lemma aperiodicCrossCorr_of_ge {N : ℕ} (y₁ y₂ : Fin N → ℂ) {τ : ℤ} (h : (N : ℤ) ≤ τ) :
-    aperiodicCrossCorr y₁ y₂ τ = 0 := by
-  unfold aperiodicCrossCorr
-  split_ifs <;> first | rfl | omega
-
-lemma aperiodicCrossCorr_of_le_neg {N : ℕ} (y₁ y₂ : Fin N → ℂ) {τ : ℤ} (h : τ ≤ -(N : ℤ)) :
-    aperiodicCrossCorr y₁ y₂ τ = 0 := by
-  unfold aperiodicCrossCorr
-  split_ifs <;> first | rfl | omega
-
-/-- The aperiodic cross-correlation equals the sum of $y_1(j)\,\overline{y_2(i)}$ over all index
-pairs $(j, i) \in \mathrm{Fin} N \times \mathrm{Fin} N$ satisfying $j - i = \tau$. -/
-theorem aperiodicCrossCorr_eq_sum_filter {N : ℕ} (y₁ y₂ : Fin N → ℂ) (τ : ℤ) :
-    aperiodicCrossCorr y₁ y₂ τ =
-      ∑ p ∈ Finset.univ.filter (fun p : Fin N × Fin N ↦ (p.1.val : ℤ) - (p.2.val : ℤ) = τ),
-        y₁ p.1 * star (y₂ p.2) := by
-  unfold aperiodicCrossCorr
+        0 := by
   split_ifs with h₁ h₂
-  · refine Finset.sum_bij
-      (fun (i : Fin (N - τ.toNat)) _ ↦
-        (⟨i.val + τ.toNat, by omega⟩, ⟨i.val, by omega⟩))
-      (fun i _ ↦ ?_) (fun i₁ _ i₂ _ h ↦ ?_) (fun p hp ↦ ?_) (fun _ _ ↦ rfl)
-    · rw [Finset.mem_filter]
-      exact ⟨Finset.mem_univ _, by dsimp; omega⟩
-    · injection h with _ hsnd
-      exact Fin.ext (Fin.mk.inj hsnd)
-    · rw [Finset.mem_filter] at hp
-      rcases p with ⟨⟨j, hj⟩, ⟨i, hi⟩⟩
-      dsimp at hp
-      refine ⟨⟨i, by omega⟩, Finset.mem_univ _, ?_⟩
-      ext <;> dsimp; omega
-  · refine Finset.sum_bij
-      (fun (i : Fin (N - (-τ).toNat)) _ ↦
-        (⟨i.val, by omega⟩, ⟨i.val + (-τ).toNat, by omega⟩))
-      (fun i _ ↦ ?_) (fun i₁ _ i₂ _ h ↦ ?_) (fun p hp ↦ ?_) (fun _ _ ↦ rfl)
-    · rw [Finset.mem_filter]
-      exact ⟨Finset.mem_univ _, by dsimp; omega⟩
-    · injection h with hfst _
-      exact Fin.ext (Fin.mk.inj hfst)
-    · rw [Finset.mem_filter] at hp
-      rcases p with ⟨⟨j, hj⟩, ⟨i, hi⟩⟩
-      dsimp at hp
-      refine ⟨⟨j, by omega⟩, Finset.mem_univ _, ?_⟩
-      ext <;> dsimp; omega
-  · symm
-    refine Finset.sum_eq_zero (fun p hp ↦ ?_)
-    rw [Finset.mem_filter] at hp
-    rcases p with ⟨⟨j, hj⟩, ⟨i, hi⟩⟩
-    dsimp at hp
-    omega
+  · exact aperiodicCrossCorr_of_nonneg y₁ y₂ h₁.1 h₁.2
+  · exact aperiodicCrossCorr_of_neg y₁ y₂ h₂.1 h₂.2
+  · by_cases hge : (N : ℤ) ≤ τ
+    · exact aperiodicCrossCorr_of_ge y₁ y₂ hge
+    · by_cases hle : τ ≤ -(N : ℤ)
+      · exact aperiodicCrossCorr_of_le_neg y₁ y₂ hle
+      · exfalso; omega
 
 /-- Zero-shift aperiodic cross-correlation is the standard inner product
 $\sum_{i=0}^{N-1} y_{1,i}\,y_{2,i}^*$. -/
-@[simp]
 theorem aperiodicCrossCorr_zero {N : ℕ} (y₁ y₂ : Fin N → ℂ) :
-    aperiodicCrossCorr y₁ y₂ 0 = ∑ i : Fin N, y₁ i * star (y₂ i) := by
-  rw [aperiodicCrossCorr_eq_sum_filter]
-  refine (Finset.sum_bij (fun (i : Fin N) _ ↦ (i, i))
-    (fun i _ ↦ by simp)
-    (fun i₁ _ i₂ _ h ↦ by injection h)
-    (fun p hp ↦ ?_)
-    (fun i _ ↦ rfl)).symm
-  rw [Finset.mem_filter] at hp
-  rcases p with ⟨⟨j, hj⟩, ⟨i, hi⟩⟩
-  dsimp at hp
-  have hij : j = i := by omega
-  subst hij
-  exact ⟨⟨j, hj⟩, Finset.mem_univ _, rfl⟩
+    aperiodicCrossCorr y₁ y₂ 0 = ∑ i : Fin N, y₁ i * star (y₂ i) :=
+  PaperLib.InformationTheory.aperiodicCrossCorr_zero y₁ y₂
 
 private lemma star_sum {α : Type*} (s : Finset α) (f : α → ℂ) :
     star (∑ x ∈ s, f x) = ∑ x ∈ s, star (f x) :=
@@ -179,18 +159,8 @@ private lemma star_sum {α : Type*} (s : Finset α) (f : α → ℂ) :
 /-- Conjugate reflection symmetry $\theta(\mathbf{y}_1, \mathbf{y}_2)(-\tau) =
 \overline{\theta(\mathbf{y}_2, \mathbf{y}_1)(\tau)}$. -/
 theorem aperiodicCrossCorr_neg {N : ℕ} (y₁ y₂ : Fin N → ℂ) (τ : ℤ) :
-    aperiodicCrossCorr y₁ y₂ (-τ) = star (aperiodicCrossCorr y₂ y₁ τ) := by
-  rw [aperiodicCrossCorr_eq_sum_filter, aperiodicCrossCorr_eq_sum_filter, star_sum]
-  refine Finset.sum_bij (fun p _ ↦ (p.2, p.1))
-    (fun p hp ↦ ?_) (fun p₁ _ p₂ _ h ↦ ?_) (fun p hp ↦ ?_) (fun p _ ↦ ?_)
-  · rw [Finset.mem_filter] at hp ⊢
-    exact ⟨Finset.mem_univ _, by dsimp; omega⟩
-  · exact Prod.ext (congrArg Prod.snd h) (congrArg Prod.fst h)
-  · rw [Finset.mem_filter] at hp
-    refine ⟨(p.2, p.1), ?_, Prod.ext rfl rfl⟩
-    rw [Finset.mem_filter]
-    exact ⟨Finset.mem_univ _, by dsimp; omega⟩
-  · simp [mul_comm]
+    aperiodicCrossCorr y₁ y₂ (-τ) = star (aperiodicCrossCorr y₂ y₁ τ) :=
+  PaperLib.InformationTheory.aperiodicCrossCorr_neg y₁ y₂ τ
 
 /-- Aperiodic cross-correlation of elementwise complex-conjugated sequences. -/
 theorem aperiodicCrossCorr_star {N : ℕ} (y₁ y₂ : Fin N → ℂ) (τ : ℤ) :
@@ -216,14 +186,26 @@ theorem aperiodicCrossCorr_const_mul_right {N : ℕ} (c : ℂ) (y₁ y₂ : Fin 
 
 /-- Aperiodic cross-correlation function $\theta(\mathcal{S}_1, \mathcal{S}_2)(\tau) =
 \sum_{\nu} \theta(\mathbf{s}_\nu^1, \mathbf{s}_\nu^2)(\tau)$ between two codes each consisting of
-constituent sequences indexed by $\iota$ of length $N$ (Equation (3)). -/
+constituent sequences indexed by $\iota$ of length $N$ (Equation (3)). For
+$\iota = \mathrm{Fin}\,M$, this agrees definitionally with
+`PaperLib.InformationTheory.codeCrossCorr` (`codeCrossCorr_eq_paperLib`). -/
 noncomputable def codeCrossCorr {ι : Type*} [Fintype ι] {N : ℕ}
     (S₁ S₂ : ι → Fin N → ℂ) (τ : ℤ) : ℂ :=
   ∑ ν : ι, aperiodicCrossCorr (S₁ ν) (S₂ ν) τ
 
 lemma codeCrossCorr_def {ι : Type*} [Fintype ι] {N : ℕ}
     (S₁ S₂ : ι → Fin N → ℂ) (τ : ℤ) :
-    codeCrossCorr S₁ S₂ τ = ∑ ν : ι, aperiodicCrossCorr (S₁ ν) (S₂ ν) τ := rfl
+    codeCrossCorr S₁ S₂ τ = ∑ ν : ι, aperiodicCrossCorr (S₁ ν) (S₂ ν) τ := by
+  rw [codeCrossCorr]
+
+/-- When the constituent index is $\mathrm{Fin}\,M$, `codeCrossCorr` agrees with
+`PaperLib.InformationTheory.codeCrossCorr` on complex $M \times N$ matrices. -/
+theorem codeCrossCorr_eq_paperLib {M N : ℕ} (S₁ S₂ : Fin M → Fin N → ℂ) (τ : ℤ) :
+    codeCrossCorr S₁ S₂ τ =
+      PaperLib.InformationTheory.codeCrossCorr
+        (_root_.Matrix.of S₁) (_root_.Matrix.of S₂) τ := by
+  rw [codeCrossCorr, PaperLib.InformationTheory.codeCrossCorr_apply]
+  rfl
 
 /-- Elementwise complex conjugate $\psi^*(\mathcal{S})$ of a code $\mathcal{S}$. -/
 noncomputable def conjCode {ι : Type*} {N : ℕ} (S : ι → Fin N → ℂ) : ι → Fin N → ℂ :=
@@ -231,7 +213,8 @@ noncomputable def conjCode {ι : Type*} {N : ℕ} (S : ι → Fin N → ℂ) : �
 
 @[simp]
 lemma conjCode_apply {ι : Type*} {N : ℕ} (S : ι → Fin N → ℂ) (ν : ι) (i : Fin N) :
-    conjCode S ν i = star (S ν i) := rfl
+    conjCode S ν i = star (S ν i) := by
+  rw [conjCode]
 
 theorem codeCrossCorr_neg {ι : Type*} [Fintype ι] {N : ℕ}
     (S₁ S₂ : ι → Fin N → ℂ) (τ : ℤ) :
@@ -267,8 +250,44 @@ lemma isZCCS_def {K M N : ℕ} (Z : ℕ) (S : Fin K → Fin M → Fin N → ℂ)
     IsZCCS Z S ↔
       (∀ μ : Fin K, codeCrossCorr (S μ) (S μ) 0 = (M : ℂ) * (N : ℂ)) ∧
       (∀ μ : Fin K, ∀ τ : ℤ, 0 < |τ| → |τ| < (Z : ℤ) → codeCrossCorr (S μ) (S μ) τ = 0) ∧
-      (∀ μ₁ μ₂ : Fin K, μ₁ ≠ μ₂ → ∀ τ : ℤ, |τ| < (Z : ℤ) → codeCrossCorr (S μ₁) (S μ₂) τ = 0) :=
-  Iff.rfl
+      (∀ μ₁ μ₂ : Fin K, μ₁ ≠ μ₂ → ∀ τ : ℤ, |τ| < (Z : ℤ) → codeCrossCorr (S μ₁) (S μ₂) τ = 0) := by
+  rw [IsZCCS]
+
+/-- For any positive ZCZ width $Z > 0$, `IsZCCS Z S` is equivalent to the canonical
+`PaperLib.InformationTheory.IsTypeIZCCS K M Z N` predicate on complex $M \times N$ matrices. -/
+theorem isZCCS_iff_isTypeIZCCS {K M N Z : ℕ} (hZ : 0 < Z)
+    (S : Fin K → Fin M → Fin N → ℂ) :
+    IsZCCS Z S ↔
+      PaperLib.InformationTheory.IsTypeIZCCS K M Z N (fun μ ↦ _root_.Matrix.of (S μ)) := by
+  rw [isZCCS_def, PaperLib.InformationTheory.isTypeIZCCS_def]
+  constructor
+  · rintro ⟨hdiag, hauto, hcross⟩
+    refine ⟨fun s t ↦ ?_, fun s t τ h1 hτ ↦ ?_⟩
+    · rw [← codeCrossCorr_eq_paperLib]
+      by_cases hst : s = t
+      · subst hst
+        simpa [mul_comm] using hdiag s
+      · simp only [hst, ite_false]
+        exact hcross s t hst 0 (by simpa using hZ)
+    · rw [← codeCrossCorr_eq_paperLib]
+      by_cases hst : s = t
+      · subst hst
+        exact hauto s τ (by omega) hτ
+      · exact hcross s t hst τ hτ
+  · rintro ⟨h0, hnz⟩
+    refine ⟨fun μ ↦ ?_, fun μ τ hpos hτ ↦ ?_, fun μ₁ μ₂ hne τ hτ ↦ ?_⟩
+    · have h0' := h0 μ μ
+      rw [← codeCrossCorr_eq_paperLib] at h0'
+      simpa [mul_comm] using h0'
+    · rw [codeCrossCorr_eq_paperLib]
+      exact hnz μ μ τ (by omega) hτ
+    · by_cases hτ0 : τ = 0
+      · subst hτ0
+        have h0' := h0 μ₁ μ₂
+        rw [← codeCrossCorr_eq_paperLib] at h0'
+        simpa [hne] using h0'
+      · rw [codeCrossCorr_eq_paperLib]
+        exact hnz μ₁ μ₂ τ (by have : 0 < |τ| := abs_pos.mpr hτ0; omega) hτ
 
 /-- Equation (4) piecewise evaluation for any $(K, Z)\text{-ZCCS}_M^N$ within the zero-correlation
 zone $|\tau| < Z$. -/
@@ -287,13 +306,49 @@ theorem IsZCCS.codeCrossCorr_eq {K M N Z : ℕ} {S : Fin K → Fin M → Fin N �
   · simp [hμ, hcross μ₁ μ₂ hμ τ hτ]
 
 /-- Definition 1 specialization: For $K = M$ and $Z = N$, a $(K, Z)\text{-ZCCS}_M^N$ is called a
-set of complete complementary codes, denoted $(K, K, N)\text{-CCC}$. -/
+set of complete complementary codes, denoted $(K, K, N)\text{-CCC}$, formalized via
+`PaperLib.InformationTheory.IsCompleteComplementaryCode`. -/
 def IsCCC {K N : ℕ} (S : Fin K → Fin K → Fin N → ℂ) : Prop :=
-  IsZCCS N S
+  PaperLib.InformationTheory.IsCompleteComplementaryCode K K N (fun μ ↦ _root_.Matrix.of (S μ))
 
-@[simp]
 lemma isCCC_iff_isZCCS {K N : ℕ} (S : Fin K → Fin K → Fin N → ℂ) :
-    IsCCC S ↔ IsZCCS N S := Iff.rfl
+    IsCCC S ↔ IsZCCS N S := by
+  rw [IsCCC, PaperLib.InformationTheory.isCompleteComplementaryCode_def, isZCCS_def]
+  constructor
+  · rintro ⟨_, hcorr⟩
+    refine ⟨fun μ ↦ ?_, fun μ τ hpos _ ↦ ?_, fun μ₁ μ₂ hne τ _ ↦ ?_⟩
+    · have hc := hcorr μ μ 0
+      rw [← codeCrossCorr_eq_paperLib] at hc
+      simpa [mul_comm] using hc
+    · have hc := hcorr μ μ τ
+      have hτ0 : τ ≠ 0 := abs_pos.mp hpos
+      rw [← codeCrossCorr_eq_paperLib] at hc
+      simpa [hτ0] using hc
+    · have hc := hcorr μ₁ μ₂ τ
+      rw [← codeCrossCorr_eq_paperLib] at hc
+      simpa [hne] using hc
+  · rintro ⟨hdiag, hauto, hcross⟩
+    refine ⟨rfl, fun s t τ ↦ ?_⟩
+    by_cases hτ : |τ| < (N : ℤ)
+    · rw [← codeCrossCorr_eq_paperLib]
+      by_cases hst : s = t
+      · subst hst
+        by_cases h0 : τ = 0
+        · subst h0
+          simpa [mul_comm] using hdiag s
+        · simpa [h0] using hauto s τ (abs_pos.mpr h0) hτ
+      · simpa [hst] using hcross s t hst τ hτ
+    · have hle : (N : ℤ) ≤ |τ| := le_of_not_gt hτ
+      have hzero :
+          PaperLib.InformationTheory.codeCrossCorr
+            (_root_.Matrix.of (S s)) (_root_.Matrix.of (S t)) τ = 0 :=
+        PaperLib.InformationTheory.codeCrossCorr_eq_zero_of_le
+          (_root_.Matrix.of (S s)) (_root_.Matrix.of (S t)) hle
+      rw [hzero]
+      split_ifs with h
+      · have hN0 : N = 0 := by rcases h with ⟨_, rfl⟩; simp at hτ; omega
+        simp [hN0]
+      · rfl
 
 /-- Optimality of a $(K, Z)\text{-ZCCS}_M^N$ (Section II, line 306): a $(K, Z)\text{-ZCCS}_M^N$ is
 optimal if its parameters satisfy the theoretical upper-bound equality
@@ -301,9 +356,9 @@ $K = M \lfloor N / Z \rfloor$. -/
 def IsOptimalZCCS {K M N : ℕ} (Z : ℕ) (S : Fin K → Fin M → Fin N → ℂ) : Prop :=
   IsZCCS Z S ∧ K = M * (N / Z)
 
-@[simp]
 lemma isOptimalZCCS_iff {K M N : ℕ} (Z : ℕ) (S : Fin K → Fin M → Fin N → ℂ) :
-    IsOptimalZCCS Z S ↔ IsZCCS Z S ∧ K = M * (N / Z) := Iff.rfl
+    IsOptimalZCCS Z S ↔ IsZCCS Z S ∧ K = M * (N / Z) := by
+  rw [IsOptimalZCCS]
 
 /-! ### Block-Concatenation Correlation Decomposition (Eqs. (17), (18), (23), (26), Remark 2) -/
 
@@ -320,7 +375,8 @@ lemma blockConcatSeq_apply {p L : ℕ} (hL : 0 < L) (c : Fin p → ℂ) (y : Fin
     (i : Fin (p * L)) :
     blockConcatSeq hL c y i =
       c ⟨i.val / L, Nat.div_lt_of_lt_mul (by linarith [i.isLt])⟩ *
-        y ⟨i.val % L, Nat.mod_lt _ hL⟩ := rfl
+        y ⟨i.val % L, Nat.mod_lt _ hL⟩ := by
+  rw [blockConcatSeq]
 
 lemma add_mul_lt {p L : ℕ} (α : Fin p) (r : Fin L) :
     α.val * L + r.val < p * L :=
@@ -559,7 +615,8 @@ noncomputable def blockConcatCode {ι : Type*} {p L : ℕ} (hL : 0 < L)
 @[simp]
 lemma blockConcatCode_apply {ι : Type*} {p L : ℕ} (hL : 0 < L)
     (c : Fin p → ℂ) (C : ι → Fin L → ℂ) (ν : ι) :
-    blockConcatCode hL c C ν = blockConcatSeq hL c (C ν) := rfl
+    blockConcatCode hL c C ν = blockConcatSeq hL c (C ν) := by
+  rw [blockConcatCode]
 
 /-- Code ACCF at shift $\tau = 0$ for block-concatenated codes (Equations (17) and (23)). -/
 theorem codeCrossCorr_blockConcatCode_zero {ι : Type*} [Fintype ι] {p L : ℕ} (hL : 0 < L)
@@ -610,5 +667,84 @@ theorem codeCrossCorr_blockConcatCode_eq_zero_of_ne_zero {ι : Type*} [Fintype �
       hC (τ - L) (by rw [abs_of_neg (by omega)]; omega) (by rw [abs_of_neg (by omega)]; omega)
     rw [hC₁, hC₂]
     simp
+
+/-- Negative-shift ($-L < \tau < 0$) aperiodic cross-correlation of two block-concatenated
+sequences decomposes into an intra-block term at shift $\tau$ and an inter-block term at shift
+$\tau + L$ with swapped inter-block phase indices. -/
+theorem aperiodicCrossCorr_blockConcatSeq_neg {p L : ℕ} (hL : 0 < L)
+    (c₁ c₂ : Fin p → ℂ) (y₁ y₂ : Fin L → ℂ) {τ : ℤ} (hτL : -(L : ℤ) < τ) (hτ0 : τ < 0) :
+    aperiodicCrossCorr (blockConcatSeq hL c₁ y₁) (blockConcatSeq hL c₂ y₂) τ =
+      aperiodicCrossCorr y₁ y₂ τ * (∑ α : Fin p, c₁ α * star (c₂ α)) +
+      aperiodicCrossCorr y₁ y₂ (τ + (L : ℤ)) *
+        (∑ α : Fin (p - 1),
+          c₁ ⟨α.val, by omega⟩ * star (c₂ ⟨α.val + 1, by omega⟩)) := by
+  have hpos : 0 ≤ -τ := by omega
+  have hlt : -τ < (L : ℤ) := by omega
+  rw [show τ = -(-τ) by ring, aperiodicCrossCorr_neg,
+    aperiodicCrossCorr_blockConcatSeq_nonneg hL c₂ c₁ y₂ y₁ hpos hlt]
+  simp only [star_add, star_mul', star_sum, star_star]
+  have h1 : star (aperiodicCrossCorr y₂ y₁ (-τ)) = aperiodicCrossCorr y₁ y₂ τ := by
+    rw [← aperiodicCrossCorr_neg, neg_neg]
+  have h2 : star (aperiodicCrossCorr y₂ y₁ (-τ - (L : ℤ))) =
+      aperiodicCrossCorr y₁ y₂ (τ + (L : ℤ)) := by
+    rw [← aperiodicCrossCorr_neg]
+    ring_nf
+  have hs1 : (∑ α : Fin p, star (c₂ α) * c₁ α) = ∑ α : Fin p, c₁ α * star (c₂ α) :=
+    Finset.sum_congr rfl (fun α _ ↦ mul_comm _ _)
+  have hs2 :
+      (∑ α : Fin (p - 1), star (c₂ ⟨α.val + 1, by omega⟩) * c₁ ⟨α.val, by omega⟩) =
+        ∑ α : Fin (p - 1), c₁ ⟨α.val, by omega⟩ * star (c₂ ⟨α.val + 1, by omega⟩) :=
+    Finset.sum_congr rfl (fun α _ ↦ mul_comm _ _)
+  rw [h1, h2, hs1, hs2, neg_neg]
+
+/-- Two-sided ($|\tau| < L$) aperiodic cross-correlation decomposition for two block-concatenated
+sequences. -/
+theorem aperiodicCrossCorr_blockConcatSeq_abs_lt {p L : ℕ} (hL : 0 < L)
+    (c₁ c₂ : Fin p → ℂ) (y₁ y₂ : Fin L → ℂ) {τ : ℤ} (hτ : |τ| < (L : ℤ)) :
+    aperiodicCrossCorr (blockConcatSeq hL c₁ y₁) (blockConcatSeq hL c₂ y₂) τ =
+      aperiodicCrossCorr y₁ y₂ τ * (∑ α : Fin p, c₁ α * star (c₂ α)) +
+      if 0 ≤ τ then
+        aperiodicCrossCorr y₁ y₂ (τ - (L : ℤ)) *
+          (∑ α : Fin (p - 1),
+            c₁ ⟨α.val + 1, by omega⟩ * star (c₂ ⟨α.val, by omega⟩))
+      else
+        aperiodicCrossCorr y₁ y₂ (τ + (L : ℤ)) *
+          (∑ α : Fin (p - 1),
+            c₁ ⟨α.val, by omega⟩ * star (c₂ ⟨α.val + 1, by omega⟩)) := by
+  have hbounds := abs_lt.mp hτ
+  split_ifs with hτ0
+  · exact aperiodicCrossCorr_blockConcatSeq_nonneg hL c₁ c₂ y₁ y₂ hτ0 hbounds.2
+  · exact aperiodicCrossCorr_blockConcatSeq_neg hL c₁ c₂ y₁ y₂ hbounds.1 (not_le.mp hτ0)
+
+/-- Code ACCF for $-L < \tau < 0$ for block-concatenated codes. -/
+theorem codeCrossCorr_blockConcatCode_neg {ι : Type*} [Fintype ι] {p L : ℕ} (hL : 0 < L)
+    (c₁ c₂ : Fin p → ℂ) (C₁ C₂ : ι → Fin L → ℂ) {τ : ℤ} (hτL : -(L : ℤ) < τ) (hτ0 : τ < 0) :
+    codeCrossCorr (blockConcatCode hL c₁ C₁) (blockConcatCode hL c₂ C₂) τ =
+      codeCrossCorr C₁ C₂ τ * (∑ α : Fin p, c₁ α * star (c₂ α)) +
+      codeCrossCorr C₁ C₂ (τ + (L : ℤ)) *
+        (∑ α : Fin (p - 1),
+          c₁ ⟨α.val, by omega⟩ * star (c₂ ⟨α.val + 1, by omega⟩)) := by
+  simp only [codeCrossCorr, blockConcatCode,
+    aperiodicCrossCorr_blockConcatSeq_neg hL c₁ c₂ _ _ hτL hτ0,
+    Finset.sum_add_distrib, Finset.sum_mul]
+
+/-- Two-sided code ACCF for $|\tau| < L$ for block-concatenated codes (Equation (18) for all
+$|\tau| < L$). -/
+theorem codeCrossCorr_blockConcatCode_abs_lt {ι : Type*} [Fintype ι] {p L : ℕ} (hL : 0 < L)
+    (c₁ c₂ : Fin p → ℂ) (C₁ C₂ : ι → Fin L → ℂ) {τ : ℤ} (hτ : |τ| < (L : ℤ)) :
+    codeCrossCorr (blockConcatCode hL c₁ C₁) (blockConcatCode hL c₂ C₂) τ =
+      codeCrossCorr C₁ C₂ τ * (∑ α : Fin p, c₁ α * star (c₂ α)) +
+      if 0 ≤ τ then
+        codeCrossCorr C₁ C₂ (τ - (L : ℤ)) *
+          (∑ α : Fin (p - 1),
+            c₁ ⟨α.val + 1, by omega⟩ * star (c₂ ⟨α.val, by omega⟩))
+      else
+        codeCrossCorr C₁ C₂ (τ + (L : ℤ)) *
+          (∑ α : Fin (p - 1),
+            c₁ ⟨α.val, by omega⟩ * star (c₂ ⟨α.val + 1, by omega⟩)) := by
+  have hbounds := abs_lt.mp hτ
+  split_ifs with hτ0
+  · exact codeCrossCorr_blockConcatCode_nonneg hL c₁ c₂ C₁ C₂ hτ0 hbounds.2
+  · exact codeCrossCorr_blockConcatCode_neg hL c₁ c₂ C₁ C₂ hbounds.1 (not_le.mp hτ0)
 
 end Papers.arxiv_2104_10062

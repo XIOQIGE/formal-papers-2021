@@ -32,10 +32,13 @@ compiled-source discrepancies documented in `README.md` (`## Formalization Notes
 - `Papers.arxiv_2104_00216.incompleteKloostermanSum_one_self_zero`,
   `Papers.arxiv_2104_00216.lemma6_unbounded_gcd_counterexample`,
   `Papers.arxiv_2104_00216.lemma6_unbounded_gcd_counterexample_eventually`,
-  `Papers.arxiv_2104_00216.not_lemma6_uniform_bound`: evaluates `S(1, q, 0; q) = φ(q)`,
-  witnesses that `S(x, m, n; q) ≪_ε q^{1/2 + ε}` (Lemma 6, lines 224–230) fails when
-  `gcd(m, q) > 1` (including for arbitrarily large moduli `q ≥ Q`), and negates the literal
-  uniform `∃ C > 0` bound.
+  `Papers.arxiv_2104_00216.not_lemma6_uniform_bound`,
+  `Papers.arxiv_2104_00216.incompleteKloostermanSum_natCast_one_one_three`,
+  `Papers.arxiv_2104_00216.not_lemma6_unbounded_x`: evaluates `S(1, q, 0; q) = φ(q)`,
+  witnesses that `S(x, m, n; q) ≪_ε q^{1/2 + ε}` (Lemma 6, lines 224–230) fails both when
+  `gcd(m, q) > 1` (including for arbitrarily large moduli `q ≥ Q`) and when `x` is unbounded
+  even with `gcd(m, q) = gcd(n, q) = 1` (`S(N, 1, 1; 3) = -N`), and negates the literal
+  uniform `∃ C > 0` bounds.
 - `Papers.arxiv_2104_00216.lemma7_main_term_counterexample`,
   `Papers.arxiv_2104_00216.lemma7_main_term_counterexample_eventually`,
   `Papers.arxiv_2104_00216.lemma7_main_term_counterexample_gt_half`,
@@ -47,6 +50,13 @@ compiled-source discrepancies documented in `README.md` (`## Formalization Notes
   `x = 1 / 2` (where the true main term is `φ(q) q^2 / 16` rather than `φ(q) q^2 / 8`) and for
   `x = 2 / 3 > 1 / 2` (where the true main term is `φ(q) q^2 / 9` rather than `φ(q) q^2 / 6`),
   and negate the literal `∃ C > 0` bounds.
+- `Papers.arxiv_2104_00216.altInversePowerMoment_eq_inversePowerMoment_of_even`,
+  `Papers.arxiv_2104_00216.lemma8_even_counterexample_eventually`,
+  `Papers.arxiv_2104_00216.lemma8_even_counterexample`,
+  `Papers.arxiv_2104_00216.not_lemma8_without_odd`: witness that without the `Odd q`
+  hypothesis, `altInversePowerMoment x q r s = inversePowerMoment x q r s` for every even `q`,
+  so the `O(q^{r+s+1/2} ln^2 q)` bound in Lemma 8 (lines 396–402) fails on arbitrarily large
+  even moduli `q = 2p ≥ Q` at `r = 1, s = 1, x = 1`.
 - `Papers.arxiv_2104_00216.theorem_main_term_counterexample`,
   `Papers.arxiv_2104_00216.theorem_main_term_counterexample_eventually`,
   `Papers.arxiv_2104_00216.theorem_main_term_counterexample_gt_half`,
@@ -67,11 +77,15 @@ Anchored to `main.tex` (`arXiv:2104.00216v1`):
 - Section 2 Lemma 3 proof (lines 133, 153): `lemma3_proof_missing_divisor_counterexample`.
 - Section 2 Lemma 6 (lines 224–230): `incompleteKloostermanSum_one_self_zero`,
   `lemma6_unbounded_gcd_counterexample`, `lemma6_unbounded_gcd_counterexample_eventually`,
-  `not_lemma6_uniform_bound`.
+  `not_lemma6_uniform_bound`, `incompleteKloostermanSum_natCast_one_one_three`,
+  `not_lemma6_unbounded_x`.
 - Section 2 Lemma 7 (lines 306–313): `lemma7_main_term_counterexample`,
   `lemma7_main_term_counterexample_eventually`, `lemma7_main_term_counterexample_gt_half`,
   `lemma7_main_term_counterexample_gt_half_eventually`, `not_lemma7_linear_main_term`,
   `not_lemma7_linear_main_term_gt_half`.
+- Section 2 Lemma 8 (lines 396–402): `altInversePowerMoment_eq_inversePowerMoment_of_even`,
+  `lemma8_even_counterexample_eventually`, `lemma8_even_counterexample`,
+  `not_lemma8_without_odd`.
 - Section 1 Theorem (lines 83–87): `theorem_main_term_counterexample`,
   `theorem_main_term_counterexample_eventually`, `theorem_main_term_counterexample_gt_half`,
   `theorem_main_term_counterexample_gt_half_eventually`, `not_theorem_linear_main_term`,
@@ -83,7 +97,7 @@ See `README.md` (`## Formalization Notes`)
 for full mathematical explanations and repaired theorems.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_00216
 
@@ -212,6 +226,146 @@ theorem lemma6_unbounded_gcd_counterexample {C ε : ℝ} (hC : 0 < C) (hε0 : 0 
   obtain ⟨q, -, hodd, hq2, hlt⟩ := lemma6_unbounded_gcd_counterexample_eventually 0 hC hε0 hε1
   exact ⟨q, hodd, hq2, hlt⟩
 
+private lemma stdExp_natCast_add (N : ℕ) (θ : ℝ) :
+    CircleMethod.stdExp ((N : ℝ) + θ) = CircleMethod.stdExp θ := by
+  rw [CircleMethod.stdExp_add, CircleMethod.stdExp_def]
+  push_cast
+  rw [show (2 : ℂ) * Real.pi * Complex.I * (N : ℂ) = (N : ℕ) * (2 * Real.pi * Complex.I) by ring,
+    Complex.exp_nat_mul_two_pi_mul_I, one_mul]
+
+private lemma stdExp_two_thirds_add_one_third :
+    CircleMethod.stdExp ((2 : ℝ) / 3) + CircleMethod.stdExp ((1 : ℝ) / 3) = -1 := by
+  set ω : ℂ := CircleMethod.stdExp ((1 : ℝ) / 3)
+  have h23 : CircleMethod.stdExp ((2 : ℝ) / 3) = ω * ω := by
+    rw [show (2 : ℝ) / 3 = (1 : ℝ) / 3 + (1 : ℝ) / 3 by ring, CircleMethod.stdExp_add]
+  have h33 : ω * ω * ω = 1 := by
+    have hadd : CircleMethod.stdExp ((1 : ℝ) / 3 + (1 : ℝ) / 3 + (1 : ℝ) / 3) = ω * ω * ω := by
+      rw [CircleMethod.stdExp_add, CircleMethod.stdExp_add]
+    rw [← hadd, show (1 : ℝ) / 3 + (1 : ℝ) / 3 + (1 : ℝ) / 3 = 1 by ring, CircleMethod.stdExp_one]
+  have hne : ω - 1 ≠ 0 := by
+    intro h0
+    have hw1 : ω = 1 := sub_eq_zero.mp h0
+    have hre : ω.re = Real.cos (2 * Real.pi / 3) := by
+      dsimp [ω]
+      rw [CircleMethod.stdExp_def,
+        show (2 * Real.pi * Complex.I * ((1 / 3 : ℝ) : ℂ)) =
+          ((2 * Real.pi / 3 : ℝ) : ℂ) * Complex.I by push_cast; ring,
+        Complex.exp_ofReal_mul_I_re]
+    have hcos : Real.cos (2 * Real.pi / 3) = -1 / 2 := by
+      rw [show 2 * Real.pi / 3 = Real.pi - Real.pi / 3 by ring, Real.cos_pi_sub,
+        Real.cos_pi_div_three]
+      ring
+    rw [hcos, hw1, Complex.one_re] at hre
+    norm_num at hre
+  have hprod : (ω - 1) * (ω * ω + ω + 1) = 0 := by
+    calc (ω - 1) * (ω * ω + ω + 1) = ω * ω * ω - 1 := by ring
+      _ = 0 := sub_eq_zero.mpr h33
+  have hsum : ω * ω + ω + 1 = 0 := (mul_eq_zero.mp hprod).resolve_left hne
+  rw [h23]
+  exact eq_neg_of_add_eq_zero_left hsum
+
+/-- Exact evaluation `S(N, 1, 1; 3) = -N` for every `N : ℕ`, showing unboundedness in `x` even
+when `q = 3` is odd and `gcd(m, q) = gcd(n, q) = 1`. -/
+theorem incompleteKloostermanSum_natCast_one_one_three (N : ℕ) :
+    incompleteKloostermanSum (N : ℝ) 1 1 3 = -(N : ℂ) := by
+  classical
+  have hfl (M : ℕ) : ⌊(M : ℝ) * (3 : ℕ)⌋₊ = 3 * M := by
+    rw [show (M : ℝ) * ((3 : ℕ) : ℝ) = ((3 * M : ℕ) : ℝ) by push_cast; ring, Nat.floor_natCast]
+  induction N with
+  | zero =>
+    rw [incompleteKloostermanSum_def, Nat.cast_zero, zero_mul, Nat.floor_zero]
+    simp
+  | succ N ih =>
+    rw [incompleteKloostermanSum_def, hfl (N + 1)]
+    simp only [Int.cast_one, mul_one, Nat.cast_ofNat]
+    have hstep (a : ℕ) :
+        ∑ b ∈ Finset.Icc 1 (3 * (N + 1)),
+          (if a.Coprime 3 ∧ b.Coprime 3 ∧ a * b ≡ 1 [MOD 3] then
+            CircleMethod.stdExp (((a : ℝ) + (b : ℝ)) / 3) else 0) =
+        (∑ b ∈ Finset.Icc 1 (3 * N),
+          (if a.Coprime 3 ∧ b.Coprime 3 ∧ a * b ≡ 1 [MOD 3] then
+            CircleMethod.stdExp (((a : ℝ) + (b : ℝ)) / 3) else 0)) +
+        ((if a.Coprime 3 ∧ (3 * N + 1).Coprime 3 ∧ a * (3 * N + 1) ≡ 1 [MOD 3] then
+            CircleMethod.stdExp (((a : ℝ) + ((3 * N + 1 : ℕ) : ℝ)) / 3) else 0) +
+         (if a.Coprime 3 ∧ (3 * N + 2).Coprime 3 ∧ a * (3 * N + 2) ≡ 1 [MOD 3] then
+            CircleMethod.stdExp (((a : ℝ) + ((3 * N + 2 : ℕ) : ℝ)) / 3) else 0) +
+         (if a.Coprime 3 ∧ (3 * N + 3).Coprime 3 ∧ a * (3 * N + 3) ≡ 1 [MOD 3] then
+            CircleMethod.stdExp (((a : ℝ) + ((3 * N + 3 : ℕ) : ℝ)) / 3) else 0)) := by
+      rw [show 3 * (N + 1) = (3 * N + 2) + 1 by omega,
+        Finset.sum_Icc_succ_top (by omega),
+        show 3 * N + 2 = (3 * N + 1) + 1 by omega,
+        Finset.sum_Icc_succ_top (by omega),
+        Finset.sum_Icc_succ_top (by omega)]
+      ring
+    simp_rw [hstep, Finset.sum_add_distrib]
+    have hprev : ∑ a ∈ Finset.Icc 1 3, ∑ b ∈ Finset.Icc 1 (3 * N),
+        (if a.Coprime 3 ∧ b.Coprime 3 ∧ a * b ≡ 1 [MOD 3] then
+          CircleMethod.stdExp (((a : ℝ) + (b : ℝ)) / 3) else 0) = -(N : ℂ) := by
+      rw [incompleteKloostermanSum_def, hfl N] at ih
+      simpa only [Int.cast_one, mul_one, Nat.cast_ofNat] using ih
+    rw [hprev]
+    have hIcc3 : Finset.Icc 1 3 = {1, 2, 3} := by decide
+    rw [hIcc3]
+    simp only [Finset.sum_insert, Finset.mem_insert, Finset.mem_singleton, OfNat.one_ne_ofNat,
+      Nat.reduceEqDiff, not_false_eq_true, or_self, Finset.sum_singleton]
+    have hc3 : ¬ (3 : ℕ).Coprime 3 := by decide
+    have hc3N3 : ¬ (3 * N + 3).Coprime 3 := fun h ↦ by
+      have hd : 3 ∣ Nat.gcd (3 * N + 3) 3 := Nat.dvd_gcd ⟨N + 1, by omega⟩ (dvd_refl 3)
+      rw [h] at hd
+      omega
+    have hc3N1 : (3 * N + 1).Coprime 3 :=
+      ((Nat.prime_three.coprime_iff_not_dvd).mpr (by omega)).symm
+    have hc3N2 : (3 * N + 2).Coprime 3 :=
+      ((Nat.prime_three.coprime_iff_not_dvd).mpr (by omega)).symm
+    have hm11 : 1 * (3 * N + 1) ≡ 1 [MOD 3] := by
+      rw [Nat.ModEq]
+      omega
+    have hm12 : ¬ 1 * (3 * N + 2) ≡ 1 [MOD 3] := by
+      rw [Nat.ModEq]
+      omega
+    have hm21 : ¬ 2 * (3 * N + 1) ≡ 1 [MOD 3] := by
+      rw [Nat.ModEq]
+      omega
+    have hm22 : 2 * (3 * N + 2) ≡ 1 [MOD 3] := by
+      rw [Nat.ModEq]
+      omega
+    have hc13 : (1 : ℕ).Coprime 3 := by decide
+    have hc23 : (2 : ℕ).Coprime 3 := by decide
+    simp only [hc3, hc3N3, eq_true hc3N1, eq_true hc3N2, eq_true hc13, eq_true hc23,
+      hm11, hm12, hm21, hm22, and_true, true_and, and_false, false_and, ↓reduceIte,
+      add_zero, zero_add]
+    have hs1 : CircleMethod.stdExp ((((1 : ℕ) : ℝ) + ((3 * N + 1 : ℕ) : ℝ)) / 3) =
+        CircleMethod.stdExp ((2 : ℝ) / 3) := by
+      rw [show ((((1 : ℕ) : ℝ) + ((3 * N + 1 : ℕ) : ℝ)) / 3) = (N : ℝ) + (2 : ℝ) / 3 by
+        push_cast; ring]
+      exact stdExp_natCast_add N ((2 : ℝ) / 3)
+    have hs2 : CircleMethod.stdExp ((((2 : ℕ) : ℝ) + ((3 * N + 2 : ℕ) : ℝ)) / 3) =
+        CircleMethod.stdExp ((1 : ℝ) / 3) := by
+      rw [show ((((2 : ℕ) : ℝ) + ((3 * N + 2 : ℕ) : ℝ)) / 3) = ((N + 1 : ℕ) : ℝ) + (1 : ℝ) / 3 by
+        push_cast; ring]
+      exact stdExp_natCast_add (N + 1) ((1 : ℝ) / 3)
+    rw [hs1, hs2, stdExp_two_thirds_add_one_third]
+    push_cast
+    ring
+
+/-- Literal negation of the uniform `S(x, m, n; q) ≪_ε q^{1/2 + ε}` claim in Lemma 6
+(`main.tex`, lines 224–230) when `x` is unbounded, even for `q = 3` odd and
+`gcd(m, q) = gcd(n, q) = 1`. -/
+theorem not_lemma6_unbounded_x (ε : ℝ) :
+    ¬ ∃ C : ℝ, 0 < C ∧ ∀ (x : ℝ), 0 ≤ x → ∀ (q : ℕ) (m n : ℤ),
+      Odd q → 2 < q → Int.gcd m q = 1 → Int.gcd n q = 1 →
+      ‖incompleteKloostermanSum x m n q‖ ≤ C * (q : ℝ) ^ ((1 : ℝ) / 2 + ε) := by
+  rintro ⟨C, _, hbound⟩
+  let N : ℕ := Nat.ceil (C * (3 : ℝ) ^ ((1 : ℝ) / 2 + ε)) + 1
+  have h1 := hbound (N : ℝ) (Nat.cast_nonneg N) 3 1 1 ⟨1, rfl⟩ (by decide) (by decide) (by decide)
+  rw [incompleteKloostermanSum_natCast_one_one_three N, norm_neg, Complex.norm_natCast] at h1
+  have hlt : C * (3 : ℝ) ^ ((1 : ℝ) / 2 + ε) < (N : ℝ) := by
+    have hceil := Nat.le_ceil (C * (3 : ℝ) ^ ((1 : ℝ) / 2 + ε))
+    dsimp [N]
+    push_cast
+    linarith
+  exact not_le_of_gt hlt h1
+
 /-! ### Lemma 7 and Main Theorem: Main-term `x`-dependence counterexamples -/
 
 private lemma exists_large_odd_prime_ge (Q : ℕ) (B : ℝ) :
@@ -245,6 +399,37 @@ private lemma log_sq_le_64_mul_rpow_quarter {q : ℕ} (hq : 3 ≤ q) :
         rw [← Real.rpow_natCast ((q : ℝ) ^ ((1 : ℝ) / 8)) 2, ← Real.rpow_mul hq_pos.le]
         congr 2
         norm_num
+
+private lemma lt_rpow_quarter_of_pow_four_lt {A : ℝ} (hA : 0 ≤ A) {q : ℕ}
+    (hq : (A + 1) ^ 4 < (q : ℝ)) :
+    A < (q : ℝ) ^ ((1 : ℝ) / 4) := by
+  have h1 : ((A + 1) ^ 4) ^ ((1 : ℝ) / 4) < (q : ℝ) ^ ((1 : ℝ) / 4) :=
+    Real.rpow_lt_rpow (by positivity) hq (by norm_num)
+  rw [← Real.rpow_natCast (A + 1) 4, ← Real.rpow_mul (by positivity)] at h1
+  norm_num at h1
+  linarith
+
+private lemma rpow_three_eq_quarter_mul {q : ℕ} (hq : 3 ≤ q) :
+    (q : ℝ) ^ 3 =
+      (q : ℝ) ^ ((1 : ℝ) / 4) * (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2 + (1 / 4 : ℝ)) := by
+  have hq_pos : (0 : ℝ) < q := by positivity
+  rw [← Real.rpow_natCast (q : ℝ) 3, ← Real.rpow_add hq_pos]
+  congr 1
+  norm_num
+
+private lemma log_sq_mul_rpow_five_halves_le {C : ℝ} (hC : 0 ≤ C) {q : ℕ} (hq : 3 ≤ q) :
+    C * (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2) * (Real.log q) ^ 2 ≤
+      64 * C * (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2 + (1 / 4 : ℝ)) := by
+  have hq_pos : (0 : ℝ) < q := by positivity
+  have hlsq := log_sq_le_64_mul_rpow_quarter hq
+  have hpow_eq : (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2) * (q : ℝ) ^ ((1 : ℝ) / 4) =
+      (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2 + (1 / 4 : ℝ)) := by
+    rw [← Real.rpow_add hq_pos]
+  calc C * (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2) * (Real.log q) ^ 2
+      ≤ C * (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2) * (64 * (q : ℝ) ^ ((1 : ℝ) / 4)) := by
+        gcongr
+    _ = 64 * C * ((q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2) * (q : ℝ) ^ ((1 : ℝ) / 4)) := by ring
+    _ = 64 * C * (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2 + (1 / 4 : ℝ)) := by rw [hpow_eq]
 
 /-- Threshold-quantified disproof of the linear-in-`x` main term
 `x φ(q) q^{r+s} / ((r + 1)(s + 1))` stated in Lemma 7 (`main.tex`,
@@ -282,29 +467,10 @@ theorem lemma7_main_term_counterexample_eventually {C : ℝ} (Q : ℕ) (hC : 0 <
       ring
     rw [heq, abs_neg, abs_of_pos (by positivity)]
     nlinarith [sq_pos_of_pos hq_pos]
-  have hq_quarter : 32 * (64 * C + C₀) < (q : ℝ) ^ ((1 : ℝ) / 4) := by
-    have h1 : ((32 * (64 * C + C₀) + 1) ^ 4) ^ ((1 : ℝ) / 4) < (q : ℝ) ^ ((1 : ℝ) / 4) :=
-      Real.rpow_lt_rpow (by positivity) hqB (by norm_num)
-    rw [← Real.rpow_natCast (32 * (64 * C + C₀) + 1) 4, ← Real.rpow_mul (by positivity)] at h1
-    norm_num at h1
-    linarith
-  have hq3_eq : (q : ℝ) ^ 3 =
-      (q : ℝ) ^ ((1 : ℝ) / 4) * (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2 + ε) := by
-    rw [← Real.rpow_natCast (q : ℝ) 3, ← Real.rpow_add hq_pos]
-    congr 1
-    dsimp [ε]
-    norm_num
-  have hlog_bd : C * (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2) * (Real.log q) ^ 2 ≤
-      64 * C * (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2 + ε) := by
-    have hlsq := log_sq_le_64_mul_rpow_quarter hq3
-    have hpow_eq : (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2) * (q : ℝ) ^ ((1 : ℝ) / 4) =
-        (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2 + ε) := by
-      rw [← Real.rpow_add hq_pos]
-    calc C * (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2) * (Real.log q) ^ 2
-        ≤ C * (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2) * (64 * (q : ℝ) ^ ((1 : ℝ) / 4)) := by
-          gcongr
-      _ = 64 * C * ((q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2) * (q : ℝ) ^ ((1 : ℝ) / 4)) := by ring
-      _ = 64 * C * (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2 + ε) := by rw [hpow_eq]
+  have hq_quarter : 32 * (64 * C + C₀) < (q : ℝ) ^ ((1 : ℝ) / 4) :=
+    lt_rpow_quarter_of_pow_four_lt (by positivity) hqB
+  have hq3_eq := rpow_three_eq_quarter_mul hq3
+  have hlog_bd := log_sq_mul_rpow_five_halves_le hC.le hq3
   have hrev : |M_true - M_paper| - |M - M_true| ≤ |M - M_paper| := by
     have htri := abs_add_le (M - M_paper) (M_true - M)
     have heq : (M - M_paper) + (M_true - M) = M_true - M_paper := by ring
@@ -450,29 +616,10 @@ theorem lemma7_main_term_counterexample_gt_half_eventually {C : ℝ} (Q : ℕ) (
       ring
     rw [heq, abs_neg, abs_of_pos (by positivity)]
     nlinarith [sq_pos_of_pos hq_pos]
-  have hq_quarter : 36 * (64 * C + C₀) < (q : ℝ) ^ ((1 : ℝ) / 4) := by
-    have h1 : ((36 * (64 * C + C₀) + 1) ^ 4) ^ ((1 : ℝ) / 4) < (q : ℝ) ^ ((1 : ℝ) / 4) :=
-      Real.rpow_lt_rpow (by positivity) hqB (by norm_num)
-    rw [← Real.rpow_natCast (36 * (64 * C + C₀) + 1) 4, ← Real.rpow_mul (by positivity)] at h1
-    norm_num at h1
-    linarith
-  have hq3_eq : (q : ℝ) ^ 3 =
-      (q : ℝ) ^ ((1 : ℝ) / 4) * (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2 + ε) := by
-    rw [← Real.rpow_natCast (q : ℝ) 3, ← Real.rpow_add hq_pos]
-    congr 1
-    dsimp [ε]
-    norm_num
-  have hlog_bd : C * (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2) * (Real.log q) ^ 2 ≤
-      64 * C * (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2 + ε) := by
-    have hlsq := log_sq_le_64_mul_rpow_quarter hq3
-    have hpow_eq : (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2) * (q : ℝ) ^ ((1 : ℝ) / 4) =
-        (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2 + ε) := by
-      rw [← Real.rpow_add hq_pos]
-    calc C * (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2) * (Real.log q) ^ 2
-        ≤ C * (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2) * (64 * (q : ℝ) ^ ((1 : ℝ) / 4)) := by
-          gcongr
-      _ = 64 * C * ((q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2) * (q : ℝ) ^ ((1 : ℝ) / 4)) := by ring
-      _ = 64 * C * (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2 + ε) := by rw [hpow_eq]
+  have hq_quarter : 36 * (64 * C + C₀) < (q : ℝ) ^ ((1 : ℝ) / 4) :=
+    lt_rpow_quarter_of_pow_four_lt (by positivity) hqB
+  have hq3_eq := rpow_three_eq_quarter_mul hq3
+  have hlog_bd := log_sq_mul_rpow_five_halves_le hC.le hq3
   have hrev : |M_true - M_paper| - |M - M_true| ≤ |M - M_paper| := by
     have htri := abs_add_le (M - M_paper) (M_true - M)
     have heq : (M - M_paper) + (M_true - M) = M_true - M_paper := by ring
@@ -642,5 +789,115 @@ theorem not_theorem_linear_main_term_gt_half :
   rintro ⟨C, hC, hbound⟩
   obtain ⟨q, hodd, hq3, hlt⟩ := theorem_main_term_counterexample_gt_half hC
   exact not_le_of_gt hlt (hbound q hodd hq3)
+
+/-! ### Lemma 8: Necessity of the `Odd q` hypothesis -/
+
+/-- For every even modulus `q`, every pair `(a, b)` coprime to `q` consists of two odd integers,
+so `(-1)^{a + b} = 1` and `altInversePowerMoment x q r s = inversePowerMoment x q r s`. -/
+theorem altInversePowerMoment_eq_inversePowerMoment_of_even {q : ℕ} (hq : Even q)
+    (x : ℝ) (r s : ℕ) :
+    altInversePowerMoment x q r s = inversePowerMoment x q r s := by
+  classical
+  simp only [altInversePowerMoment_def, inversePowerMoment_def]
+  refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
+  split_ifs with h
+  · rcases h with ⟨ha, hb, -⟩
+    obtain ⟨m, rfl⟩ := hq
+    have ha_odd : Odd a := by
+      rw [Nat.odd_iff]
+      by_contra h0
+      have hd : 2 ∣ Nat.gcd a (m + m) := Nat.dvd_gcd (by omega) ⟨m, by omega⟩
+      rw [ha] at hd
+      omega
+    have hb_odd : Odd b := by
+      rw [Nat.odd_iff]
+      by_contra h0
+      have hd : 2 ∣ Nat.gcd b (m + m) := Nat.dvd_gcd (by omega) ⟨m, by omega⟩
+      rw [hb] at hd
+      omega
+    have hab_even : Even (a + b) := ha_odd.add_odd hb_odd
+    rw [hab_even.neg_one_pow, one_mul]
+  · rfl
+
+/-- Threshold-quantified disproof of Lemma 8 (`main.tex`, lines 396–402) without `Odd q`: for any
+threshold `Q : ℕ` and `C > 0`, there is an even modulus `q = 2p ≥ Q` (`q ≥ 3`) where at
+`r = 1, s = 1, x = 1` we have `|altInversePowerMoment 1 q 1 1| > C q^{5/2} (log q)^2`. -/
+theorem lemma8_even_counterexample_eventually {C : ℝ} (Q : ℕ) (hC : 0 < C) :
+    ∃ q : ℕ, Q ≤ q ∧ Even q ∧ 3 ≤ q ∧
+      C * (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2) * (Real.log q) ^ 2 <
+        |altInversePowerMoment 1 q 1 1| := by
+  let ε : ℝ := 1 / 4
+  obtain ⟨C₀, hC₀, hbound⟩ :=
+    exists_abs_inversePowerMoment_sub_le (show (0 : ℝ) < ε by norm_num) 1 1
+  let B := (16 * (64 * C + C₀) + 1) ^ 4
+  obtain ⟨p, hpQ, hpp, hp_odd, hp3, hpB⟩ := exists_large_odd_prime_ge Q B
+  let q := 2 * p
+  refine ⟨q, by omega, ⟨p, by ring⟩, by omega, ?_⟩
+  have hq3 : 3 ≤ q := by omega
+  have hpR : (3 : ℝ) ≤ p := by exact_mod_cast hp3
+  have hcop : Nat.Coprime 2 p := Nat.prime_two.coprime_iff_not_dvd.mpr fun ⟨k, hk⟩ ↦ by
+    obtain ⟨m, rfl⟩ := hp_odd
+    omega
+  have htot : q.totient = p - 1 := by
+    dsimp [q]
+    rw [Nat.totient_mul hcop, Nat.totient_two, one_mul, Nat.totient_prime hpp]
+  have htot_lo : (p : ℝ) / 2 ≤ (q.totient : ℝ) := by
+    rw [htot, Nat.cast_sub (by omega)]
+    push_cast
+    linarith [hpR]
+  have htrue := hbound q hq3 1 zero_le_one le_rfl
+  set M := altInversePowerMoment 1 q 1 1
+  set M_inv := inversePowerMoment 1 q 1 1
+  have hM_eq : M = M_inv := altInversePowerMoment_eq_inversePowerMoment_of_even ⟨p, by ring⟩ 1 1 1
+  set M_true : ℝ := (1 : ℝ) ^ (1 + 1) * (q.totient : ℝ) * (q : ℝ) ^ (1 + 1) /
+    (((1 : ℝ) + 1) * ((1 : ℝ) + 1))
+  have htrue' : |M - M_true| ≤ C₀ * (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2 + ε) := by
+    simpa [M, hM_eq, M_inv, M_true] using htrue
+  have hmain_lo : (q : ℝ) ^ 3 / 16 ≤ M_true := by
+    have hq_eq : (q : ℝ) = 2 * (p : ℝ) := by dsimp [q]; push_cast; ring
+    have hM_eq' : M_true = (q.totient : ℝ) * (p : ℝ) ^ 2 := by
+      dsimp [M_true]
+      rw [hq_eq]
+      ring
+    rw [hM_eq', hq_eq]
+    have hp2_nn : 0 ≤ (p : ℝ) ^ 2 := by positivity
+    calc (2 * (p : ℝ)) ^ 3 / 16 = ((p : ℝ) / 2) * (p : ℝ) ^ 2 := by ring
+      _ ≤ (q.totient : ℝ) * (p : ℝ) ^ 2 := mul_le_mul_of_nonneg_right htot_lo hp2_nn
+  have hqB : B < (q : ℝ) := by
+    have hpq : (p : ℝ) < (q : ℝ) := by dsimp [q]; push_cast; linarith [hpR]
+    exact hpB.trans hpq
+  have hq_quarter : 16 * (64 * C + C₀) < (q : ℝ) ^ ((1 : ℝ) / 4) :=
+    lt_rpow_quarter_of_pow_four_lt (by positivity) hqB
+  have hq3_eq := rpow_three_eq_quarter_mul hq3
+  have hlog_bd := log_sq_mul_rpow_five_halves_le hC.le hq3
+  have hpos_rpow : 0 < (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2 + ε) := by positivity
+  have hstrict : (64 * C + C₀) * (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2 + ε) <
+      (q : ℝ) ^ 3 / 16 := by
+    rw [hq3_eq]
+    nlinarith
+  have hM_lo : M_true - |M - M_true| ≤ |M| := by
+    have h1 := abs_sub_abs_le_abs_sub M_true M
+    rw [abs_of_pos (lt_of_lt_of_le (by positivity) hmain_lo), abs_sub_comm M_true M] at h1
+    linarith
+  linarith
+
+/-- Disproof of Lemma 8 (`main.tex`, lines 396–402) without `Odd q`: for any `C > 0`, there is
+an even modulus `q ≥ 3` where `|altInversePowerMoment 1 q 1 1| > C q^{5/2} (log q)^2`. -/
+theorem lemma8_even_counterexample {C : ℝ} (hC : 0 < C) :
+    ∃ q : ℕ, Even q ∧ 3 ≤ q ∧
+      C * (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2) * (Real.log q) ^ 2 <
+        |altInversePowerMoment 1 q 1 1| := by
+  obtain ⟨q, -, heven, hq3, hlt⟩ := lemma8_even_counterexample_eventually 0 hC
+  exact ⟨q, heven, hq3, hlt⟩
+
+/-- Literal negation of the `O(q^{r+s+1/2} ln^2 q)` bound stated in Lemma 8 (`main.tex`,
+lines 396–402) when `Odd q` is omitted, at `r = 1, s = 1, x = 1`. -/
+theorem not_lemma8_without_odd :
+    ¬ ∃ C : ℝ, 0 < C ∧ ∀ q : ℕ, 3 ≤ q → ∀ x : ℝ, 0 ≤ x → x ≤ 1 →
+      |altInversePowerMoment x q 1 1| ≤
+        C * (q : ℝ) ^ ((1 : ℝ) + (1 : ℝ) + 1 / 2) * (Real.log q) ^ 2 := by
+  rintro ⟨C, hC, hbound⟩
+  obtain ⟨q, -, hq3, hlt⟩ := lemma8_even_counterexample hC
+  exact not_le_of_gt hlt (hbound q hq3 1 zero_le_one le_rfl)
 
 end Papers.arxiv_2104_00216

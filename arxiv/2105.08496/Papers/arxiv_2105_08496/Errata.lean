@@ -14,35 +14,48 @@ module
 public import Papers.arxiv_2105_08496.Defs
 
 import Mathlib.Data.Finset.Card
+import Papers.arxiv_2105_08496.ExtensionBounds
 
 /-!
 # Formalization Note Counterexamples for Minimal Absent Words in a Sliding Window
 
-This module formalizes counterexamples to a proof-boundary parameter claim in Akagi et al.,
+This module formalizes counterexamples to two parameter/tightness claims in Akagi et al.,
 *Combinatorics of minimal absent words for a sliding window* (`arXiv:2105.08496`), under standard
 Lean axioms:
 
-* **Counterexample to the proof witness in `\label{lem:extention_total}` (`maw.tex:166–188`)**:
-  The proof of Theorem `\label{lem:extention_total}` asserts that for every `1 ≤ σ_{1,d} ≤ d`
+* **Counterexample to the proof witness in Theorem 1 (`maw.tex:166–188`)**:
+  The proof of Theorem 1 (`maw.tex:152–188`) asserts that for every `1 ≤ σ_{1,d} ≤ d`
   with `σ_{1,d} + 1 ≤ σ`, there exist a string `Z` of length `d` over `σ_{1,d}` distinct letters
   and a character `a` attaining `|MAW(Z) ∆ MAW(Z ++ [a])| = σ_{1,d} + d + 1`. When
   `σ_{1,d} = 1` and `d ≥ 2` (in particular for `σ = 3`, `d = 2`), every unary string `Z` of
   length `d` and every character `a` satisfy `|MAW(Z) ∆ MAW(Z ++ [a])| ≤ 3 < 1 + d + 1`.
+* **Counterexample to full-alphabet tightness in Corollary 1 (`maw.tex:265–269`,
+  commented out in `v2`)**:
+  Earlier versions of Corollary 1 asserted that `|MAW(S) ∆ MAW(S ++ [a])| ≤ σ_{i,j+1} + d` is
+  tight when `σ ≥ 3` and `σ_{i,j} = σ`. Whenever `a ∈ S` and `d ≥ 2` (in particular whenever
+  `σ ≥ 3` and `σ_{i,j} = σ`), no length-`2` word belongs to `addedType3 S a`, forcing
+  `|MAW(S) ∆ MAW(S ++ [a])| ≤ σ_{i,j+1} + d - 1 < σ_{i,j+1} + d`.
 
 ## Main declarations
 
 * `Papers.arxiv_2105_08496.erratum_extension_total_unary_counterexample`: general refutation of
   the `σ_{1,d} = 1`, `d ≥ 2` tightness witness claim in the proof of
-  `\label{lem:extention_total}`.
+  Theorem 1.
 * `Papers.arxiv_2105_08496.erratum_extension_total_fin3_d2`: concrete `Fin 3`, `d = 2`
   refutation of the `σ_{1,d} = 1` witness claim.
 * `Papers.arxiv_2105_08496.erratum_extension_total_fin3_d2_witness`: explicit non-vacuity
   witness (`Z = [0, 0]`, `a = 1`) attaining cardinality `3 < 4`.
+* `Papers.arxiv_2105_08496.erratum_col_extension_total_full_alpha_refutation`,
+  `Papers.arxiv_2105_08496.erratum_col_extension_total_subword_refutation`: general refutation
+  showing strict inequality `< σ_{i,j+1} + d` whenever `σ ≥ 3` and `σ_{i,j} = σ`.
+* `Papers.arxiv_2105_08496.erratum_col_extension_total_fin3_witness`: concrete `Fin 3` witness
+  (`S = [0, 1, 2]`, `a = 0`) satisfying `S.toFinset.card = 3` and strict inequality `< 6`.
 
 ## Source correspondence
 
 Documents the proof-boundary parameter claim in `maw.tex`
-(proof of `\label{lem:extention_total}`, lines 166–188).
+(proof of Theorem 1, lines 166–188) and the full-alphabet tightness claim
+associated with Corollary 1 (`maw.tex`, lines 265–269, commented out in `v2`).
 -/
 
 public section
@@ -385,5 +398,86 @@ theorem erratum_extension_total_fin3_d2_witness :
   refine ⟨rfl, halpha, by omega, hbound.2⟩
 
 end ExtensionTotalCounterexample
+
+section ExtensionCorollaryTightnessRefutation
+
+/-- Refutation of full-alphabet tightness for Corollary 1 (`maw.tex:265–269`):
+whenever `3 ≤ Fintype.card α` and `S : List α` uses the entire alphabet
+(`S.toFinset.card = Fintype.card α`, i.e., `σ' = σ`), every extension `S ++ [a]` has
+`2 ≤ S.length`, `(S ++ [a]).toFinset.card = Fintype.card α`, and strictly fewer than
+`(S ++ [a]).toFinset.card + S.length` changed minimal absent words. -/
+theorem erratum_col_extension_total_full_alpha_refutation {α : Type*} [Fintype α] [DecidableEq α]
+    (hα : 3 ≤ Fintype.card α) {S : List α} (hfull : S.toFinset.card = Fintype.card α) (a : α) :
+    2 ≤ S.length ∧ (S ++ [a]).toFinset.card = Fintype.card α ∧
+      (S.minimalAbsentWords ∆ (S ++ [a]).minimalAbsentWords).card ≤
+        (S ++ [a]).toFinset.card + S.length - 1 ∧
+      (S.minimalAbsentWords ∆ (S ++ [a]).minimalAbsentWords).card <
+        (S ++ [a]).toFinset.card + S.length := by
+  have huniv : S.toFinset = Finset.univ := Finset.eq_univ_of_card _ hfull
+  have ha : a ∈ S := List.mem_toFinset.mp (by rw [huniv]; exact Finset.mem_univ a)
+  have hlen_le : S.toFinset.card ≤ S.length := List.toFinset_card_le S
+  have hlen : 2 ≤ S.length := by omega
+  have hfin : (S ++ [a]).toFinset = S.toFinset := by
+    ext x
+    simp [List.mem_toFinset, ha]
+  have hlt := card_symmDiff_append_lt_succ_alpha_of_mem ha hlen
+  refine ⟨hlen, by rw [hfin, hfull], hlt.1, hlt.2⟩
+
+/-- Slice version: whenever `3 ≤ Fintype.card α`, `1 ≤ i ≤ j < T.length`, and
+`windowAlphaCard T i j = Fintype.card α` (`σ_{i,j} = σ`), the Corollary 1 upper bound
+`windowAlphaCard T i (j + 1) + (j - i + 1)` is never attained. -/
+theorem erratum_col_extension_total_subword_refutation {α : Type*} [Fintype α] [DecidableEq α]
+    (hα : 3 ≤ Fintype.card α) (T : List α) {i j : ℕ}
+    (hi : 1 ≤ i) (hij : i ≤ j) (hj : j < T.length)
+    (hfull : windowAlphaCard T i j = Fintype.card α) :
+    windowAlphaCard T i (j + 1) = Fintype.card α ∧
+      ((subword T i j).minimalAbsentWords ∆ (subword T i (j + 1)).minimalAbsentWords).card ≤
+        windowAlphaCard T i (j + 1) + (j - i + 1) - 1 ∧
+      ((subword T i j).minimalAbsentWords ∆ (subword T i (j + 1)).minimalAbsentWords).card <
+        windowAlphaCard T i (j + 1) + (j - i + 1) := by
+  rw [windowAlphaCard_def] at hfull
+  have href := erratum_col_extension_total_full_alpha_refutation hα hfull T[j]
+  have hlen : (subword T i j).length = j - i + 1 := length_subword hi hij hj.le
+  rw [hlen] at href
+  rw [windowAlphaCard_def, subword_succ_right hi hij hj]
+  exact ⟨href.2.1, href.2.2.1, href.2.2.2⟩
+
+/-- Concrete `Fin 3` witness (`S = [0, 1, 2]`, `a = 0`) satisfying `S.toFinset.card = 3` and
+attaining `#(MAW(S) ∆ MAW(S ++ [a])) < 6 = (S ++ [a]).toFinset.card + S.length`. -/
+theorem erratum_col_extension_total_fin3_witness :
+    let S : List (Fin 3) := [0, 1, 2]
+    let a : Fin 3 := 0
+    S.length = 3 ∧ S.toFinset.card = Fintype.card (Fin 3) ∧
+      2 ≤ (S.minimalAbsentWords ∆ (S ++ [a]).minimalAbsentWords).card ∧
+      (S.minimalAbsentWords ∆ (S ++ [a]).minimalAbsentWords).card <
+        (S ++ [a]).toFinset.card + S.length := by
+  intro S a
+  have href := erratum_col_extension_total_full_alpha_refutation
+    (α := Fin 3) (by decide) (by decide : S.toFinset.card = Fintype.card (Fin 3)) a
+  have h20 : ([2, 0] : List (Fin 3)) ∈ S.minimalAbsentWords ∆ (S ++ [a]).minimalAbsentWords := by
+    rw [Finset.mem_symmDiff, List.mem_minimalAbsentWords, List.mem_minimalAbsentWords,
+      List.isMinimalAbsentWord_iff_drop_dropLast, List.isMinimalAbsentWord_iff_drop_dropLast]
+    left
+    decide
+  have h201 : ([2, 0, 1] : List (Fin 3)) ∈
+      S.minimalAbsentWords ∆ (S ++ [a]).minimalAbsentWords := by
+    rw [Finset.mem_symmDiff, List.mem_minimalAbsentWords, List.mem_minimalAbsentWords,
+      List.isMinimalAbsentWord_iff_drop_dropLast, List.isMinimalAbsentWord_iff_drop_dropLast]
+    right
+    decide
+  have hsub : ({[2, 0], [2, 0, 1]} : Finset (List (Fin 3))) ⊆
+      S.minimalAbsentWords ∆ (S ++ [a]).minimalAbsentWords := by
+    intro w hw
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hw
+    rcases hw with rfl | rfl
+    · exact h20
+    · exact h201
+  have hcard_ge : 2 ≤ (S.minimalAbsentWords ∆ (S ++ [a]).minimalAbsentWords).card := by
+    have hc := Finset.card_le_card hsub
+    have h2 : ({[2, 0], [2, 0, 1]} : Finset (List (Fin 3))).card = 2 := by decide
+    omega
+  exact ⟨rfl, by decide, hcard_ge, href.2.2.2⟩
+
+end ExtensionCorollaryTightnessRefutation
 
 end Papers.arxiv_2105_08496

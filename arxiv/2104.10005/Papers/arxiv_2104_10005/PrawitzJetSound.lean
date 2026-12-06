@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vojtech Dvorak, Ohad Klein, "Probability
-   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005,
+   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005v2,
    https://arxiv.org/abs/2104.10005, DOI: https://doi.org/10.1137/21m1428212. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -46,13 +46,11 @@ def MemFIv (r : ℝ) (iv : FIv) : Prop :=
 /-- Unapplied definitional equality for `MemFIv`. -/
 theorem memFIv_def :
     MemFIv = fun (r : ℝ) (iv : FIv) ↦
-      (iv.lo : ℝ) / (fpScale : ℝ) ≤ r ∧ r ≤ (iv.hi : ℝ) / (fpScale : ℝ) := by exact rfl
+      (iv.lo : ℝ) / (fpScale : ℝ) ≤ r ∧ r ≤ (iv.hi : ℝ) / (fpScale : ℝ) := by rfl
 
 /-- Characterization of `MemFIv`. -/
-@[simp]
 theorem memFIv_iff (r : ℝ) (iv : FIv) :
-    MemFIv r iv ↔ (iv.lo : ℝ) / (fpScale : ℝ) ≤ r ∧ r ≤ (iv.hi : ℝ) / (fpScale : ℝ) := by
-  rfl
+    MemFIv r iv ↔ (iv.lo : ℝ) / (fpScale : ℝ) ≤ r ∧ r ≤ (iv.hi : ℝ) / (fpScale : ℝ) := by rfl
 
 /-- Positivity of the fixed-point scale `fpScale`. -/
 theorem fpScale_pos : (0 : ℝ) < (fpScale : ℝ) := by
@@ -437,7 +435,7 @@ theorem memFIv_fAbs {x : ℝ} {a : FIv} (hx : MemFIv x a) : MemFIv |x| (fAbs a) 
 
 /-- Nonnegativity of `(fAbs a).lo`. -/
 theorem fAbs_lo_nonneg (a : FIv) : 0 ≤ (fAbs a).lo := by
-  rw [fAbs_def]
+  rw [fAbs_def a]
   split_ifs with h1 h2
   · exact h1
   · dsimp; omega
@@ -456,7 +454,7 @@ theorem memFIv_fClampLo {x : ℝ} {a : FIv} {c : ℤ} (hx : MemFIv x a)
 
 /-- Lower endpoint bound for `fClampLo`. -/
 theorem le_fClampLo_lo (a : FIv) (c : ℤ) : c ≤ (fClampLo a c).lo := by
-  rw [fClampLo_def]; dsimp; rw [iMax_eq_max]; exact le_max_right _ _
+  rw [fClampLo_def a c]; dsimp; rw [iMax_eq_max]; exact le_max_right _ _
 
 /-- Soundness of `fClampHi`. -/
 theorem memFIv_fClampHi {x : ℝ} {a : FIv} {c : ℤ} (hx : MemFIv x a)
@@ -1108,10 +1106,9 @@ def MemJet2 (f f' f'' : ℝ → ℝ) (I : Set ℝ) (j : Jet2) : Prop :=
 theorem memJet2_def :
     MemJet2 = fun (f f' f'' : ℝ → ℝ) (I : Set ℝ) (j : Jet2) ↦
       ∀ u ∈ I, HasDerivAt f (f' u) u ∧ HasDerivAt f' (f'' u) u ∧
-        MemFIv (f u) j.v ∧ MemFIv (f' u) j.d1 ∧ MemFIv (f'' u) j.d2 := by exact rfl
+        MemFIv (f u) j.v ∧ MemFIv (f' u) j.d1 ∧ MemFIv (f'' u) j.d2 := by rfl
 
 /-- Characterization of `MemJet2`. -/
-@[simp]
 theorem memJet2_iff (f f' f'' : ℝ → ℝ) (I : Set ℝ) (j : Jet2) :
     MemJet2 f f' f'' I j ↔
       ∀ u ∈ I, HasDerivAt f (f' u) u ∧ HasDerivAt f' (f'' u) u ∧

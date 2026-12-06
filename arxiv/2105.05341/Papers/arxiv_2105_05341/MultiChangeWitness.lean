@@ -42,7 +42,7 @@ From `main.tex` (`arXiv:2105.05341v1`), Section 3.4:
   `exists_multi_change_point_consistency_witness`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function MeasureTheory ProbabilityTheory Set
 open scoped BigOperators Topology unitInterval
@@ -430,7 +430,8 @@ theorem exists_multi_change_point_consistency_witness :
     argminCutList_min (obj N ω) hτ
   have hcons := multi_change_point_consistency P (V := 2) (k := 2) (by decide : 1 ≤ 2)
     γStar hγ_zero hγ_one hγ_mono τStar hτStar_zero hτStar_last hτStar_mono hτStar_lim
-    p C hC_ne hC_iff E hE_meas hE_bin hE_indep hE_mean
+    p (fun i ↦ let ⟨j, hj⟩ := hC_ne i; ⟨j, (hC_iff i j).mp hj⟩)
+    C hC_ne (fun i j ↦ (hC_iff i j).mpr) E hE_meas hE_bin hE_indep hE_mean
     τHatSeq hτHatSeq_meas hτHatSeq_lim τHat hτHat_meas hτHat_ord hτHat_min
   exact ⟨Ω, inferInstance, P, hP, τStar, E, τHatSeq, τHat, hΩ_nontriv,
     hγ_zero, hγ_one, hγ_mono, hτStar_zero, hτStar_last, hτStar_mono, hτStar_lim,

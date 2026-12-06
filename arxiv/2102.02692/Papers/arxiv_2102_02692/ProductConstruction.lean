@@ -16,35 +16,33 @@ public import Papers.arxiv_2102_02692.MobiSpace
 /-!
 # Product Constructions and Extra-Dimension Theorem
 
-This module formalizes Section 6 (`\label{sec6}`, Propositions `General-Example` and
-`Linear Example`) and Theorem 3.2 (`\label{thm:extra dim}`) of Fatelo and Martins-Ferreira,
-*Mobility spaces and geodesics for the n-sphere* (`arXiv:2102.02692v1`), together with the
-canonical affine mobi space structure on real vector spaces and their convex subsets.
+This module formalizes Section 6 (Propositions 6.1 and 6.2) and Theorem 3.2 of Fatelo and
+Martins-Ferreira, *Mobility spaces and geodesics for the n-sphere* (`arXiv:2102.02692v1`),
+together with the canonical affine mobi space structure on real vector spaces and their convex
+subsets.
 
 ## Main declarations
 
 - `Papers.arxiv_2102_02692.instAffineMobiSpaceRealModule`: canonical affine `unitInterval`-mobi
-  space structure `q(x, a, y) = (1 - a) • x + a • y` on any real vector space (`\label{ex1}`).
+  space structure `q(x, a, y) = (1 - a) • x + a • y` on any real vector space.
 - `Papers.arxiv_2102_02692.affineMobiSpaceConvexSet`: canonical affine `unitInterval`-mobi
   space structure on any convex subset `I : Set V` of a real vector space.
-- `Papers.arxiv_2102_02692.MobiSpace.prodOfUniqueSolve`: Proposition 6.1
-  (`\label{General-Example}`), constructing an `A`-mobi space on `X × Y` from a map
-  `h : U → Y → V → X` with unique solutions for `y₁ ≠ y₂`.
-- `Papers.arxiv_2102_02692.MobiSpace.prodOfLinear`: Proposition 6.2 (`\label{Linear Example}`),
+- `Papers.arxiv_2102_02692.MobiSpace.prodOfUniqueSolve`: Proposition 6.1, constructing an `A`-mobi
+  space on `X × Y` from a map `h : U → Y → V → X` with unique solutions for `y₁ ≠ y₂`.
+- `Papers.arxiv_2102_02692.MobiSpace.prodOfLinear`: Proposition 6.2,
   the linear specialization `h(α, y, β) = f(y) • α + g(y) • β - K(y)` over a field `F`.
-- `Papers.arxiv_2102_02692.MobiSpace.extraDim`: Theorem 3.2 (`\label{thm:extra dim}`), the
+- `Papers.arxiv_2102_02692.MobiSpace.extraDim`: Theorem 3.2, the
   extra-dimension construction on `V × I` over `unitInterval`.
 
 ## Source correspondence
 
-- Subsection 4.1 (`\label{ex1}`)
-- Section 6 Proposition 6.1 (`\label{General-Example}`, `\label{system_h}`, `\label{alpha-beta}`,
-  `\label{chi}`)
-- Section 6 Proposition 6.2 (`\label{Linear Example}`, `\label{system}`)
-- Section 3 Theorem 3.2 (`\label{thm:extra dim}`, `\label{matrix3.2}`)
+- Subsection 4.1
+- Section 6 Proposition 6.1
+- Section 6 Proposition 6.2
+- Section 3 Theorem 3.2
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2102_02692
 
@@ -53,7 +51,8 @@ open MobiAlgebra MobiSpace
 section CanonicalConvex
 
 /-- Any real vector space `V` is an affine `unitInterval`-mobi space with
-`q(x, a, y) = (1 - a) • x + a • y` (`\label{ex1}`). -/
+`q(x, a, y) = (1 - a) • x + a • y`. -/
+@[nolint defsWithUnderscore]
 noncomputable instance instAffineMobiSpaceRealModule (V : Type*)
     [AddCommGroup V] [Module ℝ V] : AffineMobiSpace unitInterval V where
   q x a y := (1 - (a : ℝ)) • x + (a : ℝ) • y
@@ -94,7 +93,7 @@ theorem realModule_mobiQ_apply {V : Type*} [AddCommGroup V] [Module ℝ V]
 
 /-- Any convex subset `I : Set V` of a real vector space inherits an affine
 `unitInterval`-mobi space structure. -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 noncomputable def affineMobiSpaceConvexSet {V : Type*} [AddCommGroup V] [Module ℝ V]
     {I : Set V} (hI : Convex ℝ I) : AffineMobiSpace unitInterval I where
   q x a y :=
@@ -130,20 +129,23 @@ variable {X Y U V : Type*} [MobiSpace A X] [MobiSpace A Y]
 
 local notation "q(" x ", " a ", " y ")" => MobiSpace.q (A := A) x a y
 
-/-- Unique solvability hypothesis (`\label{system_h}`) for Proposition 6.1: for every
+/-- Unique solvability hypothesis for Proposition 6.1: for every
 `x₁, x₂ ∈ X` and `y₁ ≠ y₂` in `Y`, there exists a unique `(α, β) ∈ U × V` solving
 `h α y₁ β = x₁` and `h α y₂ β = x₂`. -/
+@[nolint defsWithUnderscore]
 def HasUniqueTwoPointSolve (h : U → Y → V → X) : Prop :=
   ∀ (x₁ x₂ : X) (y₁ y₂ : Y), y₁ ≠ y₂ →
     ∃! uv : U × V, h uv.1 y₁ uv.2 = x₁ ∧ h uv.1 y₂ uv.2 = x₂
 
-/-- First parameter `α(x₁, y₁, x₂, y₂)` (`\label{alpha-beta}`) extracted from unique solvability. -/
+/-- First parameter `α(x₁, y₁, x₂, y₂)` extracted from unique solvability. -/
+@[nolint defsWithUnderscore]
 noncomputable def prodAlpha {h : U → Y → V → X} (hh : HasUniqueTwoPointSolve h)
     (x₁ : X) (y₁ : Y) (x₂ : X) (y₂ : Y) (hy : y₁ ≠ y₂) : U :=
   (hh x₁ x₂ y₁ y₂ hy).choose.1
 
-/-- Second parameter `β(x₁, y₁, x₂, y₂)` (`\label{alpha-beta}`) extracted from unique
+/-- Second parameter `β(x₁, y₁, x₂, y₂)` extracted from unique
 solvability. -/
+@[nolint defsWithUnderscore]
 noncomputable def prodBeta {h : U → Y → V → X} (hh : HasUniqueTwoPointSolve h)
     (x₁ : X) (y₁ : Y) (x₂ : X) (y₂ : Y) (hy : y₁ ≠ y₂) : V :=
   (hh x₁ x₂ y₁ y₂ hy).choose.2
@@ -169,17 +171,17 @@ theorem prodAlpha_beta_unique {h : U → Y → V → X} (hh : HasUniqueTwoPointS
     (hh x₁ x₂ y₁ y₂ hy).choose_spec.2 (u, v) ⟨h1, h2⟩
   exact ⟨congrArg Prod.fst heq, congrArg Prod.snd heq⟩
 
-/-- First-coordinate interpolation map `χ` (`\label{chi}`) of Proposition 6.1. -/
-noncomputable def prodChi {h : U → Y → V → X} (hh : HasUniqueTwoPointSolve h)
-    (x₁ : X) (y₁ : Y) (a : A) (x₂ : X) (y₂ : Y) : X :=
+/-- First-coordinate interpolation map `χ` of Proposition 6.1. -/
+@[expose, nolint defsWithUnderscore] noncomputable def prodChi {h : U → Y → V → X}
+    (hh : HasUniqueTwoPointSolve h) (x₁ : X) (y₁ : Y) (a : A) (x₂ : X) (y₂ : Y) : X :=
   @dite _ (y₁ = y₂) (Classical.propDecidable _)
     (fun _ ↦ q(x₁, a, x₂))
     (fun hy ↦ h (prodAlpha hh x₁ y₁ x₂ y₂ hy) (q(y₁, a, y₂)) (prodBeta hh x₁ y₁ x₂ y₂ hy))
 
-/-- Proposition 6.1 (`\label{General-Example}`): if `(X, q_X)` and `(Y, q_Y)` are `A`-mobi spaces
+/-- Proposition 6.1: if `(X, q_X)` and `(Y, q_Y)` are `A`-mobi spaces
 and `h : U → Y → V → X` has unique two-point solutions for `y₁ ≠ y₂`, then `(X × Y, q)` is an
 `A`-mobi space with `q((x₁, y₁), a, (x₂, y₂)) = (χ(x₁, y₁, a, x₂, y₂), q_Y(y₁, a, y₂))`. -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 noncomputable def prodOfUniqueSolve {h : U → Y → V → X} (hh : HasUniqueTwoPointSolve h) :
     MobiSpace A (X × Y) where
   q p₁ a p₂ := (prodChi hh p₁.1 p₁.2 a p₂.1 p₂.2, q(p₁.2, a, p₂.2))
@@ -287,10 +289,11 @@ variable {X Y : Type*} [AddCommGroup X] [Module F X] [MobiSpace A X] [MobiSpace 
 local notation "q(" x ", " a ", " y ")" => MobiSpace.q (A := A) x a y
 
 /-- Linear two-point map `h(α, y, β) = f(y) • α + g(y) • β - K(y)` for Proposition 6.2. -/
+@[nolint defsWithUnderscore]
 def linearTwoPointMap (f g : Y → F) (K : Y → X) (α : X) (y : Y) (β : X) : X :=
   f y • α + g y • β - K y
 
-/-- Non-vanishing `2 × 2` determinant `f(y₁) g(y₂) ≠ g(y₁) f(y₂)` (`\label{system}`) implies
+/-- Non-vanishing `2 × 2` determinant `f(y₁) g(y₂) ≠ g(y₁) f(y₂)` implies
 unique two-point solvability for `linearTwoPointMap f g K`. -/
 theorem hasUniqueTwoPointSolve_linear {f g : Y → F}
     (hdet : ∀ y₁ y₂ : Y, y₁ ≠ y₂ → f y₁ * g y₂ ≠ g y₁ * f y₂) (K : Y → X) :
@@ -354,8 +357,7 @@ theorem hasUniqueTwoPointSolve_linear {f g : Y → F}
         module
       rw [hcomb, smul_smul, inv_mul_cancel₀ hΔ, one_smul]
 
-/-- Closed-form Cramer-rule expression for `prodChi` in Proposition 6.2
-(`\label{Linear Example}`) when `y₁ ≠ y₂`. -/
+/-- Closed-form Cramer-rule expression for `prodChi` in Proposition 6.2 when `y₁ ≠ y₂`. -/
 theorem prodChi_linear_of_ne {f g : Y → F}
     (hdet : ∀ y₁ y₂ : Y, y₁ ≠ y₂ → f y₁ * g y₂ ≠ g y₁ * f y₂) (K : Y → X)
     (x₁ : X) {y₁ : Y} (a : A) (x₂ : X) {y₂ : Y} (hy : y₁ ≠ y₂) :
@@ -414,8 +416,8 @@ theorem prodChi_linear_of_ne {f g : Y → F}
   simp only [div_eq_mul_inv, mul_comm (f (q(y₁, a, y₂))), mul_comm (g (q(y₁, a, y₂))), smul_smul]
   module
 
-/-- Proposition 6.2 (`\label{Linear Example}`): linear product mobi space structure on `X × Y`. -/
-@[instance_reducible]
+/-- Proposition 6.2: linear product mobi space structure on `X × Y`. -/
+@[expose, instance_reducible, nolint defsWithUnderscore]
 noncomputable def prodOfLinear {f g : Y → F}
     (hdet : ∀ y₁ y₂ : Y, y₁ ≠ y₂ → f y₁ * g y₂ ≠ g y₁ * f y₂) (K : Y → X) :
     MobiSpace A (X × Y) :=
@@ -425,10 +427,10 @@ end LinearExample
 
 section ExtraDim
 
-/-- Theorem 3.2 (`\label{thm:extra dim}`, `\label{matrix3.2}`): given `f, g : ℝ → ℝ`, a convex
+/-- Theorem 3.2: given `f, g : ℝ → ℝ`, a convex
 interval `I : Set ℝ` such that `f(s) g(t) ≠ f(t) g(s)` for all `s ≠ t` in `I`, a real vector
 space `V`, and `K : I → V`, the product `V × I` is a `unitInterval`-mobi space. -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 noncomputable def extraDim (f g : ℝ → ℝ) {I : Set ℝ} (hI : Convex ℝ I)
     (hdet : ∀ s ∈ I, ∀ t ∈ I, t ≠ s → f s * g t ≠ f t * g s)
     (V : Type*) [AddCommGroup V] [Module ℝ V] (K : I → V) :

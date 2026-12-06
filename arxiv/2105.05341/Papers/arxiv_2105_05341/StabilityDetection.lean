@@ -73,18 +73,18 @@ in Lean with standard Lean axioms:
     `Papers.arxiv_2105_05341.admissiveWindowSet`,
     `Papers.arxiv_2105_05341.noisyWindowSet`,
     `Papers.arxiv_2105_05341.admissiveWindowSet_subset_compl_noisyWindowSet`.
-  - Theorem 3, Inequality (14) (``):
+  - Theorem 3, Inequality (14) (`main.tex:410`):
     `Papers.arxiv_2105_05341.stability_false_positive_rate_le`.
-  - Theorem 3, Inequality (15) (``):
+  - Theorem 3, Inequality (15) (`main.tex:415`):
     `Papers.arxiv_2105_05341.stability_false_negative_rate_le`.
-  - Theorem 3, Inequalities (14)–(15) (``, ``, full independent `ξ`
-    ranges): `Papers.arxiv_2105_05341.stability_error_control`.
+  - Theorem 3, Inequalities (14)–(15) (`main.tex:406–418`, full independent `ξ` ranges):
+    `Papers.arxiv_2105_05341.stability_error_control`.
   - Section 4.2 threshold-separation remark
     (`(1 + ξ) p^V_{\mathcal{N}} < \pi < (1 - ξ) p^V_{\mathcal{A}}`):
     `Papers.arxiv_2105_05341.stability_error_control_joint`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Real Set
 open scoped unitInterval
@@ -96,6 +96,7 @@ namespace Papers.arxiv_2105_05341
 section Definitions
 
 /-- Selection probability of time point `t` in the `j`-th subsample sequence. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def selectionProb {Ω : Type*} [MeasurableSpace Ω] {V : ℕ}
     (S : Fin V → Ω → Finset ℕ) (P : Measure Ω) (j : Fin V) (t : ℕ) : ℝ :=
   P.real {ω | t ∈ S j ω}
@@ -126,7 +127,7 @@ theorem selectionProb_le_one {Ω : Type*} [MeasurableSpace Ω] {V : ℕ}
   measureReal_le_one
 
 /-- Aggregate selection proportion of time point `t` across `V` subsample change-point sets. -/
-noncomputable def selectionProportion {Ω : Type*} {V : ℕ}
+@[nolint defsWithUnderscore, expose] noncomputable def selectionProportion {Ω : Type*} {V : ℕ}
     (S : Fin V → Ω → Finset ℕ) (t : ℕ) (ω : Ω) : ℝ :=
   (∑ j : Fin V, if t ∈ S j ω then (1 : ℝ) else 0) / (V : ℝ)
 
@@ -168,7 +169,7 @@ theorem selectionProportion_le_one {Ω : Type*} {V : ℕ}
 
 /-- Stability selection set of time points in `{1, ..., N}` whose aggregate selection proportion
 is at least the threshold `π₀`. -/
-noncomputable def stabilitySelectedSet {Ω : Type*} {V : ℕ}
+@[nolint defsWithUnderscore, expose] noncomputable def stabilitySelectedSet {Ω : Type*} {V : ℕ}
     (S : Fin V → Ω → Finset ℕ) (π₀ : ℝ) (N : ℕ) (ω : Ω) : Finset ℕ :=
   (Finset.Icc 1 N).filter fun t ↦ π₀ ≤ selectionProportion S t ω
 
@@ -211,7 +212,9 @@ section WindowSets
 
 /-- Admissive set of time points in `{1, ..., N}` lying within open window width `wA i` of at
 least one true change point `τStar i`. -/
-def admissiveWindowSet {k : ℕ} (τStar : Fin k → ℕ) (wA : Fin k → ℕ) (N : ℕ) : Finset ℕ :=
+@[nolint defsWithUnderscore, expose]
+def admissiveWindowSet {k : ℕ} (τStar : Fin k → ℕ) (wA : Fin k → ℕ) (N : ℕ) :
+    Finset ℕ :=
   (Finset.Icc 1 N).filter fun t ↦ ∃ i : Fin k, τStar i < t + wA i ∧ t < τStar i + wA i
 
 /-- Definitional unfolding of `admissiveWindowSet`. -/
@@ -243,6 +246,7 @@ theorem admissiveWindowSet_zero_horizon {k : ℕ} (τStar : Fin k → ℕ) (wA :
 
 /-- Noisy set of time points in `{1, ..., N}` lying outside the open window width `wN i` around
 every true change point `τStar i`. -/
+@[nolint defsWithUnderscore, expose]
 def noisyWindowSet {k : ℕ} (τStar : Fin k → ℕ) (wN : Fin k → ℕ) (N : ℕ) : Finset ℕ :=
   (Finset.Icc 1 N).filter fun t ↦ ∀ i : Fin k, ¬ (τStar i < t + wN i ∧ t < τStar i + wN i)
 
@@ -342,15 +346,15 @@ private lemma integral_card_filter_eq_sum_measureReal {Ω : Type*} [MeasurableSp
 
 /-- Finite-sample upper bound on the expected false positive rate of stability change-point
 selection over a nonempty noisy set `𝒩 ⊆ {1, ..., N}` with constant average subsample selection
-probability `pVN > 0`, deviation parameter `ξ > 0`, and selection threshold
-`(1 + ξ) * pVN < π₀ < 1` (which automatically implies `0 < π₀` and `ξ < 1 / pVN - 1`). -/
+probability `pVN`, deviation parameter `ξ > 0`, and selection threshold
+`(1 + ξ) * pVN < π₀ < 1`. -/
 theorem stability_false_positive_rate_le {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] (V N : ℕ) (hV : 0 < V)
     (S : Fin V → Ω → Finset ℕ) (hmeas : ∀ j t, MeasurableSet {ω | t ∈ S j ω})
     (hindep : ∀ t, ProbabilityTheory.iIndepFun
       (fun j : Fin V ↦ fun ω ↦ if t ∈ S j ω then (1 : ℝ) else 0) P)
     (𝒩 : Finset ℕ) (h𝒩_ne : 𝒩.Nonempty) (h𝒩_sub : 𝒩 ⊆ Finset.Icc 1 N)
-    (pVN : ℝ) (hpVN_pos : 0 < pVN)
+    (pVN : ℝ)
     (hpVN : ∀ t ∈ 𝒩, (∑ j : Fin V, selectionProb S P j t) / V = pVN)
     (ξ π₀ : ℝ) (hξ0 : 0 < ξ) (hπ1 : π₀ < 1) (hπ_gt : (1 + ξ) * pVN < π₀) :
     (∫ ω, ((stabilitySelectedSet S π₀ N ω ∩ 𝒩).card : ℝ) ∂P) / (𝒩.card : ℝ) ≤
@@ -358,69 +362,107 @@ theorem stability_false_positive_rate_le {Ω : Type*} [MeasurableSpace Ω]
         Real.exp (- (ξ ^ 2 * (V : ℝ) / (ξ + 2)) * pVN) := by
   classical
   have hV_pos : (0 : ℝ) < V := by exact_mod_cast hV
+  have hpVN_nn : 0 ≤ pVN := by
+    rcases h𝒩_ne with ⟨t₀, ht₀⟩
+    rw [← hpVN t₀ ht₀]
+    exact div_nonneg (Finset.sum_nonneg fun j _ ↦ selectionProb_nonneg S P j t₀) hV_pos.le
   set C : ℝ := (1 - (1 + ξ) * pVN) / (π₀ - (1 + ξ) * pVN) *
     Real.exp (- (ξ ^ 2 * (V : ℝ) / (ξ + 2)) * pVN)
   have hpt : ∀ t ∈ 𝒩, P.real {ω | π₀ ≤ selectionProportion S t ω} ≤ C := by
     intro t ht
-    let X : Fin V → Ω → ℝ := fun j ω ↦ if t ∈ S j ω then (1 : ℝ) else 0
-    have hX_meas : ∀ j ∈ (Finset.univ : Finset (Fin V)), AEMeasurable (X j) P :=
-      fun j _ ↦ (measurable_indicator_mem S hmeas j t).aemeasurable
-    have hX_01 : ∀ j ∈ (Finset.univ : Finset (Fin V)), ∀ᵐ ω ∂P, X j ω ∈ Set.Icc (0 : ℝ) 1 :=
-      fun j _ ↦ ae_of_all P fun ω ↦ by
-        dsimp only [X]
-        split_ifs <;> norm_num
-    have hmean_sum : (∑ j ∈ Finset.univ, P[X j]) = (V : ℝ) * pVN := by
-      have hsub : (∑ j : Fin V, P[X j]) = ∑ j : Fin V, selectionProb S P j t :=
-        Finset.sum_congr rfl fun j _ ↦ integral_indicator_mem P S hmeas j t
-      rw [hsub]
-      exact (div_eq_iff hV_pos.ne').mp (hpVN t ht) |>.trans (mul_comm _ _)
-    have hchernoff := (hindep t).measureReal_sum_ge_one_add_mul_le_exp
-      (s := Finset.univ) hX_meas hX_01 hξ0.le
-    rw [hmean_sum] at hchernoff
-    have hevent_eq : {ω | (1 + ξ) * ((V : ℝ) * pVN) ≤ ∑ j ∈ Finset.univ, X j ω} =
-        {ω | (1 + ξ) * pVN ≤ selectionProportion S t ω} := by
-      ext ω
-      simp only [Set.mem_ofPred_eq, selectionProportion_def]
-      rw [le_div_iff₀ hV_pos]
-      have hmul : (1 + ξ) * pVN * (V : ℝ) = (1 + ξ) * ((V : ℝ) * pVN) := by ring
-      rw [hmul]
-    rw [hevent_eq] at hchernoff
-    have hexp_le : Real.exp (-((V : ℝ) * pVN) * ξ ^ 2 / (2 + 2 * ξ / 3)) ≤
-        Real.exp (- (ξ ^ 2 * (V : ℝ) / (ξ + 2)) * pVN) := by
-      refine Real.exp_le_exp.mpr ?_
-      have hden1 : 0 < 2 + 2 * ξ / 3 := by positivity
-      have hden2 : 0 < ξ + 2 := by positivity
-      have hden_le : 2 + 2 * ξ / 3 ≤ ξ + 2 := by linarith
-      have hnum_nn : 0 ≤ ξ ^ 2 * (V : ℝ) * pVN := by positivity
-      have hdiv : ξ ^ 2 * (V : ℝ) * pVN / (ξ + 2) ≤
-          ξ ^ 2 * (V : ℝ) * pVN / (2 + 2 * ξ / 3) :=
-        div_le_div_of_nonneg_left hnum_nn hden1 hden_le
-      have h1 : -((V : ℝ) * pVN) * ξ ^ 2 / (2 + 2 * ξ / 3) =
-          -(ξ ^ 2 * (V : ℝ) * pVN / (2 + 2 * ξ / 3)) := by ring
-      have h2 : - (ξ ^ 2 * (V : ℝ) / (ξ + 2)) * pVN =
-          -(ξ ^ 2 * (V : ℝ) * pVN / (ξ + 2)) := by ring
+    rcases eq_or_lt_of_le hpVN_nn with hpVN_zero | _hpVN_pos
+    · have hsum_zero : ∑ j : Fin V, selectionProb S P j t = 0 := by
+        have h := hpVN t ht
+        rw [← hpVN_zero, div_eq_zero_iff] at h
+        exact h.resolve_right hV_pos.ne'
+      have hj_zero : ∀ j : Fin V, P.real {ω | t ∈ S j ω} = 0 := by
+        intro j
+        have hle : selectionProb S P j t ≤ ∑ j' : Fin V, selectionProb S P j' t :=
+          Finset.single_le_sum (fun j' _ ↦ selectionProb_nonneg S P j' t) (Finset.mem_univ j)
+        rw [hsum_zero] at hle
+        exact le_antisymm hle (selectionProb_nonneg S P j t)
+      have hπ0 : 0 < π₀ := by nlinarith
+      have hsub : {ω | π₀ ≤ selectionProportion S t ω} ⊆ ⋃ j : Fin V, {ω | t ∈ S j ω} := by
+        intro ω hω
+        by_contra hnot
+        simp only [Set.mem_iUnion, Set.mem_ofPred_eq, not_exists] at hnot
+        have hprop0 : selectionProportion S t ω = 0 := by
+          rw [selectionProportion_def,
+            Finset.sum_eq_zero (fun j _ ↦ by simp [hnot j]), zero_div]
+        rw [Set.mem_ofPred_eq, hprop0] at hω
+        linarith
+      have hp_zero : P.real {ω | π₀ ≤ selectionProportion S t ω} = 0 := by
+        refine le_antisymm ?_ measureReal_nonneg
+        calc
+          P.real {ω | π₀ ≤ selectionProportion S t ω}
+            ≤ P.real (⋃ j ∈ (Finset.univ : Finset (Fin V)), {ω | t ∈ S j ω}) :=
+              measureReal_mono (by simpa using hsub) (measure_ne_top P _)
+          _ ≤ ∑ j ∈ (Finset.univ : Finset (Fin V)), P.real {ω | t ∈ S j ω} :=
+              measureReal_biUnion_finset_le _ _
+          _ = 0 := by simp [hj_zero]
+      rw [hp_zero]
+      dsimp only [C]
+      refine mul_nonneg (div_nonneg ?_ (sub_pos.mpr hπ_gt).le) (Real.exp_pos _).le
       linarith
-    have hsub_set : {ω | π₀ ≤ selectionProportion S t ω} ⊆
-        {ω | (1 + ξ) * pVN ≤ selectionProportion S t ω} :=
-      fun _ hω ↦ hπ_gt.le.trans hω
-    have hmono : P.real {ω | π₀ ≤ selectionProportion S t ω} ≤
-        P.real {ω | (1 + ξ) * pVN ≤ selectionProportion S t ω} :=
-      measureReal_mono hsub_set
-    have hcoeff_ge : 1 ≤ (1 - (1 + ξ) * pVN) / (π₀ - (1 + ξ) * pVN) := by
-      rw [le_div_iff₀ (sub_pos.mpr hπ_gt)]
-      linarith
-    have htail_le : P.real {ω | π₀ ≤ selectionProportion S t ω} ≤
-        Real.exp (- (ξ ^ 2 * (V : ℝ) / (ξ + 2)) * pVN) :=
-      hmono.trans (hchernoff.trans hexp_le)
-    calc
-      P.real {ω | π₀ ≤ selectionProportion S t ω}
-        = 1 * P.real {ω | π₀ ≤ selectionProportion S t ω} := (one_mul _).symm
-      _ ≤ (1 - (1 + ξ) * pVN) / (π₀ - (1 + ξ) * pVN) *
-          P.real {ω | π₀ ≤ selectionProportion S t ω} :=
-        mul_le_mul_of_nonneg_right hcoeff_ge measureReal_nonneg
-      _ ≤ (1 - (1 + ξ) * pVN) / (π₀ - (1 + ξ) * pVN) *
+    · let X : Fin V → Ω → ℝ := fun j ω ↦ if t ∈ S j ω then (1 : ℝ) else 0
+      have hX_meas : ∀ j ∈ (Finset.univ : Finset (Fin V)), AEMeasurable (X j) P :=
+        fun j _ ↦ (measurable_indicator_mem S hmeas j t).aemeasurable
+      have hX_01 : ∀ j ∈ (Finset.univ : Finset (Fin V)), ∀ᵐ ω ∂P, X j ω ∈ Set.Icc (0 : ℝ) 1 :=
+        fun j _ ↦ ae_of_all P fun ω ↦ by
+          dsimp only [X]
+          split_ifs <;> norm_num
+      have hmean_sum : (∑ j ∈ Finset.univ, P[X j]) = (V : ℝ) * pVN := by
+        have hsub : (∑ j : Fin V, P[X j]) = ∑ j : Fin V, selectionProb S P j t :=
+          Finset.sum_congr rfl fun j _ ↦ integral_indicator_mem P S hmeas j t
+        rw [hsub]
+        exact (div_eq_iff hV_pos.ne').mp (hpVN t ht) |>.trans (mul_comm _ _)
+      have hchernoff := (hindep t).measureReal_sum_ge_one_add_mul_le_exp
+        (s := Finset.univ) hX_meas hX_01 hξ0.le
+      rw [hmean_sum] at hchernoff
+      have hevent_eq : {ω | (1 + ξ) * ((V : ℝ) * pVN) ≤ ∑ j ∈ Finset.univ, X j ω} =
+          {ω | (1 + ξ) * pVN ≤ selectionProportion S t ω} := by
+        ext ω
+        simp only [Set.mem_ofPred_eq, selectionProportion_def]
+        rw [le_div_iff₀ hV_pos]
+        have hmul : (1 + ξ) * pVN * (V : ℝ) = (1 + ξ) * ((V : ℝ) * pVN) := by ring
+        rw [hmul]
+      rw [hevent_eq] at hchernoff
+      have hexp_le : Real.exp (-((V : ℝ) * pVN) * ξ ^ 2 / (2 + 2 * ξ / 3)) ≤
+          Real.exp (- (ξ ^ 2 * (V : ℝ) / (ξ + 2)) * pVN) := by
+        refine Real.exp_le_exp.mpr ?_
+        have hden1 : 0 < 2 + 2 * ξ / 3 := by positivity
+        have hden2 : 0 < ξ + 2 := by positivity
+        have hden_le : 2 + 2 * ξ / 3 ≤ ξ + 2 := by linarith
+        have hnum_nn : 0 ≤ ξ ^ 2 * (V : ℝ) * pVN := by positivity
+        have hdiv : ξ ^ 2 * (V : ℝ) * pVN / (ξ + 2) ≤
+            ξ ^ 2 * (V : ℝ) * pVN / (2 + 2 * ξ / 3) :=
+          div_le_div_of_nonneg_left hnum_nn hden1 hden_le
+        have h1 : -((V : ℝ) * pVN) * ξ ^ 2 / (2 + 2 * ξ / 3) =
+            -(ξ ^ 2 * (V : ℝ) * pVN / (2 + 2 * ξ / 3)) := by ring
+        have h2 : - (ξ ^ 2 * (V : ℝ) / (ξ + 2)) * pVN =
+            -(ξ ^ 2 * (V : ℝ) * pVN / (ξ + 2)) := by ring
+        linarith
+      have hsub_set : {ω | π₀ ≤ selectionProportion S t ω} ⊆
+          {ω | (1 + ξ) * pVN ≤ selectionProportion S t ω} :=
+        fun _ hω ↦ hπ_gt.le.trans hω
+      have hmono : P.real {ω | π₀ ≤ selectionProportion S t ω} ≤
+          P.real {ω | (1 + ξ) * pVN ≤ selectionProportion S t ω} :=
+        measureReal_mono hsub_set
+      have hcoeff_ge : 1 ≤ (1 - (1 + ξ) * pVN) / (π₀ - (1 + ξ) * pVN) := by
+        rw [le_div_iff₀ (sub_pos.mpr hπ_gt)]
+        linarith
+      have htail_le : P.real {ω | π₀ ≤ selectionProportion S t ω} ≤
           Real.exp (- (ξ ^ 2 * (V : ℝ) / (ξ + 2)) * pVN) :=
-        mul_le_mul_of_nonneg_left htail_le (by linarith)
+        hmono.trans (hchernoff.trans hexp_le)
+      calc
+        P.real {ω | π₀ ≤ selectionProportion S t ω}
+          = 1 * P.real {ω | π₀ ≤ selectionProportion S t ω} := (one_mul _).symm
+        _ ≤ (1 - (1 + ξ) * pVN) / (π₀ - (1 + ξ) * pVN) *
+            P.real {ω | π₀ ≤ selectionProportion S t ω} :=
+          mul_le_mul_of_nonneg_right hcoeff_ge measureReal_nonneg
+        _ ≤ (1 - (1 + ξ) * pVN) / (π₀ - (1 + ξ) * pVN) *
+            Real.exp (- (ξ ^ 2 * (V : ℝ) / (ξ + 2)) * pVN) :=
+          mul_le_mul_of_nonneg_left htail_le (by linarith)
   have hinter_eq : ∀ ω, stabilitySelectedSet S π₀ N ω ∩ 𝒩 =
       𝒩.filter fun t ↦ π₀ ≤ selectionProportion S t ω := fun ω ↦ by
     ext t
@@ -544,7 +586,7 @@ theorem stability_error_control {Ω : Type*} [MeasurableSpace Ω]
       (fun j : Fin V ↦ fun ω ↦ if t ∈ S j ω then (1 : ℝ) else 0) P)
     (𝒜 : Finset ℕ) (h𝒜_ne : 𝒜.Nonempty) (h𝒜_sub : 𝒜 ⊆ Finset.Icc 1 N)
     (𝒩 : Finset ℕ) (h𝒩_ne : 𝒩.Nonempty) (h𝒩_sub : 𝒩 ⊆ Finset.Icc 1 N)
-    (pVN : ℝ) (hpVN_pos : 0 < pVN)
+    (pVN : ℝ)
     (hpVN : ∀ t ∈ 𝒩, (∑ j : Fin V, selectionProb S P j t) / V = pVN)
     (pVA : ℝ) (hpVA : ∀ t ∈ 𝒜, (∑ j : Fin V, selectionProb S P j t) / V = pVA)
     (π₀ : ℝ) (hπ0 : 0 < π₀) (hπ1 : π₀ < 1) :
@@ -558,7 +600,7 @@ theorem stability_error_control {Ω : Type*} [MeasurableSpace Ω]
           Real.exp (- (ξ ^ 2 * (V : ℝ) / (ξ + 2)) * pVA)) :=
   ⟨fun ξ hξ0 _ hπ_gt ↦
     stability_false_positive_rate_le P V N hV S hmeas hindep 𝒩 h𝒩_ne h𝒩_sub
-      pVN hpVN_pos hpVN ξ π₀ hξ0 hπ1 hπ_gt,
+      pVN hpVN ξ π₀ hξ0 hπ1 hπ_gt,
    fun ξ hξ0 hξ1 hπ_lt ↦
     stability_false_negative_rate_le P V N hV S hmeas hindep 𝒜 h𝒜_ne h𝒜_sub
       pVA hpVA ξ π₀ hξ0 hξ1 hπ0 hπ_lt⟩
@@ -573,7 +615,7 @@ theorem stability_error_control_joint {Ω : Type*} [MeasurableSpace Ω]
       (fun j : Fin V ↦ fun ω ↦ if t ∈ S j ω then (1 : ℝ) else 0) P)
     (𝒜 : Finset ℕ) (h𝒜_ne : 𝒜.Nonempty) (h𝒜_sub : 𝒜 ⊆ Finset.Icc 1 N)
     (𝒩 : Finset ℕ) (h𝒩_ne : 𝒩.Nonempty) (h𝒩_sub : 𝒩 ⊆ Finset.Icc 1 N)
-    (pVN : ℝ) (hpVN_pos : 0 < pVN)
+    (pVN : ℝ)
     (hpVN : ∀ t ∈ 𝒩, (∑ j : Fin V, selectionProb S P j t) / V = pVN)
     (pVA : ℝ) (hpVA : ∀ t ∈ 𝒜, (∑ j : Fin V, selectionProb S P j t) / V = pVA)
     (ξ π₀ : ℝ) (hξ0 : 0 < ξ) (hξ1 : ξ < 1)
@@ -584,6 +626,11 @@ theorem stability_error_control_joint {Ω : Type*} [MeasurableSpace Ω]
     (∫ ω, (((𝒜 \ stabilitySelectedSet S π₀ N ω).card : ℝ)) ∂P) / (𝒜.card : ℝ) ≤
       ((1 - ξ) * pVA) / ((1 - ξ) * pVA - π₀) *
         Real.exp (- (ξ ^ 2 * (V : ℝ) / (ξ + 2)) * pVA) := by
+  have hpVN_nn : 0 ≤ pVN := by
+    rcases h𝒩_ne with ⟨t₀, ht₀⟩
+    have hV_pos : (0 : ℝ) < V := by exact_mod_cast hV
+    rw [← hpVN t₀ ht₀]
+    exact div_nonneg (Finset.sum_nonneg fun j _ ↦ selectionProb_nonneg S P j t₀) hV_pos.le
   have hπ0 : 0 < π₀ := by nlinarith
   have hpVA_le : pVA ≤ 1 := by
     rcases h𝒜_ne with ⟨t₀, ht₀⟩
@@ -597,13 +644,10 @@ theorem stability_error_control_joint {Ω : Type*} [MeasurableSpace Ω]
     rw [← hpVA t₀ ht₀, div_le_one hV_pos]
     exact hsum
   have hπ1 : π₀ < 1 := by nlinarith
-  have hξ_lt : ξ < 1 / pVN - 1 := by
-    have hmul : (1 + ξ) * pVN < 1 := hπ_gt.trans hπ1
-    have hdiv : 1 + ξ < 1 / pVN := (lt_div_iff₀ hpVN_pos).mpr hmul
-    linarith
-  have ⟨hfp, hfn⟩ := stability_error_control P V N hV S hmeas hindep 𝒜 h𝒜_ne h𝒜_sub
-    𝒩 h𝒩_ne h𝒩_sub pVN hpVN_pos hpVN pVA hpVA π₀ hπ0 hπ1
-  exact ⟨hfp ξ hξ0 hξ_lt hπ_gt, hfn ξ hξ0 hξ1 hπ_lt⟩
+  exact ⟨stability_false_positive_rate_le P V N hV S hmeas hindep 𝒩 h𝒩_ne h𝒩_sub
+      pVN hpVN ξ π₀ hξ0 hπ1 hπ_gt,
+    stability_false_negative_rate_le P V N hV S hmeas hindep 𝒜 h𝒜_ne h𝒜_sub
+      pVA hpVA ξ π₀ hξ0 hξ1 hπ0 hπ_lt⟩
 
 end ErrorControl
 
@@ -750,7 +794,7 @@ theorem exists_stability_detection_witness :
   have ⟨hfpAll, hfnAll⟩ := stability_error_control P 2 6 (by norm_num) S hmeas hindep
     (admissiveWindowSet τStar wA 6) h𝒜_ne (admissiveWindowSet_subset_Icc τStar wA 6)
     (noisyWindowSet τStar wN 6) h𝒩_ne (noisyWindowSet_subset_Icc τStar wN 6)
-    (1 / 10) (by norm_num) hpVN (9 / 10) hpVA (3 / 10) (by norm_num) (by norm_num)
+    (1 / 10) hpVN (9 / 10) hpVA (3 / 10) (by norm_num) (by norm_num)
   have hfp := hfpAll (1 / 2) (by norm_num) (by norm_num) (by norm_num)
   have hfn := hfnAll (1 / 2) (by norm_num) (by norm_num) (by norm_num)
   exact ⟨Ω, inferInstance, P, hP, 2, 6, 1, τStar, wA, wN, S, 1 / 10, 9 / 10, 1 / 2, 3 / 10,

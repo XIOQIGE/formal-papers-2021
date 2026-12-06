@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Layercake
 Formalizes Sections 4.1–4.3 of Ok & Weaver, *Lipschitz Bernoulli utility functions*
 (`arXiv:2104.11205`, lines 748–1116) under standard Lean axioms:
 
-- **Section 4.1** (`\label{lipdef,lipcon}`, `\label{liputilities}`): `IsLipschitzPreorder`,
+- **Section 4.1** (Definition 4.1, eq. (14), Proposition 4.2): `IsLipschitzPreorder`,
   `IsLipschitzMultiUtility.isLipschitzPreorder`, `liputilities`, and
   `isW1ContinuousPreorder_of_isLipschitzMultiUtility`.
 - **Section 4.2** (`main.tex:862-941`): univariate stochastic dominance `univariateStochDom`,
@@ -33,8 +33,8 @@ Formalizes Sections 4.1–4.3 of Ok & Weaver, *Lipschitz Bernoulli utility funct
   `monotone_infDist_of_isLowerSet`, `lowerDistUtility`,
   `groupStochDom_iff_forall_lowerDistUtility` (via layer-cake integration on `[0, 1]` without
   external stochastic-order axioms), and affinity/Lipschitzness of both stochastic orders.
-- **Section 4.3** (`\label{mainlemma,corder}`, `\label{mainthm,multiorder2}`,
-  `\label{maincor,bernoulli2}`): `coneOfPreorder`, convexity/order-characterization/closedness
+- **Section 4.3** (Lemma 4.5, eq. (16), Theorem 4.6, eq. (17),
+  Corollary 4.7, eq. (20)): `coneOfPreorder`, convexity/order-characterization/closedness
   of `coneOfPreorder`, the expected Lipschitz multi-utility theorem
   `expected_lipschitz_multi_utility_iff` (and `expected_lipschitz_multi_utility_lipZero_iff`),
   $W_1$-continuity `isW1ContinuousPreorder_of_isLipschitz_affine`, and the expected Lipschitz
@@ -1326,5 +1326,9 @@ theorem expected_lipschitz_utility_iff
 end MainResults
 
 end MainTheorem
+
+attribute [nolint defsWithUnderscore]
+  IsLipschitzPreorder coneOfPreorder groupStochDom lowerDistFamily lowerDistUtility rampUtility
+  rampUtilityFamily univariateStochDom
 
 end Papers.arxiv_2104_11205

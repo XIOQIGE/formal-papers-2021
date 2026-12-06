@@ -30,7 +30,7 @@ semigroup with restricted conditions* (`arXiv:2108.02004v1`):
    \mathcal{C}_{10}$ with $N_{11} = 1320$ for positive multiples of $11$ shows that $1674$ is the
    largest natural number outside $\mathcal{A}$ and every integer $n \ge 1675$ belongs to
    $\mathcal{A}$.
-2. **Complete classification of $\mathcal{A} \cap [1, 1700]$ (Table 1 / ``)**
+2. **Complete classification of $\mathcal{A} \cap [1, 1700]$ (Subsection 2.11, Table 1)**
    (`table1InA`, `mem_A_iff_table1InA`, and explicit witness theorems `one_not_mem_A`,
    `eight_not_mem_A`, `three_hundred_ten_mem_A`, `four_hundred_eightyNine_not_mem_A`,
    `eight_hundred_sixteen_not_mem_A`).
@@ -46,7 +46,7 @@ semigroup with restricted conditions* (`arXiv:2108.02004v1`):
 - `finite_NA`, `infinite_A`, `unbounded_A`: $\mathcal{NA}$ is finite and $\mathcal{A}$ is infinite
   (unbounded above in $\mathbb{N}$).
 - `table1InA`, `mem_A_iff_table1InA`: complete row-by-row characterization of
-  $\mathcal{A} \cap [1, 1700]$ matching Table 1 (``) after resolving the four
+  $\mathcal{A} \cap [1, 1700]$ matching Table 1 (lines 490–528) after resolving the four
   table discrepancies at $\{1, 8, 11\}$, $310$, $489$, and $816$.
 - `two_pow_ten_mul_succ_not_mem_restrictedA`, `exists_strictMono_two_pow_not_mem_restrictedA`,
   `infinite_compl_restrictedA_ten`: the strictly increasing sequence $n_j = 10(j + 1)$ satisfies
@@ -59,7 +59,7 @@ semigroup with restricted conditions* (`arXiv:2108.02004v1`):
   - Abstract & §1 (lines 64–65, 73): `isGreatest_NA`, `gt_1674_mem_A`, `infinite_A`, `unbounded_A`.
   - §2.11 final bound $M = \max\{N_m : 1 \le m \le 11\} = 1674$ (lines 479–488):
     `le_1674_of_mem_NA`, `isGreatest_NA`, `gt_1674_mem_A`, `ge_1675_mem_A`.
-  - §2.11 Table 1 (``, lines 490–531): `table1InA`, `mem_A_iff_table1InA`,
+  - §2.11 Table 1 (lines 490–531): `table1InA`, `mem_A_iff_table1InA`,
     `one_not_mem_A`, `eight_not_mem_A`, `three_hundred_ten_mem_A`,
     `four_hundred_eightyNine_not_mem_A`, `eight_hundred_sixteen_not_mem_A`.
   - §3 Conclusion bounded-$a$ remark (lines 545–547): `two_pow_ten_mul_succ_not_mem_restrictedA`,
@@ -67,16 +67,19 @@ semigroup with restricted conditions* (`arXiv:2108.02004v1`):
 
 ## Formalization Notes
 
-- In Table 1 (``, lines 494–528):
+- In Table 1 (lines 490–528):
   - Row $[1, 100]$ (line 494) includes $1, 8, 11$ (elements of
     $\mathrm{Per}(F_4) = \mathcal{A} \cup \{1, 8, 11\}$), whereas $1, 8, 11 \notin \mathcal{A}$
     (`one_not_mem_A`, `eight_not_mem_A`, `eleven_not_mem_A`).
-  - Row $[301, 400]$ (line 502) omits $310 = 10 \cdot 9 + 11 \cdot 20 \in \mathcal{A}$
+  - Row $[301, 400]$ (lines 502–505) omits $310 = 10 \cdot 9 + 11 \cdot 20 \in \mathcal{A}$
     (`three_hundred_ten_mem_A`).
-  - Row $[401, 500]$ (line 508) omits $489$ from the excluded set $\mathcal{NA} \cap [401, 500]$,
+  - Row $[401, 500]$ (lines 507–509) omits $489$ from $\mathcal{NA} \cap [401, 500]$,
     although $489 \notin \mathcal{A}$ (`four_hundred_eightyNine_not_mem_A`, matching line 348).
-  - Row $[801, 900]$ (line 518) omits $816$ from the excluded set $\mathcal{NA} \cap [801, 900]$,
+  - Row $[801, 900]$ (line 518) omits $816$ from $\mathcal{NA} \cap [801, 900]$,
     although $816 \notin \mathcal{A}$ (`eight_hundred_sixteen_not_mem_A`, matching line 435).
+- In Section 3 (line 547), the source prints $1 \ge a \ge 10$ (an empty range) instead of
+  $1 \le a \le 10$ and writes $2^{n_j} \notin \mathcal{A}$ for the restricted subset;
+  `restrictedA 10` formalizes the intended $1 \le a \le 10$ condition.
   See `README.md#formalization-notes`.
 -/
 
@@ -161,13 +164,13 @@ $\mathbb{N}$. -/
 theorem unbounded_A (B : ℕ) : ∃ n ∈ A, B < n :=
   ⟨max B 1674 + 1, gt_1674_mem_A (by omega), by omega⟩
 
-/-! ### Subsection 2.11: Table 1 (``) verification for $1 \le n \le 1700$ -/
+/-! ### Subsection 2.11: Table 1 (lines 490–528) verification for $1 \le n \le 1700$ -/
 
 /-- Row-by-row boolean specification of $\mathcal{A} \cap [1, 1700]$ corresponding to the 13
-interval rows of Table 1 (``), with the four table discrepancies resolved:
+interval rows of Table 1 (lines 490–528), with the four table discrepancies resolved:
 `1, 8, 11` excluded in `[1, 100]`, `310` included in `[301, 400]`, `489` excluded in `[401, 500]`,
 and `816` excluded in `[801, 900]`. -/
-def table1InA (n : ℕ) : Bool :=
+@[expose] def table1InA (n : ℕ) : Bool :=
   match (n - 1) / 100 with
   | 0 =>
     n ∈ ([43, 54, 65, 75, 76, 87, 97, 98] : List ℕ)
@@ -215,7 +218,7 @@ private lemma forall_Ico_table1_eq (lo len : ℕ)
   rw [hsum] at hp
   rw [← isInA_iff, hp]
 
-/-- **Subsection 2.11, Table 1 (``)**: Exact membership classification in
+/-- **Subsection 2.11, Table 1 (lines 490–528)**: Exact membership classification in
 $\mathcal{A}$ for every $1 \le n \le 1700$. -/
 theorem mem_A_iff_table1InA {n : ℕ} (hn1 : 1 ≤ n) (hn1700 : n ≤ 1700) :
     n ∈ A ↔ table1InA n = true := by

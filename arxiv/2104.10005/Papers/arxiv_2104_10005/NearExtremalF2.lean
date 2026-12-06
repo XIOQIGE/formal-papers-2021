@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vojtech Dvorak, Ohad Klein, "Probability
-   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005,
+   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005v2,
    https://arxiv.org/abs/2104.10005, DOI: https://doi.org/10.1137/21m1428212. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ import Mathlib.Tactic
 /-!
 # Near-Extremal `7 / 64` Analysis: Appendix B (Family `F₂(10⁻⁹)`)
 
-This module formalizes Appendix B of `arXiv:2104.10005` under standard Lean
+This module formalizes Appendix B of `arXiv:2104.10005v2` under standard Lean
 axioms, proving Proposition B.1: every normalized weight vector in
 `F₂(10⁻⁹)` satisfies `Pr[X ≥ 1] ≥ 7 / 64`, modulo the single DP grid-bound hypothesis
 `D(0.51, 1.01) ≥ 1 / 16` (`hD51`):
@@ -31,16 +31,16 @@ axioms, proving Proposition B.1: every normalized weight vector in
 ## Source correspondence
 
 - `editedarxivjune.tex`:
-  - Appendix B, Proposition (`\label{secondpart}`, lines 1570–1572, 1751–1757):
-    `prop_secondpart_of_D`.
-  - Appendix B, Lemma (`\label{ess1}`, lines 1604–1632): `lemma_ess1`.
-  - Appendix B, Lemma (`\label{ess2}`, lines 1634–1640): `lemma_ess2_of_D`.
-  - Appendix B, Corollary (`\label{startfrom}`, lines 1647–1670): `cor_f2_startfrom`.
-  - Appendix B, Claim `a₃ > 14 δ` (lines 1676–1702): `claim_f2_a3_gt`.
-  - Appendix B, Claim (`\label{toomanysmall}`, lines 1706–1712): `claim_f2_toomanysmall`.
-  - Appendix B, Claim (`\label{veryclose}`, lines 1714–1720): `claim_f2_veryclose`.
-  - Appendix B, Claims `k < 12`, `k < 8`, `k ≥ 7` (lines 1722–1747): `claim_f2_k_lt_12`,
-    `claim_f2_k_lt_8`, `claim_f2_k_ge_7`.
+  - Appendix B, Proposition B.1 (`lines 1570–1572, 1751–1757`): `prop_secondpart_of_D`.
+  - Appendix B, Lemma B.2 (`lines 1604–1632`): `lemma_ess1`.
+  - Appendix B, Lemma B.3 (`lines 1634–1640`): `lemma_ess2_of_D`.
+  - Appendix B, Corollary B.4 (`lines 1647–1670`): `cor_f2_startfrom`.
+  - Appendix B, Claim B.5 (`a₃ > 14 δ`, `lines 1676–1702`): `claim_f2_a3_gt`.
+  - Appendix B, Claim B.6 (`lines 1706–1712`): `claim_f2_toomanysmall`.
+  - Appendix B, Claim B.7 (`lines 1714–1720`): `claim_f2_veryclose`,
+    `inFamilyF2_boundary_eq_two_delta`.
+  - Appendix B, Claims B.8–B.10 (`k < 12`, `k < 8`, `k ≥ 7`, `lines 1722–1747`):
+    `claim_f2_k_lt_12`, `claim_f2_k_lt_8`, `claim_f2_k_ge_7`.
 -/
 
 public section
@@ -847,6 +847,52 @@ theorem claim_f2_veryclose
         exact hge
     exact f2_tail_contra hF2 hlt (by linarith [(cor_f2_startfrom hD51 hF2δ hδ).2])
   exact ⟨hk_lt_n, hmain, lt_of_lt_of_le hmain hτ2δ⟩
+
+/-- Boundary witness for Appendix B, Claim B.7 (`editedarxivjune.tex:1714-1716`) and Eq. (54)
+(`editedarxivjune.tex:1579`): there exists `a ∈ F₂(10⁻⁹)` attaining `1 - a₀ - a₁ = 2 * δ` with
+equality for minimal `δ = max |a₀ - 2/3| |a₁ - 1/3|`, showing why `claim_f2_veryclose` proves
+the sharp conjunction `a₂ - a_{k₀ - 1} < 1 - a₀ - a₁ ∧ a₂ - a_{k₀ - 1} < 2 * δ` rather than
+`1 - a₀ - a₁ < 2 * δ`. -/
+theorem inFamilyF2_boundary_eq_two_delta :
+    ∃ (n : ℕ) (a : Fin n → ℝ),
+      ∃ hn : 2 ≤ n, InFamilyF2 (1 / 10 ^ 9) a ∧
+        let δ := max |a ⟨0, by omega⟩ - 2 / 3| |a ⟨1, by omega⟩ - 1 / 3|
+        1 - a ⟨0, by omega⟩ - a ⟨1, by omega⟩ = 2 * δ ∧
+          ¬ (1 - a ⟨0, by omega⟩ - a ⟨1, by omega⟩ < 2 * δ) := by
+  let δ₀ : ℝ := 14 / 30000000018
+  let a : Fin 7 → ℝ := ![
+    2 / 3 - δ₀,
+    1 / 3 - δ₀,
+    1 / 3 - δ₀,
+    1 / 3 - δ₀,
+    1 / 3 - δ₀,
+    1 / 3 - δ₀,
+    1400000 / 30000000018
+  ]
+  have hstep : ∀ m : Fin 6, a m.succ ≤ a m.castSucc := fun m ↦ by
+    fin_cases m <;> norm_num [a, δ₀]
+  have hanti : Antitone a := by
+    intro ⟨i, hi⟩ ⟨j, hj⟩ hij
+    change i ≤ j at hij
+    induction j with
+    | zero =>
+      obtain rfl : i = 0 := by omega
+      exact le_rfl
+    | succ k ih =>
+      rcases eq_or_lt_of_le hij with rfl | hlt
+      · exact le_rfl
+      · exact (hstep ⟨k, by omega⟩).trans (ih (by omega) (by omega))
+  have hF2 : InFamilyF2 (1 / 10 ^ 9) a := by
+    refine (inFamilyF2_iff _ _).mpr ⟨by omega, (isNormalizedWeights_iff _).mpr ⟨hanti, ?_, ?_⟩,
+      ?_, ?_, ?_⟩
+    · intro i
+      fin_cases i <;> norm_num [a, δ₀]
+    · simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero]
+      norm_num [a, δ₀]
+    · norm_num [a, δ₀]
+    · norm_num [a, δ₀]
+    · norm_num [a, δ₀]
+  refine ⟨7, a, by omega, hF2, ?_, ?_⟩ <;> norm_num [a, δ₀]
 
 /-- Appendix B, Claim (`k < 12`): under `a ∈ F₂(10⁻⁹)` and `Pr[|X| ≥ 1] < 7 / 32`, the 1-indexed
 first small index `k = bigCount + 1` satisfies `k < 12`. -/

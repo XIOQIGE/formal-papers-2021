@@ -241,6 +241,7 @@ section CanonicalGenericEquation
 
 /-- The canonical copy of the rational function field $k(a_1, \dots, a_n)$ (`GenCoeffField k n`)
 as an `IntermediateField k (AlgebraicClosure (GenCoeffField k n))`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev genericBaseField (k : Type*) [Field k] (n : ℕ) :
     IntermediateField k (AlgebraicClosure (GenCoeffField k n)) :=
   (IsScalarTower.toAlgHom k (GenCoeffField k n) (AlgebraicClosure (GenCoeffField k n))).fieldRange
@@ -252,6 +253,7 @@ lemma genericBaseField_def (k : Type*) [Field k] (n : ℕ) :
   rfl
 
 /-- The canonical $k$-algebra isomorphism between `GenCoeffField k n` and `genericBaseField k n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def genericBaseEquiv (k : Type*) [Field k] (n : ℕ) :
     GenCoeffField k n ≃ₐ[k] genericBaseField k n :=
   (IsScalarTower.toAlgHom k (GenCoeffField k n)
@@ -272,6 +274,7 @@ theorem genericBaseEquiv_coe (k : Type*) [Field k] (n : ℕ) (x : GenCoeffField 
 
 /-- The general monic degree-$n$ polynomial $x^n + a_1 x^{n-1} + \dots + a_n$ viewed over
 `genericBaseField k n` inside `AlgebraicClosure (GenCoeffField k n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def genericPolyOverBase (k : Type*) [Field k] (n : ℕ) :
     (genericBaseField k n)[X] :=
   (genericPoly k n).map (genericBaseEquiv k n).toRingHom

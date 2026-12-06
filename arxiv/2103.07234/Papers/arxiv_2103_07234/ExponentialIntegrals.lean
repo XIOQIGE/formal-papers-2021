@@ -25,17 +25,17 @@ outage and successful-transmission probability analysis of adaptive coded-cachin
 
 ## Main declarations
 
-* `Papers.«arxiv-2103.07234».log_one_add_add_log_one_add_le` — two-point Jensen inequality for
+* `Papers.arxiv_2103_07234.log_one_add_add_log_one_add_le` — two-point Jensen inequality for
   `x ↦ log (1 + x)` on `[0, ∞)`.
-* `Papers.«arxiv-2103.07234».probReal_le_log_one_add_mul_expMeasure` — upper tail probability of
+* `Papers.arxiv_2103_07234.probReal_le_log_one_add_mul_expMeasure` — upper tail probability of
   `log (1 + c * X)` for an exponential variable `X`.
-* `Papers.«arxiv-2103.07234».probReal_le_log_one_add_sinr_expMeasure` — upper tail probability of
+* `Papers.arxiv_2103_07234.probReal_le_log_one_add_sinr_expMeasure` — upper tail probability of
   `log (1 + a * X / (1 + b * X))` for an exponential variable `X`.
-* `Papers.«arxiv-2103.07234».probReal_le_add_mul_expMeasure` — upper tail probability of
+* `Papers.arxiv_2103_07234.probReal_le_add_mul_expMeasure` — upper tail probability of
   `X + c * Y` for independent identically distributed exponential variables with `c ≠ 1`.
-* `Papers.«arxiv-2103.07234».probReal_le_add_self_expMeasure` — upper tail probability of
+* `Papers.arxiv_2103_07234.probReal_le_add_self_expMeasure` — upper tail probability of
   `X + Y` for independent identically distributed exponential variables.
-* `Papers.«arxiv-2103.07234».probReal_le_linear_add_sinr_expMeasure` — integral representation for
+* `Papers.arxiv_2103_07234.probReal_le_linear_add_sinr_expMeasure` — integral representation for
   the upper tail probability of `P * X + a * P * Y / (1 + b * P * Y)` for independent identically
   distributed exponential variables `X` and `Y`.
 -/

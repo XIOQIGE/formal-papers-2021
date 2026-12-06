@@ -15,53 +15,53 @@ public import Papers.arxiv_2103_13560.AsynchronousConvergence
 # Graph Optimization Problem and Two Block-Separable Reformulations
 
 This module formalizes Sections 4.1–4.2 of `arXiv:2103.13560v1`: the graph-regularized convex
-optimization problem (`\label{eq: P_graph}`), its $\omega = 0$ vertex decoupling and spatial
-neighbor interpolation problem, Problem Reformulation 1 (`\label{eq: Convex P_graph}`) and the
+optimization problem (`eq: P_graph`), its $\omega = 0$ vertex decoupling and spatial
+neighbor interpolation problem, Problem Reformulation 1 (`eq: Convex P_graph`) and the
 failure of strong convexity on its edge copy-pair blocks, and Problem Reformulation 2
-(`\label{eq: Strongly Convex P_graph}`) together with block strong convexity, Slater's constraint
+(`eq: Strongly Convex P_graph`) together with block strong convexity, Slater's constraint
 qualification, and end-to-end $O(1/K)$ asynchronous PCPM convergence, under standard Lean axioms.
 
 ## Main declarations
 
-- **Graph optimization problem (`\label{eq: P_graph}`), consensus limit, and interpolation**:
-  - `Papers.«arxiv-2103.13560».traditionalRegObj`,
-    `Papers.«arxiv-2103.13560».graphObj`,
-    `Papers.«arxiv-2103.13560».graphObj_const_eq`,
-    `Papers.«arxiv-2103.13560».IsGraphOptimal`,
-    `Papers.«arxiv-2103.13560».isGraphOptimal_zero_iff`,
-    `Papers.«arxiv-2103.13560».tendsto_edgePenalty_zero_of_isGraphOptimal_atTop`,
-    `Papers.«arxiv-2103.13560».graphInterpObj`,
-    `Papers.«arxiv-2103.13560».existsUnique_isMinOn_graphInterpObj`.
-- **Problem Reformulation 1 (`\label{eq: Convex P_graph}`)**:
-  - `Papers.«arxiv-2103.13560».graphRef1Dim`,
-    `Papers.«arxiv-2103.13560».graphRef1X`,
-    `Papers.«arxiv-2103.13560».graphRef1F`,
-    `Papers.«arxiv-2103.13560».graphRef1A`,
-    `Papers.«arxiv-2103.13560».graphRef1_feasible_iff`,
-    `Papers.«arxiv-2103.13560».graphRef1_isLinearPrimalOptimal_iff`,
-    `Papers.«arxiv-2103.13560».graphRef1_edgeObj_not_strongConvexOn`.
-- **Problem Reformulation 2 (`\label{eq: Strongly Convex P_graph}`)**:
-  - `Papers.«arxiv-2103.13560».graphRef2Dim`,
-    `Papers.«arxiv-2103.13560».graphRef2X`,
-    `Papers.«arxiv-2103.13560».graphRef2F`,
-    `Papers.«arxiv-2103.13560».graphRef2A`,
-    `Papers.«arxiv-2103.13560».graphRef2_feasible_iff`,
-    `Papers.«arxiv-2103.13560».graphRef2_isLinearPrimalOptimal_iff`,
-    `Papers.«arxiv-2103.13560».graphRef2_hasStrongConvexObjectives`,
-    `Papers.«arxiv-2103.13560».graphRef2_hasLinearSlaterCQ`,
-    `Papers.«arxiv-2103.13560».graphRef2_asyncPCPM_sublinear_convergence`.
+- **Graph optimization problem (`eq: P_graph`), consensus limit, and interpolation**:
+  - `Papers.arxiv_2103_13560.traditionalRegObj`,
+    `Papers.arxiv_2103_13560.graphObj`,
+    `Papers.arxiv_2103_13560.graphObj_const_eq`,
+    `Papers.arxiv_2103_13560.IsGraphOptimal`,
+    `Papers.arxiv_2103_13560.isGraphOptimal_zero_iff`,
+    `Papers.arxiv_2103_13560.tendsto_edgePenalty_zero_of_isGraphOptimal_atTop`,
+    `Papers.arxiv_2103_13560.graphInterpObj`,
+    `Papers.arxiv_2103_13560.existsUnique_isMinOn_graphInterpObj`.
+- **Problem Reformulation 1 (`eq: Convex P_graph`)**:
+  - `Papers.arxiv_2103_13560.graphRef1Dim`,
+    `Papers.arxiv_2103_13560.graphRef1X`,
+    `Papers.arxiv_2103_13560.graphRef1F`,
+    `Papers.arxiv_2103_13560.graphRef1A`,
+    `Papers.arxiv_2103_13560.graphRef1_feasible_iff`,
+    `Papers.arxiv_2103_13560.graphRef1_isLinearPrimalOptimal_iff`,
+    `Papers.arxiv_2103_13560.graphRef1_edgeObj_not_strongConvexOn`.
+- **Problem Reformulation 2 (`eq: Strongly Convex P_graph`)**:
+  - `Papers.arxiv_2103_13560.graphRef2Dim`,
+    `Papers.arxiv_2103_13560.graphRef2X`,
+    `Papers.arxiv_2103_13560.graphRef2F`,
+    `Papers.arxiv_2103_13560.graphRef2A`,
+    `Papers.arxiv_2103_13560.graphRef2_feasible_iff`,
+    `Papers.arxiv_2103_13560.graphRef2_isLinearPrimalOptimal_iff`,
+    `Papers.arxiv_2103_13560.graphRef2_hasStrongConvexObjectives`,
+    `Papers.arxiv_2103_13560.graphRef2_hasLinearSlaterCQ`,
+    `Papers.arxiv_2103_13560.graphRef2_asyncPCPM_sublinear_convergence`.
 
 ## Source correspondence
 
-- Traditional regressor (Equation (30)), graph optimization problem `\label{eq: P_graph}`
+- Traditional regressor (Equation (30)), graph optimization problem `eq: P_graph`
   (Equation (31)), $\omega = 0$ local decoupling, $\omega \to +\infty$ consensus penalty vanishing,
   and new-node spatial interpolation (Equation (32), `main.tex` Section 4.1):
   `traditionalRegObj`, `graphObj`, `graphObj_const_eq`, `IsGraphOptimal`, `isGraphOptimal_zero_iff`,
   `tendsto_edgePenalty_zero_of_isGraphOptimal_atTop`, `graphInterpObj`,
   `existsUnique_isMinOn_graphInterpObj`.
-- Problem Reformulation 1 `\label{eq: Convex P_graph}` (Equation (33)) and lack of edge strong
+- Problem Reformulation 1 `eq: Convex P_graph` (Equation (33)) and lack of edge strong
   convexity: `graphRef1_isLinearPrimalOptimal_iff`, `graphRef1_edgeObj_not_strongConvexOn`.
-- Problem Reformulation 2 `\label{eq: Strongly Convex P_graph}` (Equation (34)) and strong
+- Problem Reformulation 2 `eq: Strongly Convex P_graph` (Equation (34)) and strong
   convexity: `graphRef2_isLinearPrimalOptimal_iff`, `graphRef2_hasStrongConvexObjectives`,
   `graphRef2_hasLinearSlaterCQ`, `graphRef2_asyncPCPM_sublinear_convergence`.
 -/
@@ -75,12 +75,14 @@ open scoped RealInnerProductSpace
 
 section GraphOptimizationProblem
 
-/-! ### 1. Graph Optimization Problem (`\label{eq: P_graph}`) -/
+/-! ### 1. Graph Optimization Problem (`eq: P_graph`) -/
 
-/-- Objective value of the graph-regularized convex optimization problem:
+/-- Objective value of the graph-regularized convex optimization problem (`eq: P_graph`,
+`main.tex:578-583`):
 $\sum_{i \in \mathcal{V}} h_i(\mathbf{x}_i) +
 \omega \sum_{e \in \mathcal{E}} w_e \|\mathbf{x}_{j_e} - \mathbf{x}_{k_e}\|_2^2$,
 where $h_i$ denotes the local vertex objective. -/
+@[nolint defsWithUnderscore]
 def graphObj {V p d : ℕ} (h : Fin V → EuclideanSpace ℝ (Fin d) → ℝ)
     (ω : ℝ) (w : Fin p → ℝ) (edges : Fin p → Fin V × Fin V)
     (x : Fin V → EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -94,7 +96,9 @@ theorem graphObj_def {V p d : ℕ} (h : Fin V → EuclideanSpace ℝ (Fin d) →
       (∑ i : Fin V, h i (x i)) + ω * ∑ e : Fin p, w e * ‖x (edges e).1 - x (edges e).2‖ ^ 2 := by
   unfold graphObj; rfl
 
-/-- Feasibility and global optimality for `graphObj` over $\prod_{i} \mathcal{X}_i$. -/
+/-- Feasibility and global optimality for `graphObj` (`eq: P_graph`, `main.tex:578-583`)
+over $\prod_{i} \mathcal{X}_i$. -/
+@[nolint defsWithUnderscore]
 def IsGraphOptimal {V p d : ℕ}
     (X : Fin V → Set (EuclideanSpace ℝ (Fin d)))
     (h : Fin V → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -159,6 +163,7 @@ theorem isGraphOptimal_zero_iff {V p d : ℕ}
 /-- Pooled regressor objective without spatial clustering:
 $\sum_{i=1}^V h_i(\mathbf{x})$ evaluated at a shared parameter vector $\mathbf{x} \in \mathbb{R}^d$.
 -/
+@[nolint defsWithUnderscore]
 def traditionalRegObj {V d : ℕ} (h : Fin V → EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ i : Fin V, h i x
@@ -220,6 +225,7 @@ theorem tendsto_edgePenalty_zero_of_isGraphOptimal_atTop {V p d : ℕ}
 /-- **New-node spatial interpolation objective**:
 for a new node with neighbor set $\mathcal{N} \subseteq \mathcal{V}$ and weights $w_j$, evaluates
 $\sum_{j \in \mathcal{N}} w_j \|\mathbf{x}_{i'} - \mathbf{x}_j^*\|_2^2$. -/
+@[nolint defsWithUnderscore]
 def graphInterpObj {V d : ℕ} (nbrs : Finset (Fin V)) (w : Fin V → ℝ)
     (xStar : Fin V → EuclideanSpace ℝ (Fin d)) (xi : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ j ∈ nbrs, w j * ‖xi - xStar j‖ ^ 2
@@ -285,10 +291,11 @@ end GraphOptimizationProblem
 
 section Reformulation1
 
-/-! ### 2. Problem Reformulation 1 (`\label{eq: Convex P_graph}`) -/
+/-! ### 2. Problem Reformulation 1 (`eq: Convex P_graph`) -/
 
 /-- Block dimensions for the edge copy-pair graph reformulation: `V` vertex blocks of dimension
 `d`, followed by `p` edge copy-pair blocks `(z_{jk}, z_{kj})` of dimension `d + d`. -/
+@[nolint defsWithUnderscore]
 def graphRef1Dim (d V p : ℕ) : Fin (V + p) → ℕ := fun i ↦ if i.1 < V then d else d + d
 
 @[simp]
@@ -304,12 +311,14 @@ theorem graphRef1Dim_natAdd (d V p : ℕ) (e : Fin p) :
   simp [h]
 
 /-- Extract vertex block `v : Fin V` from a `BlockVec (graphRef1Dim d V p)`. -/
+@[nolint defsWithUnderscore]
 def graphRef1V {d V p : ℕ} (x : BlockVec (graphRef1Dim d V p)) (v : Fin V) :
     EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (fun r : Fin d ↦
     (x (Fin.castAdd p v)).ofLp (Fin.cast (graphRef1Dim_castAdd d V p v).symm r))
 
 /-- Extract the first copy `z_{j_e k_e}` from edge block `e : Fin p`. -/
+@[nolint defsWithUnderscore]
 def graphRef1Z0 {d V p : ℕ} (x : BlockVec (graphRef1Dim d V p)) (e : Fin p) :
     EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (fun r : Fin d ↦
@@ -317,6 +326,7 @@ def graphRef1Z0 {d V p : ℕ} (x : BlockVec (graphRef1Dim d V p)) (e : Fin p) :
       (Fin.cast (graphRef1Dim_natAdd d V p e).symm (Fin.castAdd d r)))
 
 /-- Extract the second copy `z_{k_e j_e}` from edge block `e : Fin p`. -/
+@[nolint defsWithUnderscore]
 def graphRef1Z1 {d V p : ℕ} (x : BlockVec (graphRef1Dim d V p)) (e : Fin p) :
     EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (fun r : Fin d ↦
@@ -324,6 +334,7 @@ def graphRef1Z1 {d V p : ℕ} (x : BlockVec (graphRef1Dim d V p)) (e : Fin p) :
       (Fin.cast (graphRef1Dim_natAdd d V p e).symm (Fin.natAdd d r)))
 
 /-- Pack vertex blocks `x` and edge copy pairs `(z0, z1)` into `BlockVec (graphRef1Dim d V p)`. -/
+@[nolint defsWithUnderscore]
 def graphRef1Pack {d V p : ℕ}
     (x : Fin V → EuclideanSpace ℝ (Fin d))
     (z0 z1 : Fin p → EuclideanSpace ℝ (Fin d)) : BlockVec (graphRef1Dim d V p) :=
@@ -361,6 +372,7 @@ theorem graphRef1Z1_pack {d V p : ℕ}
 
 /-- Block constraint sets for the edge copy-pair graph reformulation (`\mathcal{X}_i` on vertices,
 `Set.univ` on edge pairs). -/
+@[nolint defsWithUnderscore]
 def graphRef1X {V p d : ℕ}
     (X : Fin V → Set (EuclideanSpace ℝ (Fin d))) :
     ∀ i : Fin (V + p), Set (EuclideanSpace ℝ (Fin (graphRef1Dim d V p i))) :=
@@ -384,6 +396,7 @@ theorem mem_graphRef1X_iff {V p d : ℕ}
 
 /-- Block objectives for the edge copy-pair graph reformulation: `h_i` on vertex `i`, and
 `ω * w_e * ‖z_{e,0} - z_{e,1}‖^2` on edge `e`. -/
+@[nolint defsWithUnderscore]
 def graphRef1F {V p d : ℕ}
     (h : Fin V → EuclideanSpace ℝ (Fin d) → ℝ) (ω : ℝ) (w : Fin p → ℝ) :
     ∀ i : Fin (V + p), EuclideanSpace ℝ (Fin (graphRef1Dim d V p i)) → ℝ :=
@@ -417,6 +430,7 @@ theorem graphRef1F_sum {V p d : ℕ}
 /-- Coupling matrices for the edge copy-pair graph reformulation (`p * (d + d)` equations):
 for each edge `e = (j, k)` and coordinate `r`, `x_{j,r} - z_{e,0,r} = 0` and
 `x_{k,r} - z_{e,1,r} = 0`. -/
+@[nolint defsWithUnderscore]
 def graphRef1A (d : ℕ) {V p : ℕ} (edges : Fin p → Fin V × Fin V) :
     ∀ i : Fin (V + p), Matrix (Fin (p * (d + d))) (Fin (graphRef1Dim d V p i)) ℝ :=
   fun i row col ↦
@@ -584,7 +598,7 @@ private lemma graphRef1A_eval {d V p : ℕ} (edges : Fin p → Fin V × Fin V)
   by_cases hs : s.1 < d <;> simp [hs, sub_eq_add_neg]
 
 /-- Feasibility equivalence between the graph problem and its edge copy-pair linearly coupled
-reformulation. -/
+reformulation (Problem Reformulation 1, `eq: Convex P_graph`, `main.tex:598-604`). -/
 theorem graphRef1_feasible_iff {V p d : ℕ}
     (X : Fin V → Set (EuclideanSpace ℝ (Fin d))) (edges : Fin p → Fin V × Fin V)
     (xz : BlockVec (graphRef1Dim d V p)) :
@@ -620,7 +634,7 @@ theorem graphRef1_feasible_iff {V p d : ℕ}
     · rw [dite_eq_right hs, (hcopy e).2, sub_self, WithLp.ofLp_zero, Pi.zero_apply]
 
 /-- Primal optimality equivalence between `IsGraphOptimal` and the edge copy-pair linearly coupled
-reformulation. -/
+reformulation (Problem Reformulation 1, `eq: Convex P_graph`, `main.tex:598-604`). -/
 theorem graphRef1_isLinearPrimalOptimal_iff {V p d : ℕ}
     (X : Fin V → Set (EuclideanSpace ℝ (Fin d)))
     (h : Fin V → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -762,23 +776,27 @@ end Reformulation1
 
 section Reformulation2
 
-/-! ### 3. Problem Reformulation 2 (`\label{eq: Strongly Convex P_graph}`) -/
+/-! ### 3. Problem Reformulation 2 (`eq: Strongly Convex P_graph`) -/
 
 /-- Block dimensions for the edge-slack graph reformulation (`V` vertex blocks + `p` edge slack
 blocks, all of dimension `d`). -/
+@[nolint defsWithUnderscore]
 abbrev graphRef2Dim (d V p : ℕ) : Fin (V + p) → ℕ := fun _ ↦ d
 
 /-- Extract vertex block `v : Fin V` from an edge-slack graph block vector. -/
+@[nolint defsWithUnderscore]
 def graphRef2V {d V p : ℕ} (x : BlockVec (graphRef2Dim d V p)) (v : Fin V) :
     EuclideanSpace ℝ (Fin d) :=
   x (Fin.castAdd p v)
 
 /-- Extract edge slack block `e : Fin p` from an edge-slack graph block vector. -/
+@[nolint defsWithUnderscore]
 def graphRef2Z {d V p : ℕ} (x : BlockVec (graphRef2Dim d V p)) (e : Fin p) :
     EuclideanSpace ℝ (Fin d) :=
   x (Fin.natAdd V e)
 
 /-- Pack vertex blocks `x` and edge slack variables `z` into `BlockVec (graphRef2Dim d V p)`. -/
+@[nolint defsWithUnderscore]
 def graphRef2Pack {d V p : ℕ} (x : Fin V → EuclideanSpace ℝ (Fin d))
     (z : Fin p → EuclideanSpace ℝ (Fin d)) : BlockVec (graphRef2Dim d V p) :=
   fun i ↦ if hi : i.1 < V then x ⟨i.1, hi⟩ else z ⟨i.1 - V, by omega⟩
@@ -798,6 +816,7 @@ theorem graphRef2Z_pack {d V p : ℕ} (x : Fin V → EuclideanSpace ℝ (Fin d))
 
 /-- Block constraint sets for the edge-slack graph reformulation (`\mathcal{X}_i` on vertices,
 `Set.univ` on edge slack variables). -/
+@[nolint defsWithUnderscore]
 def graphRef2X {V p d : ℕ}
     (X : Fin V → Set (EuclideanSpace ℝ (Fin d))) :
     ∀ i : Fin (V + p), Set (EuclideanSpace ℝ (Fin (graphRef2Dim d V p i))) :=
@@ -818,6 +837,7 @@ theorem mem_graphRef2X_iff {V p d : ℕ}
 
 /-- Block objectives for the edge-slack graph reformulation: `h_v` on vertex `v`, and
 `ω * w_e * ‖z_e‖^2` on edge slack block `e`. -/
+@[nolint defsWithUnderscore]
 def graphRef2F {V p d : ℕ}
     (h : Fin V → EuclideanSpace ℝ (Fin d) → ℝ) (ω : ℝ) (w : Fin p → ℝ) :
     ∀ i : Fin (V + p), EuclideanSpace ℝ (Fin (graphRef2Dim d V p i)) → ℝ :=
@@ -840,6 +860,7 @@ theorem graphRef2F_sum {V p d : ℕ}
 
 /-- Coupling matrices for the edge-slack graph reformulation (`p * d` equations):
 for each edge `e = (j, k)`, `x_j - x_k - z_e = 0`. -/
+@[nolint defsWithUnderscore]
 def graphRef2A (d : ℕ) {V p : ℕ} (edges : Fin p → Fin V × Fin V) :
     ∀ i : Fin (V + p), Matrix (Fin (p * d)) (Fin (graphRef2Dim d V p i)) ℝ :=
   fun i row col ↦
@@ -939,7 +960,8 @@ private lemma graphRef2A_eval {d V p : ℕ} (edges : Fin p → Fin V × Fin V)
   rw [hv_sum, hz_sum]; ring
 
 /-- Feasibility equivalence between the graph problem and its edge-slack linearly coupled
-reformulation. -/
+reformulation (Problem Reformulation 2, `eq: Strongly Convex P_graph`,
+`main.tex:611-617`). -/
 theorem graphRef2_feasible_iff {V p d : ℕ}
     (X : Fin V → Set (EuclideanSpace ℝ (Fin d))) (edges : Fin p → Fin V × Fin V)
     (xz : BlockVec (graphRef2Dim d V p)) :
@@ -966,7 +988,8 @@ theorem graphRef2_feasible_iff {V p d : ℕ}
     simp
 
 /-- Primal optimality equivalence between `IsGraphOptimal` and the edge-slack linearly coupled
-reformulation. -/
+reformulation (Problem Reformulation 2, `eq: Strongly Convex P_graph`,
+`main.tex:611-617`). -/
 theorem graphRef2_isLinearPrimalOptimal_iff {V p d : ℕ}
     (X : Fin V → Set (EuclideanSpace ℝ (Fin d)))
     (h : Fin V → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -1092,11 +1115,11 @@ theorem graphRef2_hasLinearSlaterCQ {V p d : ℕ}
     simp
 
 /-- **End-to-end asynchronous $N$-block PCPM sublinear convergence on the edge-slack graph
-reformulation**: combining `graphRef2_isLinearPrimalOptimal_iff`,
-`graphRef2_hasStrongConvexObjectives`, `graphRef2_hasLinearSlaterCQ`, and
-`asyncPCPM_sublinear_convergence_of_hasLinearSlaterCQ` gives the $O(1/K)$ ergodic convergence
-guarantee for asynchronous $N$-block PCPM applied directly to the $(V + p)$-block edge-slack
-system. -/
+reformulation** (`eq: Strongly Convex P_graph`, `main.tex:611-619`): combining
+`graphRef2_isLinearPrimalOptimal_iff`, `graphRef2_hasStrongConvexObjectives`,
+`graphRef2_hasLinearSlaterCQ`, and `asyncPCPM_sublinear_convergence_of_hasLinearSlaterCQ` gives the
+$O(1/K)$ ergodic convergence guarantee for asynchronous $N$-block PCPM applied directly to the
+$(V + p)$-block edge-slack system. -/
 theorem graphRef2_asyncPCPM_sublinear_convergence {V p d : ℕ}
     {X : Fin V → Set (EuclideanSpace ℝ (Fin d))}
     {h : Fin V → EuclideanSpace ℝ (Fin d) → ℝ}

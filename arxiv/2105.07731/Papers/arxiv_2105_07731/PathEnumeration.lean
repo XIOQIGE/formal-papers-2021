@@ -64,29 +64,29 @@ worked benchmark, and the boundary analysis at $k = 2$ (`arXiv:2105.07731v1`).
 
 ## Source correspondence (`1d.tex`, `arXiv:2105.07731v1`)
 
-- Section 2.2 (`\label{t:p1-2}`, `\label{e:eq1}`) and Section 4.1.3 (`\label{e:prodbin1}`):
-  `prefixCounts`, `partitionDegeneracy`, `partitionDegeneracy_eq_prod_count`,
+- Section 2.2 (Theorem 1, Eq. (2.6), `1d.tex:232-238`) and Section 4.1.3 (Eq. (4.9),
+  `1d.tex:581-583`): `prefixCounts`, `partitionDegeneracy`, `partitionDegeneracy_eq_prod_count`,
   `card_boxLatticePaths_pathVolume_eq`, `kHopPMFFormula`,
   `kHopPMFFormula_eq_sum_partitionDegeneracy`, `uniform_boxLatticePaths_pmf_eq`,
   `pathVolume_le_prod`, `kHopPMFFormula_nonneg`, `kHopPMFFormula_eq_zero_of_gt_prod`,
   `sum_kHopPMFFormula_eq_one`.
-- Section 2.2 (`\label{t:p1-4}`, `\label{e:final}`) and Section 4.2 (`\label{e:l1}`):
-  `kHopPGFFormula`, `series_sum_prod_negBinom_eq_mk`,
+- Section 2.2 (Theorem 2, Eq. (2.7), `1d.tex:242-251`) and Section 4.2 (Eq. (4.11),
+  `1d.tex:636-643`): `kHopPGFFormula`, `series_sum_prod_negBinom_eq_mk`,
   `kHopPGFFormula_eq_sum_kHopPMFFormula`, `uniform_boxLatticePaths_pgf_eq`, `kHopPGFFormula_one`.
-- Section 2.3 (`\label{e:3hopsprop}`, `\label{e:threepgf}`) and Section 3.4 (`\label{sec:example}`):
-  `kHopPMFFormula_three_eq_sum_filter`, `kHopPMFFormula_three_eq_card_div`,
+- Section 2.3 (Corollaries 1--2, Eqs. (2.8)--(2.9), `1d.tex:256-268`) and Section 3.4
+  (`1d.tex:471-485`): `kHopPMFFormula_three_eq_sum_filter`, `kHopPMFFormula_three_eq_card_div`,
   `kHopPGFFormula_three_eq_coeffExtract`, `kHopPGFFormula_three_eq_qBinom`,
   `kHopPMFFormula_four_example_pos`, `kHopPMFFormula_four_example_lt_one`.
 
 ## Formalization Notes
 
-- In `\label{t:p1-4}` (`1d.tex` lines 242--250), the statement writes $k \ge 2$ for the general
-  coefficient-extraction generating function `\label{e:final}`, whereas the objects
-  $\mathcal{M}_{k-2}$ and $m_{k-2}$ require $k \ge 3$ (just as in `\label{t:p1-2}`). Moreover,
-  conditioned on $m_1 \ge 1$ vertices in the single lens $L_1$ when $k = 2$, every vertex in $L_1$
-  lies within $r_0$ of both $0$ and $1$, so $\sigma_2 = m_1$ and $\mathbb{E}[q^{\sigma_2}] =
-  q^{m_1}$, whereas any evaluation of the $[u^{m_1}]$ negative-binomial product with $S_0 = 0$ has
-  a strictly positive $q^0$ term and satisfies $\ge 1 > q^{m_1}$ for all $q \in (0, 1)$
+- In Theorem 2 (`1d.tex:242-250`), the statement writes $k \ge 2$ for the general
+  coefficient-extraction generating function Eq. (2.7), whereas the objects $\mathcal{M}_{k-2}$
+  and $m_{k-2}$ require $k \ge 3$ (just as in Theorem 1). Moreover, conditioned on $m_1 \ge 1$
+  vertices in the single lens $L_1$ when $k = 2$, every vertex in $L_1$ lies within $r_0$ of both
+  $0$ and $1$, so $\sigma_2 = m_1$ and $\mathbb{E}[q^{\sigma_2}] = q^{m_1}$, whereas any
+  evaluation of the $[u^{m_1}]$ negative-binomial product with $S_0 = 0$ has a strictly positive
+  $q^0$ term and satisfies $\ge 1 > q^{m_1}$ for all $q \in (0, 1)$
   (`two_hop_pgf_formula_discrepancy`). The formula holds sharply for all $k \ge 3$
   (`uniform_boxLatticePaths_pgf_eq`).
 -/

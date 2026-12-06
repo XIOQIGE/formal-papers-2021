@@ -444,16 +444,16 @@ theorem p3SystemMatrix_mulVec_p3OptPsi (sys : ActiveRISSystem)
 all RIS-power-feasible `psi`. -/
 theorem p3_kkt_optimal (sys : ActiveRISSystem) (w : Fin sys.K → Fin sys.M → ℂ)
     (rho : Fin sys.K → ℝ) (varpi : Fin sys.K → ℂ) {psi₀ : Fin sys.N → ℂ}
-    (hris : risPower sys (Matrix.diagonal (star psi₀)) w ≤ sys.P_a_max)
+    (hris : risPower sys (Matrix.diagonal (star psi₀)) w ≤ sys.pAMax)
     {mu : ℝ} (hmu : 0 ≤ mu)
     (hstat : p3SystemMatrix sys w varpi mu *ᵥ psi₀ = p3VecUpsilon sys w rho varpi)
-    (hcs : mu * (risPower sys (Matrix.diagonal (star psi₀)) w - sys.P_a_max) = 0) :
-    risPower sys (Matrix.diagonal (star psi₀)) w ≤ sys.P_a_max ∧
+    (hcs : mu * (risPower sys (Matrix.diagonal (star psi₀)) w - sys.pAMax) = 0) :
+    risPower sys (Matrix.diagonal (star psi₀)) w ≤ sys.pAMax ∧
       IsMaxOn (fun psi ↦ Optimization.hermitianQuadraticObj (p3MatOmega sys w varpi)
           (p3VecUpsilon sys w rho varpi) psi)
-          {psi | risPower sys (Matrix.diagonal (star psi)) w ≤ sys.P_a_max} psi₀ ∧
+          {psi | risPower sys (Matrix.diagonal (star psi)) w ≤ sys.pAMax} psi₀ ∧
         IsMaxOn (fun psi ↦ fpSumRate sys (Matrix.diagonal (star psi)) w rho varpi)
-          {psi | risPower sys (Matrix.diagonal (star psi)) w ≤ sys.P_a_max} psi₀ := by
+          {psi | risPower sys (Matrix.diagonal (star psi)) w ≤ sys.pAMax} psi₀ := by
   have hpi : (p3MatPi sys w).PosSemidef := (p3MatPi_posDef sys w).posSemidef
   have hstat' :
       (p3MatOmega sys w varpi +
@@ -461,15 +461,15 @@ theorem p3_kkt_optimal (sys : ActiveRISSystem) (w : Fin sys.K → Fin sys.M → 
         (mu : ℂ) • p3MatPi sys w) *ᵥ psi₀ = p3VecUpsilon sys w rho varpi := by
     simpa [p3SystemMatrix_apply] using hstat
   have hcs₂ :
-      mu * ((star psi₀ ⬝ᵥ (p3MatPi sys w *ᵥ psi₀)).re - sys.P_a_max) = 0 := by
+      mu * ((star psi₀ ⬝ᵥ (p3MatPi sys w *ᵥ psi₀)).re - sys.pAMax) = 0 := by
     rwa [← risPower_diagonal_eq_re_dotProduct]
   have hmaxP3 :
       IsMaxOn (fun psi ↦ Optimization.hermitianQuadraticObj (p3MatOmega sys w varpi)
           (p3VecUpsilon sys w rho varpi) psi)
-        {psi | risPower sys (Matrix.diagonal (star psi)) w ≤ sys.P_a_max} psi₀ := by
+        {psi | risPower sys (Matrix.diagonal (star psi)) w ≤ sys.pAMax} psi₀ := by
     intro psi hpsi
     dsimp only
-    have hpsi₂ : (star psi ⬝ᵥ (p3MatPi sys w *ᵥ psi)).re ≤ sys.P_a_max := by
+    have hpsi₂ : (star psi ⬝ᵥ (p3MatPi sys w *ᵥ psi)).re ≤ sys.pAMax := by
       rwa [← risPower_diagonal_eq_re_dotProduct]
     exact Optimization.hermitianQuadraticObj_le_of_kkt (p3MatOmega_posSemidef sys w varpi) hpi
       le_rfl hmu hstat' (zero_mul _) hcs₂
@@ -491,19 +491,19 @@ holds (`C₂` feasibility follows from `0 < mu` and `hcs`). -/
 theorem p3OptPsi_kkt_optimal (sys : ActiveRISSystem) (w : Fin sys.K → Fin sys.M → ℂ)
     (rho : Fin sys.K → ℝ) (varpi : Fin sys.K → ℂ) {mu : ℝ} (hmu : 0 < mu)
     (hcs : mu * (risPower sys (Matrix.diagonal (star (p3OptPsi sys w rho varpi mu))) w -
-      sys.P_a_max) = 0) :
-    risPower sys (Matrix.diagonal (star (p3OptPsi sys w rho varpi mu))) w ≤ sys.P_a_max ∧
+      sys.pAMax) = 0) :
+    risPower sys (Matrix.diagonal (star (p3OptPsi sys w rho varpi mu))) w ≤ sys.pAMax ∧
       IsMaxOn (fun psi ↦ Optimization.hermitianQuadraticObj (p3MatOmega sys w varpi)
           (p3VecUpsilon sys w rho varpi) psi)
-          {psi | risPower sys (Matrix.diagonal (star psi)) w ≤ sys.P_a_max}
+          {psi | risPower sys (Matrix.diagonal (star psi)) w ≤ sys.pAMax}
           (p3OptPsi sys w rho varpi mu) ∧
         IsMaxOn (fun psi ↦ fpSumRate sys (Matrix.diagonal (star psi)) w rho varpi)
-          {psi | risPower sys (Matrix.diagonal (star psi)) w ≤ sys.P_a_max}
+          {psi | risPower sys (Matrix.diagonal (star psi)) w ≤ sys.pAMax}
           (p3OptPsi sys w rho varpi mu) := by
   have hris :
-      risPower sys (Matrix.diagonal (star (p3OptPsi sys w rho varpi mu))) w ≤ sys.P_a_max := by
+      risPower sys (Matrix.diagonal (star (p3OptPsi sys w rho varpi mu))) w ≤ sys.pAMax := by
     have hsub :
-        risPower sys (Matrix.diagonal (star (p3OptPsi sys w rho varpi mu))) w - sys.P_a_max = 0 :=
+        risPower sys (Matrix.diagonal (star (p3OptPsi sys w rho varpi mu))) w - sys.pAMax = 0 :=
       (mul_eq_zero.mp hcs).resolve_left hmu.ne'
     linarith
   exact p3_kkt_optimal sys w rho varpi hris hmu.le
@@ -518,7 +518,7 @@ theorem algorithm1_cycle_monotone (sys : ActiveRISSystem)
     (hρ_t : ∀ k, 0 ≤ rho_t k)
     (hfeas_t : IsFeasible sys (Matrix.diagonal (star psi_t)) w_t)
     (hfeas_mid : IsFeasible sys (Matrix.diagonal (star psi_t)) w_next)
-    (hfeas_next : risPower sys (Matrix.diagonal (star psi_next)) w_next ≤ sys.P_a_max)
+    (hfeas_next : risPower sys (Matrix.diagonal (star psi_next)) w_next ≤ sys.pAMax)
     {lam1 lam2 mu : ℝ} (hlam1 : 0 ≤ lam1) (hlam2 : 0 ≤ lam2) (hmu : 0 ≤ mu)
     (hstat_w :
       p2SystemMatrix sys (Matrix.diagonal (star psi_t))
@@ -529,8 +529,8 @@ theorem algorithm1_cycle_monotone (sys : ActiveRISSystem)
           (rhoUpdateSharp sys (Matrix.diagonal (star psi_t)) w_t varpi_t)
           (varpiUpdate sys (Matrix.diagonal (star psi_t)) w_t
             (rhoUpdateSharp sys (Matrix.diagonal (star psi_t)) w_t varpi_t)))
-    (hcs_w₁ : lam1 * (bsPower sys w_next - sys.P_bs_max) = 0)
-    (hcs_w₂ : lam2 * (risPower sys (Matrix.diagonal (star psi_t)) w_next - sys.P_a_max) = 0)
+    (hcs_w₁ : lam1 * (bsPower sys w_next - sys.pBsMax) = 0)
+    (hcs_w₂ : lam2 * (risPower sys (Matrix.diagonal (star psi_t)) w_next - sys.pAMax) = 0)
     (hstat_psi :
       p3SystemMatrix sys w_next
           (varpiUpdate sys (Matrix.diagonal (star psi_t)) w_t
@@ -540,7 +540,7 @@ theorem algorithm1_cycle_monotone (sys : ActiveRISSystem)
           (rhoUpdateSharp sys (Matrix.diagonal (star psi_t)) w_t varpi_t)
           (varpiUpdate sys (Matrix.diagonal (star psi_t)) w_t
             (rhoUpdateSharp sys (Matrix.diagonal (star psi_t)) w_t varpi_t)))
-    (hcs_psi : mu * (risPower sys (Matrix.diagonal (star psi_next)) w_next - sys.P_a_max) = 0) :
+    (hcs_psi : mu * (risPower sys (Matrix.diagonal (star psi_next)) w_next - sys.pAMax) = 0) :
     let Ψ_t := Matrix.diagonal (star psi_t)
     let Ψ_next := Matrix.diagonal (star psi_next)
     let rho_next := rhoUpdateSharp sys Ψ_t w_t varpi_t
@@ -576,10 +576,10 @@ theorem exists_p2_p3_kkt_feasible_witness :
       sys.M = 2 ∧ sys.N = 2 ∧ sys.K = 2 ∧
       0 < lam1 ∧ 0 < mu ∧
       IsFeasible sys Ψ (p2OptW sys Ψ rho varpi lam1 0) ∧
-      lam1 * (bsPower sys (p2OptW sys Ψ rho varpi lam1 0) - sys.P_bs_max) = 0 ∧
-      risPower sys (Matrix.diagonal (star (p3OptPsi sys w rho varpi mu))) w ≤ sys.P_a_max ∧
+      lam1 * (bsPower sys (p2OptW sys Ψ rho varpi lam1 0) - sys.pBsMax) = 0 ∧
+      risPower sys (Matrix.diagonal (star (p3OptPsi sys w rho varpi mu))) w ≤ sys.pAMax ∧
       mu * (risPower sys (Matrix.diagonal (star (p3OptPsi sys w rho varpi mu))) w -
-        sys.P_a_max) = 0 := by
+        sys.pAMax) = 0 := by
   let sys : ActiveRISSystem :=
     { M := 2
       N := 2
@@ -589,8 +589,8 @@ theorem exists_p2_p3_kkt_feasible_witness :
       f := fun k m ↦ if k = m then 1 else 0
       σsq := 1
       σvsq := 1
-      P_bs_max := 1 / 2
-      P_a_max := 1 / 40
+      pBsMax := 1 / 2
+      pAMax := 1 / 40
       hσsq := one_pos
       hσvsq := one_pos
       hP_bs := by norm_num

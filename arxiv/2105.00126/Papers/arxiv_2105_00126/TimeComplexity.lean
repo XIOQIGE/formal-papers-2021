@@ -34,7 +34,7 @@ state multiplication counts for `arXiv:2105.00126v1`
 - **Total complexities**: `bCoeffEvalLoop`, `bCoeffEvalCost`, `directTotalTimeComplexity`,
   `directTotalTimeComplexityActual`, `halfHornerTotalTimeComplexity`,
   `fullHornerTotalTimeComplexity`, `shawTraubComponentSum`, `shawTraubTotalTimeComplexity`.
-- **Statement Discrepancy (`\eqref{eq:time_Shaw}`, `conference_041818.tex:460`)**:
+- **Statement Discrepancy (Shaw–Traub total complexity at `conference_041818.tex:458–462`)**:
   `shawTraubComponentSum_eq`, `shawTraubTotalTimeComplexity_eq_componentSum_add_one`,
   `shawTraubTotalTimeComplexity_ne_componentSum`.
 - **Section IV comparisons (`+74` and `+73`) & `directTotalTimeComplexityActual` robustness**:
@@ -51,26 +51,25 @@ state multiplication counts for `arXiv:2105.00126v1`
 ## Source correspondence
 
 - `conference_041818.tex` (`arXiv:2105.00126v1`):
-  - Section III.A–III.C: `bCoeffEvalCost`, `directTotalTimeComplexity`,
-    `halfHornerTotalTimeComplexity`, `fullHornerTotalTimeComplexity`,
-    `shawTraubComponentSum`, `shawTraubTotalTimeComplexity`.
-  - Section IV (``, Figure 1 ``, Tables I–III
-    ``–``): strict orderings and
-    threshold bounds at `n ∈ {2, 3, 4, 5, 7, 10, 30}`.
-  - Section V (``): cubic-vs-quadratic growth bounds.
+  - Section III.A–III.C (`conference_041818.tex:265–465`): `bCoeffEvalCost`,
+    `directTotalTimeComplexity`, `halfHornerTotalTimeComplexity`,
+    `fullHornerTotalTimeComplexity`, `shawTraubComponentSum`, `shawTraubTotalTimeComplexity`.
+  - Section IV (`conference_041818.tex:466–542`, Figure 1, Tables I–III):
+    strict orderings and threshold bounds at `n ∈ {2, 3, 4, 5, 7, 10, 30}`.
+  - Section V (`conference_041818.tex:544–547`): cubic-vs-quadratic growth bounds.
 
 ## Formalization Notes
 
-- **Statement Discrepancy — Shaw–Traub constant term (`conference_041818.tex:460`,
-  `\eqref{eq:time_Shaw}`)**: The component sum
+- **Statement Discrepancy — Shaw–Traub constant term (`conference_041818.tex:458–462`)**:
+  The component sum
   `shawTraubComponentSum n = hornerStateTimeComplexity n + shawTraubPolyTimeComplexity n +
-  bCoeffEvalCost n` equals $2n^2 + 36n + 73$, whereas `\eqref{eq:time_Shaw}` writes
-  `shawTraubTotalTimeComplexity n = 2n^2 + 36n + 74`
+  bCoeffEvalCost n` equals $2n^2 + 36n + 73$, whereas the paper's Shaw–Traub total complexity
+  formula writes `shawTraubTotalTimeComplexity n = 2n^2 + 36n + 74`
   (`shawTraubTotalTimeComplexity_ne_componentSum`).
   All Section IV orderings for `3 ≤ n` (in particular Tables I–III and Figure 1) hold identically
   under both `+73` and `+74`; at `n = 2`, Full-Horner (`150`) remains below both (`153` and
   `154`). All Section IV inequalities also remain intact under `directTotalTimeComplexityActual`.
-  See `Papers/arxiv_2105_00126/README.md` for all formalization notes.
+  See `README.md` for all formalization notes.
 -/
 
 public section
@@ -364,14 +363,15 @@ theorem exists_nat_eq_shawTraubComponentSum (n : ℕ) :
 @[simp, grind =] theorem shawTraubComponentSum_thirty : shawTraubComponentSum 30 = 2953 := by
   norm_num [shawTraubComponentSum_eq]
 
-/-- Paper's stated Shaw–Traub total complexity $2 n^2 + 36 n + 74$ (`\eqref{eq:time_Shaw}`,
-`conference_041818.tex:460`). -/
+/-- Paper's stated Shaw–Traub total complexity $2 n^2 + 36 n + 74$
+(`conference_041818.tex:458–462`). -/
 def shawTraubTotalTimeComplexity (n : ℕ) : ℚ := 2 * (n : ℚ) ^ 2 + 36 * (n : ℚ) + 74
 /-- Definitional formula for `shawTraubTotalTimeComplexity`. -/
 theorem shawTraubTotalTimeComplexity_def (n : ℕ) :
     shawTraubTotalTimeComplexity n = 2 * (n : ℚ) ^ 2 + 36 * (n : ℚ) + 74 := by rfl
 
-/-- Statement discrepancy: `\eqref{eq:time_Shaw}` equals `shawTraubComponentSum n + 1`. -/
+/-- Statement discrepancy: the paper's Shaw–Traub formula (`conference_041818.tex:458–462`)
+equals `shawTraubComponentSum n + 1`. -/
 theorem shawTraubTotalTimeComplexity_eq_componentSum_add_one (n : ℕ) :
     shawTraubTotalTimeComplexity n = shawTraubComponentSum n + 1 := by
   rw [shawTraubTotalTimeComplexity_def, shawTraubComponentSum_eq]; ring
@@ -382,8 +382,8 @@ theorem shawTraubTotalTimeComplexity_eq_sum_add_one (n : ℕ) :
       hornerStateTimeComplexity n + shawTraubPolyTimeComplexity n + bCoeffEvalCost n + 1 := by
   rw [shawTraubTotalTimeComplexity_eq_componentSum_add_one, shawTraubComponentSum_def]
 
-/-- Statement discrepancy (`conference_041818.tex:460`): the formula $2n^2 + 36n + 74$ in
-`\eqref{eq:time_Shaw}` disagrees with the component sum $2n^2 + 36n + 73$ for every `n : ℕ`. -/
+/-- Statement discrepancy (`conference_041818.tex:458–462`): the formula $2n^2 + 36n + 74$
+disagrees with the component sum $2n^2 + 36n + 73$ for every `n : ℕ`. -/
 theorem shawTraubTotalTimeComplexity_ne_componentSum (n : ℕ) :
     shawTraubTotalTimeComplexity n ≠ shawTraubComponentSum n := by
   rw [shawTraubTotalTimeComplexity_eq_componentSum_add_one]; linarith

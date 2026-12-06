@@ -10,11 +10,16 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2104_12942.OddCharSystems
+public import Papers.arxiv_2104_12942.Defs
+public import Mathlib.Data.Nat.ModEq
 
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import PaperLib.FieldTheory.Finite.PowerGcd
 import Papers.arxiv_2104_12942.EvenChar
+import Papers.arxiv_2104_12942.OddCharHalfPow
+import Papers.arxiv_2104_12942.OddCharHelpers
+import Papers.arxiv_2104_12942.OddCharSystems
 import TauCeti.FieldTheory.Finite.EulerCriterion
 
 /-!
@@ -34,14 +39,14 @@ This module formalizes Section 4 of Wang and Zheng (`arXiv:2104.12942v1`):
 
 ## Source correspondence
 
-- `main.tex` (Section 4, `\label{Theorem1}` & Example).
+- `main.tex` (Section 4, Theorem 16 & Example 17).
 
 ## Formalization Notes
 
 None in this module (see `Papers/arxiv_2104_12942/Errata.lean` for paper-level errata items).
 -/
 
-@[expose] public section
+public section
 
 open scoped Polynomial
 
@@ -660,7 +665,7 @@ theorem oddChar_three_mod_four_isPcN_iff {p k m d : ℕ} (hp : p.Prime) (hp2 : p
             · exact h_contradict_of_count _
                 (systemIVSolCount_eq_zero_or_four hp hp2 hk hm hK hk3 hm3 b') hf₁ hf₂
 
-/-- Concrete instances of Theorem 14 for $c = -1$ and $k = 1$:
+/-- Concrete instances of Theorem 16 for $c = -1$ and $k = 1$:
 $(p, m, d) \in \{(3, 5, 61), (7, 3, 43), (11, 3, 111)\}$. -/
 theorem oddChar_three_mod_four_examples :
     (∀ {K : Type*} [Field K] [Finite K], Nat.card K = 3 ^ 5 →

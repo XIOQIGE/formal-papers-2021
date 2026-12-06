@@ -12,8 +12,11 @@ no endorsement by the original author or copyright holder is implied.
 See README.md.
 -/
 
-public import Papers.arxiv_2105_00179.FickettProjection
-public import Papers.arxiv_2105_00179.FickettCounterexamples
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import PaperLib.Topology.MetricSpace.QuasiIsometry
+import Papers.arxiv_2105_00179.Defs
+import Papers.arxiv_2105_00179.FickettProjection
+import Papers.arxiv_2105_00179.FickettCounterexamples
 import PaperLib.Geometry.Euclidean.IsometricApproximation
 
 /-!

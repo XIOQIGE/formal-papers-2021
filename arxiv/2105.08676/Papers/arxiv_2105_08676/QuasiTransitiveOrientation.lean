@@ -48,7 +48,7 @@ Corresponds to `QT2EC_Publication_ArXiV_May_18,_2021.tex`:
 ## Formalization Notes
 
 None in the results formalized in this module; see `Papers/arxiv_2105_08676/UniquelyOrientable.lean`
-and `README.md#formalization-notes` for the Section 4 partial-orientation erratum.
+and `README.md#formalization-notes` for the Section 4 partial-orientation discrepancy.
 -/
 
 public section

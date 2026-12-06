@@ -22,7 +22,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 Formalization of the remaining Section 2.1 results (`preprint.tex` lines 391–472: Proposition 2.7,
 $\alpha$-divergence limits, bridges to `InformationTheory.deltaDiv` and `deltaDivDensity`, dual
 potential gradient, and $\alpha$-geodesic normalization), together with concrete non-vacuous
-categorical exponential and mixture models and the Section 4 normalization counterexample (eq. 820).
+categorical exponential and mixture models and the Section 4 normalization counterexample
+(`preprint.tex` line 820).
 
 ## Main declarations
 
@@ -52,7 +53,7 @@ categorical exponential and mixture models and the Section 4 normalization count
 ## Source correspondence
 
 - `preprint.tex` lines 391–429: discrete $\alpha$-divergence and Proposition 2.7.
-- `preprint.tex` lines 433–472 (``): $\alpha$-geodesic and dual
+- `preprint.tex` lines 433–472 (`Definitions 2.8–2.9`): $\alpha$-geodesic and dual
   potential gradient.
 - `preprint.tex` lines 817–820: Section 4 normalization-factor omission witness.
 
@@ -419,6 +420,7 @@ theorem alphaDivergenceVec_eq_deltaDiv {ι : Type*} [Fintype ι] [MeasurableSpac
 
 /-- Dual potential $\psi_\alpha(\theta) = \frac{1-\alpha}{2} \sum_{i=1}^n f_\alpha^{-1}(\theta^i)$
 (`preprint.tex` L465). -/
+@[nolint defsWithUnderscore]
 noncomputable def alphaDualPotential {n : ℕ} (α : ℝ) (θ : Fin n → ℝ) : ℝ :=
   ((1 - α) / 2) * ∑ i : Fin n, fMeanGenInv α (θ i)
 
@@ -485,6 +487,7 @@ private theorem cat_stat_sum {n : ℕ} (θ : Fin n → ℝ) (x : Fin (n + 1)) :
 /-- Categorical exponential family on `Fin (n + 1)` under counting measure, with natural
 parameter $\theta \in \mathbb{R}^n$ and
 $\psi(\theta) = \log(1 + \sum_{r=0}^{n-1} e^{\theta_r})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def categoricalExpFamily (n : ℕ) :
     ExponentialDensityFamily (Measure.count : Measure (Fin (n + 1))) n where
   domain := Set.univ; isOpen_domain := isOpen_univ; nonempty_domain := Set.univ_nonempty
@@ -658,7 +661,7 @@ theorem categoricalExpFamily_not_isCoordAlphaFlat_zero :
     Fin.sum_univ_two] at h0
   norm_num at h0
 
-/-- Counterexample to eq. (820) (`preprint.tex` L820) without the normalization factor
+/-- Counterexample to `preprint.tex` line 820 without the normalization factor
 $c(\lambda) = e^{-\psi_{\mathrm{ex}}(\lambda)}$: on `categoricalExpFamily 1`, at $\theta_p = 0$,
 $\theta_q = 2$, and $\lambda = 1/2$, the geodesic density differs strictly from the unnormalized
 $f$-interpolation at $x = 0$. -/
@@ -700,6 +703,7 @@ theorem not_categoricalExpFamily_density_geodesic_eq_fInterp :
 
 /-- Concrete mixture family on `Fin (n + 1)` under counting measure with diagonally dominant
 component densities $p_k(x) = 1/2$ at $x = k$ and $1/(2n)$ elsewhere (for $n \ge 1$). -/
+@[nolint defsWithUnderscore]
 noncomputable def categoricalMixFamily (n : ℕ) :
     MixtureDensityFamily (Measure.count : Measure (Fin (n + 1))) n where
   components k := finPosDensity

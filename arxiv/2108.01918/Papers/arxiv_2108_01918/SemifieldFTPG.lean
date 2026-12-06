@@ -30,59 +30,51 @@ Geometry over Semirings* (`arXiv:2108.01918`):
 
 * Extreme-point characterization (`IsExtremePoint`, `isExtremePoint_iff_exists_single`,
   `not_isExtremePoint_of_add_eq_zero`, `not_isCollineation_field_to_zeroSumFree`).
-* Subtraction-free 10-lemma proof chain (`lem1_span_image`, `basisImage`,
-  `lem2_unique_basis_scaling`, `rescaledBasis`, `lem3_unique_coord_map`, `lem4_coord_map_indep`,
-  `lem5_first_coord_one`, `lem6_first_coord_zero`, `lem7_map_add`, `lem8_map_mul`,
-  `lem9_ringEquiv`, `lem10_semilinearEquiv`, `lem10_semilinearEquiv_induces`).
+* Subtraction-free 10-lemma proof chain (`lem1_span_image`, `lem1_span_image_iff`,
+  `lem1_span_image_iff_of_basis`, `basisImage`, `lem2_unique_basis_scaling`, `rescaledBasis`,
+  `lem3_unique_coord_map`, `lem4_coord_map_indep`, `lem5_first_coord_one`,
+  `lem6_first_coord_zero`, `lem7_map_add`, `lem8_map_mul`, `lem9RingEquiv`,
+  `lem10SemilinearEquiv`, `lem10_semilinearEquiv_induces`).
 * Unified main theorems (`thm_tropicalfund`, `thm_tropicalfund_smul`, `thm_tropicalfund_unique`)
   over all commutative semifields, plus instantiation on `MaxTropical (WithBot ℝ)` in rank `3`.
 * Projective automorphism groups (`SemifieldCollineationAut`, `SemifieldSemilinearAut`,
-  `semifieldScalarSubgroup`, `ProjectiveSemifieldSemilinearAut`) and `thm_alternatefund_trop`.
+  `semifieldScalarSubgroup`, `ProjectiveSemifieldSemilinearAut`) and `thmAlternatefundTrop`.
 
 All results are proved under standard Lean axioms with zero `sorry`.
 -/
 
 public section
-
 namespace Papers.arxiv_2108_01918
-
 open Projectivization (SemifieldProjectivization)
 open Projectivization.SemifieldProjectivization
 
 section ScopedInstances
-
 /-- Scoped `RingHomInvPair` instance for `RingEquiv.toRingHom` over semirings. -/
 scoped instance (priority := low) instSemiringRingHomInvPairToRingHom
     {R₁ R₂ : Type*} [Semiring R₁] [Semiring R₂] (e : R₁ ≃+* R₂) :
     RingHomInvPair e.toRingHom e.symm.toRingHom :=
   ⟨by ext x; exact e.symm_apply_apply x, by ext x; exact e.apply_symm_apply x⟩
-
 /-- Scoped `RingHomInvPair` instance for `(RingEquiv.symm e).toRingHom` over semirings. -/
 scoped instance (priority := low) instSemiringRingHomInvPairSymmToRingHom
     {R₁ R₂ : Type*} [Semiring R₁] [Semiring R₂] (e : R₁ ≃+* R₂) :
     RingHomInvPair e.symm.toRingHom e.toRingHom :=
   ⟨by ext x; exact e.apply_symm_apply x, by ext x; exact e.symm_apply_apply x⟩
-
 end ScopedInstances
 
 section BasicHelpers
-
 /-- Standard basis vector `Pi.single i 1` in `Fin n → R` is nonzero over any semifield. -/
 theorem piSingle_ne_zero {R : Type*} [Semifield R] {n : ℕ} (i : Fin n) :
     (Pi.single i (1 : R) : Fin n → R) ≠ 0 := fun h ↦ by have hi := congrFun h i; simp at hi
-
 /-- A linear combination `eᵢ + c • eⱼ` (`i ≠ j`) in `Fin n → R` is nonzero. -/
 theorem piSingle_add_ne_zero {R : Type*} [Semifield R] {n : ℕ}
     {i j : Fin n} (hij : i ≠ j) (c : R) :
     (Pi.single i (1 : R) + c • Pi.single j (1 : R) : Fin n → R) ≠ 0 := fun h0 ↦ by
   have hi := congrFun h0 i; simp [hij] at hi
-
 /-- For any basis `B` of `Fin n → R'`, `B i + c • B j ≠ 0` whenever `i ≠ j`. -/
 theorem basis_add_smul_ne_zero {R' : Type*} [Semifield R'] {n : ℕ}
     (B : Module.Basis (Fin n) R' (Fin n → R')) {i j : Fin n} (hij : i ≠ j) (c : R') :
     B i + c • B j ≠ 0 := fun h0 ↦ by
   have hi := congrArg (fun x ↦ B.equivFun x i) h0; simp [map_add, map_smul, hij] at hi
-
 /-- Composition of two collineations between semifield projective spaces is a collineation. -/
 theorem isCollineation_trans {R₁ R₂ R₃ M₁ M₂ M₃ : Type*} [Semifield R₁] [Semifield R₂]
     [Semifield R₃] [AddCommMonoid M₁] [Module R₁ M₁] [AddCommMonoid M₂] [Module R₂ M₂]
@@ -92,25 +84,21 @@ theorem isCollineation_trans {R₁ R₂ R₃ M₁ M₂ M₃ : Type*} [Semifield 
     (h₁ : IsCollineation T₁) (h₂ : IsCollineation T₂) : IsCollineation (T₁.trans T₂) :=
   isCollineation_iff.mpr fun p₁ p₂ p₃ h12 h13 h23 hc ↦
     h₂.collinear_all ((isCollineation_iff.mp h₁) p₁ p₂ p₃ h12 h13 h23 hc)
-
 /-- The identity permutation on `SemifieldProjectivization R M` is a collineation. -/
 theorem isCollineation_refl {R M : Type*} [Semifield R] [AddCommMonoid M] [Module R M] :
     IsCollineation (Equiv.refl (SemifieldProjectivization R M)) :=
   isCollineation_iff.mpr fun _ _ _ _ _ _ hc ↦ hc
-
 private lemma equivFun_sum_basis {R' : Type*} [Semifield R'] {n : ℕ}
     (B' : Module.Basis (Fin n) R' (Fin n → R')) (f : Fin n → R') (k : Fin n) :
     B'.equivFun (∑ i : Fin n, f i • B' i) k = f k := by
   simp only [map_sum, map_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
     Module.Basis.equivFun_self, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
     Finset.mem_univ, ↓reduceIte]
-
 /-- A linear combination of basis vectors with at least one nonzero coefficient is nonzero. -/
 theorem sum_basis_ne_zero {R' : Type*} [Semifield R'] {n : ℕ}
     (B' : Module.Basis (Fin n) R' (Fin n → R')) {f : Fin n → R'} {k : Fin n} (hk : f k ≠ 0) :
     (∑ i : Fin n, f i • B' i) ≠ 0 := fun h0 ↦ hk <| by
   simpa [equivFun_sum_basis] using congrArg (fun x ↦ B'.equivFun x k) h0
-
 private lemma eq_of_mk_add_smul_eq {R' : Type*} [Semifield R'] {n : ℕ}
     (B' : Module.Basis (Fin n) R' (Fin n → R')) {i0 i : Fin n} (hi : i ≠ i0) {d₁ d₂ : R'}
     (h : mk R' (B' i0 + d₁ • B' i) (basis_add_smul_ne_zero B' hi.symm d₁) =
@@ -121,10 +109,8 @@ private lemma eq_of_mk_add_smul_eq {R' : Type*} [Semifield R'] {n : ℕ}
     Module.Basis.equivFun_self, hi, hi.symm, ↓reduceIte, mul_one, mul_zero, add_zero,
     zero_add] at h0 h1
   rw [h0, one_mul] at h1; exact h1.symm
-
 private lemma fin_mk_ne {n a b : ℕ} (ha : a < n) (hb : b < n) (h : a ≠ b) :
     (⟨a, ha⟩ : Fin n) ≠ ⟨b, hb⟩ := fun he ↦ h (congrArg Fin.val he)
-
 end BasicHelpers
 
 section ExtremePointsDef
@@ -300,6 +286,22 @@ theorem lem1_span_image {R R' V V' : Type*} [Semifield R] [Semifield R']
         exact (sup_le (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr ha_mem))
           (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hσq)))
           (hcol' (Submodule.subset_span rfl))
+
+/-- **Lemma 1 (`lem:lem1`, two-way equivalence)**: For any two-way collineation `σ` between
+semifield projective spaces, `(σ p).rep` lies in the span of `σ '' S` iff `p.rep` lies in `S`. -/
+theorem lem1_span_image_iff {R R' V V' : Type*} [Semifield R] [Semifield R']
+    [AddCommMonoid V] [Module R V] [AddCommMonoid V'] [Module R' V']
+    {σ : SemifieldProjectivization R V ≃ SemifieldProjectivization R' V'}
+    (hσ : IsCollineation σ) (hσ_symm : IsCollineation σ.symm)
+    (S : Finset (SemifieldProjectivization R V)) (p : SemifieldProjectivization R V) :
+    (σ p).rep ∈ Submodule.span R' (rep '' (σ '' (S : Set (SemifieldProjectivization R V)))) ↔
+    p.rep ∈ Submodule.span R (rep '' (S : Set (SemifieldProjectivization R V))) := by
+  classical
+  refine ⟨fun h ↦ ?_, fun hp ↦ lem1_span_image hσ S hp⟩
+  have h1 := lem1_span_image hσ_symm (S.image σ) (p := σ p)
+  rw [Finset.coe_image, σ.symm_apply_apply] at h1
+  have himg : σ.symm '' (σ '' (S : Set (SemifieldProjectivization R V))) = S := by ext x; simp
+  rw [himg] at h1; exact h1 h
 
 private lemma span_image_single_eq_top {R R' : Type*} [Semifield R] [Semifield R'] {n : ℕ}
     {σ : SemifieldProjectivization R (Fin n → R) ≃ SemifieldProjectivization R' (Fin n → R')}
@@ -707,7 +709,6 @@ theorem lem4_coord_map_indep {R R' : Type*} [Semifield R] [Semifield R'] {n : �
   exact hci.symm.trans hcj
 
 section SharedCoordMap
-
 variable {R R' : Type*} [Semifield R] [Semifield R'] {n : ℕ} (hn : 3 ≤ n)
 variable {σ : SemifieldProjectivization R (Fin n → R) ≃ SemifieldProjectivization R' (Fin n → R')}
 variable (hσ : IsCollineation σ) (B' : Module.Basis (Fin n) R' (Fin n → R'))
@@ -717,7 +718,6 @@ variable (μ : R → R') (hμ0 : μ 0 = 0) (hμ1 : μ 1 = 1)
 variable (hμ : ∀ (i : Fin n) (hi : i ≠ ⟨0, by omega⟩) (c : R),
   σ (mk R (Pi.single ⟨0, by omega⟩ 1 + c • Pi.single i 1) (piSingle_add_ne_zero hi.symm c)) =
     mk R' (B' ⟨0, by omega⟩ + μ c • B' i) (basis_add_smul_ne_zero B' hi.symm (μ c)))
-
 include hn hσ hB'_mk hμ0 hμ1 hμ
 
 /-- **Lemma 5 (`lem5_first_coord_one`)**: For any vector `c : Fin n → R` with `c 0 = 1`,
@@ -967,8 +967,8 @@ theorem lem8_map_mul (hμ_eq0 : ∀ r : R, μ r = 0 ↔ r = 0) (c d : R) : μ (c
   have hu2 : u i2 = c := by simp [u, h02.symm, h12.symm]
   rw [hw2, hu2, hμ1, mul_one] at h2'; rw [hw1, hu1, h2'] at h1'; exact h1'.symm
 
-/-- **Lemma 9 (`lem9_ringEquiv`)**: The coordinate map `μ` is a semiring isomorphism `R ≃+* R'`. -/
-noncomputable def lem9_ringEquiv (hμ_eq0 : ∀ r : R, μ r = 0 ↔ r = 0) : R ≃+* R' :=
+/-- **Lemma 9 (`lem9RingEquiv`)**: The coordinate map `μ` is a semiring isomorphism `R ≃+* R'`. -/
+noncomputable def lem9RingEquiv (hμ_eq0 : ∀ r : R, μ r = 0 ↔ r = 0) : R ≃+* R' :=
   let i0 : Fin n := ⟨0, by omega⟩; let i1 : Fin n := ⟨1, by omega⟩
   have h10 : i1 ≠ i0 := fin_mk_ne (by omega) (by omega) (by decide)
   let φ : R →+* R' :=
@@ -1014,14 +1014,14 @@ noncomputable def lem9_ringEquiv (hμ_eq0 : ∀ r : R, μ r = 0 ↔ r = 0) : R �
         rw [h0', one_mul] at h1'; exact ⟨c i1, h1'.symm⟩
   RingEquiv.ofBijective φ hbij
 
-/-- Evaluation of `lem9_ringEquiv` agrees with `μ`. -/
+/-- Evaluation of `lem9RingEquiv` agrees with `μ`. -/
 @[simp] theorem lem9_ringEquiv_apply (hμ_eq0 : ∀ r : R, μ r = 0 ↔ r = 0) (c : R) :
-    lem9_ringEquiv hn hσ B' hB'_mk μ hμ0 hμ1 hμ hμ_eq0 c = μ c :=
+    lem9RingEquiv hn hσ B' hB'_mk μ hμ0 hμ1 hμ hμ_eq0 c = μ c :=
   RingEquiv.ofBijective_apply _ _ c
 
 omit hn σ hσ hB'_mk μ hμ0 hμ1 hμ in
 /-- **Lemma 10**: The semiring semi-linear equivalence `c ↦ ∑ k, μEquiv (c k) • B' k`. -/
-noncomputable def lem10_semilinearEquiv (μEquiv : R ≃+* R') :
+noncomputable def lem10SemilinearEquiv (μEquiv : R ≃+* R') :
     (Fin n → R) ≃ₛₗ[μEquiv.toRingHom] (Fin n → R') where
   toFun c := ∑ k : Fin n, μEquiv (c k) • B' k
   invFun w k := μEquiv.symm (B'.equivFun w k)
@@ -1034,22 +1034,22 @@ noncomputable def lem10_semilinearEquiv (μEquiv : R ≃+* R') :
       mul_smul, Finset.smul_sum]
 
 omit hn σ hσ hB'_mk μ hμ0 hμ1 hμ in
-/-- Evaluation of `lem10_semilinearEquiv`. -/
+/-- Evaluation of `lem10SemilinearEquiv`. -/
 @[simp] theorem lem10_semilinearEquiv_apply (μEquiv : R ≃+* R') (c : Fin n → R) :
-    lem10_semilinearEquiv B' μEquiv c = ∑ k : Fin n, μEquiv (c k) • B' k := by rfl
+    lem10SemilinearEquiv B' μEquiv c = ∑ k : Fin n, μEquiv (c k) • B' k := by rfl
 
-/-- **Lemma 10 (`lem10_semilinearEquiv_induces`)**: `lem10_semilinearEquiv` induces `σ` on
+/-- **Lemma 10 (`lem10_semilinearEquiv_induces`)**: `lem10SemilinearEquiv` induces `σ` on
 `SemifieldProjectivization`. -/
 theorem lem10_semilinearEquiv_induces (hμ_eq0 : ∀ r : R, μ r = 0 ↔ r = 0) :
     semilinearMapEquiv
-      (lem10_semilinearEquiv B' (lem9_ringEquiv hn hσ B' hB'_mk μ hμ0 hμ1 hμ hμ_eq0)) = σ := by
-  let μEquiv := lem9_ringEquiv hn hσ B' hB'_mk μ hμ0 hμ1 hμ hμ_eq0
+      (lem10SemilinearEquiv B' (lem9RingEquiv hn hσ B' hB'_mk μ hμ0 hμ1 hμ hμ_eq0)) = σ := by
+  let μEquiv := lem9RingEquiv hn hσ B' hB'_mk μ hμ0 hμ1 hμ hμ_eq0
   let i0 : Fin n := ⟨0, by omega⟩
   ext p; induction p using SemifieldProjectivization.ind with | h u hu =>
   rw [semilinearMapEquiv_mk]
   by_cases hu0 : u i0 = 0
   · obtain ⟨_, h6⟩ := lem6_first_coord_zero hn hσ B' hB'_mk μ hμ0 hμ1 hμ hμ_eq0 u hu hu0
-    have hvec : lem10_semilinearEquiv B' μEquiv u = ∑ k : Fin n, μ (u k) • B' k := by
+    have hvec : lem10SemilinearEquiv B' μEquiv u = ∑ k : Fin n, μ (u k) • B' k := by
       simp only [lem10_semilinearEquiv_apply, μEquiv, lem9_ringEquiv_apply]
     rw [h6]; congr 1
   · let c : Fin n → R := (u i0)⁻¹ • u
@@ -1058,10 +1058,10 @@ theorem lem10_semilinearEquiv_induces (hμ_eq0 : ∀ r : R, μ r = 0 ↔ r = 0) 
     have hmk : mk R c hc = mk R u hu := mk_smul_of_ne_zero (inv_ne_zero hu0) u hu
     rw [← hmk, lem5_first_coord_one hn hσ B' hB'_mk μ hμ0 hμ1 hμ c hc0]
     refine (mk_eq_mk_iff' _ _ _ _).2 ⟨μEquiv (u i0), ?_⟩
-    have hvec : ∑ k : Fin n, μ (c k) • B' k = lem10_semilinearEquiv B' μEquiv c := by
+    have hvec : ∑ k : Fin n, μ (c k) • B' k = lem10SemilinearEquiv B' μEquiv c := by
       simp only [lem10_semilinearEquiv_apply, μEquiv, lem9_ringEquiv_apply]
     rw [hvec, show μEquiv (u i0) = μEquiv.toRingHom (u i0) from rfl,
-      ← (lem10_semilinearEquiv B' μEquiv).map_smulₛₗ (u i0) c]
+      ← (lem10SemilinearEquiv B' μEquiv).map_smulₛₗ (u i0) c]
     congr 1; simp [c, smul_smul, mul_inv_cancel₀ hu0]
 
 end SharedCoordMap
@@ -1098,8 +1098,8 @@ private lemma exists_semilinearEquiv_pi {n : ℕ} (hn : 3 ≤ n)
       rw [← lem4_coord_map_indep hn hσ B' hB'_mk hB'_add hi h10 hi1 hμᵢ hμ1_prop]; exact hμᵢ c
   rcases coord_map_zero_one_eq_zero (by omega) B' hB'_mk hB'_add h10 hμ1_prop with
     ⟨hμ0, hμ1, hμ_eq0⟩
-  let μEquiv := lem9_ringEquiv hn hσ B' hB'_mk μ hμ0 hμ1 hμ_all hμ_eq0
-  exact ⟨μEquiv, lem10_semilinearEquiv B' μEquiv,
+  let μEquiv := lem9RingEquiv hn hσ B' hB'_mk μ hμ0 hμ1 hμ_all hμ_eq0
+  exact ⟨μEquiv, lem10SemilinearEquiv B' μEquiv,
     lem10_semilinearEquiv_induces hn hσ B' hB'_mk μ hμ0 hμ1 hμ_all hμ_eq0⟩
 
 /-- **Fundamental Theorem of Projective Geometry over Commutative Semifields**
@@ -1230,6 +1230,17 @@ theorem isCollineation_symm_of_basis {n : ℕ} (hn : 3 ≤ n)
   obtain ⟨μ, e, rfl⟩ := thm_tropicalfund hn b b' hσ
   rw [semilinearMapEquiv_symm]; exact semilinearMapEquiv_isCollineation e.symm
 
+/-- **Lemma 1 (`lem:lem1`) for free semifield projective spaces of equal rank `n ≥ 3`**:
+`σ` preserves and reflects membership in finite spans. -/
+theorem lem1_span_image_iff_of_basis {n : ℕ} (hn : 3 ≤ n)
+    (b : Module.Basis (Fin n) R V) (b' : Module.Basis (Fin n) R' V')
+    {σ : SemifieldProjectivization R V ≃ SemifieldProjectivization R' V'}
+    (hσ : IsCollineation σ)
+    (S : Finset (SemifieldProjectivization R V)) (p : SemifieldProjectivization R V) :
+    (σ p).rep ∈ Submodule.span R' (rep '' (σ '' (S : Set (SemifieldProjectivization R V)))) ↔
+    p.rep ∈ Submodule.span R (rep '' (S : Set (SemifieldProjectivization R V))) :=
+  lem1_span_image_iff hσ (isCollineation_symm_of_basis hn b b' hσ) S p
+
 /-- Non-vacuity instantiation of `thm_tropicalfund` on the tropical projective plane
 `SemifieldProjectivization (MaxTropical (WithBot ℝ)) (Fin 3 → MaxTropical (WithBot ℝ))`. -/
 theorem thm_tropicalfund_tropical_plane
@@ -1242,13 +1253,10 @@ theorem thm_tropicalfund_tropical_plane
       semilinearMapEquiv e = σ :=
   thm_tropicalfund (le_refl 3) (Pi.basisFun (MaxTropical (WithBot ℝ)) (Fin 3))
     (Pi.basisFun (MaxTropical (WithBot ℝ)) (Fin 3)) hσ
-
 end MainTheorem
 
 section SemifieldProjectiveGroups
-
 variable (R V : Type*) [Semifield R] [AddCommMonoid V] [Module R V]
-
 /-- The group `Aut(ℙ(V))` of two-way collineations of `SemifieldProjectivization R V`.
 For free semimodules of rank `n ≥ 3`, `isCollineation_symm_of_basis` shows that every one-way
 collineation automatically lies in `SemifieldCollineationAut R V`. -/
@@ -1259,9 +1267,7 @@ collineation automatically lies in `SemifieldCollineationAut R V`. -/
   isCollineation : IsCollineation toEquiv
   /-- Backward collinearity preservation. -/
   symm_isCollineation : IsCollineation toEquiv.symm
-
 variable {R V}
-
 instance SemifieldCollineationAut.instGroup : Group (SemifieldCollineationAut R V) where
   mul g₁ g₂ := ⟨g₁.toEquiv * g₂.toEquiv, isCollineation_trans g₂.isCollineation g₁.isCollineation,
     isCollineation_trans g₁.symm_isCollineation g₂.symm_isCollineation⟩
@@ -1476,13 +1482,13 @@ end SemifieldProjectiveGroups
 /-- **Alternate Fundamental Theorem of Projective Geometry over Commutative Semifields**
 (`thm:alternatefund_trop`): For every commutative semifield `R` and `n ≥ 3`,
 `Aut(ℙ(Rⁿ)) ≃* Pπ'(Rⁿ)` where `Pπ'(Rⁿ) = π'(Rⁿ) ⧸ Rˣ`. -/
-noncomputable def thm_alternatefund_trop (R : Type*) [Semifield R] {n : ℕ} (hn : 3 ≤ n) :
+noncomputable def thmAlternatefundTrop (R : Type*) [Semifield R] {n : ℕ} (hn : 3 ≤ n) :
     SemifieldCollineationAut R (Fin n → R) ≃* ProjectiveSemifieldSemilinearAut R (Fin n → R) :=
   semifieldCollineationAutEquivProjectiveSemilinearAut R (Fin n → R) hn (Pi.basisFun R (Fin n))
-/-- The inverse of `thm_alternatefund_trop` sends the coset of `g` to
+/-- The inverse of `thmAlternatefundTrop` sends the coset of `g` to
 `toSemifieldCollineationAut R (Fin n → R) g`. -/
 @[simp] theorem thm_alternatefund_trop_symm_mk (R : Type*) [Semifield R] {n : ℕ} (hn : 3 ≤ n)
     (g : SemifieldSemilinearAut R (Fin n → R)) :
-    (thm_alternatefund_trop R hn).symm (QuotientGroup.mk g) =
+    (thmAlternatefundTrop R hn).symm (QuotientGroup.mk g) =
       toSemifieldCollineationAut R (Fin n → R) g := by rfl
 end Papers.arxiv_2108_01918

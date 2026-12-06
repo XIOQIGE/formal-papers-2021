@@ -24,13 +24,13 @@ This module completes the formalization of Section 4 of Akagi et al., *Combinato
 absent words for a sliding window* (`arXiv:2105.08496`), together with the general-alphabet
 binary-window bounds (`σ' ≤ 2`), under standard Lean axioms:
 
-1. **Tight binary added-MAW bound (`\label{lem:tight_binary_added_bound}`)**: exact Type-1/2/3
+1. **Tight binary added-MAW bound (Lemma 15)**: exact Type-1/2/3
    added-MAW sets on `S' = [0, 0] ++ List.replicate (d - 2) 1` and the sharp bound
    `#(addedMaws S 0) ≤ d - 1` for every binary word `S` of length `d ≥ 3`.
-2. **Total binary bounds and tightness (`\label{lem:bi_add_total}` and final corollary)**:
+2. **Total binary bounds and tightness (Theorem 4 and Corollary 4)**:
    `#(MAW(S) ∆ MAW(S ++ [0])) ≤ d` (attained on `S'`) for `d ≥ 3`, `≤ max 3 d` for all `d`
    (attained for every `d ≥ 1`), and extension to arbitrary `a : Fin 2`.
-3. **General-alphabet and binary-alphabet window bounds (`\label{eqn:binary_bounds}`)**: over
+3. **General-alphabet and binary-alphabet window bounds (Equation (6))**: over
    any finite alphabet `α`, whenever `S ++ [a]` (or `a :: S`) uses at most `2` distinct letters,
    at most `max 3 |S|` MAWs change, with `subword` versions for both `windowAlphaCard ≤ 2` and
    `Fintype.card α ≤ 2`, and tightness when `2 ≤ Fintype.card α` or `Fintype.card α = 2`.
@@ -56,17 +56,17 @@ binary-window bounds (`σ' ≤ 2`), under standard Lean axioms:
   `Papers.arxiv_2105_08496.isBigO_card_symmDiff_subword_pred_left`,
   `Papers.arxiv_2105_08496.exists_isTheta_extension_subword`, and
   `Papers.arxiv_2105_08496.exists_isTheta_reduction_subword`: `O(d)` and `Θ(d)` bounds for
-  single right-extension and left-deletion (`\label{eqn:new_asymptotic_bounds}`).
+  single right-extension and left-deletion (Equation (4)).
 
 ## Source correspondence
 
 Corresponds to `binary_maw.tex` (§4, lines 1–18 and 265–353),
-`introduction.tex` (lines 154–196, `\label{eqn:new_asymptotic_bounds}` and
-`\label{eqn:binary_bounds}`, formalized via both `windowAlphaCard ≤ 2` in
-`card_symmDiff_subword_*_le_max_of_two_ge` / `tight_subword_*_max_of_two_le_card` and
-`Fintype.card α ≤ 2` / `Fintype.card α = 2` in `card_symmDiff_subword_*_le_max_of_card_le_two` /
-`tight_subword_*_max_of_card_eq_two`), and `conclusions.tex` (lines 16–17), re-exporting
-`Papers.arxiv_2105_08496.BinaryTypeBounds` (§4, lines 19–263).
+`introduction.tex` (lines 154–196, Equation (4) and Equation (6), formalized via both
+`windowAlphaCard ≤ 2` in `card_symmDiff_subword_*_le_max_of_two_ge` /
+`tight_subword_*_max_of_two_le_card` and `Fintype.card α ≤ 2` / `Fintype.card α = 2` in
+`card_symmDiff_subword_*_le_max_of_card_le_two` / `tight_subword_*_max_of_card_eq_two`), and
+`conclusions.tex` (lines 16–17), re-exporting `Papers.arxiv_2105_08496.BinaryTypeBounds`
+(§4, lines 19–263).
 -/
 
 public section
@@ -188,7 +188,7 @@ end CombinatorialHelpers
 
 section TightBinaryAddedBound
 
-/-! ### Exact added MAWs on `001^{d-2}` and Lemma 15 (`\label{lem:tight_binary_added_bound}`) -/
+/-! ### Exact added MAWs on `001^{d-2}` and Lemma 15 (`binary_maw.tex:269–272`) -/
 
 /-- Exact Type-1, Type-2, and Type-3 added-MAW sets for the extremal binary string
 `S' = [0, 0] ++ List.replicate (d - 2) 1` (`d ≥ 3`) from lines 298–302 of `binary_maw.tex`. -/
@@ -335,7 +335,7 @@ theorem addedTypes_tight_binary_of_three_le {d : ℕ} (hd : 3 ≤ d) :
     (Finset.eq_of_subset_of_card_le hv_sub (ht3_le.trans_eq hv_card.symm)).symm
   exact ⟨ht1, ht2, ht3⟩
 
-/-- Lemma 15 (`\label{lem:tight_binary_added_bound}`): for every binary string `S : List (Fin 2)`
+/-- Lemma 15 (`binary_maw.tex:269–272`): for every binary string `S : List (Fin 2)`
 of length `d ≥ 3`, appending `0` adds at most `d - 1` minimal absent words. -/
 theorem card_addedMaws_binary_le {S : List (Fin 2)} (hS : 3 ≤ S.length) :
     (addedMaws S 0).card ≤ S.length - 1 := by
@@ -392,7 +392,7 @@ theorem card_addedMaws_binary_le {S : List (Fin 2)} (hS : 3 ≤ S.length) :
       show ({[0, 0], [0, 1]} : Finset (List (Fin 2))).card = 2 by decide]
     omega
 
-/-- Sum formulation of Lemma 15 (`\label{lem:tight_binary_added_bound}`): for any binary word `S`
+/-- Sum formulation of Lemma 15 (`binary_maw.tex:269–272`): for any binary word `S`
 of length `d ≥ 3`, `#(addedType1 S 0) + #(addedType2 S 0) + #(addedType3 S 0) ≤ S.length - 1`. -/
 theorem card_addedType1_add_addedType2_add_addedType3_binary_le {S : List (Fin 2)}
     (hS : 3 ≤ S.length) :
@@ -403,9 +403,9 @@ end TightBinaryAddedBound
 
 section BinaryTotalAndTightness
 
-/-! ### Theorem 4 (`\label{lem:bi_add_total}`) and `max 3 d` binary bounds -/
+/-! ### Theorem 4 (`binary_maw.tex:324–331`) and `max 3 d` binary bounds -/
 
-/-- Theorem 4 (`\label{lem:bi_add_total}`, upper bound): for every binary string
+/-- Theorem 4 (`binary_maw.tex:324–331`, upper bound): for every binary string
 `S : List (Fin 2)` of length `d ≥ 3`, appending `0` changes at most `d` minimal absent words. -/
 theorem card_symmDiff_binary_le_of_three_le {S : List (Fin 2)} (hS : 3 ≤ S.length) :
     (S.minimalAbsentWords ∆ (S ++ [0]).minimalAbsentWords).card ≤ S.length := by
@@ -428,7 +428,7 @@ theorem card_symmDiff_tight_binary_of_three_le {d : ℕ} (hd : 3 ≤ d) :
     Nat.card_Icc]
   omega
 
-/-- Theorem 4 (`\label{lem:bi_add_total}`, tightness): for every `d ≥ 3`, there exists a binary
+/-- Theorem 4 (`binary_maw.tex:324–331`, tightness): for every `d ≥ 3`, there exists a binary
 string `S : List (Fin 2)` of length `d` achieving
 `#(S.minimalAbsentWords ∆ (S ++ [0]).minimalAbsentWords) = d`. -/
 theorem exists_tight_binary_of_three_le {d : ℕ} (hd : 3 ≤ d) :
@@ -499,7 +499,7 @@ section GeneralAlphabetBinaryWindow
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
-/-! ### General-alphabet transfer for binary windows (`\label{eqn:binary_bounds}`) -/
+/-! ### General-alphabet transfer for binary windows (Equation (6)) -/
 
 private theorem map_eq_self_of_forall {β : Type*} {h : β → β} :
     ∀ {L : List β}, (∀ c ∈ L, h c = c) → L.map h = L
@@ -560,7 +560,7 @@ theorem card_symmDiff_cons_le_max_of_two_ge {a : α} {S : List α}
   have hfin : (S.reverse ++ [a]).toFinset = (a :: S).toFinset := by ext; simp [List.mem_toFinset]
   exact (card_symmDiff_append_le_max_of_two_ge (hfin ▸ hcard)).trans_eq (by simp)
 
-/-- Right-extension `subword` bound matching Equation `\label{eqn:binary_bounds}`: whenever
+/-- Right-extension `subword` bound matching Equation (6): whenever
 `1 ≤ i ≤ j < T.length` and `windowAlphaCard T i (j + 1) ≤ 2`,
 `#((subword T i j).minimalAbsentWords ∆ (subword T i (j + 1)).minimalAbsentWords)` is at most
 `max 3 (j - i + 1)`. -/
@@ -573,7 +573,7 @@ theorem card_symmDiff_subword_succ_right_le_max_of_two_ge (T : List α) {i j : �
   rw [subword_succ_right hi hij hj] at hα ⊢
   exact (length_subword hi hij hj.le) ▸ card_symmDiff_append_le_max_of_two_ge hα
 
-/-- Left-deletion `subword` bound matching Equation `\label{eqn:binary_bounds}`: whenever
+/-- Left-deletion `subword` bound matching Equation (6): whenever
 `1 < i ≤ j ≤ T.length` and `windowAlphaCard T (i - 1) j ≤ 2`,
 `#((subword T (i - 1) j).minimalAbsentWords ∆ (subword T i j).minimalAbsentWords)` is at most
 `max 3 (j - i + 1)`. -/
@@ -614,7 +614,7 @@ theorem exists_tight_cons_max_of_two_le_card (hα : 2 ≤ Fintype.card α) {d : 
   · rwa [← List.card_symmDiff_minimalAbsentWords_reverse, List.reverse_reverse, List.reverse_cons,
       List.reverse_reverse]
 
-/-- Slice tightness of the right-extension bound `max 3 d` in Equation `\label{eqn:binary_bounds}`
+/-- Slice tightness of the right-extension bound `max 3 d` in Equation (6)
 for every `d ≥ 1` over any alphabet of size at least `2`. -/
 theorem tight_subword_succ_right_max_of_two_le_card (hα : 2 ≤ Fintype.card α) {d : ℕ}
     (hd : 1 ≤ d) :
@@ -632,7 +632,7 @@ theorem tight_subword_succ_right_max_of_two_le_card (hα : 2 ≤ Fintype.card α
   · rwa [windowAlphaCard_def, hsub2]
   · rwa [hsub1, hsub2]
 
-/-- Slice tightness of the left-deletion bound `max 3 d` in Equation `\label{eqn:binary_bounds}`
+/-- Slice tightness of the left-deletion bound `max 3 d` in Equation (6)
 for every `d ≥ 1` over any alphabet of size at least `2`. -/
 theorem tight_subword_pred_left_max_of_two_le_card (hα : 2 ≤ Fintype.card α) {d : ℕ}
     (hd : 1 ≤ d) :
@@ -652,7 +652,7 @@ theorem tight_subword_pred_left_max_of_two_le_card (hα : 2 ≤ Fintype.card α)
   · rw [hsub1, hsub2, symmDiff_comm]; exact hsymm
 
 /-- Right-extension `subword` bound for binary alphabets (`Fintype.card α ≤ 2`), matching
-Equation `\label{eqn:binary_bounds}`: whenever `1 ≤ i ≤ j < T.length`,
+Equation (6): whenever `1 ≤ i ≤ j < T.length`,
 `#((subword T i j).minimalAbsentWords ∆ (subword T i (j + 1)).minimalAbsentWords)` is at most
 `max 3 (j - i + 1)`. -/
 theorem card_symmDiff_subword_succ_right_le_max_of_card_le_two (T : List α) {i j : ℕ}
@@ -663,7 +663,7 @@ theorem card_symmDiff_subword_succ_right_le_max_of_card_le_two (T : List α) {i 
     ((windowAlphaCard_le_card T i (j + 1)).trans hα)
 
 /-- Left-deletion `subword` bound for binary alphabets (`Fintype.card α ≤ 2`), matching
-Equation `\label{eqn:binary_bounds}`: whenever `1 < i ≤ j ≤ T.length`,
+Equation (6): whenever `1 < i ≤ j ≤ T.length`,
 `#((subword T (i - 1) j).minimalAbsentWords ∆ (subword T i j).minimalAbsentWords)` is at most
 `max 3 (j - i + 1)`. -/
 theorem card_symmDiff_subword_pred_left_le_max_of_card_le_two (T : List α) {i j : ℕ}
@@ -673,7 +673,7 @@ theorem card_symmDiff_subword_pred_left_le_max_of_card_le_two (T : List α) {i j
   card_symmDiff_subword_pred_left_le_max_of_two_ge T hi hij hj
     ((windowAlphaCard_le_card T (i - 1) j).trans hα)
 
-/-- Slice tightness of the right-extension bound `max 3 d` in Equation `\label{eqn:binary_bounds}`
+/-- Slice tightness of the right-extension bound `max 3 d` in Equation (6)
 for every `d ≥ 1` over any binary alphabet (`Fintype.card α = 2`). -/
 theorem tight_subword_succ_right_max_of_card_eq_two (hα : Fintype.card α = 2) {d : ℕ}
     (hd : 1 ≤ d) :
@@ -682,7 +682,7 @@ theorem tight_subword_succ_right_max_of_card_eq_two (hα : Fintype.card α = 2) 
         max 3 d :=
   tight_subword_succ_right_max_of_two_le_card hα.ge hd
 
-/-- Slice tightness of the left-deletion bound `max 3 d` in Equation `\label{eqn:binary_bounds}`
+/-- Slice tightness of the left-deletion bound `max 3 d` in Equation (6)
 for every `d ≥ 1` over any binary alphabet (`Fintype.card α = 2`). -/
 theorem tight_subword_pred_left_max_of_card_eq_two (hα : Fintype.card α = 2) {d : ℕ}
     (hd : 1 ≤ d) :
@@ -697,7 +697,7 @@ section SingleOperationAsymptotics
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
-/-- Asymptotic `O(d)` upper bound (`\label{eqn:new_asymptotic_bounds}`) for right extension of
+/-- Asymptotic `O(d)` upper bound (Equation (4)) for right extension of
 any valid family of windows `(T d)[i d .. j d]` of length `d = j d - i d + 1`. -/
 theorem isBigO_card_symmDiff_subword_succ_right (T : ℕ → List α) (i j : ℕ → ℕ)
     (h : ∀ᶠ d in Filter.atTop,
@@ -722,7 +722,7 @@ theorem isBigO_card_symmDiff_subword_succ_right (T : ℕ → List α) (i j : ℕ
     exact_mod_cast hcard
   simpa [Real.norm_of_nonneg (Nat.cast_nonneg _)] using hleR
 
-/-- Asymptotic `O(d)` upper bound (`\label{eqn:new_asymptotic_bounds}`) for left deletion on
+/-- Asymptotic `O(d)` upper bound (Equation (4)) for left deletion on
 any valid family of windows `(T d)[i d .. j d]` of length `d = j d - i d + 1`. -/
 theorem isBigO_card_symmDiff_subword_pred_left (T : ℕ → List α) (i j : ℕ → ℕ)
     (h : ∀ᶠ d in Filter.atTop,
@@ -747,7 +747,7 @@ theorem isBigO_card_symmDiff_subword_pred_left (T : ℕ → List α) (i j : ℕ 
     exact_mod_cast hcard
   simpa [Real.norm_of_nonneg (Nat.cast_nonneg _)] using hleR
 
-/-- Combined `Θ(d)` tightness (`\label{eqn:new_asymptotic_bounds}`) for right extension over any
+/-- Combined `Θ(d)` tightness (Equation (4)) for right extension over any
 alphabet `α` of size at least `2`. -/
 theorem exists_isTheta_extension_subword (hα : 2 ≤ Fintype.card α) :
     ∃ (T' : ℕ → List α) (i j : ℕ → ℕ),
@@ -786,7 +786,7 @@ theorem exists_isTheta_extension_subword (hα : 2 ≤ Fintype.card α) :
     simpa [Real.norm_of_nonneg (Nat.cast_nonneg _)] using hleR
   exact hub.antisymm hlb
 
-/-- Combined `Θ(d)` tightness (`\label{eqn:new_asymptotic_bounds}`) for left deletion over any
+/-- Combined `Θ(d)` tightness (Equation (4)) for left deletion over any
 alphabet `α` of size at least `2`. -/
 theorem exists_isTheta_reduction_subword (hα : 2 ≤ Fintype.card α) :
     ∃ (T' : ℕ → List α) (i j : ℕ → ℕ),

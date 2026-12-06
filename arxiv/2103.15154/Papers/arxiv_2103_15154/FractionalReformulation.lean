@@ -48,6 +48,10 @@ Corresponds to `ActiveRIS-double.tex` (`arXiv:2103.15154v1`):
 
 ## Formalization Notes
 
+* **Lemma 5 (`ρ_k ≥ 0` domain)**: `ActiveRIS-double.tex` defines `ℝ_+` as positive reals,
+  whereas Lemma 5 and `rhoUpdateSharp` use nonnegative reals `{ρ | ∀ k, 0 ≤ ρ k}` so boundary
+  points with zero SINR (`γ_k = 0`) and `ξ_k ≤ 0` are included; the negative counterexample
+  `(1 - √5)/2 < 0` violates both `> 0` and `≥ 0`.
 * **Eq. (14)**: the unconstrained formula `(ξ_k^2 + ξ_k √(ξ_k^2 + 4))/2`
   takes negative values whenever `ξ_k < 0`, violating Lemma 5's `ρ_k ≥ 0` constraint in `(P_1)`
   (`exists_rhoUpdatePaper_neg_counterexample`); repaired by `rhoUpdateSharp` (`max 0 ...`), which
@@ -346,7 +350,7 @@ theorem isMaxOn_sumRate_iff_isMaxOn_fpSumRate (sys : ActiveRISSystem)
           ((Ψ₀, w₀), rho₀, varpi₀) :=
   isMaxOn_sumRate_iff_isMaxOn_fpSumRate_on sys {p | IsFeasible sys p.1 p.2}
 
-/-! ### 3. Algorithm 1 Step 1 (`ρ` update, Eq. (14)) and erratum repair -/
+/-! ### 3. Algorithm 1 Step 1 (`ρ` update, Eq. (14)) and constrained repair -/
 
 /-- Auxiliary real quantity `ξ_k = Re(ϖ_k^* h̄_k^H w_k)`. -/
 def fpXi (sys : ActiveRISSystem) (Ψ : Matrix (Fin sys.N) (Fin sys.N) ℂ)
@@ -438,7 +442,7 @@ theorem exists_rhoUpdatePaper_neg_counterexample :
     ∃ (sys : ActiveRISSystem) (Ψ : Matrix (Fin sys.N) (Fin sys.N) ℂ)
       (w : Fin sys.K → Fin sys.M → ℂ) (varpi : Fin sys.K → ℂ) (k : Fin sys.K),
       sys.M = 2 ∧ sys.N = 2 ∧ sys.K = 2 ∧ k.1 = 0 ∧
-      IsFeasible sys Ψ w ∧
+      IsFeasible sys Ψ w ∧ Ψ.IsDiag ∧
       fpXi sys Ψ w varpi k = -1 ∧
       rhoUpdatePaper sys Ψ w varpi k = (1 - Real.sqrt 5) / 2 ∧
       rhoUpdatePaper sys Ψ w varpi k < 0 ∧
@@ -454,8 +458,8 @@ theorem exists_rhoUpdatePaper_neg_counterexample :
       f := fun k m ↦ if k = m then 1 else 0
       σsq := 1
       σvsq := 1
-      P_bs_max := 1
-      P_a_max := 4
+      pBsMax := 1
+      pAMax := 4
       hσsq := one_pos
       hσvsq := one_pos
       hP_bs := one_pos
@@ -484,8 +488,8 @@ theorem exists_rhoUpdatePaper_neg_counterexample :
   have hsharp : rhoUpdateSharp sys Ψ w varpi 0 = 0 := by
     rw [rhoUpdateSharp_apply, hxi]
     exact Optimization.lagrangianDualRhoOpt_of_nonpos (by norm_num)
-  exact ⟨sys, Ψ, w, varpi, 0, rfl, rfl, rfl, rfl, hfeas, hxi, hpaper, hneg, hsharp,
-    isMaxOn_Ici_fpSumRate_rho sys Ψ w varpi⟩
+  exact ⟨sys, Ψ, w, varpi, 0, rfl, rfl, rfl, rfl, hfeas, Matrix.isDiag_one, hxi, hpaper, hneg,
+    hsharp, isMaxOn_Ici_fpSumRate_rho sys Ψ w varpi⟩
 
 /-! ### 4. Algorithm 1 Step 2 (`ϖ` update, Eq. (15)) -/
 

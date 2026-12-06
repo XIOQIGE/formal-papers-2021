@@ -23,46 +23,45 @@ import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
 /-!
 # Stochastic Lyapunov Drift-Plus-Penalty Optimization and Joint Power-Scheduling Decomposition
 
-Formalizes Section IV (`\label{sec4.Lyapunov_Optimization}`) of `arXiv:2101.11647v1` under
+Formalizes Section IV (lines 429–519) of `arXiv:2101.11647v1` under
 standard Lean axioms on canonical `Mathlib` probability, convexity, and matrix carriers.
 
 ## Source correspondence (`IEEE_TCOM_V2_JH.tex`, `arXiv:2101.11647v1`)
-- `\label{eq37}`, `\label{eq39}`, `\label{eqopt2}`, `\label{eq43}`, `\label{eq43e}` (ll. 433–455):
+- Eqs. (31a)–(31b), Problem P3 Eqs. (32a)–(32e), Eqs. (33a)–(33b) (lines 433–455):
   `virtualQueueStep`, `virtualQueueSeq`, `aoiQueueStep`, `powerQueueStep`, `IsPathwiseRateStable`,
   `linkStabilityQueueStep`, `coupledStabilityQueueStep`, `IsMeanRateStable`, rate-stability
   constraint theorems, `strictConcaveOn_logCost`, `cesaroMean_logCost_le`, `IsP3AuxFeasible`,
   `isP3AuxFeasible_const_of_tendsto`, `convex_cost_cesaroMean_ge`,
   `p3_logCost_strict_gap_counterexample`.
-- `\label{eq46}`, `\label{eq47}`, `\label{eqopt3_1}` (ll. 456–468): `virtualQueueStep_sq_le`,
+- Eqs. (34)–(35), Problem P4 Eq. (36) (lines 456–468): `virtualQueueStep_sq_le`,
   `linkQueueLyapunov`, `twoLinkQueueLyapunov`, `twoLinkDriftBoundConst`,
   `linkDriftPlusPenalty_le`, `twoLinkDriftPlusPenalty_le`, `condDriftPlusPenalty_le_ae`.
-- `\label{eqopt4}`, `\label{eqopt6}`, `\label{eq52}`, `\label{eq54}` (ll. 470–487):
+- Subproblems P4.1–P4.2, Eqs. (37)–(40) (lines 470–487):
   `auxSubproblemObj`, `paperAuxSol`, `paperAuxAoISol`, `paperAuxPowerSol`, `endpointAuxMin`,
   counterexamples, `endpointAuxMin_le_auxSubproblemObj`, `auxSubproblemObj_le_paperAuxSol`.
-- `\label{eqopt8}`, `\label{eqopt11}`, `\label{eq58}`, `\label{eqopt10}`, `\label{eq_sol1}`
-  (ll. 488–519): `p43Obj`, `p43JointObj`, `p44Obj`, `p45Obj`, `p43Obj_eq_p44Obj`, `optimalTxPower`,
+- Subproblems P4.3–P4.5, Eqs. (41)–(45) (lines 488–519):
+  `p43Obj`, `p43JointObj`, `p44Obj`, `p45Obj`, `p43Obj_eq_p44Obj`, `optimalTxPower`,
   `p44Obj_optimalTxPower_le`, `paperActiveSchedule`, `exactOptimalSchedule`,
   `p43Obj_joint_global_min`, `p45_positive_weight_idle_counterexample`.
 
 ## Source formulation notes
-1. **Concave sign orientation** (`\label{eqopt4}`, `\label{eqopt6}`, `\label{eq52}`,
-   `\label{eq54}`):
+1. **Concave sign orientation** (Subproblems P4.1–P4.2, Eqs. (37)–(40)):
    Since $\log(1+\gamma)$ is strictly concave on $(-1, \infty)$, stationary points maximize
    $V\omega\log(1+\gamma) - Q\gamma$ (`paperAuxAoISol_not_isMinOn_counterexample`,
    `paperAuxPowerSol_not_isMinOn_counterexample`); minimization occurs at an endpoint
    (`endpointAuxMin_le_auxSubproblemObj`), while `paperAuxSol` uniquely maximizes it
    (`auxSubproblemObj_le_paperAuxSol`).
-2. **Idle-link regime and tie-breaking** (`\label{eq_sol1}`): Under $\sum_i \alpha^l_i \le 1$,
+2. **Idle-link regime and tie-breaking** (Eq. (45)): Under $\sum_i \alpha^l_i \le 1$,
    positive power-queue weights can favor idle links (`p45_positive_weight_idle_counterexample`).
    With `≤` tie-breaking, `paperActiveSchedule` is optimal on active or nonpositive-weight regimes
    (`p45Obj_paperActiveSchedule_le`), and `exactOptimalSchedule` is unconditionally optimal.
-3. **Auxiliary-variable Jensen orientation** (`\label{eqopt2}`): Convex nondecreasing costs obey
-   $g(\bar{z}) \le \overline{g(\gamma)}$ (`convex_cost_cesaroMean_ge`); oscillating auxiliaries
-   undercut `logCost` (`p3_logCost_strict_gap_counterexample`), while constants embed
+3. **Auxiliary-variable Jensen orientation** (Problem P3, Eq. (32)): Convex nondecreasing costs
+   obey $g(\bar{z}) \le \overline{g(\gamma)}$ (`convex_cost_cesaroMean_ge`); oscillating
+   auxiliaries undercut `logCost` (`p3_logCost_strict_gap_counterexample`), while constants embed
    (`isP3AuxFeasible_const_of_tendsto`).
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2101_11647
 open Filter Finset Matrix MeasureTheory
 open scoped Matrix Matrix.Norms.Frobenius Topology
@@ -71,10 +70,12 @@ open scoped Matrix Matrix.Norms.Frobenius Topology
 section VirtualQueues
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 /-- One-step Lindley virtual queue update $Q^+ = \max(Q - s, 0) + a$. -/
+@[expose]
 def virtualQueueStep (Q service arrival : ℝ) : ℝ := max (Q - service) 0 + arrival
 /-- Definitional formula for `virtualQueueStep`. -/
 theorem virtualQueueStep_def (Q s a : ℝ) : virtualQueueStep Q s a = max (Q - s) 0 + a := rfl
 /-- Sequential $1$-indexed virtual queue trajectory $Q_k$ started at $Q_0$. -/
+@[expose]
 def virtualQueueSeq (Q₀ : ℝ) (s a : ℕ → ℝ) : ℕ → ℝ
   | 0 => Q₀ | k + 1 => virtualQueueStep (virtualQueueSeq Q₀ s a k) (s (k + 1)) (a (k + 1))
 /-- Initial value of `virtualQueueSeq` at index $0$. -/
@@ -85,12 +86,16 @@ def virtualQueueSeq (Q₀ : ℝ) (s a : ℕ → ℝ) : ℕ → ℝ
     virtualQueueSeq Q₀ s a (k + 1) =
       virtualQueueStep (virtualQueueSeq Q₀ s a k) (s (k + 1)) (a (k + 1)) := rfl
 /-- Single-step AoI virtual queue update $Q^\beta_+ = \max(Q^\beta - \gamma^\beta, 0) + \beta$. -/
+@[expose]
 def aoiQueueStep (Q γβ β : ℝ) : ℝ := virtualQueueStep Q γβ β
 /-- Single-step power virtual queue update $Q^P_+ = \max(Q^P - \gamma^P, 0) + \hat{P}$. -/
+@[expose]
 def powerQueueStep (Q γP Phat : ℝ) : ℝ := virtualQueueStep Q γP Phat
 /-- Single-step per-link stability queue update with arrival $\mathcal{G}_{\mathrm{lb}}(m)$. -/
+@[expose]
 def linkStabilityQueueStep (Q α m : ℝ) : ℝ := virtualQueueStep Q α (clampUnit m)
 /-- Single-step coupled UL-DL stability queue update with service $\alpha^u \alpha^d$. -/
+@[expose]
 def coupledStabilityQueueStep (Q αu αd m : ℝ) : ℝ := virtualQueueStep Q (αu * αd) (clampUnit m)
 /-- Nonnegativity of `virtualQueueStep` whenever the arrival is nonnegative. -/
 theorem virtualQueueStep_nonneg (Q s : ℝ) {a : ℝ} (ha : 0 ≤ a) : 0 ≤ virtualQueueStep Q s a :=
@@ -116,8 +121,10 @@ theorem cesaroMean_sub_le_virtualQueueSeq_div (Q₀ : ℝ) (s a : ℕ → ℝ) (
   exact mul_le_mul_of_nonneg_left (sum_sub_le_virtualQueueSeq_sub Q₀ s a K)
     (inv_nonneg.mpr (Nat.cast_nonneg K))
 /-- Pathwise rate stability $\lim_{K \to \infty} Q_K / K = 0$ of a queue trajectory. -/
+@[expose]
 def IsPathwiseRateStable (Q : ℕ → ℝ) : Prop := Tendsto (fun K : ℕ ↦ Q K / (K : ℝ)) atTop (𝓝 0)
 /-- Stochastic mean-rate stability $\lim_{K \to \infty} \mathbb{E}[Q_K] / K = 0$ under $\mu$. -/
+@[expose]
 def IsMeanRateStable (μ : Measure Ω) (Q : ℕ → Ω → ℝ) : Prop :=
   Tendsto (fun K : ℕ ↦ (∫ ω, Q K ω ∂μ) / (K : ℝ)) atTop (𝓝 0)
 private lemma cesaroLimsup_le_of_sub_le_tendsto_zero {u v e : ℕ → ℝ}
@@ -228,6 +235,7 @@ theorem cesaroMean_logCost_const (c : ℝ) {K : ℕ} (hK : 1 ≤ K) :
   have hKne : (K : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   simp [cesaroMean_def, Finset.sum_const, nsmul_eq_mul, inv_mul_cancel_left₀ hKne]
 /-- Auxiliary-variable feasibility predicate: long-term Cesàro dominance and slotwise bounds. -/
+@[expose]
 def IsP3AuxFeasible {m : Type*} (Bmax Pmax : ℝ) (β Phat γβ γP : m → ℕ → ℝ) : Prop :=
   (∀ i, cesaroLimsup (β i) ≤ cesaroLimsup (γβ i)) ∧
     (∀ i, cesaroLimsup (Phat i) ≤ cesaroLimsup (γP i)) ∧
@@ -323,15 +331,19 @@ theorem virtualQueueStep_sq_le {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc :
   · rw [max_eq_right hab]; nlinarith [sq_nonneg (a - b), mul_nonneg ha hc]
   · rw [max_eq_left (le_of_not_ge hab)]; nlinarith [mul_nonneg hb hc]
 /-- Per-link quadratic virtual-queue Lyapunov function. -/
+@[expose]
 noncomputable def linkQueueLyapunov (Qβ QP QCl QC : m → ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∑ i, (Qβ i ^ 2 + QP i ^ 2 + QC i ^ 2 + QCl i ^ 2)
 /-- Combined two-link (UL + DL + shared coupled queue) quadratic Lyapunov function. -/
+@[expose]
 noncomputable def twoLinkQueueLyapunov (Qβu Qβd QPu QPd QCu QCd QC : m → ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∑ i,
     (Qβu i ^ 2 + Qβd i ^ 2 + QPu i ^ 2 + QPd i ^ 2 + QCu i ^ 2 + QCd i ^ 2 + QC i ^ 2)
 /-- Explicit second-moment constant $B = M (B_{\max}^2 + P_{\max}^2 + 2)$ for per-link drift. -/
+@[expose]
 def linkDriftBoundConst (M : ℕ) (Bmax Pmax : ℝ) : ℝ := (M : ℝ) * (Bmax ^ 2 + Pmax ^ 2 + 2)
 /-- Per-slot drift-plus-penalty upper-bound objective for a link paired with the coupled queue. -/
+@[expose]
 noncomputable def p4LinkObj (V ωβ ωP : ℝ) (Qβ QP QCl QC γβ β γP Phat αl αu αd ml mc : m → ℝ) :
     ℝ := ∑ i, ((V * ωβ * logCost (γβ i) - Qβ i * γβ i) + (V * ωP * logCost (γP i) - QP i * γP i) +
       Qβ i * β i + QP i * Phat i - QCl i * (αl i - clampUnit (ml i)) -
@@ -370,12 +382,14 @@ theorem linkDriftPlusPenalty_le (V ωβ ωP Bmax Pmax : ℝ)
     (by nlinarith [(hαu i).1, (hαu i).2, (hαd i).1, (hαd i).2]) (clampUnit_nonneg (mc i))
     (clampUnit_le_one (mc i))]
 /-- Second-moment constant $M (B_{\max,u}^2 + B_{\max,d}^2 + P_{\max,u}^2 + P_{\max,d}^2 + 3)$. -/
+@[expose]
 def twoLinkDriftBoundConst (M : ℕ) (BmaxU BmaxD PmaxU PmaxD : ℝ) : ℝ :=
   (M : ℝ) * (BmaxU ^ 2 + BmaxD ^ 2 + PmaxU ^ 2 + PmaxD ^ 2 + 3)
 /-- Definitional formula for `twoLinkDriftBoundConst`. -/
 theorem twoLinkDriftBoundConst_def (M : ℕ) (a b c d : ℝ) :
     twoLinkDriftBoundConst M a b c d = (M : ℝ) * (a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2 + 3) := rfl
 /-- Conditional Lyapunov drift-plus-penalty given sub-$\sigma$-algebra $\mathcal{F}$. -/
+@[expose]
 noncomputable def condDriftPlusPenalty {Ω : Type*} (ℱ : MeasurableSpace Ω) [MeasurableSpace Ω]
     (μ : Measure Ω) (V ωβ ωP : ℝ) (Qβ QP QCl QC Qβ' QP' QCl' QC' γβ γP : Ω → m → ℝ) : Ω → ℝ :=
   μ[fun ω ↦ linkQueueLyapunov (Qβ' ω) (QP' ω) (QCl' ω) (QC' ω) -
@@ -482,12 +496,16 @@ end LyapunovDrift
 /-! ### Section IV-A: Auxiliary Variable Subproblems, Counterexamples, and Sharp Repairs -/
 section AuxiliarySubproblems
 /-- Per-system auxiliary objective $V \omega \log(1 + \gamma) - Q \gamma$. -/
+@[expose]
 noncomputable def auxSubproblemObj (V ω Q γ : ℝ) : ℝ := V * ω * logCost γ - Q * γ
 /-- Stationary-point projection $\min(\max((V \omega - Q) / Q, \mathrm{lo}), \mathrm{hi})$. -/
+@[expose]
 noncomputable def paperAuxSol (V ω Q lo hi : ℝ) : ℝ := min (max ((V * ω - Q) / Q) lo) hi
 /-- Closed-form AoI auxiliary formula on $[1, B_{\max}]$. -/
+@[expose]
 noncomputable def paperAuxAoISol (V ωβ Qβ Bmax : ℝ) : ℝ := paperAuxSol V ωβ Qβ 1 Bmax
 /-- Closed-form transmit-power auxiliary formula on $[0, P_{\max}]$. -/
+@[expose]
 noncomputable def paperAuxPowerSol (V ωP QP Pmax : ℝ) : ℝ := paperAuxSol V ωP QP 0 Pmax
 /-- Feasibility `paperAuxSol V ω Q lo hi ∈ [lo, hi]` whenever $\mathrm{lo} \le \mathrm{hi}$. -/
 theorem paperAuxSol_mem_Icc {lo hi : ℝ} (hlh : lo ≤ hi) (V ω Q : ℝ) :
@@ -519,6 +537,7 @@ theorem paperAuxPowerSol_not_isMinOn_counterexample :
     dsimp [auxSubproblemObj]; rw [logCost_zero, logCost_def]; norm_num at hlb ⊢; linarith
   exact ⟨hs.symm ▸ by norm_num, hs.symm ▸ hlt, fun hm ↦ (hs.symm ▸ hlt).not_ge (hm (by norm_num))⟩
 /-- Endpoint selector minimizing the concave objective `auxSubproblemObj` on $[a, b]$. -/
+@[expose]
 noncomputable def endpointAuxMin (V ω Q lo hi : ℝ) : ℝ :=
   if auxSubproblemObj V ω Q lo ≤ auxSubproblemObj V ω Q hi then lo else hi
 /-- Feasibility `endpointAuxMin V ω Q lo hi ∈ [lo, hi]` whenever $\mathrm{lo} \le \mathrm{hi}$. -/
@@ -574,24 +593,32 @@ end AuxiliarySubproblems
 /-! ### Section IV-B: Joint Transmit Power and UL-DL Scheduling Subproblems -/
 section PowerAndScheduling
 /-- Uplink constant scheduling offset $-Q^{\beta^u} \beta^u_{\mathrm{prev}} - Q^{C^u}$. -/
+@[expose]
 def qS1 (Qβu βuPrev QCu : ℝ) : ℝ := -Qβu * βuPrev - QCu
 /-- Downlink constant scheduling offset $-Q^{\beta^d} \beta^d_{\mathrm{prev}} - Q^{C^d}$. -/
+@[expose]
 def qC1 (Qβd βdPrev QCd : ℝ) : ℝ := -Qβd * βdPrev - QCd
 /-- Schedule-independent baseline constant $\mathcal{Q}^{l_1}$ in the decomposed objective. -/
+@[expose]
 def ql1 (Qβu Qβd QCu QCd QC βuPrev βdPrev mu md mc : ℝ) : ℝ :=
   QCu * clampUnit mu + QCd * clampUnit md + QC * clampUnit mc + Qβu * (1 + βuPrev) +
     Qβd * (1 + βdPrev)
 /-- Uplink scheduling weight $\mathbb{Q}^1 = \mathcal{Q}^{S_1} + Q^{P^u} P^{u^*}$. -/
+@[expose]
 def qWeight1 (qS1v QPu PuStar : ℝ) : ℝ := qS1v + QPu * PuStar
 /-- Downlink scheduling weight $\mathbb{Q}^2 = \mathcal{Q}^{C_1} + Q^{P^d} P^{d^*}$. -/
+@[expose]
 def qWeight2 (qC1v QPd PdStar : ℝ) : ℝ := qC1v + QPd * PdStar
 /-- Coupled UL-DL co-scheduling weight $\mathbb{Q}^3 = -Q^C$. -/
+@[expose]
 def qWeight3 (QC : ℝ) : ℝ := -QC
 /-- Indicator schedule vector activating exclusively control system $j \in \mathcal{M}$. -/
+@[expose]
 def unitSchedule {m : Type*} [DecidableEq m] (j : m) : m → ℝ := fun i ↦ if i = j then 1 else 0
 section SingleLinkPower
 variable {ι : Type*} [Fintype ι]
 /-- Threshold-based optimal transmit power on $[0, P_{\max}]$. -/
+@[expose]
 noncomputable def optimalTxPower (QP snrTh N₀ : ℝ) (H : Matrix ι ι ℝ) (Pmax : ℝ) : ℝ :=
   if 0 ≤ QP then snrTh * N₀ / ‖H‖ ^ 2 else Pmax
 /-- Feasibility and SNR-reliability of `optimalTxPower`. -/
@@ -611,6 +638,7 @@ end SingleLinkPower
 section FiniteSystems
 variable {m : Type*} [Fintype m]
 /-- Two-link per-slot joint power and scheduling objective summed over all control systems. -/
+@[expose]
 noncomputable def p43Obj (Qβu Qβd QPu QPd QCu QCd QC βu βd Phatu Phatd αu αd mu md mc : m → ℝ) :
     ℝ := ∑ i, (Qβu i * βu i + Qβd i * βd i + QPu i * Phatu i + QPd i * Phatd i -
       QCu i * (αu i - clampUnit (mu i)) - QCd i * (αd i - clampUnit (md i)) -
@@ -653,6 +681,7 @@ theorem twoLinkDriftPlusPenalty_le (V ωβu ωPu ωβd ωPd BmaxU BmaxD PmaxU Pm
       (hαd i).1) (by nlinarith [(hαu i).1, (hαu i).2, (hαd i).1, (hαd i).2])
       (clampUnit_nonneg (mc i)) (clampUnit_le_one (mc i))]
 /-- Channel-coupled evaluation of `p43Obj` at $(\alpha^u, \alpha^d, P^u, P^d)$. -/
+@[expose]
 noncomputable def p43JointObj {d p : Type*} [Fintype d] [Fintype p]
     (Qβu Qβd QPu QPd QCu QCd QC βuPrev βdPrev mu md mc : m → ℝ)
     (Hu : m → Matrix d d ℝ) (Hd : m → Matrix p p ℝ) (N₀ snrThU snrThD : ℝ)
@@ -662,10 +691,12 @@ noncomputable def p43JointObj {d p : Type*} [Fintype d] [Fintype p]
     (fun i ↦ aoiStep (txIndicator (αd i) (channelSNR (Pd i) (Hd i) N₀) snrThD) (βdPrev i))
     (fun i ↦ scheduledPower (αu i) (Pu i)) (fun i ↦ scheduledPower (αd i) (Pd i)) αu αd mu md mc
 /-- Decomposed power-allocation objective in terms of $\mathcal{Q}^{S_1}, \mathcal{Q}^{C_1}$. -/
+@[expose]
 def p44Obj (qS1v qC1v ql1v QPu QPd QC αu αd Pu Pd : m → ℝ) : ℝ :=
   ∑ i, (αu i * (qS1v i + QPu i * Pu i) + αd i * (qC1v i + QPd i * Pd i) -
     αu i * αd i * QC i + ql1v i)
 /-- Scheduling assignment objective with weights $\mathbb{Q}^1, \mathbb{Q}^2, \mathbb{Q}^3$. -/
+@[expose]
 def p45Obj (Q1 Q2 Q3 ql1v αu αd : m → ℝ) : ℝ :=
   ∑ i, (αu i * Q1 i + αd i * Q2 i + αu i * αd i * Q3 i + ql1v i)
 /-- Identity relating `p45Obj` to `p44Obj` under `qWeight1`, `qWeight2`, and `qWeight3`. -/
@@ -716,6 +747,7 @@ theorem p44Obj_optimalTxPower_le {d p : Type*} [Fintype d] [Fintype p]
       (add_le_add_left (mul_optimalTxPower_le (QPd i) (hPd_lo i) (hPd_hi i)) (qC1v i)) (hαd i)]
 end FiniteSystems
 /-- Canonical minimizer of a real weight vector over a nonempty finite index type. -/
+@[expose]
 noncomputable def argminIndex {m : Type*} [Fintype m] [Nonempty m] (f : m → ℝ) : m :=
   (Finset.exists_min_image Finset.univ f Finset.univ_nonempty).choose
 /-- Optimality property `f (argminIndex f) ≤ f i` for every index `i : m`. -/
@@ -762,6 +794,7 @@ section ActiveAndExactScheduling
 variable {m : Type*} [Fintype m] [Nonempty m] [DecidableEq m]
 /-- Active UL-DL schedule selection comparing decoupled minimizers $(j_1, j_2)$ against the
 coupled minimizer $j_3$ of $\mathbb{Q}^1 + \mathbb{Q}^2 + \mathbb{Q}^3$. -/
+@[expose]
 noncomputable def paperActiveSchedule (Q1 Q2 Q3 : m → ℝ) : (m → ℝ) × (m → ℝ) :=
   let j₁ := argminIndex Q1; let j₂ := argminIndex Q2
   let j₃ := argminIndex (fun i ↦ Q1 i + Q2 i + Q3 i)
@@ -833,6 +866,7 @@ theorem p45Obj_paperActiveSchedule_le (Q1 Q2 : m → ℝ) {Q3 : m → ℝ} (ql1v
     · exact hact_opt i₁ i₂
 /-- Exact unconditional $O(M)$ 5-regime global schedule solver comparing `paperActiveSchedule`
 against UL-only, DL-only, and all-idle schedules. -/
+@[expose]
 noncomputable def exactOptimalSchedule (Q1 Q2 Q3 : m → ℝ) : (m → ℝ) × (m → ℝ) :=
   let j₁ := argminIndex Q1; let j₂ := argminIndex Q2
   let j₃ := argminIndex (fun i ↦ Q1 i + Q2 i + Q3 i)

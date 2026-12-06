@@ -63,13 +63,14 @@ verified under standard Lean axioms.
   `Papers.arxiv_2103_05592.rightKOrthogonalSet_one_eq`,
   `Papers.arxiv_2103_05592.leftKOrthogonalOneMulEquiv`,
   `Papers.arxiv_2103_05592.eq_one_of_one_mem_twoSidedKOrthogonalSet`,
-  `Papers.arxiv_2103_05592.eq_one_of_exists_isUnit_mem_twoSidedKOrthogonalSet`
+  `Papers.arxiv_2103_05592.eq_one_of_exists_isUnit_mem_twoSidedKOrthogonalSet`,
+  `Papers.arxiv_2103_05592.eq_one_of_twoSidedKOrthogonalSet_eq_subgroup_gl`
   (`main.tex:191-205`).
 
 ## Formalization Notes
 
 * In $O_2(1+v, \mathcal{R}_2)$ (`main.tex:181`), the printed fourth matrix `!![1+v, 1; 1, 1+v]`
-  belongs to $O_2(v, \mathcal{R}_2)$; by Proposition ``, the fourth matrix is
+  belongs to $O_2(v, \mathcal{R}_2)$; by Proposition 3.13, the fourth matrix is
   `!![v, 1; 1, v]`.
 * In `main.tex:202-205`, "If $O_n(k, R)$ is a group, then $k = 1$" requires $O_n(k, R)$ to be a
   subgroup of $GL_n(R)$ (e.g., $I_n \in O_n(k, R)$ or an invertible element for idempotent $k$).
@@ -186,7 +187,7 @@ theorem isKOrthogonal_r2_zero_selfOrthEx :
     IsKOrthogonal (0 : R2) !![1 + R2.v, 0, 1 + R2.v; 1, R2.v, 1 + R2.v; R2.v, R2.v, 0] := by
   rw [isKOrthogonal_iff, isLeftKOrthogonal_iff, isRightKOrthogonal_iff, R2.v_eq_omega]; decide
 
-/-! ### 3. Scalar multiples, Proposition ``, and non-monoid property -/
+/-! ### 3. Scalar multiples, Proposition 3.6, and non-monoid property -/
 
 /-- Over a nonempty index type, `k • 1` is left `k`-orthogonal iff `k` is idempotent. -/
 @[simp]
@@ -292,7 +293,7 @@ theorem one_notMem_rightKOrthogonalSet {R ι : Type*} [CommRing R] [Fintype ι] 
     [Nonempty ι] {k : R} (hk : k ≠ 1) : (1 : Matrix ι ι R) ∉ rightKOrthogonalSet k ι :=
   mt one_mem_rightKOrthogonalSet_iff.mp hk
 
-/-! ### 4. Example ``: $O_2(1, \mathbb{Z}_6) \le GL_2(\mathbb{Z}_6)$ -/
+/-! ### 4. Example 3.9: $O_2(1, \mathbb{Z}_6) \le GL_2(\mathbb{Z}_6)$ -/
 
 /-- The orthogonal group `O_2(1, ZMod 6)` has cardinality `16`. -/
 theorem card_orthogonalGroup_fin_two_zmod6 :
@@ -338,7 +339,7 @@ theorem not_normal_glOrthogonal_fin_two_zmod6 :
       Matrix (Fin 2) (Fin 2) (ZMod 6)) = !![1, 0; 1, 5] := by decide
   rw [hmat] at hconj; revert hconj; decide
 
-/-! ### 5. Disjointness dichotomy, transpose bijection (``), and Table 1 -/
+/-! ### 5. Disjointness dichotomy, transpose bijection (Eq. (4), Theorem 3.12), and Table 1 -/
 
 /-- Over a nonempty index type, a matrix is left `k`-orthogonal for at most one scalar `k`. -/
 theorem eq_of_isLeftKOrthogonal_of_isLeftKOrthogonal {R ι : Type*} [CommRing R] [Fintype ι]
@@ -501,7 +502,7 @@ theorem leftKOrthogonalSet_r2_v_ne_rightKOrthogonalSet_r2_v :
   rw [← h, mem_leftKOrthogonalSet] at hmem
   exact not_isLeftKOrthogonal_r2_v_asymEx hmem
 
-/-! ### 6. Proposition ``, $O_2(k, \mathcal{R}_2)$, `IsKleinFour`, and $\mathbb{F}_2$ -/
+/-! ### 6. Proposition 3.13, $O_2(k, \mathcal{R}_2)$, `IsKleinFour`, and $\mathbb{F}_2$ -/
 
 /-- Over any Boolean ring `B`, a `2 × 2` matrix is two-sided `k`-orthogonal iff it is circulant
 symmetric `!![a, b; b, a]` with `a + b = k`. -/
@@ -697,7 +698,7 @@ theorem zmod2_zero_semigroups_fin_two :
         leftKOrthogonalSet (0 : ZMod 2) (Fin 2) := by rw [mem_leftKOrthogonalSet]; decide
     rw [h, mem_rightKOrthogonalSet] at hmem; revert hmem; decide
 
-/-! ### 7. Theorem ``, Corollary, and repaired group converse (`main.tex:191-205`) -/
+/-! ### 7. Theorem 3.16, Corollary 3.17, and repaired group converse (`main.tex:191-205`) -/
 
 section GroupCharacterization
 
@@ -756,6 +757,15 @@ theorem eq_one_of_exists_isUnit_mem_twoSidedKOrthogonalSet {ι : Type*} [Fintype
     exact hk.pow_eq (Fintype.card_ne_zero (α := ι))
   obtain ⟨u, rfl⟩ : IsUnit k := hdet ▸ ((Matrix.isUnit_iff_isUnit_det A).mp hUnit).pow 2
   exact congrArg Units.val (mul_left_cancel (Units.ext (by simpa using hk.eq) : u * u = u * 1))
+
+/-- Over `[Nonempty ι]`, if `O_ι(k, R)` equals the underlying matrix set of a subgroup
+`H ≤ GL_ι(R)`, then `k = 1`. -/
+theorem eq_one_of_twoSidedKOrthogonalSet_eq_subgroup_gl {ι : Type*} [Fintype ι] [DecidableEq ι]
+    [Nonempty ι] {k : R} (H : Subgroup (Matrix.GeneralLinearGroup ι R))
+    (hH : twoSidedKOrthogonalSet k ι =
+      (fun g : Matrix.GeneralLinearGroup ι R ↦ (g : Matrix ι ι R)) '' H) :
+    k = 1 :=
+  eq_one_of_one_mem_twoSidedKOrthogonalSet (ι := ι) (hH ▸ ⟨1, H.one_mem, rfl⟩)
 
 end GroupCharacterization
 

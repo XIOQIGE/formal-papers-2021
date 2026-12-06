@@ -31,7 +31,7 @@ interior-point method of B. Kheirfam (`arXiv:2102.07223v1`), proved under standa
    `one_sub_four_mul_proximity_le_apply`, and `vecNorm_orthoMeetPoint_le`.
 2. **General AET central-path reformulation and combined Lemma 2**: equivalence
    `isCentralPathPoint_iff_generalAET` between `(P_ν)`/`(D_ν)` centrality and the admissible AET
-   system `(5)`–`(7)`, and combined strict primal–dual feasibility
+   system `(9)`–`(11)`, and combined strict primal–dual feasibility
    `fullNewtonIterate_strictFeasible` of the full-Newton step `(x_+, y_+, s_+)` for `(P_{ν^+})`
    and `(D_{ν^+})` (Lemma 2).
 3. **Parameter selection and monotonicity**: auxiliary functions `qBoundFn`, `fTau`, `chiFn`,
@@ -77,12 +77,12 @@ interior-point method of B. Kheirfam (`arXiv:2102.07223v1`), proved under standa
 
 ## Source correspondence
 
-Corresponds to Equations `(5)`–`(7)`, Lemma 2, and Section 4.3 (`main.tex`, lines 217–221,
+Corresponds to Equations `(9)`–`(11)`, Lemma 2, and Section 4.3 (`main.tex`, lines 217–221,
 337–340, and 456–493) of `arXiv:2102.07223v1`:
-- Section 3, Equations `(5)`–`(7)` (``–``, lines 217–221):
+- Section 3, Equations `(9)`–`(11)` (`main.tex:217–221`):
   `isCentralPathPoint_iff_generalAET`.
-- Section 4.1, Lemma 2 (``, lines 337–340): `fullNewtonIterate_strictFeasible`.
-- Section 4.3, Equation `(24)` (``) and Lemma 4 (``, lines 456–493):
+- Section 4.1, Lemma 2 (`main.tex:337–340`): `fullNewtonIterate_strictFeasible`.
+- Section 4.3, Equations `(31)`–`(32)` and Lemma 4 (`main.tex:456–493`):
   `qBoundFn`, `qBoundFn_mono`, `fTau`, `omegaVal_le_fTau`, `chiFn`, `chiFn_mono`,
   `paperYTau`, `refinedYTau`, `one_twelfth_lt_paperYTau_four`,
   `paperYTau_le_one_twelfth_of_eight_le`, `tau_sq_add_fTau_lt_half`,
@@ -100,7 +100,7 @@ all `n ≥ 4` (`refinedYTau_lt_one_twelfth`), thereby establishing Lemma 4 itsel
 (`fullNewtonIterate_preserves_nbhd`) for all `n ≥ 4`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 open Optimization.InteriorPoint (vecNorm vecNorm_def vecNorm_zero vecNorm_nonneg vecNorm_sq
@@ -114,8 +114,8 @@ section GeneralAETAndLemma2
 
 variable {m n : Type*}
 
-/-- General Darvay AET reformulation of the perturbed central path (`(5)`–`(7)`,
-``–``): for an admissible AET function `ψ` with threshold `k ∈ [0, 1)`
+/-- General Darvay AET reformulation of the perturbed central path (`(9)`–`(11)`,
+`main.tex:217–221`): for an admissible AET function `ψ` with threshold `k ∈ [0, 1)`
 and `0 < μ`, `(x, y, s)` is the `(μ, ν)`-center of `(P_ν)` and `(D_ν)` if and only if
 `b - A x = ν r_b⁰`, `c - Aᵀ y - s = ν r_c⁰`, `x > 0`, `s > 0`, `v_j > k` coordinatewise, and
 `ψ(x_j s_j / μ) = ψ(√(x_j s_j / μ))` for every coordinate `j`. -/
@@ -140,7 +140,7 @@ theorem isCentralPathPoint_iff_generalAET [Fintype m] [Fintype n] {ψ : ℝ → 
     exact (div_eq_one_iff_eq hμ.ne').mp ((hψ.apply_eq_sqrt_iff hvj).mp (haet j))
 
 /-- Strict feasibility of the full-Newton iterate `(x_+, y_+, s_+)` for the perturbed pair
-`(P_{ν^+})` and `(D_{ν^+})` (Lemma 2, ``): if `(x, y, s)` is strictly feasible
+`(P_{ν^+})` and `(D_{ν^+})` (Lemma 2, `main.tex:337–340`): if `(x, y, s)` is strictly feasible
 for `(P_ν)` and `(D_ν)`, `v > (1 / √2) e`, and `δ(v)² + ω < 1`, then `(x_+, y_+, s_+)` is
 strictly feasible for `(P_{(1 - θ) ν})` and `(D_{(1 - θ) ν})`. -/
 theorem fullNewtonIterate_strictFeasible [Fintype m] [Fintype n]
@@ -187,7 +187,7 @@ section ParameterSelection
 variable {m n : Type*}
 
 /-- Auxiliary upper-bound function `θ (n + (√n + 4 t)²) / (1 - 4 t)` for `‖q‖`. -/
-noncomputable def qBoundFn (n : ℕ) (θ t : ℝ) : ℝ :=
+@[expose] noncomputable def qBoundFn (n : ℕ) (θ t : ℝ) : ℝ :=
   θ * ((n : ℝ) + (Real.sqrt n + 4 * t) ^ 2) / (1 - 4 * t)
 
 /-- Definitional unfolding of `qBoundFn`. -/
@@ -220,7 +220,7 @@ theorem qBoundFn_mono (n : ℕ) {θ t₁ t₂ : ℝ} (hθ : 0 ≤ θ) (ht1 : 0 �
 
 /-- Auxiliary upper-bound function `f(τ) = (qBoundFn(τ)² + (qBoundFn(τ) + 2 τ)²) / 2` for
 the rescaled step energy `ω`. -/
-noncomputable def fTau (n : ℕ) (θ τ : ℝ) : ℝ :=
+@[expose] noncomputable def fTau (n : ℕ) (θ τ : ℝ) : ℝ :=
   ((qBoundFn n θ τ) ^ 2 + (qBoundFn n θ τ + 2 * τ) ^ 2) / 2
 
 /-- Definitional unfolding of `fTau`. -/
@@ -273,7 +273,7 @@ theorem omegaVal_le_fTau [Fintype m] [Fintype n]
   linarith
 
 /-- Auxiliary denominator-coupling function `χ(t) = √(1 - t) / (2 (1 - t) - (1 - θ))`. -/
-noncomputable def chiFn (θ t : ℝ) : ℝ :=
+@[expose] noncomputable def chiFn (θ t : ℝ) : ℝ :=
   Real.sqrt (1 - t) / (2 * (1 - t) - (1 - θ))
 
 /-- Definitional unfolding of `chiFn`. -/
@@ -320,7 +320,7 @@ theorem chiFn_mono {θ t₁ t₂ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (ht12 
   linarith
 
 /-- Intermediate upper-bound function `y(τ)` using coefficient `10` on `τ²`. -/
-noncomputable def paperYTau (n : ℕ) (θ τ : ℝ) : ℝ :=
+@[expose] noncomputable def paperYTau (n : ℕ) (θ τ : ℝ) : ℝ :=
   chiFn θ (τ ^ 2 + fTau n θ τ) * (θ * Real.sqrt n + 10 * τ ^ 2 + fTau n θ τ) /
     (2 * Real.sqrt (1 - θ))
 
@@ -331,7 +331,7 @@ theorem paperYTau_def (n : ℕ) (θ τ : ℝ) :
         (2 * Real.sqrt (1 - θ)) := rfl
 
 /-- Refined upper-bound function using the exact parallelogram coefficient `8` on `τ²`. -/
-noncomputable def refinedYTau (n : ℕ) (θ τ : ℝ) : ℝ :=
+@[expose] noncomputable def refinedYTau (n : ℕ) (θ τ : ℝ) : ℝ :=
   chiFn θ (τ ^ 2 + fTau n θ τ) * (θ * Real.sqrt n + 8 * τ ^ 2 + fTau n θ τ) /
     (2 * Real.sqrt (1 - θ))
 

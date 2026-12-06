@@ -84,7 +84,7 @@ public section
 noncomputable section
 
 open Asymptotics Filter MeasureTheory Metric Set Topology
-open scoped ContDiff Interval
+open scoped ContDiff Interval Manifold
 
 namespace Papers.arxiv_2103_16343
 
@@ -545,8 +545,9 @@ theorem stoica_vanishing_dynamical {R C : ℝ} (hR : 0 < R)
 /-- **1D `G.S.` operator theorem (`arXiv:2103.16343v2`, Section 3)**: the radial derivational
 operator `f ↦ (x ↦ x * f'(x))` on `EuclideanSpace ℝ (Fin 1)` is a `G.S.` operator at `0`. -/
 theorem isGSOperatorAt_oneDim_radial :
-    IsGSOperatorAt
+    IsGSOperatorAt 𝓘(ℝ, EuclideanSpace ℝ (Fin 1))
       (derivationalOp (id : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1))) 0 := by
+  rw [isGSOperatorAt_modelSpace_iff]
   intro f c hflat hineq
   obtain ⟨u, hu_nhds, hcu⟩ :=
     hflat.1.contDiffOn (m := (1 : ℕ)) (WithTop.coe_le_coe.mpr le_top) (by simp)

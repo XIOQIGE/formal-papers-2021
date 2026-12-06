@@ -47,7 +47,11 @@ lines 737 and 905), proved under standard Lean axioms.
 
 ## Formalization Notes
 
-None in this module.
+Following Lean 4 conventions, `IsFaceSet`, `IsFace`, and `HasBase` (`journalR.tex` lines 253, 342)
+are formulated as `Prop` predicates, and Coq's canonical-structure phantom casts (`Q %:poly_base`)
+are replaced by explicit `HasBase` closure lemmas (`hasBase_bot`, `hasBase_polyOfBase`,
+`hasBase_polyOfBaseEq`, `HasBase.inf`, `argmin_baseP`, and `hasBase_slice` in `Intervals.lean`)
+producing terms of `PolyBase base := { Q : Polyhedron R n // HasBase base Q }`.
 -/
 
 public section
@@ -144,16 +148,16 @@ theorem mem_argmin_iff {P : Polyhedron R n} {c x : Fin n → R} :
 @[simp]
 theorem coe_argmin (P : Polyhedron R n) (c : Fin n → R) :
     (argmin P c : Set (Fin n → R)) = {x ∈ (P : Set (Fin n → R)) | ∀ y ∈ P, c ⬝ᵥ x ≤ c ⬝ᵥ y} := by
-  ext x; exact mem_argmin_iff
+  ext x; exact mem_argmin_iff (P := P)
 
 /-- The minimizer polyhedron `argmin P c` is contained in `P`. -/
 theorem argmin_le (P : Polyhedron R n) (c : Fin n → R) : argmin P c ≤ P := by
   rw [Polyhedron.le_iff_subset]
-  exact fun _ hx ↦ (mem_argmin_iff.mp hx).1
+  exact fun _ hx ↦ (mem_argmin_iff (P := P).mp hx).1
 
 @[simp]
 theorem argmin_zero (P : Polyhedron R n) : argmin P 0 = P := by
-  ext x; simp [mem_argmin_iff]
+  ext x; simp [mem_argmin_iff (P := P)]
 
 @[simp]
 theorem argmin_bot (c : Fin n → R) : argmin (⊥ : Polyhedron R n) c = ⊥ := by
@@ -174,7 +178,7 @@ theorem isFace_iff_eq_bot_or_exists_argmin {P F : Polyhedron R n} :
 /-- The empty polyhedron `⊥` is a face of every polyhedron `P`. -/
 @[simp]
 theorem isFace_bot (P : Polyhedron R n) : IsFace P ⊥ :=
-  isFace_iff_eq_bot_or_exists_argmin.mpr (Or.inl rfl)
+  (isFace_iff_eq_bot_or_exists_argmin (P := P)).mpr (Or.inl rfl)
 
 /-- For every objective vector `c`, `argmin P c` is a face of `P`. -/
 @[simp]
@@ -402,8 +406,7 @@ def HasBase (base : Finset (LRel R n)) (Q : Polyhedron R n) : Prop :=
   Q ≠ ⊥ → ∃ I ⊆ base, Q = polyOfBaseEq base I
 
 theorem hasBase_def (base : Finset (LRel R n)) (Q : Polyhedron R n) :
-    HasBase base Q = (Q ≠ ⊥ → ∃ I ⊆ base, Q = polyOfBaseEq base I) := by
-  rfl
+    HasBase base Q = (Q ≠ ⊥ → ∃ I ⊆ base, Q = polyOfBaseEq base I) := by rfl
 
 @[grind =]
 theorem hasBase_iff {base : Finset (LRel R n)} {Q : Polyhedron R n} :
@@ -627,8 +630,7 @@ noncomputable def reprBase (P : Polyhedron R n) : Finset (LRel R n) :=
   (exists_finset_polyOfBase P).choose
 
 theorem reprBase_def (P : Polyhedron R n) :
-    reprBase P = (exists_finset_polyOfBase P).choose := by
-  rfl
+    reprBase P = (exists_finset_polyOfBase P).choose := by rfl
 
 theorem polyOfBase_reprBase (P : Polyhedron R n) : polyOfBase (reprBase P) = P :=
   (exists_finset_polyOfBase P).choose_spec.symm
@@ -648,12 +650,10 @@ theorem hasBase_reprBase (P : Polyhedron R n) : HasBase (reprBase P) P := by
 noncomputable def reprPoly (P : Polyhedron R n) : PolyBase (reprBase P) :=
   ⟨P, hasBase_reprBase P⟩
 
-theorem reprPoly_def (P : Polyhedron R n) : reprPoly P = ⟨P, hasBase_reprBase P⟩ := by
-  rfl
+theorem reprPoly_def (P : Polyhedron R n) : reprPoly P = ⟨P, hasBase_reprBase P⟩ := by rfl
 
 @[simp]
-theorem reprPoly_val (P : Polyhedron R n) : (reprPoly P).1 = P := by
-  rfl
+theorem reprPoly_val (P : Polyhedron R n) : (reprPoly P).1 = P := by rfl
 
 /-- The finite set `faceSet P` of all faces (including `⊥`) of a polyhedron `P : Polyhedron R n`.
 -/
@@ -661,8 +661,7 @@ noncomputable def faceSet (P : Polyhedron R n) : Finset (Polyhedron R n) :=
   (pbFaceSet (reprPoly P)).image Subtype.val
 
 theorem faceSet_def (P : Polyhedron R n) :
-    faceSet P = (pbFaceSet (reprPoly P)).image Subtype.val := by
-  rfl
+    faceSet P = (pbFaceSet (reprPoly P)).image Subtype.val := by rfl
 
 /-- Ambient base elimination principle (`polybW`): to prove a property `Pt P` for all polyhedra
 `P`, it suffices to prove `Pt Q.1` for every ambient base `base` and `Q : PolyBase base`. -/

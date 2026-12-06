@@ -72,8 +72,8 @@ paper on balanced words:
 ## Source correspondence
 
 - `BalancedWords4.tex`, Section 4 (Preliminaries):
-  `` (lines 572–579), `` (lines 580–589), and Lemma 7 (``,
-  lines 591–600).
+  Eq. (15) (`BalancedWords4.tex:572-579`), Eq. (16) (`BalancedWords4.tex:585-588`), and
+  Lemma 7 (`BalancedWords4.tex:591-600`).
 
 ## Formalization Notes
 
@@ -90,7 +90,7 @@ namespace Papers.arxiv_2103_13619
 /-! ### Section 1: Torus interval distance and Vinogradov smooth $1$-periodic window -/
 
 /-- Distance on $\mathbb{R}/\mathbb{Z}$ from $z \bmod \mathbb{Z}$ to $[\alpha, \beta]$. -/
-@[expose] noncomputable def torusIntervalDist (z α β : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def torusIntervalDist (z α β : ℝ) : ℝ :=
   sInf ((fun y : ℝ ↦ Real.distInt (z - y)) '' Set.Icc α β)
 
 /-- Definitional unfolding of `Papers.arxiv_2103_13619.torusIntervalDist`. -/
@@ -332,15 +332,18 @@ private lemma norm_integral_Icc_stdExp_le (a b : ℝ) {h : ℤ} (hh : h ≠ 0) :
 
 end VinogradovHelpers
 
-/-- Vinogradov smooth $1$-periodic bump window $V_J$ for $[\alpha, \beta]$ and $J > 0$. -/
-noncomputable def vinogradovWindow (α β J : ℝ) : ℝ → ℝ :=
+/-- **Eq. (15) (`BalancedWords4.tex:572-579`)**: Vinogradov smooth $1$-periodic bump window $V_J$
+for $[\alpha, \beta]$ and $J > 0$. -/
+@[nolint defsWithUnderscore] noncomputable def vinogradovWindow (α β J : ℝ) : ℝ → ℝ :=
   if hJ : 0 < J then
     MeasureTheory.convolution ((bumpFun (show 0 < 1 / (2 * J) by positivity)).normed volume)
       (stepOneWindow α β (1 / (2 * J))) (ContinuousLinearMap.mul ℝ ℝ) volume
   else 0
 
-/-- The $h$-th complex Fourier coefficient $v_J(h) = \int_0^1 V_J(z)\,e(-h z)\,dz$. -/
-@[expose] noncomputable def vinogradovCoeff (α β J : ℝ) (h : ℤ) : ℂ :=
+/-- **Eq. (16) (`BalancedWords4.tex:585-588`)**: the $h$-th complex Fourier coefficient
+$v_J(h) = \int_0^1 V_J(z)\,e(-h z)\,dz$. -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def vinogradovCoeff (α β J : ℝ) (h : ℤ) : ℂ :=
   ∫ z in (0 : ℝ)..1, (vinogradovWindow α β J z : ℂ) * stdExp (-(h : ℝ) * z)
 
 /-- Definitional unfolding of `Papers.arxiv_2103_13619.vinogradovCoeff`. -/
@@ -546,7 +549,8 @@ theorem abs_vinogradovCoeff_zero_sub_le {α β J : ℝ} (hαβ : α ≤ β) (hJ 
     show (β - α + 1 / J) - (β - α) = 1 / J by ring, Complex.norm_real,
     Real.norm_of_nonneg (by positivity)]
 
-/-- Fourier coefficient decay bound for `Papers.arxiv_2103_13619.vinogradovWindow`. -/
+/-- **Eq. (16) (`BalancedWords4.tex:585-588`)**: Fourier coefficient decay bound for
+`Papers.arxiv_2103_13619.vinogradovWindow`. -/
 theorem norm_vinogradovCoeff_le {α β J : ℝ} (hαβ : α ≤ β) (hJ : 0 < J)
     (hW : β - α + 1 / J < 1) {h : ℤ} (hh : h ≠ 0) :
     ‖vinogradovCoeff α β J h‖ ≤
@@ -916,7 +920,8 @@ private lemma fourier_bandlimitedMajorant {X L : ℝ} (hX : 0 < X) (hL : 0 ≤ L
 
 end LargeSieveHelpers
 
-/-- **One-dimensional Bombieri–Iwaniec Double Large Sieve**. -/
+/-- **Lemma 7 (`BalancedWords4.tex:591-600`)**: One-dimensional Bombieri–Iwaniec Double Large Sieve.
+-/
 theorem norm_sum_mul_stdExp_le_largeSieve {ι₁ ι₂ : Type*}
     (M : Finset ι₁) (N : Finset ι₂) {X Y : ℝ} (hX : 0 < X) (hY : 0 < Y)
     (x : ι₁ → ℝ) (y : ι₂ → ℝ) (α : ι₁ → ℂ) (β : ι₂ → ℂ)

@@ -35,13 +35,12 @@ Lars Lau Raket, *Differential equations, splines and Gaussian processes* (`arXiv
 * `Papers.arxiv_2102_03306.pointwise_loss_eq_of_interpolates`,
   `dataFidelity_eq_of_interpolates`, `classicalSplineObjective_le_of_interpolates`,
   `penalizedLogLikelihood_le_of_interpolates`: Section 1 interpolation reduction argument
-  (``, ``).
+  (Eq. (1), Eq. (2), `1note.tex:105-115`).
 * `Papers.arxiv_2102_03306.negLogLikelihood_penalizedLogLikelihood_rel`,
   `roughnessPenalty_add_smul`, `hasDerivAt_roughnessPenalty`, `roughness_gateaux_ibp`,
   `hasDerivAt_dataFidelity`, `hasDerivAt_penalizedLogLikelihood_of_dirichlet`: Section 3 and
   Section 3.1 calculus of variations for the roughness penalty and penalized log-likelihood
-  (``, ``, ``,
-  ``).
+  (Eq. (21)–Eq. (24), Example 3.1, `1note.tex:615-670`).
 * `Papers.arxiv_2102_03306.coef_stationarity_iff_system`, `coef_system_iff_matrix_eq`,
   `greenMatrix_add_smul_one_posDef`, `smoothingSplineCoeffs_unique_sol`,
   `smoothingSplineEstimator_fittedVec`, `smoothingSplineEstimator_eulerLagrange_stationary`,
@@ -49,8 +48,7 @@ Lars Lau Raket, *Differential equations, splines and Gaussian processes* (`arXiv
   `greenMatrix_polyMotionGreen_posSemidef`, `greenMatrix_polyBridgeGreen_posSemidef`,
   `dirichletGreen_add_smul_one_posDef`, `mixedGreen_add_smul_one_posDef`: the linear system for
   smoothing spline coefficients, Euler–Lagrange stationarity, positive semidefiniteness of concrete
-  Green's matrices, and Green's matrix representation (``,
-  ``).
+  Green's matrices, and Green's matrix representation (Eq. (25), Eq. (26), `1note.tex:675-720`).
 * `Papers.arxiv_2102_03306.brownian_zero_ae`, `brownian_hasIndepIncrements`,
   `brownian_hasLaw_sub`, `brownian_mean_zero`, `brownian_cov_increment_zero`,
   `brownian_cov_self`, `brownian_cov_of_le`, `brownian_cov_eq_mixedGreen`: Section 4.1 Brownian
@@ -61,7 +59,7 @@ Lars Lau Raket, *Differential equations, splines and Gaussian processes* (`arXiv
 * `Papers.arxiv_2102_03306.schurCondMean_eq_mapEstimator`,
   `mapEstimator_eq_smoothingSplineEstimator`, `exercise11_posteriorQuadratic_nonneg`,
   `exercise11_posteriorDensity_le_at_mean`: Section 4.2 Bayesian MAP estimation and Exercise 11
-  (``).
+  (Eq. (27), `1note.tex:813-822, 915`).
 * `Papers.arxiv_2102_03306.example4_2_schurCondCov_eq_neumannCondCovMatrix`,
   `example4_3_finiteDiffDerivKernel_mixedGreen`, `example4_3_neumannCondCovMatrix_mixedGreen`,
   `exercise12_brownian_cov_future_increment_zero`, `exercise12_brownian_indepFun_future_increments`,
@@ -70,7 +68,7 @@ Lars Lau Raket, *Differential equations, splines and Gaussian processes* (`arXiv
   `exercise9_indepForwardBackward_cov`, `exercise10_coupledForwardBackward_cov_symm`,
   `exercise10_coupledForwardBackward_cov`, `exercise13_mixedGreen_decomp`,
   `exercise13_polyMotionGreen_cov`: Section 4.3 conditional Gaussian processes and Exercises 8, 9,
-  10, 12, and 13 (``, ``).
+  10, 12, and 13 (Example 4.2–Example 4.4, `1note.tex:824-874, 911-917`).
 -/
 
 public section
@@ -102,7 +100,7 @@ theorem dataFidelity_eq_of_interpolates {m : ℕ} (t y : Fin m → ℝ)
   rw [hInterp i]
 
 /-- Pointwise-interpolation dominance for the classical second-order smoothing spline problem
-`` (`1note.tex:106-109`): if $\hat\theta$ interpolates
+Eq. (1) (`1note.tex:106-109`): if $\hat\theta$ interpolates
 $\tilde\theta$ at $t_1, \dots, t_m$ and has smaller or equal integrated squared second derivative,
 then $\hat\theta$ achieves smaller or equal classical smoothing spline objective for
 $\lambda \ge 0$. -/
@@ -122,7 +120,7 @@ theorem classicalSplineObjective_le_of_interpolates {m : ℕ} (t y : Fin m → �
   exact add_le_add_right (mul_le_mul_of_nonneg_left hRough hlam) _
 
 /-- Pointwise-interpolation dominance for the first-order penalized log-likelihood problem
-`` (`1note.tex:112`): if $\hat\theta$ interpolates $\tilde\theta$
+Eq. (2) (`1note.tex:112`): if $\hat\theta$ interpolates $\tilde\theta$
 at $t_1, \dots, t_m$ and has smaller or equal first-derivative roughness penalty, then $\hat\theta$
 achieves smaller or equal penalized log-likelihood for $\lambda \ge 0$. -/
 theorem penalizedLogLikelihood_le_of_interpolates {m : ℕ} (t y : Fin m → ℝ) {lam : ℝ}
@@ -136,8 +134,8 @@ theorem penalizedLogLikelihood_le_of_interpolates {m : ℕ} (t y : Fin m → ℝ
 
 /-! ### 2. Section 3 & Section 3.1: Smoothing Splines and Calculus of Variations -/
 
-/-- Algebraic relationship between the negative log-likelihood `` and the penalized
-log-likelihood `` (`1note.tex:622-630`). -/
+/-- Algebraic relationship between the negative log-likelihood Eq. (21) and the penalized
+log-likelihood Eq. (22) (`1note.tex:622-630`). -/
 theorem negLogLikelihood_penalizedLogLikelihood_rel {m : ℕ} (t y : Fin m → ℝ)
     (theta : ℝ → ℝ) {sigmaSq : ℝ} (hSigma : sigmaSq ≠ 0) (lam : ℝ) :
     2 * sigmaSq * (negLogLikelihood t y theta sigmaSq - ((m : ℝ) / 2) * Real.log sigmaSq) +
@@ -207,7 +205,7 @@ theorem roughnessPenalty_add_smul {theta h : ℝ → ℝ} (hTheta : ContDiff ℝ
   ring
 
 /-- Gâteaux directional derivative of `roughnessPenalty` at $\epsilon = 0$ from Example 3.1
-(``, `1note.tex:647-650`). -/
+(`1note.tex:645-657`). -/
 theorem hasDerivAt_roughnessPenalty {theta h : ℝ → ℝ} (hTheta : ContDiff ℝ 1 theta)
     (hH : ContDiff ℝ 1 h) :
     HasDerivAt (fun eps : ℝ ↦ roughnessPenalty (fun s ↦ theta s + eps * h s))
@@ -234,7 +232,7 @@ theorem hasDerivAt_roughnessPenalty {theta h : ℝ → ℝ} (hTheta : ContDiff �
   convert hd1.add hd2 using 1
   ring
 
-/-- Integration-by-parts identity Eq. (24) (``, `1note.tex:653`) for
+/-- Integration-by-parts identity Eq. (24) (`1note.tex:653`) for
 the directional derivative of the roughness penalty. -/
 theorem roughness_gateaux_ibp {theta h : ℝ → ℝ} (hTheta : ContDiff ℝ 2 theta)
     (hH : ContDiff ℝ 1 h) :
@@ -335,9 +333,8 @@ theorem hasDerivAt_dataFidelity {m : ℕ} (t y : Fin m → ℝ) (theta h : ℝ �
   convert hd1.add hd2 using 1
   ring
 
-/-- Gâteaux directional derivative of the penalized log-likelihood functional
-`` under homogeneous Dirichlet boundary conditions on $h$
-(`1note.tex:667-670`). -/
+/-- Gâteaux directional derivative of the penalized log-likelihood functional Eq. (22)
+under homogeneous Dirichlet boundary conditions on $h$ (`1note.tex:667-670`). -/
 theorem hasDerivAt_penalizedLogLikelihood_of_dirichlet {m : ℕ} (t y : Fin m → ℝ) (lam : ℝ)
     {theta h : ℝ → ℝ} (hTheta : ContDiff ℝ 2 theta) (hH : ContDiff ℝ 1 h)
     (hDir : SatisfiesHomogeneousDirichlet h) :
@@ -353,7 +350,7 @@ theorem hasDerivAt_penalizedLogLikelihood_of_dirichlet {m : ℕ} (t y : Fin m �
   ring
 
 /-- Equivalence between the stationarity equation at observation point $t_i$ (`1note.tex:681`) and
-the $i$-th equation of the linear system Eq. (25) (``, `1note.tex:685`). -/
+the $i$-th equation of the linear system Eq. (25) (`1note.tex:685`). -/
 theorem coef_stationarity_iff_system {m : ℕ} (G : ℝ → ℝ → ℝ) (t y c : Fin m → ℝ) {lam : ℝ}
     (hlam : lam ≠ 0) (i : Fin m) :
     (1 / lam) * (y i - ∑ j : Fin m, c j * G (t j) (t i)) = c i ↔
@@ -366,7 +363,7 @@ theorem coef_stationarity_iff_system {m : ℕ} (G : ℝ → ℝ → ℝ) (t y c 
   constructor <;> intro h <;> linarith
 
 /-- For a symmetric Green's function kernel $\mathcal{G}$, the linear system Eq. (25)
-(``, `1note.tex:685`) is equivalent to the matrix equation
+(`1note.tex:685`) is equivalent to the matrix equation
 $(G + \lambda I_m)\boldsymbol{c} = \boldsymbol{y}$ (`1note.tex:697-701`). -/
 theorem coef_system_iff_matrix_eq {m : ℕ} {G : ℝ → ℝ → ℝ} (hSymm : ∀ u v, G u v = G v u)
     (t y c : Fin m → ℝ) (lam : ℝ) :
@@ -756,7 +753,7 @@ theorem brownian_cov_of_le {Ω : Type*} {mΩ : MeasurableSpace Ω} {B : ℝ≥0 
   exact ⟨rfl, rfl⟩
 
 /-- The covariance function of Brownian motion equals the mixed-boundary Green's function
-$\mathcal{G}(s, t) = \min(s, t)$ for the Laplace operator (``,
+$\mathcal{G}(s, t) = \min(s, t)$ for the Laplace operator (Example 2.7, Eq. (9),
 `1note.tex:749-751`). -/
 theorem brownian_cov_eq_mixedGreen {Ω : Type*} {mΩ : MeasurableSpace Ω} {B : ℝ≥0 → Ω → ℝ}
     {P : Measure Ω} (hB : IsPreBrownianReal B P) (s t : ℝ≥0) :
@@ -851,8 +848,8 @@ private theorem matrix_inv_smul {m : ℕ} (c : ℝ) (A : Matrix (Fin m) (Fin m) 
 
 /-- From the joint covariance blocks $\Sigma_{yy} = \sigma^2\tau^2 G(\boldsymbol{t}, \boldsymbol{t})
 + \sigma^2 I_m$ and $\Sigma_{\theta y} = \sigma^2\tau^2 G(\boldsymbol{s}, \boldsymbol{t})$, the
-conditional expectation `schurCondMean` equals `mapEstimator G s t y tau` (Eq. (27),
-``, `1note.tex:813-820`). -/
+conditional expectation `schurCondMean` equals `mapEstimator G s t y tau`
+(Eq. (27), `1note.tex:813-820`). -/
 theorem schurCondMean_eq_mapEstimator {l m : ℕ} (G : ℝ → ℝ → ℝ) (s : Fin l → ℝ)
     (t y : Fin m → ℝ) {sigma tau : ℝ} (hSigma : sigma ≠ 0) (hTau : tau ≠ 0) :
     schurCondMean (0 : Fin l → ℝ) (0 : Fin m → ℝ)
@@ -918,7 +915,7 @@ theorem exercise11_posteriorDensity_le_at_mean {n : ℕ} {Q : Matrix (Fin n) (Fi
 
 /-! ### 6. Section 4.3 & Exercises 8–10, 12, 13: Conditional Gaussian Processes -/
 
-/-- Example 4.2 (``, `1note.tex:827-852`): Applying `schurCondCov` to the
+/-- Example 4.2 (`1note.tex:827-852`): Applying `schurCondCov` to the
 partitioned covariance matrix of $(x(s), x(t), (x(1) - x(1 - \epsilon)) / \epsilon)$ yields
 `neumannCondCovMatrix G eps s t`, provided $\epsilon \neq 0$ and the variance denominator
 $\mathcal{G}(1, 1) + \mathcal{G}(1 - \epsilon, 1 - \epsilon) - 2\mathcal{G}(1, 1 - \epsilon)$
@@ -970,7 +967,7 @@ theorem example4_2_schurCondCov_eq_neumannCondCovMatrix (G : ℝ → ℝ → ℝ
   fin_cases i <;> fin_cases j <;>
     simp [greenMatrix_apply] <;> ring
 
-/-- Example 4.3 (``, `1note.tex:854-857`): For Brownian motion
+/-- Example 4.3 (`1note.tex:854-857`): For Brownian motion
 ($\mathcal{G} = \text{mixedGreen}$) and $s \le 1 - \epsilon$ with $\epsilon > 0$, the
 finite-difference derivative covariance term vanishes: $\mathcal{G}_\epsilon'(s, 1) = 0$. -/
 theorem example4_3_finiteDiffDerivKernel_mixedGreen {eps s : ℝ} (heps : 0 < eps)
@@ -979,7 +976,7 @@ theorem example4_3_finiteDiffDerivKernel_mixedGreen {eps s : ℝ} (heps : 0 < ep
   have hs1 : s ≤ 1 := by linarith
   simp [finiteDiffDerivKernel_apply, mixedGreen_apply, min_eq_left hs, min_eq_left hs1]
 
-/-- Example 4.3 (``, `1note.tex:854-857`): Conditioning Brownian motion
+/-- Example 4.3 (`1note.tex:854-857`): Conditioning Brownian motion
 on $(x(1) - x(1 - \epsilon)) / \epsilon = 0$ leaves the covariance of $(x(s), x(t))$ unchanged
 for $s, t \le 1 - \epsilon$. -/
 theorem example4_3_neumannCondCovMatrix_mixedGreen {eps s t : ℝ} (heps : 0 < eps)
@@ -1262,7 +1259,7 @@ theorem exercise13_mixedGreen_decomp (s t : ℝ) :
   ring
 
 /-- Exercise 13 (`1note.tex:917`): The second-order polynomial motion Green's function
-$\mathcal{G}(s, t) = \frac{3}{4}(s - 2)s(t - 2)t$ from Example 2.17 (``) is
+$\mathcal{G}(s, t) = \frac{3}{4}(s - 2)s(t - 2)t$ from Example 2.17 (`1note.tex:560-582`) is
 the covariance of the degenerate random quadratic process
 $X(t, \omega) = \frac{\sqrt{3}}{2}(t - 2)t Z(\omega)$ driven by a single unit-variance random
 variable $Z$ (the projection of Brownian motion onto the space of quadratic polynomials with

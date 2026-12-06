@@ -76,15 +76,14 @@ Table 2, and construct a non-degenerate smooth joint witness realizing every sub
 ## Source correspondence
 
 Source file: `KrunicNedeljkovShadowWaves.tex` (`arXiv:2105.14297v1`):
-* Section 2.2 (``, lines 658--760): Figure 3 (``) and Table 2
-  (``).
+* Section 2.2 (lines 658--760): Figure 3 and Table 2.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2105_14297
@@ -106,7 +105,7 @@ def riemannBackgroundProfile (fₗ fᵣ : ℝ → ℝ) (uₗ uᵣ : ℝ) (p : �
 theorem riemannBackgroundProfile_def (fₗ fᵣ : ℝ → ℝ) (uₗ uᵣ : ℝ) (p : ℝ × ℝ) :
     riemannBackgroundProfile fₗ fᵣ uₗ uᵣ p =
       if p.1 < 0 then backwardRarefaction fₗ uₗ (convexFluxMin fₗ) (p.1 / p.2)
-      else forwardRarefaction fᵣ (concaveFluxMax fᵣ) uᵣ (p.1 / p.2) := rfl
+      else forwardRarefaction fᵣ (concaveFluxMax fᵣ) uᵣ (p.1 / p.2) := by rfl
 
 /-- Evaluation of `riemannBackgroundProfile` in the left half-plane $\{x < 0\}$. -/
 @[simp, grind =]
@@ -140,7 +139,7 @@ theorem riemannCompositeNet_def (fₗ fᵣ : ℝ → ℝ) (uₗ uᵣ : ℝ) (W :
       if p.1 < -ε * p.2 then backwardRarefaction fₗ uₗ (convexFluxMin fₗ) (p.1 / p.2)
       else if p.1 < 0 then W.u₀ε ε
       else if p.1 < ε * p.2 then W.u₁ε ε
-      else forwardRarefaction fᵣ (concaveFluxMax fᵣ) uᵣ (p.1 / p.2) := rfl
+      else forwardRarefaction fᵣ (concaveFluxMax fᵣ) uᵣ (p.1 / p.2) := by rfl
 
 private lemma measurable_backwardRarefaction_comp (fₗ : ℝ → ℝ) (uₗ θₗ : ℝ) (hc : Continuous
     (backwardRarefaction fₗ uₗ θₗ)) :
@@ -906,19 +905,22 @@ private lemma tendsto_riemannCompositeNet_sub_background_eq_delta {fₗ fᵣ : �
   have hcomb := ((h_band_lim.add hlim_W).add_const (B_d - B0_d)).congr fun ε ↦ by
     simp only [B_d, B0_d, sub_apply]; ring
   have hc_eq : Distribution.ofFun upperHalfPlane
-      (fun p ↦ riemannInitial W.u₀ W.u₁ p.1) volume ⊤ φ = B0_d := by
-    have h1 := locallyIntegrableOn_riemannInitial_fst upperHalfPlane W.u₀ W.u₁
+      (fun p ↦ riemannInitial W.u₀ W.u₁ (p.1 - W.c * p.2)) volume ⊤ φ = B0_d := by
+    have h1 := locallyIntegrableOn_riemannInitial_sub upperHalfPlane W.u₀ W.u₁ W.c
     dsimp [B0_d]
     rw [Distribution.ofFun_apply h1, Distribution.ofFun_apply h_bg0_loc]
     refine integral_congr_ae (ae_of_all _ fun p ↦ ?_)
     dsimp [bg0]
-    simp only [riemannInitial_def, ConservationLaw.heavisideStep_def, hu₀, hu₁]
+    simp only [riemannInitial_def, ConservationLaw.heavisideStep_def, hu₀, hu₁, hc0, zero_mul,
+      sub_zero]
   convert hcomb using 2
   have h_goal : (Distribution.ofFun upperHalfPlane
         (riemannBackgroundProfile fₗ fᵣ uₗ uᵣ) volume ⊤ +
       rayDirac upperHalfPlane 0 fun t ↦ rhDeficit fₗ fᵣ u₀ u₁ * t) φ =
-    0 + (Distribution.ofFun upperHalfPlane (fun p ↦ riemannInitial W.u₀ W.u₁ p.1) volume ⊤ +
+    0 + (Distribution.ofFun upperHalfPlane
+        (fun p ↦ riemannInitial W.u₀ W.u₁ (p.1 - W.c * p.2)) volume ⊤ +
       rayDirac upperHalfPlane W.c fun t ↦ rhDeficit fₗ fᵣ u₀ u₁ * t) φ + (B_d - B0_d) := by
+    rw [hc0] at hc_eq
     simp only [add_apply, hc0, B_d, B0_d]
     linarith [hc_eq]
   exact h_goal
@@ -1205,7 +1207,7 @@ theorem riemannWitness_satisfies_all_subcases (uₗ uᵣ : ℝ) :
   have hanti : StrictAntiOn (deriv riemannWitnessRightFlux)
       (Set.Icc (min uᵣ (concaveFluxMax riemannWitnessRightFlux))
         (concaveFluxMax riemannWitnessRightFlux)) := by
-    have heq : riemannWitnessRightFlux = -riemannWitnessLeftFlux := rfl
+    have heq : riemannWitnessRightFlux = -riemannWitnessLeftFlux := by rfl
     rw [heq]
     exact fun a _ b _ hab ↦ by
       change deriv (-riemannWitnessLeftFlux) b < deriv (-riemannWitnessLeftFlux) a

@@ -44,7 +44,7 @@ $\mathbf{A}_n(\rho) = (u_1 / u_0 - k m u_0^m) \rho$ (Section 2, Eq. (11)–(17) 
    - `chainPoly_nat_jetOf_contDiffOn`, `evolProlong_chainPoly_nat_eq_zero`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_04800
 

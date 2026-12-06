@@ -44,9 +44,9 @@ regular polygonal torus, together with the regular-expansion embedding propositi
 
 * `arXiv:2105.07689`
   `Simplices_and_Regular_Polygonal_Tori_in_Euclidean_Ramsey_Theory_ArXiv_v3.tex`:
-  - Section 3.3, Proposition (``, lines 238–240):
+  - Section 3.3, Proposition 3.9 (lines 238–240):
     `Papers.arxiv_2105_07689.IsRegularExpansion.embedsInto_mRegularPolygonalTorus`.
-  - Section 1, Theorem (``, lines 97–99):
+  - Section 1, Theorem 1.2 (lines 97–99):
     `Papers.arxiv_2105_07689.IsSimplexSet.embedsInto_mRegularPolygonalTorus`,
     `Papers.arxiv_2105_07689.IsSimplexSet.embedsInto_regularPolygonalTorus`,
     `Papers.arxiv_2105_07689.simplex_embedsInto_regularPolygonalTorus`.
@@ -62,7 +62,7 @@ open scoped Real
 
 namespace Papers.arxiv_2105_07689
 
-/-! ### Section 1: Regular Expansions Embed into Polygonal Tori (`prop:Plus_Epsilon_Into_Torus`) -/
+/-! ### Section 1: Regular Expansions Embed into Polygonal Tori (Proposition 3.9) -/
 
 section PlusEpsilonIntoTorus
 
@@ -316,7 +316,7 @@ theorem IsRegularExpansion.embedsInto_mRegularPolygonalTorus
 
 end PlusEpsilonIntoTorus
 
-/-! ### Section 2: Simplices Embed into Regular Polygonal Tori (`thm:Simplices_Into_Tori`) -/
+/-! ### Section 2: Simplices Embed into Regular Polygonal Tori (Theorem 1.2) -/
 
 section SimplicesIntoTori
 

@@ -24,7 +24,7 @@ Formalizes Section 7.2 (`main.tex:1659-1768`) of Ok & Weaver,
 1. Act reduction `mixPMF`, constant-act reduction `actReduce`, `IsProbSophisticated`,
    `IsLocallyProbSophisticated`, `IsNontrivialPreorder`, and `IsSinglePriorMultiUtility`.
 2. `isProbSophisticated_of_isSinglePriorMultiUtility`.
-3. Theorem 7.2 (`\label{finalthm}`, `single_prior_expected_multi_utility_iff`).
+3. Theorem 7.2 (`single_prior_expected_multi_utility_iff`).
 -/
 
 public section
@@ -193,7 +193,7 @@ theorem isSinglePriorMultiUtility_iff {Ω X : Type*} [Fintype Ω] [MetricSpace X
 
 end SophisticationDefs
 
-/-! ### 2. Theorem 7.2 (`\label{finalthm}`, `main.tex:1688-1768`) -/
+/-! ### 2. Theorem 7.2 (`main.tex:1688-1768`) -/
 
 section Theorem7_2
 
@@ -670,5 +670,9 @@ theorem single_prior_expected_multi_utility_iff {Ω X : Type*} [Fintype Ω]
     exact ⟨hloc, (act_expected_lipschitz_multi_utility_iff e hpre).2 ⟨𝕌, h𝕌⟩⟩
 
 end Theorem7_2
+
+attribute [nolint defsWithUnderscore]
+  IsLocallyProbSophisticated IsNontrivialPreorder IsProbSophisticated IsSinglePriorMultiUtility
+  actReduce mixPMF
 
 end Papers.arxiv_2104_11205

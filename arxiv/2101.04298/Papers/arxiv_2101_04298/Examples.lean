@@ -9,11 +9,13 @@ module
    README.md.
 -/
 
-public import Papers.arxiv_2101_04298.BernoulliPowerSums
-public import Papers.arxiv_2101_04298.WeightedSums
+public import PaperLib.NumberTheory.NumericalSemigroup.AperyInvariants
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Analysis.Real.Sqrt
 
+import Papers.arxiv_2101_04298.Basic
+import Papers.arxiv_2101_04298.BernoulliPowerSums
+import Papers.arxiv_2101_04298.WeightedSums
 import Mathlib.NumberTheory.Bernoulli
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -33,30 +35,30 @@ of Takao Komatsu and Yuan Zhang, *Weighted Sylvester sums on the Frobenius set i
 ## Main declarations
 
 - **Section 2.1, Example 1 (`(5, 17, 19, 23)`, `μ = 2`)**:
-  `Papers.«arxiv-2101.04298».numericalGaps_5_17_19_23`,
-  `Papers.«arxiv-2101.04298».aperyMin_5_17_19_23`,
-  `Papers.«arxiv-2101.04298».example_5_17_19_23_neg_one`,
-  `Papers.«arxiv-2101.04298».example_5_17_19_23_two`,
-  `Papers.«arxiv-2101.04298».example_5_17_19_23_omega`.
+  `Papers.arxiv_2101_04298.numericalGaps_5_17_19_23`,
+  `Papers.arxiv_2101_04298.aperyMin_5_17_19_23`,
+  `Papers.arxiv_2101_04298.example_5_17_19_23_neg_one`,
+  `Papers.arxiv_2101_04298.example_5_17_19_23_two`,
+  `Papers.arxiv_2101_04298.example_5_17_19_23_omega`.
 - **Section 2.1, Example 2 (`(3, 11, 17)`, `μ = 1`)**:
-  `Papers.«arxiv-2101.04298».numericalGaps_3_11_17`,
-  `Papers.«arxiv-2101.04298».aperyMin_3_11_17`,
-  `Papers.«arxiv-2101.04298».example_3_11_17_neg_two`.
+  `Papers.arxiv_2101_04298.numericalGaps_3_11_17`,
+  `Papers.arxiv_2101_04298.aperyMin_3_11_17`,
+  `Papers.arxiv_2101_04298.example_3_11_17_neg_two`.
 - **Section 3.1, Example (`(3, 11, 17)`, `1 ≤ μ ≤ 5`)**:
-  `Papers.«arxiv-2101.04298».example_3_11_17_powerSums`.
+  `Papers.arxiv_2101_04298.example_3_11_17_powerSums`.
 - **Supplementary worked example (`(3, 8)`, `μ = 1`, from `v1`)**:
-  `Papers.«arxiv-2101.04298».numericalGaps_3_8`,
-  `Papers.«arxiv-2101.04298».erratum_zeta8_candidate_pow_ne_one`,
-  `Papers.«arxiv-2101.04298».example_3_8_zeta8_repaired`,
-  `Papers.«arxiv-2101.04298».erratum_3_8_zeta8_ne_paper`.
+  `Papers.arxiv_2101_04298.numericalGaps_3_8`,
+  `Papers.arxiv_2101_04298.erratum_zeta8_candidate_pow_ne_one`,
+  `Papers.arxiv_2101_04298.example_3_8_zeta8_repaired`,
+  `Papers.arxiv_2101_04298.erratum_3_8_zeta8_ne_paper`.
 - **Supplementary three-variable examples (`(6, 9, 10)` and `(5, 15, 6)`, `μ = 1`)**:
-  `Papers.«arxiv-2101.04298».numericalGaps_6_9_10`,
-  `Papers.«arxiv-2101.04298».aperyMin_6_9_10`,
-  `Papers.«arxiv-2101.04298».example_6_9_10_two`,
-  `Papers.«arxiv-2101.04298».example_6_9_10_neg_inv_sqrt5`,
-  `Papers.«arxiv-2101.04298».numericalGaps_5_15_6`,
-  `Papers.«arxiv-2101.04298».aperyMin_5_15_6`,
-  `Papers.«arxiv-2101.04298».example_5_15_6_neg_one`.
+  `Papers.arxiv_2101_04298.numericalGaps_6_9_10`,
+  `Papers.arxiv_2101_04298.aperyMin_6_9_10`,
+  `Papers.arxiv_2101_04298.example_6_9_10_two`,
+  `Papers.arxiv_2101_04298.example_6_9_10_neg_inv_sqrt5`,
+  `Papers.arxiv_2101_04298.numericalGaps_5_15_6`,
+  `Papers.arxiv_2101_04298.aperyMin_5_15_6`,
+  `Papers.arxiv_2101_04298.example_5_15_6_neg_one`.
 
 ## Source correspondence
 
@@ -76,7 +78,7 @@ Source file: `main.tex` (`arXiv:2101.04298v3`).
   `aperyMin_5_15_6`, `example_5_15_6_neg_one`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2101_04298
 
@@ -211,7 +213,7 @@ theorem example_5_17_19_23_neg_one :
   have ha : ∀ j : Fin 4, 0 < v j := fun j ↦ by fin_cases j <;> decide
   have hv0 : v 0 = 5 := rfl
   rw [← closure_range_5_17_19_23]
-  rw [th_h2 (K := ℚ) ha gcd_range_5_17_19_23 (by norm_num) (by rw [hv0]; norm_num)]
+  rw [th_h2 (K := ℚ) ha gcd_range_5_17_19_23 (by rw [hv0]; norm_num)]
   rw [hv0, closure_range_5_17_19_23]
   have hm0 : (AddSubmonoid.closure ({5, 17, 19, 23} : Set ℕ)).aperyMin 5 0 = 0 :=
     AddSubmonoid.aperyMin_zero_right _ 5
@@ -248,7 +250,7 @@ example :
   have ha : ∀ j : Fin 4, 0 < v j := fun j ↦ by fin_cases j <;> decide
   have hv0 : v 0 = 5 := rfl
   rw [← closure_range_5_17_19_23]
-  rw [th_h2 (K := ℚ) ha gcd_range_5_17_19_23 (by norm_num) (by rw [hv0]; norm_num)]
+  rw [th_h2 (K := ℚ) ha gcd_range_5_17_19_23 (by rw [hv0]; norm_num)]
   rw [hv0, closure_range_5_17_19_23]
   have hm0 : (AddSubmonoid.closure ({5, 17, 19, 23} : Set ℕ)).aperyMin 5 0 = 0 :=
     AddSubmonoid.aperyMin_zero_right _ 5
@@ -345,10 +347,6 @@ example :
   have hv0 : v 0 = 5 := rfl
   have hω3 : ω ^ 3 = 1 := omega_cube_eq_one
   have hω2 : ω ^ 2 = -1 - ω := omega_sq_eq
-  have hω0 : ω ≠ 0 := by
-    intro h0
-    rw [h0, zero_pow (by decide)] at hω3
-    norm_num at hω3
   have hω1 : ω - 1 ≠ 0 := by
     intro h1
     have hω_eq : ω = 1 := sub_eq_zero.mp h1
@@ -366,7 +364,7 @@ example :
     norm_num at hω3
   have hω5_sub : ω ^ 5 - 1 ≠ 0 := sub_ne_zero.mpr hω5
   rw [← closure_range_5_17_19_23]
-  rw [th_h2 (K := ℂ) ha gcd_range_5_17_19_23 hω0 (by rw [hv0]; exact hω5)]
+  rw [th_h2 (K := ℂ) ha gcd_range_5_17_19_23 (by rw [hv0]; exact hω5)]
   rw [hv0, closure_range_5_17_19_23]
   have hm0 : (AddSubmonoid.closure ({5, 17, 19, 23} : Set ℕ)).aperyMin 5 0 = 0 :=
     AddSubmonoid.aperyMin_zero_right _ 5
@@ -491,7 +489,7 @@ theorem example_3_11_17_neg_two :
   have ha : ∀ j : Fin 3, 0 < v j := fun j ↦ by fin_cases j <;> decide
   have hv0 : v 0 = 3 := rfl
   rw [← closure_range_3_11_17]
-  rw [th1 (K := ℚ) ha gcd_range_3_11_17 (by norm_num) (by rw [hv0]; norm_num)]
+  rw [th1 (K := ℚ) ha gcd_range_3_11_17 (by rw [hv0]; norm_num)]
   rw [hv0, closure_range_3_11_17]
   have hm0 : (AddSubmonoid.closure ({3, 11, 17} : Set ℕ)).aperyMin 3 0 = 0 :=
     AddSubmonoid.aperyMin_zero_right _ 3
@@ -619,10 +617,6 @@ theorem example_3_8_zeta8_repaired :
       ζ ^ 8 = (ζ ^ 4) ^ 2 := by ring
       _ = (-1) ^ 2 := by rw [hζ4]
       _ = 1 := by norm_num
-  have hζ0 : ζ ≠ 0 := by
-    intro h0
-    rw [h0, zero_pow (by decide)] at hζ8
-    norm_num at hζ8
   have hζ1 : ζ ≠ 1 := by
     intro h1
     rw [h1, one_pow] at hζ2
@@ -642,7 +636,7 @@ theorem example_3_8_zeta8_repaired :
     simp at him
   refine ⟨hζ8, ?_⟩
   rw [weightedSylvesterSum_pair_of_pow_eq_one (K := ℂ) (by decide) (by decide) (by decide)
-    hζ0 hζ1 hζ3 hζ8]
+    hζ1 hζ3 hζ8]
   have hζ_sub1 : ζ - 1 ≠ 0 := sub_ne_zero.mpr hζ1
   have hζ_sub3 : ζ ^ 3 - 1 ≠ 0 := sub_ne_zero.mpr hζ3
   have hs2 := sqrt2_sq_complex
@@ -932,7 +926,7 @@ theorem example_6_9_10_two :
   have ha : ∀ j : Fin 3, 0 < v j := fun j ↦ by fin_cases j <;> decide
   have hv0 : v 0 = 6 := rfl
   rw [← closure_range_6_9_10]
-  rw [th1 (K := ℚ) ha gcd_range_6_9_10 (by norm_num) (by rw [hv0]; norm_num)]
+  rw [th1 (K := ℚ) ha gcd_range_6_9_10 (by rw [hv0]; norm_num)]
   rw [hv0, closure_range_6_9_10]
   have hm0 : (AddSubmonoid.closure ({6, 9, 10} : Set ℕ)).aperyMin 6 0 = 0 :=
     AddSubmonoid.aperyMin_zero_right _ 6
@@ -1004,9 +998,6 @@ example :
   have hv0 : v 0 = 6 := rfl
   set lam : ℝ := -1 / Real.sqrt 5
   have hs5_pos : 0 < Real.sqrt 5 := Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 5)
-  have hlam0 : lam ≠ 0 := by
-    dsimp [lam]
-    exact div_ne_zero (by norm_num) sqrt5_ne_zero
   have hlam1 : lam ≠ 1 := by
     have hneg : lam < 0 := div_neg_of_neg_of_pos (by norm_num) hs5_pos
     linarith
@@ -1019,7 +1010,7 @@ example :
     rw [hlam6]
     norm_num
   rw [← closure_range_6_9_10]
-  rw [th1 (K := ℝ) ha gcd_range_6_9_10 hlam0 (by rw [hv0]; exact hlam6_ne)]
+  rw [th1 (K := ℝ) ha gcd_range_6_9_10 (by rw [hv0]; exact hlam6_ne)]
   rw [hv0, closure_range_6_9_10]
   have hm0 : (AddSubmonoid.closure ({6, 9, 10} : Set ℕ)).aperyMin 6 0 = 0 :=
     AddSubmonoid.aperyMin_zero_right _ 6

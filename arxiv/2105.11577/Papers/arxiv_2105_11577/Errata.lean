@@ -25,7 +25,7 @@ the source discrepancies documented in `README.md#formalization-notes`.
 - `Papers.arxiv_2105_11577.erratum_circle_intersection_bounds_unsat`,
   `Papers.arxiv_2105_11577.repaired_circle_intersection_witness`:
   Section 2 (`main.tex:437`) repeated `p / (1 + e)` bound is empty for `1 < γ`, whereas the
-  repaired `p / (1 - e)` upper bound holds on the Figure 4 (``) ellipse.
+  repaired `p / (1 - e)` upper bound holds on the Figure 4 (`main.tex:512-520`) ellipse.
 - `Papers.arxiv_2105_11577.erratum_angular_momentum_scale`,
   `Papers.arxiv_2105_11577.erratum_angular_momentum_scale_witness`:
   Section 3 (`main.tex:583`, Algorithm Step 2) `σ = √(μ p)` omits the radial scale `R` (`P = R p`)
@@ -44,7 +44,7 @@ the source discrepancies documented in `README.md#formalization-notes`.
 
 From `main.tex` (`arXiv:2105.11577v1`), corresponding to
 `README.md#formalization-notes`:
-- `main.tex:437` (Figure 4 `` witness), `main.tex:583`, `main.tex:1017` (Eq. (22)),
+- `main.tex:437` (Figure 4 `main.tex:512-520` witness), `main.tex:583`, `main.tex:1017` (Eq. (22)),
   `main.tex:1020` (Eq. (23)), `main.tex:1034` (Eq. (27)), `main.tex:1043` (Eq. (28)).
 -/
 
@@ -131,7 +131,7 @@ theorem erratum_sin_delta_nu_counterexample :
   have hdr : conicDerivRadius p e ω θ = 0 := by simp [conicDerivRadius_def, e]
   have hs : conicAngleSpeed p e ω θ = 1 := by simp [conicAngleSpeed_def, hr, hdr]
   have hsin_phi : Real.sin (conicTangentAngle p e ω θ - θ) = 1 := by
-    rw [conicTangentAngle_zero_ecc, add_sub_cancel_left, Real.sin_pi_div_two]
+    rw [conicTangentAngle_zero_ecc one_ne_zero, add_sub_cancel_left, Real.sin_pi_div_two]
   refine ⟨by rw [hr, hs, div_one], hsin_phi, ?_⟩
   rw [hr, hs, div_one]
   dsimp only [Δν, θ]

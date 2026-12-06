@@ -49,7 +49,7 @@ sieve argument:
 ## Source correspondence
 
 - `BalancedWords4.tex`, Section 4 (Preliminaries):
-  Lemma 8 (``) and Lemma 9 (``).
+  Lemma 8 (`BalancedWords4.tex:603-619`) and Lemma 9 (`BalancedWords4.tex:628-633`).
 
 ## Formalization Notes
 
@@ -67,7 +67,7 @@ namespace Papers.arxiv_2103_13619
 
 /-- The discontinuous Dirichlet step function $\delta(y)$ taking value $1$ for $y > 0$,
 $1/2$ for $y = 0$, and $0$ for $y < 0$. -/
-@[expose] noncomputable def dirichletStep (y : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def dirichletStep (y : ℝ) : ℝ :=
   if 0 < y then 1 else if y = 0 then 1 / 2 else 0
 
 /-- Definitional unfolding of `Papers.arxiv_2103_13619.dirichletStep`. -/
@@ -216,7 +216,8 @@ theorem abs_two_div_pi_mul_integral_sin_div_sub_one_le {T : ℝ} (hT : 0 < T) :
       _ ≤ 1 * (2 / T) := by gcongr; exact (div_le_one Real.pi_pos).mpr hpi.le
       _ = 2 * (1 / T) := by ring
 
-/-- Uniform quantitative bound for the truncated oscillatory Dirichlet separation integral
+/-- **Lemma 8 (`BalancedWords4.tex:603-619`)**: uniform quantitative bound for the truncated
+oscillatory Dirichlet separation integral
 $\frac{1}{\pi}\int_{-T}^T e^{i\alpha x}\frac{\sin(\beta x)}{x}\,dx - \delta(\beta - \alpha)$
 for $T, \alpha, \beta > 0$, covering both $\beta \ne \alpha$ and $\beta = \alpha$. -/
 theorem norm_dirichletSepIntegral_sub_step_le {T α β : ℝ} (hT : 0 < T) (hα : 0 < α) (hβ : 0 < β) :
@@ -358,9 +359,9 @@ theorem norm_dirichletSepIntegral_sub_step_le {T α β : ℝ} (hT : 0 < T) (hα 
       _ ≤ (2 * min 1 (1 / (T * (β - α))) + 2 * min 1 (1 / (T * (β - α)))) / 2 := by gcongr
       _ = 2 * min 1 (1 / (T * (β - α))) := by ring
 
-/-- Quantitative bound for the truncated oscillatory Dirichlet separation integral when
-$\beta \ne \alpha$ and $T, \alpha, \beta > 0$: the approximation error to $\delta(\beta - \alpha)$
-is at most $2 \min\bigl(1, \frac{1}{T|\beta - \alpha|}\bigr)$. -/
+/-- **Lemma 8 (`BalancedWords4.tex:603-619`)**: quantitative bound for the truncated oscillatory
+Dirichlet separation integral when $\beta \ne \alpha$ and $T, \alpha, \beta > 0$: the approximation
+error to $\delta(\beta - \alpha)$ is at most $2 \min\bigl(1, \frac{1}{T|\beta - \alpha|}\bigr)$. -/
 theorem norm_dirichletSepIntegral_sub_step_le_of_ne {T α β : ℝ} (hT : 0 < T) (hα : 0 < α)
     (hβ : 0 < β) (hne : β ≠ α) :
     ‖(1 / (Real.pi : ℂ)) *
@@ -662,8 +663,8 @@ private lemma sum_Ico_two_mul_le_add_sum_Ioc {X : ℕ} {f : ℕ → ℝ} (hf : �
 
 end GCDSumHelpers
 
-/-- Quantitative dyadic greatest-common-divisor sum estimate over $(H, 2H] \times (M, 2M]$ with
-explicit error constant $19$. -/
+/-- **Lemma 9 (`BalancedWords4.tex:628-633`)**: quantitative dyadic greatest-common-divisor sum
+estimate over $(H, 2H] \times (M, 2M]$ with explicit error constant $19$. -/
 theorem abs_sum_Ioc_gcd_sub_le {H M : ℕ} (hH : 1 ≤ H) (hM : 1 ≤ M) :
     |(∑ h ∈ Finset.Ioc H (2 * H), ∑ a ∈ Finset.Ioc M (2 * M), (Nat.gcd h a : ℝ)) -
       (6 * (H : ℝ) * (M : ℝ) / Real.pi ^ 2) * Real.log (2 * (min H M : ℝ))| ≤
@@ -772,8 +773,8 @@ theorem abs_sum_Ioc_gcd_sub_le {H M : ℕ} (hH : 1 ≤ H) (hM : 1 ≤ M) :
     _ ≤ 16 * (H : ℝ) * (M : ℝ) + 2 * (H : ℝ) * (M : ℝ) + (H : ℝ) * (M : ℝ) := by gcongr
     _ = 19 * (H : ℝ) * (M : ℝ) := by ring
 
-/-- Existential asymptotic formula for the dyadic greatest-common-divisor sum over
-$(H, 2H] \times (M, 2M]$ with error $O(HM)$. -/
+/-- **Lemma 9 (`BalancedWords4.tex:628-633`)**: existential asymptotic formula for the dyadic
+greatest-common-divisor sum over $(H, 2H] \times (M, 2M]$ with error $O(HM)$. -/
 theorem exists_abs_sum_Ioc_gcd_sub_le :
     ∃ C : ℝ, 0 < C ∧ ∀ H M : ℕ, 1 ≤ H → 1 ≤ M →
       |(∑ h ∈ Finset.Ioc H (2 * H), ∑ a ∈ Finset.Ioc M (2 * M), (Nat.gcd h a : ℝ)) -

@@ -43,8 +43,16 @@ Corresponds to `ActiveRIS-double.tex` (`arXiv:2103.15154v1`):
 
 ## Formalization Notes
 
-None (noting only a minor subscript typo in Appendix B Eq. (43), where the inner `P_BS^max`
-stands for `P_BS-A^max` as in Eqs. (6) and (42b)).
+* **Lemma 4 (Eq. (8))**: the converse `asympActiveSNR_ge_asympPassiveSNR_iff` includes the explicit
+  positivity guard `4 * N * σ^2 < P^max` (also proved necessary by
+  `asympActiveSNR_ge_asympPassiveSNR_imp`), because when `P^max < 4 * N * σ^2` dividing by
+  `P^max - 4 * N * σ^2 < 0` flips the inequality.
+* **Section III-C distance threshold**: for the printed parameters, the exact far-field threshold
+  lies in `(1.43, 1.44)` (approx. `1.4348 m`) rather than the rounded value `1.43 m`;
+  `section3c_numerical_values` proves the exact `(1.43, 1.44)` bracket and dominance for
+  `d_r ≥ 1.44 m`.
+* **Appendix B Eq. (43)**: minor subscript typo where the inner `P_BS^max` stands for `P_BS-A^max`
+  as in Eqs. (6) and (42b).
 -/
 
 public section

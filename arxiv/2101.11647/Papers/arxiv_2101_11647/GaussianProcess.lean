@@ -41,31 +41,31 @@ Formalizes Section II-C Gaussian MMSE laws and Section II-D Gaussian Process Reg
    `condExp_gpr_eq`, error independence, $L^2(\mu)$ Gauss–Markov moments, `gprPredVec`, and
    `gprPredCovDiag`.
 
-## Source correspondence (`IEEE_TCOM_V2_JH.tex`, `v1`)
-- `\label{eq5}`, `\label{eq6}` (Sec. II-C, ll. 226–234): `mmseJointCov`, `hasLaw_mmseJoint`,
+## Source correspondence (`IEEE_TCOM_V2_JH.tex`, `arXiv:2101.11647v1`)
+- Eqs. (5)–(7) (Sec. II-C, lines 226–234): `mmseJointCov`, `hasLaw_mmseJoint`,
   `gaussianCondMean_mmseJointCov`, `gaussianCondCov_mmseJointCov`, `condDistrib_mmse_eq`,
   `indepFun_mmseError_channelOutput`, `indepFun_mmseError_mmseEstimate`, `hasLaw_mmseError`,
   `condExp_mmse_eq`.
-- Sec. II-D reception & GPR kernel `\label{eq7}` (ll. 238–242): `rxCount`, `rxCountUpTo`,
+- Sec. II-D reception & GPR kernel Eq. (8) (lines 238–242): `rxCount`, `rxCountUpTo`,
   `gprNoisyObs`, `seKernel`, `periodicKernel`, `gprKernel`, `gprGramMatrix`, `gprNoisyGramMatrix`,
   `posSemidef_seKernel`, `posSemidef_periodicKernel`, `posSemidef_gprKernel`,
   `posDef_gprNoisyGramMatrix_gprKernel`.
-- `\label{eq7+}`, `\label{eq8}`, `\label{eq9a}`, `\label{eq9b}` (ll. 244–263): `gprCrossCov`,
+- Eqs. (9)–(12) (lines 244–263): `gprCrossCov`,
   `gprJointCov`, `hasLaw_isGaussianProcess_gprJoint`, `gprPosteriorMean`, `gprPosteriorVar`,
   `gprPredError`, `gprPosteriorVar_nonneg`, `gprPosteriorVar_noisy_nonneg`, `condDistrib_gpr_eq`,
   `indepFun_gprPredError_gprPosteriorMean`, `hasLaw_gprPredError`, `condExp_gpr_eq`,
   `gprPredError_mean_variance_cov`.
-- `\label{eq9+a}`, `\label{eq9+b}` (ll. 265–273): `gprPredVec`, `gprPredErrorVec`,
+- Eqs. (13)–(14) (lines 265–273): `gprPredVec`, `gprPredErrorVec`,
   `gprPredCovDiag`, `posSemidef_gprPredCovDiag`, `vecCov_eq_gprPredCovDiag`. -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2101_11647
 
 open Filter Finset Matrix MeasureTheory ProbabilityTheory
 open scoped Matrix MatrixOrder RealInnerProductSpace Topology NNReal
 
-private lemma posSemidef_conj_real {ι κ : Type*} [Fintype ι] [Finite κ] {S : Matrix ι ι ℝ}
+private lemma posSemidef_conj_real {ι κ : Type*} [Fintype ι] {S : Matrix ι ι ℝ}
     (hS : S.PosSemidef) (L : Matrix κ ι ℝ) : (L * S * Lᵀ).PosSemidef := by
   simpa [conjTranspose_eq_transpose_of_trivial] using hS.mul_mul_conjTranspose_same L
 
@@ -121,6 +121,7 @@ section GaussianMMSE
 variable {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] [DecidableEq ι]
 
 /-- Joint covariance matrix of $(q, y)$ on $\iota \oplus \iota$ for $y = \sqrt{P}\,H q + n$. -/
+@[expose]
 noncomputable def mmseJointCov (P : ℝ) (Sq H : Matrix ι ι ℝ) (N₀ : ℝ) :
     Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ := fromBlocks Sq (Sq * (Real.sqrt P • H)ᵀ) ((Real.sqrt P • H) * Sq)
   (kalmanInnovCov (Real.sqrt P • H) (N₀ • (1 : Matrix ι ι ℝ)) Sq)
@@ -315,6 +316,7 @@ section ReceptionCountAndObs
 variable {τ : Type*}
 
 /-- Cumulative count $n_l = \sum_{k'} \xi_{k'}$ of received updates over a finite epoch set. -/
+@[expose]
 def rxCount [Fintype τ] (ξ : τ → ℝ) : ℝ := ∑ k', ξ k'
 /-- Definitional formula for `rxCount`. -/
 theorem rxCount_def [Fintype τ] (ξ : τ → ℝ) : rxCount ξ = ∑ k', ξ k' := rfl
@@ -325,6 +327,7 @@ theorem rxCount_mem_Icc_of_binary [Fintype τ] {ξ : τ → ℝ} (hξ : ∀ k', 
     simpa [rxCount_def] using Finset.sum_le_sum (s := Finset.univ) fun k' _ ↦
       show ξ k' ≤ (1 : ℝ) by rcases hξ k' with h | h <;> linarith⟩
 /-- Finite-horizon $1$-indexed reception count $n_l = \sum_{k'=1}^n \xi_{k'}$ up to epoch $n$. -/
+@[expose]
 def rxCountUpTo (ξ : ℕ → ℝ) (n : ℕ) : ℝ := ∑ k' ∈ Finset.range n, ξ (k' + 1)
 /-- Definitional formula for `rxCountUpTo`. -/
 theorem rxCountUpTo_def (ξ : ℕ → ℝ) (n : ℕ) : rxCountUpTo ξ n = ∑ k' ∈ range n, ξ (k' + 1) := rfl
@@ -338,6 +341,7 @@ theorem rxCountUpTo_mem_Icc_of_binary {ξ : ℕ → ℝ} (hξ : ∀ k, ξ (k + 1
     simpa [rxCountUpTo_def] using Finset.sum_le_sum (s := Finset.range n) fun k _ ↦
       show ξ (k + 1) ≤ (1 : ℝ) by rcases hξ k with h | h <;> linarith⟩
 /-- Noisy scalar GPR regression observation $\bar{q}(j) = g_j(k') + \epsilon$. -/
+@[expose]
 def gprNoisyObs (g eps : ℝ) : ℝ := g + eps
 /-- Definitional formula for `gprNoisyObs`. -/
 theorem gprNoisyObs_def (g eps : ℝ) : gprNoisyObs g eps = g + eps := rfl
@@ -350,17 +354,20 @@ section GPRKernel
 variable {n : Type*}
 
 /-- Squared-exponential kernel $k_{\mathrm{SE}}(t, t') = h_q^2 \exp(-(t - t')^2 / (2 h_k^2))$. -/
+@[expose]
 noncomputable def seKernel (hq hk t s : ℝ) : ℝ := hq ^ 2 * Real.exp (-(t - s) ^ 2 / (2 * hk ^ 2))
 /-- Definitional formula for `seKernel`. -/
 theorem seKernel_def (hq hk t t' : ℝ) :
     seKernel hq hk t t' = hq ^ 2 * Real.exp (-(t - t') ^ 2 / (2 * hk ^ 2)) := rfl
 /-- Periodic covariance kernel $k_{\mathrm{per}}(t, t') = \exp(-2 \sin^2(\nu \pi (t - t')))$. -/
+@[expose]
 noncomputable def periodicKernel (ν t t' : ℝ) : ℝ :=
   Real.exp (-2 * Real.sin (ν * Real.pi * (t - t')) ^ 2)
 /-- Definitional formula for `periodicKernel`. -/
 theorem periodicKernel_def (ν t t' : ℝ) :
     periodicKernel ν t t' = Real.exp (-2 * Real.sin (ν * Real.pi * (t - t')) ^ 2) := rfl
 /-- Composite squared-exponential plus periodic GPR covariance kernel. -/
+@[expose]
 noncomputable def gprKernel (hq hk ν t t' : ℝ) : ℝ := seKernel hq hk t t' + periodicKernel ν t t'
 /-- Definitional formula for `gprKernel`. -/
 theorem gprKernel_def (hq hk ν t t' : ℝ) :
@@ -394,6 +401,7 @@ theorem gprKernel_le_self (hq hk ν t t' : ℝ) : gprKernel hq hk ν t t' ≤ hq
     Real.exp_le_one_iff.mpr (by nlinarith [sq_nonneg (Real.sin (ν * Real.pi * (t - t')))])
   nlinarith [sq_nonneg hq]
 /-- Finite-sample GPR covariance Gram matrix $\mathbf{R}(\mathbf{k}', \mathbf{k}')$. -/
+@[expose]
 def gprGramMatrix (R : ℝ → ℝ → ℝ) (kObs : n → ℝ) : Matrix n n ℝ := fun a b ↦ R (kObs a) (kObs b)
 /-- Definitional formula for `gprGramMatrix`. -/
 theorem gprGramMatrix_def (R : ℝ → ℝ → ℝ) (kObs : n → ℝ) :
@@ -455,6 +463,7 @@ theorem posSemidef_gprKernel [Finite n] (hq hk ν : ℝ) (kObs : n → ℝ) :
     (gprGramMatrix (gprKernel hq hk ν) kObs).PosSemidef :=
   (posSemidef_seKernel hq hk kObs).add (posSemidef_periodicKernel ν kObs)
 /-- Noise-regularized GPR Gram matrix $\mathbf{R}(\mathbf{k}', \mathbf{k}') + \sigma_n^2 I$. -/
+@[expose]
 def gprNoisyGramMatrix [DecidableEq n] (R : ℝ → ℝ → ℝ) (σnSq : ℝ) (kObs : n → ℝ) : Matrix n n ℝ :=
   gprGramMatrix R kObs + σnSq • (1 : Matrix n n ℝ)
 /-- Definitional formula for `gprNoisyGramMatrix`. -/
@@ -477,6 +486,7 @@ section GPRPrediction
 variable {Ω n ι : Type*} [MeasurableSpace Ω]
 
 /-- Cross-covariance vector $\mathbf{r}(\mathbf{k}', k)_a = R(k'_a, k)$. -/
+@[expose]
 def gprCrossCov (R : ℝ → ℝ → ℝ) (kObs : n → ℝ) (kTest : ℝ) : n → ℝ := fun a ↦ R (kObs a) kTest
 /-- Definitional formula for `gprCrossCov`. -/
 theorem gprCrossCov_def (R : ℝ → ℝ → ℝ) (kObs : n → ℝ) (kTest : ℝ) :
@@ -484,6 +494,7 @@ theorem gprCrossCov_def (R : ℝ → ℝ → ℝ) (kObs : n → ℝ) (kTest : �
 @[simp, grind =] lemma gprCrossCov_apply (R : ℝ → ℝ → ℝ) (kObs : n → ℝ) (kTest : ℝ) (a : n) :
     gprCrossCov R kObs kTest a = R (kObs a) kTest := rfl
 /-- Partitioned joint covariance matrix on $\mathrm{Unit} \oplus n$ for test and observations. -/
+@[expose]
 def gprJointCov (rSelf : ℝ) (r : n → ℝ) (Rmat : Matrix n n ℝ) : Matrix (Unit ⊕ n) (Unit ⊕ n) ℝ :=
   Matrix.fromBlocks (Matrix.of fun _ _ : Unit ↦ rSelf) (Matrix.of fun _ : Unit ↦ r)
     (Matrix.of fun a (_ : Unit) ↦ r a) Rmat
@@ -492,6 +503,7 @@ theorem gprJointCov_def (rSelf : ℝ) (r : n → ℝ) (Rmat : Matrix n n ℝ) :
     gprJointCov rSelf r Rmat = Matrix.fromBlocks (Matrix.of fun _ _ : Unit ↦ rSelf)
       (Matrix.of fun _ : Unit ↦ r) (Matrix.of fun a (_ : Unit) ↦ r a) Rmat := rfl
 /-- Scalar GPR prediction error $e = \hat{q} - q$, so that $\hat{q} = q + e$. -/
+@[expose]
 def gprPredError (qHat q : ℝ) : ℝ := qHat - q
 /-- Definitional formula for `gprPredError`. -/
 theorem gprPredError_def (qHat q : ℝ) : gprPredError qHat q = qHat - q := rfl
@@ -552,12 +564,14 @@ theorem hasLaw_isGaussianProcess_gprJoint {μ : Measure Ω} {g : ℝ → Ω → 
       show cov[g (τ i), g (τ j); μ] = S i j by rw [← hS_eq]; rfl]; ring
   rw [hint, hvar]; simp [S]
 /-- Scalar GPR posterior mean $\hat{q} = \mathbf{r}^\top \mathbf{R}^{-1} \bar{\mathbf{q}}$. -/
+@[expose]
 noncomputable def gprPosteriorMean (r : n → ℝ) (Rmat : Matrix n n ℝ) (qObs : n → ℝ) : ℝ :=
   r ⬝ᵥ (Rmat⁻¹ *ᵥ qObs)
 /-- Definitional formula for `gprPosteriorMean`. -/
 theorem gprPosteriorMean_def (r : n → ℝ) (Rmat : Matrix n n ℝ) (qObs : n → ℝ) :
     gprPosteriorMean r Rmat qObs = r ⬝ᵥ (Rmat⁻¹ *ᵥ qObs) := rfl
 /-- Scalar GPR posterior variance $\sigma^2 = r_0 - \mathbf{r}^\top \mathbf{R}^{-1}\mathbf{r}$. -/
+@[expose]
 noncomputable def gprPosteriorVar (rSelf : ℝ) (r : n → ℝ) (Rmat : Matrix n n ℝ) : ℝ :=
   rSelf - r ⬝ᵥ (Rmat⁻¹ *ᵥ r)
 /-- Definitional formula for `gprPosteriorVar`. -/
@@ -777,6 +791,7 @@ theorem gprPredError_mean_variance_cov {μ : Measure Ω} [IsFiniteMeasure μ] {q
     covariance_sub_left hqHat_mem hqTest hqTest, hcov_hat_test,
     covariance_self hqTest.aemeasurable, hVarTest, neg_sub, gprPosteriorVar_def]
 /-- Multi-output GPR predicted signal vector $\hat{\mathbf{q}} = (\hat{q}(j))_{j \in \iota}$. -/
+@[expose]
 noncomputable def gprPredVec (r : ι → n → ℝ) (Rmat : ι → Matrix n n ℝ) (qObs : ι → n → ℝ) :
     ι → ℝ := fun j ↦ gprPosteriorMean (r j) (Rmat j) (qObs j)
 /-- Definitional formula for `gprPredVec`. -/
@@ -788,6 +803,7 @@ theorem gprPredVec_def (r : ι → n → ℝ) (Rmat : ι → Matrix n n ℝ) (qO
 end FintypeGPR
 
 /-- Vector GPR prediction error $\mathbf{e} = \hat{\mathbf{q}} - \mathbf{q}$. -/
+@[expose]
 def gprPredErrorVec (qHat q : ι → ℝ) : ι → ℝ := fun j ↦ gprPredError (qHat j) (q j)
 /-- Definitional formula for `gprPredErrorVec`. -/
 theorem gprPredErrorVec_def (qHat q : ι → ℝ) :
@@ -796,6 +812,7 @@ theorem gprPredErrorVec_def (qHat q : ι → ℝ) :
 @[simp] theorem add_gprPredErrorVec_eq (qHat q : ι → ℝ) :
     q + gprPredErrorVec qHat q = qHat := by ext j; simp [gprPredErrorVec_def]
 /-- Diagonal GPR prediction error covariance matrix $\mathcal{J} = \mathrm{diag}(\sigma^2)$. -/
+@[expose]
 def gprPredCovDiag [DecidableEq ι] (σSq : ι → ℝ) : Matrix ι ι ℝ := Matrix.diagonal σSq
 /-- Definitional formula for `gprPredCovDiag`. -/
 theorem gprPredCovDiag_def [DecidableEq ι] (σSq : ι → ℝ) :

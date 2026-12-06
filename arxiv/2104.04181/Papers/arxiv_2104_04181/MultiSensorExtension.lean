@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wanchun Liu, Daniel E. Quevedo, Karl H.
    Johansson, Branka Vucetic, Yonghui Li, "Stability Conditions for Remote State Estimation of
-   Multiple Systems over Multiple Markov Fading Channels", arXiv:2104.04181 (v1),
+   Multiple Systems over Multiple Markov Fading Channels", arXiv:2104.04181 (v3),
    https://arxiv.org/abs/2104.04181. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,13 +14,15 @@ module
 public import Papers.arxiv_2104_04181.Necessity
 public import Papers.arxiv_2104_04181.Sufficiency
 
+import Papers.arxiv_2104_04181.MatrixPrelims
+
 universe u
 
 /-!
 # Multiple Wireless Sensors with Independent Markov Channels Extension (Section IV-D)
 
-Formalizes Section IV-D of `arXiv:2104.04181v1` (`\ref{ass:muli-channel}`, `\ref{theo:main4}`,
-`Remark 7`, `draft_v1.tex` L1149–1153):
+Formalizes Section IV-D of the earlier `v1` preprint (`v1 Section IV-D`, `v1 Theorem 5`,
+`Remark 7`, `v1` L1149–1153):
 
 1. **Joint channel & closed-loop dynamics**: `JointCh`, `jointChannelPMF`,
    `jointChannelPMF_marginal_coord`, `MultiSensorPolicy`, `multiSensorOutcomePMF`,
@@ -28,23 +30,23 @@ Formalizes Section IV-D of `arXiv:2104.04181v1` (`\ref{ass:muli-channel}`, `\ref
    `multiSensorStepTraceMSE`, `multiSensorAvgMSE`, `IsMultiSensorStableUnder`,
    `isMultiSensorStableUnder_iff_sum_lt_top`, `IsMultiSensorStabilizable`,
    `IsMultiSensorStabilizableAt`, `IsMultiSensorStabilizable.stabilizableAt`.
-2. **Theorem 5 (`\ref{theo:main4}`)**: necessity of
+2. **`v1` Theorem 5**: necessity of
    $\max_{1 \le n \le N} \rho(\mathbf{A}_n)^2 \lambda^{(n)}_\infty < 1$
    (`theorem_5_necessity_at`, `theorem_5_necessity_of_stabilizableAt`, `theorem_5_necessity`,
    `theorem_5_necessity_forall`) and sufficiency of
    $\rho_{\max}^2 \max_{1 \le n \le N} \lambda^{(n)}_\infty < 1$ via sensor-dependent periodic
    persistent serial scheduling (`theorem_5_sufficiency`).
-3. **Remark 7 (`draft_v1.tex` L1149–1153)**: equivalence of the necessary and sufficient
+3. **Remark 7 (`v1` L1149–1153)**: equivalence of the necessary and sufficient
    conditions when all sensors share identical system spectral radius
    $\rho(\mathbf{A}_1) = \cdots = \rho(\mathbf{A}_N)$ (`remark_7_cond_iff`,
    `remark_7_equal_radii`, `remark_7_equal_radii_at`).
 
 ## Source notes
 
-Formalizes Section IV-D of `arXiv:2104.04181v1` (omitted in `v3`); see `README.md` for details.
+Formalizes Section IV-D of the earlier `v1` preprint (omitted in `v3`); see `README.md` for details.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_04181
 
@@ -614,6 +616,7 @@ noncomputable def multiSensorOutcomePMF {N M : ℕ} {S : Fin N → Type u} [∀ 
     (a : AdmissibleAction N M) (γ : Fin N → Bool) :
     multiSensorOutcomePMF ch s_cur a γ =
       ∏ n : Fin N, sensorOutcomePMF (ch n) (s_cur n) (a.assign n) (γ n) := by
+  let _ := a.assign
   simp [multiSensorOutcomePMF]
 
 /-- Coordinate marginal of `multiSensorOutcomePMF` onto sensor `n`. -/
@@ -653,7 +656,7 @@ lemma multiSensorStepPMF_def {N M : ℕ} {S : Fin N → Type u} [∀ n, Fintype 
     (π : MultiSensorPolicy N M S) (st : (Fin N → ℕ) × JointCh S) :
     multiSensorStepPMF ch π st = (jointChannelPMF ch st.2).bind fun s_cur ↦
       (multiSensorOutcomePMF ch s_cur (π st.1 st.2)).map fun γ ↦
-        (fun n ↦ if γ n then 1 else st.1 n + 1, s_cur) := rfl
+        (fun n ↦ if γ n then 1 else st.1 n + 1, s_cur) := by rfl
 
 private lemma multiSensorStepPMF_aoi_support {N M : ℕ} {S : Fin N → Type u} [∀ n, Fintype (S n)]
     [∀ n, DecidableEq (S n)] (ch : (n : Fin N) → MarkovFadingChannel (S n) M)
@@ -731,18 +734,19 @@ noncomputable def multiSensorDist (ch : (n : Fin N) → MarkovFadingChannel (S n
 
 lemma multiSensorDist_def (ch : (n : Fin N) → MarkovFadingChannel (S n) M)
     (π : MultiSensorPolicy N M S) (μ₀ : PMF ((Fin N → ℕ) × JointCh S)) (t : ℕ) :
-    multiSensorDist ch π μ₀ t = iteratedPMF (multiSensorStepPMF ch π) μ₀ t := rfl
+    multiSensorDist ch π μ₀ t = iteratedPMF (multiSensorStepPMF ch π) μ₀ t := by rfl
 
 @[simp]
 lemma multiSensorDist_zero (ch : (n : Fin N) → MarkovFadingChannel (S n) M)
     (π : MultiSensorPolicy N M S) (μ₀ : PMF ((Fin N → ℕ) × JointCh S)) :
-    multiSensorDist ch π μ₀ 0 = μ₀ := rfl
+    multiSensorDist ch π μ₀ 0 = μ₀ := by rw [multiSensorDist_def, iteratedPMF_zero]
 
 @[simp]
 lemma multiSensorDist_succ (ch : (n : Fin N) → MarkovFadingChannel (S n) M)
     (π : MultiSensorPolicy N M S) (μ₀ : PMF ((Fin N → ℕ) × JointCh S)) (t : ℕ) :
     multiSensorDist ch π μ₀ (t + 1) =
-      (multiSensorDist ch π μ₀ t).bind (multiSensorStepPMF ch π) := rfl
+      (multiSensorDist ch π μ₀ t).bind (multiSensorStepPMF ch π) := by
+  rw [multiSensorDist_def, iteratedPMF_succ, ← multiSensorDist_def]
 
 section MeasurableDefs
 variable [∀ n, MeasurableSpace (S n)] [∀ n, MeasurableSingletonClass (S n)]
@@ -755,7 +759,7 @@ noncomputable def multiSensorKernel (ch : (n : Fin N) → MarkovFadingChannel (S
 
 lemma multiSensorKernel_def (ch : (n : Fin N) → MarkovFadingChannel (S n) M)
     (π : MultiSensorPolicy N M S) :
-    multiSensorKernel ch π = Kernel.ofPMF (multiSensorStepPMF ch π) := rfl
+    multiSensorKernel ch π = Kernel.ofPMF (multiSensorStepPMF ch π) := by rfl
 
 noncomputable instance instIsMarkovKernelMultiSensorKernel
     (ch : (n : Fin N) → MarkovFadingChannel (S n) M) (π : MultiSensorPolicy N M S) :
@@ -770,7 +774,7 @@ noncomputable def multiSensorLaw (ch : (n : Fin N) → MarkovFadingChannel (S n)
 lemma multiSensorLaw_def (ch : (n : Fin N) → MarkovFadingChannel (S n) M)
     (π : MultiSensorPolicy N M S) (μ₀ : PMF ((Fin N → ℕ) × JointCh S)) :
     multiSensorLaw ch π μ₀ =
-      TauCeti.Probability.markovChainLaw μ₀.toMeasure (multiSensorKernel ch π) := rfl
+      TauCeti.Probability.markovChainLaw μ₀.toMeasure (multiSensorKernel ch π) := by rfl
 
 noncomputable instance instIsProbabilityMeasureMultiSensorLaw
     (ch : (n : Fin N) → MarkovFadingChannel (S n) M) (π : MultiSensorPolicy N M S)
@@ -790,7 +794,7 @@ lemma multiSensorStepTraceMSE_def (ch : (n : Fin N) → MarkovFadingChannel (S n
     (π : MultiSensorPolicy N M S) (μ₀ : PMF ((Fin N → ℕ) × JointCh S))
     (proc : (n : Fin N) → DiscreteLTI (l n) (r n)) (n : Fin N) (t : ℕ) :
     multiSensorStepTraceMSE ch π μ₀ proc n t =
-      ∫⁻ ω, ENNReal.ofReal (traceErr (proc n) ((ω t).1 n)) ∂(multiSensorLaw ch π μ₀) := rfl
+      ∫⁻ ω, ENNReal.ofReal (traceErr (proc n) ((ω t).1 n)) ∂(multiSensorLaw ch π μ₀) := by rfl
 
 lemma multiSensorStepTraceMSE_eq_lintegral_dist (ch : (n : Fin N) → MarkovFadingChannel (S n) M)
     (π : MultiSensorPolicy N M S) (μ₀ : PMF ((Fin N → ℕ) × JointCh S))
@@ -815,7 +819,7 @@ lemma multiSensorAvgMSE_def (ch : (n : Fin N) → MarkovFadingChannel (S n) M)
     (proc : (n : Fin N) → DiscreteLTI (l n) (r n)) (n : Fin N) :
     multiSensorAvgMSE ch π μ₀ proc n = Filter.limsup
       (fun T : ℕ ↦ (∑ t ∈ Finset.range T, multiSensorStepTraceMSE ch π μ₀ proc n t) / (T : ℝ≥0∞))
-      Filter.atTop := rfl
+      Filter.atTop := by rfl
 
 /-- Mean-square stability under a fixed `MultiSensorPolicy` for initial distribution `μ₀`. -/
 def IsMultiSensorStableUnder (ch : (n : Fin N) → MarkovFadingChannel (S n) M)
@@ -827,26 +831,25 @@ lemma isMultiSensorStableUnder_def (ch : (n : Fin N) → MarkovFadingChannel (S 
     (proc : (n : Fin N) → DiscreteLTI (l n) (r n)) (π : MultiSensorPolicy N M S)
     (μ₀ : PMF ((Fin N → ℕ) × JointCh S)) :
     IsMultiSensorStableUnder ch proc π μ₀ =
-      (∀ n : Fin N, multiSensorAvgMSE ch π μ₀ proc n < ⊤) := rfl
+      (∀ n : Fin N, multiSensorAvgMSE ch π μ₀ proc n < ⊤) := by rfl
 
-@[simp]
 lemma isMultiSensorStableUnder_iff (ch : (n : Fin N) → MarkovFadingChannel (S n) M)
     (proc : (n : Fin N) → DiscreteLTI (l n) (r n)) (π : MultiSensorPolicy N M S)
     (μ₀ : PMF ((Fin N → ℕ) × JointCh S)) :
     IsMultiSensorStableUnder ch proc π μ₀ ↔
-      ∀ n : Fin N, multiSensorAvgMSE ch π μ₀ proc n < ⊤ := Iff.rfl
+      ∀ n : Fin N, multiSensorAvgMSE ch π μ₀ proc n < ⊤ := by rfl
 
 /-- Equivalence between per-sensor finiteness and total sum finiteness (`Definition 1`,
-`\ref{longterm}`). -/
+`Definition 1, Eq. (13)`). -/
 theorem isMultiSensorStableUnder_iff_sum_lt_top (ch : (n : Fin N) → MarkovFadingChannel (S n) M)
     (proc : (n : Fin N) → DiscreteLTI (l n) (r n)) (π : MultiSensorPolicy N M S)
     (μ₀ : PMF ((Fin N → ℕ) × JointCh S)) :
     IsMultiSensorStableUnder ch proc π μ₀ ↔
       (∑ n : Fin N, multiSensorAvgMSE ch π μ₀ proc n) < ⊤ := by
-  simp [ENNReal.sum_lt_top]
+  simp [isMultiSensorStableUnder_iff, ENNReal.sum_lt_top]
 
 /-- Uniform mean-square stabilizability under independent per-sensor Markov fading channels
-(`\ref{ass:muli-channel}`, Theorem 5). -/
+(`v1` Section IV-D, Theorem 5). -/
 def IsMultiSensorStabilizable (ch : (n : Fin N) → MarkovFadingChannel (S n) M)
     (proc : (n : Fin N) → DiscreteLTI (l n) (r n)) : Prop :=
   ∃ π : MultiSensorPolicy N M S, ∀ (φ₀ : Fin N → ℕ), (∀ n, 1 ≤ φ₀ n) →
@@ -856,13 +859,13 @@ lemma isMultiSensorStabilizable_def (ch : (n : Fin N) → MarkovFadingChannel (S
     (proc : (n : Fin N) → DiscreteLTI (l n) (r n)) :
     IsMultiSensorStabilizable ch proc =
       ∃ π : MultiSensorPolicy N M S, ∀ (φ₀ : Fin N → ℕ), (∀ n, 1 ≤ φ₀ n) →
-        ∀ (s₀ : JointCh S), IsMultiSensorStableUnder ch proc π (PMF.pure (φ₀, s₀)) := rfl
+        ∀ (s₀ : JointCh S), IsMultiSensorStableUnder ch proc π (PMF.pure (φ₀, s₀)) := by rfl
 
 lemma isMultiSensorStabilizable_iff (ch : (n : Fin N) → MarkovFadingChannel (S n) M)
     (proc : (n : Fin N) → DiscreteLTI (l n) (r n)) :
     IsMultiSensorStabilizable ch proc ↔
       ∃ π : MultiSensorPolicy N M S, ∀ (φ₀ : Fin N → ℕ), (∀ n, 1 ≤ φ₀ n) →
-        ∀ (s₀ : JointCh S), IsMultiSensorStableUnder ch proc π (PMF.pure (φ₀, s₀)) := Iff.rfl
+        ∀ (s₀ : JointCh S), IsMultiSensorStableUnder ch proc π (PMF.pure (φ₀, s₀)) := by rfl
 
 /-- Pointwise initial-state mean-square stabilizability under per-sensor Markov channels. -/
 def IsMultiSensorStabilizableAt (ch : (n : Fin N) → MarkovFadingChannel (S n) M)
@@ -872,13 +875,14 @@ def IsMultiSensorStabilizableAt (ch : (n : Fin N) → MarkovFadingChannel (S n) 
 lemma isMultiSensorStabilizableAt_def (ch : (n : Fin N) → MarkovFadingChannel (S n) M)
     (proc : (n : Fin N) → DiscreteLTI (l n) (r n)) (φ₀ : Fin N → ℕ) (s₀ : JointCh S) :
     IsMultiSensorStabilizableAt ch proc φ₀ s₀ =
-      ∃ π : MultiSensorPolicy N M S, IsMultiSensorStableUnder ch proc π (PMF.pure (φ₀, s₀)) := rfl
+      ∃ π : MultiSensorPolicy N M S,
+        IsMultiSensorStableUnder ch proc π (PMF.pure (φ₀, s₀)) := by rfl
 
 lemma isMultiSensorStabilizableAt_iff (ch : (n : Fin N) → MarkovFadingChannel (S n) M)
     (proc : (n : Fin N) → DiscreteLTI (l n) (r n)) (φ₀ : Fin N → ℕ) (s₀ : JointCh S) :
     IsMultiSensorStabilizableAt ch proc φ₀ s₀ ↔
       ∃ π : MultiSensorPolicy N M S,
-        IsMultiSensorStableUnder ch proc π (PMF.pure (φ₀, s₀)) := Iff.rfl
+        IsMultiSensorStableUnder ch proc π (PMF.pure (φ₀, s₀)) := by rfl
 
 /-- Uniform multi-sensor stabilizability implies pointwise stabilizability at every valid initial
 state `(φ₀, s₀)`. -/
@@ -1010,7 +1014,7 @@ variable {N M : ℕ} [NeZero M] {S : Fin N → Type u}
   [∀ n, MeasurableSpace (S n)] [∀ n, MeasurableSingletonClass (S n)]
   {l r : Fin N → Type*} [∀ n, Fintype (l n)] [∀ n, Nonempty (l n)]
 
-/-- **Theorem 5 (`\ref{theo:main4}`) Necessity (pointwise initial state)**: if the remote
+/-- **`v1` Theorem 5 Necessity (pointwise initial state)**: if the remote
 estimation system under independent per-sensor Markov fading channels is mean-square stable from
 a valid initial state `(φ₀, s₀)`, then every sensor `n` satisfies
 $\rho(A_n)^2 \lambda_{\infty,n} < 1$. -/
@@ -1028,7 +1032,7 @@ theorem theorem_5_necessity_at (ch : (n : Fin N) → MarkovFadingChannel (S n) M
   change msAvgMSE (multiSensorStepPMF ch π) (PMF.pure (φ₀, s₀)) (proc n₀) n₀ < ⊤ at hfin
   rw [htop] at hfin; exact lt_irrefl _ hfin
 
-/-- **Theorem 5 (`\ref{theo:main4}`) Necessity (per-sensor form)**: if the system is uniformly
+/-- **`v1` Theorem 5 Necessity (per-sensor form)**: if the system is uniformly
 mean-square stabilizable under independent per-sensor Markov fading channels, then
 $\rho(A_n)^2 \lambda_{\infty,n} < 1$ for every sensor $n$. -/
 theorem theorem_5_necessity_forall (ch : (n : Fin N) → MarkovFadingChannel (S n) M)
@@ -1038,7 +1042,7 @@ theorem theorem_5_necessity_forall (ch : (n : Fin N) → MarkovFadingChannel (S 
   exact theorem_5_necessity_at ch proc π (fun _ ↦ 1) (fun _ ↦ le_rfl) s₀
     (hπ (fun _ ↦ 1) (fun _ ↦ le_rfl) s₀)
 
-/-- **Theorem 5 (`\ref{theo:main4}`) Necessity (pointwise stabilizability)**: if
+/-- **`v1` Theorem 5 Necessity (pointwise stabilizability)**: if
 `IsMultiSensorStabilizableAt ch proc φ₀ s₀` holds at a valid initial state `(φ₀, s₀)`, then
 $\max_{1 \le n \le N} \rho(\mathbf{A}_n)^2 \lambda^{(n)}_\infty < 1$. -/
 theorem theorem_5_necessity_of_stabilizableAt [NeZero N]
@@ -1051,7 +1055,7 @@ theorem theorem_5_necessity_of_stabilizableAt [NeZero N]
   obtain ⟨π, hπ⟩ := hstab
   exact (Finset.sup'_lt_iff _).mpr fun n _ ↦ theorem_5_necessity_at ch proc π φ₀ hφ₀ s₀ hπ n
 
-/-- **Theorem 5 (`\ref{theo:main4}`) Necessity (max-form)**: if the system is uniformly
+/-- **`v1` Theorem 5 Necessity (max-form)**: if the system is uniformly
 mean-square stabilizable under independent per-sensor Markov fading channels, then
 $\max_{1 \le n \le N} \rho(A_n)^2 \lambda_{\infty,n} < 1$. -/
 theorem theorem_5_necessity [NeZero N] (ch : (n : Fin N) → MarkovFadingChannel (S n) M)
@@ -1339,7 +1343,7 @@ private lemma multiSensor_noReset_tail_bound {N M : ℕ} [NeZero N] {S : Fin N �
         _ ≤ K_next * r ^ k :=
             mul_le_mul_of_nonneg_right (le_max_right _ _) (pow_nonneg hr_pos.le k)
 
-/-- **Theorem 5 (`\ref{theo:main4}`) Sufficiency**: if
+/-- **`v1` Theorem 5 Sufficiency**: if
 $\rho_{\max}^2 \max_{1 \le n \le N} \lambda_{\infty,n} < 1$, then the remote estimation system
 under independent per-sensor Markov fading channels is uniformly mean-square stabilizable. -/
 theorem theorem_5_sufficiency {N M : ℕ} [NeZero N] [NeZero M] {S : Fin N → Type u}
@@ -1423,7 +1427,7 @@ theorem theorem_5_sufficiency {N M : ℕ} [NeZero N] [NeZero M] {S : Fin N → T
         (msAvgMSE_le_of_stepTraceMSE_le (multiSensorStepPMF ch π) (PMF.pure (φ₀, s₀)) (proc n) n B
           (hB s₀)) ENNReal.ofReal_lt_top
 
-/-- **Remark 7 (`draft_v1.tex` L1149–1153)** spectral equivalence: when all sensors share the same
+/-- **Remark 7** (`v1` L1149–1153) spectral equivalence: when all sensors share the same
 system spectral radius $\rho(A_1) = \cdots = \rho(A_N)$, the necessary condition
 $\max_{1 \le n \le N} \rho(A_n)^2 \lambda_{\infty,n} < 1$ and the sufficient condition
 $\rho_{\max}^2 \max_{1 \le n \le N} \lambda_{\infty,n} < 1$ of **Theorem 5** coincide. -/
@@ -1454,7 +1458,7 @@ variable {N M : ℕ} [NeZero N] [NeZero M] {S : Fin N → Type u}
   [∀ n, MeasurableSpace (S n)] [∀ n, MeasurableSingletonClass (S n)]
   {l r : Fin N → Type*} [∀ n, Fintype (l n)] [∀ n, Nonempty (l n)]
 
-/-- **Remark 7 (`draft_v1.tex` L1149–1153)** (`\ref{theo:main4}`): when all sensors have identical
+/-- **Remark 7** (`v1` L1149–1153, `v1` Theorem 5): when all sensors have identical
 system spectral radius $\rho(A_1) = \cdots = \rho(A_N)$, the necessary and sufficient
 stabilizability conditions of **Theorem 5** coincide, so the system is uniformly mean-square
 stabilizable if and only if $\rho_{\max}^2 \max_{1 \le n \le N} \lambda_{\infty,n} < 1$. -/
@@ -1467,7 +1471,7 @@ theorem remark_7_equal_radii (ch : (n : Fin N) → MarkovFadingChannel (S n) M)
   ⟨fun hstab ↦ (remark_7_cond_iff ch proc heq).mp (theorem_5_necessity ch proc hstab),
    theorem_5_sufficiency ch proc⟩
 
-/-- Pointwise initial-state equivalence for **Remark 7 (`draft_v1.tex` L1149–1153)**: when all
+/-- Pointwise initial-state equivalence for **Remark 7** (`v1` L1149–1153): when all
 sensors share identical spectral radius $\rho(A_1) = \cdots = \rho(A_N)$, for any valid initial
 state `(φ₀, s₀)`, `IsMultiSensorStabilizableAt ch proc φ₀ s₀` holds if and only if
 $\rho_{\max}^2 \max_{1 \le n \le N} \lambda_{\infty,n} < 1$. -/
@@ -1485,5 +1489,8 @@ theorem remark_7_equal_radii_at (ch : (n : Fin N) → MarkovFadingChannel (S n) 
 end Remark7EqualRadii
 
 end MultiWirelessSensorsTheorem5
-
+attribute [nolint defsWithUnderscore] JointCh jointChannelPMF MultiSensorPolicy
+  multiSensorOutcomePMF multiSensorStepPMF multiSensorDist multiSensorKernel multiSensorLaw
+  multiSensorStepTraceMSE multiSensorAvgMSE IsMultiSensorStableUnder IsMultiSensorStabilizable
+  IsMultiSensorStabilizableAt
 end Papers.arxiv_2104_04181

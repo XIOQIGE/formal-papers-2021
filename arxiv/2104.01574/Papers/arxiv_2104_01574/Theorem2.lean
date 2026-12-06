@@ -61,8 +61,7 @@ axioms.
 
 ## Source correspondence
 
-* Theorem 2 and Section 3 (`\label{section4}`, `\label{lemma9}`–`\label{lemma12}`,
-  `\label{theorem2}`).
+* Theorem 2 and Section 3 (Lemmas 3.1–3.4, Theorem 2; Section 1 and Section 3).
 -/
 
 public section

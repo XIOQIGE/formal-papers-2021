@@ -20,17 +20,20 @@ import Mathlib.Data.List.Sort
 /-!
 # Iterative Superfloe Coarsening Algorithm (`arXiv:2105.13569`)
 
-Formalizes the executable superfloe coarsening algorithm (``, Section 3.2,
+Formalizes the executable superfloe coarsening algorithm (Algorithm 1, Section 3.2,
 lines 408–443) and zero-coarsening / bare-truncation limits (`L₀ = L, Ls = 0`, Section 3.3,
-Table 1 ``) of Chen, Deng, and Stechmann, *Superfloe Parameterization with Physics
+Table 1) of Chen, Deng, and Stechmann, *Superfloe Parameterization with Physics
 Constraints for Uncertainty Quantification of Sea Ice Floes* (`arXiv:2105.13569`).
 
 ## Main declarations
 
-* `superfloePoolStep`, `superfloePoolStep_def`, `superfloePoolStep_length_of_two_le`,
-  `superfloePoolStep_keep_conserves`, `superfloePoolStep_delete_mass_balance`: single pool step
-  deleting isolated floes (`distFn s n > isolatedThreshold s.geom.radius n.geom.radius`) when
-  `allowDelete = true` or merging pairwise via `mergeTwoFloes`.
+* `mergeNextNonIsolated`, `superfloePoolStep`, `superfloePoolStep_def`,
+  `superfloePoolStep_length_of_two_le`, `superfloePoolStep_keep_conserves`,
+  `superfloePoolStep_delete_mass_balance`: single pool step deleting isolated floes
+  (`distFn s n > isolatedThreshold s.geom.radius n.geom.radius`) when `allowDelete = true`, or
+  when `allowDelete = false` keeping isolated smallest floes and searching next-smallest floes for
+  a nearby neighbor within `isolatedThreshold` to merge via `mergeTwoFloes` (falling back to
+  merging the smallest pair only if all floes in the pool are mutually isolated).
 * `superfloeLoop`, `superfloeLoop_zero`, `superfloeLoop_succ`, `runSuperfloeAlg`,
   `runSuperfloeAlg_def`: fuel-bounded iteration retaining the `L₀` largest floes and coarsening
   the tail to at most `max Ls 1`.
@@ -42,15 +45,242 @@ Constraints for Uncertainty Quantification of Sea Ice Floes* (`arXiv:2105.13569`
   preservation, and zero-coarsening boundary / bare-truncation limits.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_13569
 
+/-- Non-deletion fallback search (`superfloe_arXiv.tex:437-438`): scans candidate floes `cand`
+from smallest to largest while keeping already-checked isolated smaller floes in `skipped`. When
+the smallest candidate `s` has a nearest neighbor `n` in `skipped ++ others` within
+`isolatedThreshold s.geom.radius n.geom.radius`, merges `s` and `n` via `mergeTwoFloes ρIce s n`
+while keeping `skipped` and all remaining floes intact; if every floe in `cand` is isolated,
+returns `fallback`. -/
+noncomputable def mergeNextNonIsolated (ρIce : ℝ)
+    (distFn : FloeParticle → FloeParticle → ℝ) :
+    ℕ → List FloeParticle → List FloeParticle → List FloeParticle → List FloeParticle
+  | 0, _, _, fallback => fallback
+  | _ + 1, _, [], fallback => fallback
+  | fuel + 1, skipped, c :: cs, fallback =>
+    let (s, others) := selectSmallestRadiusFloe c cs
+    match skipped ++ others with
+    | [] => fallback
+    | o :: os =>
+      let (n, rem) := selectNearestFloe distFn s o os
+      if distFn s n ≤ isolatedThreshold s.geom.radius n.geom.radius then
+        mergeTwoFloes ρIce s n :: rem
+      else
+        mergeNextNonIsolated ρIce distFn fuel (s :: skipped) others fallback
+
+private lemma mergeNextNonIsolated_length (ρIce : ℝ)
+    (distFn : FloeParticle → FloeParticle → ℝ) (fuel : ℕ)
+    (skipped cand fallback : List FloeParticle)
+    (hfb : fallback.length + 1 = skipped.length + cand.length) :
+    (mergeNextNonIsolated ρIce distFn fuel skipped cand fallback).length + 1 =
+      skipped.length + cand.length := by
+  induction fuel generalizing skipped cand with
+  | zero => exact hfb
+  | succ k ih =>
+    rcases cand with _ | ⟨c, cs⟩
+    · exact hfb
+    · dsimp only [mergeNextNonIsolated]
+      have hlen1 := selectSmallestRadiusFloe_snd_length c cs
+      rcases h_ar : selectSmallestRadiusFloe c cs with ⟨s, others⟩
+      rw [h_ar] at hlen1
+      dsimp only at hlen1 ⊢
+      rcases h_app : skipped ++ others with _ | ⟨o, os⟩
+      · exact hfb
+      · dsimp only
+        have hlen_app : (o :: os).length = skipped.length + others.length := by
+          rw [← h_app, List.length_append]
+        have hlen2 := selectNearestFloe_snd_length distFn s o os
+        rcases h_ad : selectNearestFloe distFn s o os with ⟨n_floe, rem⟩
+        rw [h_ad] at hlen2
+        dsimp only at hlen2 ⊢
+        split_ifs
+        · simp only [List.length_cons] at hlen_app hlen1 hlen2 ⊢
+          omega
+        · have h_rec := ih (s :: skipped) others (by
+            simp only [List.length_cons] at hfb hlen1 ⊢
+            omega)
+          simp only [List.length_cons] at h_rec hlen1 ⊢
+          omega
+
+private lemma mergeNextNonIsolated_spec (ρIce : ℝ)
+    (distFn : FloeParticle → FloeParticle → ℝ) (fuel : ℕ)
+    (skipped cand fallback : List FloeParticle) :
+    mergeNextNonIsolated ρIce distFn fuel skipped cand fallback = fallback ∨
+      ∃ (s n : FloeParticle) (rem : List FloeParticle),
+        mergeNextNonIsolated ρIce distFn fuel skipped cand fallback =
+          mergeTwoFloes ρIce s n :: rem ∧
+        (∀ x, (x = s ∨ x = n ∨ x ∈ rem) ↔ x ∈ skipped ∨ x ∈ cand) ∧
+        (∀ {M : Type} [AddCommMonoid M] (f : FloeParticle → M),
+          f s + f n + (rem.map f).sum = (skipped.map f).sum + (cand.map f).sum) := by
+  induction fuel generalizing skipped cand with
+  | zero => exact Or.inl rfl
+  | succ k ih =>
+    rcases cand with _ | ⟨c, cs⟩
+    · exact Or.inl rfl
+    · dsimp only [mergeNextNonIsolated]
+      have hmem1 := selectSmallestRadiusFloe_mem c cs
+      have hsum1 : ∀ {M : Type} [AddCommMonoid M] (f : FloeParticle → M),
+          f (selectSmallestRadiusFloe c cs).1 + ((selectSmallestRadiusFloe c cs).2.map f).sum =
+            f c + (cs.map f).sum := fun f ↦ selectSmallestRadiusFloe_sum f c cs
+      rcases h_ar : selectSmallestRadiusFloe c cs with ⟨s, others⟩
+      rw [h_ar] at hmem1 hsum1
+      dsimp only at hmem1 hsum1 ⊢
+      rcases h_app : skipped ++ others with _ | ⟨o, os⟩
+      · exact Or.inl rfl
+      · dsimp only
+        have hmem2 := selectNearestFloe_mem distFn s o os
+        have hsum2 : ∀ {M : Type} [AddCommMonoid M] (f : FloeParticle → M),
+            f (selectNearestFloe distFn s o os).1 +
+              ((selectNearestFloe distFn s o os).2.map f).sum =
+              f o + (os.map f).sum := fun f ↦ selectNearestFloe_sum f distFn s o os
+        rcases h_ad : selectNearestFloe distFn s o os with ⟨n_floe, rem⟩
+        rw [h_ad] at hmem2 hsum2
+        dsimp only at hmem2 hsum2 ⊢
+        split_ifs
+        · refine Or.inr ⟨s, n_floe, rem, rfl, ?_, ?_⟩
+          · intro x
+            have happ : ∀ y, y ∈ o :: os ↔ y ∈ skipped ∨ y ∈ others := fun y ↦ by
+              rw [← h_app, List.mem_append]
+            constructor
+            · rintro (rfl | hx_n | hx)
+              · exact Or.inr (List.mem_cons.mpr ((hmem1 _).mp (Or.inl rfl)))
+              · have hmem_no : n_floe ∈ o :: os :=
+                  List.mem_cons.mpr ((hmem2 _).mp (Or.inl rfl))
+                rcases (happ _).mp hmem_no with hs | ho
+                · exact Or.inl (hx_n ▸ hs)
+                · exact Or.inr (List.mem_cons.mpr ((hmem1 _).mp (Or.inr (hx_n ▸ ho))))
+              · have hmem_xo : x ∈ o :: os := List.mem_cons.mpr ((hmem2 _).mp (Or.inr hx))
+                rcases (happ _).mp hmem_xo with hs | ho
+                · exact Or.inl hs
+                · exact Or.inr (List.mem_cons.mpr ((hmem1 _).mp (Or.inr ho)))
+            · rintro (hx | hx)
+              · have hmem_xo : x ∈ o :: os := (happ x).mpr (Or.inl hx)
+                rcases (hmem2 x).mpr (List.mem_cons.mp hmem_xo) with rfl | hx2
+                · exact Or.inr (Or.inl rfl)
+                · exact Or.inr (Or.inr hx2)
+              · rcases (hmem1 x).mpr (List.mem_cons.mp hx) with rfl | hx1
+                · exact Or.inl rfl
+                · have hmem_xo : x ∈ o :: os := (happ x).mpr (Or.inr hx1)
+                  rcases (hmem2 x).mpr (List.mem_cons.mp hmem_xo) with rfl | hx2
+                  · exact Or.inr (Or.inl rfl)
+                  · exact Or.inr (Or.inr hx2)
+          · intro M _ f
+            have hs2 := hsum2 f
+            have hs1 := hsum1 f
+            have h_app_sum : f o + (os.map f).sum =
+                (skipped.map f).sum + (others.map f).sum := by
+              rw [← List.sum_cons, ← List.map_cons, ← h_app, List.map_append, List.sum_append]
+            rw [add_assoc, hs2, h_app_sum, add_left_comm, hs1]
+            simp
+        · rcases ih (s :: skipped) others with
+              h_fb | ⟨s', n', rem', heq, hmem', hsum'⟩
+          · exact Or.inl h_fb
+          · refine Or.inr ⟨s', n', rem', heq, ?_, ?_⟩
+            · intro x
+              have hx := hmem' x
+              constructor
+              · intro hL
+                rcases hx.mp hL with hs | ho
+                · rcases List.mem_cons.mp hs with rfl | hs'
+                  · exact Or.inr (List.mem_cons.mpr ((hmem1 _).mp (Or.inl rfl)))
+                  · exact Or.inl hs'
+                · exact Or.inr (List.mem_cons.mpr ((hmem1 x).mp (Or.inr ho)))
+              · rintro (hs | hc)
+                · exact hx.mpr (Or.inl (List.mem_cons_of_mem s hs))
+                · rcases (hmem1 x).mpr (List.mem_cons.mp hc) with rfl | ho
+                  · exact hx.mpr (Or.inl List.mem_cons_self)
+                  · exact hx.mpr (Or.inr ho)
+            · intro M _ f
+              have hs1 := hsum1 f
+              rw [hsum' f]
+              simp only [List.map_cons, List.sum_cons] at hs1 ⊢
+              rw [add_comm (f s), add_assoc, hs1]
+
+theorem mergeNextNonIsolated_zero (ρIce : ℝ) (distFn : FloeParticle → FloeParticle → ℝ)
+    (skipped cand fallback : List FloeParticle) :
+    mergeNextNonIsolated ρIce distFn 0 skipped cand fallback = fallback := by rfl
+
+theorem mergeNextNonIsolated_nil (ρIce : ℝ) (distFn : FloeParticle → FloeParticle → ℝ)
+    (fuel : ℕ) (skipped fallback : List FloeParticle) :
+    mergeNextNonIsolated ρIce distFn (fuel + 1) skipped [] fallback = fallback := by rfl
+
+theorem mergeNextNonIsolated_succ_cons (ρIce : ℝ) (distFn : FloeParticle → FloeParticle → ℝ)
+    (fuel : ℕ) (skipped : List FloeParticle) (c : FloeParticle)
+    (cs fallback : List FloeParticle) :
+    mergeNextNonIsolated ρIce distFn (fuel + 1) skipped (c :: cs) fallback =
+      let (s, others) := selectSmallestRadiusFloe c cs
+      match skipped ++ others with
+      | [] => fallback
+      | o :: os =>
+        let (n, rem) := selectNearestFloe distFn s o os
+        if distFn s n ≤ isolatedThreshold s.geom.radius n.geom.radius then
+          mergeTwoFloes ρIce s n :: rem
+        else
+          mergeNextNonIsolated ρIce distFn fuel (s :: skipped) others fallback := by rfl
+
+theorem mergeNextNonIsolated_congr (ρIce : ℝ) {d₁ d₂ : FloeParticle → FloeParticle → ℝ}
+    (fuel : ℕ) (skipped cand fallback : List FloeParticle)
+    (h : ∀ x ∈ skipped ++ cand, ∀ y ∈ skipped ++ cand, d₁ x y = d₂ x y) :
+    mergeNextNonIsolated ρIce d₁ fuel skipped cand fallback =
+      mergeNextNonIsolated ρIce d₂ fuel skipped cand fallback := by
+  induction fuel generalizing skipped cand with
+  | zero => rfl
+  | succ k ih =>
+    rcases cand with _ | ⟨c, cs⟩
+    · rfl
+    · dsimp only [mergeNextNonIsolated]
+      have hmem1 := selectSmallestRadiusFloe_mem c cs
+      rcases h_ar : selectSmallestRadiusFloe c cs with ⟨s, others⟩
+      rw [h_ar] at hmem1
+      dsimp only at hmem1 ⊢
+      rcases h_app : skipped ++ others with _ | ⟨o, os⟩
+      · rfl
+      · dsimp only
+        have hs_mem : s ∈ skipped ++ c :: cs := by
+          rw [List.mem_append]; right; exact List.mem_cons.mpr ((hmem1 s).mp (Or.inl rfl))
+        have h_all : ∀ x ∈ o :: os, x ∈ skipped ++ c :: cs := fun x hx ↦ by
+          rw [← h_app, List.mem_append] at hx
+          rw [List.mem_append]
+          rcases hx with hx | hx
+          · exact Or.inl hx
+          · exact Or.inr (List.mem_cons.mpr ((hmem1 x).mp (Or.inr hx)))
+        have hnear : selectNearestFloe d₁ s o os = selectNearestFloe d₂ s o os := by
+          clear h_app
+          have hs_in : s ∈ skipped ++ c :: cs := hs_mem
+          clear hs_mem
+          induction os generalizing o with
+          | nil => rw [selectNearestFloe_def, selectNearestFloe_def]
+          | cons q qs ih_n =>
+            rw [selectNearestFloe_def, selectNearestFloe_def]
+            dsimp only
+            have hq : q ∈ o :: q :: qs := by simp
+            have ho : o ∈ o :: q :: qs := by simp
+            rw [h s hs_in q (h_all q hq), h s hs_in o (h_all o ho)]
+            split_ifs
+            · rw [ih_n q (fun x hx ↦ h_all x (by simp at hx ⊢; tauto))]
+            · rw [ih_n o (fun x hx ↦ h_all x (by simp at hx ⊢; tauto))]
+        rw [hnear]
+        have hn_mem := selectNearestFloe_mem_fst d₂ s o os
+        rw [h s hs_mem (selectNearestFloe d₂ s o os).1 (h_all _ hn_mem)]
+        split_ifs
+        · rfl
+        · refine ih (s :: skipped) others fun x hx y hy ↦ h x ?_ y ?_
+          · simp only [List.mem_append, List.mem_cons] at hx ⊢
+            have h1 := hmem1 x
+            tauto
+          · simp only [List.mem_append, List.mem_cons] at hy ⊢
+            have h1 := hmem1 y
+            tauto
+
 /-- Single coarsening step on a small/superfloe pool `pool`: selects a smallest-radius floe `s`
-and its nearest neighbor `n` under `distFn`; if
-`isolatedThreshold s.geom.radius n.geom.radius < distFn s n` and `allowDelete = true`, removes `s`
-and records `some s`; otherwise merges `s` and `n` via `mergeTwoFloes ρIce s n` (retaining exact
-four-invariant conservation when `allowDelete = false`). -/
+and its nearest neighbor `n` under `distFn`; when `allowDelete = true`, removes `s` and records
+`some s` if `isolatedThreshold s.geom.radius n.geom.radius < distFn s n`, otherwise merges `s`
+and `n` via `mergeTwoFloes ρIce s n`. When `allowDelete = false`, keeps isolated smallest floes
+and scans the next smallest floes via `mergeNextNonIsolated` for a pair within
+`isolatedThreshold` to merge (retaining exact four-invariant conservation). -/
 noncomputable def superfloePoolStep (ρIce : ℝ) (distFn : FloeParticle → FloeParticle → ℝ)
     (allowDelete : Bool) (pool : List FloeParticle) :
     List FloeParticle × Option FloeParticle :=
@@ -63,11 +293,14 @@ noncomputable def superfloePoolStep (ρIce : ℝ) (distFn : FloeParticle → Flo
     | [] => ([s], none)
     | o :: os =>
       let (n, rem) := selectNearestFloe distFn s o os
-      if allowDelete &&
-          decide (isolatedThreshold s.geom.radius n.geom.radius < distFn s n) then
-        (o :: os, some s)
+      if allowDelete then
+        if isolatedThreshold s.geom.radius n.geom.radius < distFn s n then
+          (o :: os, some s)
+        else
+          (mergeTwoFloes ρIce s n :: rem, none)
       else
-        (mergeTwoFloes ρIce s n :: rem, none)
+        (mergeNextNonIsolated ρIce distFn (p :: q :: rest).length [] (p :: q :: rest)
+          (mergeTwoFloes ρIce s n :: rem), none)
 
 theorem superfloePoolStep_def (ρIce : ℝ) (distFn : FloeParticle → FloeParticle → ℝ)
     (allowDelete : Bool) (pool : List FloeParticle) :
@@ -81,11 +314,14 @@ theorem superfloePoolStep_def (ρIce : ℝ) (distFn : FloeParticle → FloeParti
         | [] => ([s], none)
         | o :: os =>
           let (n, rem) := selectNearestFloe distFn s o os
-          if allowDelete &&
-              decide (isolatedThreshold s.geom.radius n.geom.radius < distFn s n) then
-            (o :: os, some s)
+          if allowDelete then
+            if isolatedThreshold s.geom.radius n.geom.radius < distFn s n then
+              (o :: os, some s)
+            else
+              (mergeTwoFloes ρIce s n :: rem, none)
           else
-            (mergeTwoFloes ρIce s n :: rem, none) := rfl
+            (mergeNextNonIsolated ρIce distFn (p :: q :: rest).length [] (p :: q :: rest)
+              (mergeTwoFloes ρIce s n :: rem), none) := by rfl
 
 /-- Every `superfloePoolStep` on a pool of length at least `2` decreases the pool length by `1`. -/
 theorem superfloePoolStep_length_of_two_le (ρIce : ℝ) (distFn : FloeParticle → FloeParticle → ℝ)
@@ -102,7 +338,18 @@ theorem superfloePoolStep_length_of_two_le (ρIce : ℝ) (distFn : FloeParticle 
     · rw [h_ar] at h1
       have h2 := selectNearestFloe_snd_length distFn s o os
       dsimp only
-      split_ifs <;> simp_all [List.length_cons]
+      cases allowDelete
+      · simp only [Bool.false_eq_true, ↓reduceIte]
+        have hfb_len : (mergeTwoFloes ρIce s
+            (selectNearestFloe distFn s o os).1 :: (selectNearestFloe distFn s o os).2).length +
+            1 = ([] : List FloeParticle).length + (p :: q :: rest).length := by
+          simp only [List.length_cons, List.length_nil, h2]
+          simp only [List.length_cons] at h1
+          omega
+        simpa using mergeNextNonIsolated_length ρIce distFn (p :: q :: rest).length []
+          (p :: q :: rest) _ hfb_len
+      · simp only [↓reduceIte]
+        split_ifs <;> simp_all [List.length_cons]
 
 /-- In `allowDelete = false` mode, one `superfloePoolStep` preserves total mass, concentration
 proxy, linear momentum, spin angular momentum, and `IsPhysicalFloe` admissibility. -/
@@ -122,7 +369,7 @@ theorem superfloePoolStep_keep_conserves {ρIce : ℝ} (hρ : 0 < ρIce)
       listLinearMomentum_nil, listSpinAngularMomentum_cons, listSpinAngularMomentum_nil,
       true_and]
     exact hphys
-  · simp only [superfloePoolStep, Bool.false_and, Bool.false_eq_true, ↓reduceIte]
+  · simp only [superfloePoolStep, Bool.false_eq_true, ↓reduceIte]
     have hm1 := selectSmallestRadiusFloe_sum (fun x ↦ x.geom.mass) p (q :: rest)
     have hc1 := selectSmallestRadiusFloe_sum (fun x ↦ x.geom.radius ^ 2) p (q :: rest)
     have hp1 := selectSmallestRadiusFloe_sum (fun x ↦ x.geom.mass • x.state.vel) p (q :: rest)
@@ -148,19 +395,46 @@ theorem superfloePoolStep_keep_conserves {ρIce : ℝ} (hρ : 0 < ρIce)
       rw [h_ad] at hm2 hc2 hp2 hL2 hn_mem hrem_mem
       dsimp only at hm2 hc2 hp2 hL2 hn_mem hrem_mem ⊢
       have hn_phys : IsPhysicalFloe n.geom := hphys n (hoth_mem hn_mem)
-      refine ⟨?_, ?_, ?_, ?_, ?_⟩
-      · simp only [listFloeMass_def, List.map_cons, List.sum_cons] at hm1 hm2 ⊢
-        rw [mergeTwoFloes_mass hρ hs_phys hn_phys]; linarith
-      · simp only [listConcentrationSq_def, List.map_cons, List.sum_cons] at hc1 hc2 ⊢
-        rw [mergeTwoFloes_concentrationSq]; linarith
-      · simp only [listLinearMomentum_def, List.map_cons, List.sum_cons] at hp1 hp2 ⊢
-        rw [mergeTwoFloes_linearMomentum hρ hs_phys hn_phys, add_assoc, hp2, hp1]
-      · simp only [listSpinAngularMomentum_def, List.map_cons, List.sum_cons] at hL1 hL2 ⊢
-        rw [mergeTwoFloes_spinAngularMomentum hρ hs_phys hn_phys]; linarith
-      · intro x hx
-        rcases List.mem_cons.mp hx with rfl | hx_rem
-        · exact isPhysicalFloe_mergeTwoFloes hρ hs_phys hn_phys
-        · exact hphys x (hoth_mem (hrem_mem hx_rem))
+      rcases mergeNextNonIsolated_spec ρIce distFn (p :: q :: rest).length [] (p :: q :: rest)
+          (mergeTwoFloes ρIce s n :: rem) with h_fb | ⟨s', n', rem', heq, hmem', hsum'⟩
+      · rw [h_fb]
+        refine ⟨?_, ?_, ?_, ?_, ?_⟩
+        · simp only [listFloeMass_def, List.map_cons, List.sum_cons] at hm1 hm2 ⊢
+          rw [mergeTwoFloes_mass hρ hs_phys hn_phys]; linarith
+        · simp only [listConcentrationSq_def, List.map_cons, List.sum_cons] at hc1 hc2 ⊢
+          rw [mergeTwoFloes_concentrationSq]; linarith
+        · simp only [listLinearMomentum_def, List.map_cons, List.sum_cons] at hp1 hp2 ⊢
+          rw [mergeTwoFloes_linearMomentum hρ hs_phys hn_phys, add_assoc, hp2, hp1]
+        · simp only [listSpinAngularMomentum_def, List.map_cons, List.sum_cons] at hL1 hL2 ⊢
+          rw [mergeTwoFloes_spinAngularMomentum hρ hs_phys hn_phys]; linarith
+        · intro x hx
+          rcases List.mem_cons.mp hx with rfl | hx_rem
+          · exact isPhysicalFloe_mergeTwoFloes hρ hs_phys hn_phys
+          · exact hphys x (hoth_mem (hrem_mem hx_rem))
+      · rw [heq]
+        have hs'_phys : IsPhysicalFloe s'.geom :=
+          hphys s' (by simpa using (hmem' s').mp (Or.inl rfl))
+        have hn'_phys : IsPhysicalFloe n'.geom :=
+          hphys n' (by simpa using (hmem' n').mp (Or.inr (Or.inl rfl)))
+        refine ⟨?_, ?_, ?_, ?_, ?_⟩
+        · simp only [listFloeMass_def, List.map_cons, List.sum_cons]
+          rw [mergeTwoFloes_mass hρ hs'_phys hn'_phys]
+          simpa [listFloeMass_def, add_assoc] using hsum' (fun x ↦ x.geom.mass)
+        · simp only [listConcentrationSq_def, List.map_cons, List.sum_cons]
+          rw [mergeTwoFloes_concentrationSq]
+          simpa [listConcentrationSq_def, add_assoc] using hsum' (fun x ↦ x.geom.radius ^ 2)
+        · simp only [listLinearMomentum_def, List.map_cons, List.sum_cons]
+          rw [mergeTwoFloes_linearMomentum hρ hs'_phys hn'_phys]
+          simpa [listLinearMomentum_def, add_assoc] using
+            hsum' (fun x ↦ x.geom.mass • x.state.vel)
+        · simp only [listSpinAngularMomentum_def, List.map_cons, List.sum_cons]
+          rw [mergeTwoFloes_spinAngularMomentum hρ hs'_phys hn'_phys]
+          simpa [listSpinAngularMomentum_def, add_assoc] using
+            hsum' (fun x ↦ x.geom.momentOfInertia * x.state.angVel)
+        · intro x hx
+          rcases List.mem_cons.mp hx with rfl | hx_rem
+          · exact isPhysicalFloe_mergeTwoFloes hρ hs'_phys hn'_phys
+          · exact hphys x (by simpa using (hmem' x).mp (Or.inr (Or.inr hx_rem)))
 
 private lemma superfloePoolStep_snd_false (ρIce : ℝ)
     (distFn : FloeParticle → FloeParticle → ℝ) (pool : List FloeParticle) :
@@ -175,25 +449,27 @@ private lemma superfloePoolStep_phys {ρIce : ℝ} (hρ : 0 < ρIce)
     (distFn : FloeParticle → FloeParticle → ℝ) (allowDelete : Bool) {pool : List FloeParticle}
     (hp : ∀ p ∈ pool, IsPhysicalFloe p.geom) :
     ∀ x ∈ (superfloePoolStep ρIce distFn allowDelete pool).1, IsPhysicalFloe x.geom := by
-  intro x hx
-  rcases pool with _ | ⟨p, _ | ⟨q, rest⟩⟩
-  · simp [superfloePoolStep] at hx
-  · simp only [superfloePoolStep, List.mem_singleton] at hx; subst hx; exact hp _ (by simp)
-  · simp only [superfloePoolStep] at hx
-    have hs_mem := selectSmallestRadiusFloe_mem_fst p (q :: rest)
-    have hoth_mem := fun {y} hy ↦ selectSmallestRadiusFloe_mem_snd p (q :: rest) (x := y) hy
-    rcases h_ar : selectSmallestRadiusFloe p (q :: rest) with ⟨s, _ | ⟨o, os⟩⟩
-    · rw [h_ar] at hx hs_mem; simp only [List.mem_singleton] at hx; rw [hx]; exact hp s hs_mem
-    · rw [h_ar] at hx hs_mem hoth_mem
-      have hs_phys : IsPhysicalFloe s.geom := hp s hs_mem
-      have hn_mem := selectNearestFloe_mem_fst distFn s o os
-      have hrem_mem := fun {y} hy ↦ selectNearestFloe_mem_snd distFn s o os (x := y) hy
-      dsimp only at hx
-      split_ifs at hx
-      · exact hp x (hoth_mem hx)
-      · rcases List.mem_cons.mp hx with rfl | hx_rem
-        · exact isPhysicalFloe_mergeTwoFloes hρ hs_phys (hp _ (hoth_mem hn_mem))
-        · exact hp x (hoth_mem (hrem_mem hx_rem))
+  cases allowDelete
+  · exact (superfloePoolStep_keep_conserves hρ distFn hp).2.2.2.2
+  · intro x hx
+    rcases pool with _ | ⟨p, _ | ⟨q, rest⟩⟩
+    · simp [superfloePoolStep] at hx
+    · simp only [superfloePoolStep, List.mem_singleton] at hx; subst hx; exact hp _ (by simp)
+    · simp only [superfloePoolStep, ↓reduceIte] at hx
+      have hs_mem := selectSmallestRadiusFloe_mem_fst p (q :: rest)
+      have hoth_mem := fun {y} hy ↦ selectSmallestRadiusFloe_mem_snd p (q :: rest) (x := y) hy
+      rcases h_ar : selectSmallestRadiusFloe p (q :: rest) with ⟨s, _ | ⟨o, os⟩⟩
+      · rw [h_ar] at hx hs_mem; simp only [List.mem_singleton] at hx; rw [hx]; exact hp s hs_mem
+      · rw [h_ar] at hx hs_mem hoth_mem
+        have hs_phys : IsPhysicalFloe s.geom := hp s hs_mem
+        have hn_mem := selectNearestFloe_mem_fst distFn s o os
+        have hrem_mem := fun {y} hy ↦ selectNearestFloe_mem_snd distFn s o os (x := y) hy
+        dsimp only at hx
+        split_ifs at hx
+        · exact hp x (hoth_mem hx)
+        · rcases List.mem_cons.mp hx with rfl | hx_rem
+          · exact isPhysicalFloe_mergeTwoFloes hρ hs_phys (hp _ (hoth_mem hn_mem))
+          · exact hp x (hoth_mem (hrem_mem hx_rem))
 
 /-- Exact single-step mass balance: retained pool mass plus any deleted isolated-floe mass equals
 the initial pool mass. -/
@@ -209,7 +485,7 @@ theorem superfloePoolStep_delete_mass_balance {ρIce : ℝ} (hρ : 0 < ρIce)
   · rcases pool with _ | ⟨p, _ | ⟨q, rest⟩⟩
     · simp [superfloePoolStep]
     · simp [superfloePoolStep]
-    · simp only [superfloePoolStep, Bool.true_and]
+    · simp only [superfloePoolStep, ↓reduceIte]
       have hm1 := selectSmallestRadiusFloe_sum (fun x ↦ x.geom.mass) p (q :: rest)
       have hs_mem := selectSmallestRadiusFloe_mem_fst p (q :: rest)
       have hoth_mem := fun {x} hx ↦ selectSmallestRadiusFloe_mem_snd p (q :: rest) (x := x) hx
@@ -250,7 +526,7 @@ noncomputable def superfloeLoop (ρIce : ℝ) (distFn : FloeParticle → FloePar
 
 theorem superfloeLoop_zero (ρIce : ℝ) (distFn : FloeParticle → FloeParticle → ℝ)
     (allowDelete : Bool) (target : ℕ) (pool del : List FloeParticle) :
-    superfloeLoop ρIce distFn allowDelete target 0 pool del = (pool, del) := rfl
+    superfloeLoop ρIce distFn allowDelete target 0 pool del = (pool, del) := by rfl
 
 theorem superfloeLoop_succ (ρIce : ℝ) (distFn : FloeParticle → FloeParticle → ℝ)
     (allowDelete : Bool) (target fuel : ℕ) (pool del : List FloeParticle) :
@@ -259,7 +535,7 @@ theorem superfloeLoop_succ (ρIce : ℝ) (distFn : FloeParticle → FloeParticle
       else
         let (pool', delOpt) := superfloePoolStep ρIce distFn allowDelete pool
         let del' := match delOpt with | none => del | some d => d :: del
-        superfloeLoop ρIce distFn allowDelete target fuel pool' del' := rfl
+        superfloeLoop ρIce distFn allowDelete target fuel pool' del' := by rfl
 
 /-- Iterative superfloe coarsening loop: sorts `floes` in descending radius order, retains the `L₀`
 largest floes, and iteratively coarsens the remaining pool until at most `max Ls 1` superfloes
@@ -282,7 +558,7 @@ theorem runSuperfloeAlg_def (ρIce : ℝ) (distFn : FloeParticle → FloeParticl
       let smallInit := sorted.drop L₀
       let (finalPool, deleted) :=
         superfloeLoop ρIce distFn allowDelete (max Ls 1) smallInit.length smallInit []
-      (large ++ finalPool, deleted) := rfl
+      (large ++ finalPool, deleted) := by rfl
 
 /-- **Termination & exact length reduction** of `runSuperfloeAlg` when `1 ≤ Ls` and
 `L₀ + Ls ≤ floes.length`. -/
@@ -366,7 +642,7 @@ theorem runSuperfloeAlg_keep_conserves {ρIce : ℝ} (hρ : 0 < ρIce)
   · rw [hrec.2.2.2, ← List.sum_append, ← List.map_append, htake_drop]; exact (hperm.map _).sum_eq
 
 /-- Direct bridge from `runSuperfloeAlg` (`allowDelete = false`) to the `Finset`-indexed
-4-invariant predicate `HasSuperfloePhysicsConstraints` (`\eqref{eq:menew}`). -/
+4-invariant predicate `HasSuperfloePhysicsConstraints` (Eq. (3.1)). -/
 theorem runSuperfloeAlg_hasSuperfloePhysicsConstraints {ρIce : ℝ} (hρ : 0 < ρIce)
     (distFn : FloeParticle → FloeParticle → ℝ) (L₀ Ls : ℕ) (floes : List FloeParticle)
     (hphys : ∀ p ∈ floes, IsPhysicalFloe p.geom) :
@@ -378,6 +654,9 @@ theorem runSuperfloeAlg_hasSuperfloePhysicsConstraints {ρIce : ℝ} (hρ : 0 < 
       (fun i ↦ res[i].geom) (fun i ↦ res[i].state) := by
   intro res
   have hcons := runSuperfloeAlg_keep_conserves hρ distFn L₀ Ls floes hphys
+  simp only [listFloeMass_def, listConcentrationSq_def, listLinearMomentum_def,
+    listSpinAngularMomentum_def] at hcons
+  rw [hasSuperfloePhysicsConstraints_iff]
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [totalFloeMass_def, totalFloeMass_def,
       sum_univ_getElem_map (fun p ↦ p.geom.mass), sum_univ_getElem_map (fun p ↦ p.geom.mass)]
@@ -467,7 +746,8 @@ private lemma mergeTwoFloes_thickness_mem_Icc {ρIce hMin hMax : ℝ} (hρ : 0 <
       hMin ≤ (mergeTwoFloes ρIce p₁ p₂).geom.thickness ∧
       (mergeTwoFloes ρIce p₁ p₂).geom.thickness ≤ hMax := by
   have hphys := isPhysicalFloe_mergeTwoFloes hρ hp₁ hp₂
-  have hd : (mergeTwoFloes ρIce p₁ p₂).geom.density = ρIce := rfl
+  have hd : (mergeTwoFloes ρIce p₁ p₂).geom.density = ρIce := by
+    rw [mergeTwoFloes_def, mergeFloeCluster_def, mergeFloeGeom_def]
   have hpair_dens : ∀ j ∈ (Finset.univ : Finset (Fin 2)),
       ((fun i : Fin 2 ↦ if i = 0 then p₁.geom else p₂.geom) j).density = ρIce := by
     intro j _; fin_cases j <;> [exact hd₁; exact hd₂]
@@ -481,7 +761,9 @@ private lemma mergeTwoFloes_thickness_mem_Icc {ρIce hMin hMax : ℝ} (hρ : 0 <
   have hmem := superfloeThickness_mem_Icc Finset.univ_nonempty
     (fun i : Fin 2 ↦ if i = 0 then p₁.geom else p₂.geom) hpair_phys hρ
     hpair_dens hpair_thick
-  exact ⟨hphys, hd, hmem⟩
+  refine ⟨hphys, hd, ?_⟩
+  rw [mergeTwoFloes_def, mergeFloeCluster_def, mergeFloeGeom_def]
+  exact hmem
 
 private lemma superfloePoolStep_keep_thickness_mem_Icc {ρIce hMin hMax : ℝ} (hρ : 0 < ρIce)
     (distFn : FloeParticle → FloeParticle → ℝ) {pool : List FloeParticle}
@@ -495,7 +777,7 @@ private lemma superfloePoolStep_keep_thickness_mem_Icc {ρIce hMin hMax : ℝ} (
   · simp [superfloePoolStep] at hq
   · simp only [superfloePoolStep, List.mem_singleton] at hq
     subst hq; exact hinv _ (by simp)
-  · simp only [superfloePoolStep, Bool.false_and, Bool.false_eq_true, ↓reduceIte] at hq
+  · simp only [superfloePoolStep, Bool.false_eq_true, ↓reduceIte] at hq
     have hs_mem := selectSmallestRadiusFloe_mem_fst p (r :: rest)
     have hoth_mem := fun {x} hx ↦ selectSmallestRadiusFloe_mem_snd p (r :: rest) (x := x) hx
     rcases h_ar : selectSmallestRadiusFloe p (r :: rest) with ⟨s, _ | ⟨o, os⟩⟩
@@ -508,10 +790,19 @@ private lemma superfloePoolStep_keep_thickness_mem_Icc {ρIce hMin hMax : ℝ} (
       rcases h_ad : selectNearestFloe distFn s o os with ⟨n, rem⟩
       rw [h_ad] at hq hn_mem hrem_mem
       dsimp only at hq hn_mem hrem_mem
-      rcases List.mem_cons.mp hq with rfl | hq_rem
-      · have hn := hinv n (hoth_mem hn_mem)
-        exact mergeTwoFloes_thickness_mem_Icc hρ hs.1 hn.1 hs.2.1 hn.2.1 hs.2.2 hn.2.2
-      · exact hinv q (hoth_mem (hrem_mem hq_rem))
+      rcases mergeNextNonIsolated_spec ρIce distFn (p :: r :: rest).length [] (p :: r :: rest)
+          (mergeTwoFloes ρIce s n :: rem) with h_fb | ⟨s', n', rem', heq, hmem', _⟩
+      · rw [h_fb] at hq
+        rcases List.mem_cons.mp hq with rfl | hq_rem
+        · have hn := hinv n (hoth_mem hn_mem)
+          exact mergeTwoFloes_thickness_mem_Icc hρ hs.1 hn.1 hs.2.1 hn.2.1 hs.2.2 hn.2.2
+        · exact hinv q (hoth_mem (hrem_mem hq_rem))
+      · rw [heq] at hq
+        rcases List.mem_cons.mp hq with rfl | hq_rem
+        · have hs' := hinv s' (by simpa using (hmem' s').mp (Or.inl rfl))
+          have hn' := hinv n' (by simpa using (hmem' n').mp (Or.inr (Or.inl rfl)))
+          exact mergeTwoFloes_thickness_mem_Icc hρ hs'.1 hn'.1 hs'.2.1 hn'.2.1 hs'.2.2 hn'.2.2
+        · exact hinv q (by simpa using (hmem' q).mp (Or.inr (Or.inr hq_rem)))
 
 /-- **Convex-hull thickness preservation across the full algorithm (`allowDelete = false`)**:
 when all input floes have density `ρIce > 0` and thicknesses inside `[hMin, hMax]`, every floe in

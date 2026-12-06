@@ -15,10 +15,10 @@ public import Papers.arxiv_2107_00853.WienerPrecoding
 /-!
 # Adaptive Regularized Zero-Forcing (ARZF) Precoding
 
-Formalization of Adaptive Regularized Zero-Forcing (ARZF, `\eqref{ARZF}`), weighted regularized
-least-squares optimality and uniqueness (Theorem 2.8 `\label{theorem_ARZF}`), arithmetic-mean and
-uniform-singular-value relations with WRZF, and RZF scaling equivalence (Theorem 2.9
-`\eqref{ARZF-RZF}`), together with concrete 2-user witness verification for all precoding methods,
+Formalization of Adaptive Regularized Zero-Forcing (ARZF, Eq. (38)), weighted regularized
+least-squares optimality and uniqueness (Theorem 2.8), arithmetic-mean and
+uniform-singular-value relations with WRZF, and RZF scaling equivalence (Theorem 2.9,
+Eq. (43)), together with concrete 2-user witness verification for all precoding methods,
 following Section 2.3.1 (lines 618–704) of Bobrov, Chinyaev, Kuznetsov, Lu, Minenkov, Troshin,
 Yudakov, and Zaev (`arXiv:2107.00853v6`).
 
@@ -65,19 +65,19 @@ Yudakov, and Zaev (`arXiv:2107.00853v6`).
 
 Corresponds to `interacttfssample_cond.tex` (`arXiv:2107.00853v6`),
 Section 2.3.1 (lines 618–704):
-- ARZF definition and positive definiteness (`\eqref{ARZF}`, lines 621–623): `arzfRegMatrix`,
+- ARZF definition and positive definiteness (Eq. (38), lines 621–623): `arzfRegMatrix`,
   `arzfMatrix`, `arzfPrecoder`, `arzfPerAntennaPrecoder`, `arzfBaselineRegParam`,
   `posDef_mul_conjTranspose_add_arzfRegMatrix`, `isUnit_mul_conjTranspose_add_arzfRegMatrix`.
-- Weighted regularized least-squares optimality (Theorem 2.8 `\label{theorem_ARZF}`,
-  `\eqref{prob_quadratic_S}`, lines 654–671, Remarks 5–6): `arzfMatrix_eq_inv_mul`, `arzfObjective`,
+- Weighted regularized least-squares optimality (Theorem 2.8,
+  Eq. (41), lines 654–671, Remarks 5–6): `arzfMatrix_eq_inv_mul`, `arzfObjective`,
   `arzfObjective_sub_eq`, `arzfObjective_arzfMatrix_le`, `eq_arzfMatrix_of_arzfObjective_le`.
-- Relations with WRZF and RZF (lines 685–704, Theorem 2.9 `\eqref{ARZF-RZF}`, Remark 7):
+- Relations with WRZF and RZF (lines 685–704, Theorem 2.9 Eq. (43), Remark 7):
   `wrzfRegParam_eq_avg`, `wrzfMatrix_eq_arzfMatrix_of_const_sing`,
   `wrzfPrecoder_eq_arzfPrecoder_of_const_sing`, `arzfMatrix_eq_rzfMatrix_mul_diag`,
   `arzfMatrix_channel_eq_rzfMatrix_mul_truncSingMatrix`,
   `arzfPrecoder_eq_totalPowerNormalize_rzfMatrix_mul_diag`.
-- Concrete 2-user witness verification (also instantiating `v6` Theorem 2.7 `\label{theorem_RZF}`
-  `\eqref{J}` at lines 559–564 and Remark 4 `\eqref{prob_constr_opt}` at lines 591–593 on `Ṽ`):
+- Concrete 2-user witness verification (also instantiating `v6` Theorem 2.7
+  Eq. (33) at lines 559–564 and Remark 4 Eq. (35) at lines 591–593 on `Ṽ`):
   `witness_rzfObjective_rzfMatrix_V_le`, `witness_rzfPrecoder_reduced_channel_wiener_optimal`,
   and the remaining `witness_*` theorems.
 
@@ -85,11 +85,11 @@ Section 2.3.1 (lines 618–704):
 
 See `Papers/arxiv_2107_00853/README.md` (`## Formalization Notes`) and `NormalizationErrata.lean`
 for counterexamples demonstrating that Theorems 2.8 and 2.9
-(`\eqref{ARZF-RZF}`) require unnormalized precoding matrices rather than total-power normalized
+(Eq. (43)) require unnormalized precoding matrices rather than total-power normalized
 precoders.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2107_00853
 
@@ -99,8 +99,8 @@ open scoped ComplexConjugate ComplexOrder InnerProductSpace Matrix Matrix.Norms.
 
 section ARZF
 
-/-- Diagonal adaptive regularization matrix `λ S⁻² = diag(λ s_l⁻²)` for ARZF
-(`\eqref{ARZF}`). -/
+/-- Diagonal adaptive regularization matrix `λ S⁻² = diag(λ s_l⁻²)` for ARZF (Eq. (38)). -/
+@[expose]
 noncomputable def arzfRegMatrix {ιL : Type*} [DecidableEq ιL]
     (s : ιL → ℝ) (lam : ℝ) : Matrix ιL ιL ℂ :=
   Matrix.diagonal fun l ↦ ((lam * (s l ^ 2)⁻¹ : ℝ) : ℂ)
@@ -119,6 +119,7 @@ theorem arzfRegMatrix_apply {ιL : Type*} [DecidableEq ιL]
 
 /-- Unnormalized Adaptive Regularized Zero-Forcing (ARZF) precoding matrix
 `W_ARZF^0(V, s, λ) = Vᴴ (V Vᴴ + λ S⁻²)⁻¹`. -/
+@[expose]
 noncomputable def arzfMatrix {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     (V : Matrix ιL (Fin T) ℂ) (s : ιL → ℝ) (lam : ℝ) : Matrix (Fin T) ιL ℂ :=
   Vᴴ * (V * Vᴴ + arzfRegMatrix s lam)⁻¹
@@ -135,7 +136,8 @@ theorem arzfMatrix_apply {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     arzfMatrix V s lam t l = (Vᴴ * (V * Vᴴ + arzfRegMatrix s lam)⁻¹) t l := rfl
 
 /-- Total-power normalized ARZF precoding matrix
-`W_ARZF(V, s, λ) = μ Vᴴ (V Vᴴ + λ S⁻²)⁻¹` (`\eqref{ARZF}`). -/
+`W_ARZF(V, s, λ) = μ Vᴴ (V Vᴴ + λ S⁻²)⁻¹` (Eq. (38)). -/
+@[expose]
 noncomputable def arzfPrecoder {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     (V : Matrix ιL (Fin T) ℂ) (s : ιL → ℝ) (lam P : ℝ) : Matrix (Fin T) ιL ℂ :=
   totalPowerNormalize (arzfMatrix V s lam) P
@@ -153,6 +155,7 @@ theorem arzfPrecoder_apply {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : �
       (totalPowerScale (arzfMatrix V s lam) P : ℂ) * arzfMatrix V s lam t l := rfl
 
 /-- Per-antenna normalized ARZF precoding matrix. -/
+@[expose]
 noncomputable def arzfPerAntennaPrecoder {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     [NeZero T] (V : Matrix ιL (Fin T) ℂ) (s : ιL → ℝ) (lam P : ℝ) : Matrix (Fin T) ιL ℂ :=
   perAntennaNormalize (arzfMatrix V s lam) P
@@ -169,7 +172,8 @@ theorem arzfPerAntennaPrecoder_apply {ιL : Type*} [Fintype ιL] [DecidableEq ι
     arzfPerAntennaPrecoder V s lam P t l =
       (perAntennaScale (arzfMatrix V s lam) P : ℂ) * arzfMatrix V s lam t l := rfl
 
-/-- Baseline scalar regularization factor `λ = L σ² / P` for ARZF (`\eqref{ARZF}`). -/
+/-- Baseline scalar regularization factor `λ = L σ² / P` for ARZF (Eq. (38)). -/
+@[expose]
 noncomputable def arzfBaselineRegParam (L : ℕ) (σ P : ℝ) : ℝ :=
   (L : ℝ) * σ ^ 2 / P
 
@@ -277,7 +281,8 @@ theorem arzfMatrix_eq_inv_mul {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T :
     _ = B⁻¹ * Vᴴ * S2 := by rw [Matrix.mul_nonsing_inv A hA, Matrix.mul_one]
 
 /-- Weighted regularized least-squares objective
-`J_S(W) = ‖S (V W - I)‖^2 + λ ‖W‖^2` (`\eqref{prob_quadratic_S}`). -/
+`J_S(W) = ‖S (V W - I)‖^2 + λ ‖W‖^2` (Eq. (41)). -/
+@[expose]
 noncomputable def arzfObjective {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     (V : Matrix ιL (Fin T) ℂ) (s : ιL → ℝ) (W : Matrix (Fin T) ιL ℂ) (lam : ℝ) : ℝ :=
   ‖Matrix.diagonal (fun l ↦ (s l : ℂ)) * (V * W - (1 : Matrix ιL ιL ℂ))‖ ^ 2 + lam * ‖W‖ ^ 2
@@ -402,7 +407,7 @@ theorem wrzfPrecoder_eq_arzfPrecoder_of_const_sing {ιL : Type*} [Fintype ιL] [
       arzfPrecoder V s (arzfBaselineRegParam (Fintype.card ιL) σ P) P := by
   rw [wrzfPrecoder_def, arzfPrecoder_def, wrzfMatrix_eq_arzfMatrix_of_const_sing V hs σ P]
 
-/-- Relation between ARZF and RZF (`\label{ARZF-RZF}`, `\eqref{ARZF-RZF}`):
+/-- Relation between ARZF and RZF (Theorem 2.9, Eq. (43)):
 `W_ARZF^0(V, s, λ) = W_RZF^0(S V, λ) S` when all `s l ≠ 0`. -/
 theorem arzfMatrix_eq_rzfMatrix_mul_diag {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     (V : Matrix ιL (Fin T) ℂ) {s : ιL → ℝ} (hs : ∀ l, s l ≠ 0) (lam : ℝ) :
@@ -447,7 +452,7 @@ theorem arzfMatrix_eq_rzfMatrix_mul_diag {ιL : Type*} [Fintype ιL] [DecidableE
     _ = arzfMatrix V s lam := by
         simp only [Matrix.mul_one, arzfMatrix_def]
 
-/-- Channel-decomposition form of Theorem 2.9 (`\eqref{ARZF-RZF}`): for `F = Ũ * H = S̃ * Ṽ`,
+/-- Channel-decomposition form of Theorem 2.9 (Eq. (43)): for `F = Ũ * H = S̃ * Ṽ`,
 `arzfMatrix Ṽ s̃ lam = rzfMatrix F lam * S̃`. -/
 theorem arzfMatrix_channel_eq_rzfMatrix_mul_truncSingMatrix {K T : ℕ} {R L : Fin K → ℕ}
     {H : ∀ k : Fin K, Matrix (Fin (R k)) (Fin T) ℂ}
@@ -566,7 +571,7 @@ theorem witness_rzfObjective_rzfMatrix_le
     (truncLeftUnitary witnessU witnessL_le_witnessR * rowStackChannel witnessH) W hlam
 
 /-- Theorem 2.7 instantiated on the concrete 2-user witness for the
-reduced channel `Ṽ` (`\eqref{J}`). -/
+reduced channel `Ṽ` (Eq. (33)). -/
 theorem witness_rzfObjective_rzfMatrix_V_le
     (W : Matrix (Fin 4) (Σ k, Fin (witnessL k)) ℂ) {lam : ℝ} (hlam : 0 < lam) :
     rzfObjective (truncRightSing witnessV witnessL_le_witnessR)
@@ -574,7 +579,7 @@ theorem witness_rzfObjective_rzfMatrix_V_le
       rzfObjective (truncRightSing witnessV witnessL_le_witnessR) W lam :=
   rzfObjective_rzfMatrix_le (truncRightSing witnessV witnessL_le_witnessR) W hlam
 
-/-- Transmit Wiener Filter optimality of RZF (`\eqref{prob_constr_opt}`) instantiated on the
+/-- Transmit Wiener Filter optimality of RZF (Eq. (35)) instantiated on the
 concrete 2-user witness. -/
 theorem witness_rzfPrecoder_wiener_optimal {σ P : ℝ} (hσ : 0 < σ) (hP : 0 < P) :
     let F : Matrix (Σ k, Fin (witnessL k)) (Fin 4) ℂ :=
@@ -593,7 +598,7 @@ theorem witness_rzfPrecoder_wiener_optimal {σ P : ℝ} (hσ : 0 < σ) (hP : 0 <
   rzfPrecoder_wiener_optimal witnessL_le_witnessR witness_isUserReducedSVD
     ⟨⟨0, 0⟩⟩ witness_truncSingVals_ne_zero hσ hP
 
-/-- Transmit Wiener Filter optimality of `W_RZF(Ṽ)` (Remark 4 `\eqref{prob_constr_opt}`)
+/-- Transmit Wiener Filter optimality of `W_RZF(Ṽ)` (Remark 4, Eq. (35))
 instantiated on the concrete 2-user witness. -/
 theorem witness_rzfPrecoder_reduced_channel_wiener_optimal {σ P : ℝ} (hσ : 0 < σ) (hP : 0 < P) :
     let V₀ : Matrix (Σ k, Fin (witnessL k)) (Fin 4) ℂ :=
@@ -648,7 +653,7 @@ theorem witness_arzfObjective_arzfMatrix_le
   arzfObjective_arzfMatrix_le (truncRightSing witnessV witnessL_le_witnessR)
     (fun kl ↦ witness_truncSingVals_ne_zero kl.1 kl.2) W hlam
 
-/-- Theorem 2.9 (`\eqref{ARZF-RZF}`) instantiated on the concrete 2-user witness. -/
+/-- Theorem 2.9 (Eq. (43)) instantiated on the concrete 2-user witness. -/
 theorem witness_arzfMatrix_channel_eq_rzfMatrix_mul_truncSingMatrix (lam : ℝ) :
     arzfMatrix (truncRightSing witnessV witnessL_le_witnessR)
         (fun kl ↦ truncSingVals witnessSing witnessL_le_witnessR kl.1 kl.2) lam =

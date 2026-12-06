@@ -3,14 +3,14 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin M. Smith and Margaret P. Chapman,
    "On Exponential Utility and Conditional Value-at-Risk as Risk-Averse Performance Criteria",
-   arXiv:2108.01771 (v1, 2021), https://arxiv.org/abs/2108.01771.
+   arXiv:2108.01771 (v2, 2023), https://arxiv.org/abs/2108.01771.
    Original paper copyright (c) 2021 Kevin M. Smith and Margaret P. Chapman, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors or copyright holders is implied. See README.md. -/
 
-public import Mathlib.Probability.Kernel.Composition.MapComap
+import Mathlib.Probability.Kernel.Composition.MapComap
 public import Papers.arxiv_2108_01771.ExpectedUtilityDP
 
 import Mathlib.Probability.Kernel.Composition.Comp
@@ -27,17 +27,17 @@ This module formalizes the augmented state-space framework for Conditional Value
 optimal control (Section II-B, Section III-B2 Steps 1–2, and Supplementary Material Proof of
 Theorem 1 Part 2) from Smith and Chapman (2021), arXiv:2108.01771:
 
-1. **Augmented Trajectory Space and Cost-to-Go** (`root.tex` line 552, `supp_material.tex` lines
-   105, 133, 149–152):
+1. **Augmented Trajectory Space and Cost-to-Go** (`main.tex` line 348, `supp_material.tex` lines
+   105, 108, 113–116):
    defines `AugTrajectory S A N := (Fin N → S × ℝ × A) × S × ℝ`, projection `augToTrajectory`,
    the forward-invariant target box `cvarStateSet M dBar` ($\mathcal{Z} = [-\bar{a}, \bar{a}]$),
    and forward invariance along trajectories initialized in $[0, \bar{a}]$.
-2. **History-Dependent Augmented Policies $\Pi$ and Markov Embedding** (`root.tex` lines 284, 553;
+2. **History-Dependent Augmented Policies $\Pi$ and Markov Embedding** (`main.tex` lines 213, 349;
    `supp_material.tex` line 106):
    defines `AugPolicy S A := ℕ → Kernel (S × ℝ) A`, `IsMeasurableAugPolicy`, the deterministic
    Markov embedding `toAugPolicy : Π' → Π`, and threshold-shift equivariance `shiftAugPolicy`.
 3. **Augmented Trajectory Probability Measures $P_{x, s}^\pi$** (`supp_material.tex`
-   `\eqref{keyprobabilitymeasure}`, lines 133–143):
+   Eq. (42), lines 108–118):
    constructs `augTrajFromEndKernel` and `augTrajMeasure` ($P_{x, s}^\pi$), proves recursive
    Lebesgue and Bochner expectation laws, proves `map_augToTrajectory_augTrajMeasure_toAugPolicy`
    and `map_augToTrajectory_augTrajMeasure_shiftAugPolicy`.
@@ -51,10 +51,10 @@ Theorem 1 Part 2) from Smith and Chapman (2021), arXiv:2108.01771:
 * `Papers.arxiv_2108_01771.AugPolicy`, `IsMeasurableAugPolicy`, `toAugPolicy`,
   `shiftAugPolicy`: history-dependent kernel policies $\Pi$, Markov policy embedding, and shifts.
 * `Papers.arxiv_2108_01771.augTrajFromEndKernel`, `augTrajMeasure`: augmented trajectory
-  Markov kernel and probability measure $P_{x, s}^\pi$ (`\eqref{keyprobabilitymeasure}`).
+  Markov kernel and probability measure $P_{x, s}^\pi$ (Eq. (42)).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal BigOperators
@@ -66,12 +66,13 @@ namespace Papers.arxiv_2108_01771
 section AugmentedTrajectory
 
 /-- Augmented trajectory sample space `(S × ℝ × A)^N × S × ℝ` containing
-`(S × \mathcal{Z} × A)^N × S × \mathcal{Z}` (`supp_material.tex` line 133). -/
+`(S × \mathcal{Z} × A)^N × S × \mathcal{Z}` (`supp_material.tex` line 108). -/
 abbrev AugTrajectory (S A : Type*) (N : ℕ) : Type _ :=
   (Fin N → S × ℝ × A) × S × ℝ
 
 /-- Canonical measurable equivalence splitting off the initial `(x₀, s₀, u₀)` triple of an
 `(k + 1)`-step augmented trajectory. -/
+@[expose]
 def augTrajSuccEquiv (S A : Type*) [MeasurableSpace S] [MeasurableSpace A] (k : ℕ) :
     AugTrajectory S A (k + 1) ≃ᵐ (S × ℝ × A) × AugTrajectory S A k where
   toFun ω := (ω.1 0, (Fin.tail ω.1, ω.2))
@@ -92,24 +93,22 @@ def augTrajSuccEquiv (S A : Type*) [MeasurableSpace S] [MeasurableSpace A] (k : 
 @[simp, grind =]
 theorem augTrajSuccEquiv_apply {S A : Type*} [MeasurableSpace S] [MeasurableSpace A]
     (k : ℕ) (ω : AugTrajectory S A (k + 1)) :
-    augTrajSuccEquiv S A k ω = (ω.1 0, (Fin.tail ω.1, ω.2)) :=
-  rfl
+    augTrajSuccEquiv S A k ω = (ω.1 0, (Fin.tail ω.1, ω.2)) := by rfl
 
 @[simp, grind =]
 theorem augTrajSuccEquiv_symm_apply {S A : Type*} [MeasurableSpace S] [MeasurableSpace A]
     (k : ℕ) (p : (S × ℝ × A) × AugTrajectory S A k) :
-    (augTrajSuccEquiv S A k).symm p = (Fin.cons p.1 p.2.1, p.2.2) :=
-  rfl
+    (augTrajSuccEquiv S A k).symm p = (Fin.cons p.1 p.2.1, p.2.2) := by rfl
 
 /-- Canonical projection forgetting the auxiliary cost-to-go coordinates $S_t$ to obtain a
 state-control trajectory in `Trajectory S A k`. -/
+@[expose]
 def augToTrajectory {S A : Type*} (k : ℕ) (ω : AugTrajectory S A k) : Trajectory S A k :=
   (fun t ↦ ((ω.1 t).1, (ω.1 t).2.2), ω.2.1)
 
 @[grind =]
 theorem augToTrajectory_def {S A : Type*} (k : ℕ) (ω : AugTrajectory S A k) :
-    augToTrajectory k ω = (fun t ↦ ((ω.1 t).1, (ω.1 t).2.2), ω.2.1) :=
-  rfl
+    augToTrajectory k ω = (fun t ↦ ((ω.1 t).1, (ω.1 t).2.2), ω.2.1) := by rfl
 
 /-- Borel measurability of `augToTrajectory k`. -/
 theorem measurable_augToTrajectory {S A : Type*} [MeasurableSpace S] [MeasurableSpace A] (k : ℕ) :
@@ -131,16 +130,15 @@ theorem augToTrajectory_symm {S A : Type*} [MeasurableSpace S] [MeasurableSpace 
 variable {S A D : Type*} [MeasurableSpace S] [MeasurableSpace A] [MeasurableSpace D]
 
 /-- Translated tail cost-to-go $Y_t := c_N'(x_N) + \sum_{i=t}^{N-1} c'(x_i, u_i)$ over the final
-`k = N - t` steps of an augmented trajectory (`supp_material.tex` lines 149–152). -/
+`k = N - t` steps of an augmented trajectory (`supp_material.tex` lines 113–116). -/
+@[expose]
 def ControlSystemModel.augTailCostToGo (M : ControlSystemModel S A D) (k : ℕ)
     (ω : AugTrajectory S A k) : ℝ :=
   M.tailTranslatedCost k (augToTrajectory k ω)
 
-@[simp, grind =]
 theorem ControlSystemModel.augTailCostToGo_def (M : ControlSystemModel S A D) (k : ℕ)
     (ω : AugTrajectory S A k) :
-    M.augTailCostToGo k ω = M.tailTranslatedCost k (augToTrajectory k ω) :=
-  rfl
+    M.augTailCostToGo k ω = M.tailTranslatedCost k (augToTrajectory k ω) := by rfl
 
 /-- Decomposition of `augTailCostToGo (k + 1)` along `(augTrajSuccEquiv S A k).symm`. -/
 theorem ControlSystemModel.augTailCostToGo_succ (M : ControlSystemModel S A D)
@@ -151,27 +149,26 @@ theorem ControlSystemModel.augTailCostToGo_succ (M : ControlSystemModel S A D)
   rfl
 
 /-- Translated cumulative cost $Z'$ evaluated on an augmented trajectory
-(`root.tex` eq. (2), line 280; `supp_material.tex` line 161). -/
+(`main.tex` Eq. (4), line 208; `supp_material.tex` line 102). -/
+@[expose]
 def ControlSystemModel.augTranslatedCumulativeCost (M : ControlSystemModel S A D)
     (ω : AugTrajectory S A M.horizon) : ℝ :=
   M.translatedCumulativeCost (augToTrajectory M.horizon ω)
 
-@[simp, grind =]
 theorem ControlSystemModel.augTranslatedCumulativeCost_def (M : ControlSystemModel S A D)
     (ω : AugTrajectory S A M.horizon) :
-    M.augTranslatedCumulativeCost ω = M.translatedCumulativeCost (augToTrajectory M.horizon ω) :=
-  rfl
+    M.augTranslatedCumulativeCost ω =
+      M.translatedCumulativeCost (augToTrajectory M.horizon ω) := by rfl
 
-/-- Cumulative cost $Z$ evaluated on an augmented trajectory (`root.tex` eq. (1), line 276). -/
+/-- Cumulative cost $Z$ evaluated on an augmented trajectory (`main.tex` Eq. (3), line 204). -/
+@[expose]
 def ControlSystemModel.augCumulativeCost (M : ControlSystemModel S A D)
     (ω : AugTrajectory S A M.horizon) : ℝ :=
   M.cumulativeCost (augToTrajectory M.horizon ω)
 
-@[simp, grind =]
 theorem ControlSystemModel.augCumulativeCost_def (M : ControlSystemModel S A D)
     (ω : AugTrajectory S A M.horizon) :
-    M.augCumulativeCost ω = M.cumulativeCost (augToTrajectory M.horizon ω) :=
-  rfl
+    M.augCumulativeCost ω = M.cumulativeCost (augToTrajectory M.horizon ω) := by rfl
 
 /-- Identity $Z = \underline{b} + Z'$ on augmented trajectories. -/
 theorem ControlSystemModel.augCumulativeCost_eq (M : ControlSystemModel S A D)
@@ -217,21 +214,21 @@ theorem ControlSystemModel.augCumulativeCost_bounds (M : ControlSystemModel S A 
   ⟨M.cumCostLowerBound_le_cumulativeCost _, M.cumulativeCost_le hM _⟩
 
 /-- Compact target interval $\mathcal{Z} := [-\bar{a}, \bar{a}] \subseteq \mathbb{R}$ for the
-auxiliary cost-to-go state $S_t$ (`root.tex` line 552, `supp_material.tex` line 105). -/
+auxiliary cost-to-go state $S_t$ (`main.tex` line 348, `supp_material.tex` line 105). -/
+@[expose]
 def ControlSystemModel.cvarStateSet (M : ControlSystemModel S A D) (dBar : ℝ) : Set ℝ :=
   Set.Icc (-M.cumCostSpan dBar) (M.cumCostSpan dBar)
 
-@[simp, grind =]
 theorem ControlSystemModel.cvarStateSet_def (M : ControlSystemModel S A D) (dBar : ℝ) :
-    M.cvarStateSet dBar = Set.Icc (-M.cumCostSpan dBar) (M.cumCostSpan dBar) :=
-  rfl
+    M.cvarStateSet dBar = Set.Icc (-M.cumCostSpan dBar) (M.cumCostSpan dBar) := by rfl
 
 /-- Compactness of $\mathcal{Z} = [-\bar{a}, \bar{a}]$. -/
 theorem ControlSystemModel.isCompact_cvarStateSet (M : ControlSystemModel S A D) (dBar : ℝ) :
-    IsCompact (M.cvarStateSet dBar) :=
-  isCompact_Icc
+    IsCompact (M.cvarStateSet dBar) := by
+  rw [M.cvarStateSet_def]
+  exact isCompact_Icc
 
-/-- Forward invariance of $\mathcal{Z} = [-\bar{a}, \bar{a}]$ (`root.tex` lines 552, 619):
+/-- Forward invariance of $\mathcal{Z} = [-\bar{a}, \bar{a}]$ (`main.tex` lines 348, 395):
 starting from $s_0 \in [0, \bar{a}]$ and subtracting any sequence of $t \le N$ translated stage
 costs $c'(x_i, u_i)$ yields $s_t = s_0 - \sum_{i < t} c'(x_i, u_i) \in [-\bar{a}, \bar{a}]$. -/
 theorem ControlSystemModel.cvarState_mem_cvarStateSet_of_init_Icc (M : ControlSystemModel S A D)
@@ -262,18 +259,18 @@ end AugmentedTrajectory
 section AugmentedPolicyAndMeasure
 
 /-- History-dependent stochastic policies $\pi = (\pi_0, \pi_1, \dots)$ acting on the augmented
-state $(X_t, S_t) \in S \times \mathbb{R}$ (`root.tex` lines 284, 553; `supp_material.tex`
+state $(X_t, S_t) \in S \times \mathbb{R}$ (`main.tex` lines 213, 349; `supp_material.tex`
 line 106). -/
 abbrev AugPolicy (S A : Type*) [MeasurableSpace S] [MeasurableSpace A] : Type _ :=
   ℕ → Kernel (S × ℝ) A
 
 /-- Class $\Pi$ of Borel-measurable stochastic kernel policies on horizon $N$: each
 $\pi_t(\cdot \mid x_t, s_t)$ is a Markov kernel on $A$ given $S \times \mathbb{R}$ for $t < N$. -/
+@[expose]
 def IsMeasurableAugPolicy {S A : Type*} [MeasurableSpace S] [MeasurableSpace A]
     (N : ℕ) (π : AugPolicy S A) : Prop :=
   ∀ t < N, IsMarkovKernel (π t)
 
-@[simp, grind =]
 theorem isMeasurableAugPolicy_iff {S A : Type*} [MeasurableSpace S] [MeasurableSpace A]
     (N : ℕ) (π : AugPolicy S A) :
     IsMeasurableAugPolicy N π ↔ ∀ t < N, IsMarkovKernel (π t) :=
@@ -289,7 +286,8 @@ variable {S A D : Type*} [MeasurableSpace S] [MeasurableSpace A] [MeasurableSpac
 
 /-- Embedding $\Pi' \hookrightarrow \Pi$ realizing a deterministic Borel-measurable Markov policy
 $\mu \in \Pi'$ as a Dirac stochastic kernel on $S \times \mathbb{R}$ ignoring the threshold
-coordinate (`root.tex` lines 284, 646). -/
+coordinate (`main.tex` lines 213, 415). -/
+@[expose]
 noncomputable def toAugPolicy (M : ControlSystemModel S A D) [Nonempty A]
     (μ : MarkovPolicy S A) (hμ : IsMeasurableMarkovPolicy M.horizon μ) : AugPolicy S A :=
   fun t ↦
@@ -301,7 +299,7 @@ noncomputable def toAugPolicy (M : ControlSystemModel S A D) [Nonempty A]
 theorem isMeasurableAugPolicy_toAugPolicy (M : ControlSystemModel S A D) [Nonempty A]
     (μ : MarkovPolicy S A) (hμ : IsMeasurableMarkovPolicy M.horizon μ) :
     IsMeasurableAugPolicy M.horizon (toAugPolicy M μ hμ) := by
-  intro t ht
+  intro t (ht : t < M.horizon)
   simp only [toAugPolicy, ht, ↓reduceDIte]
   infer_instance
 
@@ -310,19 +308,19 @@ theorem toAugPolicy_apply_of_lt (M : ControlSystemModel S A D) [Nonempty A]
     (μ : MarkovPolicy S A) (hμ : IsMeasurableMarkovPolicy M.horizon μ)
     {t : ℕ} (ht : t < M.horizon) (x : S) (s : ℝ) :
     toAugPolicy M μ hμ t (x, s) = Measure.dirac (μ t x) := by
-  simp only [toAugPolicy, ht, ↓reduceDIte]
+  simp only [toAugPolicy, (ht : t < M.horizon), ↓reduceDIte]
   exact Kernel.deterministic_apply ((hμ t ht).comp measurable_fst) (x, s)
 
 /-- Threshold-coordinate shift $(\mathrm{shiftAugPolicy}\,\Delta\,\pi)_t(\cdot \mid x, r) :=
 \pi_t(\cdot \mid x, r - \Delta)$ on `AugPolicy S A`. -/
+@[expose]
 noncomputable def shiftAugPolicy (Δ : ℝ) (π : AugPolicy S A) : AugPolicy S A :=
   fun t ↦ (π t).comap (fun q : S × ℝ ↦ (q.1, q.2 - Δ))
     (measurable_fst.prodMk (measurable_snd.sub measurable_const))
 
 @[simp]
 theorem shiftAugPolicy_apply (Δ : ℝ) (π : AugPolicy S A) (t : ℕ) (x : S) (s : ℝ) :
-    shiftAugPolicy Δ π t (x, s) = π t (x, s - Δ) :=
-  rfl
+    shiftAugPolicy Δ π t (x, s) = π t (x, s - Δ) := by rfl
 
 /-- Threshold shift on policies preserves `IsMeasurableAugPolicy N`. -/
 theorem isMeasurableAugPolicy_shiftAugPolicy {N : ℕ} (Δ : ℝ) {π : AugPolicy S A}
@@ -333,6 +331,7 @@ theorem isMeasurableAugPolicy_shiftAugPolicy {N : ℕ} (Δ : ℝ) {π : AugPolic
 
 /-- Threshold-coordinate shift $\omega \mapsto ((x_t, s_t + \Delta, u_t)_t, (x_N, s_N + \Delta))$
 on `AugTrajectory S A k`. -/
+@[expose]
 def shiftAugTraj (Δ : ℝ) (k : ℕ) (ω : AugTrajectory S A k) : AugTrajectory S A k :=
   (fun t ↦ ((ω.1 t).1, (ω.1 t).2.1 + Δ, (ω.1 t).2.2), (ω.2.1, ω.2.2 + Δ))
 
@@ -348,8 +347,7 @@ theorem measurable_shiftAugTraj (Δ : ℝ) (k : ℕ) :
 omit [MeasurableSpace S] [MeasurableSpace A] in
 @[simp]
 theorem augToTrajectory_shiftAugTraj (Δ : ℝ) (k : ℕ) (ω : AugTrajectory S A k) :
-    augToTrajectory k (shiftAugTraj Δ k ω) = augToTrajectory k ω :=
-  rfl
+    augToTrajectory k (shiftAugTraj Δ k ω) = augToTrajectory k ω := by rfl
 
 theorem shiftAugTraj_symm (Δ : ℝ) (k : ℕ) (x : S) (s : ℝ) (u : A) (ω' : AugTrajectory S A k) :
     shiftAugTraj Δ (k + 1) ((augTrajSuccEquiv S A k).symm ((x, s, u), ω')) =
@@ -359,8 +357,9 @@ theorem shiftAugTraj_symm (Δ : ℝ) (k : ℕ) (x : S) (s : ℝ) (u : A) (ω' : 
   · simp [shiftAugTraj, augTrajSuccEquiv_symm_apply]
 
 /-- One-step augmented-state Markov kernel mapping `((x, s), u)` to the distribution of
-`(f(x, u, W), s - c'(x, u))` under `W ~ p(· | x, u)` (`root.tex` line 552, `supp_material.tex`
-line 140). -/
+`(f(x, u, W), s - c'(x, u))` under `W ~ p(· | x, u)` (`main.tex` line 348, `supp_material.tex`
+line 115). -/
+@[expose]
 noncomputable def ControlSystemModel.augNextStateKernel (M : ControlSystemModel S A D) :
     Kernel ((S × ℝ) × A) (S × ℝ) where
   toFun q := (M.disturbanceKernel (q.1.1, q.2)).map
@@ -400,8 +399,7 @@ theorem ControlSystemModel.augNextStateKernel_apply (M : ControlSystemModel S A 
     (x : S) (s : ℝ) (u : A) :
     M.augNextStateKernel ((x, s), u) =
       (M.disturbanceKernel (x, u)).map
-        (fun w ↦ (M.dynamics x u w, s - M.translatedStageCost x u)) :=
-  rfl
+        (fun w ↦ (M.dynamics x u w, s - M.translatedStageCost x u)) := by rfl
 
 instance ControlSystemModel.isMarkovKernel_augNextStateKernel (M : ControlSystemModel S A D) :
     IsMarkovKernel M.augNextStateKernel where
@@ -413,6 +411,7 @@ instance ControlSystemModel.isMarkovKernel_augNextStateKernel (M : ControlSystem
 
 /-- One-step augmented trajectory Markov kernel lifting a tail kernel `K_tail` through a policy
 kernel `μ : Kernel (S × ℝ) A` and disturbance kernel `M.augNextStateKernel`. -/
+@[expose]
 noncomputable def augTrajStepKernel (M : ControlSystemModel S A D) (μ : Kernel (S × ℝ) A)
     [IsMarkovKernel μ] {k : ℕ} (K_tail : Kernel (S × ℝ) (AugTrajectory S A k))
     [IsMarkovKernel K_tail] :
@@ -443,6 +442,7 @@ noncomputable def augTrajStepKernel (M : ControlSystemModel S A D) (μ : Kernel 
 
 /-- Inductive Markov kernel bundle constructing the last `k ≤ M.horizon` steps of an augmented
 policy trajectory kernel together with its `IsMarkovKernel` proof. -/
+@[expose]
 noncomputable def augTrajFromEndBundle (M : ControlSystemModel S A D)
     (π : AugPolicy S A) (hπ : IsMeasurableAugPolicy M.horizon π) :
     (k : ℕ) → k ≤ M.horizon →
@@ -460,6 +460,7 @@ noncomputable def augTrajFromEndBundle (M : ControlSystemModel S A D)
 
 /-- Augmented trajectory Markov kernel `(x, s) ↦ P_{x, s}^\pi` on the final `k ≤ N` time steps
 under policy `π ∈ Π`. -/
+@[expose]
 noncomputable def augTrajFromEndKernel (M : ControlSystemModel S A D)
     (π : AugPolicy S A) (hπ : IsMeasurableAugPolicy M.horizon π)
     (k : ℕ) (hk : k ≤ M.horizon) : Kernel (S × ℝ) (AugTrajectory S A k) :=
@@ -472,8 +473,9 @@ instance isMarkovKernel_augTrajFromEndKernel (M : ControlSystemModel S A D)
   (augTrajFromEndBundle M π hπ k hk).2
 
 /-- Augmented trajectory probability measure `P_{x, s}^\pi` on
-`((S × ℝ × A)^N × S × ℝ, \mathcal{B}_{\Omega})` (`supp_material.tex`, eq.
-`\eqref{keyprobabilitymeasure}`, lines 138–143). -/
+`((S × ℝ × A)^N × S × ℝ, \mathcal{B}_{\Omega})` (`supp_material.tex`, Eq. (42),
+lines 113–116). -/
+@[expose]
 noncomputable def augTrajMeasure (M : ControlSystemModel S A D)
     (π : AugPolicy S A) (hπ : IsMeasurableAugPolicy M.horizon π) (x : S) (s : ℝ) :
     Measure (AugTrajectory S A M.horizon) :=
@@ -512,7 +514,7 @@ private theorem lintegral_augTrajStepKernel (M : ControlSystemModel S A D)
   exact MeasureTheory.lintegral_map hψ.lintegral_kernel hm
 
 /-- Recursive one-step Lebesgue integral formula for `augTrajFromEndKernel`
-(`supp_material.tex`, `\eqref{keyprobabilitymeasure}`). -/
+(`supp_material.tex`, Eq. (42), lines 113–116). -/
 theorem lintegral_augTrajFromEndKernel_succ (M : ControlSystemModel S A D)
     (π : AugPolicy S A) (hπ : IsMeasurableAugPolicy M.horizon π)
     {k : ℕ} (hk : k + 1 ≤ M.horizon)
@@ -536,8 +538,11 @@ theorem lintegral_augTrajFromEndKernel_zero (M : ControlSystemModel S A D)
     {g : AugTrajectory S A 0 → ℝ≥0∞} (hg : Measurable g) (x : S) (s : ℝ) :
     ∫⁻ ω, g ω ∂(augTrajFromEndKernel M π hπ 0 (Nat.zero_le _) (x, s)) =
       g (Fin.elim0, (x, s)) := by
-  dsimp only [augTrajFromEndKernel, augTrajFromEndBundle]
-  rw [Kernel.deterministic_apply, lintegral_dirac' _ hg]
+  rw [show augTrajFromEndKernel M π hπ 0 (Nat.zero_le _) (x, s) =
+      Measure.dirac (Fin.elim0, (x, s)) by
+    dsimp only [augTrajFromEndKernel, augTrajFromEndBundle]
+    rw [Kernel.deterministic_apply]]
+  exact lintegral_dirac' _ hg
 
 private theorem integral_augTrajStepKernel (M : ControlSystemModel S A D)
     (μ : Kernel (S × ℝ) A) [IsMarkovKernel μ] {k : ℕ}
@@ -580,7 +585,7 @@ private theorem integral_augTrajStepKernel (M : ControlSystemModel S A D)
   exact integral_map hm.aemeasurable h_inner_meas.aestronglyMeasurable
 
 /-- Recursive one-step Bochner integral formula for bounded measurable functionals under
-`augTrajFromEndKernel` (`supp_material.tex` line 173). -/
+`augTrajFromEndKernel` (`supp_material.tex` lines 113–116). -/
 theorem integral_augTrajFromEndKernel_succ (M : ControlSystemModel S A D)
     (π : AugPolicy S A) (hπ : IsMeasurableAugPolicy M.horizon π)
     {k : ℕ} (hk : k + 1 ≤ M.horizon)
@@ -605,7 +610,9 @@ theorem integral_augTrajFromEndKernel_zero (M : ControlSystemModel S A D)
     {g : AugTrajectory S A 0 → ℝ} (hg : Measurable g) (x : S) (s : ℝ) :
     ∫ ω, g ω ∂(augTrajFromEndKernel M π hπ 0 (Nat.zero_le _) (x, s)) =
       g (Fin.elim0, (x, s)) := by
-  dsimp only [augTrajFromEndKernel, augTrajFromEndBundle]
+  rw [show augTrajFromEndKernel M π hπ 0 (Nat.zero_le _) =
+      Kernel.deterministic (fun q : S × ℝ ↦ ((Fin.elim0 : Fin 0 → S × ℝ × A), q))
+        (measurable_const.prodMk measurable_id) from rfl]
   exact Kernel.integral_deterministic' _ hg.stronglyMeasurable
 
 private theorem lintegral_markovTrajStepKernel (M : ControlSystemModel S A D)

@@ -25,28 +25,27 @@ import Mathlib.Probability.Independence.InfinitePi
 This module formalizes three genuine-carrier counterexamples on $\mathbb{R}^1$ over complete
 probability spaces showing why uniform lower dominance in $t$, continuity on $\mathcal{S}$, and
 mutual independence of $(w_t)_{t \in \mathbb{N}}$ are necessary in Lemma 1
-(`\label{lem:invariance_sto_system}`, Section II.A, lines 331–368) and Appendix A
-(`\label{sec:appendix_proof}`, lines 1450–1473) of Silun Zhang, Thomas Ohlson Timoudas, and
-Munther Dahleh, *"Network Consensus with Privacy: A Secret Sharing Method"* (`arXiv:2103.03432v1`),
-under standard Lean axioms.
+(Section II.A, `privacy.tex:331–368`) and Appendix A (`privacy.tex:1450–1473`) of Silun Zhang,
+Thomas Ohlson Timoudas, and Munther Dahleh, *"Network Consensus with Privacy: A Secret Sharing
+Method"* (`arXiv:2103.03432v1`), under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2103.03432».decayLyapunov`, `Papers.«arxiv-2103.03432».idStep`,
-  `Papers.«arxiv-2103.03432».lemma1_counterexample_time_varying_decay`: counterexample on
+* `Papers.arxiv_2103_03432.decayLyapunov`, `Papers.arxiv_2103_03432.idStep`,
+  `Papers.arxiv_2103_03432.lemma1_counterexample_time_varying_decay`: counterexample on
   $\mathcal{S} = \mathbb{R}^1$ with complete Dirac measure $\delta_{()}$ showing that radial
   unboundedness at each fixed $t \in \mathbb{N}$ without uniform lower dominance in $t$ is
   insufficient for convergence to `lyapunovTargetSet`.
-* `Papers.«arxiv-2103.03432».discStep`, `Papers.«arxiv-2103.03432».discLyapunov`,
-  `Papers.«arxiv-2103.03432».lemma1_counterexample_discontinuous_borel`: counterexample on
+* `Papers.arxiv_2103_03432.discStep`, `Papers.arxiv_2103_03432.discLyapunov`,
+  `Papers.arxiv_2103_03432.lemma1_counterexample_discontinuous_borel`: counterexample on
   $\mathcal{S} = \mathbb{R}^1$ with complete Dirac measure $\delta_{()}$ showing that Borel
   measurability without continuity on $\mathcal{S}$ is insufficient even for a time-invariant
   radially unbounded Lyapunov function.
-* `Papers.«arxiv-2103.03432».pairBitPMF`, `Papers.«arxiv-2103.03432».PairwiseSampleBase`,
-  `Papers.«arxiv-2103.03432».pairwiseBaseMeasure`, `Papers.«arxiv-2103.03432».PairwiseSampleSpace`,
-  `Papers.«arxiv-2103.03432».pairwiseSampleMeasure`, `Papers.«arxiv-2103.03432».blockBitSelector`,
-  `Papers.«arxiv-2103.03432».pairwiseNoise`, `Papers.«arxiv-2103.03432».pairwiseStep`,
-  `Papers.«arxiv-2103.03432».lemma1_counterexample_pairwise_indep`: counterexample on
+* `Papers.arxiv_2103_03432.pairBitPMF`, `Papers.arxiv_2103_03432.PairwiseSampleBase`,
+  `Papers.arxiv_2103_03432.pairwiseBaseMeasure`, `Papers.arxiv_2103_03432.PairwiseSampleSpace`,
+  `Papers.arxiv_2103_03432.pairwiseSampleMeasure`, `Papers.arxiv_2103_03432.blockBitSelector`,
+  `Papers.arxiv_2103_03432.pairwiseNoise`, `Papers.arxiv_2103_03432.pairwiseStep`,
+  `Papers.arxiv_2103_03432.lemma1_counterexample_pairwise_indep`: counterexample on
   $\mathcal{S} = \mathbb{R}^1$ over the completed infinite-product probability space
   `pairwiseSampleMeasure` showing that pairwise independence of $(w_t)_{t \in \mathbb{N}}$ is
   insufficient even for a smooth time-invariant radially unbounded Lyapunov function.

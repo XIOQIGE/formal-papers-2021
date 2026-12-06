@@ -68,7 +68,7 @@ the exponential argument) is corrected via `coprimeIntervalExpSum_eq_sum_divisor
 in `Papers/arxiv_2104_00216/Errata.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_00216
 

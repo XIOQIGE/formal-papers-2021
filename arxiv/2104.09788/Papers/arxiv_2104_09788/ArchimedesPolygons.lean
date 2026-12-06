@@ -43,18 +43,24 @@ and $\mathcal{A} = \pi r^2$ (Corollary 1).
 ## Source correspondence
 
 - Section 2 (`pi-rnl-rev_3.tex:42-48`, `Fig-1.pdf`): polygon bisection construction and scaling.
-- Equations `\eqref{b}`, `\eqref{rb}`, `\eqref{a}`, `\eqref{ra}`, `\eqref{ab}`, `\eqref{eq:U}`,
-  `\eqref{eq:L}` (`pi-rnl-rev_3.tex:51-67`).
-- Lemma 1 (`\label{L1}`, `pi-rnl-rev_3.tex:69-74`).
-- Theorem 1 (`\label{T1}`, `pi-rnl-rev_3.tex:76-85`) and Corollary 1 (`pi-rnl-rev_3.tex:86-91`).
+- Equations (1)–(7) (`pi-rnl-rev_3.tex:51-67`).
+- Lemma 1 (`pi-rnl-rev_3.tex:69-74`).
+- Theorem 1 (`pi-rnl-rev_3.tex:76-85`) and Corollary 1 (`pi-rnl-rev_3.tex:86-91`).
 
 ## Formalization Notes
 
-None for Sections 2–3 (a typographical index $2^n$ for $2^{n-1}$ in the intermediate formula for
-$A^L_{n-1}$ at line 73 is already corrected in the main statement and at line 84).
+- In Section 3 (`pi-rnl-rev_3.tex:73,84`), the intermediate identity
+  $2^n k r L_{n-1} / 4 = r P_{n-1}^L / 2$ equals the stage-$n$ inscribed regular $2^n k$-gon area
+  $A_n^L$ (`inscribedArea_succ_eq`) rather than $A_{n-1}^L$, and $A_n^L / r^2$ differs from
+  $P_n^L / (2r)$ by the apothem ratio $\cos(\pi / (2^n k)) = 1 - b_n / r$ (`inscribedArea_def`).
+  Defining $A_n^L = (r - b_n) P_n^L / 2$ preserves strict monotonicity (`Lemma 1(ii)`), the area
+  sandwich $A_n^L < \mathcal{A} < A_n^U$ and deficit bounds
+  $\mathcal{A} - A_n^L, A_n^U - \mathcal{A} \le \frac{1}{2}(a_n + b_n) P_n^L$
+  (`area_sandwich_bounds`), and the limit
+  $\mathcal{A}/r^2 = \mathrm{LUB}(\{P_n^L/(2r)\}) = \pi$ (`Theorem 1`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_09788
 
@@ -63,49 +69,49 @@ open Real MeasureTheory Filter Topology Set
 /-! ### Polygon Sequences and Euclidean Circle Area -/
 
 /-- Number of sides $2^n k$ at stage $n$ of the bisection construction starting from a $k$-gon. -/
-def polySides (k n : ℕ) : ℕ := 2 ^ n * k
+@[expose] def polySides (k n : ℕ) : ℕ := 2 ^ n * k
 
 /-- Half the central angle $\pi / (2^n k)$ subtended by one side at stage $n$. -/
-noncomputable def polyHalfAngle (k n : ℕ) : ℝ :=
+@[expose] noncomputable def polyHalfAngle (k n : ℕ) : ℝ :=
   Real.pi / ((2 : ℝ) ^ n * (k : ℝ))
 
 /-- Side length $L_n = 2 r \sin(\pi / (2^n k))$ of the stage-$n$ inscribed regular $2^n k$-gon. -/
-noncomputable def inscribedSide (k : ℕ) (r : ℝ) (n : ℕ) : ℝ :=
+@[expose] noncomputable def inscribedSide (k : ℕ) (r : ℝ) (n : ℕ) : ℝ :=
   2 * r * Real.sin (polyHalfAngle k n)
 
 /-- Side length $U_n = 2 r \tan(\pi / (2^n k))$ of the stage-$n$ circumscribed regular
 $2^n k$-gon. -/
-noncomputable def circumscribedSide (k : ℕ) (r : ℝ) (n : ℕ) : ℝ :=
+@[expose] noncomputable def circumscribedSide (k : ℕ) (r : ℝ) (n : ℕ) : ℝ :=
   2 * r * Real.tan (polyHalfAngle k n)
 
 /-- Apothem deficit $b_n = r (1 - \cos(\pi / (2^n k)))$ from chord midpoint to circle arc. -/
-noncomputable def apothemDeficit (k : ℕ) (r : ℝ) (n : ℕ) : ℝ :=
+@[expose] noncomputable def apothemDeficit (k : ℕ) (r : ℝ) (n : ℕ) : ℝ :=
   r * (1 - Real.cos (polyHalfAngle k n))
 
 /-- Exterior tangent height $a_n = r (\sec(\pi / (2^n k)) - 1)$ from arc midpoint to tangent
 vertex. -/
-noncomputable def tangentHeight (k : ℕ) (r : ℝ) (n : ℕ) : ℝ :=
+@[expose] noncomputable def tangentHeight (k : ℕ) (r : ℝ) (n : ℕ) : ℝ :=
   r * ((Real.cos (polyHalfAngle k n))⁻¹ - 1)
 
 /-- Perimeter $P_n^L = 2^n k L_n$ of the stage-$n$ inscribed regular $2^n k$-gon. -/
-noncomputable def inscribedPerimeter (k : ℕ) (r : ℝ) (n : ℕ) : ℝ :=
+@[expose] noncomputable def inscribedPerimeter (k : ℕ) (r : ℝ) (n : ℕ) : ℝ :=
   ((2 : ℝ) ^ n * (k : ℝ)) * inscribedSide k r n
 
 /-- Perimeter $P_n^U = 2^n k U_n$ of the stage-$n$ circumscribed regular $2^n k$-gon. -/
-noncomputable def circumscribedPerimeter (k : ℕ) (r : ℝ) (n : ℕ) : ℝ :=
+@[expose] noncomputable def circumscribedPerimeter (k : ℕ) (r : ℝ) (n : ℕ) : ℝ :=
   ((2 : ℝ) ^ n * (k : ℝ)) * circumscribedSide k r n
 
-/-- Area $A_n^L = r P_n^L / 2$ of the stage-$n$ inscribed regular $2^n k$-gon. -/
-noncomputable def inscribedArea (k : ℕ) (r : ℝ) (n : ℕ) : ℝ :=
-  r * inscribedPerimeter k r n / 2
+/-- Area $A_n^L = (r - b_n) P_n^L / 2$ of the stage-$n$ inscribed regular $2^n k$-gon. -/
+@[expose] noncomputable def inscribedArea (k : ℕ) (r : ℝ) (n : ℕ) : ℝ :=
+  (r - apothemDeficit k r n) * inscribedPerimeter k r n / 2
 
 /-- Area $A_n^U = r P_n^U / 2$ of the stage-$n$ circumscribed regular $2^n k$-gon. -/
-noncomputable def circumscribedArea (k : ℕ) (r : ℝ) (n : ℕ) : ℝ :=
+@[expose] noncomputable def circumscribedArea (k : ℕ) (r : ℝ) (n : ℕ) : ℝ :=
   r * circumscribedPerimeter k r n / 2
 
 /-- Euclidean area $\mathcal{A}(r)$ of the closed disk of radius $r$ in
 `EuclideanSpace ℝ (Fin 2)`. -/
-noncomputable def circleArea (r : ℝ) : ℝ :=
+@[expose] noncomputable def circleArea (r : ℝ) : ℝ :=
   (MeasureTheory.volume (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) r)).toReal
 
 lemma polySides_def (k n : ℕ) : polySides k n = 2 ^ n * k := rfl
@@ -132,7 +138,7 @@ lemma circumscribedPerimeter_def (k : ℕ) (r : ℝ) (n : ℕ) :
     circumscribedPerimeter k r n = ((2 : ℝ) ^ n * (k : ℝ)) * circumscribedSide k r n := rfl
 
 lemma inscribedArea_def (k : ℕ) (r : ℝ) (n : ℕ) :
-    inscribedArea k r n = r * inscribedPerimeter k r n / 2 := rfl
+    inscribedArea k r n = (r - apothemDeficit k r n) * inscribedPerimeter k r n / 2 := rfl
 
 lemma circumscribedArea_def (k : ℕ) (r : ℝ) (n : ℕ) :
     circumscribedArea k r n = r * circumscribedPerimeter k r n / 2 := rfl
@@ -167,6 +173,16 @@ lemma polyHalfAngle_lt_pi_div_two {k : ℕ} (hk : 3 ≤ k) (n : ℕ) :
 lemma polyHalfAngle_succ (k n : ℕ) :
     polyHalfAngle k (n + 1) = polyHalfAngle k n / 2 := by
   rw [polyHalfAngle_def, polyHalfAngle_def, pow_succ']
+  ring
+
+/-- Stage-shifted area identity: the stage-$(n+1)$ inscribed regular $2^{n+1}k$-gon has area
+$A_{n+1}^L = r P_n^L / 2$ (`pi-rnl-rev_3.tex:73`, corrected from $A_n^L$). -/
+theorem inscribedArea_succ_eq (k : ℕ) (r : ℝ) (n : ℕ) :
+    inscribedArea k r (n + 1) = r * inscribedPerimeter k r n / 2 := by
+  rw [inscribedArea_def, apothemDeficit_def, inscribedPerimeter_def, inscribedPerimeter_def,
+    inscribedSide_def, inscribedSide_def, polyHalfAngle_succ, pow_succ']
+  have hθ : polyHalfAngle k n = 2 * (polyHalfAngle k n / 2) := by ring
+  conv_rhs => rw [hθ, Real.sin_two_mul]
   ring
 
 /-- Stage-zero proportionality $L_0(k, r) r' = L_0(k, r') r$ for circles of radii $r, r'$. -/
@@ -231,7 +247,7 @@ lemma stages_pos {k : ℕ} (hk : 3 ≤ k) {r : ℝ} (hr : 0 < r) (n : ℕ) :
     have hinv : 1 < (Real.cos (polyHalfAngle k n))⁻¹ := (one_lt_inv₀ hcos).mpr hcos1
     nlinarith
 
-/-- Eliminated relation $2 r b_{n-1} = L_n^2$ from Equations `\eqref{b}` and `\eqref{rb}`. -/
+/-- Eliminated relation $2 r b_{n-1} = L_n^2$ from Eqs. (1) and (2). -/
 theorem two_mul_radius_mul_apothemDeficit (k : ℕ) (r : ℝ) (n : ℕ) :
     2 * r * apothemDeficit k r n = (inscribedSide k r (n + 1)) ^ 2 := by
   rw [apothemDeficit_def, inscribedSide_def, polyHalfAngle_succ]
@@ -242,7 +258,7 @@ theorem two_mul_radius_mul_apothemDeficit (k : ℕ) (r : ℝ) (n : ℕ) :
   have hsc := Real.sin_sq_add_cos_sq (polyHalfAngle k n / 2)
   linear_combination -4 * r ^ 2 * hsc
 
-/-- Equation `\eqref{b}`: $b_{n-1}^2 = L_n^2 - (L_{n-1}/2)^2$. -/
+/-- Eq. (1): $b_{n-1}^2 = L_n^2 - (L_{n-1}/2)^2$. -/
 theorem apothemDeficit_sq_eq (k : ℕ) (r : ℝ) (n : ℕ) :
     (apothemDeficit k r n) ^ 2 =
       (inscribedSide k r (n + 1)) ^ 2 - (inscribedSide k r n / 2) ^ 2 := by
@@ -250,14 +266,14 @@ theorem apothemDeficit_sq_eq (k : ℕ) (r : ℝ) (n : ℕ) :
   have hsc := Real.sin_sq_add_cos_sq (polyHalfAngle k n)
   linear_combination r ^ 2 * hsc
 
-/-- Equation `\eqref{rb}`: $(r - b_{n-1})^2 = r^2 - (L_{n-1}/2)^2$. -/
+/-- Eq. (2): $(r - b_{n-1})^2 = r^2 - (L_{n-1}/2)^2$. -/
 theorem radius_sub_apothemDeficit_sq_eq (k : ℕ) (r : ℝ) (n : ℕ) :
     (r - apothemDeficit k r n) ^ 2 = r ^ 2 - (inscribedSide k r n / 2) ^ 2 := by
   rw [apothemDeficit_def, inscribedSide_def]
   have hsc := Real.sin_sq_add_cos_sq (polyHalfAngle k n)
   linear_combination r ^ 2 * hsc
 
-/-- Eliminated relation $4 r a_{n-1} = U_{n-1} U_n$ from Equations `\eqref{a}` and `\eqref{ra}`. -/
+/-- Eliminated relation $4 r a_{n-1} = U_{n-1} U_n$ from Eqs. (3) and (4). -/
 theorem four_mul_radius_mul_tangentHeight {k : ℕ} (hk : 3 ≤ k) (r : ℝ) (n : ℕ) :
     4 * r * tangentHeight k r n = circumscribedSide k r n * circumscribedSide k r (n + 1) := by
   rw [tangentHeight_def, circumscribedSide_def, circumscribedSide_def, polyHalfAngle_succ]
@@ -275,7 +291,7 @@ theorem four_mul_radius_mul_tangentHeight {k : ℕ} (hk : 3 ≤ k) (r : ℝ) (n 
   rw [← hsc]
   ring
 
-/-- Equation `\eqref{ra}`: $(r + a_{n-1})^2 = r^2 + (U_{n-1}/2)^2$. -/
+/-- Eq. (4): $(r + a_{n-1})^2 = r^2 + (U_{n-1}/2)^2$. -/
 theorem radius_add_tangentHeight_sq_eq {k : ℕ} (hk : 3 ≤ k) (r : ℝ) (n : ℕ) :
     (r + tangentHeight k r n) ^ 2 = r ^ 2 + (circumscribedSide k r n / 2) ^ 2 := by
   rw [tangentHeight_def, circumscribedSide_def, Real.tan_eq_sin_div_cos]
@@ -284,7 +300,7 @@ theorem radius_add_tangentHeight_sq_eq {k : ℕ} (hk : 3 ≤ k) (r : ℝ) (n : �
   field_simp [hcos]
   linear_combination -r ^ 2 * hsc
 
-/-- Equation `\eqref{a}` (expanded and factored):
+/-- Eq. (3) (expanded and factored):
 $a_{n-1}^2 = (U_{n-1}/2 - U_n/2)^2 - (U_n/2)^2 = \frac{U_{n-1}}{4}(U_{n-1} - 2 U_n)$. -/
 theorem tangentHeight_sq_eq {k : ℕ} (hk : 3 ≤ k) (r : ℝ) (n : ℕ) :
     (tangentHeight k r n) ^ 2 =
@@ -299,7 +315,7 @@ theorem tangentHeight_sq_eq {k : ℕ} (hk : 3 ≤ k) (r : ℝ) (n : ℕ) :
   · linear_combination hra - h4 / 2
   · linear_combination hra - h4 / 2
 
-/-- Equation `\eqref{ab}`: $(a_{n-1} + b_{n-1})^2 = (U_{n-1}/2)^2 - (L_{n-1}/2)^2$. -/
+/-- Eq. (5): $(a_{n-1} + b_{n-1})^2 = (U_{n-1}/2)^2 - (L_{n-1}/2)^2$. -/
 theorem tangentHeight_add_apothemDeficit_sq_eq {k : ℕ} (hk : 3 ≤ k) (r : ℝ) (n : ℕ) :
     (tangentHeight k r n + apothemDeficit k r n) ^ 2 =
       (circumscribedSide k r n / 2) ^ 2 - (inscribedSide k r n / 2) ^ 2 := by
@@ -310,7 +326,7 @@ theorem tangentHeight_add_apothemDeficit_sq_eq {k : ℕ} (hk : 3 ≤ k) (r : ℝ
   field_simp [hcos]
   linear_combination (-r ^ 2 + r ^ 2 * Real.cos (polyHalfAngle k n) ^ 2) * hsc
 
-/-- Equation `\eqref{eq:U}`:
+/-- Eq. (6):
 $\frac{U_{n-1}}{2r} = \frac{L_{n-1}/(2r)}{\sqrt{1 - (L_{n-1}/(2r))^2}}$. -/
 theorem circumscribedSide_ratio_eq {k : ℕ} (hk : 3 ≤ k) {r : ℝ} (hr : 0 < r) (n : ℕ) :
     circumscribedSide k r n / (2 * r) =
@@ -325,7 +341,7 @@ theorem circumscribedSide_ratio_eq {k : ℕ} (hk : 3 ≤ k) {r : ℝ} (hr : 0 < 
   rw [← inscribedSide_def, h1, hsc, Real.sqrt_sq hcos.le]
   field_simp [hr.ne', hcos.ne']
 
-/-- Equation `\eqref{eq:L}`:
+/-- Eq. (7):
 $2 \left(\frac{L_n}{2r}\right)^2 = 1 - \sqrt{1 - \left(\frac{L_{n-1}}{2r}\right)^2}$. -/
 theorem inscribedSide_ratio_recurrence {k : ℕ} (hk : 3 ≤ k) {r : ℝ} (hr : 0 < r) (n : ℕ) :
     2 * (inscribedSide k r (n + 1) / (2 * r)) ^ 2 =
@@ -477,9 +493,14 @@ theorem inscribedPerimeter_and_area_strictMono {k : ℕ} (hk : 3 ≤ k) {r : ℝ
           < ((2 : ℝ) ^ n * (k : ℝ)) * (2 * inscribedSide k r (n + 1)) :=
         mul_lt_mul_of_pos_left h2L hk0
       _ = (2 * (2 : ℝ) ^ n * (k : ℝ)) * inscribedSide k r (n + 1) := by ring
-  refine ⟨hP, fun m n hmn ↦ ?_⟩
-  rw [inscribedArea_def, inscribedArea_def]
-  exact div_lt_div_of_pos_right (mul_lt_mul_of_pos_left (hP hmn) hr) two_pos
+  refine ⟨hP, strictMono_nat_of_lt_succ fun n ↦ ?_⟩
+  have ⟨hLn, _, hbn, _⟩ := stages_pos hk hr n
+  have hPn : 0 < inscribedPerimeter k r n := by
+    rw [inscribedPerimeter_def]
+    have : (0 : ℝ) < (k : ℝ) := by exact_mod_cast (by omega : 0 < k)
+    positivity
+  rw [inscribedArea_def, inscribedArea_succ_eq]
+  nlinarith
 
 /-- Lemma 1(iii): $\{P_n^U\}$ and $\{A_n^U\}$ are strictly decreasing. -/
 theorem circumscribedPerimeter_and_area_strictAnti {k : ℕ} (hk : 3 ≤ k) {r : ℝ} (hr : 0 < r) :
@@ -528,7 +549,7 @@ theorem circleArea_eq_pi_mul_sq {r : ℝ} (hr : 0 ≤ r) : circleArea r = Real.p
     ENNReal.toReal_ofReal Real.pi_pos.le]
   ring
 
-/-- Sandwich bounds `\eqref{A}` for the circle area $\mathcal{A}$:
+/-- Sandwich bounds (Eq. (8)) for the circle area $\mathcal{A}$:
 $A_n^L < \mathcal{A} < A_n^U$, and both $\delta_n^L = \mathcal{A} - A_n^L$ and
 $\delta_n^U = A_n^U - \mathcal{A}$ are bounded above by
 $2^n k \cdot \frac{1}{2}(a_n + b_n) L_n = \frac{1}{2}(a_n + b_n) P_n^L$. -/
@@ -548,43 +569,28 @@ theorem area_sandwich_bounds {k : ℕ} (hk : 3 ≤ k) {r : ℝ} (hr : 0 < r) (n 
     rw [circleArea_eq_pi_mul_sq hr.le, polyHalfAngle_def]
     field_simp [hN.ne']
   have hAL : inscribedArea k r n =
-      r ^ 2 * ((2 : ℝ) ^ n * (k : ℝ)) * Real.sin (polyHalfAngle k n) := by
-    rw [inscribedArea_def, inscribedPerimeter_def, inscribedSide_def]; ring
+      r ^ 2 * ((2 : ℝ) ^ n * (k : ℝ)) *
+        (Real.sin (polyHalfAngle k n) * Real.cos (polyHalfAngle k n)) := by
+    rw [inscribedArea_def, apothemDeficit_def, inscribedPerimeter_def, inscribedSide_def]; ring
   have hAU : circumscribedArea k r n =
       r ^ 2 * ((2 : ℝ) ^ n * (k : ℝ)) * Real.tan (polyHalfAngle k n) := by
     rw [circumscribedArea_def, circumscribedPerimeter_def, circumscribedSide_def]; ring
-  have hdiff : circumscribedArea k r n - inscribedArea k r n ≤
+  have hdiff : circumscribedArea k r n - inscribedArea k r n =
       (tangentHeight k r n + apothemDeficit k r n) * inscribedPerimeter k r n / 2 := by
     rw [hAU, hAL, tangentHeight_def, apothemDeficit_def, inscribedPerimeter_def,
       inscribedSide_def, Real.tan_eq_sin_div_cos]
-    have hcos : 0 < Real.cos (polyHalfAngle k n) := cos_polyHalfAngle_pos hk n
-    have hcos1 : Real.cos (polyHalfAngle k n) ≤ 1 := (cos_polyHalfAngle_lt_one hk n).le
-    have hsin : 0 < Real.sin (polyHalfAngle k n) := sin_polyHalfAngle_pos hk n
-    have hrhs : (r * ((Real.cos (polyHalfAngle k n))⁻¹ - 1) +
-        r * (1 - Real.cos (polyHalfAngle k n))) *
-        ((2 : ℝ) ^ n * (k : ℝ) * (2 * r * Real.sin (polyHalfAngle k n))) / 2 =
-        r ^ 2 * ((2 : ℝ) ^ n * (k : ℝ)) *
-          ((1 - Real.cos (polyHalfAngle k n) ^ 2) * Real.sin (polyHalfAngle k n) /
-            Real.cos (polyHalfAngle k n)) := by
-      field_simp [hcos.ne']
-      ring
-    have hlhs : r ^ 2 * ((2 : ℝ) ^ n * (k : ℝ)) *
-        (Real.sin (polyHalfAngle k n) / Real.cos (polyHalfAngle k n)) -
-        r ^ 2 * ((2 : ℝ) ^ n * (k : ℝ)) * Real.sin (polyHalfAngle k n) =
-        r ^ 2 * ((2 : ℝ) ^ n * (k : ℝ)) *
-          ((1 - Real.cos (polyHalfAngle k n)) * Real.sin (polyHalfAngle k n) /
-            Real.cos (polyHalfAngle k n)) := by
-      field_simp [hcos.ne']
-    rw [hlhs, hrhs]
-    have hsq : Real.cos (polyHalfAngle k n) ^ 2 ≤ Real.cos (polyHalfAngle k n) := by nlinarith
-    have hnum : (1 - Real.cos (polyHalfAngle k n)) * Real.sin (polyHalfAngle k n) ≤
-        (1 - Real.cos (polyHalfAngle k n) ^ 2) * Real.sin (polyHalfAngle k n) := by
-      nlinarith
-    exact mul_le_mul_of_nonneg_left
-      (div_le_div_of_nonneg_right hnum hcos.le) (by positivity)
+    have hcos : Real.cos (polyHalfAngle k n) ≠ 0 := (cos_polyHalfAngle_pos hk n).ne'
+    field_simp [hcos]
+    ring
   have hrN : 0 < r ^ 2 * ((2 : ℝ) ^ n * (k : ℝ)) := mul_pos (sq_pos_of_pos hr) hN
+  have hcos : 0 < Real.cos (polyHalfAngle k n) := cos_polyHalfAngle_pos hk n
+  have hcos1 : Real.cos (polyHalfAngle k n) < 1 := cos_polyHalfAngle_lt_one hk n
+  have hsin : 0 < Real.sin (polyHalfAngle k n) := sin_polyHalfAngle_pos hk n
   have hlt1 : inscribedArea k r n < circleArea r := by
-    rw [hAL, hA]; exact mul_lt_mul_of_pos_left hsinθ hrN
+    rw [hAL, hA]
+    have hsin_cos : Real.sin (polyHalfAngle k n) * Real.cos (polyHalfAngle k n) <
+        polyHalfAngle k n := by nlinarith
+    exact mul_lt_mul_of_pos_left hsin_cos hrN
   have hlt2 : circleArea r < circumscribedArea k r n := by
     rw [hA, hAU]; exact mul_lt_mul_of_pos_left hθtan hrN
   refine ⟨hlt1, hlt2, by linarith, by linarith⟩
@@ -598,8 +604,8 @@ theorem tendsto_areas_and_nested_unique {k : ℕ} (hk : 3 ≤ k) {r : ℝ} (hr :
   obtain ⟨_, _, ha0, hb0⟩ := tendsto_stages_zero hk r
   have hP_le : ∀ n : ℕ, inscribedPerimeter k r n ≤ 2 * Real.pi * r := by
     intro n
-    have hA := (area_sandwich_bounds hk hr n).1
-    rw [inscribedArea_def, circleArea_eq_pi_mul_sq hr.le] at hA
+    have hA := (area_sandwich_bounds hk hr (n + 1)).1
+    rw [inscribedArea_succ_eq, circleArea_eq_pi_mul_sq hr.le] at hA
     nlinarith
   have hP_nn : ∀ n : ℕ, 0 ≤ inscribedPerimeter k r n := by
     intro n
@@ -667,21 +673,11 @@ theorem circleArea_div_radius_sq_eq {k : ℕ} (hk : 3 ≤ k) {r : ℝ} (hr : 0 <
       circleArea r / r ^ 2 = sInf (Set.range fun n ↦ circumscribedPerimeter k r n / (2 * r)) ∧
       circleArea r / r ^ 2 = Real.pi := by
   obtain ⟨hAL, hAU, _⟩ := tendsto_areas_and_nested_unique hk hr
-  have hmonoL := (inscribedPerimeter_and_area_strictMono hk hr).2.monotone
   have hantiU := (circumscribedPerimeter_and_area_strictAnti hk hr).2.antitone
-  have hSupA : sSup (Set.range (inscribedArea k r)) = circleArea r :=
-    tendsto_nhds_unique (tendsto_atTop_ciSup hmonoL ⟨circleArea r, by
-      rintro _ ⟨n, rfl⟩; exact (area_sandwich_bounds hk hr n).1.le⟩) hAL
   have hInfA : sInf (Set.range (circumscribedArea k r)) = circleArea r :=
     tendsto_nhds_unique (tendsto_atTop_ciInf hantiU ⟨circleArea r, by
       rintro _ ⟨n, rfl⟩; exact (area_sandwich_bounds hk hr n).2.1.le⟩) hAU
   have hr2 : r ^ 2 ≠ 0 := (sq_pos_of_pos hr).ne'
-  have hrelL : (Set.range fun n ↦ inscribedPerimeter k r n / (2 * r)) =
-      (fun x ↦ x / r ^ 2) '' Set.range (inscribedArea k r) := by
-    ext x
-    simp only [Set.mem_range, Set.mem_image, exists_exists_eq_and]
-    refine exists_congr fun n ↦ ?_
-    rw [inscribedArea_def]; field_simp [hr.ne']
   have hrelU : (Set.range fun n ↦ circumscribedPerimeter k r n / (2 * r)) =
       (fun x ↦ x / r ^ 2) '' Set.range (circumscribedArea k r) := by
     ext x
@@ -690,14 +686,22 @@ theorem circleArea_div_radius_sq_eq {k : ℕ} (hk : 3 ≤ k) {r : ℝ} (hr : 0 <
     rw [circumscribedArea_def]; field_simp [hr.ne']
   have hSupP :
       sSup (Set.range fun n ↦ inscribedPerimeter k r n / (2 * r)) = circleArea r / r ^ 2 := by
-    have hbdd : BddAbove (Set.range (inscribedArea k r)) :=
-      ⟨circleArea r, by rintro _ ⟨n, rfl⟩; exact (area_sandwich_bounds hk hr n).1.le⟩
-    have hne : (Set.range (inscribedArea k r)).Nonempty := ⟨_, ⟨0, rfl⟩⟩
-    have hmonoDiv : Monotone (fun x : ℝ ↦ x / r ^ 2) :=
-      fun a b hab ↦ div_le_div_of_nonneg_right hab (sq_nonneg r)
-    rw [hrelL, ← hSupA]
-    exact (Monotone.map_csSup_of_continuousAt (f := fun x : ℝ ↦ x / r ^ 2)
-      (continuous_id.div_const (r ^ 2)).continuousAt hmonoDiv hne hbdd).symm
+    have hmonoP : Monotone (fun n ↦ inscribedPerimeter k r n / (2 * r)) := fun m n hmn ↦
+      div_le_div_of_nonneg_right ((inscribedPerimeter_and_area_strictMono hk hr).1.monotone hmn)
+        (by positivity)
+    have hshift : (fun n ↦ inscribedPerimeter k r n / (2 * r)) =
+        fun n ↦ inscribedArea k r (n + 1) / r ^ 2 := by
+      ext n; rw [inscribedArea_succ_eq]; field_simp [hr.ne']
+    have hbddP : BddAbove (Set.range fun n ↦ inscribedPerimeter k r n / (2 * r)) := by
+      refine ⟨circleArea r / r ^ 2, ?_⟩
+      rintro _ ⟨n, rfl⟩
+      rw [hshift]
+      exact div_le_div_of_nonneg_right (area_sandwich_bounds hk hr (n + 1)).1.le (sq_nonneg r)
+    have hlimP : Tendsto (fun n ↦ inscribedPerimeter k r n / (2 * r)) atTop
+        (𝓝 (circleArea r / r ^ 2)) := by
+      rw [hshift]
+      exact (hAL.comp (tendsto_add_atTop_nat 1)).div_const (r ^ 2)
+    exact tendsto_nhds_unique (tendsto_atTop_ciSup hmonoP hbddP) hlimP
   have hInfP :
       sInf (Set.range fun n ↦ circumscribedPerimeter k r n / (2 * r)) = circleArea r / r ^ 2 := by
     have hbdd : BddBelow (Set.range (circumscribedArea k r)) :=

@@ -51,25 +51,23 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Equations (9a)–(9c) (`\label{eq:update_law_total}`, `\label{eq:update_law_a}`,
-  `\label{eq:update_law_b}`, `\label{eq:update_law_c}`, lines 761–771 of
-  `privacy.tex`): `intermediateEncodedStep`,
+* Equations (9a)–(9c) (lines 761–771 of `privacy.tex`): `intermediateEncodedStep`,
   `syncUpdatedStateCoeff`, `syncUpdatedState`, `syncUpdatedCoeff`, `syncUpdatedEncoded`,
   `syncStateCoeffRun`, `syncState`, `syncCoeff`, `syncEncoded`.
 * Remark 3 on single-channel neighbor access (lines 799–801):
   `intermediateEncodedStep_congr_assigned`.
-* Lemma 5 along trajectories (`\label{lem:recon_unrecon_poly}`, lines 828–835) and Remark 7
-  (`\label{rem:high_dim}`, lines 539, 1356–1358): `reconstructState_syncEncoded`,
-  `hasExactPrivacyDegree_syncEdgeEncoding`, `reconstructNeighborState_syncEdgeEncoding`,
-  `syncEdgeEncoding_congr_dflt`, `hasPrivacyDegree_syncEdgeEncoding_iff_dflt`,
-  `hasExactPrivacyDegree_syncEdgeEncoding_iff_dflt`, `syncEdgeEncodingVec`,
-  `hasPrivacyDegreeVec_syncEdgeEncodingVec`, `hasExactPrivacyDegreeVec_syncEdgeEncodingVec`.
-* Equations (14a)–(14b) (`\label{eq:stack_update_ki_total}`, lines 908–913):
+* Lemma 5 along trajectories (lines 828–835) and Remark 7 (lines 539, 1356–1358):
+  `reconstructState_syncEncoded`, `hasExactPrivacyDegree_syncEdgeEncoding`,
+  `reconstructNeighborState_syncEdgeEncoding`, `syncEdgeEncoding_congr_dflt`,
+  `hasPrivacyDegree_syncEdgeEncoding_iff_dflt`, `hasExactPrivacyDegree_syncEdgeEncoding_iff_dflt`,
+  `syncEdgeEncodingVec`, `hasPrivacyDegreeVec_syncEdgeEncodingVec`,
+  `hasExactPrivacyDegreeVec_syncEdgeEncodingVec`.
+* Equations (14a)–(14b) (lines 908–913):
   `intermediateEncodedStep_eq_channelLapMatrix`, `syncUpdatedEncoded_eq_projEncodedMatrix`.
-* Equation (25) (`\label{eq:permutation_map}`, lines 1138–1152) and Example 10 ($N = 2$, $M = 3$,
-  lines 1153–1192): `permMapFormula`, `permEquiv`, `permEquiv_coe_add_one_eq_permMapFormula`,
-  `permMatrixGFlat`, `permMatrixGFlat_mulVec_stackedEncodedFlat`,
-  `permMapFormula_example_two_three`, `permMatrixGFlat_mulVec_example_two_three`.
+* Equation (25) (lines 1138–1152) and Example 10 ($N = 2$, $M = 3$, lines 1153–1192):
+  `permMapFormula`, `permEquiv`, `permEquiv_coe_add_one_eq_permMapFormula`, `permMatrixGFlat`,
+  `permMatrixGFlat_mulVec_stackedEncodedFlat`, `permMapFormula_example_two_three`,
+  `permMatrixGFlat_mulVec_example_two_three`.
 
 ## Formalization notes
 
@@ -392,9 +390,9 @@ theorem syncEncoded_congr_lt (G : SimpleGraph (Fin N)) [DecidableRel G.Adj]
   rw [syncEncoded_def, syncEncoded_def, syncState_def, syncState_def, syncCoeff_def, syncCoeff_def,
     syncStateCoeffRun_congr_lt G s γ p x₀ a₀ hc]
 
-/-- Lagrange state reconstruction along the synchronization trajectory: for any subset
-$\mathcal{I} \subseteq [M]$ with $|\mathcal{I}| \ge p_i + 1$, `reconstructState s I` recovers
-`syncState` at every time $t \in \mathbb{N}$. -/
+/-- Lemma 5 (Section IV.C, eq. (11), `privacy.tex:828–835`) along the synchronization trajectory:
+for any subset $\mathcal{I} \subseteq [M]$ with $|\mathcal{I}| \ge p_i + 1$, `reconstructState s I`
+recovers `syncState` at every time $t \in \mathbb{N}$. -/
 theorem reconstructState_syncEncoded (G : SimpleGraph (Fin N)) [DecidableRel G.Adj]
     {s : Fin M → ℝ} (hs : Function.Injective s) (γ : ℝ) (p : Fin N → ℕ)
     (x₀ : Fin N → ℝ) (a₀ : ∀ i : Fin N, Fin (p i) → ℝ) (c : ℕ → G.EdgeLabeling (Fin M))
@@ -423,9 +421,9 @@ theorem syncEdgeEncoding_apply_of_adj (G : SimpleGraph (Fin N)) [DecidableRel G.
     syncEdgeEncoding G s p c dflt i x a ℓ = encodeState s x a (c ⟨s(i, ℓ), h⟩) := by
   simp [syncEdgeEncoding, h]
 
-/-- Under injective non-zero channel keys and any proper edge-channel coloring $c$ (such as those
-generated at every step by the handshake procedure), `syncEdgeEncoding` has exact privacy degree
-$p$. -/
+/-- Lemma 5 (Section IV.C, `privacy.tex:828–835`): under injective non-zero channel keys and any
+proper edge-channel coloring $c$ (such as those generated at every step by the handshake procedure),
+`syncEdgeEncoding` has exact privacy degree $p$. -/
 theorem hasExactPrivacyDegree_syncEdgeEncoding (G : SimpleGraph (Fin N)) [DecidableRel G.Adj]
     {s : Fin M → ℝ} (hs : Function.Injective s) (hs0 : ∀ k : Fin M, s k ≠ 0)
     (p : Fin N → ℕ) {c : G.EdgeLabeling (Fin M)} (hc : G.IsProperEdgeColoring c) (dflt : Fin M) :

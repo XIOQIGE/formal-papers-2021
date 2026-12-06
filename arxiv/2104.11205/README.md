@@ -44,17 +44,16 @@ proved in full using those repairs.
 
 | Module | Paper Section(s) | Key Formalized Results |
 | :--- | :--- | :--- |
-| [Papers/arxiv_2104_11205.lean](Papers/arxiv_2104_11205/) | Umbrella export | Re-exports all 14 formalized modules |
 | [WassersteinDefs.lean](Papers/arxiv_2104_11205/WassersteinDefs.lean) | §2.1 (Part I) | `deltaOneMeasure`, `w1Dist`, Proposition 2.1 (`altdelta1`: `prop2_1_prod_iff_dist`, `prop2_1_equiv`, `integrable_dist_iff_forall_lipschitz_integrable`), `forall_hasFiniteMoment_iff_boundedSpace` ($\Delta_1(X) = \Delta(X) \iff X$ bounded), `mix` and mixture identities |
 | [WassersteinDuality.lean](Papers/arxiv_2104_11205/WassersteinDuality.lean) | §2.1 (Part II) | Separable non-Polish Kantorovich–Rubinstein duality (`krthm`: `wassersteinEDist_one_eq_iSup_separable`, `w1Dist_eq_iSup_abs`, `w1Dist_eq_iSup_lipZero`), `w1MetricSpace`, `w1Dist_mix_le`, `w1Dist_mix_left`, `tendsto_w1Dist_iff_weak_and_uniformlyIntegrable` |
 | [KantorovichRubinstein.lean](Papers/arxiv_2104_11205/KantorovichRubinstein.lean) | §2.2 | `KRSpace X`, `krIntegral`, `krNorm`, `NormedAddCommGroup` / `NormedSpace ℝ`, Proposition 2.2 (`krprop`: `pDiffKR`, `krNorm_pDiffKR_eq_w1Dist`, `mem_krSpace_iff_eq_zero_or_exists_nonneg_smul_pDiffKR`, `zeroMassToKR`, `dense_finSupp_krSpace`), `separableSpace_arensEellsSpace`, `krToArensEells`, Theorem 2.3 (`duality`: `krDualEquiv`), weak* vs pointwise/uniform convergence, unit-ball compactness & separability |
 | [Preorders.lean](Papers/arxiv_2104_11205/Preorders.lean) | §3.1–3.4 (Defs) | `StrictPart`, `EquivPart`, `IsPreorderOn`, `IsTotalOn`, `probMix`, `IsWeaklyAffine`, `IsAffinePreorder`, `IsTVSWeaklyAffineOn`, Lemma 3.1 (`basiclemma`), convex-graph characterizations, `minSupp` counterexample (`minSuppDeltaOnePreorder_isWeaklyAffine`, `minSuppDeltaOnePreorder_not_isAffine`, `strictPart_minSuppDeltaOnePreorder_not_isWeaklyAffine`), `IsWeaklyContinuous`, `IsW1ContinuousPreorder`, Bernoulli utility & multi-utility definitions |
-| [PortfolioOpt.lean](Papers/arxiv_2104_11205/PortfolioOpt.lean) | §3.5 | Rademacher a.e. differentiability (`rademacher_ae_differentiableAt`, `rademacher_ae_differentiableAt_on`), `portfolioUtility` and its Lipschitz bound, interior optimality `0 ∈ ∂F(α*)` (`zero_mem_clarkeSubdiff_portfolio_of_interior_max`, `zero_mem_clarkeSubdiff_portfolio_of_lt_budget`), boundary counterexample (`portfolio_boundary_max_zero_notMem_clarkeSubdiff`), Clarke's limiting-gradient formula (`clarkeSubdiff_eq_convexHull_limitingGrads`), and Carathéodory `(n+1)`-sequence optimality (`portfolio_caratheodory_optimality`) |
+| [PortfolioOpt.lean](Papers/arxiv_2104_11205/PortfolioOpt.lean) | §3.5 | Rademacher a.e. differentiability (`rademacher_ae_differentiableAt`, `rademacher_ae_differentiableAt_on`), `portfolioUtility` and its Lipschitz bound, interior optimality `0 ∈ ∂F(α*)` (`zero_mem_clarkeSubdiff_portfolio_of_interior_max`, `zero_mem_clarkeSubdiff_portfolio_of_lt_budget`), boundary counterexamples (`portfolio_boundary_max_zero_notMem_clarkeSubdiff`, `not_portfolio_literal`), Clarke's limiting-gradient formula (`clarkeSubdiff_eq_convexHull_limitingGrads`), and Carathéodory `(n+1)`-sequence optimality (`portfolio_caratheodory_optimality`) |
 | [ClassicalExpectedUtility.lean](Papers/arxiv_2104_11205/ClassicalExpectedUtility.lean) | §3.3–3.4 | Grandmont's expected utility theorem (`grandmont_expected_utility`), `compactSpace_probabilityMeasure`, and Dubra–Maccheroni–Ok expected multi-utility theorem (`dmo_expected_multi_utility`) |
 | [LipschitzUtilities.lean](Papers/arxiv_2104_11205/LipschitzUtilities.lean) | §4.1–4.3 | Definition 4.1 (`IsLipschitzPreorder`), Proposition 4.2 (`liputilities`), §4.2 stochastic orders (`univariateStochDom`, `rampUtility`, `groupStochDom`, `lowerDistUtility`, affinity & Lipschitzness of both), Lemma 4.5 (`mainlemma`: `coneOfPreorder` convexity, order characterization, closedness), Theorem 4.6 (`mainthm`: `expected_lipschitz_multi_utility_iff`, `expected_lipschitz_multi_utility_lipZero_iff`), `isW1ContinuousPreorder_of_isLipschitz_affine`, Corollary 4.7 (`maincor`: `expected_lipschitz_utility_iff`, `expected_lipschitz_utility_lipZero_iff`) |
 | [LevinDifferentiation.lean](Papers/arxiv_2104_11205/LevinDifferentiation.lean) | §4.7 (Part I) | `IsLevinLipschitz`, `isClosed_of_isLevinLipschitz`, `isLevinLipschitz_iff_exists_single_lipschitz_of_isTotal`, `isLevinLipschitz_of_isLipschitzMultiUtility`, Lemma 4.12 counterexamples (`levin1_false_witness`, `not_levin1_literal_real`), sharp repair (`levin1_repaired`), and Lemma 4.13 (`levin2`: `levin2_of_convex_interior`, `levin2_affineMap_of_convex_interior`) |
 | [AffineCore.lean](Papers/arxiv_2104_11205/AffineCore.lean) | §4.6 & §6.1 | Schmeidler's theorem (`schmeidler_total_of_connected_sections`, `schmeidler_total_of_connected`), connectedness of `Δ₁(X)` (`connectedSpace_deltaOne`), Lemma 6.1 (`walemma`: `isAffinePreorder_of_isWeaklyAffine_of_isW1Continuous`), and Proposition 6.2 (`affprop`: `IsAffineCore`, `affineCore`, `affineCore_isAffineCore`) |
-| [Maximization.lean](Papers/arxiv_2104_11205/Maximization.lean) | §5 | `IsWeakStarCompactLipZero`, `IsStrictlyIncreasingLipZero`, `maxSet`, `argMaxSet`, Phelps Proposition 1.1 barycenter theorem (`existsUnique_barycenter_lipZero`, `barycenter_integral_eq`), `argmax` (`biUnion_argMaxSet_eq_biUnion_probMeasure`), Proposition 5.1 counterexamples (`maximization_nonconvex_counterexample`, `not_maximization_literal`), and repaired Proposition 5.1 (`maximization_repaired`) |
+| [Maximization.lean](Papers/arxiv_2104_11205/Maximization.lean) | §5 | `IsWeakStarCompactLipZero`, `IsStrictlyIncreasingLipZero`, `maxSet`, `argMaxSet`, Phelps Proposition 1.1 barycenter theorem (`existsUnique_barycenter_lipZero`, `barycenter_integral_eq`), `argmax` (`biUnion_argMaxSet_eq_biUnion_probMeasure`), Proposition 5.1 counterexamples (`maximization_nonconvex_counterexample`, `not_maximization_literal`, `maximization_empty_utility_counterexample`), and repaired Proposition 5.1 (`maximization_repaired`) |
 | [Representations.lean](Papers/arxiv_2104_11205/Representations.lean) | §4.4–4.6 | Positive affine & sphere invariance, `maximalLipZeroCone`, Corollary 4.8 (`convexmulti`: `exists_weakStarClosed_convex_unitBall_multiUtility_iff`, `exists_weakStarCompact_convex_unitBall_multiUtility_iff`), `KRWeakStar`, `krWeakStarClosedConvexCone`, Theorem 4.9 (`same_preorder_iff_eq_krWeakStarClosedConvexCone`), `IsProperLipZeroMultiUtility`, Theorem 4.10 (`proper`: `exists_convex_proper_lipZeroMultiUtility_iff`), Proposition 4.11 (`nogo`: `total_of_strictlyIncreasing_weakStarCompact`) |
 | [LevinAndAffineCore.lean](Papers/arxiv_2104_11205/LevinAndAffineCore.lean) | §4.7 (Part II) & §6.2 | `finsetConvexMix`, Theorem 4.14 (`levinthm`: `isLipschitzPreorder_iff_isLevinLipschitz`), and Theorem 6.3 (`affineCore_isLevinLipschitz`, `affineCore_isLipschitzPreorder`, `affineCore_expected_lipschitz_multi_utility`, `affineCore_expected_lipschitz_multi_utility_lipZero`) |
 | [AnscombeAumann.lean](Papers/arxiv_2104_11205/AnscombeAumann.lean) | §2.2 (Direct Sum) & §7.1 | Finite direct sum duality (`krPiDualEquiv`, `exists_lipZero_family_of_strongDual_piLp`), `Act`, `actW1Dist`, `actMix`, `actDiffKR`, `actConeOfPreorder`, Theorem 7.1 (`spthm`, `speqn`: `act_expected_lipschitz_multi_utility_iff`) |
@@ -93,9 +92,10 @@ repaired formulation proved in Lean 4 under which all downstream results hold.
   Clarke generalized gradient $\partial F(\alpha^*)$ need not contain $\mathbf{0}$
   (in general, constrained optimality places $\mathbf{0}$ in
   $\partial F(\alpha^*) + N_{B(\pi, W)}(\alpha^*)$ rather than $\partial F(\alpha^*)$).
-- **Counterexample (`Papers/arxiv_2104_11205/PortfolioOpt.lean`)**:
-  `Papers.arxiv_2104_11205.portfolio_boundary_max_zero_notMem_clarkeSubdiff`
-  (proved under standard Lean axioms) takes $n = 1$, $\pi = 1$, $W = 1$,
+- **Counterexamples (`Papers/arxiv_2104_11205/PortfolioOpt.lean`)**:
+  `Papers.arxiv_2104_11205.portfolio_boundary_max_zero_notMem_clarkeSubdiff` and
+  `Papers.arxiv_2104_11205.not_portfolio_literal`
+  (proved under standard Lean axioms) take $n = 1$, $\pi = 1$, $W = 1$,
   $\mu = \delta_1$, and $u = \mathrm{id}$; then $\alpha^* = 1$ maximizes
   $F(\alpha) = \alpha$ on $\{\alpha : \alpha \leq 1\}$ with $\pi \cdot \alpha^* = W$,
   yet $\mathbf{0} \notin \partial F(1) = \{1\}$.
@@ -165,7 +165,9 @@ repaired formulation proved in Lean 4 under which all downstream results hold.
 - **Discrepancy**: The proof (`main.tex:1464`) asserts that
   $\{\zeta_p : p \in P\} \subseteq C(\mathcal{U})$ is convex, which requires
   $P$ to be convex (`IsDeltaOneConvex P`), and the separating-hyperplane /
-  barycenter step also uses nonemptiness of $\mathcal{U}$ (`𝒰.Nonempty`).
+  barycenter step also uses nonemptiness of $\mathcal{U}$ (`𝒰.Nonempty`, since
+  otherwise $\succsim$ is total indifference and $\mathrm{MAX}(P, \succsim) = P$
+  cannot lie in the empty union when $P \neq \emptyset$).
   Without convexity of $P$, the second inclusion fails even when $\succsim$ is
   affine, $P$ is nonempty, and both $\mathcal{U}$ and $\mathcal{V}$ are nonempty.
 - **Counterexamples (`Papers/arxiv_2104_11205/Maximization.lean`)**:
@@ -179,7 +181,9 @@ repaired formulation proved in Lean 4 under which all downstream results hold.
   where $p^* = \frac{1}{3}(\delta_0 + \delta_1 + \delta_2)$. Here $p^* \in
   \mathrm{MAX}(P, r)$, yet every $u = (1 - t)u_1 + t u_2 \in \mathcal{U}$ gives
   $\int u\,{\rm d}p^* = \frac{1}{3} < \max(1 - t, t) \le
-  \max_{p \in P} \int u\,{\rm d}p$.
+  \max_{p \in P} \int u\,{\rm d}p$. Additionally,
+  `Papers.arxiv_2104_11205.maximization_empty_utility_counterexample` verifies that
+  `𝒰.Nonempty` is necessary even when $P$ is convex and nonempty.
 - **Sharp repair (`Papers/arxiv_2104_11205/Maximization.lean`)**:
   `Papers.arxiv_2104_11205.biUnion_argMaxSet_subset_maxSet` establishes the
   first inclusion for arbitrary $P \subseteq \Delta_1(X)$, and
@@ -194,6 +198,6 @@ All modules compile cleanly with zero `sorry`s under standard Lean axioms:
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system Papers.arxiv_2104_11205
-lake exe axioms --module Papers.arxiv_2104_11205
+lake exe module-system
+lake exe axioms --module Papers.arxiv_2104_11205.ProbabilisticSophistication
 ```

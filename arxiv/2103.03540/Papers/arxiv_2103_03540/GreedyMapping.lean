@@ -63,53 +63,52 @@ Section III-B.3, Section III-C (base balance of Table 3), and Section IV-B (Tabl
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.03540».Symbol48`, `Papers.«arxiv-2103.03540».greedyDNAMap`,
-  `Papers.«arxiv-2103.03540».image_greedyDNAMap_eq_runLengthBlockSet`,
-  `Papers.«arxiv-2103.03540».block11ToSymbolPair`, `Papers.«arxiv-2103.03540».block11ToDNA6`,
-  `Papers.«arxiv-2103.03540».satisfiesMaxRunLength_three_block11ToDNA6`
-- `Papers.«arxiv-2103.03540».symbolToBits`, `Papers.«arxiv-2103.03540».grayCodeOrder`,
-  `Papers.«arxiv-2103.03540».grayCodeOrder_bijective`,
-  `Papers.«arxiv-2103.03540».hammingDist_grayCodeOrder_adjacent`,
-  `Papers.«arxiv-2103.03540».grayCodeOrder_isCyclicGrayCode`
-- `Papers.«arxiv-2103.03540».sum_count_nucleotide_greedyDNAMap`,
-  `Papers.«arxiv-2103.03540».sum_tupleGCCount_greedyDNAMap`,
-  `Papers.«arxiv-2103.03540».gcBalanceRatio_concatBlocks_allSymbol48`
-- `Papers.«arxiv-2103.03540».mArySize`, `Papers.«arxiv-2103.03540».natToBaseM`,
-  `Papers.«arxiv-2103.03540».baseMToNat`, `Papers.«arxiv-2103.03540».baseMToNat_natToBaseM`,
-  `Papers.«arxiv-2103.03540».idealInfoDensity`, `Papers.«arxiv-2103.03540».idealInfoDensity_eq`,
-  `Papers.«arxiv-2103.03540».tendsto_idealInfoDensity_atTop`,
-  `Papers.«arxiv-2103.03540».abs_idealInfoDensity_three_sub`,
-  `Papers.«arxiv-2103.03540».abs_idealInfoDensity_four_sub`,
-  `Papers.«arxiv-2103.03540».seededIdealInfoDensity200`,
-  `Papers.«arxiv-2103.03540».abs_seededIdealInfoDensity200_sub`,
-  `Papers.«arxiv-2103.03540».practicalBlockInfoDensity`,
-  `Papers.«arxiv-2103.03540».practicalBlockInfoDensity_lt_idealInfoDensity_three`
+- `Papers.arxiv_2103_03540.Symbol48`, `Papers.arxiv_2103_03540.greedyDNAMap`,
+  `Papers.arxiv_2103_03540.image_greedyDNAMap_eq_runLengthBlockSet`,
+  `Papers.arxiv_2103_03540.block11ToSymbolPair`, `Papers.arxiv_2103_03540.block11ToDNA6`,
+  `Papers.arxiv_2103_03540.satisfiesMaxRunLength_three_block11ToDNA6`
+- `Papers.arxiv_2103_03540.symbolToBits`, `Papers.arxiv_2103_03540.grayCodeOrder`,
+  `Papers.arxiv_2103_03540.grayCodeOrder_bijective`,
+  `Papers.arxiv_2103_03540.hammingDist_grayCodeOrder_adjacent`,
+  `Papers.arxiv_2103_03540.grayCodeOrder_isCyclicGrayCode`
+- `Papers.arxiv_2103_03540.sum_count_nucleotide_greedyDNAMap`,
+  `Papers.arxiv_2103_03540.sum_tupleGCCount_greedyDNAMap`,
+  `Papers.arxiv_2103_03540.gcBalanceRatio_concatBlocks_allSymbol48`
+- `Papers.arxiv_2103_03540.mArySize`, `Papers.arxiv_2103_03540.natToBaseM`,
+  `Papers.arxiv_2103_03540.baseMToNat`, `Papers.arxiv_2103_03540.baseMToNat_natToBaseM`,
+  `Papers.arxiv_2103_03540.idealInfoDensity`, `Papers.arxiv_2103_03540.idealInfoDensity_eq`,
+  `Papers.arxiv_2103_03540.tendsto_idealInfoDensity_atTop`,
+  `Papers.arxiv_2103_03540.abs_idealInfoDensity_three_sub`,
+  `Papers.arxiv_2103_03540.abs_idealInfoDensity_four_sub`,
+  `Papers.arxiv_2103_03540.seededIdealInfoDensity200`,
+  `Papers.arxiv_2103_03540.abs_seededIdealInfoDensity200_sub`,
+  `Papers.arxiv_2103_03540.practicalBlockInfoDensity`,
+  `Papers.arxiv_2103_03540.practicalBlockInfoDensity_lt_idealInfoDensity_three`
 
 ## Source correspondence
 
 - `arXiv:2103.03540v1`, Abstract (`main.tex:513`) and Section I — `seededIdealInfoDensity200`,
   `abs_seededIdealInfoDensity200_sub`.
-- `arXiv:2103.03540v1`, Section III-B.1, Table 3 (`\label{table_map}`, lines 744–769) and
-  Section III-B.3 (`\label{section_practical}`, line 807) — `Symbol48`, `greedyDNAMap`,
+- `arXiv:2103.03540v1`, Section III-B.1, Table 3 (`main.tex:744–769`) and
+  Section III-B.3 (`main.tex:807`) — `Symbol48`, `greedyDNAMap`,
   `greedyDNAMap_injective`, `image_greedyDNAMap_eq_runLengthBlockSet`,
   `satisfiesMaxRunLength_three_map_greedyDNAMap`, `block11ToSymbolPair`, `block11ToDNA6`,
   `satisfiesMaxRunLength_three_block11ToDNA6`.
-- `arXiv:2103.03540v1`, Section III-B.1 (`\label{section_greedy}`), Table 2 (`\label{table_gray}`,
-  lines 712–738) and line 774 — `symbolToBits`, `grayCodeOrder`, `grayCodeOrder_bijective`,
+- `arXiv:2103.03540v1`, Section III-B.1 (`main.tex:672–738`), Table 2 (`main.tex:712–738`),
+  and `main.tex:774` — `symbolToBits`, `grayCodeOrder`, `grayCodeOrder_bijective`,
   `hammingDist_grayCodeOrder_adjacent`, `hammingDist_grayCodeOrder_cyclic`,
   `grayCodeOrder_isCyclicGrayCode`.
-- `arXiv:2103.03540v1`, Section III-C (`\label{section_verification}`, line 852) —
+- `arXiv:2103.03540v1`, Section III-C (`main.tex:852`) —
   `sum_count_nucleotide_greedyDNAMap`, `sum_tupleGCCount_greedyDNAMap`,
   `gcBalanceRatio_concatBlocks_allSymbol48`, `isGCBalanced_concatBlocks_allSymbol48`.
-- `arXiv:2103.03540v1`, Section III-B.2 (`\label{section_ideal}`, lines 794–804) and Equation (1)
-  (`\label{equ_1}`, line 800) — `mArySize`, `natToBaseM`, `baseMToNat`, `baseMToNat_natToBaseM`,
+- `arXiv:2103.03540v1`, Section III-B.2 (`main.tex:794–804`) and Equation (1) (`main.tex:800`) —
+  `mArySize`, `natToBaseM`, `baseMToNat`, `baseMToNat_natToBaseM`,
   `idealInfoDensity`, `idealInfoDensity_eq`, `idealInfoDensity_lt_two`,
   `idealInfoDensity_strictMonoOn`, `tendsto_idealInfoDensity_atTop`,
   `abs_idealInfoDensity_three_sub`, `abs_idealInfoDensity_four_sub`,
   `abs_codingEfficiency_three_sub`.
-- `arXiv:2103.03540v1`, Section III-B.3 (`\label{section_practical}`, lines 805–808) and
-  Section IV-B (`\label{section_simulation_result}`, line 1001 and Table 5
-  `\label{table_comparison}`, lines 927–940) — `practicalBlockInfoDensity`,
+- `arXiv:2103.03540v1`, Section III-B.3 (`main.tex:805–808`) and
+  Section IV-B (`main.tex:1001` and Table 5 `main.tex:927–940`) — `practicalBlockInfoDensity`,
   `practicalBlockInfoDensity_lt_idealInfoDensity_three`, `textFileMethod1InfoDensity`,
   `textFileMethod1InfoDensity_eq`, `textFileMethod2InfoDensity`.
 
@@ -118,7 +117,7 @@ Section III-B.3, Section III-C (base balance of Table 3), and Section IV-B (Tabl
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_03540
 
@@ -130,8 +129,8 @@ open scoped BigOperators Matrix
 abbrev Symbol48 : Type := Fin 48
 
 /-- The greedy 48-ary symbol-to-trinucleotide mapping ($A = 0, C = 1, G = 2, T = 3$) from
-Table 3 (`\label{table_map}`). -/
-def greedyDNAMap (s : Symbol48) : Fin 3 → Nucleotide :=
+Table 3 (`main.tex:744–769`). -/
+@[expose] def greedyDNAMap (s : Symbol48) : Fin 3 → Nucleotide :=
   match s.val with
   | 0  => ![0, 0, 1] -- AAC
   | 1  => ![0, 0, 3] -- AAT
@@ -213,7 +212,7 @@ theorem satisfiesMaxRunLength_three_map_greedyDNAMap (syms : List Symbol48) :
 
 /-- Conversion of an 11-bit block value `v : Fin 2048` into a pair of 48-ary symbols
 $(q, r) \in \{0, \dots, 47\}^2$ via base-48 division and remainder ($v = 48 q + r$). -/
-def block11ToSymbolPair (v : Fin 2048) : Symbol48 × Symbol48 :=
+@[expose] def block11ToSymbolPair (v : Fin 2048) : Symbol48 × Symbol48 :=
   (⟨v.val / 48, by omega⟩, ⟨v.val % 48, by omega⟩)
 
 lemma block11ToSymbolPair_def (v : Fin 2048) :
@@ -242,7 +241,7 @@ lemma block11ToSymbolPair_injective : Function.Injective block11ToSymbolPair := 
 
 /-- The 6-nt DNA sequence assigned to an 11-bit block `v : Fin 2048` by mapping its two 48-ary
 symbols through `greedyDNAMap` and concatenating the two 3-nt blocks. -/
-def block11ToDNA6 (v : Fin 2048) : Fin 6 → Nucleotide :=
+@[expose] def block11ToDNA6 (v : Fin 2048) : Fin 6 → Nucleotide :=
   fun j ↦
     if h : j.val < 3 then
       greedyDNAMap (block11ToSymbolPair v).1 ⟨j.val, h⟩
@@ -309,7 +308,7 @@ theorem satisfiesMaxRunLength_three_block11ToDNA6 (vs : List (Fin 2048)) :
 /-- The 6-bit binary representation of a 48-ary symbol `s : Symbol48` (from `000000` for `0` to
 `101111` for `47`), ordered from most-significant bit `i = 0` ($2^5$) to least-significant bit
 `i = 5` ($2^0$). -/
-def symbolToBits (s : Symbol48) : Fin 6 → Bool :=
+@[expose] def symbolToBits (s : Symbol48) : Fin 6 → Bool :=
   fun i ↦ s.val.testBit (5 - i.val)
 
 lemma symbolToBits_def (s : Symbol48) :
@@ -341,9 +340,9 @@ lemma hammingDist_symbolToBits_eq_zero_iff {s₁ s₂ : Symbol48} :
     hammingDist (symbolToBits s₁) (symbolToBits s₂) = 0 ↔ s₁ = s₂ := by
   simp
 
-/-- The 48-ary Gray code ordering of symbols $0, \dots, 47$ from Table 2, listing the three 16-row
-columns in order. -/
-def grayCodeOrder : Fin 48 → Symbol48 :=
+/-- The 48-ary Gray code ordering of symbols $0, \dots, 47$ from Table 2 (`main.tex:712–738`),
+listing the three 16-row columns in order. -/
+@[expose] def grayCodeOrder : Fin 48 → Symbol48 :=
   ![0, 1, 3, 2, 6, 7, 5, 4, 12, 13, 15, 14, 10, 11, 9, 25,
     27, 26, 30, 31, 29, 28, 20, 21, 23, 22, 18, 19, 17, 16, 24, 8,
     40, 42, 43, 41, 45, 47, 46, 44, 36, 37, 39, 38, 34, 35, 33, 32]
@@ -399,17 +398,17 @@ def greedyDNAOrder (k : Fin 48) : Fin 3 → Nucleotide :=
   greedyDNAMap (grayCodeOrder k)
 
 lemma greedyDNAOrder_def (k : Fin 48) :
-    greedyDNAOrder k = greedyDNAMap (grayCodeOrder k) := rfl
+    greedyDNAOrder k = greedyDNAMap (grayCodeOrder k) := by rfl
 
 @[simp, grind =] lemma greedyDNAOrder_zero :
-    greedyDNAOrder 0 = ![nucleotideA, nucleotideA, nucleotideC] := rfl
+    greedyDNAOrder 0 = ![nucleotideA, nucleotideA, nucleotideC] := by rfl
 
 @[simp, grind =] lemma greedyDNAOrder_one :
-    greedyDNAOrder 1 = ![nucleotideA, nucleotideA, nucleotideT] := rfl
+    greedyDNAOrder 1 = ![nucleotideA, nucleotideA, nucleotideT] := by rfl
 
 /-- The ordered sequence `greedyDNAOrder` is injective on `Fin 48`. -/
-lemma greedyDNAOrder_injective : Function.Injective greedyDNAOrder :=
-  greedyDNAMap_injective.comp grayCodeOrder_injective
+lemma greedyDNAOrder_injective : Function.Injective greedyDNAOrder := by
+  exact greedyDNAMap_injective.comp grayCodeOrder_injective
 
 /-! ## Section III-B.1 & III-C: Quaternary Base Balance of the Greedy 48-ary Mapping Table -/
 
@@ -477,7 +476,7 @@ theorem avg_tupleGCBalanceRatio_greedyDNAMap :
 /-! ## Section III-B.2: First Mapping Method (Whole-Sequence $M$-ary Conversion) & Equation (1) -/
 
 /-- The $M$-ary symbol alphabet size $M = 3 \cdot 4^{m-1}$ for maximum run-length constraint $m$. -/
-def mArySize (m : ℕ) : ℕ :=
+@[expose] def mArySize (m : ℕ) : ℕ :=
   3 * 4 ^ (m - 1)
 
 lemma mArySize_def (m : ℕ) : mArySize m = 3 * 4 ^ (m - 1) := rfl
@@ -500,12 +499,12 @@ lemma card_runLengthBlockSet_eq_mArySize {m i : ℕ} (hi : i + 1 < m) :
 
 /-- Base-$M$ fixed-length encoding of a natural number `n` into `len` least-significant-first
 $M$-ary digits (`Fin M`), implementing the whole-sequence base conversion of Section III-B.2. -/
-def natToBaseM (M : ℕ) (hM : 0 < M) : ℕ → ℕ → List (Fin M)
+@[expose] def natToBaseM (M : ℕ) (hM : 0 < M) : ℕ → ℕ → List (Fin M)
   | 0, _ => []
   | len + 1, n => ⟨n % M, Nat.mod_lt n hM⟩ :: natToBaseM M hM len (n / M)
 
 /-- Reconstruction of a natural number from its least-significant-first base-$M$ digits. -/
-def baseMToNat (M : ℕ) : List (Fin M) → ℕ
+@[expose] def baseMToNat (M : ℕ) : List (Fin M) → ℕ
   | [] => 0
   | d :: ds => d.val + M * baseMToNat M ds
 
@@ -535,7 +534,7 @@ theorem baseMToNat_natToBaseM (M : ℕ) (hM : 0 < M) (len n : ℕ) (hn : n < M ^
 
 /-- Whole-sequence encoding of a natural number `n` (representing a binary message) via `len`
 $M$-ary symbols ($M = 3 \cdot 4^{m-1}$) mapped into length-$m$ blocks by `blockMap`. -/
-def encodeWholeBaseM {m : ℕ} (blockMap : Fin (mArySize m) → (Fin m → Nucleotide))
+@[expose] def encodeWholeBaseM {m : ℕ} (blockMap : Fin (mArySize m) → (Fin m → Nucleotide))
     (len n : ℕ) : List Nucleotide :=
   concatBlocks ((natToBaseM (mArySize m) (mArySize_pos m) len n).map blockMap)
 
@@ -561,7 +560,7 @@ noncomputable def idealInfoDensity (m : ℕ) : ℝ :=
   Real.logb 2 (3 * (4 : ℝ) ^ (m - 1)) / (m : ℝ)
 
 lemma idealInfoDensity_def (m : ℕ) :
-    idealInfoDensity m = Real.logb 2 (3 * (4 : ℝ) ^ (m - 1)) / (m : ℝ) := rfl
+    idealInfoDensity m = Real.logb 2 (3 * (4 : ℝ) ^ (m - 1)) / (m : ℝ) := by rfl
 
 private lemma logb_two_four_pow (k : ℕ) :
     Real.logb 2 ((4 : ℝ) ^ k) = 2 * (k : ℝ) := by
@@ -572,7 +571,7 @@ private lemma logb_two_four_pow (k : ℕ) :
   push_cast
   ring
 
-/-- Equation (1) (`\label{equ_1}`, line 800): for every maximum run-length limit $m \ge 1$,
+/-- Equation (1) (`main.tex:798–801`): for every maximum run-length limit $m \ge 1$,
 $$\frac{\log_2(3 \cdot 4^{m-1})}{m} = 2 - \frac{1}{m}(2 - \log_2 3).$$ -/
 theorem idealInfoDensity_eq {m : ℕ} (hm : 1 ≤ m) :
     idealInfoDensity m = 2 - (1 / (m : ℝ)) * (2 - Real.logb 2 3) := by
@@ -680,7 +679,7 @@ noncomputable def seededIdealInfoDensity200 : ℝ :=
   (199 : ℝ) / 200 * idealInfoDensity 3
 
 lemma seededIdealInfoDensity200_def :
-    seededIdealInfoDensity200 = (199 : ℝ) / 200 * idealInfoDensity 3 :=
+    seededIdealInfoDensity200 = (199 : ℝ) / 200 * idealInfoDensity 3 := by
   rfl
 
 /-- Section I / Abstract (`main.tex:513`): for $m = 3$ and $\alpha = 0.05$ with 1-nt seed
@@ -715,7 +714,7 @@ method for $m = 3$, which maps 11 bits to two 48-ary symbols ($6$ nucleotides): 
 def practicalBlockInfoDensity : ℚ :=
   11 / 6
 
-lemma practicalBlockInfoDensity_def : practicalBlockInfoDensity = 11 / 6 := rfl
+lemma practicalBlockInfoDensity_def : practicalBlockInfoDensity = 11 / 6 := by rfl
 
 /-- The 11-bit block mapping information density $11 / 6 \approx 1.8333$ bits/nt matches $1.8333$
 to within $10^{-4}$. -/

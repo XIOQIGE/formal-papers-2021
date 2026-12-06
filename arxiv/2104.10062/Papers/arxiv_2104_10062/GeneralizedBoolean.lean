@@ -9,12 +9,14 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import Mathlib.Data.ZMod.Basic
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # Generalized Boolean Functions, Pseudo-Boolean Functions, and Associated Graphs
@@ -52,7 +54,7 @@ with Flexible Lengths"* (`arXiv:2104.10062v1`).
   under flipping a shared variable $x_v = y_v$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_10062
 
@@ -104,7 +106,8 @@ def vecCompl {m : ℕ} (x : Fin m → ZMod 2) : Fin m → ZMod 2 :=
 
 @[simp]
 lemma vecCompl_apply {m : ℕ} (x : Fin m → ZMod 2) (α : Fin m) :
-    vecCompl x α = 1 - x α := rfl
+    vecCompl x α = 1 - x α := by
+  rw [vecCompl]
 
 @[simp]
 lemma vecCompl_vecCompl {m : ℕ} (x : Fin m → ZMod 2) :
@@ -123,7 +126,8 @@ def gbfReversal {m : ℕ} {R : Type*} (f : (Fin m → ZMod 2) → R) : (Fin m �
 
 @[simp]
 lemma gbfReversal_apply {m : ℕ} {R : Type*} (f : (Fin m → ZMod 2) → R) (x : Fin m → ZMod 2) :
-    gbfReversal f x = f (vecCompl x) := rfl
+    gbfReversal f x = f (vecCompl x) := by
+  rw [gbfReversal]
 
 @[simp]
 lemma gbfReversal_gbfReversal {m : ℕ} {R : Type*} (f : (Fin m → ZMod 2) → R) :
@@ -137,7 +141,8 @@ def vecToNat {m : ℕ} (x : Fin m → ZMod 2) : ℕ :=
   ∑ α : Fin m, (x α).val * 2 ^ α.val
 
 lemma vecToNat_def {m : ℕ} (x : Fin m → ZMod 2) :
-    vecToNat x = ∑ α : Fin m, (x α).val * 2 ^ α.val := rfl
+    vecToNat x = ∑ α : Fin m, (x α).val * 2 ^ α.val := by
+  rw [vecToNat]
 
 /-- Binary vector representation $(r_0, \dots, r_{m-1}) \in \mathbb{Z}_2^m$ of an integer $r$
 (Section II-A, line 337). -/
@@ -179,7 +184,8 @@ def vecToFin {m : ℕ} (x : Fin m → ZMod 2) : Fin (2 ^ m) :=
   ⟨vecToNat x, vecToNat_lt x⟩
 
 @[simp]
-lemma vecToFin_val {m : ℕ} (x : Fin m → ZMod 2) : (vecToFin x).val = vecToNat x := rfl
+lemma vecToFin_val {m : ℕ} (x : Fin m → ZMod 2) : (vecToFin x).val = vecToNat x := by
+  rw [vecToFin]
 
 lemma sum_bit_two_pow_eq_mod :
     ∀ (m r : ℕ), (∑ α : Fin m, ((r / 2 ^ α.val) % 2) * 2 ^ α.val) = r % 2 ^ m
@@ -259,11 +265,13 @@ def binaryVecEquiv (m : ℕ) : Fin (2 ^ m) ≃ (Fin m → ZMod 2) where
 
 @[simp]
 lemma binaryVecEquiv_apply {m : ℕ} (r : Fin (2 ^ m)) :
-    binaryVecEquiv m r = binaryVec r := rfl
+    binaryVecEquiv m r = binaryVec r := by
+  rw [binaryVecEquiv]; rfl
 
 @[simp]
 lemma binaryVecEquiv_symm_apply {m : ℕ} (x : Fin m → ZMod 2) :
-    (binaryVecEquiv m).symm x = vecToFin x := rfl
+    (binaryVecEquiv m).symm x = vecToFin x := by
+  rw [binaryVecEquiv]; rfl
 
 /-- Complementing all $m$ bits reverses the integer index:
 $\mathrm{vecToNat}(\bar{\mathbf{x}}) + \mathrm{vecToNat}(\mathbf{x}) = 2^m - 1$. -/
@@ -288,7 +296,8 @@ def revFin {m : ℕ} (r : Fin (2 ^ m)) : Fin (2 ^ m) :=
   ⟨2 ^ m - 1 - r.val, by have := r.isLt; omega⟩
 
 @[simp]
-lemma revFin_val {m : ℕ} (r : Fin (2 ^ m)) : (revFin r).val = 2 ^ m - 1 - r.val := rfl
+lemma revFin_val {m : ℕ} (r : Fin (2 ^ m)) : (revFin r).val = 2 ^ m - 1 - r.val := by
+  rw [revFin]
 
 @[simp]
 lemma revFin_revFin {m : ℕ} (r : Fin (2 ^ m)) : revFin (revFin r) = r := by
@@ -378,7 +387,7 @@ def supportSet {m : ℕ} (x : Fin m → ZMod 2) : Finset (Fin m) :=
 
 /-- Indicator binary vector $\mathbf{1}_S \in \mathbb{Z}_2^m$ of a subset
 $S \subseteq \mathrm{Fin} m$. -/
-def indicatorVec {m : ℕ} (S : Finset (Fin m)) : Fin m → ZMod 2 :=
+@[expose] def indicatorVec {m : ℕ} (S : Finset (Fin m)) : Fin m → ZMod 2 :=
   fun α ↦ if α ∈ S then 1 else 0
 
 @[simp]
@@ -469,7 +478,9 @@ theorem monomial_eq_ite {m : ℕ} {R : Type*} [CommRing R]
 
 @[simp]
 lemma monomial_empty {m : ℕ} {R : Type*} [CommRing R] (x : Fin m → ZMod 2) :
-    (monomial ∅ x : R) = (1 : R) := rfl
+    (monomial ∅ x : R) = (1 : R) := by
+  rw [monomial]
+  rfl
 
 @[simp]
 lemma monomial_singleton {m : ℕ} {R : Type*} [CommRing R] (α : Fin m) (x : Fin m → ZMod 2) :
@@ -482,7 +493,7 @@ lemma monomial_pair {m : ℕ} {R : Type*} [CommRing R] {α β : Fin m} (h : α �
 
 /-- Algebraic normal form (ANF) / Möbius coefficient $c_S \in R$ of the monomial
 $\prod_{\alpha \in S} x_\alpha$ in the unique monomial expansion of $f : \mathbb{Z}_2^m \to R$. -/
-def anfCoeff {m : ℕ} {R : Type*} [CommRing R]
+@[expose] def anfCoeff {m : ℕ} {R : Type*} [CommRing R]
     (f : (Fin m → ZMod 2) → R) (S : Finset (Fin m)) : R :=
   ∑ T ∈ S.powerset, (-1 : R) ^ (S.card - T.card) * f (indicatorVec T)
 
@@ -645,7 +656,7 @@ def gbfOrder {m : ℕ} {R : Type*} [CommRing R] [DecidableEq R]
 
 /-- A GBF or PBF is second-order (at most degree 2) if all monomials of degree $> 2$ have zero
 ANF coefficient (Section II-A, line 328; Lemma 1, line 345). -/
-def IsSecondOrderGBF {m : ℕ} {R : Type*} [CommRing R] (f : (Fin m → ZMod 2) → R) : Prop :=
+@[expose] def IsSecondOrderGBF {m : ℕ} {R : Type*} [CommRing R] (f : (Fin m → ZMod 2) → R) : Prop :=
   ∀ S : Finset (Fin m), 2 < S.card → anfCoeff f S = 0
 
 lemma isSecondOrderGBF_iff_gbfOrder_le_two {m : ℕ} {R : Type*} [CommRing R] [DecidableEq R]
@@ -714,7 +725,6 @@ def gbfGraph {m : ℕ} {R : Type*} [CommRing R] (f : (Fin m → ZMod 2) → R) :
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, by rw [Finset.pair_comm]; exact h.2⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
 
-@[simp]
 lemma gbfGraph_adj {m : ℕ} {R : Type*} [CommRing R] (f : (Fin m → ZMod 2) → R) (α β : Fin m) :
     (gbfGraph f).Adj α β ↔ α ≠ β ∧ anfCoeff f {α, β} ≠ 0 := Iff.rfl
 

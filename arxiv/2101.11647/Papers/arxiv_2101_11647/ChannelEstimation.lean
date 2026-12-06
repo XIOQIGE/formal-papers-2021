@@ -47,41 +47,41 @@ and probability carriers:
 
 ## Main declarations
 
-- `Papers.«arxiv-2101.11647».plantNextState`, `Papers.«arxiv-2101.11647».IsOpenLoopUnstable`,
-  `Papers.«arxiv-2101.11647».not_isSchurStable_of_isOpenLoopUnstable`.
-- `Papers.«arxiv-2101.11647».channelOutput`, `Papers.«arxiv-2101.11647».channelSNR`,
-  `Papers.«arxiv-2101.11647».snrIndicator`, `Papers.«arxiv-2101.11647».IsBinarySchedule`,
-  `Papers.«arxiv-2101.11647».IsAtMostOneScheduled`, `Papers.«arxiv-2101.11647».txIndicator`,
-  `Papers.«arxiv-2101.11647».aoiStep`, `Papers.«arxiv-2101.11647».aoiSeq`,
-  `Papers.«arxiv-2101.11647».lastRxEpoch`.
-- `Papers.«arxiv-2101.11647».mmseGain`, `Papers.«arxiv-2101.11647».mmseEstimate`,
-  `Papers.«arxiv-2101.11647».mmseError`, `Papers.«arxiv-2101.11647».mmseErrorCov`,
-  `Papers.«arxiv-2101.11647».vecCov_mmseError_eq`,
-  `Papers.«arxiv-2101.11647».isVecUncorrelated_mmseEstimate_mmseError`,
-  `Papers.«arxiv-2101.11647».posSemidef_vecCov_linearEstimator_sub_mmseErrorCov`,
-  `Papers.«arxiv-2101.11647».trace_mmseErrorCov_le_vecCov_linearEstimator`.
-- `Papers.«arxiv-2101.11647».scheduledPower`, `Papers.«arxiv-2101.11647».logCost`,
-  `Papers.«arxiv-2101.11647».linkCommCost`, `Papers.«arxiv-2101.11647».clampUnit`,
-  `Papers.«arxiv-2101.11647».cesaroMean`, `Papers.«arxiv-2101.11647».cesaroLimsup`,
-  `Papers.«arxiv-2101.11647».cesaroLimsupReal`.
+- `Papers.arxiv_2101_11647.plantNextState`, `Papers.arxiv_2101_11647.IsOpenLoopUnstable`,
+  `Papers.arxiv_2101_11647.not_isSchurStable_of_isOpenLoopUnstable`.
+- `Papers.arxiv_2101_11647.channelOutput`, `Papers.arxiv_2101_11647.channelSNR`,
+  `Papers.arxiv_2101_11647.snrIndicator`, `Papers.arxiv_2101_11647.IsBinarySchedule`,
+  `Papers.arxiv_2101_11647.IsAtMostOneScheduled`, `Papers.arxiv_2101_11647.txIndicator`,
+  `Papers.arxiv_2101_11647.aoiStep`, `Papers.arxiv_2101_11647.aoiSeq`,
+  `Papers.arxiv_2101_11647.lastRxEpoch`.
+- `Papers.arxiv_2101_11647.mmseGain`, `Papers.arxiv_2101_11647.mmseEstimate`,
+  `Papers.arxiv_2101_11647.mmseError`, `Papers.arxiv_2101_11647.mmseErrorCov`,
+  `Papers.arxiv_2101_11647.vecCov_mmseError_eq`,
+  `Papers.arxiv_2101_11647.isVecUncorrelated_mmseEstimate_mmseError`,
+  `Papers.arxiv_2101_11647.posSemidef_vecCov_linearEstimator_sub_mmseErrorCov`,
+  `Papers.arxiv_2101_11647.trace_mmseErrorCov_le_vecCov_linearEstimator`.
+- `Papers.arxiv_2101_11647.scheduledPower`, `Papers.arxiv_2101_11647.logCost`,
+  `Papers.arxiv_2101_11647.linkCommCost`, `Papers.arxiv_2101_11647.clampUnit`,
+  `Papers.arxiv_2101_11647.cesaroMean`, `Papers.arxiv_2101_11647.cesaroLimsup`,
+  `Papers.arxiv_2101_11647.cesaroLimsupReal`.
 
 ## Source correspondence
 
 Compiled source `IEEE_TCOM_V2_JH.tex` (`arXiv:2101.11647v1`):
-- `\label{eq1}` (Sec. II-A, line 183): `plantNextState`, `IsOpenLoopUnstable`,
+- Eq. (1) (Sec. II-A, line 183): `plantNextState`, `IsOpenLoopUnstable`,
   `not_isSchurStable_of_isOpenLoopUnstable`.
-- `\label{eq2}` (Sec. II-B, line 204): `channelOutput`.
-- `\label{eq3}` (Sec. II-B, line 208): `channelSNR`, `snrIndicator`.
-- `\label{eqopt1e_1c}`, `\label{eqopt1e_1d}` (Sec. II-B & III-A, lines 212, 371–372):
+- Eq. (2) (Sec. II-B, line 204): `channelOutput`.
+- Eq. (3) (Sec. II-B, line 208): `channelSNR`, `snrIndicator`.
+- Eqs. (26d)–(26e) (Sec. II-B & III-A, lines 212, 371–372):
   `IsBinarySchedule`, `IsAtMostOneScheduled`, `txIndicator`.
-- `\label{eq4}` (Sec. II-B, line 217; Sec. II-D, line 238): `aoiStep`, `aoiSeq`,
+- Eq. (4) (Sec. II-B, line 217; Sec. II-D, line 238): `aoiStep`, `aoiSeq`,
   `aoiStep_eq_one_add_sub_mul`, `lastRxEpoch`.
-- `\label{eq5}`, `\label{eq5+}`, `\label{eq6}` (Sec. II-C, lines 226–234): `mmseGain`,
+- Eqs. (5)–(7) (Sec. II-C, lines 226–234): `mmseGain`,
   `mmseEstimate`, `mmseError`, `mmseErrorCov`, `vecCov_mmseError_eq`,
   `isVecUncorrelated_mmseEstimate_mmseError`,
   `posSemidef_vecCov_linearEstimator_sub_mmseErrorCov`,
   `trace_mmseErrorCov_le_vecCov_linearEstimator`.
-- `\label{eq34}` and Sec. III-B clamping/time-average definitions (lines 338–340, 426):
+- Eq. (22) and Sec. III-B clamping/time-average definitions (lines 338–340, 426):
   `scheduledPower`, `logCost`, `linkCommCost`, `clampUnit`, `cesaroMean`, `cesaroLimsup`,
   `cesaroLimsupReal`.
 
@@ -92,7 +92,7 @@ $\mathbb{E}[n n^\top] = N_0 I$ for row-transposed notation $\mathbb{E}[n^\top n]
 Section II-B).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2101_11647
 
@@ -106,6 +106,7 @@ variable {d p : Type*}
 
 /-- Single-step discrete-time linear time-invariant (LTI) plant state transition
 $x_{k+1} = A x_k + B u_k + w_k$. -/
+@[expose]
 def plantNextState [Fintype d] [Fintype p] (A : Matrix d d ℝ) (B : Matrix d p ℝ)
     (x : d → ℝ) (u : p → ℝ) (w : d → ℝ) : d → ℝ :=
   A *ᵥ x + B *ᵥ u + w
@@ -121,6 +122,7 @@ theorem plantNextState_def [Fintype d] [Fintype p] (A : Matrix d d ℝ) (B : Mat
 
 /-- Open-loop spectral instability of a real state transition matrix $A$: its complexified spectral
 radius strictly exceeds $1$. -/
+@[expose]
 def IsOpenLoopUnstable [Fintype d] (A : Matrix d d ℝ) : Prop :=
   1 < spectralRadius ℂ (A.map Complex.ofRealHom)
 
@@ -145,6 +147,7 @@ section ChannelAndAoI
 variable {ι m : Type*}
 
 /-- Received analog uncoded MIMO signal $y = \sqrt{P}\,C H q + n$. -/
+@[expose]
 noncomputable def channelOutput [Fintype ι] (P : ℝ) (C H : Matrix ι ι ℝ)
     (q n : ι → ℝ) : ι → ℝ :=
   Real.sqrt P • (C *ᵥ (H *ᵥ q)) + n
@@ -163,6 +166,7 @@ theorem channelOutput_def [Fintype ι] (P : ℝ) (C H : Matrix ι ι ℝ) (q n :
   simp [channelOutput_def, Matrix.smul_mulVec]
 
 /-- Receiver signal-to-noise ratio $\mathrm{SNR} = P \|H\|_F^2 / N_0$. -/
+@[expose]
 noncomputable def channelSNR [Fintype ι] (P : ℝ) (H : Matrix ι ι ℝ) (N₀ : ℝ) : ℝ :=
   P * ‖H‖ ^ 2 / N₀
 
@@ -184,6 +188,7 @@ theorem snrTh_le_channelSNR_iff [Fintype ι] {P snrTh N₀ : ℝ} {H : Matrix ι
 
 /-- Successful-decoding SNR indicator $\mathbb{I}_{\{\mathrm{SNR} \ge \mathrm{SNR}_{\mathrm{th}}\}}
 \in \{0, 1\}$. -/
+@[expose]
 noncomputable def snrIndicator (snr snrTh : ℝ) : ℝ :=
   if snrTh ≤ snr then 1 else 0
 
@@ -198,6 +203,7 @@ theorem snrIndicator_def (snr snrTh : ℝ) :
     snrIndicator snr snrTh = 0 := by simp [snrIndicator_def, not_le_of_gt h]
 
 /-- Binary scheduling vector predicate $\alpha_i \in \{0, 1\}$ for all $i \in \mathcal{M}$. -/
+@[expose]
 def IsBinarySchedule (α : m → ℝ) : Prop := ∀ i, α i = 0 ∨ α i = 1
 
 /-- Definitional characterization of `IsBinarySchedule`. -/
@@ -207,6 +213,7 @@ theorem isBinarySchedule_def (α : m → ℝ) : IsBinarySchedule α = ∀ i, α 
     IsBinarySchedule α ↔ ∀ i, α i = 0 ∨ α i = 1 := Iff.rfl
 
 /-- Single-channel contention constraint $\sum_{i \in \mathcal{M}} \alpha_i \le 1$. -/
+@[expose]
 def IsAtMostOneScheduled [Fintype m] (α : m → ℝ) : Prop := ∑ i, α i ≤ 1
 
 /-- Definitional characterization of `IsAtMostOneScheduled`. -/
@@ -218,6 +225,7 @@ theorem isAtMostOneScheduled_def [Fintype m] (α : m → ℝ) :
 
 /-- Effective reliable-transmission indicator
 $\xi = \alpha\,\mathbb{I}_{\{\mathrm{SNR} \ge \mathrm{SNR}_{\mathrm{th}}\}}$. -/
+@[expose]
 noncomputable def txIndicator (α snr snrTh : ℝ) : ℝ := α * snrIndicator snr snrTh
 
 /-- Definitional formula for `txIndicator`. -/
@@ -248,6 +256,7 @@ theorem txIndicator_eq_zero_or_one {α : ℝ} (hα : α = 0 ∨ α = 1) (snr snr
 
 /-- Single-step Age-of-Information (AoI) update: resets to $1$ on successful reception
 ($\xi \ne 0$) and increments to $1 + \beta_{\mathrm{prev}}$ otherwise ($\xi = 0$). -/
+@[expose]
 noncomputable def aoiStep (ξ βPrev : ℝ) : ℝ :=
   if ξ = 0 then 1 + βPrev else 1
 
@@ -273,6 +282,7 @@ theorem aoiStep_eq_one_add_sub_mul {ξ : ℝ} (hξ : ξ = 0 ∨ ξ = 1) (βPrev 
 
 /-- Sequential AoI trajectory $\beta_k$ driven by transmission indicator sequence $\xi$ from
 initial age $\beta_0$. -/
+@[expose]
 noncomputable def aoiSeq (ξ : ℕ → ℝ) (β₀ : ℝ) : ℕ → ℝ
   | 0 => β₀
   | k + 1 => aoiStep (ξ (k + 1)) (aoiSeq ξ β₀ k)
@@ -287,6 +297,7 @@ theorem one_le_aoiSeq (ξ : ℕ → ℝ) {β₀ : ℝ} (hβ₀ : 1 ≤ β₀) : 
   | k + 1 => one_le_aoiStep (ξ (k + 1)) (by linarith [one_le_aoiSeq ξ hβ₀ k])
 
 /-- Timestamp $\tilde{n}_l = k' - \beta + 1$ of the latest received update at epoch $k'$. -/
+@[expose]
 def lastRxEpoch (k' β : ℝ) : ℝ := k' - β + 1
 
 /-- Definitional formula for `lastRxEpoch`. -/
@@ -322,6 +333,7 @@ variable {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] [DecidableEq ι]
 $G = \sqrt{P}\,\mathcal{S}_q H^\top (P H \mathcal{S}_q H^\top + N_0 I)^{-1}$, defined directly via
 `ProbabilityTheory.kalmanFilterGain` with effective observation matrix $\sqrt{P}\,H$ and noise
 covariance $N_0 I$. -/
+@[expose]
 noncomputable def mmseGain (P : ℝ) (Sq H : Matrix ι ι ℝ) (N₀ : ℝ) : Matrix ι ι ℝ :=
   kalmanFilterGain (Real.sqrt P • H) (N₀ • (1 : Matrix ι ι ℝ)) Sq
 
@@ -349,6 +361,7 @@ theorem posDef_mmseInnovCov (P : ℝ) {Sq : Matrix ι ι ℝ} (hSq : Sq.PosSemid
   posDef_kalmanInnovCov (Real.sqrt P • H) hSq (Matrix.PosDef.one.smul hN₀)
 
 /-- Linear MMSE signal estimate $\bar{q} = G y$. -/
+@[expose]
 noncomputable def mmseEstimate (P : ℝ) (Sq H : Matrix ι ι ℝ) (N₀ : ℝ) (y : ι → ℝ) : ι → ℝ :=
   mmseGain P Sq H N₀ *ᵥ y
 
@@ -361,6 +374,7 @@ lemma mmseEstimate_apply (P : ℝ) (Sq H : Matrix ι ι ℝ) (N₀ : ℝ) (y : �
     mmseEstimate P Sq H N₀ y j = (mmseGain P Sq H N₀ *ᵥ y) j := rfl
 
 /-- Linear MMSE estimation error $v = \bar{q} - q$, so that $\bar{q} = q + v$. -/
+@[expose]
 noncomputable def mmseError (P : ℝ) (Sq H : Matrix ι ι ℝ) (N₀ : ℝ) (q y : ι → ℝ) : ι → ℝ :=
   mmseEstimate P Sq H N₀ y - q
 
@@ -376,6 +390,7 @@ theorem add_mmseError_eq_mmseEstimate (P : ℝ) (Sq H : Matrix ι ι ℝ) (N₀ 
 
 /-- Closed-form MMSE error covariance matrix
 $V = \mathcal{S}_q - G \sqrt{P}\,H \mathcal{S}_q$. -/
+@[expose]
 noncomputable def mmseErrorCov (P : ℝ) (Sq H : Matrix ι ι ℝ) (N₀ : ℝ) : Matrix ι ι ℝ :=
   Sq - mmseGain P Sq H N₀ * (Real.sqrt P • H) * Sq
 
@@ -608,6 +623,7 @@ section CostAndCesaro
 variable {m : Type*}
 
 /-- Scheduled transmit power $\hat{P} = \alpha P$. -/
+@[expose]
 def scheduledPower (α P : ℝ) : ℝ := α * P
 
 /-- Definitional formula for `scheduledPower`. -/
@@ -617,6 +633,7 @@ theorem scheduledPower_def (α P : ℝ) : scheduledPower α P = α * P := rfl
 lemma scheduledPower_apply (α P : ℝ) : scheduledPower α P = α * P := rfl
 
 /-- Proportionally fair logarithmic cost function $\mathcal{G}(x) = \log(1 + x)$ for $x > -1$. -/
+@[expose]
 noncomputable def logCost (x : ℝ) : ℝ := Real.log (1 + x)
 
 /-- Definitional formula for `logCost`. -/
@@ -636,6 +653,7 @@ theorem logCost_le_logCost {x y : ℝ} (hx : -1 < x) (hxy : x ≤ y) : logCost x
 /-- Per-link network communication cost
 $\mathcal{C}_l(\bar{\beta}, \bar{\hat{P}}) = \omega_{\beta_l} \sum_i \log(1 + \bar{\beta}_i) +
 \omega_{P_l} \sum_i \log(1 + \bar{\hat{P}}_i)$. -/
+@[expose]
 noncomputable def linkCommCost [Fintype m] (ωβ ωP : ℝ) (βBar PBar : m → ℝ) : ℝ :=
   ωβ * ∑ i, logCost (βBar i) + ωP * ∑ i, logCost (PBar i)
 
@@ -645,6 +663,7 @@ theorem linkCommCost_def [Fintype m] (ωβ ωP : ℝ) (βBar PBar : m → ℝ) :
       ωβ * ∑ i, logCost (βBar i) + ωP * ∑ i, logCost (PBar i) := rfl
 
 /-- Unit-interval lower-bound clamping $\mathcal{G}_{\mathrm{lb}}(x) = \max(\min(x, 1), 0)$. -/
+@[expose]
 def clampUnit (x : ℝ) : ℝ := max (min x 1) 0
 
 /-- Definitional formula for `clampUnit`. -/
@@ -674,6 +693,7 @@ lemma clampUnit_of_mem_Icc {x : ℝ} (hx₀ : 0 ≤ x) (hx₁ : x ≤ 1) : clamp
   rw [clampUnit_def, min_eq_left hx₁, max_eq_left hx₀]
 
 /-- Finite-horizon $1$-indexed Cesàro mean $\frac{1}{K} \sum_{k=1}^K z_k$ for $K \ge 1$. -/
+@[expose]
 noncomputable def cesaroMean (z : ℕ → ℝ) (K : ℕ) : ℝ :=
   (K : ℝ)⁻¹ * ∑ k ∈ Finset.range K, z (k + 1)
 
@@ -707,6 +727,7 @@ theorem cesaroMean_mem_Icc {z : ℕ → ℝ} {a b : ℝ} (hlo : ∀ k, a ≤ z (
 /-- Extended-real long-term Cesàro upper limit
 $\bar{z} = \limsup_{K \to \infty} \frac{1}{K} \sum_{k=1}^K z_k \in [-\infty, +\infty]$, free of
 totalized real-lattice defaults on unbounded sequences. -/
+@[expose]
 noncomputable def cesaroLimsup (z : ℕ → ℝ) : EReal :=
   Filter.limsup (fun K : ℕ ↦ (cesaroMean z K : EReal)) atTop
 
@@ -723,6 +744,7 @@ theorem cesaroLimsup_mono {u v : ℕ → ℝ} (h : ∀ k, u (k + 1) ≤ v (k + 1
 
 /-- Real-valued long-term Cesàro upper limit $\limsup_{K \to \infty} \frac{1}{K} \sum_{k=1}^K z_k$
 for bounded sequences. -/
+@[expose]
 noncomputable def cesaroLimsupReal (z : ℕ → ℝ) : ℝ :=
   Filter.limsup (cesaroMean z) atTop
 

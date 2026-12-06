@@ -10,11 +10,11 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2105_00471.NetworkTopology
 public import Papers.arxiv_2105_00471.MultiLevelOTA
-public import Papers.arxiv_2105_00471.CommonCoeffOpt
 public import Papers.arxiv_2105_00471.DinkelbachGeneralOpt
 
+import Papers.arxiv_2105_00471.NetworkTopology
+import Papers.arxiv_2105_00471.CommonCoeffOpt
 import Mathlib.Combinatorics.SimpleGraph.Paths
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 
@@ -30,11 +30,11 @@ identity, and closed-form/general transceiver optimization hypotheses hold simul
 1. **Example 1 (`erratum_example1_constant_reduce_ne_arithMean`, L133)**: the paper writes
    `\psi(x) = 1` for the weighted arithmetic average `\sum_n \omega_n d^T f_n`, which fails
    whenever the weighted mean is not `1` (the true reduce function is `\psi(x) = x`).
-2. **Lemma 2 (`erratum_lemma2_coupled_vs_decoupled_finThree`, `\eqref{eq:power-x}`, L379)**:
+2. **Lemma 2 (`erratum_lemma2_coupled_vs_decoupled_finThree`, Eq. (20), L379)**:
    for intermediate WDs `i \in \mathcal{K}_{\mathrm{inter}}`, the physical power constraint
-   `\eqref{eq.power-x-inter}` couples all subtree coefficients `\{\eta_j : j \in \{i\} \cup
+   Eq. (14) couples all subtree coefficients `\{\eta_j : j \in \{i\} \cup
    \mathcal{N}_i^+\}` via `|\sum_{j \in \{i\} \cup \mathcal{N}_i^+} \eta_j a_j|^2 \le
-   |h_{i \to o}|^2 \bar{P}_i`, whereas `\eqref{eq:power-x}` writes the decoupled diagonal bound
+   |h_{i \to o}|^2 \bar{P}_i`, whereas Eq. (20) writes the decoupled diagonal bound
    `|\eta_i|^2 \le (|h_{i \to o}|^2 / |\bm{1}^T \bm{b}_i|^2) \bar{P}_i`. On the 3-node path tree
    `0 - 1 - 2` rooted at `2`, we exhibit heterogeneous `(\eta_0, \eta_1)` and `(a_0, a_1)`
    satisfying the decoupled bound while violating the physical intermediate transmit power bound.
@@ -53,6 +53,7 @@ identity, and closed-form/general transceiver optimization hypotheses hold simul
 
 ## Main declarations
 
+* `isTree_pathGraph_three`
 * `erratum_example1_constant_reduce_ne_arithMean`
 * `erratum_lemma2_coupled_vs_decoupled_finThree`
 * `erratum_optGammaVec_unconjugated_neg`, `erratum_mseVec_unconjugated_nonzero_misalignment`
@@ -62,16 +63,16 @@ identity, and closed-form/general transceiver optimization hypotheses hold simul
 
 Compiled source `main-single-column.tex` (`arXiv:2105.00471v1`):
 * Example 1 (L133): `erratum_example1_constant_reduce_ne_arithMean`.
-* Lemma 2 `\label{lem:Tx-power}` `\eqref{eq:power-x}` vs `\eqref{eq.power-x-inter}` (L310, L379):
+* Lemma 2 Eq. (20) vs Eq. (14) (L310, L379):
   `erratum_lemma2_coupled_vs_decoupled_finThree`.
-* Sec. VI-A `\eqref{eq.opt-gamma-vec}`–`\eqref{eq.mse-vec}` (L551, L557):
+* Sec. VI-A Eq. (35)–Eq. (36) (L551, L557):
   `erratum_optGammaVec_unconjugated_neg`, `erratum_mseVec_unconjugated_nonzero_misalignment`.
 * Sec. II–VII-1 joint system model (L120–707): `joint_ota_system_nonvacuity_finThree`,
   `general_vector_complex_nonvacuity_finThree`.
 
 ## Formalization notes
 
-See `Papers/arxiv_2105_00471/README.md` (`## Formalization Notes`) for full prose descriptions
+See `README.md` (`## Formalization Notes`) for full prose descriptions
 of the three compiled discrepancies witnessed here.
 -/
 
@@ -185,13 +186,13 @@ private theorem strictDescendants_pathGraph_three_one :
   · simp
   · simp [isTree_pathGraph_three.isAncestor_root_iff]
 
-/-- **Counterexample to Lemma 2 (`\eqref{eq:power-x}`, L379) vs `\eqref{eq.power-x-inter}` (L310)**:
+/-- **Counterexample to Lemma 2 (Eq. (20), L379) vs Eq. (14) (L310)**:
 on the 3-device path tree `0 - 1 - 2` rooted at `2` with unit channel gains, positive noise
 variances `\sigma_j^2 = 1`, `a_0 = 1`, `a_1 = 2`, `P_i = 17` (`\bar{P}_0 = 17 > 0`,
 `\bar{P}_1 = 16 > 0`), and heterogeneous coefficients `\eta_0 = 3`, `\eta_1 = 1`, every source
-device `i \neq 2` satisfies the decoupled bound of `\eqref{eq:power-x}` (`|\eta_0|^2 = 9 \le 17`,
+device `i \neq 2` satisfies the decoupled bound of Eq. (20) (`|\eta_0|^2 = 9 \le 17`,
 `|\eta_1|^2 = 1 \le 1`), while intermediate device `1` violates the physical coupled transmit power
-bound `|\eta_0 a_0 + \eta_1 a_1|^2 = 25 > 16` of `\eqref{eq.power-x-inter}`. -/
+bound `|\eta_0 a_0 + \eta_1 a_1|^2 = 25 > 16` of Eq. (14). -/
 theorem erratum_lemma2_coupled_vs_decoupled_finThree :
     let hT := isTree_pathGraph_three
     let o : Fin 3 := 2
@@ -278,7 +279,7 @@ theorem erratum_lemma2_coupled_vs_decoupled_finThree :
   · rw [heff21, hbud1, hsum_coupled]
     norm_num
 
-/-- **Counterexample to `\eqref{eq.opt-gamma-vec}` (L551)**: when `\bm{1}^T \bm{a} = \sqrt{-1}`,
+/-- **Counterexample to Eq. (35) (L551)**: when `\bm{1}^T \bm{a} = \sqrt{-1}`,
 `\bm{\eta}^T \bm{a} = \sqrt{-1}`, and `\sigma^2 = 1`, the paper's un-conjugated formula
 `(|\bm{\eta}^T \bm{a}|^2 + \sigma^2) / {\rm Re}(\bm{\eta}^T \bm{a} \, \bm{1}^T \bm{a})`
 evaluates to `-2 < 0` (violating `\gamma > 0`), whereas the conjugate-corrected formula
@@ -301,7 +302,7 @@ theorem erratum_optGammaVec_unconjugated_neg :
     simp
     norm_num
 
-/-- **Counterexample to `\eqref{eq.mse-vec}` (L557)**: when `\bm{1}^T \bm{a} = 1 + \sqrt{-1}`
+/-- **Counterexample to Eq. (36) (L557)**: when `\bm{1}^T \bm{a} = 1 + \sqrt{-1}`
 and `\bm{\eta}^T \bm{a} = 1 + \sqrt{-1}` (zero signal misalignment), using `e^{j\theta} =
 \bm{1}^T \bm{a} / |\bm{1}^T \bm{a}|` gives `{\rm Im}(e^{j\theta} \bm{\eta}^T \bm{a}) = \sqrt{2}
 \neq 0`, whereas `unitPhaseConj a = (\bm{1}^T \bm{a})^* / |\bm{1}^T \bm{a}|` gives `0`. -/

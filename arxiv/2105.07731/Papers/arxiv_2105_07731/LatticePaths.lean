@@ -40,31 +40,35 @@ enumeration of multi-hop paths in one-dimensional random geometric graphs (`arXi
   `examplePath4`, `degeneracy_examplePath4`.
 
 ## Source correspondence (`1d.tex`, `arXiv:2105.07731v1`)
-- `\label{e:rec}`, `\label{def:paths}`, `\label{e:multiset1}`: `hyperrectLattice`, `stdBasisStep`,
+- Eq. (2.1) (`1d.tex:204-206`), Definition 3.1 (`1d.tex:340-343`), Definition 3.2
+  (`1d.tex:344-350`), Eq. (3.4) (`1d.tex:358-361`): `hyperrectLattice`, `stdBasisStep`,
   `stepLatticePaths`, `boxLatticePaths`, `mem_boxLatticePaths_iff_ofList_eq`,
   `boxLatticePathsEquivStepPaths`, `card_boxLatticePaths`, `card_boxLatticePaths_two`.
-- `\label{sec:projections}`, `\label{e:lproj}`: `faceProjection`,
+- Section 3.2.1 (`1d.tex:372-380`), Eq. (3.5) (`1d.tex:376-378`): `faceProjection`,
   `faceProjection_mem_boxLatticePaths`, `filter_map_stdBasisStep_mem_stepLatticePaths`,
   `ferrersSeq`, `sum_ferrersSeq_add_sum_ferrersSeq_swap`, `ferrersSeq2D`, `ferrersCompl2D`,
   `partMult`, `seqDot`, `boxLatticePathsTwoEquivMult`.
-- `\label{s:ip}`, `\label{e:v}`, `\label{e:ss1}`: `initProjection`, `unitCell`, `unitCellFace`,
-  `cellsUnderPath`, `pathVolume`, `isLowerSet_cellsUnderPath_two_reflect`,
-  `not_isLowerSet_cellsUnderPath_witness`, `nthOccurrence`,
-  `lt_getD_ferrersSeq_iff_nthOccurrence_lt`, `mem_cellsUnderPath_iff_nthOccurrence`,
-  `mem_cellsUnderPath_iff_adjacent`, `pathVolume_swapped_indices_counterexample`,
-  `restrictedPartSeq`, `pathVolume_eq_seqDot`.
-- `\label{sec:example}`, `\label{e:prodbin1}`: `card_filter_initProjection_faceProjection_succ`,
-  `card_filter_initProjection_faceProjection`, `examplePath4`, `examplePath4_mem_boxLatticePaths`,
-  `ferrersSeq_examplePath4`, `restrictedPartSeq_init_examplePath4`,
-  `restrictedPartSeq_examplePath4`, `pathVolume_examplePath4`, `degeneracy_examplePath4`.
+- Section 3.2.2 (`1d.tex:386-400`), Eq. (3.8) (`1d.tex:398-400`), Eqs. (3.9)--(3.14)
+  (`1d.tex:405-424`): `initProjection`, `unitCell`, `unitCellFace`, `cellsUnderPath`,
+  `pathVolume`, `isLowerSet_cellsUnderPath_two_reflect`, `not_isLowerSet_cellsUnderPath_witness`,
+  `nthOccurrence`, `lt_getD_ferrersSeq_iff_nthOccurrence_lt`,
+  `mem_cellsUnderPath_iff_nthOccurrence`, `mem_cellsUnderPath_iff_adjacent`,
+  `pathVolume_swapped_indices_counterexample`, `restrictedPartSeq`, `pathVolume_eq_seqDot`.
+- Section 3.4 (`1d.tex:471-485`), Eq. (4.9) (`1d.tex:581-583`):
+  `card_filter_initProjection_faceProjection_succ`, `card_filter_initProjection_faceProjection`,
+  `examplePath4`, `examplePath4_mem_boxLatticePaths`, `ferrersSeq_examplePath4`,
+  `restrictedPartSeq_init_examplePath4`, `restrictedPartSeq_examplePath4`,
+  `pathVolume_examplePath4`, `degeneracy_examplePath4`.
 
 ## Formalization Notes
-- In `\label{e:v}` (`1d.tex` line 399), the printed inequality defining $V(\Pi_{k-1})$ writes
-  $x_v < \pi_{u,v}(x_u)$ for $1 \le u < v \le k - 1$ with $x_u$ and $x_v$ transposed relative to
-  the convention throughout `\label{e:ss1}` and `\label{sec:example}` that $\pi_{u,v}$ has $m_v$
-  parts bounded by $m_u$. On $d = 2$, $m = (1, 2)$, and $w = (e_1, e_2, e_2)$, the intended
-  condition $x_u < \pi_{u,v}(x_v)$ gives area $2$, whereas $x_v < \pi_{u,v}(x_u)$ gives $1$
-  (`pathVolume_swapped_indices_counterexample`).
+- In Section 3.2.2, Eq. (3.8) (`1d.tex:398-400`), the printed formula defining $V(\Pi_{k-1})$
+  writes 2D face projections $\mathrm{cell}_{u,v}(x_1, \dots, x_{k-1})$ with
+  $x_v < \pi_{u,v}(x_u)$ for $1 \le u < v \le k - 1$, collapsing non-$(u,v)$ coordinates when
+  $k \ge 4$ and transposing $x_u, x_v$ relative to the convention throughout Eqs. (3.9)--(3.14) and
+  Section 3.4 that $\pi_{u,v}$ has $m_v$ parts bounded by $m_u$. Counting $(k - 1)$-dimensional
+  unit cells with $x_u < \pi_{u,v}(x_v)$ matches Eqs. (3.9)--(3.14) (`pathVolume_eq_seqDot`); on
+  $d = 2$, $m = (1, 2)$, and $w = (e_1, e_2, e_2)$, the intended condition gives area $2$ whereas
+  $x_v < \pi_{u,v}(x_u)$ gives $1$ (`pathVolume_swapped_indices_counterexample`).
 -/
 
 public section

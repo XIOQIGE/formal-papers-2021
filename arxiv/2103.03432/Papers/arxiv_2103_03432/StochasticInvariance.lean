@@ -34,47 +34,45 @@ Munther Dahleh, *"Network Consensus with Privacy: A Secret Sharing Method"* (`ar
 under standard Lean axioms, together with the random linear operator and simultaneous subspace
 quadratic contraction theorems used in Section V and a non-degenerate joint-hypothesis witness on
 $\mathbb{R}^2$ (the three genuine-carrier counterexamples on $\mathbb{R}^1$ live in
-`Papers.«arxiv-2103.03432».StochasticInvarianceCounterexamples`).
+`Papers.arxiv_2103_03432.StochasticInvarianceCounterexamples`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2103.03432».stochTrajectory`, `Papers.«arxiv-2103.03432».linearStochTrajectory`,
-  `Papers.«arxiv-2103.03432».linearStochTrajectory_add`,
-  `Papers.«arxiv-2103.03432».linearStochTrajectory_smul`,
-  `Papers.«arxiv-2103.03432».linearStochTrajectory_mem_submodule`: stochastic and random linear
+* `Papers.arxiv_2103_03432.stochTrajectory`, `Papers.arxiv_2103_03432.linearStochTrajectory`,
+  `Papers.arxiv_2103_03432.linearStochTrajectory_add`,
+  `Papers.arxiv_2103_03432.linearStochTrajectory_smul`,
+  `Papers.arxiv_2103_03432.linearStochTrajectory_mem_submodule`: stochastic and random linear
   trajectories, linearity in the initial state, and subspace invariance.
-* `Papers.«arxiv-2103.03432».lyapunovZeroSet`, `Papers.«arxiv-2103.03432».lyapunovTargetSet`,
-  `Papers.«arxiv-2103.03432».IsRadiallyUnbounded`,
-  `Papers.«arxiv-2103.03432».IsRadiallyUnbounded.isCompact_sep`: zero sets $\mathcal{M}_t$, target
+* `Papers.arxiv_2103_03432.lyapunovZeroSet`, `Papers.arxiv_2103_03432.lyapunovTargetSet`,
+  `Papers.arxiv_2103_03432.IsRadiallyUnbounded`,
+  `Papers.arxiv_2103_03432.IsRadiallyUnbounded.isCompact_sep`: zero sets $\mathcal{M}_t$, target
   set $\mathcal{M}$, radial unboundedness, and properness on closed subsets.
-* `Papers.«arxiv-2103.03432».ae_tendsto_zero_of_step_le`,
-  `Papers.«arxiv-2103.03432».tendsto_infDist_zero_of_tendsto_zero`,
-  `Papers.«arxiv-2103.03432».ae_tendsto_infDist_zero_of_step_le`,
-  `Papers.«arxiv-2103.03432».ae_tendsto_infDist_lyapunovTargetSet_of_step_le`,
-  `Papers.«arxiv-2103.03432».integral_comp_eq_integral_map_of_indepFun`,
-  `Papers.«arxiv-2103.03432».integral_comp_le_mul_integral_of_indepFun`,
-  `Papers.«arxiv-2103.03432».ae_tendsto_infDist_lyapunovTargetSet_stochTrajectory_of_cond_le`,
-  `Papers.«arxiv-2103.03432».lemma_invariance_sto_system`,
-  `Papers.«arxiv-2103.03432».lemma_invariance_sto_system_const`,
-  `Papers.«arxiv-2103.03432».lemma_invariance_sto_system_submodule`,
-  `Papers.«arxiv-2103.03432».lemma_invariance_sto_system_nondegenerate_witness`:
+* `Papers.arxiv_2103_03432.ae_tendsto_zero_of_step_le`,
+  `Papers.arxiv_2103_03432.tendsto_infDist_zero_of_tendsto_zero`,
+  `Papers.arxiv_2103_03432.ae_tendsto_infDist_zero_of_step_le`,
+  `Papers.arxiv_2103_03432.ae_tendsto_infDist_lyapunovTargetSet_of_step_le`,
+  `Papers.arxiv_2103_03432.integral_comp_eq_integral_map_of_indepFun`,
+  `Papers.arxiv_2103_03432.integral_comp_le_mul_integral_of_indepFun`,
+  `Papers.arxiv_2103_03432.ae_tendsto_infDist_lyapunovTargetSet_stochTrajectory_of_cond_le`,
+  `Papers.arxiv_2103_03432.lemma_invariance_sto_system`,
+  `Papers.arxiv_2103_03432.lemma_invariance_sto_system_const`,
+  `Papers.arxiv_2103_03432.lemma_invariance_sto_system_submodule`,
+  `Papers.arxiv_2103_03432.lemma_invariance_sto_system_nondegenerate_witness`:
   geometric $L^1$ decay, $\omega$-limit inclusion, stochastic invariance under mutual noise
   independence without auxiliary trajectory-integrability assumptions, finite-dimensional linear
   subspace specialization, and an unconditional non-degenerate witness on $\mathbb{R}^2$.
-* `Papers.«arxiv-2103.03432».ae_tendsto_zero_of_norm_sq_contraction`,
-  `Papers.«arxiv-2103.03432».ae_tendsto_zero_of_quadratic_contraction`,
-  `Papers.«arxiv-2103.03432».ae_forall_subspace_tendsto_zero_of_ae_tendsto_zero`,
-  `Papers.«arxiv-2103.03432».ae_forall_subspace_tendsto_zero_of_linear_contraction`: pointwise and
+* `Papers.arxiv_2103_03432.ae_tendsto_zero_of_norm_sq_contraction`,
+  `Papers.arxiv_2103_03432.ae_tendsto_zero_of_quadratic_contraction`,
+  `Papers.arxiv_2103_03432.ae_forall_subspace_tendsto_zero_of_ae_tendsto_zero`,
+  `Papers.arxiv_2103_03432.ae_forall_subspace_tendsto_zero_of_linear_contraction`: pointwise and
   simultaneous subspace almost-sure convergence under quadratic contraction.
 
 ## Source correspondence
 
-* Equation (1) (`\label{eq:stoch_system}`, lines 331–336): `stochTrajectory`,
-  `stochTrajectory_mem`, `linearStochTrajectory`.
+* Equation (1) (lines 331–336): `stochTrajectory`, `stochTrajectory_mem`, `linearStochTrajectory`.
 * Radial unboundedness and $\mathcal{M}$ (lines 345–355, 365–367, 1452–1453): `lyapunovZeroSet`,
   `lyapunovTargetSet`, `IsRadiallyUnbounded`, `IsRadiallyUnbounded.isCompact_sep`.
-* Lemma 1 (`\label{lem:invariance_sto_system}`, lines 357–371) and Appendix A
-  (`\label{sec:appendix_proof}`, lines 1450–1473): `ae_tendsto_zero_of_step_le`,
+* Lemma 1 (lines 357–371) and Appendix A (lines 1450–1473): `ae_tendsto_zero_of_step_le`,
   `isBounded_range_of_tendsto_zero`, `mapClusterPt_mem_zeroSet_of_tendsto_zero`,
   `tendsto_infDist_zero_of_tendsto_zero`, `ae_tendsto_infDist_zero_of_step_le`,
   `ae_tendsto_infDist_lyapunovTargetSet_of_step_le`,
@@ -87,13 +85,12 @@ $\mathbb{R}^2$ (the three genuine-carrier counterexamples on $\mathbb{R}^1$ live
 
 ## Formalization notes
 
-In `arXiv:2103.03432v1`, Section II.A (lines 331–368) and Appendix A (`\label{sec:appendix_proof}`,
-lines 1452, 1465–1470) state Lemma 1 (`\label{lem:invariance_sto_system}`) under pairwise
-independence of $(w_t)_{t \ge 0}$ ($w_i \perp w_j$ for $i \ne j$, line 336) for an arbitrary
-Borel-measurable sequence $\{V_t\}_{t \ge 0}$ that is radially unbounded at each fixed
-$t \in \mathbb{N}$ (lines 345–350). Three standard hypotheses are required (each witnessed
+In `arXiv:2103.03432v1`, Section II.A (lines 331–368) and Appendix A (lines 1452, 1465–1470) state
+Lemma 1 under pairwise independence of $(w_t)_{t \ge 0}$ ($w_i \perp w_j$ for $i \ne j$, line 336)
+for an arbitrary Borel-measurable sequence $\{V_t\}_{t \ge 0}$ that is radially unbounded at each
+fixed $t \in \mathbb{N}$ (lines 345–350). Three standard hypotheses are required (each witnessed
 necessary on $\mathcal{S} = \mathbb{R}^1$ in
-`Papers.«arxiv-2103.03432».StochasticInvarianceCounterexamples`):
+`Papers.arxiv_2103_03432.StochasticInvarianceCounterexamples`):
 1. **Uniform lower dominance in $t$** ($W_0(x) \le V_t(x)$ by a time-independent radially unbounded
    function with matching zero set): `lemma1_counterexample_time_varying_decay`.
 2. **Continuity on $\mathcal{S}$**: `lemma1_counterexample_discontinuous_borel`.
@@ -716,12 +713,13 @@ private lemma integrable_stochTrajectory_of_iIndepFun [MeasurableSpace E] [Measu
       (measurable_stochTrajectory hF_meas x₀ hw_meas (t + 1))).aestronglyMeasurable,
       (hasFiniteIntegral_iff_ofReal h_next_nn).mpr h_lt⟩
 
-/-- Stochastic invariance principle: for a Borel-measurable transition $F$ on a closed subset
-$\mathcal{S}$ of a proper space $E$, mutually independent noise $(w_t)_{t \in \mathbb{N}}$, and
-Borel-measurable Lyapunov sequence $\{V_t\}_{t \ge 0}$ uniformly bounded below on $\mathcal{S}$ by a
-continuous radially unbounded nonnegative function $W_0$ with matching zero set, one-step
-expectation contraction $\mathbb{E}[V_{t+1}(F(x, w_t))] \le c\,V_t(x)$ with $c \in (0, 1)$
-implies $\lim_{t \to \infty} \mathrm{dist}(x(t), \mathcal{M}) = 0$ almost surely. -/
+/-- Lemma 1 (Section II.A, `privacy.tex:357–368`, Appendix A, `privacy.tex:1450–1472`, repaired):
+for a Borel-measurable transition $F$ on a closed subset $\mathcal{S}$ of a proper space $E$,
+mutually independent noise $(w_t)_{t \in \mathbb{N}}$, and Borel-measurable Lyapunov sequence
+$\{V_t\}_{t \ge 0}$ uniformly bounded below on $\mathcal{S}$ by a continuous radially unbounded
+nonnegative function $W_0$ with matching zero set, Bochner step integrability and one-step
+expectation contraction $\mathbb{E}[V_{t+1}(F(x, w_t))] \le c\,V_t(x)$ with $c \in (0, 1)$ imply
+$\lim_{t \to \infty} \mathrm{dist}(x(t), \mathcal{M}) = 0$ almost surely. -/
 theorem lemma_invariance_sto_system
     [SeminormedAddCommGroup E] [ProperSpace E] [MeasurableSpace E] [MeasurableSpace W]
     [IsProbabilityMeasure μ]
@@ -755,10 +753,10 @@ theorem lemma_invariance_sto_system
   rw [integral_map (hw_meas t).aemeasurable hf_meas]
   exact h_step t x hx
 
-/-- Time-invariant continuous specialization of `lemma_invariance_sto_system`: for a continuous
-radially unbounded nonnegative Borel-measurable Lyapunov function $V$ on $\mathcal{S}$ with
-$\mathbb{E}[V(F(x, w_t))] \le c\,V(x)$ ($c \in (0, 1)$), $\mathrm{dist}(x(t), \{z \in \mathcal{S} :
-V(z) = 0\}) \to 0$ almost surely. -/
+/-- Time-invariant continuous specialization of Lemma 1 (`lemma_invariance_sto_system`,
+`privacy.tex:357–368`): for a continuous radially unbounded nonnegative Borel-measurable Lyapunov
+function $V$ on $\mathcal{S}$ with $\mathbb{E}[V(F(x, w_t))] \le c\,V(x)$ ($c \in (0, 1)$),
+$\mathrm{dist}(x(t), \{z \in \mathcal{S} : V(z) = 0\}) \to 0$ almost surely. -/
 theorem lemma_invariance_sto_system_const
     [SeminormedAddCommGroup E] [ProperSpace E] [MeasurableSpace E] [MeasurableSpace W]
     [IsProbabilityMeasure μ]

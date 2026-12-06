@@ -22,7 +22,7 @@ Formalizes the exact Anderson (2001) Ensemble Adjustment Kalman Filter (EAKF) sc
 analysis equations, posterior mean and covariance optimality, exact matrix equivalence with
 `ProbabilityTheory.kalmanMeasUpdateCov`, zero-spread filter collapse vs. cross-covariance ocean
 recovery, Kalman observation-weight monotonicity under multiplicative ensemble inflation, and
-RMSE / Pattern Correlation Coefficient (PCC) skill scores (`\eqref{rmsepcc}`) from Section 5 of
+RMSE / Pattern Correlation Coefficient (PCC) skill scores (Eq. (5.1)) from Section 5 of
 Chen, Deng, and Stechmann, *Superfloe Parameterization with Physics Constraints for Uncertainty
 Quantification of Sea Ice Floes* (`arXiv:2105.13569`), building on
 `Papers.arxiv_2105_13569.NoiseInflation`.
@@ -62,7 +62,7 @@ Quantification of Sea Ice Floes* (`arXiv:2105.13569`), building on
   `Papers.arxiv_2105_13569.daPCC_eq_formula`, `Papers.arxiv_2105_13569.abs_daPCC_le_one`,
   `Papers.arxiv_2105_13569.daSkill_self`, `Papers.arxiv_2105_13569.daRMSE_sq_eq_of_eq_mean`,
   `Papers.arxiv_2105_13569.section5_experiment_dims`: RMSE and PCC skill scores
-  (`\eqref{rmsepcc}`, lines 666–671) bridged to `ProbabilityTheory.sampleRMSE` and
+  (Eq. (5.1), lines 666–671) bridged to `ProbabilityTheory.sampleRMSE` and
   `ProbabilityTheory.empiricalCorrelation`, plus Section 5.2 parameter sweeps.
 
 ## Source correspondence
@@ -72,17 +72,17 @@ In `superfloe_arXiv.tex`:
   `eakfStateUpdate`, `ensembleMean_eakfStateUpdate`, `ensembleCovarianceMatrix_eakfStateUpdate`,
   `ensembleCovarianceMatrix_eakfStateUpdate_eq_kalmanMeasUpdateCov`,
   `exists_dem_eakf_ocean_recovery_witness`).
-* Section 5.2 (`\eqref{rmsepcc}`, lines 664–790): `daRMSE`, `daPCC`, `daPCC_eq_formula`,
+* Section 5.2 (Eq. (5.1), lines 664–790): `daRMSE`, `daPCC`, `daPCC_eq_formula`,
   `section5_experiment_dims`.
 
 ## Formalization notes
 
-* Line 669 (`\eqref{rmsepcc}`) switches symbol from $\tilde{\xi}_j$ (line 665 & RMSE on line 668)
+* Line 669 (Eq. (5.1)) switches symbol from $\tilde{\xi}_j$ (line 665 & RMSE on line 668)
   to $\hat{\xi}_j$ in the PCC formula and writes $\overline{\hat{\xi}}_j, \overline{\xi}_j$ with a
   subscript $j$ on the sample means (`daPCC` uses the sample means over $j$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_13569
 
@@ -101,7 +101,7 @@ noncomputable def eakfObsFactor (priorObsVar obsErrVar : ℝ) : ℝ :=
 
 theorem eakfObsFactor_def (priorObsVar obsErrVar : ℝ) :
     eakfObsFactor priorObsVar obsErrVar =
-      Real.sqrt (obsErrVar / (priorObsVar + obsErrVar)) := rfl
+      Real.sqrt (obsErrVar / (priorObsVar + obsErrVar)) := by rfl
 
 theorem eakfObsFactor_nonneg (priorObsVar obsErrVar : ℝ) :
     0 ≤ eakfObsFactor priorObsVar obsErrVar := Real.sqrt_nonneg _
@@ -137,7 +137,7 @@ noncomputable def besselEnsembleVar {N : ℕ} (y : Fin N → ℝ) : ℝ :=
   unbiasedSampleVariance y
 
 theorem besselEnsembleVar_def {N : ℕ} (y : Fin N → ℝ) :
-    besselEnsembleVar y = unbiasedSampleVariance y := rfl
+    besselEnsembleVar y = unbiasedSampleVariance y := by rfl
 
 /-- Sum-of-squares expansion of `besselEnsembleVar`. -/
 theorem besselEnsembleVar_eq_sum {N : ℕ} (y : Fin N → ℝ) :
@@ -172,7 +172,7 @@ theorem eakfObsEnsembleUpdate_def {N : ℕ} (yf : Fin N → ℝ) (yObs obsErrVar
       let yBar := (N : ℝ)⁻¹ * ∑ j : Fin N, yf j
       let varY := besselEnsembleVar yf
       (obsErrVar * yBar + varY * yObs) / (varY + obsErrVar) +
-        eakfObsFactor varY obsErrVar * (yf i - yBar) := rfl
+        eakfObsFactor varY obsErrVar * (yf i - yBar) := by rfl
 
 /-- Exact posterior mean of `eakfObsEnsembleUpdate` for `2 ≤ N` and `0 < obsErrVar`, with strictly
 positive innovation denominator `besselEnsembleVar yf + obsErrVar`. -/
@@ -257,7 +257,7 @@ theorem eakfStateUpdate_def {N : ℕ} {ι : Type*} [Fintype ι]
         if varY = 0 then 0 else ((1 - α) / varY) * crossCov x
       let yf_i : ℝ := dotProduct hObs (zf i)
       ensembleMean zf x + kalmanGain * (yObs - yBar) +
-        ((zf i x - ensembleMean zf x) - anomalyGain * (yf_i - yBar)) := rfl
+        ((zf i x - ensembleMean zf x) - anomalyGain * (yf_i - yBar)) := by rfl
 
 /-- **Exact EAKF posterior ensemble mean theorem** (`2 ≤ N`, `0 < obsErrVar`): the innovation
 variance denominator `hᵀ P^f h + r_o` is strictly positive, and the analysis ensemble mean
@@ -463,7 +463,7 @@ theorem ensembleCovarianceMatrix_eakfStateUpdate_eq_kalmanMeasUpdateCov
   change Pf x w - cVec x * cVec w / (varY + obsErrVar) =
     (Pf - Pf * Hᵀ * (H * Pf * Hᵀ + R)⁻¹ * H * Pf) x w
   rw [Matrix.sub_apply, sub_right_inj]
-  have hS_eq : H * Pf * Hᵀ + R = S := rfl
+  have hS_eq : H * Pf * Hᵀ + R = S := by rfl
   rw [hS_eq, Matrix.mul_assoc (Pf * Hᵀ * S⁻¹) H Pf, Matrix.mul_apply, Fintype.sum_unique,
     Matrix.mul_apply, Fintype.sum_unique, hPfH x, hS_inv_entry, hHPf w]
   ring
@@ -681,7 +681,7 @@ noncomputable def kalmanGainWeight (varY obsErrVar : ℝ) : ℝ :=
   varY / (varY + obsErrVar)
 
 theorem kalmanGainWeight_def (varY obsErrVar : ℝ) :
-    kalmanGainWeight varY obsErrVar = varY / (varY + obsErrVar) := rfl
+    kalmanGainWeight varY obsErrVar = varY / (varY + obsErrVar) := by rfl
 
 theorem kalmanGainWeight_nonneg {varY obsErrVar : ℝ} (hv : 0 ≤ varY) (hr : 0 < obsErrVar) :
     0 ≤ kalmanGainWeight varY obsErrVar :=
@@ -731,7 +731,7 @@ theorem eakfStateUpdate_inflateEnsemble_obsVar {N : ℕ} {ι : Type*} [Fintype �
 
 end AndersonEAKF
 
-/-! ### 2. DA Skill Scores: RMSE and Pattern Correlation Coefficient (`\eqref{rmsepcc}`) -/
+/-! ### 2. DA Skill Scores: RMSE and Pattern Correlation Coefficient (Eq. (5.1)) -/
 
 section SkillScores
 
@@ -745,7 +745,7 @@ noncomputable def daRMSE (assim truth : κ → ℝ) : ℝ :=
   sampleRMSE Finset.univ (fun j ↦ assim j - truth j)
 
 theorem daRMSE_def (assim truth : κ → ℝ) :
-    daRMSE assim truth = sampleRMSE Finset.univ (fun j ↦ assim j - truth j) := rfl
+    daRMSE assim truth = sampleRMSE Finset.univ (fun j ↦ assim j - truth j) := by rfl
 
 theorem daRMSE_nonneg (assim truth : κ → ℝ) : 0 ≤ daRMSE assim truth :=
   sampleRMSE_nonneg _ _
@@ -771,7 +771,7 @@ noncomputable def daPCC (assim truth : κ → ℝ) : ℝ :=
   empiricalCorrelation assim truth
 
 theorem daPCC_def (assim truth : κ → ℝ) :
-    daPCC assim truth = empiricalCorrelation assim truth := rfl
+    daPCC assim truth = empiricalCorrelation assim truth := by rfl
 
 /-- Exact algebraic equivalence between `daPCC` and the centered sum formula for non-constant
 signals (`0 < sampleVariance assim`, `0 < sampleVariance truth`), with strictly positive

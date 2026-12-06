@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frederik Geth, James Foster, "Improving
    Optimal Power Flow Relaxations Using 3-Cycle Second-Order Cone Constraints",
-   arXiv:2104.06695, https://arxiv.org/abs/2104.06695. Original paper copyright (c) 2021 the
+   arXiv:2104.06695v1, https://arxiv.org/abs/2104.06695. Original paper copyright (c) 2021 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,9 +14,9 @@ public import Papers.arxiv_2104_06695.Defs
 import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
-# Lifted 3-Cycle KVL and Completing-the-Square Identities (`arXiv:2104.06695`)
+# Lifted 3-Cycle KVL and Completing-the-Square Identities (`arXiv:2104.06695v1`)
 
-Formalizes Section 4.1 and Section 4.2 of Geth and Foster (`arXiv:2104.06695`,
+Formalizes Section 4.1 and Section 4.2 of Geth and Foster (`arXiv:2104.06695v1`,
 `UnbalancedSDPSOC.tex`) under standard Lean axioms inside `namespace Papers.arxiv_2104_06695`:
 
 1. **Lifted 3-cycle Kirchhoff's Voltage Law (KVL)** (Section 4.1):

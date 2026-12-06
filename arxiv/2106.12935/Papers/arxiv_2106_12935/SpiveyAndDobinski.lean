@@ -26,10 +26,9 @@ under standard Lean axioms.
 ## Main declarations
 
 - `spiveyParam`, `rpowMulPqDeriv_iter_comp_rpowMul`, `rpowMulPqDeriv_iter_comp_rpowMul_eq_sum`:
-  parameter $h_{m,s}(p,q)$ and Lemma 3.17 (Eqs. (50)--(51), Sec. 3 (3.18)--(3.19)).
+  parameter $h_{m,s}(p,q)$ and Lemma 3.17 (Eqs. (50)--(51)).
 - `pqTouchard_add_deg`, `tildeGenPqBellPolyTwoBaseReal_add_deg`, `genPqSpivey`: repaired
-  Lemma 3.18 (``, Eq. (52)), polynomial Spivey identity, and Theorem 3.16
-  (``, Eq. (49)).
+  Lemma 3.18 (Eq. (52)), polynomial Spivey identity, and Theorem 3.16 (Eq. (49)).
 - `genPqSpivey_order_one`, `genPqSpivey_one_left`: Remark 3.19 specializations
   ($m = 1$ and $p = 1$).
 - `dobinskiTerm`, `tildeGenPqBellPolyTwoBaseReal_eq_dobinski`,
@@ -44,13 +43,12 @@ under standard Lean axioms.
 
 ## Source correspondence & errata
 
-- Lemma 3.17 (``, Eq. (50) ``, Eq. (51) ``):
+- Lemma 3.17 (Eq. (50), Eq. (51)):
   `spiveyParam`, `rpowMulPqDeriv_iter_comp_rpowMul`, `rpowMulPqDeriv_iter_comp_rpowMul_eq_sum`.
-- Lemma 3.18 (``, Eq. (52) ``), Theorem 3.16 (``,
-  Eq. (49) ``), Remark 3.19: `pqTouchard_add_deg`,
+- Lemma 3.18 (Eq. (52)), Theorem 3.16 (Eq. (49)), Remark 3.19: `pqTouchard_add_deg`,
   `tildeGenPqBellPolyTwoBaseReal_add_deg`, `genPqSpivey`, `genPqSpivey_order_one`,
   `genPqSpivey_one_left`.
-- Proposition 3.20 (Eq. (54) ``, Eq. (55) ``), Remark 3.21:
+- Proposition 3.20 (Eq. (54), Eq. (55)), Remark 3.21:
   `dobinskiTerm`, `tildeGenPqBellPolyTwoBaseReal_eq_dobinski`,
   `tildeGenPqBellNumberTwoBaseReal_eq_dobinski`, `tildePqBellPoly_eq_dobinski`,
   `bellPoly_eq_classical_dobinski`.
@@ -90,7 +88,7 @@ theorem spiveyParam_one_left (q m s : ℝ) :
     spiveyParam 1 q m s = q ^ s * QCalculus.pqNumber 1 q (m - 1) / QCalculus.pqNumber 1 q s := by
   simp [spiveyParam_def]
 
-/-- Eq. (50) (Sec. 3 Eq. (3.18), ``): $(X^m D_{p,q})^n X^s =
+/-- Eq. (50): $(X^m D_{p,q})^n X^s =
 X^s ([s]_{p,q} X^{m - 1} N_p + q^s X^m D_{p,q})^n$ on $(0, \infty)$. -/
 theorem rpowMulPqDeriv_iter_comp_rpowMul {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (hpq : p ≠ q)
     (m s : ℝ) (n : ℕ) (f : ℝ → ℝ) {x : ℝ} (hx : 0 < x) :
@@ -222,7 +220,7 @@ private lemma posRealRpowMulFibScaleEnd_pow_eq {p : ℝ} (hp : 0 < p) (m : ℝ) 
       posRealFibScaleEnd_apply, ih ⟨p * x.1, mul_pos hp x.2⟩,
       Function.iterate_succ_apply', QCalculus.rpowMul_apply, QCalculus.fibScale_apply]
 
-/-- Eq. (51) (Sec. 3 Eq. (3.19), ``): Benaoum
+/-- Eq. (51): Benaoum
 $(p^{m-1}, q^{m-1}, h_{m,s}(p,q))$-binomial expansion for $(X^m D_{p,q})^n X^s$ on
 $(0, \infty)$. -/
 theorem rpowMulPqDeriv_iter_comp_rpowMul_eq_sum {p q : ℝ} (hp : 0 < p) (hq : 0 < q)
@@ -469,7 +467,7 @@ private lemma rpowMulPqDeriv_iter_sum_of_pos {p q : ℝ} (hp : 0 < p) (hq : 0 < 
     rw [QCalculus.pqDeriv_const_mul _ _ _ _ hx.ne', Function.iterate_succ_apply',
       rpowMulPqDeriv_apply]; ring
 
-/-- Repaired Lemma 3.18 (``, Eq. (52) / Sec. 3 (3.20) ``):
+/-- Repaired Lemma 3.18 (Eq. (52)):
 addition recurrence for $T_{n+l; p,q}^{(m)}(x)$ on $(0, \infty)$ using two-base Stirling numbers
 $(p, p^m, q^m)$ and the corrected exponent $p^{(m - 1)(\binom{n - k}{2} - k l)}$. -/
 theorem pqTouchard_add_deg {p q x : ℝ} (hp : 0 < p) (hq : 0 < q) (hpq : p ≠ q) {m : ℝ}
@@ -703,7 +701,7 @@ theorem tildeGenPqBellPolyTwoBaseReal_add_deg {p q : ℝ} (hp : 0 < p) (hq : 0 <
       hpts_eval (by simp [D]))
   simpa only [hlhs_eval x, hrhs_eval x, coeff, s, h] using congr_arg (Polynomial.eval x) hpoly_eq
 
-/-- Repaired Theorem 3.16 (``, Eq. (49) / Sec. 3 (3.17) ``):
+/-- Repaired Theorem 3.16 (Eq. (49)):
 $(p, q)$-deformed generalized Spivey relation using two-base Stirling/Bell quantities
 $(p, p^m, q^m)$, including the missing $[j + (m - 1) l]_{p,q}^{n - k}$ factor and the corrected
 exponent $p^{(m - 1)(\binom{n - k}{2} + k(n - k))}$. -/
@@ -1017,7 +1015,7 @@ theorem rpowMulPqDeriv_iter_pqExpLittle_eq_tsum_dobinski {p q : ℝ} (hp : 0 < p
                 (q * x) ^ ((n : ℝ) * (m - 1)) * (q * x) ^ k) / ((p - q) * x)) := by ring
       _ = _ := by rw [hstep_x]; ring
 
-/-- Repaired Proposition 3.20 (Eq. (54) / Sec. 3 (3.22), ``): $(p, q)$-deformed
+/-- Repaired Proposition 3.20 (Eq. (54)): $(p, q)$-deformed
 generalized Dobiński formula for $\tilde{\mathfrak{B}}_{\frac{m-1}{m}; [m]_{p,q} \mid n; p, p^m,
 q^m}(x)$ on $(0, \infty)$ under $m \neq 0$ and $\max(1, \max(p, q)^n)|(p-q)x| < \max(p,q)$. -/
 theorem tildeGenPqBellPolyTwoBaseReal_eq_dobinski {p q x : ℝ} (hp : 0 < p) (hq : 0 < q)
@@ -1052,7 +1050,7 @@ theorem tildeGenPqBellPolyTwoBaseReal_eq_dobinski {p q x : ℝ} (hp : 0 < p) (hq
     rw [← hT, one_div]; ring
   exact mul_left_cancel₀ hx_ne hmul
 
-/-- Repaired Proposition 3.20 (Eq. (55) / Sec. 3 (3.23), ``): generalized
+/-- Repaired Proposition 3.20 (Eq. (55)): generalized
 $(p, q)$-Dobiński formula for
 $\tilde{\mathfrak{B}}_{\frac{m-1}{m}; [m]_{p,q}}(n \mid p, p^m, q^m)$ at $x = 1$. -/
 theorem tildeGenPqBellNumberTwoBaseReal_eq_dobinski {p q : ℝ} (hp : 0 < p) (hq : 0 < q)

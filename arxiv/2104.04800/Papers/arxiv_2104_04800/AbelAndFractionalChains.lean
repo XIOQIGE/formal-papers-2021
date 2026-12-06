@@ -35,12 +35,12 @@ import Mathlib.Tactic.Ring
 Formalizes Sections 6 and 7 of C. Muriel and M. C. Nucci, *Generalized symmetries, first
 integrals, and exact solutions of chains of differential equations* (`arXiv:2104.04800v1`):
 
-1. **Abel chain (`m = 2`, Section 6 `\label{seccionA}`)**:
+1. **Abel chain (`m = 2`, Section 6)**:
    - Chain polynomials `abelPoly k n = chainPoly k 2 n` (Eq. (54)), corrected Table 3 expansions
      `A_1, A_2, A_3`, and Eq. (55) /
      corrected Table 4 general solutions for `n = 1, 2, 3` (without any
      positivity requirement on `T_{n-1}(t)`).
-2. **Fractional-exponent example (`k = 4, m = 1/2, n = 3`, Section 7 `\label{section7}`)**:
+2. **Fractional-exponent example (`k = 4, m = 1/2, n = 3`, Section 7)**:
    - Explicit Eq. (56) expansion of `P_0, P_1, P_2, P_3`, Eq. (58) symmetries, corrected Eq.
      (59) first integrals
      `I_{(3;2)}, I_{(3;3)}`, corrected quadrature first integral `I_{(3;1)}` with trajectory
@@ -50,16 +50,16 @@ integrals, and exact solutions of chains of differential equations* (`arXiv:2104
      `exampleHalf_firstIntegral_1_witness`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_04800
 
 open Finset Real
 
-/-! ### 1. The Abel Chain (`m = 2`, Section 6 `\label{seccionA}`) -/
+/-! ### 1. The Abel Chain (`m = 2`, Section 6) -/
 
-/-- `n`-th polynomial `A_n = (D_t + k u^2)^n(u)` of the Abel chain (`m = 2`, Eq. (54)
-`\label{Ai}`). -/
+/-- `n`-th polynomial `A_n = (D_t + k u^2)^n(u)` of the Abel chain (`m = 2`, Eq. (54)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def abelPoly (k : ℝ) (n : ℕ) (p : JetPoint) : ℝ :=
   chainPoly k 2 n p
 
@@ -266,10 +266,11 @@ theorem table4_abel_general_solutions (k C₁ C₂ C₃ : ℝ) :
     have h15 : (15 : ℝ) ≠ 0 := by norm_num
     field_simp [h15]
 
-/-! ### 2. Fractional-Exponent Example `k = 4, m = 1/2, n = 3` (Section 7 `\label{section7}`) -/
+/-! ### 2. Fractional-Exponent Example `k = 4, m = 1/2, n = 3` (Section 7) -/
 
 /-- Chain polynomials `P_n = (D_t + 4 u^{1/2})^n(u)` for the Section 7 example
 (`k = 4, m = 1/2`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def exampleHalfPoly (n : ℕ) (p : JetPoint) : ℝ :=
   chainPoly 4 (1 / 2) n p
 
@@ -547,6 +548,7 @@ theorem exampleHalf_firstIntegral_1_quadrature (c₂ c₃ t : ℝ)
 /-- Repaired remaining first integral `I_{(3;1)}` of the Section 7 equation `P_3 = 0`
 (`k = 4, m = 1/2`), with `1 / √u_0` and `(t - I_{(3;2)}) / (√2 J)` in place of the printed
 `√u_0` and `(t - I_{(3;2)}) / J`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def exampleHalfFirstIntegral1 (p : JetPoint) : ℝ :=
   let I32 := firstIntegral 4 (1 / 2) 3 2 p
   let I33 := firstIntegral 4 (1 / 2) 3 3 p
@@ -598,7 +600,7 @@ theorem exampleHalf_firstIntegral_1_const_on_solution {s : Set ℝ} (hs_open : I
     -(τ - c₂) * J τ +
       Real.sqrt 2 * (c₃ - c₂ ^ 2 / 2) * Real.arctan ((τ - c₂) / (Real.sqrt 2 * J τ))
   let Q := fun τ : ℝ ↦ -F τ / 2
-  obtain ⟨c, hlevel, hrep⟩ := theorem3_solution_representation 4 (1 / 2) (by omega : 2 ≤ 3)
+  obtain ⟨c, hlevel, hrep⟩ := theorem3_solution_representation 4 (1 / 2) (by omega : 1 ≤ 3)
     hs_open hs_conn hu_cd hu_pos hP2 hP3 ht₀
   have hc₂ : c 2 = c₂ := (hlevel 2 (by simp) t₀ ht₀).symm
   have hc₃ : c 3 = c₃ := (hlevel 3 (by simp) t₀ ht₀).symm

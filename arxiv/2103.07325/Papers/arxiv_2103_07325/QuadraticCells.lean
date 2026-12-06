@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lyuben Lichev, "The giant component after
-   percolation of product graphs", arXiv:2103.07325v1, https://arxiv.org/abs/2103.07325, DOI:
+   percolation of product graphs", arXiv:2103.07325v2, https://arxiv.org/abs/2103.07325, DOI:
    https://doi.org/10.1002/jgt.22758. Original paper copyright (c) 2021 Lyuben Lichev, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,8 +19,8 @@ import Papers.arxiv_2103_07325.ExplorationDomination
 # Quadratic-Sized Open Cells and Two-Round Cell Growth in `piBoxProd`
 
 Formalization of the $k$-th order cell predicates, unified two-round cell-growth engine, and
-Lemma 4.6 (``, `main.tex` lines 405–435) of
-Lyuben Lichev, *The giant component after percolation of product graphs* (`arXiv:2103.07325v1`),
+Lemma 4.6 (`main.tex` lines 405–435) of
+Lyuben Lichev, *The giant component after percolation of product graphs* (`arXiv:2103.07325v2`),
 proved under standard Lean axioms:
 
 - `HasLargeComponentNeighbors`, `HasPropertyPpk`, `HasPropertyPpkBar`: $k$-th order polynomial
@@ -29,7 +29,7 @@ proved under standard Lean axioms:
   `twoRound_hasLargeComponentNeighbors_of_ppkBar`: two-round sprinkling conditioning and
   inductive cell-order boost.
 - `bondMeasure_real_hasLargeComponentNeighbors_aksLem3`,
-  `bondMeasure_real_hasLargeComponentNeighbors_aksLem3_asymptotic`: Lemma 4.6 (``).
+  `bondMeasure_real_hasLargeComponentNeighbors_aksLem3_asymptotic`: Lemma 4.6.
 
 ## Formalization Notes
 
@@ -54,6 +54,7 @@ private lemma discreteMeasurableSpace_pi_bool (α : Type*) [Finite α] :
 /-- Vertex `v` in `piBoxProd G` is adjacent (in `piBoxProd G`) to at least `cNbr * n` vertices
 whose open clusters in `(piBoxProd G).bondOpenGraph ω` have cardinality at least `sMin`
 (`main.tex` lines 408–409, 440–441). -/
+@[nolint defsWithUnderscore]
 def HasLargeComponentNeighbors {n : ℕ} {V : Fin n → Type*} (G : ∀ j, SimpleGraph (V j))
     (cNbr sMin : ℝ) (ω : (piBoxProd G).edgeSet → Bool) (v : ∀ j, V j) : Prop :=
   cNbr * (n : ℝ) ≤
@@ -89,6 +90,7 @@ theorem hasLargeComponentNeighbors_mono {n : ℕ} {V : Fin n → Type*} [∀ j, 
 
 /-- Property $P_{p, k}$ (`main.tex` lines 449–451): `v` is adjacent in `piBoxProd G` to at least
 `a * n` pairwise disjoint connected open cells, each of order at least `b * n ^ k`. -/
+@[nolint defsWithUnderscore]
 def HasPropertyPpk {n : ℕ} {V : Fin n → Type*} (G : ∀ j, SimpleGraph (V j))
     (k : ℕ) (a b : ℝ) (ω : (piBoxProd G).edgeSet → Bool) (v : ∀ j, V j) : Prop :=
   ∃ t : ℕ, a * (n : ℝ) ≤ (t : ℝ) ∧
@@ -163,6 +165,7 @@ theorem hasLargeComponentNeighbors_of_hasPropertyPpk {n : ℕ} {V : Fin n → Ty
 /-- Property $\overline{P}_{p, k}$ (`main.tex` lines 469–471): `v` is adjacent in `piBoxProd G` to
 at least `aBar * n` pairwise disjoint connected open cells, each containing at least `mCoef * n`
 vertices satisfying `HasPropertyPpk G k aInner bInner ω`. -/
+@[nolint defsWithUnderscore]
 def HasPropertyPpkBar {n : ℕ} {V : Fin n → Type*} (G : ∀ j, SimpleGraph (V j))
     (k : ℕ) (aBar mCoef aInner bInner : ℝ) (ω : (piBoxProd G).edgeSet → Bool)
     (v : ∀ j, V j) : Prop :=
@@ -198,7 +201,7 @@ theorem hasPropertyPpBar_iff_hasPropertyPpkBar_one {n : ℕ} {V : Fin n → Type
 
 end PolynomialCellPredicates
 
-/-! ### 2. Unified Two-Round Cell-Growth Step and Lemma 4.6 (``) -/
+/-! ### 2. Unified Two-Round Cell-Growth Step and Lemma 4.6 -/
 
 section TwoRoundCellGrowthAndLemma46
 
@@ -694,7 +697,7 @@ theorem twoRound_hasLargeComponentNeighbors_of_ppkBar (C k : ℕ)
   exact (hgood₀.trans hmono_cNbr).trans (bondMeasure_real_mono_of_isUpperSet H hp₀p
     (isUpperSet_hasLargeComponentNeighbors G cNbr (bNext * (n : ℝ) ^ (k + 1)) v))
 
-/-- **Lemma 4.6 (``, `main.tex` lines 407–435)**: for `0 < ε < 1 / 10`, there exist
+/-- **Lemma 4.6 (`main.tex` lines 407–435)**: for `0 < ε < 1 / 10`, there exist
 `c₃ > 0`, `c₄ > 0`, and `N₀` such that for all `n ≥ N₀`, every `p ≥ (1 + ε) / d̄`, and every vertex
 `v` with `(1 - ε / 32) d̄ ≤ deg(v)`, `v` has at least `c₃ n` neighbors in open components of order
 at least `c₃ ε n^2 / (32 C)` with probability at least `1 - exp (-c₄ n)`. -/
@@ -754,7 +757,7 @@ theorem bondMeasure_real_hasLargeComponentNeighbors_aksLem3 (C : ℕ) {ε : ℝ}
     (c₃ * ε / (32 * (C : ℝ))) * (n : ℝ) ^ 2 by ring] using
     mul_le_mul_of_nonneg_right hc₃_ord (by positivity)
 
-/-- Asymptotic `(c₄ + o(1))` equality-density form of Lemma 4.6 (``). -/
+/-- Asymptotic `(c₄ + o(1))` equality-density form of Lemma 4.6. -/
 theorem bondMeasure_real_hasLargeComponentNeighbors_aksLem3_asymptotic (C : ℕ) {ε : ℝ}
     (hε0 : 0 < ε) (hε1 : ε < 1 / 10) :
     ∃ c₃ > 0, ∃ c₄ > 0, ∃ r : ℕ → ℝ, Filter.Tendsto r Filter.atTop (nhds 0) ∧

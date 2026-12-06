@@ -15,7 +15,7 @@ public import Papers.arxiv_2104_09788.CavexMeasures
 # Partition Refinements and Monotonicity of Secant and Tangent Measures
 
 Formalizes the single-point refinement decomposition and the monotonicity assertions of Lemma 2
-(`\label{L2}`, `pi-rnl-rev_3.tex:122-126`, `Fig-3.pdf`) of Joseph Amal Nathan,
+(`pi-rnl-rev_3.tex:122-126`, `Fig-3.pdf`) of Joseph Amal Nathan,
 *"$\pi$ and Arc-Length"* (`arXiv:2104.09788v1`).
 
 ## Main declarations
@@ -24,14 +24,14 @@ Formalizes the single-point refinement decomposition and the monotonicity assert
   $p \in [c, d] \setminus \Omega_k$.
 - `insertPoint_measures`, `insertPoint_measures_strict`: single-point refinement monotonicity of
   `secantMeasure` and `tangentMeasure`.
-- `measures_mono_of_refines`, `measures_strictMono_of_strictRefines`: Lemma 2 (`\label{L2}`,
-  second assertion), showing $\{S(\Omega_n)\}$ increases and $\{T(\Omega_n)\}$ decreases along
-  refinement chains (strictly when the segment is strictly cavex).
+- `measures_mono_of_refines`, `measures_strictMono_of_strictRefines`: Lemma 2 (second assertion),
+  showing $\{S(\Omega_n)\}$ increases and $\{T(\Omega_n)\}$ decreases along refinement chains
+  (strictly when the segment is strictly cavex).
 
 ## Source correspondence
 
 - Single-point refinement $\Omega_k + p$ (`pi-rnl-rev_3.tex:117`).
-- Lemma 2 (`\label{L2}`, `pi-rnl-rev_3.tex:122-126`, `Fig-3.pdf`).
+- Lemma 2 (`pi-rnl-rev_3.tex:122-126`, `Fig-3.pdf`).
 
 ## Formalization Notes
 

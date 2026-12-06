@@ -57,7 +57,7 @@ matrices over finite semi-local commutative rings (`arXiv:2103.05592v1`).
 ## Source correspondence
 
 * `main.tex` (`arXiv:2103.05592v1`), §§2.1, 3.1, 3.3
-  (``, ``, `\eqref{twosided}`).
+  (Theorem 2.1, Definition 3.1, Eq. (1), Eq. (2), Eq. (3)).
 
 ## Formalization Notes
 

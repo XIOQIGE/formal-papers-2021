@@ -15,10 +15,10 @@ public import Papers.arxiv_2105_08676.QuasiTransitiveOrientation
 /-!
 # Partial Quasi-Transitive Orientations and Uniquely Orientable Graphs
 
-This module formalizes under standard Lean axioms Section 4 (`\label{sec:QTOrient}`,
-lines 1259–1436) of Christopher Duffy and Todd Mullen, *An Analogue of Quasi-Transitivity for
-Edge-Coloured Graphs* (`arXiv:2105.08676v1`): the ambient-`G` forced partial quasi-transitive
-orientation `\Gamma_{\overrightarrow{uv}}`, a verified discrepancy under the literal maximum-edge
+This module formalizes under standard Lean axioms Section 4 (lines 1259–1436) of Christopher
+Duffy and Todd Mullen, *An Analogue of Quasi-Transitivity for Edge-Coloured Graphs*
+(`arXiv:2105.08676v1`): the ambient-`G` forced partial quasi-transitive orientation
+`\Gamma_{\overrightarrow{uv}}`, a verified discrepancy under the literal maximum-edge
 uniquely quasi-transitively orientable subgraph reading on line 1274, the orientation-forcing
 edge relation `\mathcal{O}_G` and its identity with `\mathcal{C}_G`, unique quasi-transitive
 orientability of each class subgraph `G[S_e]`, exact counting `2 ^ k` of quasi-transitive
@@ -30,7 +30,8 @@ proper quasi-transitive `2`-edge-colouring, and the concrete six-vertex witness 
 - `IsLiteralPartialQTOrientation`, `exists_counterexample_literal_thm_uniquePQTOGUV`
 - `forcedPartialQTOrientation`, `orientByFun`, `quasiTransitiveOrientationEquivFun`,
   `forcedPartialQTOrientation_adj_iff_mem_minClosedEdges`,
-  `forcedPartialQTOrientation_edgeSet_eq_minClosedEdges`
+  `forcedPartialQTOrientation_edgeSet_eq_minClosedEdges`,
+  `isQuasiTransitiveOrientationOf_forcedPartialQTOrientation`
 - `OrientationSameRel`, `OrientationEquivClass`, `orientationSameRel_iff_colorSameRel`,
   `orientationEquivClassEquivColorEquivClass`,
   `card_orientationEquivClass_eq_card_colorEquivClass`
@@ -41,6 +42,7 @@ proper quasi-transitive `2`-edge-colouring, and the concrete six-vertex witness 
   `card_quasiTransitiveOrientation_eq_two_pow`,
   `card_quasiTransitiveOrientation_eq_two_pow_orientationEquivClass`,
   `isUniquelyQTOrientable_iff_card_colorEquivClass_eq_one`,
+  `exists_counterexample_literal_uniquelyQTOrientable_bot`,
   `isUniquelyQTOrientable_iff_not_isProperlyQTColorable`,
   `isUniquelyQTOrientable_iff_forall_isTrivialColoring`
 - `figQTExampleOrientDigraph`, `figQTExampleGraph`, `figQTExampleGraph_eq_figQT2ECLeftGraph`,
@@ -52,21 +54,23 @@ proper quasi-transitive `2`-edge-colouring, and the concrete six-vertex witness 
 ## Source correspondence
 
 Corresponds to `QT2EC_Publication_ArXiV_May_18,_2021.tex`:
-- Section 4, lines 1273–1384:
+- Section 4, lines 1273–1384 (Theorem 4.1):
   `IsLiteralPartialQTOrientation`, `exists_counterexample_literal_thm_uniquePQTOGUV`,
   `forcedPartialQTOrientation`, `forcedPartialQTOrientation_adj_iff_mem_minClosedEdges`,
-  `forcedPartialQTOrientation_edgeSet_eq_minClosedEdges`, `OrientationSameRel`,
+  `forcedPartialQTOrientation_edgeSet_eq_minClosedEdges`,
+  `isQuasiTransitiveOrientationOf_forcedPartialQTOrientation`, `OrientationSameRel`,
   `OrientationEquivClass`, `orientationSameRel_iff_colorSameRel`.
-- Section 4, lines 1386–1435 (`\label{thm:countingOrientations}`, Corollaries 4.2, 4.3, 4.5, and
+- Section 4, lines 1386–1435 (Corollaries 4.2, 4.3, Theorem 4.4, Corollary 4.5, and
   Theorem 4.6): `sameEdgeClass_trans_of_transitiveOrientation`,
   `isUniquelyQTOrientable_edgeSubgraph_minClosedEdges`,
   `isUniquelyQTOrientable_edgeSubgraph_orientationClass`,
   `exists_graph_card_orientationEquivClass_eq`, `card_quasiTransitiveOrientation_eq_two_pow`,
   `card_quasiTransitiveOrientation_eq_two_pow_orientationEquivClass`,
   `isUniquelyQTOrientable_iff_card_colorEquivClass_eq_one`,
+  `exists_counterexample_literal_uniquelyQTOrientable_bot`,
   `isUniquelyQTOrientable_iff_not_isProperlyQTColorable`,
   `isUniquelyQTOrientable_iff_forall_isTrivialColoring`.
-- Section 4, lines 1275–1354 & 1422: `figQTExampleOrientDigraph`,
+- Section 4, lines 1275–1354 & 1422 (Figure 9): `figQTExampleOrientDigraph`,
   `figQTExampleGraph`, `figQTExampleGraph_eq_figQT2ECLeftGraph`, `figQTExampleOrient`,
   `isComparabilityGraph_figQTExampleGraph`, `card_colorEquivClass_figQTExampleGraph`,
   `card_orientationEquivClass_figQTExampleGraph`,
@@ -75,9 +79,14 @@ Corresponds to `QT2EC_Publication_ArXiV_May_18,_2021.tex`:
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for the verified discrepancy on the literal subgraph
-definition of partial quasi-transitive orientations (`\label{thm:uniquePQTOGUV}`, line 1274 /
-lines 1357–1364) witnessed on `K₃` by `exists_counterexample_literal_thm_uniquePQTOGUV`.
+See `README.md#formalization-notes` for:
+- the verified discrepancy on the literal subgraph definition of partial quasi-transitive
+  orientations (Theorem 4.1, `QT2EC_Publication_ArXiV_May_18,_2021.tex`, line 1274 and
+  lines 1357–1364), witnessed on `K₃` by `exists_counterexample_literal_thm_uniquePQTOGUV` and
+  resolved by `forcedPartialQTOrientation`;
+- the omitted non-empty edge-set hypothesis `G ≠ ⊥` in Corollary 4.5 and Theorem 4.6
+  (`QT2EC_Publication_ArXiV_May_18,_2021.tex`, lines 1417–1419 and 1433–1435), witnessed on
+  `⊥ : SimpleGraph (Fin 2)` by `exists_counterexample_literal_uniquelyQTOrientable_bot`.
 -/
 
 public section
@@ -86,7 +95,7 @@ open Function
 
 namespace Papers.arxiv_2105_08676
 
-/-! ### 1. Partial Quasi-Transitive Orientations, Verified Erratum, and Relation `\mathcal{O}_G` -/
+/-! ### 1. Partial Quasi-Transitive Orientations, Discrepancy Check, and Relation `\mathcal{O}_G` -/
 
 section PartialQTOrientations
 
@@ -709,6 +718,39 @@ theorem sameEdgeClass_trans_of_transitiveOrientation {G : SimpleGraph V}
   obtain ⟨m, hm⟩ := arcForcingN_triangle_aux n a b b c hn (ρ.trans hab hbc) hbc hbc
   exact arcForcingN_sound hm _ _
 
+/-- In a comparability graph `G`, `forcedPartialQTOrientation G u v huv` is a quasi-transitive
+orientation of its own underlying simple graph
+`(forcedPartialQTOrientation G u v huv).toSimpleGraphInclusive` (whose edge set is `S_{uv}`). -/
+theorem isQuasiTransitiveOrientationOf_forcedPartialQTOrientation {G : SimpleGraph V}
+    (hG : G.IsComparabilityGraph) {u v : V} (huv : G.Adj u v) :
+    IsQuasiTransitiveOrientationOf (forcedPartialQTOrientation G u v huv)
+      (forcedPartialQTOrientation G u v huv).toSimpleGraphInclusive := by
+  obtain ⟨ρ, hρuv⟩ := exists_transitiveOrientation_adj hG huv
+  let D := forcedPartialQTOrientation G u v huv
+  have horient : D.IsOrientationOf D.toSimpleGraphInclusive := by
+    refine ⟨fun a b h1 h2 ↦ ?_, rfl⟩
+    have hρ1 := ((forcedPartialQTOrientation_adj_iff_mem_minClosedEdges ρ huv hρuv).mp h1).2.2
+    have hρ2 := ((forcedPartialQTOrientation_adj_iff_mem_minClosedEdges ρ huv hρuv).mp h2).2.2
+    exact ρ.not_adj_symm hρ1 hρ2
+  refine ⟨horient, fun x y z hxy hyz ↦ ?_⟩
+  obtain ⟨hxyG, hxyS, hρxy⟩ :=
+    (forcedPartialQTOrientation_adj_iff_mem_minClosedEdges ρ huv hρuv).mp hxy
+  obtain ⟨hyzG, hyzS, hρyz⟩ :=
+    (forcedPartialQTOrientation_adj_iff_mem_minClosedEdges ρ huv hρuv).mp hyz
+  have hsame : G.SameEdgeClass ⟨s(x, y), hxyG⟩ ⟨s(y, z), hyzG⟩ :=
+    G.sameEdgeClass_trans
+      (G.sameEdgeClass_symm (mem_minClosedEdges_iff_sameEdgeClass.mp hxyS))
+      (mem_minClosedEdges_iff_sameEdgeClass.mp hyzS)
+  have hxzS : ⟨s(x, z), ρ.adj_of_toDigraph_adj (ρ.trans hρxy hρyz)⟩ ∈
+      minClosedEdges G ⟨s(u, v), huv⟩ :=
+    mem_minClosedEdges_iff_sameEdgeClass.mpr
+      (G.sameEdgeClass_trans (mem_minClosedEdges_iff_sameEdgeClass.mp hxyS)
+        (sameEdgeClass_trans_of_transitiveOrientation ρ hρxy hρyz hsame))
+  have hDxz : D.Adj x z :=
+    (forcedPartialQTOrientation_adj_iff_mem_minClosedEdges ρ huv hρuv).mpr
+      ⟨ρ.adj_of_toDigraph_adj (ρ.trans hρxy hρyz), hxzS, ρ.trans hρxy hρyz⟩
+  exact horient.adj_of_adj hDxz
+
 /-- For every comparability graph `G` and every equivalence class `S_e` of `\mathcal{C}_G`, the
 edge-induced subgraph `G[S_e]` (`edgeSubgraph G (minClosedEdges G e)`) is uniquely
 quasi-transitively orientable. -/
@@ -856,6 +898,22 @@ theorem isUniquelyQTOrientable_iff_card_colorEquivClass_eq_one {G : SimpleGraph 
       ⟨fun φ ↦ φ hne.some, fun b _ ↦ b, fun φ ↦ funext fun q ↦ by rw [hsub.elim q hne.some],
         fun _ ↦ rfl⟩
     exact (Nat.card_congr g).trans (by simp [Nat.card_eq_fintype_card])
+
+/-- Verified source discrepancy on the literal statements of Corollary 4.5 and Theorem 4.6
+(`QT2EC_Publication_ArXiV_May_18,_2021.tex`, lines 1417–1419 and 1433–1435): without the non-empty
+edge-set hypothesis `G ≠ ⊥`, the edgeless graph `⊥ : SimpleGraph (Fin 2)` is a comparability graph
+that is not properly quasi-transitively `2`-edge-colourable (and admits only trivial
+quasi-transitive `2`-edge-colourings), yet has `Nat.card (QuasiTransitiveOrientation ⊥) = 1 ≠ 2`
+and hence is not uniquely quasi-transitively orientable. -/
+theorem exists_counterexample_literal_uniquelyQTOrientable_bot :
+    ∃ (G : SimpleGraph (Fin 2)),
+      G.IsComparabilityGraph ∧
+      ¬ IsProperlyQTColorable G ∧
+      (∀ c : G.EdgeLabeling Bool, IsQuasiTransitiveColoring G c → IsTrivialColoring G c) ∧
+      ¬ IsUniquelyQTOrientable G := by
+  refine ⟨⊥, ⟨default⟩, not_isProperlyQTColorable_bot, ?_, ?_⟩
+  · intro _ _ ⟨z, hz⟩; induction z using Sym2.ind; exact False.elim hz
+  · rw [isUniquelyQTOrientable_iff, Nat.card_unique]; decide
 
 /-- A non-edgeless comparability graph `G` is uniquely quasi-transitively orientable if and only if
 it is not properly quasi-transitively `2`-edge-colourable. -/

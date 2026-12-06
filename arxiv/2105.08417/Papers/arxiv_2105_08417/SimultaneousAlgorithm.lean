@@ -57,11 +57,11 @@ built over `Papers.arxiv_2105_08417.CoreAlgorithm`:
 
 ## Source correspondence
 
-Anchored to `main.tex` (Section 5, `arXiv:2105.08417`):
-- ``: `Papers.arxiv_2105_08417.IsSimultAlgoTrace`,
+Anchored to `main.tex` (Section 5, `arXiv:2105.08417v1`):
+- Algorithm 5.1: `Papers.arxiv_2105_08417.IsSimultAlgoTrace`,
   `Papers.arxiv_2105_08417.IsSimultAlgoTrace.εSeq_pos`,
   `Papers.arxiv_2105_08417.IsSimultAlgoTrace.εSeq_antitone`.
-- ``: `Papers.arxiv_2105_08417.simultAlgo_terminates_approxSol`,
+- Theorem 5.2: `Papers.arxiv_2105_08417.simultAlgo_terminates_approxSol`,
   `Papers.arxiv_2105_08417.exists_isSimultAlgoTrace`.
 
 ## Formalization Notes
@@ -69,7 +69,7 @@ Anchored to `main.tex` (Section 5, `arXiv:2105.08417`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped NNReal
@@ -87,6 +87,7 @@ section SimultaneousAlgorithmDefs
 `(YCheck, xCheck, yCheck, iCheck)` with an `εSeq k`-restricted discretization sequence
 `(YHat, xHat, yHat, iHat)` under restriction ratio `r`, initial margin `ε₀`, and termination
 objective gap tolerance `δStar`. -/
+@[expose]
 def IsSimultAlgoTrace {E Y I : Type*} (X : Set E) (f : E → ℝ) (g : I → E → Y → ℝ)
     (ρ : WithTop ℝ≥0) (r ε₀ δStar : ℝ) (δBar : ℕ → ℝ) (δUnder : ℕ → I → ℝ)
     (YCheck₀ YHat₀ : Finset Y) (xCheck xHat : ℕ → E) (yCheck yHat : ℕ → I → Y)
@@ -954,18 +955,18 @@ theorem exists_isSimultAlgoTrace {E Y I : Type*}
 
 /-- Concrete non-vacuity witness for `Papers.arxiv_2105_08417.exists_isSimultAlgoTrace` and
 `Papers.arxiv_2105_08417.simultAlgo_terminates_approxSol` on `X = [0, 2]`, `Y = [0, 1]`,
-`f x = x ^ 2`, and
-`g () x y = y - x`, producing a terminating simultaneous algorithm trace and a `1 / 4`-approximate
-SIP solution. -/
+`f x = x ^ 2`, and `g i x y = if i = 0 then y - x else -y - x`, producing a terminating
+simultaneous algorithm trace and a `1 / 4`-approximate SIP solution. -/
 theorem exists_isSimultAlgoTrace_witness :
     let Ycarrier := ↥(Set.Icc (0 : ℝ) 1)
     let X : Set ℝ := Set.Icc (0 : ℝ) 2
     let f : ℝ → ℝ := fun x ↦ x ^ 2
-    let g : Unit → ℝ → Ycarrier → ℝ := fun _ x y ↦ (y : ℝ) - x
+    let g : Fin 2 → ℝ → Ycarrier → ℝ :=
+      fun i x y ↦ if i = 0 then (y : ℝ) - x else -(y : ℝ) - x
     let ρ : WithTop ℝ≥0 := ((1 : ℝ≥0) : WithTop ℝ≥0)
     let δBar : ℕ → ℝ := fun _ ↦ 0
-    let δUnder : ℕ → Unit → ℝ := fun k _ ↦ (1 / 2 : ℝ) ^ (k + 1)
-    ∃ (xCheck xHat : ℕ → ℝ) (yCheck yHat : ℕ → Unit → Ycarrier) (iCheck iHat : ℕ → Unit)
+    let δUnder : ℕ → Fin 2 → ℝ := fun k _ ↦ (1 / 2 : ℝ) ^ (k + 1)
+    ∃ (xCheck xHat : ℕ → ℝ) (yCheck yHat : ℕ → Fin 2 → Ycarrier) (iCheck iHat : ℕ → Fin 2)
       (εSeq : ℕ → ℝ) (YCheck YHat : ℕ → Finset Ycarrier) (kStar : ℕ),
       IsSimultAlgoTrace X f g ρ 2 1 (1 / 8) δBar δUnder ∅ ∅
         xCheck xHat yCheck yHat iCheck iHat εSeq YCheck YHat (kStar : ℕ∞) ∧
@@ -987,22 +988,30 @@ theorem exists_isSimultAlgoTrace_witness :
               rw [show 1 - a = b by linarith, show 1 - b = a by linarith]
           _ = a * b * (x₁ - x₂) ^ 2 := by ring
       linarith
-    · intro _
-      exact ((continuous_subtype_val.comp continuous_snd).sub continuous_fst).continuousOn
-    · intro _ z
+    · intro i
+      by_cases hi : i = 0
+      · simp only [g, hi, ↓reduceIte]
+        exact ((continuous_subtype_val.comp continuous_snd).sub continuous_fst).continuousOn
+      · simp only [g, hi, ↓reduceIte]
+        exact (((continuous_subtype_val.comp continuous_snd).neg).sub continuous_fst).continuousOn
+    · intro i z
       refine ⟨convex_Icc 0 2, fun x₁ _ x₂ _ a b _ _ hab ↦ ?_⟩
-      simp only [smul_eq_mul, g]
       have hz_eq : (z : ℝ) = a * (z : ℝ) + b * (z : ℝ) := by
         rw [← add_mul, hab, one_mul]
-      linarith
+      by_cases hi : i = 0
+      · simp only [smul_eq_mul, g, hi, ↓reduceIte]
+        linarith
+      · simp only [smul_eq_mul, g, hi, ↓reduceIte]
+        linarith
   have hparam : IsCoreParamValid δBar δUnder ρ := by
     refine ⟨fun _ ↦ le_rfl, fun _ _ ↦ by dsimp [δUnder]; positivity, fun _ ↦ ?_,
       Or.inl ⟨0, fun _ _ ↦ rfl⟩⟩
     exact (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)).comp
       (tendsto_add_atTop_nat 1)
   have hstrict : (sipStrictFeasibleSet X g Set.univ).Nonempty := by
-    refine ⟨3 / 2, mem_sipStrictFeasibleSet_iff.mpr ⟨⟨by norm_num, by norm_num⟩, fun z _ _ ↦ ?_⟩⟩
-    dsimp [g]; linarith [z.2.2]
+    refine ⟨3 / 2, mem_sipStrictFeasibleSet_iff.mpr ⟨⟨by norm_num, by norm_num⟩, fun z _ i ↦ ?_⟩⟩
+    dsimp [g]
+    split_ifs <;> linarith [z.2.1, z.2.2]
   have hδBar : (⨆ k : ℕ, δBar k) < (1 / 4 : ℝ) / 2 := by
     have hsup : (⨆ k : ℕ, δBar k) = 0 := ciSup_const
     linarith

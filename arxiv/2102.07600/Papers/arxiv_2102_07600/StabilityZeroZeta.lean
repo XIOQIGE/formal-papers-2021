@@ -29,32 +29,31 @@ counterexample demonstrating that `ε₀` and `C` in Theorem 4.2 must depend on 
 
 ## Main declarations
 
-- `Papers.«arxiv-2102.07600».zeroZetaWeightPoint`,
-  `Papers.«arxiv-2102.07600».zeroZetaPerturbation`,
-  `Papers.«arxiv-2102.07600».zeroZetaWeightPoint_nonneg`,
-  `Papers.«arxiv-2102.07600».zeroZetaPerturbation_nonneg`,
-  `Papers.«arxiv-2102.07600».zeroZetaWeightPoint_le_perturbation`: weighted initial-data
+- `Papers.arxiv_2102_07600.zeroZetaWeightPoint`,
+  `Papers.arxiv_2102_07600.zeroZetaPerturbation`,
+  `Papers.arxiv_2102_07600.zeroZetaWeightPoint_nonneg`,
+  `Papers.arxiv_2102_07600.zeroZetaPerturbation_nonneg`,
+  `Papers.arxiv_2102_07600.zeroZetaWeightPoint_le_perturbation`: weighted initial-data
   perturbation norm `B` on `[σ₀, ∞)` for `ζ = 0`.
-- `Papers.«arxiv-2102.07600».zeroZeta_asymptotic_stability`,
-  `Papers.«arxiv-2102.07600».zeroZeta_asymptotic_stability_sSup`: repaired Theorem 4.2
+- `Papers.arxiv_2102_07600.zeroZeta_asymptotic_stability`,
+  `Papers.arxiv_2102_07600.zeroZeta_asymptotic_stability_sSup`: repaired Theorem 4.2
   establishing `T_+ = ⊤`, asymptotic shock speed `σ₁_inf > 1`, and the four decay and spatial
   weight estimates in pointwise and `sSup` forms for all `t ∈ [0, ∞)`.
-- `Papers.«arxiv-2102.07600».zeroZeta_asymptotic_stability_nonvacuous`: concrete witness with
+- `Papers.arxiv_2102_07600.zeroZeta_asymptotic_stability_nonvacuous`: concrete witness with
   `ζ = 0` (`StringParams.exampleZeroZeta`), `χ₀'' ≠ 0`, and `0 < B < ε`.
-- `Papers.«arxiv-2102.07600».zeroZeta_quantifier_order_counterexample`: standard-axioms
+- `Papers.arxiv_2102_07600.zeroZeta_quantifier_order_counterexample`: standard-axioms
   counterexample proving that `∃ ε₀ > 0, ∃ C > 0` cannot precede `∀ r > 0` in Theorem 4.2.
 
 ## Source correspondence
 
 - Repaired Theorem 4.2 and d'Alembert/characteristic decay proof:
   `LongMotionSLStrings2.tex`, Section 4.2, Theorem 4.2
-  (`\label{t:asymptotic_stability}`, `\label{eq:pertubation_g0}`, `\label{eq:asymptotic}`,
-  `\label{eq:sigmainfinity_bound}`–`\label{eq:chiss_estimate}`).
+  (`t:asymptotic_stability`, `eq:pertubation_g0`, `eq:asymptotic`,
+  `eq:sigmainfinity_bound`–`eq:chiss_estimate`).
 
 ## Formalization Notes
 
-- In Theorem 4.2 (`\label{t:asymptotic_stability}`), the printed statement places `∃ ε₀ > 0, ∃ C
-  > 0`
+- In Theorem 4.2 (`t:asymptotic_stability`), the printed statement places `∃ ε₀ > 0, ∃ C > 0`
   before the choice of decay rate `r > 0`, whereas the proof requires `C` (and in general `ε₀`)
   to depend on `r > 0` (`zeroZeta_quantifier_order_counterexample`). The repaired statement also
   explicitly includes `BddAbove` for the supremum norm `B` on `[σ₀, ∞)`, states the
@@ -910,14 +909,15 @@ private theorem zeroZeta_decay_at_time (p : StringParams) {σ₀ σ₁ r σ₁_i
 
 /-! ### 4. Repaired Theorem 4.2 (`ζ = 0`) -/
 
-/-- Orbital asymptotic stability for `ζ = 0`: for any standing parameters `p` with `p.ζ = 0`, any
+/-- Theorem 4.2 (`t:asymptotic_stability`, `LongMotionSLStrings2.tex:1267-1290`), repaired orbital
+asymptotic stability for `ζ = 0`: for any standing parameters `p` with `p.ζ = 0`, any
 `(σ₀, σ₁) ∈ (0, ∞) × (1, ∞)`, and any decay rate `r > 0`, there exist `ε₀ > 0` and `C > 0`
 (depending on `p, σ₀, σ₁, r`) such that for every `ε < ε₀` and every classical shock front initial
 data `(χ₀, χ₁, N₀)` at shock front `σ₀` whose weighted perturbation
 `B := zeroZetaPerturbation p χ₀ χ₁ σ₀ σ₁ r` is bounded above and satisfies `B < ε`, the unique
 maximal classical shock solution `(T_+, χ, N, σ)` exists globally (`T_+ = ⊤`) and approaches a
-piecewise-constant stretched motion with asymptotic shock speed `σ₁_inf > 1` satisfying
-`|σ₁_inf / σ₁ - 1| ≤ C * ε` and sharp `(1 + t)^(-r)` decay bounds for every `t ∈ [0, ∞)`. -/
+piecewise-constant stretched motion with `σ₁_inf > 1`, `|σ₁_inf / σ₁ - 1| ≤ C * ε`, and sharp
+`(1 + t)^(-r)` decay bounds for every `t ∈ [0, ∞)`. -/
 theorem zeroZeta_asymptotic_stability (p : StringParams) (hζ : p.ζ = 0)
     {σ₀ σ₁ r : ℝ} (hσ₀ : 0 < σ₀) (hσ₁ : 1 < σ₁) (hr : 0 < r) :
     ∃ ε₀ > 0, ∃ C > 0, ∀ ε < ε₀,
@@ -1002,8 +1002,9 @@ theorem zeroZeta_asymptotic_stability (p : StringParams) (hζ : p.ζ = 0)
     hdata.hχ₀'_lim hBdd hχ₁_lim hico_top (fun s t ht hst ↦ (hchar s t ht hst).2.2)
     hC₁ hC₂ hC₃ hC₄ (Set.mem_Ici.mp ht)
 
-/-- `sSup`-form corollary of `zeroZeta_asymptotic_stability`, expressing the spatial and
-inextensible-segment estimates via `sSup` together with `BddAbove` guards for each supremum. -/
+/-- `sSup`-form corollary of `zeroZeta_asymptotic_stability` (Theorem 4.2, `t:asymptotic_stability`,
+`LongMotionSLStrings2.tex:1267-1290`), expressing the spatial and inextensible-segment estimates
+via `sSup` together with `BddAbove` guards for each supremum. -/
 theorem zeroZeta_asymptotic_stability_sSup (p : StringParams) (hζ : p.ζ = 0)
     {σ₀ σ₁ r : ℝ} (hσ₀ : 0 < σ₀) (hσ₁ : 1 < σ₁) (hr : 0 < r) :
     ∃ ε₀ > 0, ∃ C > 0, ∀ ε < ε₀,

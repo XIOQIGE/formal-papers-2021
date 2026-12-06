@@ -39,7 +39,7 @@ import TauCeti.Analysis.Calculus.ContDiffZPow
 /-!
 # Complete Integrability via Jacobi Last Multipliers and General Solution
 
-Formalizes Section 4 (`\label{section4}`, Eqs. (31)–(41) and Theorem 3 `\label{teoremasol}`) of
+Formalizes Section 4 (Eqs. (31)–(41) and Theorem 3) of
 C. Muriel and M. C. Nucci, *Generalized symmetries, first integrals, and exact solutions of chains
 of differential equations* (`arXiv:2104.04800v1`):
 
@@ -50,11 +50,11 @@ of differential equations* (`arXiv:2104.04800v1`):
   integrating factor `μ`, and quadrature `H` (Eq. (37)).
 - Remaining integral `I_{(n;1)}` (`completeFirstIntegral1`, Eq. (38)), constancy, and full Jacobian
   rank `n` (`det_completeSubJacobianM`, `linearIndependent_completeFullJacobianM`, `_int` forms).
-- **Theorem 3** (`\label{teoremasol}`, Eqs. (39)–(41)): direct real, natural, and Riccati solutions;
+- **Theorem 3** (Eqs. (39)–(41)): direct real, natural, and Riccati solutions;
   representations via `S_{n-1}` and `T_{n-1}`; and witnesses (`theorem3_witness`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_04800
 
@@ -67,6 +67,11 @@ private lemma rpow_neg_int_sub_one (x : ℝ) (m : ℤ) : x ^ (-(m : ℝ) - 1) = 
   rw [show -(m : ℝ) - 1 = ((-m - 1 : ℤ) : ℝ) by push_cast; ring, Real.rpow_intCast]
 
 /-! ### Linear System `\mathcal{N}_{n-1}` and Cramer Extractions (Equation (31)) -/
+
+private lemma polyS_one (c : ℕ → ℝ) (t : ℝ) : polyS 1 c t = 1 := by
+  simp only [polyS_def, Nat.sub_self, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one,
+    show Icc 2 1 = ∅ by decide, sum_empty, add_zero, mul_one]
+  have h1 := sigmaSign_succ 1; rw [sigmaSign_two] at h1; norm_num at h1; exact h1.symm
 
 private lemma symPolyH_of_firstIntegral (k m : ℝ) {n : ℕ} (c : ℕ → ℝ) {p : JetPoint}
     (hPn1 : chainPoly k m (n - 1) p ≠ 0)
@@ -243,7 +248,7 @@ theorem polyS_mul_chainPoly_pred_of_symPolyH (k m : ℝ) {n : ℕ} (hn : 2 ≤ n
       (-1 : ℝ) ^ (d + (d + 2)) * (sigmaSign (d + 2) * chainPoly k m 0 p) by rw [pow_add]; ring,
     Even.neg_one_pow ⟨d + 1, by ring⟩, one_mul]
 
-/-- Cramer extraction of `P_{n-1}` from Equation (31) (`\label{sistema}`, cf. `main.tex` line
+/-- Cramer extraction of `P_{n-1}` from Equation (31) (cf. `main.tex` line
 505): on `I_{(n;r)}(p) = c r` (`2 ≤ r ≤ n`) with `P_{n-1}(p) ≠ 0`,
 `S_{n-1}(t) * P_{n-1}(p) = σ_n * P_0(p)`. -/
 theorem polyS_mul_chainPoly_pred (k m : ℝ) {n : ℕ} (hn : 2 ≤ n) (c : ℕ → ℝ) {p : JetPoint}
@@ -344,11 +349,7 @@ theorem polyS_mul_chainPoly_one (k m : ℝ) {n : ℕ} (hn : 2 ≤ n) (c : ℕ �
   rcases d with _ | d'
   · have hsub0 : ((Matrix.updateCol A (Fin.last 0) b).submatrix (Fin.last 0).succAbove
         (Fin.last 0).succAbove).det = 1 := by simp [Matrix.det_isEmpty]
-    have hS1 : polyS 1 c (jetT p) = 1 := by
-      simp only [polyS_def, Nat.sub_self, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one,
-        show Icc 2 1 = ∅ by decide, sum_empty, add_zero, mul_one]
-      have h1 := sigmaSign_succ 1; rw [sigmaSign_two] at h1; norm_num at h1; exact h1.symm
-    rw [hsub0, hS1]; ring
+    rw [hsub0, polyS_one]; ring
   · have hsub_eq : (Matrix.updateCol A (Fin.last (d' + 1)) b).submatrix
         (Fin.last (d' + 1)).succAbove (Fin.last (d' + 1)).succAbove =
         coeffMatrixN (d' + 2) (jetT p) c := by
@@ -415,6 +416,7 @@ theorem auxiliary_ode_on_levelSet_int (k : ℝ) (m : ℤ) {n : ℕ} (hn : 2 ≤ 
     zpow_add_one₀ (hφ0 t ht)]
 
 /-- Integrating factor `μ(t, u) = u^{-(m+1)} (S_{n-1}(t))^m` from Equation (36). -/
+@[nolint defsWithUnderscore]
 noncomputable def integratingFactorMu (m : ℝ) (n : ℕ) (c : ℕ → ℝ) (t u : ℝ) : ℝ :=
   u ^ (-(m + 1)) * (polyS n c t) ^ m
 
@@ -432,14 +434,12 @@ theorem integratingFactorMu_exact (k m : ℝ) {n : ℕ} (hn : 2 ≤ n) (c : ℕ 
     filter_upwards [eventually_gt_nhds hu] with v hv
     have h1 : v ^ (-(m + 1)) * v ^ (m + 1) = 1 := by rw [← Real.rpow_add hv]; simp
     have h2 : v ^ (-(m + 1)) * v = v ^ (-m) := by
-      conv_rhs => rw [show -m = -(m + 1) + 1 by ring]
-      rw [Real.rpow_add hv, Real.rpow_one]
-    calc -(integratingFactorMu m n c t v *
-          (-k * v ^ (m + 1) + v * (deriv (polyS n c) t / polyS n c t)))
-        = k * (polyS n c t) ^ m * (v ^ (-(m + 1)) * v ^ (m + 1)) -
-            (polyS n c t) ^ m * (deriv (polyS n c) t / polyS n c t) * (v ^ (-(m + 1)) * v) := by
-          unfold integratingFactorMu; ring
-      _ = _ := by rw [h1, h2, mul_one]
+      rw [← Real.rpow_add_one hv.ne', show -(m + 1) + 1 = -m by ring]
+    rw [show -(integratingFactorMu m n c t v *
+          (-k * v ^ (m + 1) + v * (deriv (polyS n c) t / polyS n c t))) =
+        k * (polyS n c t) ^ m * (v ^ (-(m + 1)) * v ^ (m + 1)) -
+          (polyS n c t) ^ m * (deriv (polyS n c) t / polyS n c t) * (v ^ (-(m + 1)) * v)
+        by unfold integratingFactorMu; ring, h1, h2, mul_one]
   have hd_u : HasDerivAt (fun v : ℝ ↦ k * (polyS n c t) ^ m -
       ((polyS n c t) ^ m * (deriv (polyS n c) t / polyS n c t)) * v ^ (-m))
       (0 - ((polyS n c t) ^ m * (deriv (polyS n c) t / polyS n c t)) * (-m * u ^ (-m - 1))) u :=
@@ -533,7 +533,7 @@ private lemma auxiliaryFirstIntegralH_const_aux (k m : ℝ) {n : ℕ} (hn : 2 �
     (fun t ht ↦ (hH_deriv t ht).differentiableAt.differentiableWithinAt)
     (fun t ht ↦ (hH_deriv t ht).deriv) ht₁ ht₂
 
-/-- **Quadrature first integral `H` (Eqs. (37)–(38), `\label{H}`–`\label{ultima}`)**:
+/-- **Quadrature first integral `H` (Eqs. (37)–(38))**:
 if `Q'(t) = (S_{n-1}(t))^m` on `s`, then `H(t) = (φ(t))^{-m} (S_{n-1}(t))^m - k m Q(t)` is constant
 along every positive solution `φ` of the auxiliary ODE (32) with `S_{n-1}(t) > 0`. -/
 theorem auxiliaryFirstIntegralH_const (k m : ℝ) {n : ℕ} (hn : 2 ≤ n) (c : ℕ → ℝ)
@@ -568,8 +568,8 @@ theorem auxiliaryFirstIntegralH_int_const (k : ℝ) (m : ℤ) {n : ℕ} (hn : 2 
     (fun t ht ↦ by
       have hd : HasDerivAt (fun τ ↦ (φ τ) ^ (-m))
           (-(m : ℝ) * (φ t) ^ (-(m : ℝ) - 1) * deriv φ t) t :=
-        ((hasDerivAt_zpow (-m) (φ t) (Or.inl (hu0 t ht))).comp t
-          ((hφ.contDiffAt (hs_open.mem_nhds ht)).differentiableAt (by simp)).hasDerivAt).congr_deriv
+        ((hasDerivAt_zpow (-m) (φ t) (Or.inl (hu0 t ht))).comp t ((hφ.contDiffAt
+          (hs_open.mem_nhds ht)).differentiableAt (by simp)).hasDerivAt).congr_deriv
           (by rw [Int.cast_neg, rpow_neg_int_sub_one])
       simpa only [← rpow_neg_int_eq] using hd)
     (fun t ht ↦ by
@@ -579,19 +579,17 @@ theorem auxiliaryFirstIntegralH_int_const (k : ℝ) (m : ℤ) {n : ℕ} (hn : 2 
           (hasDerivAt_polyS hn c t)).congr_deriv (by
             rw [show (m : ℝ) - 1 = ((m - 1 : ℤ) : ℝ) by push_cast; ring, rpow_int_eq]; ring)
       simpa only [← rpow_int_eq] using hd)
-    (fun t ht ↦ by
-      rw [rpow_neg_int_sub_one, show (m : ℝ) + 1 = ((m + 1 : ℤ) : ℝ) by push_cast; ring,
-        rpow_int_eq, ← zpow_add₀ (hu0 t ht)]; simp)
+    (fun t ht ↦ by rw [rpow_neg_int_sub_one, show (m : ℝ) + 1 = ((m + 1 : ℤ) : ℝ) by
+      push_cast; ring, rpow_int_eq, ← zpow_add₀ (hu0 t ht)]; simp)
     (fun t ht ↦ by rw [rpow_neg_int_sub_one, rpow_neg_int_eq, ← zpow_add_one₀ (hu0 t ht)]; ring_nf)
-    (fun t ht ↦ by
-      rw [show (m : ℝ) - 1 = ((m - 1 : ℤ) : ℝ) by push_cast; ring, rpow_int_eq, rpow_int_eq,
-        zpow_sub_one₀ (hS0 t ht), div_eq_mul_inv])
-    ht₁ ht₂
+    (fun t ht ↦ by rw [show (m : ℝ) - 1 = ((m - 1 : ℤ) : ℝ) by push_cast; ring, rpow_int_eq,
+      rpow_int_eq, zpow_sub_one₀ (hS0 t ht), div_eq_mul_inv]) ht₁ ht₂
 
 /-! ### Complete First Integral `I_{(n;1)}` (Equation (38)) and Full Jacobian Rank `n` -/
 
 /-- The `n`-th first integral `I_{(n;1)}(t, u^{(n-1)}) = H(t, u_0, I_{(n;2)}, ..., I_{(n;n)})`
 from Equation (38), anchored at base point `t₀ : ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def completeFirstIntegral1 (k m : ℝ) (n : ℕ) (t₀ : ℝ) (p : JetPoint) : ℝ :=
   (jetU 0 p) ^ (-m) * (polyS n (fun r ↦ firstIntegral k m n r p) (jetT p)) ^ m -
     k * m * ∫ τ in t₀..(jetT p), (polyS n (fun r ↦ firstIntegral k m n r p) τ) ^ m
@@ -676,8 +674,8 @@ theorem completeFirstIntegral1_int_const_on_solution (k : ℝ) (m : ℤ) {n : �
 /-- `n × n` Jacobian submatrix
 `∂(I_{(n;1)}, I_{(n;2)}, ..., I_{(n;n)}) / ∂(u_0, u_1, ..., u_{n-1})`
 of the complete system of `n` first integrals from Equation (38). -/
-noncomputable def completeSubJacobianM (k m : ℝ) (n : ℕ) (t₀ : ℝ) (p : JetPoint) :
-    Matrix (Fin n) (Fin n) ℝ :=
+@[nolint defsWithUnderscore] noncomputable def completeSubJacobianM
+    (k m : ℝ) (n : ℕ) (t₀ : ℝ) (p : JetPoint) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun a b ↦
     if a.1 = 0 then partialU b.1 (completeFirstIntegral1 k m n t₀) p
     else partialU b.1 (firstIntegral k m n (a.1 + 1)) p
@@ -685,8 +683,8 @@ noncomputable def completeSubJacobianM (k m : ℝ) (n : ℕ) (t₀ : ℝ) (p : J
 /-- `n × (n + 1)` full Jacobian matrix
 `∂(I_{(n;1)}, I_{(n;2)}, ..., I_{(n;n)}) / ∂(t, u_0, u_1, ..., u_{n-1})`
 of `{I_{(n;1)}, ..., I_{(n;n)}}` from Equation (38). -/
-noncomputable def completeFullJacobianM (k m : ℝ) (n : ℕ) (t₀ : ℝ) (p : JetPoint) :
-    Matrix (Fin n) (Fin (n + 1)) ℝ :=
+@[nolint defsWithUnderscore] noncomputable def completeFullJacobianM
+    (k m : ℝ) (n : ℕ) (t₀ : ℝ) (p : JetPoint) : Matrix (Fin n) (Fin (n + 1)) ℝ :=
   Matrix.of fun a j ↦
     let F := if a.1 = 0 then completeFirstIntegral1 k m n t₀ else firstIntegral k m n (a.1 + 1)
     if j.1 = 0 then partialT F p else partialU (j.1 - 1) F p
@@ -726,7 +724,7 @@ private lemma partialU_completeFirstIntegral1_aux (k m : ℝ) {n : ℕ} (hn : 2 
   have huV_open : IsOpen uV := by by_cases hb0 : b = 0 <;> simp [uV, hb0, hV]
   have hx₀_uV : x₀ ∈ uV := by
     by_cases hb0 : b = 0
-    · simp only [uV, hb0, ↓reduceIte, x₀]; exact hpV
+    · simpa [uV, hb0, x₀, jetU_def] using hpV
     · simp [uV, hb0]
   have hemb_cd : ContDiff ℝ ⊤
       (fun x : ℝ ↦ (p.1, Function.update (fun i : Fin n ↦ p.2 i.1) ⟨b, hb⟩ x)) :=
@@ -745,8 +743,8 @@ private lemma partialU_completeFirstIntegral1_aux (k m : ℝ) {n : ℕ} (hn : 2 
         simp only [hrn, ↓reduceDIte]
         by_cases hrb : r = b
         · subst hrb; simp
-        · simp [Function.update_of_ne hrb, Function.update_of_ne (show (⟨r, hrn⟩ : Fin n) ≠
-            ⟨b, hb⟩ from fun h ↦ hrb (congrArg Fin.val h))]
+        · simp [Function.update_of_ne hrb, Function.update_of_ne
+            (show (⟨r, hrn⟩ : Fin n) ≠ ⟨b, hb⟩ from fun h ↦ hrb (congrArg Fin.val h))]
   have hPn1_cd : ContDiffOn ℝ ⊤ (fun x ↦ chainPoly k m (n - 1) (q x)) uV := by
     simpa only [symPolyH_one] using hH_cd 1
   let u₁ : Set ℝ := uV ∩ (fun x ↦ chainPoly k m (n - 1) (q x)) ⁻¹' {y | y ≠ 0}
@@ -755,8 +753,8 @@ private lemma partialU_completeFirstIntegral1_aux (k m : ℝ) {n : ℕ} (hn : 2 
   have hI_cd : ∀ r, ContDiffOn ℝ ⊤ (fun x ↦ firstIntegral k m n r (q x)) u₁ := fun r ↦ by
     rw [show (fun x ↦ firstIntegral k m n r (q x)) = fun x ↦ symPolyH k m n r (q x) /
       chainPoly k m (n - 1) (q x) from funext fun x ↦ firstIntegral_eq_div_chainPoly k m n r (q x)]
-    exact ((hH_cd r).mono Set.inter_subset_left).div (hPn1_cd.mono Set.inter_subset_left)
-      fun _ hx ↦ hx.2
+    exact ((hH_cd r).mono Set.inter_subset_left).div
+      (hPn1_cd.mono Set.inter_subset_left) fun _ hx ↦ hx.2
   let g : ℝ × ℝ → ℝ := fun z ↦ polyS n (fun r ↦ firstIntegral k m n r (q z.1)) z.2
   have hg_cd : ContDiffOn ℝ ⊤ g (u₁ ×ˢ Set.univ) := by
     rw [show g = fun z ↦ sigmaSign n * (z.2 ^ (n - 1) / (((n - 1).factorial : ℕ) : ℝ) +
@@ -770,8 +768,7 @@ private lemma partialU_completeFirstIntegral1_aux (k m : ℝ) {n : ℕ} (hn : 2 
     (hg_cd.continuousOn.isOpen_inter_preimage (hu₁_open.prod isOpen_univ) hW)
     (fun (z : ℝ × ℝ) hz ↦ by
       have hz1 : z.1 = x₀ := Set.mem_singleton_iff.mp hz.1
-      refine ⟨⟨hz1 ▸ hx₀_u₁, trivial⟩, ?_⟩
-      simpa [g, hz1, hqx₀, c₀, jetT_def] using hpW z.2 hz.2)
+      refine ⟨⟨hz1 ▸ hx₀_u₁, trivial⟩, ?_⟩; simpa [g, hz1, hqx₀, c₀, jetT_def] using hpW z.2 hz.2)
   have hf_cd_top : ContDiffOn ℝ ⊤ (fun z : ℝ × ℝ ↦ (g z) ^ m) (u ×ˢ Set.uIcc t₀ p.1) :=
     hpow_cd.comp (hg_cd.mono (Set.prod_mono
       (fun x hx ↦ (huv (Set.mk_mem_prod hx (hvu Set.left_mem_uIcc))).1.1) fun _ _ ↦ trivial))
@@ -815,8 +812,7 @@ private lemma partialU_completeFirstIntegral1_aux (k m : ℝ) {n : ℕ} (hn : 2 
       (hf_cd_top.of_le le_top)).hasDerivAt
     rw [ContinuousLinearMap.intervalIntegral_apply hfi (1 : ℝ),
       intervalIntegral.integral_congr (g := fun τ ↦ ∑ r ∈ Icc 2 n,
-        (m * (polyS n c₀ τ) ^ (m - 1) * polySCoeff n τ r) *
-          partialU b (firstIntegral k m n r) p)
+        (m * (polyS n c₀ τ) ^ (m - 1) * polySCoeff n τ r) * partialU b (firstIntegral k m n r) p)
         (fun τ hτ ↦ by dsimp only; rw [(hf_deriv τ hτ).hasFDerivAt.fderiv]; simp),
       intervalIntegral.integral_finsetSum fun r _ ↦
         (polyS_deriv_term_continuousOn m c₀ t₀ p.1 hS_ne_uIcc r _).intervalIntegrable] at hd
@@ -893,8 +889,7 @@ private lemma det_completeSubJacobianM_aux (k m : ℝ) {n : ℕ} (hn : 2 ≤ n) 
     rw [Matrix.det_succ_row_zero, ← add_sum_erase _ _ (mem_univ (0 : Fin (d + 2))),
       sum_eq_zero fun j hj ↦ by simp [M', Matrix.updateRow_self, (mem_erase.mp hj).1], add_zero,
       show M'.submatrix Fin.succ (0 : Fin (d + 2)).succAbove = subJacobianM k m (d + 2) p by
-        ext r s
-        change M'.submatrix Fin.succ (0 : Fin (d + 2)).succAbove r s =
+        ext r s; change M'.submatrix Fin.succ (0 : Fin (d + 2)).succAbove r s =
           partialU (s.1 + 1) (firstIntegral k m (d + 2) (r.1 + 2)) p
         simp [M', M, Matrix.submatrix_apply, completeSubJacobianM, Fin.succAbove_zero]]
     simp [M', Matrix.updateRow_self]
@@ -980,11 +975,11 @@ theorem linearIndependent_completeFullJacobianM_int (k : ℝ) (m : ℤ) (hm : m 
     (zpow_ne_zero _ hu0)) (zpow_ne_zero _ (hS_ne (jetT p) Set.right_mem_uIcc)))
     (pow_ne_zero _ hPn1)
 
-/-! ### Theorem 3 (`\label{teoremasol}`, Equations (39)–(41)): General Solution of `P_n = 0` -/
+/-! ### Theorem 3 (Equations (39)–(41)): General Solution of `P_n = 0` -/
 
 /-- The arbitrary monic polynomial `T_{n-1}(t) = t^{n-1} + ∑_{r=2}^n C_r t^{n-r}` of degree `n - 1`
 from Equation (41). -/
-def genPolyT (n : ℕ) (C : ℕ → ℝ) (t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def genPolyT (n : ℕ) (C : ℕ → ℝ) (t : ℝ) : ℝ :=
   t ^ (n - 1) + ∑ r ∈ Icc 2 n, C r * t ^ (n - r)
 
 theorem genPolyT_def (n : ℕ) (C : ℕ → ℝ) (t : ℝ) :
@@ -1002,21 +997,20 @@ private lemma iteratedDeriv_pow_eq_zero {m k : ℕ} (h : m < k) (t : ℝ) :
 polynomial of degree `≤ n - 1`. -/
 theorem iteratedDeriv_genPolyT_top {n : ℕ} (_hn : 1 ≤ n) (C : ℕ → ℝ) (t : ℝ) :
     iteratedDeriv n (genPolyT n C) t = 0 := by
-  let f₁ : ℝ → ℝ := fun s ↦ s ^ (n - 1)
-  let f₂ : ℝ → ℝ := fun s ↦ ∑ r ∈ Icc 2 n, C r * s ^ (n - r)
-  have hf₁ : ContDiff ℝ (n : WithTop ℕ∞) f₁ := (contDiff_id (𝕜 := ℝ)).pow (n - 1)
-  have hf₂ : ContDiff ℝ (n : WithTop ℕ∞) f₂ :=
-    ContDiff.sum fun r _ ↦ contDiff_const.mul ((contDiff_id (𝕜 := ℝ)).pow (n - r))
-  rw [show genPolyT n C = f₁ + f₂ by ext s; simp [genPolyT, f₁, f₂],
-    iteratedDeriv_add hf₁.contDiffAt hf₂.contDiffAt,
+  have h1 : ContDiff ℝ (n : WithTop ℕ∞) (fun s : ℝ ↦ s ^ (n - 1)) :=
+    (contDiff_id (𝕜 := ℝ)).pow (n - 1)
+  have h2 : ∀ r, ContDiff ℝ (n : WithTop ℕ∞) (fun s : ℝ ↦ C r * s ^ (n - r)) := fun r ↦
+    contDiff_const.mul ((contDiff_id (𝕜 := ℝ)).pow (n - r))
+  rw [show genPolyT n C = (fun s : ℝ ↦ s ^ (n - 1)) + fun s ↦ ∑ r ∈ Icc 2 n, C r * s ^ (n - r)
+      from rfl,
+    iteratedDeriv_add h1.contDiffAt (ContDiff.sum fun r _ ↦ h2 r).contDiffAt,
     iteratedDeriv_pow_eq_zero (by omega : n - 1 < n) t,
-    show f₂ = ∑ r ∈ Icc 2 n, fun s ↦ C r * s ^ (n - r) by ext s; simp [f₂],
-    iteratedDeriv_sum (f := fun r (s : ℝ) ↦ C r * s ^ (n - r))
-      (fun r _ ↦ (contDiff_const.mul ((contDiff_id (𝕜 := ℝ)).pow (n - r))).contDiffAt),
-    sum_eq_zero fun r hr ↦ by
+    show (fun s : ℝ ↦ ∑ r ∈ Icc 2 n, C r * s ^ (n - r)) =
+      ∑ r ∈ Icc 2 n, fun s ↦ C r * s ^ (n - r) by ext s; simp,
+    iteratedDeriv_sum fun r _ ↦ (h2 r).contDiffAt, sum_eq_zero fun r hr ↦ by
       have := (mem_Icc.mp hr).1
-      rw [iteratedDeriv_const_mul_field, iteratedDeriv_pow_eq_zero (by omega : n - r < n),
-        mul_zero],
+      rw [iteratedDeriv_const_mul_field,
+        iteratedDeriv_pow_eq_zero (by omega : n - r < n), mul_zero],
     add_zero]
 
 private lemma chainPoly_genSolution_step_aux (k m : ℝ) (hm : m ≠ 0) {n : ℕ} (_hn : 1 ≤ n)
@@ -1037,19 +1031,18 @@ private lemma chainPoly_genSolution_step_aux (k m : ℝ) (hm : m ≠ 0) {n : ℕ
   induction j generalizing t with
   | zero => simp [chainPoly_def, jetU_def, jetOf_def]
   | succ j ih =>
-    have hj_le : j ≤ n := by omega
     have hT_d : HasDerivAt (iteratedDeriv j (genPolyT n C))
         (iteratedDeriv (j + 1) (genPolyT n C) t) t := by
       rw [iteratedDeriv_succ]
       exact (((genPolyT_contDiff n C (⊤ : ℕ∞)).differentiable_iteratedDeriv j
         (WithTop.coe_lt_coe.mpr (ENat.natCast_lt_top j))) t).hasDerivAt
     have hderiv_eq := ((hstep_succ j (by omega) ht).congr_of_eventuallyEq
-      ((hs_open.eventually_mem ht).mono fun τ hτ ↦ (ih hj_le hτ).symm)).unique
+      ((hs_open.eventually_mem ht).mono fun τ hτ ↦ (ih (by omega) hτ).symm)).unique
       (hT_d.mul (hD_pow_deriv t ht))
-    rw [ih hj_le ht] at hderiv_eq
-    have hcancel : iteratedDeriv j (genPolyT n C) t *
-          ((-1 / m) * (D t) ^ (-1 / m - 1) * (k * m * (genPolyT n C t) ^ m)) +
-        k * (u t) ^ m * (iteratedDeriv j (genPolyT n C) t * (D t) ^ (-1 / m)) = 0 := by
+    rw [ih (by omega) ht] at hderiv_eq
+    have hcancel : iteratedDeriv j (genPolyT n C) t * ((-1 / m) * (D t) ^ (-1 / m - 1) *
+        (k * m * (genPolyT n C t) ^ m)) +
+      k * (u t) ^ m * (iteratedDeriv j (genPolyT n C) t * (D t) ^ (-1 / m)) = 0 := by
       rw [hu_rpow t ht, ← hD_pow_rel t ht]; field_simp [hm, hD_ne t ht]; ring
     linarith
 
@@ -1081,7 +1074,7 @@ theorem chainPoly_genSolution_step (k m : ℝ) (hm : m ≠ 0) {n : ℕ} (hn : 1 
       (hu_smooth.of_le (Nat.cast_le.mpr (by omega : j' + 1 ≤ n + 1)))
       (fun τ hτ ↦ mul_pos (hT_pos τ hτ) (Real.rpow_pos_of_pos (hD_pos τ hτ) _)) ht') hj ht
 
-/-- **Theorem 3 (`\label{teoremasol}`, Equations (39)–(41)) — Direct General Solution**:
+/-- **Theorem 3 (Equations (39)–(41)) — Direct General Solution**:
 Let `T_{n-1}(t) = t^{n-1} + C_2 t^{n-2} + ... + C_{n-1} t + C_n` (`n ≥ 1`), and let `D(t)` satisfy
 `D'(t) = k * m * (T_{n-1}(t))^m` with `D(t) > 0` and `T_{n-1}(t) > 0` on an open set `s` (`m ≠ 0`).
 Then `u(t) = T_{n-1}(t) * (D(t))^{-1/m}` satisfies `(u(t))^m = (T_{n-1}(t))^m / D(t)` and
@@ -1114,19 +1107,17 @@ theorem theorem3_generalSolution_nat (k : ℝ) (m : ℕ) (hm : m ≠ 0) {n : ℕ
   have hu_smooth : ContDiffOn ℝ (n + 1) (fun τ ↦ genPolyT n C τ * (D τ) ^ (-1 / (m : ℝ))) s :=
     (genPolyT_contDiff n C (n + 1)).contDiffOn.mul
       (hD_smooth.rpow contDiffOn_const fun τ hτ ↦ (hD_pos τ hτ).ne')
-  have hu_rpow : ∀ τ ∈ s,
-      (genPolyT n C τ * (D τ) ^ (-1 / (m : ℝ))) ^ (m : ℝ) = (genPolyT n C τ) ^ (m : ℝ) / D τ :=
-    fun τ hτ ↦ by
-      rw [Real.rpow_natCast, Real.rpow_natCast, mul_pow, ← Real.rpow_natCast ((D τ) ^ _),
-        ← Real.rpow_mul (hD_pos τ hτ).le, show (-1 / (m : ℝ)) * (m : ℝ) = -1 by field_simp [hm_r],
-        Real.rpow_neg_one, div_eq_mul_inv]
+  have hu_rpow : ∀ τ ∈ s, (genPolyT n C τ * (D τ) ^ (-1 / (m : ℝ))) ^ (m : ℝ) =
+      (genPolyT n C τ) ^ (m : ℝ) / D τ := fun τ hτ ↦ by
+    rw [Real.rpow_natCast, Real.rpow_natCast, mul_pow, ← Real.rpow_natCast ((D τ) ^ _),
+      ← Real.rpow_mul (hD_pos τ hτ).le, show (-1 / (m : ℝ)) * (m : ℝ) = -1 by field_simp [hm_r],
+      Real.rpow_neg_one, div_eq_mul_inv]
   refine ⟨hu_rpow t ht, ?_⟩
   rw [chainPoly_genSolution_step_aux k (m : ℝ) hm_r hn C hs_open (fun τ hτ ↦ (hD_pos τ hτ).ne')
     (fun τ hτ ↦ ((hD_deriv τ hτ).rpow_const (p := -1 / (m : ℝ))
       (Or.inl (hD_pos τ hτ).ne')).congr_deriv (by ring))
-    (fun τ hτ ↦ by
-      conv_rhs => rw [show -1 / (m : ℝ) = (-1 / (m : ℝ) - 1) + 1 by ring]
-      rw [Real.rpow_add (hD_pos τ hτ), Real.rpow_one]) hu_rpow
+    (fun τ hτ ↦ by rw [← Real.rpow_add_one (hD_pos τ hτ).ne',
+      show (-1 / (m : ℝ) - 1 + 1 : ℝ) = -1 / (m : ℝ) by ring]) hu_rpow
     (fun j' hj' t' ht' ↦ chainPoly_nat_succ_jetOf k m j' hs_open
       (hu_smooth.of_le (Nat.cast_le.mpr (by omega : j' + 1 ≤ n + 1))) ht')
     le_rfl ht, iteratedDeriv_genPolyT_top hn C t, zero_mul]
@@ -1145,7 +1136,7 @@ theorem theorem3_generalSolution_riccati (k : ℝ) {n : ℕ} (hn : 1 ≤ n) (C :
       fun τ ↦ genPolyT n C τ * (D τ) ^ (-1 / (1 : ℝ)) :=
     funext fun τ ↦ by rw [neg_div, div_one, Real.rpow_neg_one, div_eq_mul_inv]
   have hu_smooth : ContDiffOn ℝ (n + 1) (fun τ ↦ genPolyT n C τ * (D τ) ^ (-1 / (1 : ℝ))) s :=
-    (genPolyT_contDiff n C (n + 1)).contDiffOn.mul (by rw [hfn_inv]; exact hD_smooth.inv hD_ne)
+    (genPolyT_contDiff n C (n + 1)).contDiffOn.mul (hfn_inv ▸ hD_smooth.inv hD_ne)
   rw [hfn_u, chainPoly_genSolution_step_aux k 1 one_ne_zero hn C hs_open hD_ne
     (fun τ hτ ↦ by
       rw [hfn_inv]; refine ((hD_deriv τ hτ).inv (hD_ne τ hτ)).congr_deriv ?_
@@ -1155,8 +1146,8 @@ theorem theorem3_generalSolution_riccati (k : ℝ) {n : ℕ} (hn : 1 ≤ n) (C :
       rw [show (-1 / (1 : ℝ) - 1) = ((-2 : ℤ) : ℝ) by norm_num, rpow_int_eq,
         show (-1 / (1 : ℝ)) = ((-1 : ℤ) : ℝ) by norm_num, rpow_int_eq]
       exact (zpow_add_one₀ (hD_ne τ hτ) (-2)).symm)
-    (fun τ _ ↦ by rw [neg_div, div_one, Real.rpow_neg_one, Real.rpow_one, Real.rpow_one,
-      div_eq_mul_inv])
+    (fun τ _ ↦ by
+      rw [neg_div, div_one, Real.rpow_neg_one, Real.rpow_one, Real.rpow_one, div_eq_mul_inv])
     (fun j' hj' t' ht' ↦ by
       simpa only [Nat.cast_one] using chainPoly_nat_succ_jetOf k 1 j' hs_open
         (hu_smooth.of_le (Nat.cast_le.mpr (by omega : j' + 1 ≤ n + 1))) ht')
@@ -1197,9 +1188,31 @@ private lemma theorem3_representation_polyS_aux (k m : ℝ) {n : ℕ} {s : Set �
     rw [hdenom, mul_comm ((φ t) ^ (-m)), ← div_div, div_self hS_ne, div_eq_mul_inv, one_mul,
       eq_inv_of_mul_eq_one_right hphi_inv]
 
-/-- **Theorem 3 (`\label{teoremasol}`, Eq. (39))**: for `n ≥ 2` and `φ > 0` solving `P_n = 0` with
+private lemma theorem3_one_H_const_aux (k m : ℝ) {s : Set ℝ} (hs_open : IsOpen s)
+    (hs_conn : IsPreconnected s) {φ Q : ℝ → ℝ} (c : ℕ → ℝ)
+    (hP1 : ∀ τ ∈ s, chainPoly k m 1 (jetOf φ τ) = 0)
+    (hd_phi : ∀ τ ∈ s, HasDerivAt (fun x ↦ (φ x) ^ (-m)) ((-m) * (φ τ) ^ (-m - 1) * deriv φ τ) τ)
+    (hpow : ∀ τ ∈ s, (φ τ) ^ (-m - 1) * ((φ τ) ^ m * φ τ) = 1)
+    (hQ : ∀ τ ∈ s, HasDerivAt Q ((polyS 1 c τ) ^ m) τ) {t₁ t₂ : ℝ} (ht₁ : t₁ ∈ s) (ht₂ : t₂ ∈ s) :
+    (φ t₁) ^ (-m) * (polyS 1 c t₁) ^ m - k * m * Q t₁ =
+      (φ t₂) ^ (-m) * (polyS 1 c t₂) ^ m - k * m * Q t₂ := by
+  let H : ℝ → ℝ := fun τ ↦ (φ τ) ^ (-m) * (polyS 1 c τ) ^ m - k * m * Q τ
+  have hH_deriv : ∀ τ ∈ s, HasDerivAt H 0 τ := fun τ hτ ↦ by
+    have h1 := hP1 τ hτ
+    rw [chainPoly_succ, chainPoly_zero, totalDeriv_jetU (le_refl 0), jetU_jetOf, jetU_jetOf,
+      show (0 + 1 : ℕ) = 1 from rfl, iteratedDeriv_one, iteratedDeriv_zero] at h1
+    have hd_S : HasDerivAt (fun x ↦ (polyS 1 c x) ^ m) 0 τ := by
+      simpa only [polyS_one, Real.one_rpow] using hasDerivAt_const τ (1 : ℝ)
+    convert ((hd_phi τ hτ).mul hd_S).sub ((hQ τ hτ).const_mul (k * m)) using 1
+    rw [show deriv φ τ = -k * (φ τ) ^ m * φ τ by linarith, polyS_one, Real.one_rpow,
+      mul_zero, add_zero, mul_one]; have hp := hpow τ hτ; linear_combination -(k * m) * hp
+  exact hs_open.is_const_of_deriv_eq_zero (f := H) hs_conn
+    (fun τ hτ ↦ (hH_deriv τ hτ).differentiableAt.differentiableWithinAt)
+    (fun τ hτ ↦ (hH_deriv τ hτ).deriv) ht₁ ht₂
+
+/-- **Theorem 3 (Eq. (39))**: for `n ≥ 1` and `φ > 0` solving `P_n = 0` with
 `P_{n-1} ≠ 0`, `S_{n-1} > 0`, `(φ(t))^m = (S_{n-1}(t))^m / (k * m * (Q(t) - Q(t₀)) + c_{(n;1)})`. -/
-theorem theorem3_solution_representation (k m : ℝ) {n : ℕ} (hn : 2 ≤ n)
+theorem theorem3_solution_representation (k m : ℝ) {n : ℕ} (hn : 1 ≤ n)
     {s : Set ℝ} (hs_open : IsOpen s) (hs_conn : IsPreconnected s)
     {φ : ℝ → ℝ} (hφ : ContDiffOn ℝ n φ s) (hu0 : ∀ t ∈ s, 0 < φ t)
     (hPn1 : ∀ t ∈ s, chainPoly k m (n - 1) (jetOf φ t) ≠ 0)
@@ -1221,17 +1234,24 @@ theorem theorem3_solution_representation (k m : ℝ) {n : ℕ} (hn : 2 ≤ n)
   · simp only [c, show r ≠ 1 by simp only [mem_Icc] at hr; omega, ↓reduceIte]
     exact hlevel r hr t ht
   · rw [hc_eq] at hS0
-    exact (theorem3_representation_polyS_aux k m hlevel
-      (fun Q' hS_ne hQ' t ht ↦ auxiliaryFirstIntegralH_const k m hn c₀ hs_open hs_conn
-        (hφ.of_le (Nat.cast_le.mpr (by omega : 1 ≤ n))) hu0 hS0 hQ'
-        (fun τ hτ ↦ auxiliary_ode_on_levelSet k m hn c₀ hs_open hφ hu0 hPn1 hS_ne hlevel hτ)
-        ht ht₀)
+    refine (theorem3_representation_polyS_aux k m hlevel (fun Q' hS_ne hQ' t ht ↦ ?_)
       (fun t ht _ ↦ ⟨(mul_pos (Real.rpow_pos_of_pos (hu0 t ht) _)
           (Real.rpow_pos_of_pos (hS0 t ht) _)).ne', (Real.rpow_pos_of_pos (hS0 t ht) _).ne',
         by rw [← Real.rpow_add (hu0 t ht), neg_add_cancel, Real.rpow_zero]⟩)).2
       Q (fun t ht ↦ by rw [hc_eq]; exact (hS0 t ht).ne') hQ
+    rcases Nat.eq_or_lt_of_le hn with rfl | hn2
+    · exact theorem3_one_H_const_aux k m hs_open hs_conn c₀ hPn
+        (fun τ hτ ↦ (((hφ.contDiffAt (hs_open.mem_nhds hτ)).differentiableAt (by simp)
+          ).hasDerivAt.rpow_const (p := -m) (Or.inl (hu0 τ hτ).ne')).congr_deriv (by ring))
+        (fun τ hτ ↦ by rw [mul_left_comm, ← Real.rpow_add_one (hu0 τ hτ).ne',
+          show (-m - 1 + 1 : ℝ) = -m by ring, ← Real.rpow_add (hu0 τ hτ), add_neg_cancel,
+          Real.rpow_zero]) hQ' ht ht₀
+    · exact auxiliaryFirstIntegralH_const k m hn2 c₀ hs_open hs_conn
+        (hφ.of_le (Nat.cast_le.mpr (by omega : 1 ≤ n))) hu0 hS0 hQ'
+        (fun τ hτ ↦ auxiliary_ode_on_levelSet k m hn2 c₀ hs_open hφ hu0 hPn1 hS_ne hlevel hτ)
+        ht ht₀
 
-private lemma genPolyT_eq_factorial_mul_unsignedPolyS {n : ℕ} (_hn : 2 ≤ n) (c : ℕ → ℝ) (C₁ : ℝ) :
+private lemma genPolyT_eq_factorial_mul_unsignedPolyS {n : ℕ} (_hn : 1 ≤ n) (c : ℕ → ℝ) (C₁ : ℝ) :
     let C : ℕ → ℝ := fun r ↦ if r = 1 then C₁
       else (-1 : ℝ) ^ (r + 1) * (((n - 1).factorial : ℕ) : ℝ) /
         (((n - r).factorial : ℕ) : ℝ) * c r
@@ -1242,9 +1262,10 @@ private lemma genPolyT_eq_factorial_mul_unsignedPolyS {n : ℕ} (_hn : 2 ≤ n) 
     simp only [C, show r ≠ 1 by simp only [mem_Icc] at hr; omega, ↓reduceIte]
     field_simp [Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero (n - r))]
 
-/-- **Theorem 3 (`\label{teoremasol}`, Eqs. (39)–(41))**: representation via `T_{n-1}(t)` for
-`m : ℝ` using `σ_n T_{n-1}(t) = (n - 1)! S_{n-1}(t)` (handling `σ_n = -1` for `n = 3, 4`). -/
-theorem theorem3_solution_representation_genPolyT (k m : ℝ) {n : ℕ} (hn : 2 ≤ n)
+/-- **Theorem 3 (Eqs. (39)–(41))**: representation via `T_{n-1}(t)` for
+`m : ℝ` and `n ≥ 1` using `σ_n T_{n-1}(t) = (n - 1)! S_{n-1}(t)`
+(handling `σ_n = -1` for `n = 3, 4`). -/
+theorem theorem3_solution_representation_genPolyT (k m : ℝ) {n : ℕ} (hn : 1 ≤ n)
     {s : Set ℝ} (hs_open : IsOpen s) (hs_conn : IsPreconnected s)
     {φ : ℝ → ℝ} (hφ : ContDiffOn ℝ n φ s) (hu0 : ∀ t ∈ s, 0 < φ t)
     (hPn1 : ∀ t ∈ s, chainPoly k m (n - 1) (jetOf φ t) ≠ 0)
@@ -1270,19 +1291,19 @@ theorem theorem3_solution_representation_genPolyT (k m : ℝ) {n : ℕ} (hn : 2 
   have hS_pos : ∀ τ ∈ s, 0 < polyS n c τ := fun τ hτ ↦
     pos_of_mul_pos_right (by rw [← hT_S τ]; exact hT_pos τ hτ) hfac_pos.le
   have hfac_pow_pos : 0 < fac ^ m := Real.rpow_pos_of_pos hfac_pos m
-  let Q_S : ℝ → ℝ := fun τ ↦ Q τ / fac ^ m
-  obtain ⟨hd_ne, hphi⟩ := hrep Q_S hS_pos (fun τ hτ ↦ by
+  obtain ⟨hd_ne, hphi⟩ := hrep (fun τ ↦ Q τ / fac ^ m) hS_pos (fun τ hτ ↦ by
     convert (hQ τ hτ).div_const (fac ^ m) using 1
     rw [hT_S τ, Real.mul_rpow hfac_pos.le (hS_pos τ hτ).le]; field_simp [hfac_pow_pos.ne']) t ht
-  have hdenom : k * m * (Q t - Q t₀) + C 1 = fac ^ m * (k * m * (Q_S t - Q_S t₀) + c 1) := by
-    simp only [C, ↓reduceIte, Q_S]; field_simp [hfac_pow_pos.ne']
+  have hdenom : k * m * (Q t - Q t₀) + C 1 =
+      fac ^ m * (k * m * (Q t / fac ^ m - Q t₀ / fac ^ m) + c 1) := by
+    simp only [C, ↓reduceIte]; field_simp [hfac_pow_pos.ne']
   refine ⟨by rw [hdenom]; exact mul_ne_zero hfac_pow_pos.ne' hd_ne, ?_⟩
-  rw [hdenom, hT_S t, Real.mul_rpow hfac_pos.le (hS_pos t ht).le,
-    hphi]; field_simp [hfac_pow_pos.ne']
+  rw [hdenom, hT_S t, Real.mul_rpow hfac_pos.le (hS_pos t ht).le, hphi]
+  field_simp [hfac_pow_pos.ne']
 
-/-- **Theorem 3 (`\label{teoremasol}`, Eqs. (39)–(41))** for `m : ℤ` on
+/-- **Theorem 3 (Eqs. (39)–(41))** for `m : ℤ` and `n ≥ 1` on
 `{φ ≠ 0, P_{n-1} ≠ 0, S_{n-1} ≠ 0}` (no positivity required, `C_1 = (σ_n (n - 1)!)^m c_{(n;1)}`). -/
-theorem theorem3_solution_representation_int (k : ℝ) (m : ℤ) {n : ℕ} (hn : 2 ≤ n)
+theorem theorem3_solution_representation_int (k : ℝ) (m : ℤ) {n : ℕ} (hn : 1 ≤ n)
     {s : Set ℝ} (hs_open : IsOpen s) (hs_conn : IsPreconnected s)
     {φ : ℝ → ℝ} (hφ : ContDiffOn ℝ n φ s) (hu0 : ∀ t ∈ s, φ t ≠ 0)
     (hPn1 : ∀ t ∈ s, chainPoly k (m : ℝ) (n - 1) (jetOf φ t) ≠ 0)
@@ -1303,10 +1324,24 @@ theorem theorem3_solution_representation_int (k : ℝ) (m : ℤ) {n : ℕ} (hn :
     fun r hr t ht ↦ firstIntegral_const_on_solution_int k m
       (by have := (mem_Icc.mp hr).1; omega) (mem_Icc.mp hr).2 hs_open hs_conn hφ hu0 hPn1 hPn ht ht₀
   have haux := theorem3_representation_polyS_aux k (m : ℝ) hlevel
-    (fun Q hS_ne hQ t ht ↦ auxiliaryFirstIntegralH_int_const k m hn c₀ hs_open hs_conn
-      (hφ.of_le (Nat.cast_le.mpr (by omega : 1 ≤ n))) hu0 hS_ne hQ
-      (fun τ hτ ↦ auxiliary_ode_on_levelSet_int k m hn c₀ hs_open hφ hu0 hPn1 hS_ne hlevel hτ)
-      ht ht₀)
+    (fun Q hS_ne hQ t ht ↦ by
+      rcases Nat.eq_or_lt_of_le hn with rfl | hn2
+      · exact theorem3_one_H_const_aux k (m : ℝ) hs_open hs_conn c₀ hPn
+          (fun τ hτ ↦ by
+            have hd : HasDerivAt (fun x ↦ (φ x) ^ (-m))
+                (-(m : ℝ) * (φ τ) ^ (-(m : ℝ) - 1) * deriv φ τ) τ :=
+              ((hasDerivAt_zpow (-m) (φ τ) (Or.inl (hu0 τ hτ))).comp τ
+                ((hφ.contDiffAt (hs_open.mem_nhds hτ)).differentiableAt
+                  (by simp)).hasDerivAt).congr_deriv (by rw [Int.cast_neg, rpow_neg_int_sub_one])
+            simpa only [← rpow_neg_int_eq] using hd)
+          (fun τ hτ ↦ by
+            rw [mul_left_comm, rpow_neg_int_sub_one, rpow_int_eq, ← zpow_add_one₀ (hu0 τ hτ),
+              show -m - 1 + 1 = -m by ring, ← zpow_add₀ (hu0 τ hτ), add_neg_cancel, zpow_zero])
+          hQ ht ht₀
+      · exact auxiliaryFirstIntegralH_int_const k m hn2 c₀ hs_open hs_conn
+          (hφ.of_le (Nat.cast_le.mpr (by omega : 1 ≤ n))) hu0 hS_ne hQ
+          (fun τ hτ ↦ auxiliary_ode_on_levelSet_int k m hn2 c₀ hs_open hφ hu0 hPn1 hS_ne hlevel hτ)
+          ht ht₀)
     (fun t ht hSt ↦ ⟨mul_ne_zero (by rw [rpow_neg_int_eq]; exact zpow_ne_zero _ (hu0 t ht))
       (by rw [rpow_int_eq]; exact zpow_ne_zero _ hSt),
       by rw [rpow_int_eq]; exact zpow_ne_zero _ hSt,
@@ -1325,27 +1360,25 @@ theorem theorem3_solution_representation_int (k : ℝ) (m : ℤ) {n : ℕ} (hn :
         sigmaSign n * sigmaSign n * (↑(n - 1).factorial * unsignedPolyS n c t) by ring,
       sigmaSign_mul_self, one_mul]
   refine ⟨C, c, haux.1, hT_u, haux.2, fun Q hT_ne hQ t ht ↦ ?_⟩
-  let Q_S : ℝ → ℝ := fun τ ↦ Q τ / α
   have hT_pow : ∀ τ : ℝ, (genPolyT n C τ) ^ (m : ℝ) = α * (polyS n c τ) ^ (m : ℝ) := fun τ ↦ by
     rw [hT_S τ, rpow_int_eq, rpow_int_eq, mul_zpow]
-  obtain ⟨hd_ne, hphi⟩ := haux.2 Q_S
+  obtain ⟨hd_ne, hphi⟩ := haux.2 (fun τ ↦ Q τ / α)
     (fun τ hτ ↦ right_ne_zero_of_mul (by rw [← hT_S τ]; exact hT_ne τ hτ))
     (fun τ hτ ↦ by
       convert (hQ τ hτ).div_const α using 1
       rw [hT_pow τ]; dsimp only [c, c₀]; field_simp [hα_ne]) t ht
   dsimp only [c₀] at hd_ne hphi
-  change k * (m : ℝ) * (Q_S t - Q_S t₀) + c 1 ≠ 0 at hd_ne
-  change (φ t) ^ (m : ℝ) = (polyS n c t) ^ (m : ℝ) / (k * (m : ℝ) * (Q_S t - Q_S t₀) + c 1) at hphi
-  have hdenom : k * (m : ℝ) * (Q t - Q t₀) + C 1 = α * (k * (m : ℝ) * (Q_S t - Q_S t₀) + c 1) := by
-    simp only [C, ↓reduceIte, Q_S]; field_simp [hα_ne]
+  have hdenom : k * (m : ℝ) * (Q t - Q t₀) + C 1 = α * (k * (m : ℝ) * (Q t / α - Q t₀ / α) + c 1) :=
+    by simp only [C, ↓reduceIte]; field_simp [hα_ne]
   refine ⟨by rw [hdenom]; exact mul_ne_zero hα_ne hd_ne, ?_⟩
-  rw [hdenom, hT_pow t, hphi]; field_simp [hα_ne]
+  rw [hdenom, hT_pow t, show (φ t) ^ (m : ℝ) =
+      (polyS n c t) ^ (m : ℝ) / (k * (m : ℝ) * (Q t / α - Q t₀ / α) + c 1) from hphi]
+  field_simp [hα_ne]
 
 /-! ### Non-Vacuity Witness for Section 4 and Theorem 3 -/
 
 private lemma witness_power_solution (n : ℕ) (hn : 2 ≤ n) (nR : ℝ) (hnR : (n : ℝ) = nR) :
-    ContDiffOn ℝ n (fun t : ℝ ↦ nR / t) (Set.Ioi 0) ∧
-    (∀ t ∈ Set.Ioi 0, 0 < nR / t) ∧
+    ContDiffOn ℝ n (fun t : ℝ ↦ nR / t) (Set.Ioi 0) ∧ (∀ t ∈ Set.Ioi 0, 0 < nR / t) ∧
     (∀ t ∈ Set.Ioi 0, chainPoly 1 1 (n - 1) (jetOf (fun τ : ℝ ↦ nR / τ) t) ≠ 0) ∧
     (∀ t ∈ Set.Ioi 0, chainPoly 1 1 n (jetOf (fun τ : ℝ ↦ nR / τ) t) = 0) ∧
     (∀ j ≤ n - 1, chainPoly 1 1 j (jetOf (fun τ : ℝ ↦ nR / τ) 1) =
@@ -1373,113 +1406,92 @@ private lemma witness_power_solution (n : ℕ) (hn : 2 ≤ n) (nR : ℝ) (hnR : 
     rw [hu_eq] at h; simpa only [neg_div, div_one, Real.rpow_neg_one] using h
   refine ⟨((contDiffOn_const.div contDiffOn_id fun _ ht ↦ ne_of_gt ht)).of_le le_top,
     fun t ht ↦ div_pos hn_pos ht, fun t ht ↦ ?_, fun t ht ↦ ?_, fun j hj ↦ ?_⟩
-  · rw [hstep (n - 1) (by omega) t ht, hT_eq, iteratedDeriv_pow, Nat.descFactorial_self]
-    simp only [Nat.sub_self, pow_zero, mul_one]
+  · rw [hstep (n - 1) (by omega) t ht, hT_eq, iteratedDeriv_pow, Nat.descFactorial_self,
+      Nat.sub_self, pow_zero, mul_one]
     exact mul_ne_zero (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _))
       (inv_ne_zero (div_pos (pow_pos ht n) hn_pos).ne')
   · rw [hstep n le_rfl t ht, iteratedDeriv_genPolyT_top (by omega) (fun _ ↦ 0) t, zero_mul]
-  · rw [hstep j (by omega) 1 (by norm_num : (1 : ℝ) ∈ Set.Ioi 0), hT_eq, iteratedDeriv_pow]
-    simp [D]
+  · rw [hstep j (by omega) 1 (Set.mem_Ioi.mpr one_pos), hT_eq, iteratedDeriv_pow]; simp [D]
 
 /-- Non-vacuity witness for Section 4 and Theorem 3:
 exhibits `u_2(t) = 2 / t` (`n = 2`, `σ_2 = 1`, `S_1 > 0`) and `u_3(t) = 3 / t` (`n = 3`, `σ_3 = -1`,
 `S_2 < 0 < σ_3 S_2`) on `Ioi 0` satisfying constancy of `I_{(n;1)}`, nonvanishing of
 `det completeSubJacobianM`, and full Jacobian row linear independence. -/
 theorem theorem3_witness :
-    (∃ u : ℝ → ℝ, ContDiffOn ℝ 2 u (Set.Ioi 0) ∧
-      (∀ t ∈ Set.Ioi 0, 0 < u t) ∧
+    (∃ u : ℝ → ℝ, ContDiffOn ℝ 2 u (Set.Ioi 0) ∧ (∀ t ∈ Set.Ioi 0, 0 < u t) ∧
       (∀ t ∈ Set.Ioi 0, chainPoly 1 1 1 (jetOf u t) ≠ 0) ∧
       (∀ t ∈ Set.Ioi 0, chainPoly 1 1 2 (jetOf u t) = 0) ∧
       (∀ t ∈ Set.Ioi 0, 0 < polyS 2 (fun r ↦ firstIntegral 1 1 2 r (jetOf u 1)) t) ∧
       (∀ t ∈ Set.Ioi 0,
-        completeFirstIntegral1 1 1 2 1 (jetOf u t) =
-          completeFirstIntegral1 1 1 2 1 (jetOf u 1)) ∧
+        completeFirstIntegral1 1 1 2 1 (jetOf u t) = completeFirstIntegral1 1 1 2 1 (jetOf u 1)) ∧
       det (completeSubJacobianM 1 1 2 1 (jetOf u 1)) ≠ 0 ∧
       LinearIndependent ℝ (fun a : Fin 2 ↦ completeFullJacobianM 1 1 2 1 (jetOf u 1) a)) ∧
-    (∃ u₃ : ℝ → ℝ, ContDiffOn ℝ 3 u₃ (Set.Ioi 0) ∧
-      (∀ t ∈ Set.Ioi 0, u₃ t ≠ 0) ∧
+    (∃ u₃ : ℝ → ℝ, ContDiffOn ℝ 3 u₃ (Set.Ioi 0) ∧ (∀ t ∈ Set.Ioi 0, u₃ t ≠ 0) ∧
       (∀ t ∈ Set.Ioi 0, chainPoly 1 1 2 (jetOf u₃ t) ≠ 0) ∧
       (∀ t ∈ Set.Ioi 0, chainPoly 1 1 3 (jetOf u₃ t) = 0) ∧
       (∀ t ∈ Set.Ioi 0, polyS 3 (fun r ↦ firstIntegral 1 1 3 r (jetOf u₃ 1)) t < 0 ∧
         0 < unsignedPolyS 3 (fun r ↦ firstIntegral 1 1 3 r (jetOf u₃ 1)) t) ∧
-      (∀ t ∈ Set.Ioi 0,
-        completeFirstIntegral1 1 1 3 1 (jetOf u₃ t) =
-          completeFirstIntegral1 1 1 3 1 (jetOf u₃ 1)) ∧
+      (∀ t ∈ Set.Ioi 0, completeFirstIntegral1 1 1 3 1 (jetOf u₃ t) =
+        completeFirstIntegral1 1 1 3 1 (jetOf u₃ 1)) ∧
       det (completeSubJacobianM 1 1 3 1 (jetOf u₃ 1)) ≠ 0 ∧
       LinearIndependent ℝ (fun a : Fin 3 ↦ completeFullJacobianM 1 1 3 1 (jetOf u₃ 1) a)) := by
   have ht1 : (1 : ℝ) ∈ Set.Ioi (0 : ℝ) := by norm_num
-  refine ⟨?_, ?_⟩
-  · let u₂ : ℝ → ℝ := fun τ ↦ 2 / τ
-    obtain ⟨hu2_cd, hu2_pos, hP2_1, hP2_2, hP2_at1⟩ :=
-      witness_power_solution 2 (by omega) 2 (by norm_num)
-    have hc2_2 : firstIntegral 1 1 2 2 (jetOf u₂ 1) = 0 := by
-      rw [firstIntegral_eq_div_chainPoly, show (2 - 1 : ℕ) = 1 by rfl, symPolyH_def,
-        show Icc 1 2 = {1, 2} by decide, sum_pair (by decide),
-        hP2_at1 1 (by omega), hP2_at1 0 (by omega)]
+  let u₂ : ℝ → ℝ := fun τ ↦ 2 / τ; let u₃ : ℝ → ℝ := fun τ ↦ 3 / τ
+  obtain ⟨hu2_cd, hu2_pos, hP2_1, hP2_2, hP2_at1⟩ :=
+    witness_power_solution 2 (by omega) 2 (by norm_num)
+  obtain ⟨hu3_cd, hu3_pos, hP3_2, hP3_3, hP3_at1⟩ :=
+    witness_power_solution 3 (by omega) 3 (by norm_num)
+  have hc2_2 : firstIntegral 1 1 2 2 (jetOf u₂ 1) = 0 := by
+    rw [firstIntegral_eq_div_chainPoly, show (2 - 1 : ℕ) = 1 by rfl, symPolyH_def,
+      show Icc 1 2 = {1, 2} by decide, sum_pair (by decide), hP2_at1 1 (by omega),
+      hP2_at1 0 (by omega)]; simp [jetT_jetOf]; norm_num
+  have hS2_pos : ∀ t ∈ Set.Ioi (0 : ℝ),
+      0 < polyS 2 (fun r ↦ firstIntegral 1 1 2 r (jetOf u₂ 1)) t := fun t ht ↦ by
+    rw [polyS_def, sigmaSign_two, show Icc 2 2 = {2} by decide, sum_singleton, hc2_2]
+    simpa using ht
+  have hS2_uIcc : ∀ τ ∈ Set.uIcc (1 : ℝ) (jetT (jetOf u₂ 1)),
+      0 < polyS 2 (fun r ↦ firstIntegral 1 1 2 r (jetOf u₂ 1)) τ := fun τ hτ ↦ by
+    simp only [jetT_jetOf, Set.uIcc_self, Set.mem_singleton_iff] at hτ; exact hτ ▸ hS2_pos 1 ht1
+  have hu2_1 : 0 < jetU 0 (jetOf u₂ 1) := by rw [jetU_jetOf]; exact hu2_pos 1 ht1
+  have hu3_ne : ∀ t ∈ Set.Ioi (0 : ℝ), u₃ t ≠ 0 := fun t ht ↦ (hu3_pos t ht).ne'
+  have hc3_23 : firstIntegral 1 1 3 2 (jetOf u₃ 1) = 0 ∧
+      firstIntegral 1 1 3 3 (jetOf u₃ 1) = 0 := by
+    refine ⟨?_, ?_⟩ <;>
+      rw [firstIntegral_eq_div_chainPoly, show (3 - 1 : ℕ) = 2 by rfl, symPolyH_def]
+    · rw [show Icc 1 2 = {1, 2} by decide, sum_pair (by decide), hP3_at1 2 (by omega),
+        hP3_at1 1 (by omega)]; simp [jetT_jetOf]; norm_num
+    · rw [show Icc 1 3 = {1, 2, 3} by decide, sum_insert (by decide), sum_pair (by decide),
+        hP3_at1 2 (by omega), hP3_at1 1 (by omega), hP3_at1 0 (by omega)]
       simp [jetT_jetOf]; norm_num
-    have hS2_pos : ∀ t ∈ Set.Ioi (0 : ℝ),
-        0 < polyS 2 (fun r ↦ firstIntegral 1 1 2 r (jetOf u₂ 1)) t := fun t ht ↦ by
-      rw [polyS_def, sigmaSign_two, show Icc 2 2 = {2} by decide, sum_singleton, hc2_2]
-      simpa using ht
-    have hS2_uIcc : ∀ τ ∈ Set.uIcc (1 : ℝ) (jetT (jetOf u₂ 1)),
-        0 < polyS 2 (fun r ↦ firstIntegral 1 1 2 r (jetOf u₂ 1)) τ := fun τ hτ ↦ by
-      simp only [jetT_jetOf, Set.uIcc_self, Set.mem_singleton_iff] at hτ
-      subst hτ; exact hS2_pos 1 ht1
-    have hu2_1 : 0 < jetU 0 (jetOf u₂ 1) := by
-      rw [jetU_jetOf, iteratedDeriv_zero]; exact hu2_pos 1 ht1
-    refine ⟨u₂, hu2_cd, hu2_pos, hP2_1, hP2_2, hS2_pos,
+  have hS3_sign : ∀ t ∈ Set.Ioi (0 : ℝ),
+      polyS 3 (fun r ↦ firstIntegral 1 1 3 r (jetOf u₃ 1)) t < 0 ∧
+        0 < unsignedPolyS 3 (fun r ↦ firstIntegral 1 1 3 r (jetOf u₃ 1)) t := fun t ht ↦ by
+    have hS3_eq : polyS 3 (fun r ↦ firstIntegral 1 1 3 r (jetOf u₃ 1)) t = -(t ^ 2 / 2) := by
+      rw [polyS_def, sigmaSign_three, show Icc 2 3 = {2, 3} by decide, sum_pair (by decide),
+        hc3_23.1, hc3_23.2]; norm_num
+    rw [unsignedPolyS_def, sigmaSign_three, hS3_eq]; have := pow_pos ht 2; constructor <;> linarith
+  have hu3_1 : jetU 0 (jetOf u₃ 1) ≠ 0 := by rw [jetU_jetOf, iteratedDeriv_zero]; exact hu3_ne 1 ht1
+  have hS3_uIcc_int : ∀ τ ∈ Set.uIcc (1 : ℝ) (jetT (jetOf u₃ 1)),
+      polyS 3 (fun r ↦ firstIntegral 1 ((1 : ℤ) : ℝ) 3 r (jetOf u₃ 1)) τ ≠ 0 := fun τ hτ ↦ by
+    simp only [jetT_jetOf, Set.uIcc_self, Set.mem_singleton_iff, Int.cast_one] at hτ ⊢
+    exact hτ ▸ (hS3_sign 1 ht1).1.ne
+  refine ⟨⟨u₂, hu2_cd, hu2_pos, hP2_1, hP2_2, hS2_pos,
       fun t ht ↦ completeFirstIntegral1_const_on_solution 1 1 (n := 2) (by omega) isOpen_Ioi
         isPreconnected_Ioi hu2_cd hu2_pos hP2_1 hP2_2 ht1 hS2_pos ht ht1, ?_,
       linearIndependent_completeFullJacobianM 1 1 one_ne_zero (n := 2) (by omega) 1 hu2_1
-        (hP2_1 1 ht1) hS2_uIcc⟩
-    rw [det_completeSubJacobianM 1 1 (n := 2) (by omega) 1 hu2_1 (hP2_1 1 ht1) hS2_uIcc]
+        (hP2_1 1 ht1) hS2_uIcc⟩,
+    ⟨u₃, hu3_cd, hu3_ne, hP3_2, hP3_3, hS3_sign, fun t ht ↦ ?_, ?_, ?_⟩⟩
+  · rw [det_completeSubJacobianM 1 1 (n := 2) (by omega) 1 hu2_1 (hP2_1 1 ht1) hS2_uIcc]
     exact div_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) (Real.rpow_pos_of_pos hu2_1 _).ne')
       (Real.rpow_pos_of_pos (hS2_pos 1 ht1) _).ne') (pow_ne_zero _ (hP2_1 1 ht1))
-  · let u₃ : ℝ → ℝ := fun τ ↦ 3 / τ
-    obtain ⟨hu3_cd, hu3_pos, hP3_2, hP3_3, hP3_at1⟩ :=
-      witness_power_solution 3 (by omega) 3 (by norm_num)
-    have hu3_ne : ∀ t ∈ Set.Ioi (0 : ℝ), u₃ t ≠ 0 := fun t ht ↦ (hu3_pos t ht).ne'
-    have hc3_23 : firstIntegral 1 1 3 2 (jetOf u₃ 1) = 0 ∧
-        firstIntegral 1 1 3 3 (jetOf u₃ 1) = 0 := by
-      refine ⟨?_, ?_⟩ <;>
-        rw [firstIntegral_eq_div_chainPoly, show (3 - 1 : ℕ) = 2 by rfl, symPolyH_def]
-      · rw [show Icc 1 2 = {1, 2} by decide, sum_pair (by decide), hP3_at1 2 (by omega),
-          hP3_at1 1 (by omega)]
-        simp [jetT_jetOf]; norm_num
-      · rw [show Icc 1 3 = {1, 2, 3} by decide, sum_insert (by decide), sum_pair (by decide),
-          hP3_at1 2 (by omega), hP3_at1 1 (by omega), hP3_at1 0 (by omega)]
-        simp [jetT_jetOf]; norm_num
-    have hS3_sign : ∀ t ∈ Set.Ioi (0 : ℝ),
-        polyS 3 (fun r ↦ firstIntegral 1 1 3 r (jetOf u₃ 1)) t < 0 ∧
-          0 < unsignedPolyS 3 (fun r ↦ firstIntegral 1 1 3 r (jetOf u₃ 1)) t := fun t ht ↦ by
-      have hS3_eq : polyS 3 (fun r ↦ firstIntegral 1 1 3 r (jetOf u₃ 1)) t = -(t ^ 2 / 2) := by
-        rw [polyS_def, sigmaSign_three, show Icc 2 3 = {2, 3} by decide, sum_pair (by decide),
-          hc3_23.1, hc3_23.2]; norm_num
-      rw [unsignedPolyS_def, sigmaSign_three, hS3_eq]
-      have ht2 := pow_pos ht 2; constructor <;> linarith
-    have hu3_1 : jetU 0 (jetOf u₃ 1) ≠ 0 := by
-      rw [jetU_jetOf, iteratedDeriv_zero]; exact hu3_ne 1 ht1
-    have hP3_2_int : ∀ t ∈ Set.Ioi (0 : ℝ),
-        chainPoly 1 ((1 : ℤ) : ℝ) 2 (jetOf u₃ t) ≠ 0 := by simpa only [Int.cast_one] using hP3_2
-    have hP3_3_int : ∀ t ∈ Set.Ioi (0 : ℝ),
-        chainPoly 1 ((1 : ℤ) : ℝ) 3 (jetOf u₃ t) = 0 := by simpa only [Int.cast_one] using hP3_3
-    have hS3_ne_int : ∀ τ ∈ Set.Ioi (0 : ℝ),
-        polyS 3 (fun r ↦ firstIntegral 1 ((1 : ℤ) : ℝ) 3 r (jetOf u₃ 1)) τ ≠ 0 := by
-      simpa only [Int.cast_one] using fun τ hτ ↦ (hS3_sign τ hτ).1.ne
-    have hS3_uIcc_int : ∀ τ ∈ Set.uIcc (1 : ℝ) (jetT (jetOf u₃ 1)),
-        polyS 3 (fun r ↦ firstIntegral 1 ((1 : ℤ) : ℝ) 3 r (jetOf u₃ 1)) τ ≠ 0 := fun τ hτ ↦ by
-      simp only [jetT_jetOf, Set.uIcc_self, Set.mem_singleton_iff] at hτ
-      subst hτ; exact hS3_ne_int 1 ht1
-    refine ⟨u₃, hu3_cd, hu3_ne, hP3_2, hP3_3, hS3_sign, fun t ht ↦ ?_, ?_, ?_⟩
-    · simpa only [Int.cast_one] using completeFirstIntegral1_int_const_on_solution 1 (1 : ℤ)
-        (n := 3) (by omega) isOpen_Ioi isPreconnected_Ioi hu3_cd hu3_ne hP3_2_int hP3_3_int ht1
-        hS3_ne_int ht ht1
-    · have h := det_completeSubJacobianM_int 1 (1 : ℤ) (n := 3) (by omega) 1 hu3_1 (hP3_2_int 1 ht1)
-        hS3_uIcc_int
-      simp only [Int.cast_one, Real.rpow_one, Real.rpow_neg_one] at h; rw [h]
-      exact div_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) (inv_ne_zero hu3_1))
-        (hS3_sign 1 ht1).1.ne) (pow_ne_zero _ (hP3_2 1 ht1))
-    · simpa only [Int.cast_one] using linearIndependent_completeFullJacobianM_int 1 (1 : ℤ)
-        (n := 3) one_ne_zero (by omega) 1 hu3_1 (hP3_2_int 1 ht1) hS3_uIcc_int
-
+  · simpa only [Int.cast_one] using completeFirstIntegral1_int_const_on_solution 1 (1 : ℤ)
+      (n := 3) (by omega) isOpen_Ioi isPreconnected_Ioi hu3_cd hu3_ne (by simpa using hP3_2)
+      (by simpa using hP3_3) ht1 (by simpa using fun τ hτ ↦ (hS3_sign τ hτ).1.ne) ht ht1
+  · have h := det_completeSubJacobianM_int 1 (1 : ℤ) (n := 3) (by omega) 1 hu3_1
+      (by simpa using hP3_2 1 ht1) hS3_uIcc_int
+    simp only [Int.cast_one, Real.rpow_one, Real.rpow_neg_one] at h; rw [h]
+    exact div_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) (inv_ne_zero hu3_1))
+      (hS3_sign 1 ht1).1.ne) (pow_ne_zero _ (hP3_2 1 ht1))
+  · simpa only [Int.cast_one] using linearIndependent_completeFullJacobianM_int 1 (1 : ℤ)
+      (n := 3) one_ne_zero (by omega) 1 hu3_1 (by simpa using hP3_2 1 ht1) hS3_uIcc_int
 end Papers.arxiv_2104_04800

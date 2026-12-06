@@ -13,8 +13,8 @@ module
 public import Mathlib.Probability.Distributions.Beta
 public import Papers.arxiv_2105_08478.BayesianModel
 public import Papers.arxiv_2105_08478.HierarchicalPriors
-public import Papers.arxiv_2105_08478.PriorRatioBounds
 
+import Papers.arxiv_2105_08478.PriorRatioBounds
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Data.Fintype.BigOperators
@@ -43,14 +43,14 @@ standard Lean axioms.
   `betaStratumWeight`, `betaStratumWeight_def`, `betaPrior_eq_hierarchicalPrior`,
   `betaPrior_eq_integral`, `betaStratumWeight_eq_integral`, `sum_betaPrior`, `betaPrior_pos`,
   `isPosPrior_betaPrior`, `betaPrior_one_one`, `betaPrior_ratio_le`, `betaPrior_ratio_le_exp`,
-  `betaPrior_two_symm_ratio`, `betaPrior_ratio_counterexample_of_lt_one`,
-  `betaPrior_ratio_counterexample_of_gt_n`.
+  `eventually_betaPrior_ratio_le`, `betaPrior_two_symm_ratio`,
+  `betaPrior_ratio_counterexample_of_lt_one`, `betaPrior_ratio_counterexample_of_gt_n`.
 - **Unified square-root prior-ratio bound**: `HasPriorSqrtRatioBound`,
   `hasPriorSqrtRatioBound_def`, `hasPriorSqrtRatioBound_iff`,
   `hasPriorSqrtRatioBound_of_ratio_le`, `hasPriorSqrtRatioBound_mono`,
   `hasPriorSqrtRatioBound_bernoulliPrior_half`, `hasPriorSqrtRatioBound_bernoulliPrior`,
   `hasPriorSqrtRatioBound_bernoulliPrior_of_le_exp`, `hasPriorSqrtRatioBound_betaPrior`,
-  `hasPriorSqrtRatioBound_uniformSizePrior`.
+  `eventually_hasPriorSqrtRatioBound_betaPrior`, `hasPriorSqrtRatioBound_uniformSizePrior`.
 
 ## Source correspondence
 
@@ -59,8 +59,8 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-- Beta-ratio parameter domain in `\label{lem:boundonthefractionofthebetas}`
-  (`arXiv:2105.08478v1`): the `(2 e)^n` ratio bound is stated for `α, β > 0` and
+- Beta-ratio parameter domain in Lemma D.6 (`withmorepriors.tex:2777-2792`,
+  `arXiv:2105.08478v1`): the `(2 e)^n` ratio bound is stated for `α, β > 0` and
   `n ≥ α + β - 2`, whereas it fails for `0 < α, β < 1`
   (`betaPrior_ratio_counterexample_of_lt_one`, `n = 2`, `α = β = 1 / 100`) and requires
   `1 ≤ α, β` alongside `α + β - 2 ≤ n` (`betaPrior_ratio_le`). The `n ≥ α + β - 2` threshold is
@@ -131,6 +131,13 @@ theorem betaPrior_eq_hierarchicalPrior (n : ℕ) (α β : ℝ) (θ : ParamSpace 
     Nat.cast_ne_zero.mpr (card_paramStratum_pos (classOneSize_le_half θ)).ne'
   field_simp
 
+private lemma complex_ofReal_betaIntegrand {x y t : ℝ} (ht0 : 0 ≤ t) (ht1 : 0 ≤ 1 - t) :
+    RCLike.re ((t : ℂ) ^ ((x : ℂ) - 1) * (1 - (t : ℂ)) ^ ((y : ℂ) - 1)) =
+      t ^ (x - 1) * (1 - t) ^ (y - 1) := by
+  simp_rw [RCLike.re_to_complex, ← Complex.ofReal_one, ← Complex.ofReal_sub,
+    ← Complex.ofReal_cpow ht0, ← Complex.ofReal_cpow ht1,
+    ← Complex.ofReal_mul, Complex.ofReal_re]
+
 private lemma beta_intervalIntegrable {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     IntervalIntegrable (fun t : ℝ ↦ t ^ (x - 1) * (1 - t) ^ (y - 1))
       MeasureTheory.volume 0 1 := by
@@ -138,11 +145,7 @@ private lemma beta_intervalIntegrable {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     (by simpa) (by simpa)
   rw [intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one] at hconv ⊢
   refine hconv.re.congr_fun (fun t ht ↦ ?_) measurableSet_Ioc
-  have ht0 : 0 ≤ t := ht.1.le
-  have ht1 : 0 ≤ 1 - t := sub_nonneg.mpr ht.2
-  simp_rw [RCLike.re_to_complex, ← Complex.ofReal_one, ← Complex.ofReal_sub,
-    ← Complex.ofReal_cpow ht0, ← Complex.ofReal_cpow ht1,
-    ← Complex.ofReal_mul, Complex.ofReal_re]
+  exact complex_ofReal_betaIntegrand ht.1.le (sub_nonneg.mpr ht.2)
 
 private lemma beta_eq_intervalIntegral {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     ProbabilityTheory.beta x y = ∫ t in (0 : ℝ)..1, t ^ (x - 1) * (1 - t) ^ (y - 1) := by
@@ -151,11 +154,7 @@ private lemma beta_eq_intervalIntegral {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     intervalIntegral.integral_of_le zero_le_one,
     ← RCLike.re_to_complex, ← integral_re]
   · refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioc fun t ht ↦ ?_
-    have ht0 : 0 ≤ t := ht.1.le
-    have ht1 : 0 ≤ 1 - t := sub_nonneg.mpr ht.2
-    simp_rw [RCLike.re_to_complex, ← Complex.ofReal_one, ← Complex.ofReal_sub,
-      ← Complex.ofReal_cpow ht0, ← Complex.ofReal_cpow ht1,
-      ← Complex.ofReal_mul, Complex.ofReal_re]
+    exact complex_ofReal_betaIntegrand ht.1.le (sub_nonneg.mpr ht.2)
   · have hconv := Complex.betaIntegral_convergent (u := (x : ℂ)) (v := (y : ℂ))
       (by simpa) (by simpa)
     rwa [intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one] at hconv
@@ -221,33 +220,14 @@ private lemma integral_pow_mul_betaPDFReal (k l : ℕ) {α β : ℝ} (hα : 0 < 
     intervalIntegral.integral_const_mul, ← beta_eq_intervalIntegral hx hy]
   ring
 
-/-- Mixture integral representation: for `α, β > 0`, `betaPrior n α β θ` equals the integral of
-`bernoulliPrior n r θ` against the `Beta(α, β)` density on `[0, 1]`. -/
-theorem betaPrior_eq_integral {n : ℕ} {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
-    (θ : ParamSpace n) :
-    betaPrior n α β θ =
-      ∫ r in (0 : ℝ)..1, bernoulliPrior n r θ * ProbabilityTheory.betaPDFReal α β r := by
-  set m := classOneSize θ.1
-  have h_eq : (fun r : ℝ ↦ bernoulliPrior n r θ * ProbabilityTheory.betaPDFReal α β r) =
-      fun r : ℝ ↦
-        r ^ m * (1 - r) ^ (n - m) * ProbabilityTheory.betaPDFReal α β r +
-          r ^ (n - m) * (1 - r) ^ m * ProbabilityTheory.betaPDFReal α β r := by
-    ext r
-    rw [bernoulliPrior_def, add_mul]
-  rw [h_eq, intervalIntegral.integral_add
-    (intervalIntegrable_pow_mul_betaPDFReal m (n - m) hα hβ)
-    (intervalIntegrable_pow_mul_betaPDFReal (n - m) m hα hβ),
-    integral_pow_mul_betaPDFReal m (n - m) hα hβ,
-    integral_pow_mul_betaPDFReal (n - m) m hα hβ,
-    betaPrior_def, add_div]
-
-/-- Mixture integral representation for the Beta-Bernoulli class-size weights. -/
-theorem betaStratumWeight_eq_integral {n : ℕ} {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) (m : ℕ) :
-    betaStratumWeight n α β m =
-      (paramStratum n m).card *
-        ∫ r in (0 : ℝ)..1,
-          (r ^ m * (1 - r) ^ (n - m) + r ^ (n - m) * (1 - r) ^ m) *
-            ProbabilityTheory.betaPDFReal α β r := by
+private lemma integral_folded_pow_mul_betaPDFReal (n m : ℕ) {α β : ℝ} (hα : 0 < α)
+    (hβ : 0 < β) :
+    ∫ r in (0 : ℝ)..1,
+      (r ^ m * (1 - r) ^ (n - m) + r ^ (n - m) * (1 - r) ^ m) *
+        ProbabilityTheory.betaPDFReal α β r =
+      (ProbabilityTheory.beta (m + α) ((n - m : ℕ) + β) +
+        ProbabilityTheory.beta ((n - m : ℕ) + α) (m + β)) /
+        ProbabilityTheory.beta α β := by
   have h_eq :
       (fun r : ℝ ↦
           (r ^ m * (1 - r) ^ (n - m) + r ^ (n - m) * (1 - r) ^ m) *
@@ -260,8 +240,30 @@ theorem betaStratumWeight_eq_integral {n : ℕ} {α β : ℝ} (hα : 0 < α) (h�
     (intervalIntegrable_pow_mul_betaPDFReal m (n - m) hα hβ)
     (intervalIntegrable_pow_mul_betaPDFReal (n - m) m hα hβ),
     integral_pow_mul_betaPDFReal m (n - m) hα hβ,
-    integral_pow_mul_betaPDFReal (n - m) m hα hβ,
-    betaStratumWeight_def, add_div]
+    integral_pow_mul_betaPDFReal (n - m) m hα hβ, add_div]
+
+/-- Mixture integral representation: for `α, β > 0`, `betaPrior n α β θ` equals the integral of
+`bernoulliPrior n r θ` against the `Beta(α, β)` density on `[0, 1]`. -/
+theorem betaPrior_eq_integral {n : ℕ} {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
+    (θ : ParamSpace n) :
+    betaPrior n α β θ =
+      ∫ r in (0 : ℝ)..1, bernoulliPrior n r θ * ProbabilityTheory.betaPDFReal α β r := by
+  have h_eq : (fun r : ℝ ↦ bernoulliPrior n r θ * ProbabilityTheory.betaPDFReal α β r) =
+      fun r : ℝ ↦
+        (r ^ classOneSize θ.1 * (1 - r) ^ (n - classOneSize θ.1) +
+            r ^ (n - classOneSize θ.1) * (1 - r) ^ classOneSize θ.1) *
+          ProbabilityTheory.betaPDFReal α β r := by
+    ext r; rw [bernoulliPrior_def]
+  rw [h_eq, integral_folded_pow_mul_betaPDFReal n (classOneSize θ.1) hα hβ, betaPrior_def]
+
+/-- Mixture integral representation for the Beta-Bernoulli class-size weights. -/
+theorem betaStratumWeight_eq_integral {n : ℕ} {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) (m : ℕ) :
+    betaStratumWeight n α β m =
+      (paramStratum n m).card *
+        ∫ r in (0 : ℝ)..1,
+          (r ^ m * (1 - r) ^ (n - m) + r ^ (n - m) * (1 - r) ^ m) *
+            ProbabilityTheory.betaPDFReal α β r := by
+  rw [integral_folded_pow_mul_betaPDFReal n m hα hβ, betaStratumWeight_def]
 
 /-- For `1 ≤ n` and `α, β > 0`, `betaPrior n α β` sums to `1` over $\Theta_n$. -/
 theorem sum_betaPrior {n : ℕ} (hn : 1 ≤ n) {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) :
@@ -367,18 +369,31 @@ theorem betaPrior_ratio_le {n : ℕ} {α β : ℝ} (hα : 1 ≤ α) (hβ : 1 ≤
   exact betaFoldedRatio_le_two_mul_exp_pow (classOneSize_le_half η) (classOneSize_le_half θ)
     hα hβ hn
 
+private lemma two_mul_exp_one_pow_eq (n : ℕ) :
+    (2 * Real.exp 1) ^ n = Real.exp ((2 + 2 * Real.log 2) * n / 2) := by
+  have h2e : 2 * Real.exp 1 = Real.exp (1 + Real.log 2) := by
+    rw [Real.exp_add, Real.exp_log (by norm_num : (0 : ℝ) < 2), mul_comm]
+  rw [h2e, ← Real.exp_nat_mul]
+  congr 1
+  ring
+
 /-- Exponential form of `betaPrior_ratio_le` with growth constant `g = 2 + 2 * log 2`. -/
 theorem betaPrior_ratio_le_exp {n : ℕ} {α β : ℝ} (hα : 1 ≤ α) (hβ : 1 ≤ β) (hn : α + β - 2 ≤ n)
     (θ η : ParamSpace n) :
     betaPrior n α β η / betaPrior n α β θ ≤ 2 * Real.exp ((2 + 2 * Real.log 2) * n / 2) := by
-  have h_eq : (2 * Real.exp 1) ^ n = Real.exp ((2 + 2 * Real.log 2) * n / 2) := by
-    have h2e : 2 * Real.exp 1 = Real.exp (1 + Real.log 2) := by
-      rw [Real.exp_add, Real.exp_log (by norm_num : (0 : ℝ) < 2), mul_comm]
-    rw [h2e, ← Real.exp_nat_mul]
-    congr 1
-    ring
   have hexp_pos : 0 < Real.exp ((2 + 2 * Real.log 2) * n / 2) := Real.exp_pos _
-  exact (betaPrior_ratio_le hα hβ hn θ η).trans (by rw [h_eq]; linarith)
+  exact (betaPrior_ratio_le hα hβ hn θ η).trans (by rw [two_mul_exp_one_pow_eq n]; linarith)
+
+/-- Asymptotic Beta-Bernoulli prior-ratio bound: for all `α > 0` and `β > 0`,
+`betaPrior n α β η / betaPrior n α β θ ≤ (2 * exp 1) ^ n` eventually as `n → ∞`. -/
+theorem eventually_betaPrior_ratio_le {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) :
+    ∀ᶠ n : ℕ in Filter.atTop, ∀ θ η : ParamSpace n,
+      betaPrior n α β η / betaPrior n α β θ ≤ (2 * Real.exp 1) ^ n := by
+  filter_upwards [eventually_betaFoldedRatio_le_two_mul_exp_pow hα hβ] with n hn θ η
+  rw [betaPrior_def, betaPrior_def,
+    div_div_div_cancel_right₀ (ProbabilityTheory.beta_pos hα hβ).ne']
+  exact hn (classOneSize η.1) (classOneSize θ.1)
+    (classOneSize_le_half η) (classOneSize_le_half θ)
 
 /-- Closed-form `n = 2` symmetric Beta-Bernoulli prior ratio:
 `betaPrior 2 a a (zeroParam 2) / betaPrior 2 a a paramTwoOne = (a + 1) / a` for `0 < a`. -/
@@ -434,8 +449,8 @@ theorem hasPriorSqrtRatioBound_def (n : ℕ) (π : ParamSpace n → ℝ) (g : �
       ∀ θ η : ParamSpace n, Real.sqrt (π η / π θ) ≤ Real.sqrt 2 * Real.exp (g * n / 4) :=
   Iff.rfl
 
-/-- Simp characterization of `HasPriorSqrtRatioBound`. -/
-@[simp] theorem hasPriorSqrtRatioBound_iff {n : ℕ} {π : ParamSpace n → ℝ} {g : ℝ} :
+/-- Implicit-argument characterization of `HasPriorSqrtRatioBound`. -/
+theorem hasPriorSqrtRatioBound_iff {n : ℕ} {π : ParamSpace n → ℝ} {g : ℝ} :
     HasPriorSqrtRatioBound n π g ↔
       ∀ θ η : ParamSpace n, Real.sqrt (π η / π θ) ≤ Real.sqrt 2 * Real.exp (g * n / 4) :=
   Iff.rfl
@@ -495,6 +510,16 @@ theorem hasPriorSqrtRatioBound_betaPrior {n : ℕ} {α β : ℝ} (hα : 1 ≤ α
     (hn : α + β - 2 ≤ n) :
     HasPriorSqrtRatioBound n (betaPrior n α β) (2 + 2 * Real.log 2) :=
   hasPriorSqrtRatioBound_of_ratio_le (fun θ η ↦ betaPrior_ratio_le_exp hα hβ hn θ η)
+
+/-- Asymptotic unified square-root ratio bound for the Beta-Bernoulli prior (`g = 2 + 2 * log 2`)
+for all fixed `α > 0` and `β > 0`. -/
+theorem eventually_hasPriorSqrtRatioBound_betaPrior {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) :
+    ∀ᶠ n : ℕ in Filter.atTop,
+      HasPriorSqrtRatioBound n (betaPrior n α β) (2 + 2 * Real.log 2) := by
+  filter_upwards [eventually_betaPrior_ratio_le hα hβ] with n hn
+  refine hasPriorSqrtRatioBound_of_ratio_le fun θ η ↦ (hn θ η).trans ?_
+  rw [two_mul_exp_one_pow_eq n]
+  exact le_mul_of_one_le_left (Real.exp_pos _).le (by norm_num)
 
 /-- Unified square-root ratio bound for the uniform-on-class-size prior (`g = 1 + log 2`). -/
 theorem hasPriorSqrtRatioBound_uniformSizePrior (n : ℕ) :

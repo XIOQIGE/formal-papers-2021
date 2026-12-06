@@ -18,30 +18,29 @@ public import Papers.arxiv_2102_02692.MobiSpace
 /-!
 # Unique-Geodesic Mobi Spaces, Hyperbolic Space, and Open Hemispheres
 
-This module formalizes the first part of Section 7 (`\label{sec.Slerp}`) of Fatelo and
+This module formalizes the first part of Section 7 of Fatelo and
 Martins-Ferreira, *Mobility spaces and geodesics for the n-sphere* (`arXiv:2102.02692v1`):
-- the unified trigonometric/hyperbolic function family `(f, g)` (Equation (38), `\label{fslerp}`)
-  satisfying identities (39)–(43) (`\label{41}`–`\label{45}`) and its instantiations for
+- the unified trigonometric/hyperbolic function family `(f, g)` (Equation (38))
+  satisfying identities (39)–(43) and its instantiations for
   `(sinh, cosh)`, `(sin, cos)`, and `(id, 1)`;
-- Proposition 7.1 (`\label{Slerp1}`): any subset `X ⊆ {x ∈ V | ⟨x, x⟩ = -α²}` (`α² ≠ 0`) closed
+- Proposition 7.1: any subset `X ⊆ {x ∈ V | ⟨x, x⟩ = -α²}` (`α² ≠ 0`) closed
   under non-negative linear combinations remaining in `{x ∈ V | ⟨x, x⟩ = -α²}` and equipped with
   a unique geodesic distance `θ : X × X → I` satisfying `⟨x, y⟩ = -α² g(θ(x, y))` (Equation (44))
   and `θ(x, y) = 0 ↔ y = x` carries a `unitInterval`-mobi space structure via the generalized
-  SLERP formula (Equation (45), `\label{eqSlerp}`);
+  SLERP formula (Equation (45));
 - specializations to one sheet of the two-sheeted hyperbolic `n`-space `Hⁿ` (`HyperbolicSpace n`)
   and to any open hemisphere `Metric.openHemisphere q` of `Sⁿ`, together with the identification
   with `Metric.slerp`.
 
 ## Main declarations
 
-- `Papers.arxiv_2102_02692.TrigHyperbolicPair`: unified identities (39)–(43) for Equation (38)
-  (`\label{fslerp}`).
+- `Papers.arxiv_2102_02692.TrigHyperbolicPair`: unified identities (39)–(43) for Equation (38).
 - `Papers.arxiv_2102_02692.trigHyperbolicPair_sinh_cosh`,
   `Papers.arxiv_2102_02692.trigHyperbolicPair_sin_cos`,
   `Papers.arxiv_2102_02692.trigHyperbolicPair_linear`: the three parameter regimes `α = 1`,
   `α = i`, and `α → 0`.
 - `Papers.arxiv_2102_02692.slerpMobiOp`,
-  `Papers.arxiv_2102_02692.mobiSpaceOfUniqueGeodesic`: Proposition 7.1 (`\label{Slerp1}`).
+  `Papers.arxiv_2102_02692.mobiSpaceOfUniqueGeodesic`: Proposition 7.1.
 - `Papers.arxiv_2102_02692.lorentzBilin`, `Papers.arxiv_2102_02692.HyperbolicSpace`,
   `Papers.arxiv_2102_02692.mobiSpaceHyperbolic`: `unitInterval`-mobi space structure on `Hⁿ`.
 - `Papers.arxiv_2102_02692.mobiSpaceOpenHemisphere`,
@@ -50,12 +49,12 @@ Martins-Ferreira, *Mobility spaces and geodesics for the n-sphere* (`arXiv:2102.
 
 ## Source correspondence
 
-- Equations (38)–(43) (`\label{fslerp}`, `\label{41}`–`\label{45}`)
-- Proposition 7.1 (`\label{Slerp1}`, Equations (44)–(45), `\label{eqSlerp}`)
-- Applications to `Hⁿ` and open hemispheres of `Sⁿ` (Section 7, L978–1007)
+- Equations (38)–(43)
+- Proposition 7.1 (Equations (44)–(45))
+- Applications to `Hⁿ` and open hemispheres of `Sⁿ` (Section 7)
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2102_02692
 
@@ -64,8 +63,8 @@ open scoped RealInnerProductSpace
 
 section TrigHyperbolicFamily
 
-/-- Unified trigonometric/hyperbolic identities (39)–(43) (`\label{41}`–`\label{45}`) for the
-function family in Equation (38) (`\label{fslerp}`) with parameter square `αSq : ℝ` (`αSq = 1` for
+/-- Unified trigonometric/hyperbolic identities (39)–(43) for the
+function family in Equation (38) with parameter square `αSq : ℝ` (`αSq = 1` for
 `α = 1`, `αSq = -1` for `α = i`, and `αSq = 0` for `α → 0`). -/
 structure TrigHyperbolicPair (αSq : ℝ) (f g : ℝ → ℝ) : Prop where
   norm_sq : ∀ a : ℝ, -αSq * f a ^ 2 + g a ^ 2 = 1
@@ -174,15 +173,56 @@ lemma slerpMobi_bilin_comb
   rw [hf_sub]
   linear_combination (-αSq * f Ω ^ 2) * hnorm_Ωt + (αSq * f (Ω * t) ^ 2) * hnorm_Ω
 
-/-- Generalized SLERP ternary operation (Equation (45), `\label{eqSlerp}`) of Proposition 7.1
-(`\label{Slerp1}`). -/
+lemma convex_mul_mem_of_zero_mem {I : Set ℝ} (hI : Convex ℝ I) (h0 : (0 : ℝ) ∈ I)
+    {Ω t : ℝ} (hΩ : Ω ∈ I) (ht : t ∈ Set.Icc (0 : ℝ) 1) : Ω * t ∈ I := by
+  have h := hI h0 hΩ (sub_nonneg.mpr ht.2) ht.1 (sub_add_cancel 1 t)
+  simpa [smul_eq_mul, mul_comm Ω t] using h
+
+lemma f_div_nonneg_of_continuousOn {f : ℝ → ℝ} {I : Set ℝ}
+    (hI : Convex ℝ I) (h0 : (0 : ℝ) ∈ I) (hf_cont : ContinuousOn f I)
+    (hf_zero : ∀ a ∈ I, f a = 0 ↔ a = 0)
+    {Ω : ℝ} (hΩ : Ω ∈ I) (hΩ_ne : Ω ≠ 0) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    0 ≤ f (Ω * t) / f Ω := by
+  rcases eq_or_lt_of_le ht.1 with rfl | ht_pos
+  · rw [mul_zero, (hf_zero 0 h0).mpr rfl, zero_div]
+  · by_contra hneg
+    push Not at hneg
+    let φ : ℝ → ℝ := fun s ↦ f (Ω * s)
+    have hφ_cont : ContinuousOn φ (Set.Icc t 1) :=
+      hf_cont.comp (continuous_const.mul continuous_id).continuousOn
+        (fun s hs ↦ convex_mul_mem_of_zero_mem hI h0 hΩ ⟨ht_pos.le.trans hs.1, hs.2⟩)
+    have hφ_ne : ∀ s ∈ Set.Icc t 1, φ s ≠ 0 := by
+      intro s hs hf0
+      have hs_pos : 0 < s := ht_pos.trans_le hs.1
+      have hmem : Ω * s ∈ I :=
+        convex_mul_mem_of_zero_mem hI h0 hΩ ⟨hs_pos.le, hs.2⟩
+      exact mul_ne_zero hΩ_ne hs_pos.ne' ((hf_zero (Ω * s) hmem).mp hf0)
+    have h1_ne : f Ω ≠ 0 := fun hf0 ↦ hΩ_ne ((hf_zero Ω hΩ).mp hf0)
+    rcases lt_or_gt_of_ne h1_ne with h1_neg | h1_pos
+    · have hft_pos : 0 < f (Ω * t) := by
+        rcases div_neg_iff.mp hneg with ⟨h, _⟩ | ⟨_, h⟩
+        · exact h
+        · exfalso; linarith
+      have hmem_iv : (0 : ℝ) ∈ Set.Icc (φ 1) (φ t) := by
+        dsimp [φ]; rw [mul_one]; exact ⟨h1_neg.le, hft_pos.le⟩
+      rcases intermediate_value_Icc' ht.2 hφ_cont hmem_iv with ⟨s, hs, hs0⟩
+      exact hφ_ne s hs hs0
+    · have hft_neg : f (Ω * t) < 0 := by
+        rcases div_neg_iff.mp hneg with ⟨_, h⟩ | ⟨h, _⟩
+        · exfalso; linarith
+        · exact h
+      have hmem_iv : (0 : ℝ) ∈ Set.Icc (φ t) (φ 1) := by
+        dsimp [φ]; rw [mul_one]; exact ⟨hft_neg.le, h1_pos.le⟩
+      rcases intermediate_value_Icc ht.2 hφ_cont hmem_iv with ⟨s, hs, hs0⟩
+      exact hφ_ne s hs hs0
+
+/-- Generalized SLERP ternary operation (Equation (45)) of Proposition 7.1. -/
+@[nolint defsWithUnderscore]
 noncomputable def slerpMobiOp
     (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (hB : ∀ x y, B x y = B y x)
     {αSq : ℝ} {f g : ℝ → ℝ} (hfg : TrigHyperbolicPair αSq f g)
-    {I : Set ℝ}
-    (hI_mul : ∀ Ω ∈ I, ∀ t : ℝ, t ∈ Set.Icc (0 : ℝ) 1 → Ω * t ∈ I)
-    (hf_nonneg : ∀ a ∈ I, 0 ≤ f a)
-    (hf_zero : ∀ a ∈ I, f a = 0 ↔ a = 0)
+    {I : Set ℝ} (hI_conv : Convex ℝ I) (hI_zero : (0 : ℝ) ∈ I)
+    (hf_cont : ContinuousOn f I) (hf_zero : ∀ a ∈ I, f a = 0 ↔ a = 0)
     {X : Set V} (hX_norm : ∀ x ∈ X, B x x = -αSq)
     (hX_comb : ∀ x ∈ X, ∀ y ∈ X, ∀ u v : ℝ,
       0 ≤ u → 0 ≤ v → B (u • x + v • y) (u • x + v • y) = -αSq → u • x + v • y ∈ X)
@@ -194,32 +234,29 @@ noncomputable def slerpMobiOp
     ⟨(f (θ x y * (1 - (t : ℝ))) / f (θ x y)) • x.1 +
         (f (θ x y * (t : ℝ)) / f (θ x y)) • y.1,
       hX_comb x.1 x.2 y.1 y.2 _ _
-        (div_nonneg
-          (hf_nonneg _ (hI_mul _ (hθ_mem x y) _ ⟨sub_nonneg.mpr t.2.2, sub_le_self 1 t.2.1⟩))
-          (hf_nonneg _ (hθ_mem x y)))
-        (div_nonneg
-          (hf_nonneg _ (hI_mul _ (hθ_mem x y) _ t.2))
-          (hf_nonneg _ (hθ_mem x y)))
+        (f_div_nonneg_of_continuousOn hI_conv hI_zero hf_cont hf_zero (hθ_mem x y)
+          (fun h0 ↦ h ((hθ_zero x y).mp h0)) ⟨sub_nonneg.mpr t.2.2, sub_le_self 1 t.2.1⟩)
+        (f_div_nonneg_of_continuousOn hI_conv hI_zero hf_cont hf_zero (hθ_mem x y)
+          (fun h0 ↦ h ((hθ_zero x y).mp h0)) t.2)
         (slerpMobi_bilin_comb B hB hfg (hX_norm x.1 x.2) (hX_norm y.1 y.2) (hθ_inner x y)
           (fun hf0 ↦ h ((hθ_zero x y).mp ((hf_zero _ (hθ_mem x y)).mp hf0))) (t : ℝ))⟩)
 
-/-- Proposition 7.1 (`\label{Slerp1}`): under the unique-geodesic hypotheses on `(f, g, I, X, θ)`,
+/-- Proposition 7.1: under the unique-geodesic hypotheses on `(f, g, I, X, θ)`,
 `slerpMobiOp` makes `X` into a `unitInterval`-mobi space. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 noncomputable def mobiSpaceOfUniqueGeodesic
     (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (hB : ∀ x y, B x y = B y x)
     {αSq : ℝ} (hαSq : αSq ≠ 0) {f g : ℝ → ℝ} (hfg : TrigHyperbolicPair αSq f g)
-    {I : Set ℝ} (hg_inj : Set.InjOn g I)
-    (hI_mul : ∀ Ω ∈ I, ∀ t : ℝ, t ∈ Set.Icc (0 : ℝ) 1 → Ω * t ∈ I)
-    (hf_nonneg : ∀ a ∈ I, 0 ≤ f a)
-    (hf_zero : ∀ a ∈ I, f a = 0 ↔ a = 0)
+    {I : Set ℝ} (hI_conv : Convex ℝ I) (hI_zero : (0 : ℝ) ∈ I) (hg_inj : Set.InjOn g I)
+    (hf_cont : ContinuousOn f I) (hf_zero : ∀ a ∈ I, f a = 0 ↔ a = 0)
     {X : Set V} (hX_norm : ∀ x ∈ X, B x x = -αSq)
     (hX_comb : ∀ x ∈ X, ∀ y ∈ X, ∀ u v : ℝ,
       0 ≤ u → 0 ≤ v → B (u • x + v • y) (u • x + v • y) = -αSq → u • x + v • y ∈ X)
     (θ : X → X → ℝ) (hθ_mem : ∀ x y, θ x y ∈ I)
     (hθ_inner : ∀ x y, B x.1 y.1 = -αSq * g (θ x y))
     (hθ_zero : ∀ x y, θ x y = 0 ↔ y = x) : MobiSpace unitInterval X where
-  q := slerpMobiOp B hB hfg hI_mul hf_nonneg hf_zero hX_norm hX_comb θ hθ_mem hθ_inner hθ_zero
+  q := slerpMobiOp B hB hfg hI_conv hI_zero hf_cont hf_zero hX_norm hX_comb θ hθ_mem hθ_inner
+    hθ_zero
   space_0 x y := by
     dsimp [slerpMobiOp]
     split_ifs with h
@@ -394,7 +431,8 @@ noncomputable def mobiSpaceOfUniqueGeodesic
         have hsum_eq : x.1 + y₁.1 = x.1 + y₂.1 := smul_right_injective V hratio_ne hvec
         exact Subtype.ext (add_left_cancel hsum_eq)
   space_homo x y a b c := by
-    set q := slerpMobiOp B hB hfg hI_mul hf_nonneg hf_zero hX_norm hX_comb θ hθ_mem hθ_inner hθ_zero
+    set q := slerpMobiOp B hB hfg hI_conv hI_zero hf_cont hf_zero hX_norm hX_comb θ hθ_mem hθ_inner
+      hθ_zero
     by_cases hxy : y = x
     · subst hxy
       simp [q, slerpMobiOp]
@@ -436,7 +474,8 @@ noncomputable def mobiSpaceOfUniqueGeodesic
           · rw [abs_of_nonneg (sub_nonneg.mpr hac)]
           · rw [abs_of_nonpos (sub_nonpos.mpr hca),
               show Ω * -((c : ℝ) - (a : ℝ)) = -(Ω * ((c : ℝ) - (a : ℝ))) by ring, hfg.g_neg]
-        exact hg_inj (hθ_mem _ _) (hI_mul Ω (hθ_mem x y) _ habs_mem) (hqaqc_g.trans hg_abs.symm)
+        exact hg_inj (hθ_mem _ _) (convex_mul_mem_of_zero_mem hI_conv hI_zero (hθ_mem x y) habs_mem)
+          (hqaqc_g.trans hg_abs.symm)
       by_cases hca_eq : (c : ℝ) = (a : ℝ)
       · have hqa_eq_qc : q x c y = q x a y := by
           have hc_eq_a : c = a := Subtype.ext hca_eq
@@ -495,8 +534,8 @@ noncomputable def mobiSpaceOfUniqueGeodesic
         have hlhs : (q (q x a y) b (q x c y)).1 =
             (f (θ (q x a y) (q x c y) * (1 - (b : ℝ))) / f (θ (q x a y) (q x c y))) • (q x a y).1 +
               (f (θ (q x a y) (q x c y) * (b : ℝ)) / f (θ (q x a y) (q x c y))) • (q x c y).1 := by
-          change (slerpMobiOp B hB hfg hI_mul hf_nonneg hf_zero hX_norm hX_comb θ hθ_mem hθ_inner
-            hθ_zero (q x a y) b (q x c y)).1 = _
+          change (slerpMobiOp B hB hfg hI_conv hI_zero hf_cont hf_zero hX_norm hX_comb θ hθ_mem
+            hθ_inner hθ_zero (q x a y) b (q x c y)).1 = _
           rw [slerpMobiOp, dite_eq_right hne_q]
         have hrhs : (q x (p a b c) y).1 =
             (f (Ω * (1 - ((p a b c : unitInterval) : ℝ))) / f Ω) • x.1 +
@@ -561,7 +600,8 @@ end PropositionSlerp1
 section HyperbolicAndHemisphere
 
 /-- Lorentzian bilinear form `⟨x, y⟩_L = -x₀ y₀ + ∑ᵢ x_{i+1} y_{i+1}` on
-`EuclideanSpace ℝ (Fin (n + 1))` (Section 7, L980). -/
+`EuclideanSpace ℝ (Fin (n + 1))` (Section 7). -/
+@[nolint defsWithUnderscore]
 noncomputable def lorentzBilin {n : ℕ} :
     EuclideanSpace ℝ (Fin (n + 1)) →ₗ[ℝ] EuclideanSpace ℝ (Fin (n + 1)) →ₗ[ℝ] ℝ :=
   LinearMap.mk₂ ℝ
@@ -587,7 +627,8 @@ lemma lorentzBilin_symm {n : ℕ} (x y : EuclideanSpace ℝ (Fin (n + 1))) :
   · refine Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
 
 /-- Upper sheet of the two-sheeted hyperbolic `n`-space
-`Hⁿ = {x ∈ ℝ^{n+1} | ⟨x, x⟩_L = -1, x₀ > 0}` (Section 7, L980). -/
+`Hⁿ = {x ∈ ℝ^{n+1} | ⟨x, x⟩_L = -1, x₀ > 0}` (Section 7). -/
+@[nolint defsWithUnderscore]
 abbrev HyperbolicSpace (n : ℕ) : Type :=
   {x : EuclideanSpace ℝ (Fin (n + 1)) // lorentzBilin x x = -1 ∧ 0 < x 0}
 
@@ -681,15 +722,14 @@ lemma cosh_injOn_Ici : Set.InjOn Real.cosh (Set.Ici (0 : ℝ)) :=
   fun _ ha _ hb hab ↦ by rw [← Real.arcosh_cosh ha, ← Real.arcosh_cosh hb, hab]
 
 /-- Hyperbolic `n`-space `Hⁿ` is a `unitInterval`-mobi space via Proposition 7.1 with
-`f = Real.sinh`, `g = Real.cosh`, and `θ(x, y) = Real.arcosh (-⟨x, y⟩_L)` (Section 7, L1006). -/
-@[instance_reducible]
+`f = Real.sinh`, `g = Real.cosh`, and `θ(x, y) = Real.arcosh (-⟨x, y⟩_L)` (Section 7). -/
+@[instance_reducible, nolint defsWithUnderscore]
 noncomputable def mobiSpaceHyperbolic (n : ℕ) : MobiSpace unitInterval (HyperbolicSpace n) :=
   mobiSpaceOfUniqueGeodesic
     (X := {x : EuclideanSpace ℝ (Fin (n + 1)) | lorentzBilin x x = -1 ∧ 0 < x 0})
     lorentzBilin lorentzBilin_symm one_ne_zero
-    trigHyperbolicPair_sinh_cosh cosh_injOn_Ici
-    (fun Ω hΩ t ht ↦ mul_nonneg hΩ ht.1)
-    (fun _ ha ↦ Real.sinh_nonneg_iff.mpr ha)
+    trigHyperbolicPair_sinh_cosh (convex_Ici (0 : ℝ)) le_rfl cosh_injOn_Ici
+    Real.continuous_sinh.continuousOn
     (fun a _ ↦ Real.sinh_eq_zero)
     (fun _ hx ↦ hx.1)
     (fun x hx y hy u v hu hv huv ↦ by
@@ -719,6 +759,7 @@ noncomputable def mobiSpaceHyperbolic (n : ℕ) : MobiSpace unitInterval (Hyperb
       exact lorentzBilin_hyperbolic_eq_neg_one_iff x y)
 
 /-- The real inner product on `E` packaged as a symmetric bilinear map `E →ₗ[ℝ] E →ₗ[ℝ] ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def innerBilin (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
     E →ₗ[ℝ] E →ₗ[ℝ] ℝ :=
   LinearMap.mk₂ ℝ (fun x y : E ↦ ⟪x, y⟫)
@@ -737,11 +778,13 @@ lemma openHemisphere_ne_neg {E : Type*} [NormedAddCommGroup E] [InnerProductSpac
   linarith
 
 /-- Ambient-space subtype of the open hemisphere `{x : E | ‖x‖ = 1 ∧ 0 < ⟪x, q₀⟫}`. -/
+@[nolint defsWithUnderscore]
 abbrev OpenHemisphereAmbient {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (q₀ : E) : Set E :=
   {x : E | ‖x‖ = 1 ∧ 0 < ⟪x, q₀⟫}
 
 /-- Equivalence between `Metric.openHemisphere q₀` and `OpenHemisphereAmbient q₀`. -/
+@[nolint defsWithUnderscore]
 def openHemisphereAmbientEquiv {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (q₀ : E) : Metric.openHemisphere q₀ ≃ OpenHemisphereAmbient q₀ where
   toFun x := ⟨x.1.1, norm_eq_of_mem_sphere x.1, Metric.mem_openHemisphere.mp x.2⟩
@@ -751,8 +794,8 @@ def openHemisphereAmbientEquiv {E : Type*} [NormedAddCommGroup E] [InnerProductS
 
 /-- Any open hemisphere `Metric.openHemisphere q₀` of the unit sphere `Sⁿ` is a
 `unitInterval`-mobi space via Proposition 7.1 with `f = Real.sin`, `g = Real.cos`, and
-`θ(x, y) = Real.arccos ⟪x, y⟫` (Section 7, L999). -/
-@[instance_reducible]
+`θ(x, y) = Real.arccos ⟪x, y⟫` (Section 7). -/
+@[instance_reducible, nolint defsWithUnderscore]
 noncomputable def mobiSpaceOpenHemisphere {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (q₀ : E) : MobiSpace unitInterval (Metric.openHemisphere q₀) :=
   let e := openHemisphereAmbientEquiv q₀
@@ -760,10 +803,9 @@ noncomputable def mobiSpaceOpenHemisphere {E : Type*} [NormedAddCommGroup E] [In
     mobiSpaceOfUniqueGeodesic (innerBilin E) (fun x y ↦ real_inner_comm y x)
       (by norm_num : (-1 : ℝ) ≠ 0)
       trigHyperbolicPair_sin_cos
+      (convex_Ico 0 Real.pi) ⟨le_rfl, Real.pi_pos⟩
       (Real.injOn_cos.mono Set.Ico_subset_Icc_self)
-      (fun Ω hΩ t ht ↦ ⟨mul_nonneg hΩ.1 ht.1,
-        (mul_le_of_le_one_right hΩ.1 ht.2).trans_lt hΩ.2⟩)
-      (fun a ha ↦ Real.sin_nonneg_of_nonneg_of_le_pi ha.1 ha.2.le)
+      Real.continuous_sin.continuousOn
       (fun a ha ↦ ⟨fun hsin ↦ by
         rcases eq_or_lt_of_le ha.1 with rfl | ha_pos
         · rfl
@@ -830,7 +872,7 @@ noncomputable def mobiSpaceOpenHemisphere {E : Type*} [NormedAddCommGroup E] [In
       exact instAmbient.space_homo (e x) (e y) a b c }
 
 /-- On `Metric.openHemisphere q₀`, `mobiSpaceOpenHemisphere` agrees with `Metric.slerp`
-(Section 7, L1003). -/
+(Section 7). -/
 theorem mobiSpaceOpenHemisphere_q_eq_slerp {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (q₀ : E) (x y : Metric.openHemisphere q₀) (t : unitInterval) :
     ((mobiSpaceOpenHemisphere q₀).q x t y : Metric.sphere (0 : E) 1) =

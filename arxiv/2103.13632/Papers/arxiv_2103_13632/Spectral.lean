@@ -3,7 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Monu Kadyan, Bikash Bhattacharjya,
    "Switching equivalence of Hermitian adjacency matrices of mixed graphs",
-   arXiv:2103.13632 (v1), https://arxiv.org/abs/2103.13632. Public domain dedication under
+   arXiv:2103.13632 (revised 2023-02-16), https://arxiv.org/abs/2103.13632. Public domain
+   dedication under
    CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties
    (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -22,39 +23,39 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 This module formalizes elementary subgraphs, directed graph cycles, and the Sachs-type
 characteristic polynomial coefficient and determinant formulas from Section 2 (`main.tex:248-258`)
 of Monu Kadyan and Bikash Bhattacharjya, *Switching equivalence of Hermitian adjacency matrices of
-mixed graphs* (`arXiv:2103.13632v1`).
+mixed graphs* (`arXiv:2103.13632`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.13632».charpolyCoeff`: guarded `k`-th characteristic polynomial coefficient
+- `Papers.arxiv_2103_13632.charpolyCoeff`: guarded `k`-th characteristic polynomial coefficient
   $a_k = [x^{n-k}] \Phi(A, x)$ (`0` when `Fintype.card V < k`).
-- `Papers.«arxiv-2103.13632».IsGraphDicycle`, `Papers.«arxiv-2103.13632».dicycleGain`,
-  `Papers.«arxiv-2103.13632».realCycleGain`, `Papers.«arxiv-2103.13632».cycleSupport`:
+- `Papers.arxiv_2103_13632.IsGraphDicycle`, `Papers.arxiv_2103_13632.dicycleGain`,
+  `Papers.arxiv_2103_13632.realCycleGain`, `Papers.arxiv_2103_13632.cycleSupport`:
   directed graph cycles of length `≥ 3`, their complex/real cycle gains, and vertex supports.
-- `Papers.«arxiv-2103.13632».ElementarySubgraph`,
-  `Papers.«arxiv-2103.13632».IsElementarySubgraph`,
-  `Papers.«arxiv-2103.13632».toElementarySubgraph`,
-  `Papers.«arxiv-2103.13632».elementarySubgraphs`: elementary subgraphs $\mathcal{E}_k(G)$ whose
+- `Papers.arxiv_2103_13632.ElementarySubgraph`,
+  `Papers.arxiv_2103_13632.IsElementarySubgraph`,
+  `Papers.arxiv_2103_13632.toElementarySubgraph`,
+  `Papers.arxiv_2103_13632.elementarySubgraphs`: elementary subgraphs $\mathcal{E}_k(G)$ whose
   components are edges ($K_2$) and cycles ($C_\ell$, $\ell \ge 3$).
-- `Papers.«arxiv-2103.13632».dicycle_to_walk`, `Papers.«arxiv-2103.13632».walk_to_dicycle`:
+- `Papers.arxiv_2103_13632.dicycle_to_walk`, `Papers.arxiv_2103_13632.walk_to_dicycle`:
   gain-preserving bridges between `IsGraphDicycle` permutations and `SimpleGraph.Walk` cycles.
-- `Papers.«arxiv-2103.13632».charpolyCoeff_eq_sum_elementarySubgraphs`: Sachs-type formula for the
+- `Papers.arxiv_2103_13632.charpolyCoeff_eq_sum_elementarySubgraphs`: Sachs-type formula for the
   characteristic polynomial coefficients of a Hermitian gain matrix $A \in \mathcal{H}_V(\Gamma)$.
-- `Papers.«arxiv-2103.13632».det_eq_sum_elementarySubgraphs`: Sachs-type formula for $\det(A)$.
+- `Papers.arxiv_2103_13632.det_eq_sum_elementarySubgraphs`: Sachs-type formula for $\det(A)$.
 
 ## Source correspondence
 
 - Elementary subgraphs and characteristic polynomial coefficients (`main.tex:248-251`):
   `ElementarySubgraph`, `IsElementarySubgraph`, `elementarySubgraphs`, `charpolyCoeff`.
-- Theorem `\label{CharPol}` (`main.tex:252-255`): `charpolyCoeff_eq_sum_elementarySubgraphs`.
-- Determinant corollary (`main.tex:257-258`): `det_eq_sum_elementarySubgraphs`.
+- Theorem 2.9 (`main.tex:252-255`): `charpolyCoeff_eq_sum_elementarySubgraphs`.
+- Corollary 2.10 (`main.tex:257-258`): `det_eq_sum_elementarySubgraphs`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_13632
 
@@ -69,7 +70,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The `k`-th characteristic polynomial coefficient `a_k` of `A : Matrix V V ℂ`, equal to
 `A.charpoly.coeff (Fintype.card V - k)` when `k ≤ Fintype.card V` and `0` otherwise. -/
-noncomputable def charpolyCoeff (A : Matrix V V ℂ) (k : ℕ) : ℂ :=
+@[expose] noncomputable def charpolyCoeff (A : Matrix V V ℂ) (k : ℕ) : ℂ :=
   if k ≤ Fintype.card V then A.charpoly.coeff (Fintype.card V - k) else 0
 
 theorem charpolyCoeff_def (A : Matrix V V ℂ) (k : ℕ) :
@@ -135,7 +136,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- A permutation `c : Equiv.Perm V` is a *directed graph cycle* (`IsGraphDicycle G c`) if it is a
 single cycle of length at least `3` whose arcs `u → c u` all belong to `G`. -/
-def IsGraphDicycle (G : SimpleGraph V) (c : Equiv.Perm V) : Prop :=
+@[expose] def IsGraphDicycle (G : SimpleGraph V) (c : Equiv.Perm V) : Prop :=
   c.IsCycle ∧ 3 ≤ #c.support ∧ ∀ u ∈ c.support, G.Adj u (c u)
 
 theorem isGraphDicycle_def (G : SimpleGraph V) (c : Equiv.Perm V) :
@@ -183,7 +184,8 @@ theorem apply_apply_ne_self (hc : IsGraphDicycle G c) {u : V} (hu : u ∈ c.supp
 end IsGraphDicycle
 
 /-- The complex cycle gain `∏ u ∈ c.support, A u (c u)` of a permutation `c` relative to `A`. -/
-def dicycleGain (A : Matrix V V ℂ) (c : Equiv.Perm V) : ℂ := ∏ u ∈ c.support, A u (c u)
+@[expose] def dicycleGain (A : Matrix V V ℂ) (c : Equiv.Perm V) : ℂ :=
+  ∏ u ∈ c.support, A u (c u)
 
 theorem dicycleGain_def (A : Matrix V V ℂ) (c : Equiv.Perm V) :
     dicycleGain A c = ∏ u ∈ c.support, A u (c u) := rfl
@@ -199,7 +201,7 @@ theorem dicycleGain_inv_of_isHermitian {A : Matrix V V ℂ} (hA : A.IsHermitian)
 
 /-- The real cycle gain `((dicycleGain A c₁).re + (dicycleGain A c₂).re) / 2` on an undirected
 permutation pair `C : Sym2 (Equiv.Perm V)`. -/
-noncomputable def realCycleGain (A : Matrix V V ℂ) (C : Sym2 (Equiv.Perm V)) : ℝ :=
+@[expose] noncomputable def realCycleGain (A : Matrix V V ℂ) (C : Sym2 (Equiv.Perm V)) : ℝ :=
   C.lift ⟨fun c₁ c₂ ↦ ((dicycleGain A c₁).re + (dicycleGain A c₂).re) / 2, fun _ _ ↦ by ring⟩
 
 theorem realCycleGain_def (A : Matrix V V ℂ) (C : Sym2 (Equiv.Perm V)) :
@@ -227,7 +229,7 @@ theorem dicycleGain_add_inv_of_isHermitian {A : Matrix V V ℂ} (hA : A.IsHermit
   push_cast; ring
 
 /-- The vertex support of an unordered pair of permutations `C : Sym2 (Equiv.Perm V)`. -/
-def cycleSupport (C : Sym2 (Equiv.Perm V)) : Finset V :=
+@[expose] def cycleSupport (C : Sym2 (Equiv.Perm V)) : Finset V :=
   C.lift ⟨fun c₁ c₂ ↦ c₁.support ∪ c₂.support, fun _ _ ↦ Finset.union_comm _ _⟩
 
 theorem cycleSupport_def (C : Sym2 (Equiv.Perm V)) :
@@ -258,13 +260,13 @@ structure ElementarySubgraph (V : Type*) where
   cycles : Finset (Sym2 (Equiv.Perm V))
 
 /-- The number of cycle components `c(H)` of an elementary subgraph `H`. -/
-def ElementarySubgraph.cycleCount (H : ElementarySubgraph V) : ℕ := #H.cycles
+@[expose] def ElementarySubgraph.cycleCount (H : ElementarySubgraph V) : ℕ := #H.cycles
 
 theorem ElementarySubgraph.cycleCount_def (H : ElementarySubgraph V) :
     H.cycleCount = #H.cycles := rfl
 
 /-- The total number of components `k(H) = |E(H)| + c(H)` of an elementary subgraph `H`. -/
-def ElementarySubgraph.compCount (H : ElementarySubgraph V) : ℕ := #H.edges + #H.cycles
+@[expose] def ElementarySubgraph.compCount (H : ElementarySubgraph V) : ℕ := #H.edges + #H.cycles
 
 theorem ElementarySubgraph.compCount_def (H : ElementarySubgraph V) :
     H.compCount = #H.edges + #H.cycles := rfl
@@ -277,7 +279,7 @@ instance instDecidableEqElementarySubgraph : DecidableEq (ElementarySubgraph V) 
     ⟨fun ⟨h1, h2⟩ ↦ ElementarySubgraph.ext h1 h2, fun h ↦ h ▸ ⟨rfl, rfl⟩⟩
 
 /-- The finite set of vertices covered by an `ElementarySubgraph`. -/
-def ElementarySubgraph.verts (H : ElementarySubgraph V) : Finset V :=
+@[expose] def ElementarySubgraph.verts (H : ElementarySubgraph V) : Finset V :=
   H.edges.biUnion Sym2.toFinset ∪ H.cycles.biUnion cycleSupport
 
 theorem ElementarySubgraph.verts_def (H : ElementarySubgraph V) :
@@ -285,7 +287,7 @@ theorem ElementarySubgraph.verts_def (H : ElementarySubgraph V) :
 
 /-- Predicate characterizing when `H : ElementarySubgraph V` is an elementary subgraph of `G` on
 `k` vertices. -/
-def IsElementarySubgraph (G : SimpleGraph V) (k : ℕ) (H : ElementarySubgraph V) : Prop :=
+@[expose] def IsElementarySubgraph (G : SimpleGraph V) (k : ℕ) (H : ElementarySubgraph V) : Prop :=
   (∀ e ∈ H.edges, e ∈ G.edgeSet) ∧
     (∀ C ∈ H.cycles, ∃ c, IsGraphDicycle G c ∧ C = s(c, c⁻¹)) ∧
     (∀ ⦃e₁⦄, e₁ ∈ H.edges → ∀ ⦃e₂⦄, e₂ ∈ H.edges → e₁ ≠ e₂ → Disjoint e₁.toFinset e₂.toFinset) ∧
@@ -319,7 +321,7 @@ theorem isElementarySubgraph_iff {G : SimpleGraph V} {k : ℕ} {H : ElementarySu
 
 /-- Extract the elementary subgraph of a permutation `σ`, sending its `2`-cycles to undirected
 edges and its cycles of length `≥ 3` to undirected pairs `s(c, c⁻¹)`. -/
-def toElementarySubgraph (σ : Equiv.Perm V) : ElementarySubgraph V where
+@[expose] def toElementarySubgraph (σ : Equiv.Perm V) : ElementarySubgraph V where
   edges := (σ.cycleFactorsFinset.filter (fun c ↦ #c.support = 2)).biUnion
     (fun c ↦ c.support.image (fun u ↦ s(u, c u)))
   cycles := (σ.cycleFactorsFinset.filter (fun c ↦ 3 ≤ #c.support)).image (fun c ↦ s(c, c⁻¹))
@@ -331,7 +333,7 @@ theorem toElementarySubgraph_def (σ : Equiv.Perm V) :
         (σ.cycleFactorsFinset.filter (fun c ↦ 3 ≤ #c.support)).image (fun c ↦ s(c, c⁻¹))⟩ := rfl
 
 /-- The finite set of permutations of support size `k` whose arcs all lie in `G`. -/
-noncomputable def graphPerms (G : SimpleGraph V) (k : ℕ) : Finset (Equiv.Perm V) :=
+@[expose] noncomputable def graphPerms (G : SimpleGraph V) (k : ℕ) : Finset (Equiv.Perm V) :=
   @Finset.filter _
     (fun σ : Equiv.Perm V ↦ #σ.support = k ∧ ∀ u ∈ σ.support, G.Adj u (σ u))
     (Classical.decPred _) Finset.univ
@@ -348,7 +350,7 @@ theorem mem_graphPerms_iff {G : SimpleGraph V} {k : ℕ} {σ : Equiv.Perm V} :
   classical simp [graphPerms]
 
 /-- The finite set $\mathcal{E}_k(G)$ of all `k`-vertex elementary subgraphs of `G`. -/
-noncomputable def elementarySubgraphs (G : SimpleGraph V) (k : ℕ) :
+@[expose] noncomputable def elementarySubgraphs (G : SimpleGraph V) (k : ℕ) :
     Finset (ElementarySubgraph V) := (graphPerms G k).image toElementarySubgraph
 
 theorem elementarySubgraphs_def (G : SimpleGraph V) (k : ℕ) :
@@ -1126,6 +1128,11 @@ theorem det_eq_sum_elementarySubgraphs {Γ : Subgroup Circle} {A : Matrix V V �
     ← mul_assoc, ← mul_pow]; norm_num
 
 end SachsTheorem
+
+attribute [nolint defsWithUnderscore] ElementarySubgraph.compCount ElementarySubgraph.cycleCount
+  ElementarySubgraph.cycles ElementarySubgraph.edges ElementarySubgraph.verts IsElementarySubgraph
+  IsGraphDicycle charpolyCoeff cycleSupport dicycleGain elementarySubgraphs graphPerms
+  instDecidableEqElementarySubgraph realCycleGain toElementarySubgraph
 
 end Papers.arxiv_2103_13632
 

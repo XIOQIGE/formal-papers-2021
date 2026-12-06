@@ -43,11 +43,11 @@ standard Lean axioms.
 ## Source correspondence
 
 From `main.tex` (`arXiv:2105.05341v1`):
-- Section 3.1 (``, ``, ``): `excursionEncode`,
+- Section 3.1 (Eq. (2), Eq. (3), Eq. (4)): `excursionEncode`,
   `subareaEncode`, `segmentSubareaProb`, and partition sum/integral identities.
-- Section 3.2 (``, ``, line 188): `singleCutLeftEst`,
+- Section 3.2 (Eq. (5), Eq. (6), line 188): `singleCutLeftEst`,
   `singleCutRightEst`, `multinomialChiSqStat`.
-- Section 3.3 (lines 214–232, ``, ``): `canonicalCuts`,
+- Section 3.3 (lines 214–232, Eq. (7), Eq. (8)): `canonicalCuts`,
   `segmentIntervals`, `piecewiseSegmentMean`, `reconstructedParamVec`, `segmentMeanVec`,
   `withinGroupVariance`, `designMatrix`.
 
@@ -60,7 +60,7 @@ in Section 3.2 (line 188 of `arXiv:2105.05341v1`) prints segment proportions
 formula as `multinomialChiSqStat` and establish `multinomialChiSqStat_eq_weighted_prop`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function MeasureTheory Set
 open scoped BigOperators
@@ -71,6 +71,7 @@ namespace Papers.arxiv_2105_05341
 
 /-- Excursion indicator encoding of `X : ℕ → ℝ` with thresholds `α` and `β`: returns `1` if
 `X t ≤ α` or `β ≤ X t`, and `0` otherwise. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def excursionEncode (α β : ℝ) (X : ℕ → ℝ) (t : ℕ) : ℕ :=
   if X t ≤ α ∨ β ≤ X t then 1 else 0
 lemma excursionEncode_def (α β : ℝ) (X : ℕ → ℝ) (t : ℕ) :
@@ -89,6 +90,7 @@ lemma excursionEncode_le_one (α β : ℝ) (X : ℕ → ℝ) (t : ℕ) : excursi
 
 /-- Subarea indicator encoding of `X : ℕ → 𝒳` against `B : Fin V → Set 𝒳`: returns `1` if
 `X t ∈ B j`, and `0` otherwise. -/
+@[nolint defsWithUnderscore, expose]
 def subareaEncode {𝒳 : Type*} {V : ℕ} (B : Fin V → Set 𝒳) [∀ j, DecidablePred (· ∈ B j)]
     (X : ℕ → 𝒳) (j : Fin V) (t : ℕ) : ℕ := if X t ∈ B j then 1 else 0
 lemma subareaEncode_def {𝒳 : Type*} {V : ℕ} (B : Fin V → Set 𝒳)
@@ -133,6 +135,7 @@ theorem sum_subareaEncode_eq_one {𝒳 : Type*} {V : ℕ} (B : Fin V → Set �
 
 /-- True segment Bernoulli probability `p_i^{(j)} = μ.real (B j)` associated with subarea `B j`
 under probability distribution `μ`. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def segmentSubareaProb {𝒳 : Type*} [MeasurableSpace 𝒳] {V : ℕ}
     (μ : Measure 𝒳) (B : Fin V → Set 𝒳) (j : Fin V) : ℝ := μ.real (B j)
 lemma segmentSubareaProb_def {𝒳 : Type*} [MeasurableSpace 𝒳] {V : ℕ}
@@ -169,12 +172,13 @@ private lemma sum_indicator_Ioc_le (E : ℕ → ℕ) (a b : ℕ) :
     _ = ((b - a : ℕ) : ℝ) := by rw [Finset.sum_const, nsmul_eq_mul, mul_one, Nat.card_Ioc]
 
 /-- Pre-cut empirical Bernoulli parameter estimator `\hat{p}_{1,\tau}` over `t ∈ (0, τ]`. -/
-noncomputable def singleCutLeftEst (E : ℕ → ℕ) (τ : ℕ) : ℝ :=
+@[nolint defsWithUnderscore, expose] noncomputable def singleCutLeftEst (E : ℕ → ℕ) (τ : ℕ) : ℝ :=
   (∑ t ∈ Finset.Ioc 0 τ, if E t = 1 then (1 : ℝ) else 0) / τ
 lemma singleCutLeftEst_def (E : ℕ → ℕ) (τ : ℕ) :
     singleCutLeftEst E τ = (∑ t ∈ Finset.Ioc 0 τ, if E t = 1 then (1 : ℝ) else 0) / τ := rfl
 
 /-- Post-cut empirical Bernoulli parameter estimator `\hat{p}_{2,\tau}` over `t ∈ (τ, N]`. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def singleCutRightEst (E : ℕ → ℕ) (τ N : ℕ) : ℝ :=
   (∑ t ∈ Finset.Ioc τ N, if E t = 1 then (1 : ℝ) else 0) / ((N - τ : ℕ) : ℝ)
 lemma singleCutRightEst_def (E : ℕ → ℕ) (τ N : ℕ) :
@@ -192,6 +196,7 @@ lemma singleCutRightEst_mem_Icc (E : ℕ → ℕ) (τ N : ℕ) :
 
 /-- Two-sample chi-square test statistic `\chi_\tau^2` at candidate cut `τ` over `V` encoded
 Bernoulli sequences `E : Fin V → ℕ → ℕ`. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def multinomialChiSqStat {V : ℕ} (E : Fin V → ℕ → ℕ) (τ N : ℕ) : ℝ :=
   ∑ j : Fin V,
     (((∑ t ∈ Finset.Ioc 0 τ, if E j t = 1 then (1 : ℝ) else 0) -
@@ -238,7 +243,7 @@ theorem multinomialChiSqStat_eq_weighted_prop {V : ℕ} (E : Fin V → ℕ → �
 
 /-- Canonical strictly ascending list of interior change-point locations in `(0, N)` extracted
 from `cuts`. -/
-def canonicalCuts (N : ℕ) (cuts : List ℕ) : List ℕ :=
+@[nolint defsWithUnderscore, expose] def canonicalCuts (N : ℕ) (cuts : List ℕ) : List ℕ :=
   (cuts.toFinset.filter fun τ ↦ 0 < τ ∧ τ < N).sort (· ≤ ·)
 lemma canonicalCuts_def (N : ℕ) (cuts : List ℕ) :
     canonicalCuts N cuts = (cuts.toFinset.filter fun τ ↦ 0 < τ ∧ τ < N).sort (· ≤ ·) := rfl
@@ -267,7 +272,7 @@ lemma canonicalCuts_eq_self {N : ℕ} {cuts : List ℕ} (hsort : cuts.Pairwise (
   rw [hfilt, List.toFinset_sort (· ≤ ·) hsort.nodup]; exact hsort.imp le_of_lt
 
 /-- Consecutive half-open segment intervals `(a, b]` partitioning `(0, N]` induced by `cuts`. -/
-def segmentIntervals (N : ℕ) (cuts : List ℕ) : List (ℕ × ℕ) :=
+@[nolint defsWithUnderscore, expose] def segmentIntervals (N : ℕ) (cuts : List ℕ) : List (ℕ × ℕ) :=
   if N = 0 then [] else let pts := 0 :: canonicalCuts N cuts ++ [N]; pts.zip pts.tail
 lemma segmentIntervals_def (N : ℕ) (cuts : List ℕ) :
     segmentIntervals N cuts =
@@ -355,6 +360,7 @@ lemma exists_mem_segmentIntervals_of_mem_Ioc {N t : ℕ} (cuts : List ℕ)
       (pts_pairwise_lt (Nat.pos_of_ne_zero hne) cuts) ht.1 hlast
 
 /-- Empirical Bernoulli parameter `(∑ s ∈ Finset.Ioc a b, 1_{E s = 1}) / (b - a)` on `(a, b]`. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def segmentEmpiricalMean (E : ℕ → ℕ) (a b : ℕ) : ℝ :=
   (∑ s ∈ Finset.Ioc a b, if E s = 1 then (1 : ℝ) else 0) / ((b - a : ℕ) : ℝ)
 lemma segmentEmpiricalMean_def (E : ℕ → ℕ) (a b : ℕ) :
@@ -367,6 +373,7 @@ lemma segmentEmpiricalMean_mem_Icc (E : ℕ → ℕ) (a b : ℕ) :
 
 /-- Piecewise-constant empirical Bernoulli parameter `\hat{r}_t^{(j)}` at time `t` over the
 partition of `(0, N]` by `cuts`. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def piecewiseSegmentMean (E : ℕ → ℕ) (cuts : List ℕ) (N t : ℕ) : ℝ :=
   match (segmentIntervals N cuts).find? fun ab ↦ ab.1 < t ∧ t ≤ ab.2 with
   | some (a, b) => segmentEmpiricalMean E a b
@@ -413,8 +420,9 @@ theorem piecewiseSegmentMean_single_cut_right (E : ℕ → ℕ) {τ N t : ℕ}
 
 /-- Reconstructed `V`-dimensional parameter vector `\hat{r}_t` at time `t` from encoded Bernoulli
 processes `E : Fin V → ℕ → ℕ` and per-sequence change-point cuts `cuts : Fin V → List ℕ`. -/
-noncomputable def reconstructedParamVec {V : ℕ} (E : Fin V → ℕ → ℕ) (cuts : Fin V → List ℕ)
-    (N t : ℕ) : EuclideanSpace ℝ (Fin V) :=
+@[nolint defsWithUnderscore, expose]
+noncomputable def reconstructedParamVec {V : ℕ} (E : Fin V → ℕ → ℕ)
+    (cuts : Fin V → List ℕ) (N t : ℕ) : EuclideanSpace ℝ (Fin V) :=
   WithLp.toLp 2 fun j : Fin V ↦ piecewiseSegmentMean (E j) (cuts j) N t
 lemma reconstructedParamVec_def {V : ℕ} (E : Fin V → ℕ → ℕ) (cuts : Fin V → List ℕ) (N t : ℕ) :
     reconstructedParamVec E cuts N t =
@@ -424,6 +432,7 @@ lemma reconstructedParamVec_def {V : ℕ} (E : Fin V → ℕ → ℕ) (cuts : Fi
     reconstructedParamVec E cuts N t j = piecewiseSegmentMean (E j) (cuts j) N t := rfl
 
 /-- Sample mean vector `\bar{r}_i = ((b - a) : ℝ)⁻¹ • ∑ t ∈ Finset.Ioc a b, r t` over `(a, b]`. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def segmentMeanVec {V : ℕ} (r : ℕ → EuclideanSpace ℝ (Fin V)) (a b : ℕ) :
     EuclideanSpace ℝ (Fin V) := ((b - a : ℕ) : ℝ)⁻¹ • ∑ t ∈ Finset.Ioc a b, r t
 lemma segmentMeanVec_def {V : ℕ} (r : ℕ → EuclideanSpace ℝ (Fin V)) (a b : ℕ) :
@@ -435,8 +444,9 @@ lemma segmentMeanVec_def {V : ℕ} (r : ℕ → EuclideanSpace ℝ (Fin V)) (a b
 
 /-- Within-group variance aggregation statistic `\hat{G}(τ)` summing normalized within-segment
 squared Euclidean deviations over consecutive segments `(a, b]` of `(0, N]` cut by `τ`. -/
-noncomputable def withinGroupVariance {V : ℕ} (r : ℕ → EuclideanSpace ℝ (Fin V)) (N : ℕ)
-    (τ : List ℕ) : ℝ :=
+@[nolint defsWithUnderscore, expose]
+noncomputable def withinGroupVariance {V : ℕ} (r : ℕ → EuclideanSpace ℝ (Fin V))
+    (N : ℕ) (τ : List ℕ) : ℝ :=
   ((segmentIntervals N τ).map fun ab ↦
     (∑ t ∈ Finset.Ioc ab.1 ab.2, ‖r t - segmentMeanVec r ab.1 ab.2‖ ^ 2) /
       ((ab.2 - ab.1 : ℕ) : ℝ)).sum
@@ -576,6 +586,7 @@ theorem withinGroupVariance_reconstructedParamVec_eq_zero {V : ℕ} (E : Fin V �
     piecewiseSegmentMean_eq_of_mem hcd_mem (Finset.mem_Ioc.mpr hcd_b)]
 
 /-- `N × V` reconstructed parameter design matrix `ℳ` with `(t, j)` entry `r (t + 1) j`. -/
+@[nolint defsWithUnderscore, expose]
 def designMatrix {V : ℕ} (r : ℕ → EuclideanSpace ℝ (Fin V)) (N : ℕ) :
     Matrix (Fin N) (Fin V) ℝ := Matrix.of fun t j ↦ r (t.1 + 1) j
 lemma designMatrix_def {V : ℕ} (r : ℕ → EuclideanSpace ℝ (Fin V)) (N : ℕ) :

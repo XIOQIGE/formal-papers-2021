@@ -32,7 +32,7 @@ Analytic theory of `fMeanGen`, `fMeanGenInv`, `fInterp`, and integrable dominati
 - `preprint.tex` line 238 (erratum): claims $f_\alpha^{-1}$ is concave for $\alpha > 1$; because
   $2/(1-\alpha) < 0$, it is strictly convex on $(0,\infty)$ (`convexOn_fMeanGenInv`,
   `not_concaveOn_fMeanGenInv_of_gt_one`).
-- `preprint.tex` line 539 (``): inverse $\alpha$-monotonicity
+- `preprint.tex` line 539 (`Proposition 3.1`, eq. 31): inverse $\alpha$-monotonicity
   (`fInterp_anti_alpha`, `fInterp_strictAnti_alpha`).
 -/
 

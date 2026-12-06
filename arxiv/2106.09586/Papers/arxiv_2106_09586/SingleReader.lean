@@ -17,9 +17,9 @@ public import Mathlib.Topology.Order.LocalExtr
 /-!
 # Optimal Single-Reader Article Selection
 
-This module formalizes Section 3.1 (``) of Behzad, Bheem, Elizondo, Marsh,
-and Martonosi (`arXiv:2106.09586v1`), solving the constrained optimization problems faced by a
-malicious agent targeting a single reader with political belief `B ∈ [-1, 1]` over the feasible
+This module formalizes Section 3.1 (`FakeNews_arXiv.tex:136–167`) of Behzad, Bheem, Elizondo,
+Marsh, and Martonosi (`arXiv:2106.09586v1`), solving the constrained optimization problems faced by
+a malicious agent targeting a single reader with political belief `B ∈ [-1, 1]` over the feasible
 bias-truth region `|b| + t ≤ 1`, `b ∈ [-1, 1]`, `t ∈ [0, 1]`.
 
 ## Main declarations
@@ -52,12 +52,13 @@ bias-truth region `|b| + t ≤ 1`, `b ∈ [-1, 1]`, `t ∈ [0, 1]`.
 
 ## Source correspondence
 
-Formalizes Section 3 (``) and Section 3.1 (``) of
-`FakeNews_arXiv.tex` (`arXiv:2106.09586v1`).
+Formalizes Section 3 (`FakeNews_arXiv.tex:123–167`) and Section 3.1
+(`FakeNews_arXiv.tex:136–167`) of `FakeNews_arXiv.tex` (`arXiv:2106.09586v1`).
 
 ## Formalization Notes
 
-None for Section 3.1.
+The Section 2 parameter positivity conditions `0 < fₗ, fᵣ` and `0 < kₗ, kᵣ` left implicit in
+`FakeNews_arXiv.tex:89–103` are stated explicitly in the optimization theorems below.
 -/
 
 public section
@@ -142,6 +143,19 @@ noncomputable def singleReaderOptBias (B : ℝ) : ℝ :=
 (Section 3.1). -/
 noncomputable def singleReaderOptTruth (B : ℝ) : ℝ :=
   1 - |singleReaderOptBias B|
+
+/-- Unfolding formula for `singleReaderOptBias`. -/
+lemma singleReaderOptBias_def (B : ℝ) :
+    singleReaderOptBias B =
+      if B ≥ 1 / 2 then B - 1 / 2 else if B ≤ -1 / 2 then B + 1 / 2 else 0 := by
+  unfold singleReaderOptBias
+  rfl
+
+/-- Unfolding formula for `singleReaderOptTruth`. -/
+lemma singleReaderOptTruth_def (B : ℝ) :
+    singleReaderOptTruth B = 1 - |singleReaderOptBias B| := by
+  unfold singleReaderOptTruth
+  rfl
 
 /-- Branch formula for `singleReaderOptBias` when `B ≥ 1 / 2`. -/
 lemma singleReaderOptBias_of_ge_half {B : ℝ} (hB : 1 / 2 ≤ B) :
@@ -426,6 +440,13 @@ noncomputable def fixedTruthOptBias (t B : ℝ) : ℝ :=
   if t + |B| ≤ 1 then B
   else if 0 ≤ B then 1 - t
   else -(1 - t)
+
+/-- Unfolding formula for `fixedTruthOptBias`. -/
+lemma fixedTruthOptBias_def (t B : ℝ) :
+    fixedTruthOptBias t B =
+      if t + |B| ≤ 1 then B else if 0 ≤ B then 1 - t else -(1 - t) := by
+  unfold fixedTruthOptBias
+  rfl
 
 /-- When `t + |B| ≤ 1`, the optimal bias for fixed truthfulness `t` equals `B`. -/
 @[simp]

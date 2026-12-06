@@ -11,13 +11,18 @@ module
 -/
 
 public import Papers.arxiv_2102_03306.Defs
+public import Mathlib.MeasureTheory.Function.LpSeminorm.Defs
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.MeasureTheory.Function.L1Space.Integrable
+import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 
 /-!
 # Green's Functions, the Poisson Equation, and Boundary Conditions
@@ -30,9 +35,11 @@ Section 5 from Lars Lau Raket, *Differential equations, splines and Gaussian pro
 ## Main results
 
 * `Papers.arxiv_2102_03306.deriv_doubleIntegralSolution`,
-  `Papers.arxiv_2102_03306.laplaceOp_doubleIntegralSolution`: the double integral
-  $f(t) = -\int_{a_1}^t \int_{a_2}^{s_1} h(s_2)\,\mathrm{d}s_2\,\mathrm{d}s_1$ satisfies
-  $f'(t) = -\int_{a_2}^t h(s_2)\,\mathrm{d}s_2$ and $-\partial_t^2 f(t) = h(t)$ for continuous $h$.
+  `Papers.arxiv_2102_03306.laplaceOp_doubleIntegralSolution`,
+  `Papers.arxiv_2102_03306.laplaceOp_doubleIntegralSolution_of_continuous`: the double integral
+  $f(t) = -\int_{a_1}^t \int_{a_2}^{s_1} h(s_2)\,\mathrm{d}s_2\,\mathrm{d}s_1$ solves
+  $-\partial_t^2 f(t) = h(t)$ almost everywhere on $[0, 1]$ for $h \in L^2([0, 1])$ (and
+  everywhere on $\mathbb{R}$ for continuous $h$).
 * `Papers.arxiv_2102_03306.IsGreenFunctionOn.greenIntegralOp_laplaceOp_eq`: if $\mathcal{G}$ is a
   Green's function on $\mathscr{H}$, then $\mathscr{G}(-\partial_t^2 f) = f$ on $[0, 1]$ for all
   $f \in \mathscr{H}$.
@@ -76,6 +83,7 @@ public section
 namespace Papers.arxiv_2102_03306
 
 open MeasureTheory Set Real intervalIntegral
+open scoped Topology
 
 /-! ### 1. The Poisson Equation and the Double-Integral Solution (Section 2.1) -/
 
@@ -97,9 +105,84 @@ theorem deriv_doubleIntegralSolution {h : ℝ → ℝ} (hh : Continuous h) (a₁
   (hasDerivAt_doubleIntegralSolution hh a₁ a₂ t).deriv
 
 /-- The double-integral solution $f(t) = -\int_{a_1}^t \int_{a_2}^{s_1} h(s_2)\,\mathrm{d}s_2\,
-\mathrm{d}s_1$ solves the one-dimensional Poisson equation $-\partial_t^2 f(t) = h(t)$ for any
-continuous function $h$ (``, `1note.tex:121-126`). -/
-theorem laplaceOp_doubleIntegralSolution {h : ℝ → ℝ} (hh : Continuous h) (a₁ a₂ t : ℝ) :
+\mathrm{d}s_1$ solves the one-dimensional Poisson equation $-\partial_t^2 f(t) = h(t)$ almost
+everywhere on $[0, 1]$ (with classical $C^1$ first derivative on $[0, 1]$ and everywhere on
+$(0, 1)$) for any $h \in L^2([0, 1])$ (Eq. (3), `1note.tex:121-126`). -/
+theorem laplaceOp_doubleIntegralSolution {h : ℝ → ℝ}
+    (hh : MemLp h 2 (volume.restrict (Icc (0 : ℝ) 1)))
+    {a₁ a₂ : ℝ} (ha₁ : a₁ ∈ Icc (0 : ℝ) 1) (ha₂ : a₂ ∈ Icc (0 : ℝ) 1) :
+    (∀ t ∈ Icc (0 : ℝ) 1,
+      HasDerivWithinAt (doubleIntegralSolution a₁ a₂ h)
+        (-∫ s₂ in a₂..t, h s₂) (Icc (0 : ℝ) 1) t) ∧
+    (∀ t ∈ Ioo (0 : ℝ) 1,
+      HasDerivAt (doubleIntegralSolution a₁ a₂ h) (-∫ s₂ in a₂..t, h s₂) t) ∧
+    (∀ᵐ t ∂(volume.restrict (Icc (0 : ℝ) 1)),
+      HasDerivAt (deriv (doubleIntegralSolution a₁ a₂ h)) (-h t) t ∧
+        laplaceOp (doubleIntegralSolution a₁ a₂ h) t = h t) := by
+  have h_fin : IsFiniteMeasure (volume.restrict (Icc (0 : ℝ) 1)) :=
+    isFiniteMeasure_restrict.mpr (by simp)
+  have hIntOn : IntegrableOn h (Icc (0 : ℝ) 1) volume :=
+    hh.integrable (by norm_num)
+  have hInt : IntervalIntegrable h volume 0 1 := by
+    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le (by norm_num)]
+    exact hIntOn.mono_set Ioc_subset_Icc_self
+  let g : ℝ → ℝ := fun s₁ ↦ ∫ s₂ in a₂..s₁, h s₂
+  have hg_cont : ContinuousOn g (Icc (0 : ℝ) 1) := by
+    have ha₂' : a₂ ∈ uIcc (0 : ℝ) 1 := by rwa [uIcc_of_le (by norm_num)]
+    have hcont' := intervalIntegral.continuousOn_primitive_interval' hInt ha₂'
+    rwa [uIcc_of_le (by norm_num)] at hcont'
+  have hg_int : IntervalIntegrable g volume 0 1 := by
+    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le (by norm_num)]
+    exact (hg_cont.integrableOn_Icc).mono_set Ioc_subset_Icc_self
+  have h_within : ∀ t ∈ Icc (0 : ℝ) 1,
+      HasDerivWithinAt (doubleIntegralSolution a₁ a₂ h) (-g t) (Icc (0 : ℝ) 1) t := by
+    intro t ht
+    have hfact : Fact (t ∈ Icc (0 : ℝ) 1) := ⟨ht⟩
+    have hg_int_sub : IntervalIntegrable g volume a₁ t := by
+      refine hg_int.mono_set ?_
+      simpa only [uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)] using uIcc_subset_Icc ha₁ ht
+    have hg_meas : StronglyMeasurableAtFilter g (𝓝[Icc (0 : ℝ) 1] t) :=
+      hg_cont.stronglyMeasurableAtFilter_nhdsWithin measurableSet_Icc t
+    have h_deriv := intervalIntegral.integral_hasDerivWithinAt_right
+      hg_int_sub (s := Icc (0 : ℝ) 1) (t := Icc (0 : ℝ) 1) hg_meas (hg_cont t ht)
+    rw [doubleIntegralSolution_def]
+    exact h_deriv.neg.congr (fun _ _ ↦ rfl) rfl
+  have h_oo : ∀ t ∈ Ioo (0 : ℝ) 1,
+      HasDerivAt (doubleIntegralSolution a₁ a₂ h) (-g t) t := fun t ht ↦
+    (h_within t (Ioo_subset_Icc_self ht)).hasDerivAt (Icc_mem_nhds ht.1 ht.2)
+  refine ⟨h_within, h_oo, ?_⟩
+  have h_ae_deriv : ∀ᵐ t, t ∈ uIcc (0 : ℝ) 1 →
+      ∀ c ∈ uIcc (0 : ℝ) 1, HasDerivAt (fun x ↦ ∫ s₂ in c..x, h s₂) (h t) t :=
+    hInt.ae_hasDerivAt_integral
+  have h_ae_mem : ∀ᵐ t ∂(volume.restrict (Icc (0 : ℝ) 1)), t ∈ Icc (0 : ℝ) 1 :=
+    ae_restrict_mem measurableSet_Icc
+  have h_ne0 : ∀ᵐ t ∂(volume.restrict (Icc (0 : ℝ) 1)), t ≠ 0 :=
+    ae_restrict_of_ae (ae_iff.mpr (by simp))
+  have h_ne1 : ∀ᵐ t ∂(volume.restrict (Icc (0 : ℝ) 1)), t ≠ 1 :=
+    ae_restrict_of_ae (ae_iff.mpr (by simp))
+  have h_ae_deriv_r : ∀ᵐ t ∂(volume.restrict (Icc (0 : ℝ) 1)),
+      t ∈ uIcc (0 : ℝ) 1 →
+        ∀ c ∈ uIcc (0 : ℝ) 1, HasDerivAt (fun x ↦ ∫ s₂ in c..x, h s₂) (h t) t :=
+    ae_restrict_of_ae h_ae_deriv
+  filter_upwards [h_ae_mem, h_ne0, h_ne1, h_ae_deriv_r] with t ht ht0 ht1 h_dt
+  have ht_oo : t ∈ Ioo (0 : ℝ) 1 :=
+    ⟨lt_of_le_of_ne ht.1 (Ne.symm ht0), lt_of_le_of_ne ht.2 ht1⟩
+  have ht' : t ∈ uIcc (0 : ℝ) 1 := by rwa [uIcc_of_le (by norm_num)]
+  have ha₂' : a₂ ∈ uIcc (0 : ℝ) 1 := by rwa [uIcc_of_le (by norm_num)]
+  have hg_d : HasDerivAt (fun u ↦ -g u) (-h t) t := (h_dt ht' a₂ ha₂').neg
+  have h_eq : deriv (doubleIntegralSolution a₁ a₂ h) =ᶠ[𝓝 t] fun u ↦ -g u := by
+    filter_upwards [isOpen_Ioo.mem_nhds ht_oo] with u hu
+    exact (h_oo u hu).deriv
+  have h2 : HasDerivAt (deriv (doubleIntegralSolution a₁ a₂ h)) (-h t) t :=
+    hg_d.congr_of_eventuallyEq h_eq
+  exact ⟨h2, by rw [laplaceOp_apply, h2.deriv, neg_neg]⟩
+
+/-- For any continuous function $h : \mathbb{R} \to \mathbb{R}$, the double-integral solution
+$f(t) = -\int_{a_1}^t \int_{a_2}^{s_1} h(s_2)\,\mathrm{d}s_2\,\mathrm{d}s_1$ solves the
+one-dimensional Poisson equation $-\partial_t^2 f(t) = h(t)$ everywhere on $\mathbb{R}$
+(Eq. (3), `1note.tex:121-126`). -/
+theorem laplaceOp_doubleIntegralSolution_of_continuous {h : ℝ → ℝ} (hh : Continuous h)
+    (a₁ a₂ t : ℝ) :
     laplaceOp (doubleIntegralSolution a₁ a₂ h) t = h t := by
   have hderiv : deriv (doubleIntegralSolution a₁ a₂ h) = fun u ↦ -∫ s₂ in a₂..u, h s₂ :=
     funext (deriv_doubleIntegralSolution hh a₁ a₂)
@@ -119,7 +202,7 @@ theorem IsGreenFunctionOn.integral_mul_laplaceOp_eq {G : ℝ → ℝ → ℝ} {H
 /-- If $\mathcal{G}$ is a Green's function on $\mathscr{H}$, then the integral operator
 $\mathscr{G}$ is a left inverse to the Laplace operator $-\partial_t^2$ on $\mathscr{H}$:
 $(\mathscr{G}(-\partial_t^2 f))(s) = f(s)$ for all $f \in \mathscr{H}$ and $s \in [0, 1]$
-(``, `1note.tex:136-138`). -/
+(Eq. (4), `1note.tex:136-138`). -/
 theorem IsGreenFunctionOn.greenIntegralOp_laplaceOp_eq {G : ℝ → ℝ → ℝ} {H : Set (ℝ → ℝ)}
     (hG : IsGreenFunctionOn G H) {f : ℝ → ℝ} (hf : f ∈ H) {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) :
     greenIntegralOp G (laplaceOp f) s = f s := by
@@ -131,7 +214,7 @@ theorem IsGreenFunctionOn.greenIntegralOp_laplaceOp_eq {G : ℝ → ℝ → ℝ}
 
 /-! ### 2. Examples 2.1 and 2.2: Distributional Derivative of the Indicator Kernel -/
 
-/-- **Example 2.1** (``, `1note.tex:144-154`): for any continuously
+/-- **Example 2.1** (`1note.tex:144-154`): for any continuously
 differentiable function $f : \mathbb{R} \to \mathbb{R}$ and $a \in [0, 1]$, integrating the
 indicator step kernel $\mathbf{1}_{[a, 1]}(t)$ against $f'(t)$ over $[0, 1]$ yields
 $f(1) - f(a)$. -/
@@ -160,8 +243,8 @@ theorem integral_indicatorKernel_mul_deriv {f : ℝ → ℝ} (hf : ContDiff ℝ 
       integral_deriv_eq_sub (fun x _ ↦ hdiff x) (hdf.intervalIntegrable a 1)]
   rw [hval1, hval2, zero_add]
 
-/-- Distributional integration-by-parts form of Example 2.1 (``,
-`1note.tex:149-153`): if $f \in \mathcal{C}^1$ satisfies $f(1) = 0$, then
+/-- Distributional integration-by-parts form of Example 2.1
+(`1note.tex:149-153`): if $f \in \mathcal{C}^1$ satisfies $f(1) = 0$, then
 $-\int_0^1 \mathbf{1}_{[a, 1]}(t) f'(t)\,\mathrm{d}t = f(a)$ for all $a \in [0, 1]$. -/
 theorem neg_integral_indicatorKernel_mul_deriv_of_eq_zero {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
     {a : ℝ} (ha : a ∈ Icc (0 : ℝ) 1) (hf1 : f 1 = 0) :
@@ -324,7 +407,7 @@ private theorem integral_affine_mul_laplaceOp {f : ℝ → ℝ} (hf : ContDiff �
     exact hcont.intervalIntegrable u v
   exact integral_eq_sub_of_hasDerivAt hF hint
 
-/-- **Example 2.4** (``, ``, `1note.tex:197-215`):
+/-- **Example 2.4, Eq. (7)** (`1note.tex:197-215`):
 fundamental integration-by-parts identity for the piecewise-affine Green's function candidate
 $\mathcal{G}(s, t) = -(t - s)\mathbf{1}_{[s, 1]}(t) + a_1(s) t + a_0(s)$ against
 $-\partial_t^2 f(t)$ for any $f \in \mathcal{C}^2$ and $s \in [0, 1]$. -/
@@ -429,7 +512,7 @@ theorem mem_homogeneousDirichletSubspace_iff (f : ℝ → ℝ) :
     f ∈ homogeneousDirichletSubspace ↔ ContDiff ℝ 2 f ∧ SatisfiesHomogeneousDirichlet f := by
   rfl
 
-/-- **Example 2.5** (``, `1note.tex:233-236`): on the subspace of
+/-- **Example 2.5** (`1note.tex:233-236`): on the subspace of
 $\mathcal{C}^2$ functions satisfying homogeneous Dirichlet boundary conditions $f(0) = f(1) = 0$,
 the kernel of the Laplace operator $-\partial_t^2$ is trivial ($\ker(-\partial_t^2) = \{0\}$). -/
 theorem eq_zero_of_laplaceOp_eq_zero_of_dirichlet {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f)
@@ -457,7 +540,7 @@ theorem affineGreenCandidate_dirichlet_coeffs (a₁ a₀ : ℝ → ℝ) {s : ℝ
   · rintro ⟨h0, h1⟩
     exact ⟨h0, by linarith⟩
 
-/-- **Example 2.5, Eq. (8)** (``, `1note.tex:246`): for all
+/-- **Example 2.5, Eq. (8)** (`1note.tex:246`): for all
 $s \in \mathbb{R}$ and $t \le 1$, the piecewise-affine candidate with $a_1(s) = 1 - s$ and
 $a_0(s) = 0$ equals the homogeneous Dirichlet Green's function
 $\mathcal{G}(s, t) = \min(s, t) - s t$. -/
@@ -471,7 +554,7 @@ theorem affineGreenCandidate_eq_dirichletGreen (s : ℝ) {t : ℝ} (ht : t ≤ 1
     rw [indicatorKernel_of_lt hts, min_eq_right hts.le]
     ring
 
-/-- **Example 2.5** (``, `1note.tex:233-250`): for any $f \in \mathcal{C}^2$
+/-- **Example 2.5** (`1note.tex:233-250`): for any $f \in \mathcal{C}^2$
 satisfying homogeneous Dirichlet boundary conditions $f(0) = f(1) = 0$ and any $s \in [0, 1]$,
 integrating $\mathcal{G}(s, t) = \min(s, t) - s t$ against $-\partial_t^2 f(t)$ over $[0, 1]$
 reproduces $f(s)$. -/
@@ -489,7 +572,7 @@ theorem integral_dirichletGreen_mul_laplaceOp {f : ℝ → ℝ} (hf : ContDiff �
     hf0, hf1]
   ring
 
-/-- **Example 2.5** (``, `1note.tex:233-250`): the Brownian bridge covariance
+/-- **Example 2.5** (`1note.tex:233-250`): the Brownian bridge covariance
 kernel $\mathcal{G}(s, t) = \min(s, t) - s t$ is the Green's function for the Laplace operator
 $-\partial_t^2$ on $\{f \in \mathcal{C}^2 : f(0) = f(1) = 0\}$. -/
 theorem isGreenFunctionOn_dirichletGreen :
@@ -526,7 +609,7 @@ def homogeneousNeumannSubspace : Submodule ℝ (ℝ → ℝ) where
     rw [satisfiesHomogeneousNeumann_iff] at hf2 ⊢
     have hd : deriv (c • f) = c • deriv f := by
       ext x
-      exact deriv_const_smul c (hdf x)
+      exact deriv_const_mul c (hdf x)
     simp [hd, hf2.1, hf2.2]
 
 /-- Membership characterization for `homogeneousNeumannSubspace`. -/
@@ -535,7 +618,7 @@ theorem mem_homogeneousNeumannSubspace_iff (f : ℝ → ℝ) :
     f ∈ homogeneousNeumannSubspace ↔ ContDiff ℝ 2 f ∧ SatisfiesHomogeneousNeumann f := by
   rfl
 
-/-- **Example 2.6** (``, `1note.tex:252-255`): on the subspace of
+/-- **Example 2.6** (`1note.tex:252-255`): on the subspace of
 $\mathcal{C}^2$ functions satisfying homogeneous Neumann boundary conditions $f'(0) = f'(1) = 0$,
 the kernel of the Laplace operator $-\partial_t^2$ consists precisely of all constant functions. -/
 theorem laplaceOp_eq_zero_and_neumann_iff_const {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) :
@@ -553,7 +636,7 @@ theorem laplaceOp_eq_zero_and_neumann_iff_const {f : ℝ → ℝ} (hf : ContDiff
     rw [satisfiesHomogeneousNeumann_iff]
     simp
 
-/-- **Example 2.6** (``, `1note.tex:254-255`): imposing the extra
+/-- **Example 2.6** (`1note.tex:254-255`): imposing the extra
 condition $f(0) = 0$ on top of homogeneous Neumann boundary conditions $f'(0) = f'(1) = 0$ makes
 the kernel of $-\partial_t^2$ trivial. -/
 theorem eq_zero_of_laplaceOp_eq_zero_of_neumann_and_zero {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f)
@@ -582,7 +665,7 @@ theorem equalEndpointDeriv_counterexample :
 
 /-! ### 7. Example 2.7: Mixed Boundary Conditions and Brownian Motion Kernel -/
 
-/-- **Example 2.7** (``, `1note.tex:257-260`): on the subspace of
+/-- **Example 2.7** (`1note.tex:257-260`): on the subspace of
 $\mathcal{C}^2$ functions satisfying the mixed boundary conditions $f(0) = f'(1) = 0$, the kernel
 of the Laplace operator $-\partial_t^2$ is trivial. -/
 theorem eq_zero_of_laplaceOp_eq_zero_of_mixedBoundary {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f)
@@ -608,7 +691,7 @@ theorem affineGreenCandidate_mixedBoundary_coeffs (a₁ a₀ : ℝ → ℝ) {s :
   · rintro ⟨h0, h1⟩
     exact ⟨h0, by linarith⟩
 
-/-- **Example 2.7, Eq. (9)** (``, `1note.tex:268`): for all $s \in \mathbb{R}$
+/-- **Example 2.7, Eq. (9)** (`1note.tex:268`): for all $s \in \mathbb{R}$
 and $t \le 1$, the piecewise-affine candidate with $a_1(s) = 1$ and $a_0(s) = 0$ equals the
 Brownian motion covariance kernel $\mathcal{G}(s, t) = \min(s, t)$. -/
 theorem affineGreenCandidate_eq_mixedGreen (s : ℝ) {t : ℝ} (ht : t ≤ 1) :
@@ -621,7 +704,7 @@ theorem affineGreenCandidate_eq_mixedGreen (s : ℝ) {t : ℝ} (ht : t ≤ 1) :
     rw [indicatorKernel_of_lt hts, min_eq_right hts.le]
     ring
 
-/-- **Example 2.7** (``, `1note.tex:257-272`): for any $f \in \mathcal{C}^2$
+/-- **Example 2.7** (`1note.tex:257-272`): for any $f \in \mathcal{C}^2$
 satisfying the mixed boundary conditions $f(0) = f'(1) = 0$ and any $s \in [0, 1]$, integrating
 $\mathcal{G}(s, t) = \min(s, t)$ against $-\partial_t^2 f(t)$ over $[0, 1]$ reproduces $f(s)$. -/
 theorem integral_mixedGreen_mul_laplaceOp {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f)
@@ -638,7 +721,7 @@ theorem integral_mixedGreen_mul_laplaceOp {f : ℝ → ℝ} (hf : ContDiff ℝ 2
     hf0, hdf1]
   ring
 
-/-- **Example 2.7** (``, `1note.tex:257-272`): the standard Brownian motion
+/-- **Example 2.7** (`1note.tex:257-272`): the standard Brownian motion
 covariance kernel $\mathcal{G}(s, t) = \min(s, t)$ is the Green's function for the Laplace operator
 $-\partial_t^2$ on $\{f \in \mathcal{C}^2 : f(0) = f'(1) = 0\}$. -/
 theorem isGreenFunctionOn_mixedGreen :

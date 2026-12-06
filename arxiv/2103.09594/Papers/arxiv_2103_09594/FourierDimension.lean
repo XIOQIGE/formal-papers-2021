@@ -23,6 +23,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Lebesgue.Add
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Prod
+import Papers.arxiv_2103_09594.CarlesonEndpoint
 
 /-!
 # Beurling–Salem–Zygmund Maximal Inequality and Fourier Dimension Results
@@ -40,10 +41,10 @@ Section 5 of Safari Mukeru, *Some applications of the Menshov–Rademacher theor
 - `Papers.«arxiv-2103.09594».sobolev_maximal_lintegral_le`: Beurling–Salem–Zygmund maximal
   inequality in `ℝ≥0∞` for trigonometric partial sums under a Borel probability measure `μ`.
 - `Papers.«arxiv-2103.09594».sobolev_fourier_series_ae_convergent_of_sq_decay`: `μ`-a.e.
-  convergence of `H^p(𝕋)` trigonometric series whenever `|μ̂(n)|^2 ≤ K |n|^{-β}` with
+  convergence of `H^p(𝕋)` trigonometric series (`0 ≤ p`) whenever `|μ̂(n)|^2 ≤ K |n|^{-β}` with
   `β > 1 - 2p`.
 - `Papers.«arxiv-2103.09594».circleSobolev_fourier_series_ae_convergent_of_sq_decay`: same result
-  formulated directly on `TauCeti.CircleSobolev p ℂ`.
+  for `0 ≤ p` formulated directly on `TauCeti.CircleSobolev p ℂ`.
 - `Papers.«arxiv-2103.09594».fourier_series_ae_convergent_of_fourierDim_gt`: existence of a
   probability measure `μ` supported on `E` for which the trigonometric series converges `μ`-a.e.
   when `circleFourierDim E > 1 - 2b`.
@@ -67,7 +68,7 @@ open MeasureTheory Filter Topology
 /-! ### Poisson kernel and Riesz energy kernel -/
 
 /-- Nonnegative Poisson kernel on `AddCircle (1 : ℝ)` for radius `r ∈ [0, 1)`. -/
-noncomputable def poissonKernel (r : ℝ) (t : AddCircle (1 : ℝ)) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def poissonKernel (r : ℝ) (t : AddCircle (1 : ℝ)) : ℝ :=
   (1 - r ^ 2) / ‖(1 : ℂ) - (r : ℂ) * (fourier (T := (1 : ℝ)) 1 t : ℂ)‖ ^ 2
 
 /-- Definitional unfolding lemma for `poissonKernel`. -/
@@ -81,6 +82,7 @@ theorem poissonKernel_nonneg {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (t : AddC
   rw [poissonKernel_def]; exact div_nonneg (by nlinarith) (sq_nonneg _)
 
 /-- Poisson-integrated Riesz energy kernel for `0 < p < 1/2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rieszEnergyKernel (p : ℝ) (t : AddCircle (1 : ℝ)) : ℝ≥0∞ :=
   ∫⁻ r in Set.Ioo (0 : ℝ) 1,
     ENNReal.ofReal ((1 - r) ^ (2 * p - 1) * poissonKernel r t)
@@ -92,7 +94,7 @@ theorem rieszEnergyKernel_def (p : ℝ) (t : AddCircle (1 : ℝ)) :
         ENNReal.ofReal ((1 - r) ^ (2 * p - 1) * poissonKernel r t) := by rfl
 
 /-- Beta-integral Fourier weight `∫_0^1 (1 - r)^{2p - 1} r^{|n|} dr`. -/
-noncomputable def betaWeight (p : ℝ) (n : ℤ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def betaWeight (p : ℝ) (n : ℤ) : ℝ :=
   ∫ r in Set.Ioo (0 : ℝ) 1, (1 - r) ^ (2 * p - 1) * r ^ n.natAbs
 
 /-- Definitional unfolding lemma for `betaWeight`. -/
@@ -101,6 +103,7 @@ theorem betaWeight_def (p : ℝ) (n : ℤ) :
 
 /-- Sobolev-weighted symmetric Dirichlet kernel
 `∑_{k=-L}^L (1 + k^2)^{-p} exp(2π i k t)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def weightedDirichlet (p : ℝ) (L : ℕ) (t : AddCircle (1 : ℝ)) : ℂ :=
   ∑ k ∈ Finset.Icc (-(L : ℤ)) (L : ℤ),
     (((1 + (k : ℝ) ^ 2) ^ (-p) : ℝ) : ℂ) * (fourier (T := (1 : ℝ)) k t : ℂ)
@@ -1329,16 +1332,20 @@ private theorem trigPartialSum_convergent_of_summable_norm {c : ℤ → ℂ}
     simpa only [trigPartialSum_def] using tendsto_Icc_of_hasSum
       (Summable.of_norm (by simpa [norm_mul, norm_fourier_eq] using hc)).hasSum⟩
 
-/-- Beurling–Salem–Zygmund theorem (`main.tex:302-303`): if `p > 0`, `μ` is a Borel probability
+/-- Beurling–Salem–Zygmund theorem (`main.tex:302-303`): if `0 ≤ p`, `μ` is a Borel probability
 measure on `AddCircle (1 : ℝ)` with `‖μ̂(n)‖^2 ≤ K |n|^{-β}` for some `β > 1 - 2p`, and
 `∑ |c_n|^2 (1 + n^2)^p < ∞`, then `trigPartialSum c N t` converges `μ`-almost everywhere. -/
-theorem sobolev_fourier_series_ae_convergent_of_sq_decay {p K β : ℝ} (hp0 : 0 < p) (hK : 0 < K)
+theorem sobolev_fourier_series_ae_convergent_of_sq_decay {p K β : ℝ} (hp0 : 0 ≤ p) (hK : 0 < K)
     (hβ : 1 - 2 * p < β) {μ : Measure (AddCircle (1 : ℝ))} [IsProbabilityMeasure μ]
     (hμ : ∀ n : ℤ, n ≠ 0 → ‖circleMeasureFourier μ n‖ ^ 2 ≤ K * |(n : ℝ)| ^ (-β))
     {c : ℤ → ℂ} (hc : Summable (fun n : ℤ ↦ ‖c n‖ ^ 2 * (1 + (n : ℝ) ^ 2) ^ p)) :
     ∀ᵐ t ∂μ, ∃ s : ℂ, Tendsto (fun N ↦ trigPartialSum c N t) atTop (𝓝 s) := by
+  rcases eq_or_lt_of_le hp0 with rfl | hp_pos
+  · rw [mul_zero, sub_zero] at hβ
+    simp only [Real.rpow_zero, mul_one] at hc
+    exact sobolev_ae_convergent_zero hK hβ hμ hc
   rcases lt_trichotomy p (1 / 2) with hlt | rfl | hgt
-  · exact sobolev_ae_convergent_lt_half hp0 hlt hK hβ hμ hc
+  · exact sobolev_ae_convergent_lt_half hp_pos hlt hK hβ hμ hc
   · set δ : ℝ := min (1 / 4) (β / 4)
     have hδ0 : 0 < δ := lt_min (by norm_num) (by linarith)
     exact sobolev_ae_convergent_lt_half (p := 1 / 2 - δ)
@@ -1375,9 +1382,9 @@ theorem sobolev_fourier_series_ae_convergent_of_sq_decay {p K β : ℝ} (hp0 : 0
       nlinarith [sq_nonneg (‖c n‖ * (1 + (n : ℝ) ^ 2) ^ (p / 2) - (1 + (n : ℝ) ^ 2) ^ (-p / 2))]
     rw [h1, h2, h3, mul_one] at hcalc; linarith
 
-/-- Beurling–Salem–Zygmund theorem stated directly on `TauCeti.CircleSobolev p ℂ`
+/-- Beurling–Salem–Zygmund theorem stated directly on `TauCeti.CircleSobolev p ℂ` for `0 ≤ p`
 (`main.tex:302-303`). -/
-theorem circleSobolev_fourier_series_ae_convergent_of_sq_decay {p K β : ℝ} (hp0 : 0 < p)
+theorem circleSobolev_fourier_series_ae_convergent_of_sq_decay {p K β : ℝ} (hp0 : 0 ≤ p)
     (hK : 0 < K) (hβ : 1 - 2 * p < β) {μ : Measure (AddCircle (1 : ℝ))} [IsProbabilityMeasure μ]
     (hμ : ∀ n : ℤ, n ≠ 0 → ‖circleMeasureFourier μ n‖ ^ 2 ≤ K * |(n : ℝ)| ^ (-β))
     (f : TauCeti.CircleSobolev p ℂ) :
@@ -1387,7 +1394,7 @@ theorem circleSobolev_fourier_series_ae_convergent_of_sq_decay {p K β : ℝ} (h
   rw [TauCeti.CircleSobolev.weight_def, mul_comm (‖f.coeff n‖ ^ 2)]
   refine mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
   exact (Real.rpow_le_rpow (y := (1 + |(n : ℝ)|) ^ 2) (by positivity)
-    (by have := (sq_abs (n : ℝ)).symm; nlinarith [abs_nonneg (n : ℝ)]) hp0.le).trans_eq <| by
+    (by have := (sq_abs (n : ℝ)).symm; nlinarith [abs_nonneg (n : ℝ)]) hp0).trans_eq <| by
       rw [← Real.rpow_natCast (1 + |(n : ℝ)|) 2, ← Real.rpow_mul (by positivity)]; ring_nf
 
 private theorem summable_sobolev_of_log_weighted {b : ℝ} (hb0 : 0 < b) {c : ℤ → ℂ}
@@ -1435,7 +1442,7 @@ theorem fourier_series_ae_convergent_of_fourierDim_gt {b : ℝ} (hb1 : b ≤ 1 /
   have hb_pos : 0 < b := by linarith [circleFourierDim_le_one E]
   obtain ⟨β, μ, K, hβ, _, hprob, hsupp, hK, hμ⟩ :=
     exists_measure_of_lt_circleFourierDim (by linarith : 0 ≤ 1 - 2 * b) hdim
-  exact ⟨μ, hprob, hsupp, sobolev_fourier_series_ae_convergent_of_sq_decay hb_pos hK hβ hμ
+  exact ⟨μ, hprob, hsupp, sobolev_fourier_series_ae_convergent_of_sq_decay hb_pos.le hK hβ hμ
     (summable_sobolev_of_log_weighted hb_pos hc)⟩
 
 /-- Section 5 (`main.tex:300-302`): a trigonometric series satisfying
@@ -1485,6 +1492,7 @@ theorem sobolev_fourier_series_ae_convergent_of_fourierDim_gt {p : ℝ} (hp1 : p
   have hp_pos : 0 < p := by linarith [circleFourierDim_le_one E]
   obtain ⟨β, μ, K, hβ, _, hprob, hsupp, hK, hμ⟩ :=
     exists_measure_of_lt_circleFourierDim (by linarith : 0 ≤ 1 - 2 * p) hdim
-  exact ⟨μ, hprob, hsupp, circleSobolev_fourier_series_ae_convergent_of_sq_decay hp_pos hK hβ hμ f⟩
+  exact ⟨μ, hprob, hsupp,
+    circleSobolev_fourier_series_ae_convergent_of_sq_decay hp_pos.le hK hβ hμ f⟩
 
 end Papers.arxiv_2103_09594

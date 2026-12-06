@@ -9,13 +9,13 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathemati
 algorithms, identities, and errata analyses formalized in Lean 4; no endorsement by the original
 authors is implied. See README.md. -/
 
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Probability.Distributions.Gamma
 public import Mathlib.Probability.Distributions.Pareto
 public import Mathlib.Probability.Moments.Variance
 public import Papers.arxiv_2105_13569.Defs
 public import PaperLib.Probability.Distributions.BoundedPareto
 
+import Mathlib.Analysis.InnerProductSpace.PiL2
 import TauCeti.Probability.Distributions.Gamma.Basic
 import TauCeti.Probability.Distributions.Pareto.Basic
 import TauCeti.Probability.Distributions.Pareto.Scaling
@@ -83,22 +83,22 @@ parameters in `Papers.arxiv_2105_13569.Defs`.
 ## Source correspondence
 
 Anchored to `superfloe_arXiv.tex`:
-* Section 2.2 (lines 231–251, ``, ``):
+* Section 2.2 (lines 231–251, Eqs. (2.1)–(2.2)):
   cylindrical floe mass `m = \rho_{\mathrm{ice}} \pi r^2 h`, Pareto floe-size PDF, and Gamma
   floe-thickness PDF.
-* Section 2.3 (lines 254–296, ``, ``, ``): planar
+* Section 2.3 (lines 254–296, Eqs. (2.3), (2.7), (2.8)): planar
   kinematic state `(\mathbf{x}, \Omega, \mathbf{v}, \omega)`, quadratic ocean drag coefficient
   `\widetilde{\alpha}`, moment of inertia `I = m r^2`, and ocean torque coefficient
   `\widetilde{\beta}`.
-* Section 3.1 (lines 369–377, ``): conserved total mass, concentration proxy
+* Section 3.1 (lines 369–377, Eq. (3.1)): conserved total mass, concentration proxy
   `\sum r^2`, linear momentum, and angular momentum over floe collections.
-* Section 4 (line 526) & Appendix A Table 2 (``, lines 843–857), Table 1
-  (``, lines 480–494): parameter values `(\alpha, \kappa) = (1, 1.5)`,
+* Section 4 (line 526) & Appendix A Table 2 (lines 843–857), Table 1
+  (lines 480–494): parameter values `(\alpha, \kappa) = (1, 1.5)`,
   `(k, \theta) = (2, 1.3)`, `\rho_{\mathrm{ice}} = 900`, `\rho_o = 1000`, `d_o = 3 \times 10^{-3}`.
 
 ## Formalization notes
 
-* Line 245 (``) prints `a` instead of `\alpha` in the power-law PDF, and
+* Line 245 (Eq. (2.1)) prints `a` instead of `\alpha` in the power-law PDF, and
   line 246 refers to `r` as diameter whereas Section 2.2 (line 232) and Table 2 (line 844) use `r`
   as horizontal radius (resolved by `floeSize_diameter_to_radius_scaling`).
 * Table 2 (line 843) prints sea-ice density as `\rho_o = 900` kg/m³ (colliding with seawater
@@ -119,7 +119,7 @@ Anchored to `superfloe_arXiv.tex`:
   `not_integrable_sq_floeSize_paperParams`; simulations in Table 2 truncate `r \in [1, 10]` km).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2105_13569
 
@@ -132,21 +132,21 @@ namespace CylindricalFloe
 
 /-- Horizontal cross-sectional area $\pi r^2$ of a cylindrical floe. -/
 noncomputable def area (floe : CylindricalFloe) : ℝ := Real.pi * floe.radius ^ 2
-theorem area_def (floe : CylindricalFloe) : floe.area = Real.pi * floe.radius ^ 2 := rfl
+theorem area_def (floe : CylindricalFloe) : floe.area = Real.pi * floe.radius ^ 2 := by rfl
 @[simp, grind =]
-theorem area_mk (r h ρ : ℝ) : (⟨r, h, ρ⟩ : CylindricalFloe).area = Real.pi * r ^ 2 := rfl
+theorem area_mk (r h ρ : ℝ) : (⟨r, h, ρ⟩ : CylindricalFloe).area = Real.pi * r ^ 2 := by rfl
 @[grind =]
 theorem area_zero_radius (h ρ : ℝ) : (⟨0, h, ρ⟩ : CylindricalFloe).area = 0 := by simp [area_def]
-theorem area_nonneg (floe : CylindricalFloe) : 0 ≤ floe.area := by rw [area_def]; positivity
+theorem area_nonneg (floe : CylindricalFloe) : 0 ≤ floe.area := by rw [area_def floe]; positivity
 theorem area_pos (floe : CylindricalFloe) [IsPhysicalFloe floe] : 0 < floe.area := by
   rw [area_def]; have hr := IsPhysicalFloe.radius_pos (floe := floe); positivity
 
 /-- Volume $\pi r^2 h$ of a cylindrical floe. -/
 noncomputable def volume (floe : CylindricalFloe) : ℝ := Real.pi * floe.radius ^ 2 * floe.thickness
 theorem volume_def (floe : CylindricalFloe) :
-    floe.volume = Real.pi * floe.radius ^ 2 * floe.thickness := rfl
+    floe.volume = Real.pi * floe.radius ^ 2 * floe.thickness := by rfl
 @[simp, grind =]
-theorem volume_mk (r h ρ : ℝ) : (⟨r, h, ρ⟩ : CylindricalFloe).volume = Real.pi * r ^ 2 * h := rfl
+theorem volume_mk (r h ρ : ℝ) : (⟨r, h, ρ⟩ : CylindricalFloe).volume = Real.pi * r ^ 2 * h := by rfl
 @[grind =]
 theorem volume_zero_radius (h ρ : ℝ) : (⟨0, h, ρ⟩ : CylindricalFloe).volume = 0 := by
   simp [volume_def]
@@ -155,9 +155,9 @@ theorem volume_zero_thickness (r ρ : ℝ) : (⟨r, 0, ρ⟩ : CylindricalFloe).
   simp [volume_def]
 /-- Cylinder volume equals cross-sectional area times thickness. -/
 theorem volume_eq_area_mul_thickness (floe : CylindricalFloe) :
-    floe.volume = floe.area * floe.thickness := rfl
+    floe.volume = floe.area * floe.thickness := by rfl
 theorem volume_nonneg (floe : CylindricalFloe) (hh : 0 ≤ floe.thickness) : 0 ≤ floe.volume := by
-  rw [volume_def]; positivity
+  rw [volume_def floe]; positivity
 theorem volume_pos (floe : CylindricalFloe) [IsPhysicalFloe floe] : 0 < floe.volume :=
   mul_pos floe.area_pos (IsPhysicalFloe.thickness_pos (floe := floe))
 
@@ -165,9 +165,9 @@ theorem volume_pos (floe : CylindricalFloe) [IsPhysicalFloe floe] : 0 < floe.vol
 noncomputable def mass (floe : CylindricalFloe) : ℝ :=
   floe.density * Real.pi * floe.radius ^ 2 * floe.thickness
 theorem mass_def (floe : CylindricalFloe) :
-    floe.mass = floe.density * Real.pi * floe.radius ^ 2 * floe.thickness := rfl
+    floe.mass = floe.density * Real.pi * floe.radius ^ 2 * floe.thickness := by rfl
 @[simp, grind =]
-theorem mass_mk (r h ρ : ℝ) : (⟨r, h, ρ⟩ : CylindricalFloe).mass = ρ * Real.pi * r ^ 2 * h := rfl
+theorem mass_mk (r h ρ : ℝ) : (⟨r, h, ρ⟩ : CylindricalFloe).mass = ρ * Real.pi * r ^ 2 * h := by rfl
 @[grind =]
 theorem mass_zero_density (r h : ℝ) : (⟨r, h, 0⟩ : CylindricalFloe).mass = 0 := by simp [mass_def]
 @[grind =]
@@ -177,9 +177,9 @@ theorem mass_zero_thickness (r ρ : ℝ) : (⟨r, 0, ρ⟩ : CylindricalFloe).ma
   simp [mass_def]
 /-- Floe mass equals density times cylindrical volume. -/
 theorem mass_eq_density_mul_volume (floe : CylindricalFloe) :
-    floe.mass = floe.density * floe.volume := by rw [mass_def, volume_def]; ring
+    floe.mass = floe.density * floe.volume := by rw [mass_def floe, volume_def floe]; ring
 theorem mass_nonneg (floe : CylindricalFloe) (hh : 0 ≤ floe.thickness) (hρ : 0 ≤ floe.density) :
-    0 ≤ floe.mass := by rw [mass_def]; positivity
+    0 ≤ floe.mass := by rw [mass_def floe]; positivity
 theorem mass_pos (floe : CylindricalFloe) [IsPhysicalFloe floe] : 0 < floe.mass := by
   rw [mass_eq_density_mul_volume]
   exact mul_pos (IsPhysicalFloe.density_pos (floe := floe)) floe.volume_pos
@@ -187,10 +187,10 @@ theorem mass_pos (floe : CylindricalFloe) [IsPhysicalFloe floe] : 0 < floe.mass 
 /-- Effective rotational inertia $I = m r^2$ used in the DEM angular momentum equation. -/
 noncomputable def momentOfInertia (floe : CylindricalFloe) : ℝ := floe.mass * floe.radius ^ 2
 theorem momentOfInertia_def (floe : CylindricalFloe) :
-    floe.momentOfInertia = floe.mass * floe.radius ^ 2 := rfl
+    floe.momentOfInertia = floe.mass * floe.radius ^ 2 := by rfl
 @[simp, grind =]
 theorem momentOfInertia_mk (r h ρ : ℝ) :
-    (⟨r, h, ρ⟩ : CylindricalFloe).momentOfInertia = (ρ * Real.pi * r ^ 2 * h) * r ^ 2 := rfl
+    (⟨r, h, ρ⟩ : CylindricalFloe).momentOfInertia = (ρ * Real.pi * r ^ 2 * h) * r ^ 2 := by rfl
 @[grind =]
 theorem momentOfInertia_zero_radius (h ρ : ℝ) :
     (⟨0, h, ρ⟩ : CylindricalFloe).momentOfInertia = 0 := by simp [momentOfInertia_def]
@@ -205,11 +205,11 @@ theorem momentOfInertia_pos (floe : CylindricalFloe) [IsPhysicalFloe floe] :
 noncomputable def solidCylinderInertia (floe : CylindricalFloe) : ℝ :=
   (1 / 2 : ℝ) * floe.mass * floe.radius ^ 2
 theorem solidCylinderInertia_def (floe : CylindricalFloe) :
-    floe.solidCylinderInertia = (1 / 2 : ℝ) * floe.mass * floe.radius ^ 2 := rfl
+    floe.solidCylinderInertia = (1 / 2 : ℝ) * floe.mass * floe.radius ^ 2 := by rfl
 @[simp, grind =]
 theorem solidCylinderInertia_mk (r h ρ : ℝ) :
     (⟨r, h, ρ⟩ : CylindricalFloe).solidCylinderInertia =
-      (1 / 2 : ℝ) * (ρ * Real.pi * r ^ 2 * h) * r ^ 2 := rfl
+      (1 / 2 : ℝ) * (ρ * Real.pi * r ^ 2 * h) * r ^ 2 := by rfl
 @[grind =]
 theorem solidCylinderInertia_zero_radius (h ρ : ℝ) :
     (⟨0, h, ρ⟩ : CylindricalFloe).solidCylinderInertia = 0 := by simp [solidCylinderInertia_def]
@@ -222,7 +222,7 @@ theorem solidCylinderInertia_pos (floe : CylindricalFloe) [IsPhysicalFloe floe] 
 $\frac{1}{2} m r^2$. -/
 theorem momentOfInertia_eq_two_mul_solidCylinderInertia (floe : CylindricalFloe) :
     floe.momentOfInertia = 2 * floe.solidCylinderInertia := by
-  rw [momentOfInertia_def, solidCylinderInertia_def]; ring
+  rw [momentOfInertia_def floe, solidCylinderInertia_def floe]; ring
 
 end CylindricalFloe
 
@@ -234,7 +234,8 @@ theorem sampleSmallFloe_momentOfInertia_pos : 0 < sampleSmallFloe.momentOfInerti
 
 /-- Quadratic ocean drag coefficient $\widetilde{\alpha} = d_o \rho_o \pi r^2$. -/
 noncomputable def oceanDragCoeff (d₀ ρo r : ℝ) : ℝ := d₀ * ρo * Real.pi * r ^ 2
-theorem oceanDragCoeff_def (d₀ ρo r : ℝ) : oceanDragCoeff d₀ ρo r = d₀ * ρo * Real.pi * r ^ 2 := rfl
+theorem oceanDragCoeff_def (d₀ ρo r : ℝ) :
+    oceanDragCoeff d₀ ρo r = d₀ * ρo * Real.pi * r ^ 2 := by rfl
 @[simp, grind =]
 theorem oceanDragCoeff_zero_radius (d₀ ρo : ℝ) : oceanDragCoeff d₀ ρo 0 = 0 := by
   simp [oceanDragCoeff_def]
@@ -248,7 +249,7 @@ theorem oceanDragCoeff_pos {d₀ ρo r : ℝ} (hd : 0 < d₀) (hρ : 0 < ρo) (h
 /-- Quadratic ocean torque coefficient $\widetilde{\beta} = d_o \rho_o \pi r^4$. -/
 noncomputable def oceanTorqueCoeff (d₀ ρo r : ℝ) : ℝ := d₀ * ρo * Real.pi * r ^ 4
 theorem oceanTorqueCoeff_def (d₀ ρo r : ℝ) :
-    oceanTorqueCoeff d₀ ρo r = d₀ * ρo * Real.pi * r ^ 4 := rfl
+    oceanTorqueCoeff d₀ ρo r = d₀ * ρo * Real.pi * r ^ 4 := by rfl
 @[simp, grind =]
 theorem oceanTorqueCoeff_zero_radius (d₀ ρo : ℝ) : oceanTorqueCoeff d₀ ρo 0 = 0 := by
   simp [oceanTorqueCoeff_def]
@@ -277,7 +278,7 @@ variable {ι : Type*}
 noncomputable def totalFloeMass (s : Finset ι) (geom : ι → CylindricalFloe) : ℝ :=
   ∑ j ∈ s, (geom j).mass
 theorem totalFloeMass_def (s : Finset ι) (geom : ι → CylindricalFloe) :
-    totalFloeMass s geom = ∑ j ∈ s, (geom j).mass := rfl
+    totalFloeMass s geom = ∑ j ∈ s, (geom j).mass := by rfl
 @[simp, grind =]
 theorem totalFloeMass_empty (geom : ι → CylindricalFloe) : totalFloeMass ∅ geom = 0 := by
   simp [totalFloeMass_def]
@@ -307,7 +308,7 @@ theorem totalFloeMass_pos {s : Finset ι} (hs : s.Nonempty) (geom : ι → Cylin
 def totalConcentrationSq (s : Finset ι) (geom : ι → CylindricalFloe) : ℝ :=
   ∑ j ∈ s, (geom j).radius ^ 2
 theorem totalConcentrationSq_def (s : Finset ι) (geom : ι → CylindricalFloe) :
-    totalConcentrationSq s geom = ∑ j ∈ s, (geom j).radius ^ 2 := rfl
+    totalConcentrationSq s geom = ∑ j ∈ s, (geom j).radius ^ 2 := by rfl
 @[simp, grind =]
 theorem totalConcentrationSq_empty (geom : ι → CylindricalFloe) :
     totalConcentrationSq ∅ geom = 0 := by simp [totalConcentrationSq_def]
@@ -338,7 +339,7 @@ collection. -/
 noncomputable def totalConcentrationArea (s : Finset ι) (geom : ι → CylindricalFloe) : ℝ :=
   ∑ j ∈ s, (geom j).area
 theorem totalConcentrationArea_def (s : Finset ι) (geom : ι → CylindricalFloe) :
-    totalConcentrationArea s geom = ∑ j ∈ s, (geom j).area := rfl
+    totalConcentrationArea s geom = ∑ j ∈ s, (geom j).area := by rfl
 @[simp, grind =]
 theorem totalConcentrationArea_empty (geom : ι → CylindricalFloe) :
     totalConcentrationArea ∅ geom = 0 := by simp [totalConcentrationArea_def]
@@ -375,7 +376,7 @@ noncomputable def totalLinearMomentum (s : Finset ι) (geom : ι → Cylindrical
     (st : ι → FloeState) : EuclideanSpace ℝ (Fin 2) :=
   ∑ j ∈ s, (geom j).mass • (st j).vel
 theorem totalLinearMomentum_def (s : Finset ι) (geom : ι → CylindricalFloe) (st : ι → FloeState) :
-    totalLinearMomentum s geom st = ∑ j ∈ s, (geom j).mass • (st j).vel := rfl
+    totalLinearMomentum s geom st = ∑ j ∈ s, (geom j).mass • (st j).vel := by rfl
 @[simp, grind =]
 theorem totalLinearMomentum_empty (geom : ι → CylindricalFloe) (st : ι → FloeState) :
     totalLinearMomentum ∅ geom st = 0 := by simp [totalLinearMomentum_def]
@@ -403,7 +404,7 @@ noncomputable def totalSpinAngularMomentum (s : Finset ι) (geom : ι → Cylind
   ∑ j ∈ s, (geom j).momentOfInertia * (st j).angVel
 theorem totalSpinAngularMomentum_def (s : Finset ι) (geom : ι → CylindricalFloe)
     (st : ι → FloeState) :
-    totalSpinAngularMomentum s geom st = ∑ j ∈ s, (geom j).momentOfInertia * (st j).angVel := rfl
+    totalSpinAngularMomentum s geom st = ∑ j ∈ s, (geom j).momentOfInertia * (st j).angVel := by rfl
 @[simp, grind =]
 theorem totalSpinAngularMomentum_empty (geom : ι → CylindricalFloe) (st : ι → FloeState) :
     totalSpinAngularMomentum ∅ geom st = 0 := by simp [totalSpinAngularMomentum_def]
@@ -435,7 +436,7 @@ noncomputable def totalTranslationalKE (s : Finset ι) (geom : ι → Cylindrica
 theorem totalTranslationalKE_def (s : Finset ι) (geom : ι → CylindricalFloe)
     (st : ι → FloeState) :
     totalTranslationalKE s geom st =
-      (1 / 2 : ℝ) * ∑ j ∈ s, (geom j).mass * ‖(st j).vel‖ ^ 2 := rfl
+      (1 / 2 : ℝ) * ∑ j ∈ s, (geom j).mass * ‖(st j).vel‖ ^ 2 := by rfl
 @[simp, grind =]
 theorem totalTranslationalKE_empty (geom : ι → CylindricalFloe) (st : ι → FloeState) :
     totalTranslationalKE ∅ geom st = 0 := by simp [totalTranslationalKE_def]
@@ -471,7 +472,7 @@ noncomputable def totalRotationalKE (s : Finset ι) (geom : ι → CylindricalFl
   (1 / 2 : ℝ) * ∑ j ∈ s, (geom j).momentOfInertia * (st j).angVel ^ 2
 theorem totalRotationalKE_def (s : Finset ι) (geom : ι → CylindricalFloe) (st : ι → FloeState) :
     totalRotationalKE s geom st =
-      (1 / 2 : ℝ) * ∑ j ∈ s, (geom j).momentOfInertia * (st j).angVel ^ 2 := rfl
+      (1 / 2 : ℝ) * ∑ j ∈ s, (geom j).momentOfInertia * (st j).angVel ^ 2 := by rfl
 @[simp, grind =]
 theorem totalRotationalKE_empty (geom : ι → CylindricalFloe) (st : ι → FloeState) :
     totalRotationalKE ∅ geom st = 0 := by simp [totalRotationalKE_def]
@@ -510,7 +511,7 @@ noncomputable def sampleTwoFloeGeom : Fin 2 → CylindricalFloe
   | 1 => sampleSmallFloe
 
 theorem sampleTwoFloeGeom_def (j : Fin 2) :
-    sampleTwoFloeGeom j = match j with | 0 => sampleLargeFloe | 1 => sampleSmallFloe := rfl
+    sampleTwoFloeGeom j = match j with | 0 => sampleLargeFloe | 1 => sampleSmallFloe := by rfl
 
 /-- Benchmark two-floe kinematic state at characteristic Arctic marginal-ice-zone speed and spin
 scales ($0.1\,\mathrm{m}/\mathrm{s}$ and $10^{-5}\,\mathrm{rad}/\mathrm{s}$). -/
@@ -521,7 +522,7 @@ noncomputable def sampleTwoFloeState : Fin 2 → FloeState
 theorem sampleTwoFloeState_def (j : Fin 2) :
     sampleTwoFloeState j = match j with
       | 0 => ⟨!₂[10000, 15000], 0, !₂[1 / 10, 0], 1 / 100000⟩
-      | 1 => ⟨!₂[20000, 15000], 1 / 2, !₂[0, 1 / 10], -(1 / 100000)⟩ := rfl
+      | 1 => ⟨!₂[20000, 15000], 1 / 2, !₂[0, 1 / 10], -(1 / 100000)⟩ := by rfl
 
 /-- Physical positivity for each floe in `sampleTwoFloeGeom`. -/
 theorem isPhysicalFloe_sampleTwoFloeGeom (j : Fin 2) : IsPhysicalFloe (sampleTwoFloeGeom j) := by
@@ -534,11 +535,11 @@ theorem sampleTwoFloe_translationalKE_nonneg :
   totalTranslationalKE_nonneg Finset.univ sampleTwoFloeGeom sampleTwoFloeState
     fun j _ ↦ isPhysicalFloe_sampleTwoFloeGeom j
 
-/-! ### 3. Floe Size Distribution (``) -/
+/-! ### 3. Floe Size Distribution (Eq. (2.1)) -/
 
 /-- Pareto power-law floe-size density $p(r) = \alpha \kappa^\alpha / r^{\alpha + 1}$. -/
 noncomputable def floeSizePdf (κ α r : ℝ) : ℝ := α * κ ^ α / r ^ (α + 1)
-theorem floeSizePdf_def (κ α r : ℝ) : floeSizePdf κ α r = α * κ ^ α / r ^ (α + 1) := rfl
+theorem floeSizePdf_def (κ α r : ℝ) : floeSizePdf κ α r = α * κ ^ α / r ^ (α + 1) := by rfl
 theorem floeSizePdf_nonneg {κ α r : ℝ} (hκ : 0 ≤ κ) (hα : 0 ≤ α) (hr : 0 ≤ r) :
     0 ≤ floeSizePdf κ α r := by rw [floeSizePdf_def]; positivity
 theorem floeSizePdf_pos {κ α r : ℝ} (hκ : 0 < κ) (hα : 0 < α) (hr : 0 < r) :
@@ -555,11 +556,14 @@ theorem paretoPDFReal_eq_ite_floeSizePdf {κ α r : ℝ} (hκ : 0 < κ) :
   by_cases hkr : κ ≤ r
   · rw [ite_eq_left hkr, ← floeSizePdf_eq_paretoPDFReal hκ hkr]
   · rw [ite_eq_right hkr, paretoPDFReal, ite_eq_right hkr]
+section
+open TauCeti.Probability
+
 /-- Density representation of `paretoMeasure κ α` via `floeSizePdf κ α`. -/
 theorem paretoMeasure_eq_withDensity_floeSizePdf {κ α : ℝ} (hκ : 0 < κ) :
     paretoMeasure κ α =
       volume.withDensity fun r ↦ ENNReal.ofReal (if κ ≤ r then floeSizePdf κ α r else 0) := by
-  rw [TauCeti.Probability.paretoMeasure_eq_withDensity_ofReal]
+  rw [paretoMeasure_eq_withDensity_ofReal]
   congr 1; ext r; rw [paretoPDFReal_eq_ite_floeSizePdf hκ]
 /-- For `0 < κ` and `0 < α`, `paretoMeasure κ α` is a probability measure. -/
 theorem isProbabilityMeasure_floeSizeMeasure {κ α : ℝ} (hκ : 0 < κ) (hα : 0 < α) :
@@ -567,22 +571,21 @@ theorem isProbabilityMeasure_floeSizeMeasure {κ α : ℝ} (hκ : 0 < κ) (hα :
 /-- Survival function of the Pareto floe-size law on `κ ≤ r`: $1 - F(r) = (\kappa / r)^\alpha$. -/
 theorem floeSize_survival_eq {κ α r : ℝ} (hκ : 0 < κ) (hα : 0 < α) (hkr : κ ≤ r) :
     1 - cdf (paretoMeasure κ α) r = (κ / r) ^ α := by
-  rw [TauCeti.Probability.cdf_paretoMeasure_eq hκ hα r, ite_eq_right (not_lt.mpr hkr)]; ring
+  rw [cdf_paretoMeasure_eq hκ hα r, ite_eq_right (not_lt.mpr hkr)]; ring
 /-- Mean of the Pareto floe-size distribution when `1 < α`: $\alpha \kappa / (\alpha - 1)$. -/
 theorem floeSize_mean_eq {κ α : ℝ} (hκ : 0 < κ) (hα : 1 < α) :
     ∫ r : ℝ, r ∂paretoMeasure κ α = α * κ / (α - 1) :=
-  TauCeti.Probability.integral_id_paretoMeasure hκ hα
+  integral_id_paretoMeasure hκ hα
 /-- Second raw moment of the Pareto floe-size law when `2 < α`: $\alpha \kappa^2 / (\alpha - 2)$. -/
 theorem floeSize_sq_moment_eq {κ α : ℝ} (hκ : 0 < κ) (hα : 2 < α) :
     ∫ r : ℝ, r ^ 2 ∂paretoMeasure κ α = α * κ ^ 2 / (α - 2) :=
-  TauCeti.Probability.integral_sq_paretoMeasure hκ hα
+  integral_sq_paretoMeasure hκ hα
 /-- Diameter-to-radius scale equivariance for the Pareto floe-size distribution: if diameter $D$
 follows `paretoMeasure κ α`, then horizontal radius $r = \frac{1}{2} D$ follows
 `paretoMeasure (κ / 2) α`. -/
 theorem floeSize_diameter_to_radius_scaling {κ α : ℝ} (hκ : 0 < κ) (hα : 0 < α) :
     (paretoMeasure κ α).map ((1 / 2 : ℝ) * ·) = paretoMeasure (κ / 2) α := by
-  rw [TauCeti.Probability.paretoMeasure_map_const_mul hκ hα (by positivity), one_div,
-    inv_mul_eq_div]
+  rw [paretoMeasure_map_const_mul hκ hα (by positivity), one_div, inv_mul_eq_div]
 /-- At benchmark Pareto parameters `α = 1`, `κ = 3 / 2`, the density on `3 / 2 ≤ r` reduces to
 `(3 / 2) / r ^ 2`. -/
 theorem floeSizePdf_paperParams_eq {r : ℝ} (hr : 3 / 2 ≤ r) :
@@ -591,11 +594,13 @@ theorem floeSizePdf_paperParams_eq {r : ℝ} (hr : 3 / 2 ≤ r) :
     show (1 : ℝ) + 1 = 2 by norm_num, Real.rpow_one, one_mul, Real.rpow_two]
 /-- At `α = 1`, `κ = 3 / 2`, the untruncated Pareto floe-size law has no finite first moment. -/
 theorem not_integrable_id_floeSize_paperParams : ¬ Integrable id (paretoMeasure (3 / 2) 1) :=
-  TauCeti.Probability.not_integrable_id_paretoMeasure (by norm_num) one_pos le_rfl
+  not_integrable_id_paretoMeasure (by norm_num) one_pos le_rfl
 /-- At `α = 1`, `κ = 3 / 2`, the untruncated Pareto floe-size law has no finite second moment. -/
 theorem not_integrable_sq_floeSize_paperParams :
     ¬ Integrable (fun r : ℝ ↦ r ^ 2) (paretoMeasure (3 / 2) 1) :=
-  TauCeti.Probability.not_integrable_sq_paretoMeasure (by norm_num) one_pos (by norm_num)
+  not_integrable_sq_paretoMeasure (by norm_num) one_pos (by norm_num)
+
+end
 
 /-! ### 3b. Truncated Pareto Floe-Size Distribution (Table 2, r ∈ [1, 10] km) -/
 
@@ -671,14 +676,14 @@ theorem boundedFloeSize_sq_moment_table2 :
   ⟨memLp_id_two_boundedParetoMeasure_one (by norm_num),
     integral_sq_boundedParetoMeasure_one (by norm_num)⟩
 
-/-! ### 4. Floe Thickness Distribution (``) -/
+/-! ### 4. Floe Thickness Distribution (Eq. (2.2)) -/
 
 /-- Gamma floe-thickness density $p(h) = (\Gamma(k) \theta^k)^{-1} h^{k-1} e^{-h/\theta}$ with
 shape $k$ and scale $\theta$. -/
 noncomputable def floeThicknessPdf (k θ h : ℝ) : ℝ :=
   (Real.Gamma k * θ ^ k)⁻¹ * h ^ (k - 1) * Real.exp (-(h / θ))
 theorem floeThicknessPdf_def (k θ h : ℝ) :
-    floeThicknessPdf k θ h = (Real.Gamma k * θ ^ k)⁻¹ * h ^ (k - 1) * Real.exp (-(h / θ)) := rfl
+    floeThicknessPdf k θ h = (Real.Gamma k * θ ^ k)⁻¹ * h ^ (k - 1) * Real.exp (-(h / θ)) := by rfl
 theorem floeThicknessPdf_nonneg {k θ h : ℝ} (hk : 0 < k) (hθ : 0 < θ) (hh : 0 ≤ h) :
     0 ≤ floeThicknessPdf k θ h := by
   rw [floeThicknessPdf_def]; have hG := Real.Gamma_pos_of_pos hk; positivity
@@ -700,11 +705,14 @@ theorem gammaPDFReal_eq_ite_floeThicknessPdf {k θ h : ℝ} (hθ : 0 < θ) :
   · rw [ite_eq_left hh, floeThicknessPdf_eq_gammaPDFReal hθ hh]
   · rw [ite_eq_right hh, gammaPDFReal, ite_eq_right hh]
 
+section
+open TauCeti.Probability
+
 /-- Density representation of `gammaMeasure k θ⁻¹` via `floeThicknessPdf k θ`. -/
 theorem gammaMeasure_eq_withDensity_floeThicknessPdf {k θ : ℝ} (hθ : 0 < θ) :
     gammaMeasure k θ⁻¹ = volume.withDensity
       fun h ↦ ENNReal.ofReal (if 0 ≤ h then floeThicknessPdf k θ h else 0) := by
-  rw [TauCeti.Probability.gammaMeasure_eq_withDensity_ofReal]
+  rw [gammaMeasure_eq_withDensity_ofReal]
   congr 1; ext h; rw [gammaPDFReal_eq_ite_floeThicknessPdf hθ]
 
 /-- For `0 < k` and `0 < θ`, `gammaMeasure k θ⁻¹` is a probability measure. -/
@@ -714,15 +722,17 @@ theorem isProbabilityMeasure_floeThicknessMeasure {k θ : ℝ} (hk : 0 < k) (hθ
 /-- Mean of the Gamma floe-thickness distribution: $k \theta$. -/
 theorem floeThickness_mean_eq {k θ : ℝ} (hk : 0 < k) (hθ : 0 < θ) :
     ∫ h : ℝ, h ∂gammaMeasure k θ⁻¹ = k * θ := by
-  rw [TauCeti.Probability.integral_id_gammaMeasure hk (inv_pos.mpr hθ), div_inv_eq_mul]
+  rw [integral_id_gammaMeasure hk (inv_pos.mpr hθ), div_inv_eq_mul]
 /-- Second raw moment of the Gamma floe-thickness distribution: $k (k + 1) \theta^2$. -/
 theorem floeThickness_secondMoment_eq {k θ : ℝ} (hk : 0 < k) (hθ : 0 < θ) :
     ∫ h : ℝ, h ^ 2 ∂gammaMeasure k θ⁻¹ = k * (k + 1) * θ ^ 2 := by
-  rw [TauCeti.Probability.integral_sq_gammaMeasure hk (inv_pos.mpr hθ), inv_pow, div_inv_eq_mul]
+  rw [integral_sq_gammaMeasure hk (inv_pos.mpr hθ), inv_pow, div_inv_eq_mul]
 /-- Variance of the Gamma floe-thickness distribution: $k \theta^2$. -/
 theorem floeThickness_variance_eq {k θ : ℝ} (hk : 0 < k) (hθ : 0 < θ) :
     variance id (gammaMeasure k θ⁻¹) = k * θ ^ 2 := by
-  rw [TauCeti.Probability.variance_id_gammaMeasure hk (inv_pos.mpr hθ), inv_pow, div_inv_eq_mul]
+  rw [variance_id_gammaMeasure hk (inv_pos.mpr hθ), inv_pow, div_inv_eq_mul]
+
+end
 /-- Mean floe thickness at benchmark Gamma parameters `k = 2`, `θ = 13 / 10`: `26 / 10`. -/
 theorem floeThickness_mean_paperParams :
     ∫ h : ℝ, h ∂gammaMeasure 2 (13 / 10 : ℝ)⁻¹ = 26 / 10 := by

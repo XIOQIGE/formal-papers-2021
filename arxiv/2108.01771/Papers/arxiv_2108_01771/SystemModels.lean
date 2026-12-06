@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin M. Smith and Margaret P. Chapman,
    "On Exponential Utility and Conditional Value-at-Risk as Risk-Averse Performance Criteria",
-   arXiv:2108.01771 (v1, 2021), https://arxiv.org/abs/2108.01771.
+   arXiv:2108.01771 (v2, 2023), https://arxiv.org/abs/2108.01771.
    Original paper copyright (c) 2021 Kevin M. Smith and Margaret P. Chapman, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -80,24 +80,24 @@ safety constraint characterization from Section VI (Figure 12):
 
 ## Source correspondence
 
-* Section IV-A (`\label{sysmodels}`, lines 675–725) & Table II (`\label{paramtemp}`, lines 700–724):
+* Section IV-A (`main.tex` lines 428–469) & Table II (`main.tex` lines 446–469):
   `ThermostaticParams`, `ThermostaticParams.a`, `defaultThermostaticParams`,
   `thermostaticConstraintSet`, `thermostaticDynamics`, `thermostaticCost`,
   `thermostaticCostTranslated`.
-* Section V-A1, Figure 9 caption (`\label{qtgstemperaturesystem}`, line 1024):
+* Section V-A1, Figure 9 caption (`main.tex` line 648):
   `thermostaticShiftedState`, `thermostaticLEQGA`, `thermostaticLEQGB`,
   `thermostaticShiftedState_dynamics`, `thermostaticLEQGCost`.
-* Section IV-B (lines 726–847) & Table III (`\label{tanksysinfo}`, lines 797–834):
+* Section IV-B (`main.tex` lines 471–562) & Table III (`main.tex` lines 517–554):
   `StormwaterParams`, `defaultStormwaterParams`, `qLinRegulator`, `qBarCS₁`, `qBarCS₂`, `qBarStorm`,
-  `qLin₁`, `qLin₂`, `qCSO₁`, `qCSO₂`, `qStorm` (`\eqref{mycso}`), `pumpLow₁`, `pumpLow₂`,
-  `pumpStartup`, `qPump` (`\eqref{qpump1}`), `stormwaterFlow₁`, `stormwaterFlow₂`,
+  `qLin₁`, `qLin₂`, `qCSO₁`, `qCSO₂`, `qStorm` (Eq. (18)), `pumpLow₁`, `pumpLow₂`,
+  `pumpStartup`, `qPump` (Eq. (19a)), `stormwaterFlow₁`, `stormwaterFlow₂`,
   `stormwaterDynamics`, `stormwaterDynamicsUpperClip`, `qCSOTotal`, `stormwaterCost`
-  (`\eqref{mycostswater}`).
-* Section VI, Figure 12 caption (`\label{safesets}`, line 1148):
+  (Eq. (20)).
+* Section VI, Figure 12 caption (`main.tex` line 703):
   `stormwaterConstraintSet`, `stormwaterCost_eq_zero_iff`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators
@@ -107,7 +107,7 @@ namespace Papers.arxiv_2108_01771
 /-! ## Section IV-A: Thermostatic Regulator Model -/
 
 /-- Physical and discretization parameters for the thermostatic room temperature regulator
-(Section IV-A, Table II, `root.tex` lines 700–724). -/
+(Section IV-A, Table II, `main.tex` lines 446–469). -/
 structure ThermostaticParams where
   /-- Temperature shift $b$ ($^\circ\text{C}$, Table II: $32\,^\circ\text{C}$). -/
   b : ℝ
@@ -130,7 +130,7 @@ structure ThermostaticParams where
   /-- Positivity of step duration $\Delta\tau > 0$. -/
   hΔτ : 0 < Δτ
 
-/-- Canonical thermostatic regulator parameters from Table II (`root.tex` lines 708–716):
+/-- Canonical thermostatic regulator parameters from Table II (`main.tex` lines 454–464):
 $b = 32\,^\circ\text{C}$, $C = 2\,\text{kWh}/^\circ\text{C}$, $\eta = 0.7$, $P = 14\,\text{kW}$,
 $R = 2\,^\circ\text{C}/\text{kW}$, $\Delta\tau = 5/60\,\text{h}$, $N = 12$. -/
 noncomputable def defaultThermostaticParams : ThermostaticParams where
@@ -146,14 +146,12 @@ noncomputable def defaultThermostaticParams : ThermostaticParams where
   hΔτ := by norm_num
 
 /-- Time-delay factor $a := \exp(-\Delta\tau / (C R))$ of the thermostatic regulator
-(Section IV-A, Table II, `root.tex` line 708). -/
+(Section IV-A, Table II, `main.tex` line 454). -/
 noncomputable def ThermostaticParams.a (P : ThermostaticParams) : ℝ :=
   Real.exp (-P.Δτ / (P.C * P.R))
 
-@[simp, grind =]
 theorem ThermostaticParams.a_def (P : ThermostaticParams) :
-    P.a = Real.exp (-P.Δτ / (P.C * P.R)) :=
-  rfl
+    P.a = Real.exp (-P.Δτ / (P.C * P.R)) := by rfl
 
 /-- The time-delay factor $a = \exp(-\Delta\tau / (C R))$ is strictly positive. -/
 theorem ThermostaticParams.a_pos (P : ThermostaticParams) : 0 < P.a :=
@@ -170,31 +168,27 @@ theorem ThermostaticParams.one_sub_a_pos (P : ThermostaticParams) : 0 < 1 - P.a 
   sub_pos.mpr P.a_lt_one
 
 /-- Desired temperature soft safety constraint set $K = [20, 21]\,^\circ\text{C}$
-(Section IV-A, `root.tex` lines 690, 712). -/
+(Section IV-A, `main.tex` lines 439, 458). -/
 def thermostaticConstraintSet : Set ℝ :=
   Set.Icc 20 21
 
 @[grind =]
 theorem thermostaticConstraintSet_def :
-    thermostaticConstraintSet = Set.Icc (20 : ℝ) 21 :=
-  rfl
+    thermostaticConstraintSet = Set.Icc (20 : ℝ) 21 := by rfl
 
-@[simp, grind =]
 theorem mem_thermostaticConstraintSet_iff (x : ℝ) :
     x ∈ thermostaticConstraintSet ↔ 20 ≤ x ∧ x ≤ 21 :=
   Iff.rfl
 
 /-- Discrete-time temperature transition dynamics
 $f(x, u, w) = a x + (1 - a)(b - \eta R P u) + w$
-(Section IV-A, `root.tex` line 678). -/
+(Section IV-A, `main.tex` line 430). -/
 noncomputable def thermostaticDynamics (P : ThermostaticParams) (x u w : ℝ) : ℝ :=
   P.a * x + (1 - P.a) * (P.b - P.η * P.R * P.P * u) + w
 
-@[simp, grind =]
 theorem thermostaticDynamics_def (P : ThermostaticParams) (x u w : ℝ) :
     thermostaticDynamics P x u w =
-      P.a * x + (1 - P.a) * (P.b - P.η * P.R * P.P * u) + w :=
-  rfl
+      P.a * x + (1 - P.a) * (P.b - P.η * P.R * P.P * u) + w := by rfl
 
 /-- Joint continuity of the thermostatic regulator dynamics $(x, u, w) \mapsto f(x, u, w)$. -/
 theorem continuous_thermostaticDynamics (P : ThermostaticParams) :
@@ -210,14 +204,12 @@ theorem measurable_thermostaticDynamics (P : ThermostaticParams) :
 
 /-- Stage and terminal temperature deviation cost
 $c(x, u) := c_N(x) := \max\{x - 21, 20 - x\}$ relative to $K = [20, 21]\,^\circ\text{C}$
-(Section IV-A, `root.tex` line 692). -/
+(Section IV-A, `main.tex` line 440). -/
 def thermostaticCost (x : ℝ) : ℝ :=
   max (x - 21) (20 - x)
 
-@[simp, grind =]
 theorem thermostaticCost_def (x : ℝ) :
-    thermostaticCost x = max (x - 21) (20 - x) :=
-  rfl
+    thermostaticCost x = max (x - 21) (20 - x) := by rfl
 
 /-- Continuity of the thermostatic deviation cost $x \mapsto \max\{x - 21, 20 - x\}$. -/
 theorem continuous_thermostaticCost : Continuous thermostaticCost :=
@@ -288,7 +280,7 @@ theorem thermostaticCost_eq_neg_half_iff (x : ℝ) :
 
 /-- The thermostatic deviation cost is non-positive if and only if $x$ lies in the soft safety
 constraint set $K = [20, 21]\,^\circ\text{C}$
-(Section IV-A, `root.tex` lines 671–672, 690–694). -/
+(Section IV-A, `main.tex` lines 426, 439–441). -/
 theorem thermostaticCost_le_zero_iff_mem_constraintSet (x : ℝ) :
     thermostaticCost x ≤ 0 ↔ x ∈ thermostaticConstraintSet := by
   rw [thermostaticCost_def, mem_thermostaticConstraintSet_iff, max_le_iff]
@@ -300,7 +292,7 @@ theorem thermostaticCost_le_zero_iff_mem_constraintSet (x : ℝ) :
 
 /-- The thermostatic deviation cost is strictly negative if and only if $x \in (20, 21)$,
 explaining why cumulative cost $Z$ takes negative values when trajectories remain strictly inside
-the desired temperature interval (Section V-A1, `root.tex` lines 692, 955). -/
+the desired temperature interval (Section V-A1, `main.tex` lines 440, 613–648). -/
 theorem thermostaticCost_lt_zero_iff_mem_Ioo (x : ℝ) :
     thermostaticCost x < 0 ↔ x ∈ Set.Ioo (20 : ℝ) 21 := by
   rw [thermostaticCost_def, Set.mem_Ioo, max_lt_iff]
@@ -324,10 +316,8 @@ $c'(x) := c(x) - \underline{d} = \max\{x - 21, 20 - x\} - (-1/2)$
 noncomputable def thermostaticCostTranslated (x : ℝ) : ℝ :=
   thermostaticCost x - (-1 / 2)
 
-@[simp, grind =]
 theorem thermostaticCostTranslated_def (x : ℝ) :
-    thermostaticCostTranslated x = thermostaticCost x - (-1 / 2) :=
-  rfl
+    thermostaticCostTranslated x = thermostaticCost x - (-1 / 2) := by rfl
 
 /-- The translated thermostatic cost equals the distance $|x - 20.5|$ to the midpoint
 $20.5\,^\circ\text{C}$ of the desired operating interval $K = [20, 21]\,^\circ\text{C}$. -/
@@ -343,42 +333,45 @@ theorem thermostaticCostTranslated_nonneg (x : ℝ) :
   rw [thermostaticCostTranslated_eq_abs]
   exact abs_nonneg _
 
+/-- Unclamped `thermostaticCost x = max (x - 21) (20 - x)` is unbounded above on `ℝ`, explaining
+why Assumption 2's global upper bound requires clamping outside `[xMin, xMax]`
+(such as the Table II grid `[18, 23]`). -/
+theorem not_bddAbove_thermostaticCost : ¬ BddAbove (Set.range thermostaticCost) := by
+  rintro ⟨M, hM⟩
+  have h1 : thermostaticCost (M + 22) ≤ M := hM ⟨M + 22, rfl⟩
+  rw [thermostaticCost_def] at h1
+  linarith [le_max_left (M + 22 - 21) (20 - (M + 22))]
+
 /-! ### LEQG Shifted-State Coordinates and Quadratic Cost (Section V-A1, Figure 9) -/
 
 /-- Shifted state coordinate $\tilde{x}_t := x_t - b$ for the LEQG formulation of the thermostatic
-regulator (Section V-A1, Figure 9 caption, `root.tex` line 1024). -/
+regulator (Section V-A1, Figure 9 caption, `main.tex` line 648). -/
 def ThermostaticParams.thermostaticShiftedState (P : ThermostaticParams) (x : ℝ) : ℝ :=
   x - P.b
 
-@[simp, grind =]
 theorem ThermostaticParams.thermostaticShiftedState_def (P : ThermostaticParams) (x : ℝ) :
-    P.thermostaticShiftedState x = x - P.b :=
-  rfl
+    P.thermostaticShiftedState x = x - P.b := by rfl
 
 /-- State transition scalar $A := a$ in the LEQG shifted-state formulation of the thermostatic
-regulator (Section V-A1, Figure 9 caption, `root.tex` line 1024). -/
+regulator (Section V-A1, Figure 9 caption, `main.tex` line 648). -/
 noncomputable def ThermostaticParams.thermostaticLEQGA (P : ThermostaticParams) : ℝ :=
   P.a
 
-@[simp, grind =]
 theorem ThermostaticParams.thermostaticLEQGA_def (P : ThermostaticParams) :
-    P.thermostaticLEQGA = P.a :=
-  rfl
+    P.thermostaticLEQGA = P.a := by rfl
 
 /-- Control input scalar $B := (a - 1)\eta R P$ in the LEQG shifted-state formulation of the
-thermostatic regulator (Section V-A1, Figure 9 caption, `root.tex` line 1024). -/
+thermostatic regulator (Section V-A1, Figure 9 caption, `main.tex` line 648). -/
 noncomputable def ThermostaticParams.thermostaticLEQGB (P : ThermostaticParams) : ℝ :=
   (P.a - 1) * P.η * P.R * P.P
 
-@[simp, grind =]
 theorem ThermostaticParams.thermostaticLEQGB_def (P : ThermostaticParams) :
-    P.thermostaticLEQGB = (P.a - 1) * P.η * P.R * P.P :=
-  rfl
+    P.thermostaticLEQGB = (P.a - 1) * P.η * P.R * P.P := by rfl
 
 /-- Exact equivalence between the affine room temperature dynamics
 $x_{t+1} = a x_t + (1 - a)(b - \eta R P u_t) + w_t$ and the linear shifted-state LEQG dynamics
 $\tilde{x}_{t+1} = A \tilde{x}_t + B u_t + w_t$ for $\tilde{x}_t = x_t - b$, $A = a$, and
-$B = (a - 1)\eta R P$ (Section V-A1, Figure 9 caption, `root.tex` line 1024). -/
+$B = (a - 1)\eta R P$ (Section V-A1, Figure 9 caption, `main.tex` line 648). -/
 theorem ThermostaticParams.thermostaticShiftedState_dynamics (P : ThermostaticParams)
     (x u w : ℝ) :
     P.thermostaticShiftedState (thermostaticDynamics P x u w) =
@@ -393,16 +386,14 @@ export ThermostaticParams (thermostaticShiftedState thermostaticLEQGA thermostat
 /-- Quadratic cumulative trajectory cost
 $z = \tilde{q} \tilde{x}_N^2 + \sum_{t=0}^{N-1} (\tilde{q} \tilde{x}_t^2 + r u_t^2)$
 in the LEQG specialization of the thermostatic regulator
-(Section V-A1, Figure 9 caption, `root.tex` line 1024). -/
+(Section V-A1, Figure 9 caption, `main.tex` line 648). -/
 def thermostaticLEQGCost (qTilde r : ℝ) (N : ℕ) (xTilde u : ℕ → ℝ) : ℝ :=
   qTilde * (xTilde N) ^ 2 + ∑ t ∈ Finset.range N, (qTilde * (xTilde t) ^ 2 + r * (u t) ^ 2)
 
-@[simp, grind =]
 theorem thermostaticLEQGCost_def (qTilde r : ℝ) (N : ℕ) (xTilde u : ℕ → ℝ) :
     thermostaticLEQGCost qTilde r N xTilde u =
       qTilde * (xTilde N) ^ 2 +
-        ∑ t ∈ Finset.range N, (qTilde * (xTilde t) ^ 2 + r * (u t) ^ 2) :=
-  rfl
+        ∑ t ∈ Finset.range N, (qTilde * (xTilde t) ^ 2 + r * (u t) ^ 2) := by rfl
 
 /-- For non-negative weights $\tilde{q} \ge 0$ and $r \ge 0$ (such as $\tilde{q} = 0.01$ and
 $r = 1$ in Figure 9), the LEQG quadratic realization cost is non-negative. -/
@@ -417,14 +408,12 @@ theorem thermostaticLEQGCost_nonneg {qTilde r : ℝ} (hq : 0 ≤ qTilde) (hr : 0
 
 /-- Thermostatic deviation cost clamped to a bounded operating temperature interval
 $[x_{\min}, x_{\max}]$ (such as the Table II state space domain $[18, 23]\,^\circ\text{C}$,
-`root.tex` line 718). -/
+`main.tex` line 464). -/
 def thermostaticClampedCost (xMin xMax x : ℝ) : ℝ :=
   thermostaticCost (max xMin (min xMax x))
 
-@[simp, grind =]
 theorem thermostaticClampedCost_def (xMin xMax x : ℝ) :
-    thermostaticClampedCost xMin xMax x = thermostaticCost (max xMin (min xMax x)) :=
-  rfl
+    thermostaticClampedCost xMin xMax x = thermostaticCost (max xMin (min xMax x)) := by rfl
 
 /-- On $[x_{\min}, x_{\max}]$, `thermostaticClampedCost` agrees identically with
 `thermostaticCost`. -/
@@ -473,7 +462,7 @@ theorem thermostaticClampedCost_le_max_endpoints {xMin xMax : ℝ} (h : xMin ≤
 
 /-- Concrete `ControlSystemModel` instantiation for the thermostatic regulator with i.i.d.
 disturbance distribution $\mu_W$ and cost clamped outside $[x_{\min}, x_{\max}]$
-(Section IV-A, Table II, `root.tex` lines 675–724). -/
+(Section IV-A, Table II, `main.tex` lines 428–469). -/
 noncomputable def thermostaticControlModel (P : ThermostaticParams) (xMin xMax : ℝ)
     (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] : ControlSystemModel ℝ ℝ ℝ where
   horizon := P.N
@@ -495,14 +484,15 @@ theorem thermostaticControlModel_hasUpperCostBound (P : ThermostaticParams)
     {xMin xMax : ℝ} (h : xMin ≤ xMax) (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] :
     (thermostaticControlModel P xMin xMax μ_W).HasUpperCostBound
       (max (thermostaticCost xMin) (thermostaticCost xMax)) :=
-  ⟨fun x _u ↦ thermostaticClampedCost_le_max_endpoints h x,
-    fun x ↦ thermostaticClampedCost_le_max_endpoints h x⟩
+  (ControlSystemModel.hasUpperCostBound_iff _ _).mpr
+    ⟨fun x _u ↦ thermostaticClampedCost_le_max_endpoints h x,
+      fun x ↦ thermostaticClampedCost_le_max_endpoints h x⟩
 
 /-! ## Section IV-B: Two-Tank Stormwater System Model -/
 
 /-- Physical and discretization parameters for the two-tank stormwater system with automated pump,
 passive storm sewer drain, and linearized combined sewer outlet regulators
-(Section IV-B, Table III, `root.tex` lines 797–834). -/
+(Section IV-B, Table III, `main.tex` lines 517–554). -/
 structure StormwaterParams where
   /-- Surface area $a_1$ of tank 1 ($\text{ft}^2$, Table III: $30000$). -/
   a₁ : ℝ
@@ -577,7 +567,7 @@ structure StormwaterParams where
   /-- Positivity of storm sewer outlet radius $r_{\mathrm{s}} > 0$. -/
   hrS : 0 < rS
 
-/-- Canonical stormwater system parameters from Table III (`root.tex` lines 805–828), with step
+/-- Canonical stormwater system parameters from Table III (`main.tex` lines 525–548), with step
 duration $\Delta\tau = 5\,\text{min} = 300\,\text{s}$ expressed in seconds to match flow rates in
 $\text{cfs}$ ($\text{ft}^3/\text{s}$). -/
 noncomputable def defaultStormwaterParams : StormwaterParams where
@@ -623,15 +613,13 @@ noncomputable def defaultStormwaterParams : StormwaterParams where
 /-- Maximum combined sewer outflow rate
 $\overline{q}_{\mathrm{cs}, 1} := c_{\mathrm{d}} \tilde{\pi} r_{\mathrm{cs}, 1}^2
 \sqrt{2 \tilde{g} (\overline{k}_1 - z_{\mathrm{cs}, 1})}$ from a single CS outlet in tank 1
-(Section IV-B, `root.tex` line 758). -/
+(Section IV-B, `main.tex` line 489). -/
 noncomputable def StormwaterParams.qBarCS₁ (P : StormwaterParams) : ℝ :=
   P.cd * P.piTilde * P.rCS₁ ^ 2 * Real.sqrt (2 * P.gTilde * (P.kBar₁ - P.zCS₁))
 
-@[simp, grind =]
 theorem StormwaterParams.qBarCS₁_def (P : StormwaterParams) :
     P.qBarCS₁ =
-      P.cd * P.piTilde * P.rCS₁ ^ 2 * Real.sqrt (2 * P.gTilde * (P.kBar₁ - P.zCS₁)) :=
-  rfl
+      P.cd * P.piTilde * P.rCS₁ ^ 2 * Real.sqrt (2 * P.gTilde * (P.kBar₁ - P.zCS₁)) := by rfl
 
 /-- Strict positivity of tank 1's maximum single-outlet CS flow rate
 $\overline{q}_{\mathrm{cs}, 1}$. -/
@@ -647,15 +635,13 @@ theorem StormwaterParams.qBarCS₁_pos (P : StormwaterParams) : 0 < P.qBarCS₁ 
 /-- Maximum combined sewer outflow rate
 $\overline{q}_{\mathrm{cs}, 2} := c_{\mathrm{d}} \tilde{\pi} r_{\mathrm{cs}, 2}^2
 \sqrt{2 \tilde{g} (\overline{k}_2 - z_{\mathrm{cs}, 2})}$ from a single CS outlet in tank 2
-(Section IV-B, `root.tex` line 758). -/
+(Section IV-B, `main.tex` line 489). -/
 noncomputable def StormwaterParams.qBarCS₂ (P : StormwaterParams) : ℝ :=
   P.cd * P.piTilde * P.rCS₂ ^ 2 * Real.sqrt (2 * P.gTilde * (P.kBar₂ - P.zCS₂))
 
-@[simp, grind =]
 theorem StormwaterParams.qBarCS₂_def (P : StormwaterParams) :
     P.qBarCS₂ =
-      P.cd * P.piTilde * P.rCS₂ ^ 2 * Real.sqrt (2 * P.gTilde * (P.kBar₂ - P.zCS₂)) :=
-  rfl
+      P.cd * P.piTilde * P.rCS₂ ^ 2 * Real.sqrt (2 * P.gTilde * (P.kBar₂ - P.zCS₂)) := by rfl
 
 /-- Strict positivity of tank 2's maximum single-outlet CS flow rate
 $\overline{q}_{\mathrm{cs}, 2}$. -/
@@ -671,15 +657,13 @@ theorem StormwaterParams.qBarCS₂_pos (P : StormwaterParams) : 0 < P.qBarCS₂ 
 /-- Maximum storm sewer outflow rate
 $\overline{q}_{\mathrm{s}} := c_{\mathrm{d}} \tilde{\pi} r_{\mathrm{s}}^2
 \sqrt{2 \tilde{g} (\overline{k}_2 - z_{\mathrm{s}})}$ from tank 2
-(Section IV-B, `root.tex` line 789). -/
+(Section IV-B, `main.tex` line 513). -/
 noncomputable def StormwaterParams.qBarStorm (P : StormwaterParams) : ℝ :=
   P.cd * P.piTilde * P.rS ^ 2 * Real.sqrt (2 * P.gTilde * (P.kBar₂ - P.zS))
 
-@[simp, grind =]
 theorem StormwaterParams.qBarStorm_def (P : StormwaterParams) :
     P.qBarStorm =
-      P.cd * P.piTilde * P.rS ^ 2 * Real.sqrt (2 * P.gTilde * (P.kBar₂ - P.zS)) :=
-  rfl
+      P.cd * P.piTilde * P.rS ^ 2 * Real.sqrt (2 * P.gTilde * (P.kBar₂ - P.zS)) := by rfl
 
 /-- Strict positivity of tank 2's maximum storm sewer outflow rate $\overline{q}_{\mathrm{s}}$. -/
 theorem StormwaterParams.qBarStorm_pos (P : StormwaterParams) : 0 < P.qBarStorm := by
@@ -694,15 +678,13 @@ theorem StormwaterParams.qBarStorm_pos (P : StormwaterParams) : 0 < P.qBarStorm 
 /-- Linearized outlet flow regulator profile
 $q_{\mathrm{lin}}(x) := \overline{q} - \frac{\overline{q}}{\overline{k} - z_{\mathrm{out}}}
 \min\{\overline{k} - x, \overline{k} - z_{\mathrm{out}}\}$
-(Section IV-B, eq. (14) and line 784, `root.tex` lines 755, 784). -/
+(Section IV-B, Eq. (18) & line 512, `main.tex` lines 487, 512). -/
 noncomputable def qLinRegulator (qBar kBar z_out x : ℝ) : ℝ :=
   qBar - (qBar / (kBar - z_out)) * min (kBar - x) (kBar - z_out)
 
-@[simp, grind =]
 theorem qLinRegulator_def (qBar kBar z_out x : ℝ) :
     qLinRegulator qBar kBar z_out x =
-      qBar - (qBar / (kBar - z_out)) * min (kBar - x) (kBar - z_out) :=
-  rfl
+      qBar - (qBar / (kBar - z_out)) * min (kBar - x) (kBar - z_out) := by rfl
 
 /-- Fundamental rectifier representation of the linearized outlet regulator: when
 $z_{\mathrm{out}} < \overline{k}$,
@@ -777,67 +759,57 @@ theorem qLinRegulator_le_qBar {qBar kBar z_out x : ℝ} (hq : 0 ≤ qBar) (hz : 
   exact (monotone_qLinRegulator hq hz hx).trans_eq h_at_kBar
 
 /-- Single-outlet linearized CS regulator outflow $q_{\mathrm{lin}, 1}(x_1)$ in tank 1
-(Section IV-B, eq. (14b), `root.tex` line 755). -/
+(Section IV-B, Eq. (18), `main.tex` line 487). -/
 noncomputable def StormwaterParams.qLin₁ (P : StormwaterParams) (x₁ : ℝ) : ℝ :=
   qLinRegulator P.qBarCS₁ P.kBar₁ P.zCS₁ x₁
 
-@[simp, grind =]
 theorem StormwaterParams.qLin₁_def (P : StormwaterParams) (x₁ : ℝ) :
-    P.qLin₁ x₁ = qLinRegulator P.qBarCS₁ P.kBar₁ P.zCS₁ x₁ :=
-  rfl
+    P.qLin₁ x₁ = qLinRegulator P.qBarCS₁ P.kBar₁ P.zCS₁ x₁ := by rfl
 
 /-- Single-outlet linearized CS regulator outflow $q_{\mathrm{lin}, 2}(x_2)$ in tank 2
-(Section IV-B, eq. (14b), `root.tex` line 755). -/
+(Section IV-B, Eq. (18), `main.tex` line 487). -/
 noncomputable def StormwaterParams.qLin₂ (P : StormwaterParams) (x₂ : ℝ) : ℝ :=
   qLinRegulator P.qBarCS₂ P.kBar₂ P.zCS₂ x₂
 
-@[simp, grind =]
 theorem StormwaterParams.qLin₂_def (P : StormwaterParams) (x₂ : ℝ) :
-    P.qLin₂ x₂ = qLinRegulator P.qBarCS₂ P.kBar₂ P.zCS₂ x₂ :=
-  rfl
+    P.qLin₂ x₂ = qLinRegulator P.qBarCS₂ P.kBar₂ P.zCS₂ x₂ := by rfl
 
 /-- Total combined sewer outflow rate
 $q_{\mathrm{cso}, 1}(x_1) := q_{\mathrm{lin}, 1}(x_1) \cdot \mathrm{N}_{\mathrm{cs}, 1}$ from tank 1
-(Section IV-B, eq. (14a), `root.tex` line 754). -/
+(Section IV-B, Eq. (18), `main.tex` line 486). -/
 noncomputable def StormwaterParams.qCSO₁ (P : StormwaterParams) (x₁ : ℝ) : ℝ :=
   P.qLin₁ x₁ * (P.nCS₁ : ℝ)
 
-@[simp, grind =]
 theorem StormwaterParams.qCSO₁_def (P : StormwaterParams) (x₁ : ℝ) :
-    P.qCSO₁ x₁ = P.qLin₁ x₁ * (P.nCS₁ : ℝ) :=
-  rfl
+    P.qCSO₁ x₁ = P.qLin₁ x₁ * (P.nCS₁ : ℝ) := by rfl
 
 /-- Total combined sewer outflow rate
 $q_{\mathrm{cso}, 2}(x_2) := q_{\mathrm{lin}, 2}(x_2) \cdot \mathrm{N}_{\mathrm{cs}, 2}$ from tank 2
-(Section IV-B, eq. (14a), `root.tex` line 754). -/
+(Section IV-B, Eq. (18), `main.tex` line 486). -/
 noncomputable def StormwaterParams.qCSO₂ (P : StormwaterParams) (x₂ : ℝ) : ℝ :=
   P.qLin₂ x₂ * (P.nCS₂ : ℝ)
 
-@[simp, grind =]
 theorem StormwaterParams.qCSO₂_def (P : StormwaterParams) (x₂ : ℝ) :
-    P.qCSO₂ x₂ = P.qLin₂ x₂ * (P.nCS₂ : ℝ) :=
-  rfl
+    P.qCSO₂ x₂ = P.qLin₂ x₂ * (P.nCS₂ : ℝ) := by rfl
 
 /-- Passive storm sewer outflow rate
 $q_{\mathrm{storm}}(x_2) := \overline{q}_{\mathrm{s}} -
 \frac{\overline{q}_{\mathrm{s}}}{\overline{k}_2 - z_{\mathrm{s}}}
 \min\{\overline{k}_2 - x_2, \overline{k}_2 - z_{\mathrm{s}}\}$ from tank 2
-(Section IV-B, `root.tex` line 784). -/
+(Section IV-B, `main.tex` line 512). -/
 noncomputable def StormwaterParams.qStorm (P : StormwaterParams) (x₂ : ℝ) : ℝ :=
   qLinRegulator P.qBarStorm P.kBar₂ P.zS x₂
 
-@[simp, grind =]
 theorem StormwaterParams.qStorm_def (P : StormwaterParams) (x₂ : ℝ) :
-    P.qStorm x₂ = qLinRegulator P.qBarStorm P.kBar₂ P.zS x₂ :=
-  rfl
+    P.qStorm x₂ = qLinRegulator P.qBarStorm P.kBar₂ P.zS x₂ := by rfl
 
 /-- Continuity of tank 1 single-outlet linearized CS regulator outflow `P.qLin₁`. -/
 theorem StormwaterParams.continuous_qLin₁ (P : StormwaterParams) : Continuous P.qLin₁ :=
-  continuous_qLinRegulator _ _ _
+  continuous_qLinRegulator P.qBarCS₁ P.kBar₁ P.zCS₁
 
 /-- Continuity of tank 2 single-outlet linearized CS regulator outflow `P.qLin₂`. -/
 theorem StormwaterParams.continuous_qLin₂ (P : StormwaterParams) : Continuous P.qLin₂ :=
-  continuous_qLinRegulator _ _ _
+  continuous_qLinRegulator P.qBarCS₂ P.kBar₂ P.zCS₂
 
 /-- Continuity of tank 1 total combined sewer outflow `P.qCSO₁`. -/
 theorem StormwaterParams.continuous_qCSO₁ (P : StormwaterParams) : Continuous P.qCSO₁ :=
@@ -849,7 +821,7 @@ theorem StormwaterParams.continuous_qCSO₂ (P : StormwaterParams) : Continuous 
 
 /-- Continuity of tank 2 storm sewer outflow `P.qStorm`. -/
 theorem StormwaterParams.continuous_qStorm (P : StormwaterParams) : Continuous P.qStorm :=
-  continuous_qLinRegulator _ _ _
+  continuous_qLinRegulator P.qBarStorm P.kBar₂ P.zS
 
 /-- Monotonicity of tank 1 single-outlet linearized CS outflow `P.qLin₁`. -/
 theorem StormwaterParams.monotone_qLin₁ (P : StormwaterParams) : Monotone P.qLin₁ :=
@@ -942,29 +914,25 @@ theorem StormwaterParams.qCSO₂_le_max (P : StormwaterParams) {x₂ : ℝ} (hx�
     P.qCSO₂ x₂ ≤ P.qBarCS₂ * (P.nCS₂ : ℝ) :=
   mul_le_mul_of_nonneg_right (P.qLin₂_le_qBarCS₂ hx₂) (Nat.cast_nonneg _)
 
-/-! ### Pump Flow Rate with Continuous Start-Up Phase (`\eqref{qpump1}`) -/
+/-! ### Pump Flow Rate with Continuous Start-Up Phase (Eq. (19a)) -/
 
 /-- Tank 1 low-water cut-off condition $\mathcal{I}_1(x_1, u) := (x_1 < z_{\mathrm{p}} - \epsilon)
 \land (u < 0)$ when pumping from tank 1 to tank 2
-(Section IV-B, eq. (15b), `root.tex` line 775). -/
+(Section IV-B, Eq. (19b), `main.tex` line 506). -/
 def StormwaterParams.pumpLow₁ (P : StormwaterParams) (x₁ u : ℝ) : Prop :=
   x₁ < P.zP - P.ε ∧ u < 0
 
-@[simp, grind =]
 theorem StormwaterParams.pumpLow₁_iff (P : StormwaterParams) (x₁ u : ℝ) :
-    P.pumpLow₁ x₁ u ↔ x₁ < P.zP - P.ε ∧ u < 0 :=
-  Iff.rfl
+    P.pumpLow₁ x₁ u ↔ x₁ < P.zP - P.ε ∧ u < 0 := by rfl
 
 /-- Tank 2 low-water cut-off condition $\mathcal{I}_2(x_2, u) := (x_2 < z_{\mathrm{p}} - \epsilon)
 \land (u \ge 0)$ when pumping from tank 2 to tank 1
-(Section IV-B, eq. (15b), `root.tex` line 776). -/
+(Section IV-B, Eq. (19b), `main.tex` line 507). -/
 def StormwaterParams.pumpLow₂ (P : StormwaterParams) (x₂ u : ℝ) : Prop :=
   x₂ < P.zP - P.ε ∧ 0 ≤ u
 
-@[simp, grind =]
 theorem StormwaterParams.pumpLow₂_iff (P : StormwaterParams) (x₂ u : ℝ) :
-    P.pumpLow₂ x₂ u ↔ x₂ < P.zP - P.ε ∧ 0 ≤ u :=
-  Iff.rfl
+    P.pumpLow₂ x₂ u ↔ x₂ < P.zP - P.ε ∧ 0 ≤ u := by rfl
 
 noncomputable instance StormwaterParams.instDecidablePumpLow₁ (P : StormwaterParams)
     (x₁ u : ℝ) : Decidable (P.pumpLow₁ x₁ u) :=
@@ -977,17 +945,15 @@ noncomputable instance StormwaterParams.instDecidablePumpLow₂ (P : StormwaterP
 /-- Pump start-up phase function
 $\ell(x_i, u) :=
 \frac{u \cdot \overline{q}_{\mathrm{p}}}{2\epsilon} (x_i + \epsilon - z_{\mathrm{p}})$
-(Section IV-B, `root.tex` line 778). -/
+(Section IV-B, `main.tex` line 509). -/
 noncomputable def StormwaterParams.pumpStartup (P : StormwaterParams) (x_i u : ℝ) : ℝ :=
   (u * P.qBarP / (2 * P.ε)) * (x_i + P.ε - P.zP)
 
-@[simp, grind =]
 theorem StormwaterParams.pumpStartup_def (P : StormwaterParams) (x_i u : ℝ) :
-    P.pumpStartup x_i u = (u * P.qBarP / (2 * P.ε)) * (x_i + P.ε - P.zP) :=
-  rfl
+    P.pumpStartup x_i u = (u * P.qBarP / (2 * P.ε)) * (x_i + P.ε - P.zP) := by rfl
 
 /-- Bidirectional pump flow rate $q_{\mathrm{pump}}(x, u)$ between tank 1 and tank 2
-(Section IV-B, eq. (15a), `root.tex` lines 768–772). -/
+(Section IV-B, Eq. (19a), `main.tex` lines 499–503). -/
 noncomputable def StormwaterParams.qPump (P : StormwaterParams) (x : ℝ × ℝ) (u : ℝ) : ℝ :=
   if P.pumpLow₁ x.1 u ∨ P.pumpLow₂ x.2 u then 0
   else if x.1 ∈ Set.Icc (P.zP - P.ε) (P.zP + P.ε) ∧ u < 0 then P.pumpStartup x.1 u
@@ -1000,8 +966,7 @@ theorem StormwaterParams.qPump_def (P : StormwaterParams) (x : ℝ × ℝ) (u : 
       if P.pumpLow₁ x.1 u ∨ P.pumpLow₂ x.2 u then 0
       else if x.1 ∈ Set.Icc (P.zP - P.ε) (P.zP + P.ε) ∧ u < 0 then P.pumpStartup x.1 u
       else if x.2 ∈ Set.Icc (P.zP - P.ε) (P.zP + P.ε) ∧ 0 ≤ u then P.pumpStartup x.2 u
-      else u * P.qBarP :=
-  rfl
+      else u * P.qBarP := by rfl
 
 /-- Normalized start-up ramp factor
 $\mathrm{clamp}_{[0, 1]}\!\big(\frac{x_i + \epsilon - z_{\mathrm{p}}}{2\epsilon}\big) =
@@ -1009,26 +974,26 @@ $\mathrm{clamp}_{[0, 1]}\!\big(\frac{x_i + \epsilon - z_{\mathrm{p}}}{2\epsilon}
 noncomputable def StormwaterParams.pumpRamp (P : StormwaterParams) (x_i : ℝ) : ℝ :=
   max 0 (min 1 ((x_i + P.ε - P.zP) / (2 * P.ε)))
 
-@[simp, grind =]
 theorem StormwaterParams.pumpRamp_def (P : StormwaterParams) (x_i : ℝ) :
-    P.pumpRamp x_i = max 0 (min 1 ((x_i + P.ε - P.zP) / (2 * P.ε))) :=
-  rfl
+    P.pumpRamp x_i = max 0 (min 1 ((x_i + P.ε - P.zP) / (2 * P.ε))) := by rfl
 
 /-- Continuity of the normalized pump start-up ramp `P.pumpRamp`. -/
 theorem StormwaterParams.continuous_pumpRamp (P : StormwaterParams) :
     Continuous P.pumpRamp := by
-  unfold pumpRamp
+  simp only [funext P.pumpRamp_def]
   fun_prop
 
 /-- The normalized pump ramp factor takes values in $[0, 1]$. -/
 theorem StormwaterParams.pumpRamp_nonneg (P : StormwaterParams) (x_i : ℝ) :
-    0 ≤ P.pumpRamp x_i :=
-  le_max_left 0 _
+    0 ≤ P.pumpRamp x_i := by
+  rw [P.pumpRamp_def]
+  exact le_max_left 0 _
 
 /-- The normalized pump ramp factor is bounded above by $1$. -/
 theorem StormwaterParams.pumpRamp_le_one (P : StormwaterParams) (x_i : ℝ) :
-    P.pumpRamp x_i ≤ 1 :=
-  max_le zero_le_one (min_le_left 1 _)
+    P.pumpRamp x_i ≤ 1 := by
+  rw [P.pumpRamp_def]
+  exact max_le zero_le_one (min_le_left 1 _)
 
 /-- Below the threshold $x_i < z_{\mathrm{p}} - \epsilon$, `P.pumpRamp x_i = 0`. -/
 theorem StormwaterParams.pumpRamp_of_lt (P : StormwaterParams) {x_i : ℝ}
@@ -1113,7 +1078,7 @@ theorem StormwaterParams.qPump_of_nonneg (P : StormwaterParams) (x : ℝ × ℝ)
 
 /-- Global closed-form clamp representation of the bidirectional pump flow rate
 $q_{\mathrm{pump}}(x, u)$ across all $(x, u) \in \mathbb{R}^2 \times \mathbb{R}$
-(Section IV-B, eq. (15), `root.tex` lines 768–782). -/
+(Section IV-B, Eq. (19a), `main.tex` lines 499–509). -/
 theorem StormwaterParams.qPump_eq_clamp (P : StormwaterParams) (x : ℝ × ℝ) (u : ℝ) :
     P.qPump x u =
       min u 0 * P.qBarP * max 0 (min 1 ((x.1 + P.ε - P.zP) / (2 * P.ε))) +
@@ -1125,7 +1090,7 @@ theorem StormwaterParams.qPump_eq_clamp (P : StormwaterParams) (x : ℝ × ℝ) 
     ring
 
 /-- Joint continuity of the pump flow rate $(x, u) \mapsto q_{\mathrm{pump}}(x, u)$ on
-$\mathbb{R}^2 \times \mathbb{R}$ (Section IV-B, `root.tex` line 766). -/
+$\mathbb{R}^2 \times \mathbb{R}$ (Section IV-B, `main.tex` line 497). -/
 theorem StormwaterParams.continuous_qPump (P : StormwaterParams) :
     Continuous (fun p : (ℝ × ℝ) × ℝ ↦ P.qPump p.1 p.2) := by
   have h_eq : (fun p : (ℝ × ℝ) × ℝ ↦ P.qPump p.1 p.2) =
@@ -1158,30 +1123,26 @@ theorem StormwaterParams.abs_qPump_le (P : StormwaterParams) (x : ℝ × ℝ) (u
 
 /-- Net rate of change of water level in tank 1:
 $F_1(x, u, w) := (w - q_{\mathrm{cso}, 1}(x_1) + q_{\mathrm{pump}}(x, u)) / a_1$
-(Section IV-B, eq. (13a), `root.tex` line 742). -/
+(Section IV-B, Eq. (17a), `main.tex` line 479). -/
 noncomputable def StormwaterParams.stormwaterFlow₁ (P : StormwaterParams)
     (x : ℝ × ℝ) (u w : ℝ) : ℝ :=
   (w - P.qCSO₁ x.1 + P.qPump x u) / P.a₁
 
-@[simp, grind =]
 theorem StormwaterParams.stormwaterFlow₁_def (P : StormwaterParams)
     (x : ℝ × ℝ) (u w : ℝ) :
-    P.stormwaterFlow₁ x u w = (w - P.qCSO₁ x.1 + P.qPump x u) / P.a₁ :=
-  rfl
+    P.stormwaterFlow₁ x u w = (w - P.qCSO₁ x.1 + P.qPump x u) / P.a₁ := by rfl
 
 /-- Net rate of change of water level in tank 2:
 $F_2(x, u, w) := (w - q_{\mathrm{cso}, 2}(x_2) - q_{\mathrm{pump}}(x, u) -
 q_{\mathrm{storm}}(x_2)) / a_2$
-(Section IV-B, eq. (13b), `root.tex` line 743). -/
+(Section IV-B, Eq. (17b), `main.tex` line 480). -/
 noncomputable def StormwaterParams.stormwaterFlow₂ (P : StormwaterParams)
     (x : ℝ × ℝ) (u w : ℝ) : ℝ :=
   (w - P.qCSO₂ x.2 - P.qPump x u - P.qStorm x.2) / P.a₂
 
-@[simp, grind =]
 theorem StormwaterParams.stormwaterFlow₂_def (P : StormwaterParams)
     (x : ℝ × ℝ) (u w : ℝ) :
-    P.stormwaterFlow₂ x u w = (w - P.qCSO₂ x.2 - P.qPump x u - P.qStorm x.2) / P.a₂ :=
-  rfl
+    P.stormwaterFlow₂ x u w = (w - P.qCSO₂ x.2 - P.qPump x u - P.qStorm x.2) / P.a₂ := by rfl
 
 /-- Joint continuity of `stormwaterFlow₁`. -/
 theorem StormwaterParams.continuous_stormwaterFlow₁ (P : StormwaterParams) :
@@ -1209,35 +1170,31 @@ theorem StormwaterParams.continuous_stormwaterFlow₂ (P : StormwaterParams) :
 
 /-- Two-tank stormwater Euler transition dynamics clipped to the physical tank capacity box
 $[0, \overline{k}_1] \times [0, \overline{k}_2]$
-(Section IV-B, `root.tex` lines 735–738). -/
+(Section IV-B, `main.tex` lines 475–476). -/
 noncomputable def StormwaterParams.stormwaterDynamics (P : StormwaterParams)
     (x : ℝ × ℝ) (u w : ℝ) : ℝ × ℝ :=
   (min P.kBar₁ (max 0 (x.1 + P.stormwaterFlow₁ x u w * P.Δτ)),
    min P.kBar₂ (max 0 (x.2 + P.stormwaterFlow₂ x u w * P.Δτ)))
 
-@[simp, grind =]
 theorem StormwaterParams.stormwaterDynamics_def (P : StormwaterParams)
     (x : ℝ × ℝ) (u w : ℝ) :
     P.stormwaterDynamics x u w =
       (min P.kBar₁ (max 0 (x.1 + P.stormwaterFlow₁ x u w * P.Δτ)),
-       min P.kBar₂ (max 0 (x.2 + P.stormwaterFlow₂ x u w * P.Δτ))) :=
-  rfl
+       min P.kBar₂ (max 0 (x.2 + P.stormwaterFlow₂ x u w * P.Δτ))) := by rfl
 
 /-- Two-tank stormwater Euler transition dynamics with upper-capacity clipping
 $x_{t+1, i} = \min\{\overline{k}_i, x_{t, i} + F_i(x_t, u_t, w_t) \Delta\tau\}$
-(Section IV-B, `root.tex` lines 735–737). -/
+(Section IV-B, `main.tex` lines 475–476). -/
 noncomputable def StormwaterParams.stormwaterDynamicsUpperClip (P : StormwaterParams)
     (x : ℝ × ℝ) (u w : ℝ) : ℝ × ℝ :=
   (min P.kBar₁ (x.1 + P.stormwaterFlow₁ x u w * P.Δτ),
    min P.kBar₂ (x.2 + P.stormwaterFlow₂ x u w * P.Δτ))
 
-@[simp, grind =]
 theorem StormwaterParams.stormwaterDynamicsUpperClip_def (P : StormwaterParams)
     (x : ℝ × ℝ) (u w : ℝ) :
     P.stormwaterDynamicsUpperClip x u w =
       (min P.kBar₁ (x.1 + P.stormwaterFlow₁ x u w * P.Δτ),
-       min P.kBar₂ (x.2 + P.stormwaterFlow₂ x u w * P.Δτ)) :=
-  rfl
+       min P.kBar₂ (x.2 + P.stormwaterFlow₂ x u w * P.Δτ)) := by rfl
 
 /-- When the Euler step remains non-negative in both tanks, `stormwaterDynamics` and
 `stormwaterDynamicsUpperClip` coincide. -/
@@ -1246,7 +1203,8 @@ theorem StormwaterParams.stormwaterDynamics_eq_upperClip_of_nonneg (P : Stormwat
     (h₁ : 0 ≤ x.1 + P.stormwaterFlow₁ x u w * P.Δτ)
     (h₂ : 0 ≤ x.2 + P.stormwaterFlow₂ x u w * P.Δτ) :
     P.stormwaterDynamics x u w = P.stormwaterDynamicsUpperClip x u w := by
-  rw [stormwaterDynamics_def, stormwaterDynamicsUpperClip_def, max_eq_right h₁, max_eq_right h₂]
+  rw [P.stormwaterDynamics_def, P.stormwaterDynamicsUpperClip_def, max_eq_right h₁,
+    max_eq_right h₂]
 
 /-- Joint continuity of `stormwaterDynamics`. -/
 theorem StormwaterParams.continuous_stormwaterDynamics (P : StormwaterParams) :
@@ -1300,14 +1258,12 @@ theorem StormwaterParams.stormwaterDynamics_mem_box (P : StormwaterParams)
 
 /-- Total combined sewer discharge rate
 $q_{\mathrm{cso}}(x) := q_{\mathrm{cso}, 1}(x_1) + q_{\mathrm{cso}, 2}(x_2)$ ($\text{cfs}$)
-(Section IV-B, `root.tex` line 843). -/
+(Section IV-B, `main.tex` line 561). -/
 noncomputable def StormwaterParams.qCSOTotal (P : StormwaterParams) (x : ℝ × ℝ) : ℝ :=
   P.qCSO₁ x.1 + P.qCSO₂ x.2
 
-@[simp, grind =]
 theorem StormwaterParams.qCSOTotal_def (P : StormwaterParams) (x : ℝ × ℝ) :
-    P.qCSOTotal x = P.qCSO₁ x.1 + P.qCSO₂ x.2 :=
-  rfl
+    P.qCSOTotal x = P.qCSO₁ x.1 + P.qCSO₂ x.2 := by rfl
 
 /-- Continuity of total combined sewer discharge rate $q_{\mathrm{cso}}$. -/
 theorem StormwaterParams.continuous_qCSOTotal (P : StormwaterParams) :
@@ -1321,14 +1277,12 @@ theorem StormwaterParams.qCSOTotal_nonneg (P : StormwaterParams) (x : ℝ × ℝ
 
 /-- Stage and terminal combined sewer overflow volume cost
 $c(x, u) = c_N(x) := q_{\mathrm{cso}}(x) \cdot \Delta\tau \cdot 0.01$
-in hundreds of cubic feet (Section IV-B, eq. (16), `root.tex` line 839). -/
+in hundreds of cubic feet (Section IV-B, Eq. (20), `main.tex` line 557). -/
 noncomputable def StormwaterParams.stormwaterCost (P : StormwaterParams) (x : ℝ × ℝ) : ℝ :=
   P.qCSOTotal x * P.Δτ * (1 / 100)
 
-@[simp, grind =]
 theorem StormwaterParams.stormwaterCost_def (P : StormwaterParams) (x : ℝ × ℝ) :
-    P.stormwaterCost x = P.qCSOTotal x * P.Δτ * (1 / 100) :=
-  rfl
+    P.stormwaterCost x = P.qCSOTotal x * P.Δτ * (1 / 100) := by rfl
 
 /-- Continuity of the stormwater CSO volume cost $x \mapsto c(x)$. -/
 theorem StormwaterParams.continuous_stormwaterCost (P : StormwaterParams) :
@@ -1341,25 +1295,23 @@ theorem StormwaterParams.measurable_stormwaterCost (P : StormwaterParams) :
   P.continuous_stormwaterCost.measurable
 
 /-- The stormwater CSO volume cost is non-negative everywhere on $\mathbb{R}^2$
-($\underline{d} = 0$, Section V-A2, `root.tex` line 1040). -/
+($\underline{d} = 0$, Section V-B, `main.tex` line 657). -/
 theorem StormwaterParams.stormwaterCost_nonneg (P : StormwaterParams) (x : ℝ × ℝ) :
     0 ≤ P.stormwaterCost x :=
   mul_nonneg (mul_nonneg (P.qCSOTotal_nonneg x) (le_of_lt P.hΔτ)) (by norm_num)
 
 /-- Soft safety constraint set $K := \{x \in \mathbb{R}^2 : x_1 \le z_{\mathrm{cs}, 1} \land
 x_2 \le z_{\mathrm{cs}, 2}\}$ of water levels that do not cause combined sewer discharge
-(Section IV, line 671; Section VI, Figure 12 caption, `root.tex` line 1148). -/
+(Section IV, line 426; Section VI, Fig. 12, `main.tex` line 703). -/
 def StormwaterParams.stormwaterConstraintSet (P : StormwaterParams) : Set (ℝ × ℝ) :=
   {x : ℝ × ℝ | x.1 ≤ P.zCS₁ ∧ x.2 ≤ P.zCS₂}
 
-@[simp, grind =]
 theorem StormwaterParams.mem_stormwaterConstraintSet_iff (P : StormwaterParams) (x : ℝ × ℝ) :
-    x ∈ P.stormwaterConstraintSet ↔ x.1 ≤ P.zCS₁ ∧ x.2 ≤ P.zCS₂ :=
-  Iff.rfl
+    x ∈ P.stormwaterConstraintSet ↔ x.1 ≤ P.zCS₁ ∧ x.2 ≤ P.zCS₂ := by rfl
 
 /-- The stormwater CSO cost vanishes if and only if both tank water levels are at or below their
 combined sewer outlet elevations $x_1 \le z_{\mathrm{cs}, 1}$ and $x_2 \le z_{\mathrm{cs}, 2}$
-(Section VI, Figure 12 caption, `root.tex` line 1148). -/
+(Section VI, Figure 12 caption, `main.tex` line 703). -/
 theorem StormwaterParams.stormwaterCost_eq_zero_iff (P : StormwaterParams) (x : ℝ × ℝ) :
     P.stormwaterCost x = 0 ↔ x.1 ≤ P.zCS₁ ∧ x.2 ≤ P.zCS₂ := by
   rw [stormwaterCost_def, qCSOTotal_def]
@@ -1377,11 +1329,9 @@ on the tank capacity box $x_1 \le \overline{k}_1, x_2 \le \overline{k}_2$. -/
 noncomputable def StormwaterParams.maxStormwaterCost (P : StormwaterParams) : ℝ :=
   (P.qBarCS₁ * (P.nCS₁ : ℝ) + P.qBarCS₂ * (P.nCS₂ : ℝ)) * P.Δτ * (1 / 100)
 
-@[simp, grind =]
 theorem StormwaterParams.maxStormwaterCost_def (P : StormwaterParams) :
     P.maxStormwaterCost =
-      (P.qBarCS₁ * (P.nCS₁ : ℝ) + P.qBarCS₂ * (P.nCS₂ : ℝ)) * P.Δτ * (1 / 100) :=
-  rfl
+      (P.qBarCS₁ * (P.nCS₁ : ℝ) + P.qBarCS₂ * (P.nCS₂ : ℝ)) * P.Δτ * (1 / 100) := by rfl
 
 /-- Whenever $x_1 \le \overline{k}_1$ and $x_2 \le \overline{k}_2$, the stormwater CSO cost is
 bounded above by `P.maxStormwaterCost`. -/
@@ -1413,17 +1363,15 @@ noncomputable def StormwaterParams.stormwaterClampedCost (P : StormwaterParams)
     (x : ℝ × ℝ) : ℝ :=
   P.stormwaterCost (min P.kBar₁ x.1, min P.kBar₂ x.2)
 
-@[simp, grind =]
 theorem StormwaterParams.stormwaterClampedCost_def (P : StormwaterParams) (x : ℝ × ℝ) :
-    P.stormwaterClampedCost x = P.stormwaterCost (min P.kBar₁ x.1, min P.kBar₂ x.2) :=
-  rfl
+    P.stormwaterClampedCost x = P.stormwaterCost (min P.kBar₁ x.1, min P.kBar₂ x.2) := by rfl
 
 /-- On $x_1 \le \overline{k}_1$ and $x_2 \le \overline{k}_2$, `stormwaterClampedCost` coincides
 with `stormwaterCost`. -/
 theorem StormwaterParams.stormwaterClampedCost_eq_of_le (P : StormwaterParams) {x : ℝ × ℝ}
     (hx₁ : x.1 ≤ P.kBar₁) (hx₂ : x.2 ≤ P.kBar₂) :
     P.stormwaterClampedCost x = P.stormwaterCost x := by
-  rw [stormwaterClampedCost_def, min_eq_right hx₁, min_eq_right hx₂]
+  rw [P.stormwaterClampedCost_def, min_eq_right hx₁, min_eq_right hx₂]
 
 /-- Continuity of `stormwaterClampedCost`. -/
 theorem StormwaterParams.continuous_stormwaterClampedCost (P : StormwaterParams) :
@@ -1449,7 +1397,7 @@ theorem StormwaterParams.stormwaterClampedCost_le_max (P : StormwaterParams) (x 
 
 /-- Concrete `ControlSystemModel` instantiation for the two-tank stormwater system with i.i.d.
 surface runoff disturbance distribution $\mu_W$
-(Section IV-B, Table III, `root.tex` lines 726–847). -/
+(Section IV-B, Table III, `main.tex` lines 471–562). -/
 noncomputable def stormwaterControlModel (P : StormwaterParams)
     (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] : ControlSystemModel (ℝ × ℝ) ℝ ℝ where
   horizon := P.N
@@ -1471,6 +1419,7 @@ $\bar{d} = (\overline{q}_{\mathrm{cs}, 1} \mathrm{N}_{\mathrm{cs}, 1} +
 theorem stormwaterControlModel_hasUpperCostBound (P : StormwaterParams)
     (μ_W : Measure ℝ) [IsProbabilityMeasure μ_W] :
     (stormwaterControlModel P μ_W).HasUpperCostBound P.maxStormwaterCost :=
-  ⟨fun x _u ↦ P.stormwaterClampedCost_le_max x, fun x ↦ P.stormwaterClampedCost_le_max x⟩
+  (ControlSystemModel.hasUpperCostBound_iff _ _).mpr
+    ⟨fun x _u ↦ P.stormwaterClampedCost_le_max x, fun x ↦ P.stormwaterClampedCost_le_max x⟩
 
 end Papers.arxiv_2108_01771

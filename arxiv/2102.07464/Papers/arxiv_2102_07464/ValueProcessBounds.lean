@@ -14,7 +14,7 @@ public import Papers.arxiv_2102_07464.ValueProcesses
 # Stage-Gluing Integrability, Diagram Bounds, and Value Process Integrability
 
 This module formalizes the stage-gluing integrability condition, the upper bound from Figure 2
-(`\label{fig:Diagram}`), the first identity of Theorem 4.9 (`\label{thm:8}`, `\label{eq:18}`),
+(Figure 2), the first identity of Theorem 4.9 (Eq. (4.11)),
 and uniform lower bounds and Bochner integrability for the general value processes
 $\boldsymbol{v}_t^U$ and $\boldsymbol{V}_t^U$ of Paul Dommel and Alois Pichler,
 *Foundations of Multistage Stochastic Programming* (`arXiv:2102.07464v1`, Sections 4.2–4.3).
@@ -23,9 +23,11 @@ $\boldsymbol{v}_t^U$ and $\boldsymbol{V}_t^U$ of Paul Dommel and Alois Pichler,
 
 - **Stage-gluing integrability**: `HasIntegrableStageGluing`,
   `HasIntegrableStageGluing.integrable_eval`,
+  `hasIntegrableStageGluing_of_isTailDecomposable_of_zero`,
   `hasIntegrableStageGluing_of_isTailDecomposable`,
+  `hasIntegrableStageGluing_of_integrable_norm_isTailDecomposable`,
   `hasIntegrableStageGluing_of_bdd_isTailDecomposable`.
-- **Figure 2 (`\label{fig:Diagram}`) & Theorem 4.9 (`\label{eq:18}`)**:
+- **Figure 2 & Theorem 4.9 (Eq. (4.11))**:
   `valueProcessLittle_ae_le_condExp`, `thm8_first_eq`,
   `valueProcessBig_ae_le_valueProcessLittle`.
 - **Lower bounds & integrability**: `ae_forall_bddBelow_stageBigV`,
@@ -37,8 +39,8 @@ $\boldsymbol{v}_t^U$ and $\boldsymbol{V}_t^U$ of Paul Dommel and Alois Pichler,
 Source file: `dynamicEquations2021Feb.tex` (`arXiv:2102.07464v1`,
 Sections 4.2–4.3):
 
-- Figure 2 (`\label{fig:Diagram}`): `valueProcessLittle_ae_le_condExp`.
-- Theorem 4.9 (`\label{thm:8}`, `\label{eq:18}`): `thm8_first_eq`,
+- Figure 2: `valueProcessLittle_ae_le_condExp`.
+- Theorem 4.9 (Eq. (4.11)): `thm8_first_eq`,
   `valueProcessBig_ae_le_valueProcessLittle`.
 -/
 
@@ -151,6 +153,19 @@ private lemma integrable_two_and_three_policy_gluing_of_isTailDecomposable
         congr 1; ext; dsimp [Fin.last]; omega
     rw [heq]; exact h2 (m + 1) hs w hw u'' hu''
 
+/-- Under tail-decomposability of `𝒰`, `HasIntegrableStageGluing` reduces to zero-prefix
+integrability `hInt0` together with integrability of every policy in `𝒰`. -/
+theorem hasIntegrableStageGluing_of_isTailDecomposable_of_zero {Ω : Type*} [MeasurableSpace Ω]
+    {T : ℕ} {P : Measure Ω} {X : Ω → Fin (T + 1) → ℝ}
+    {v : (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ) → ℝ}
+    {𝒰 : Set ((Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ))}
+    (h𝒰_decomp : IsTailDecomposablePolicySet 𝒰)
+    (hInt0 : ∀ (s : ℕ) (hs : s ≤ T) (u : _) (_ : u ∈ 𝒰),
+      Integrable (fun ω ↦ v (X ω) (concatPrefixSuffix hs 0 (suffixVec s hs (u (X ω))))) P)
+    (hInt : ∀ u ∈ 𝒰, Integrable (fun ω ↦ v (X ω) (u (X ω))) P) :
+    HasIntegrableStageGluing P X v 𝒰 :=
+  ⟨hInt0, integrable_two_and_three_policy_gluing_of_isTailDecomposable h𝒰_decomp hInt⟩
+
 /-- Under tail-decomposability of `𝒰` and `0 ∈ 𝒰`, `HasIntegrableStageGluing` holds whenever every
 policy in `𝒰` has a `P`-integrable objective. -/
 theorem hasIntegrableStageGluing_of_isTailDecomposable {Ω : Type*} [MeasurableSpace Ω] {T : ℕ}
@@ -168,6 +183,63 @@ theorem hasIntegrableStageGluing_of_isTailDecomposable {Ω : Type*} [MeasurableS
         Fin (T + 1) → ℝ) (X ω))) (suffixVec s hs (u (X ω)))) := rfl
   rw [h0']; exact h2 s hs 0 h0 u hu
 
+/-- Under tail-decomposability of `𝒰`, local Hölder continuity of `v`, and existence of an
+$L^1$-norm integrable policy `u₀ ∈ 𝒰`, `HasIntegrableStageGluing` holds whenever every policy in
+`𝒰` is measurable and has a `P`-integrable objective. -/
+theorem hasIntegrableStageGluing_of_integrable_norm_isTailDecomposable {Ω : Type*}
+    [MeasurableSpace Ω] {T : ℕ} {P : Measure Ω} [IsFiniteMeasure P]
+    {X : Ω → Fin (T + 1) → ℝ} (hX : Measurable X)
+    {v : (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ) → ℝ} {C α δ : ℝ}
+    (hv_meas : Measurable (Function.uncurry v)) (hv_hold : IsLocallyHolderInU v C α δ)
+    {𝒰 : Set ((Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ))}
+    (h𝒰_decomp : IsTailDecomposablePolicySet 𝒰) (h𝒰_meas : ∀ u ∈ 𝒰, Measurable u)
+    (u₀ : (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ)) (hu₀ : u₀ ∈ 𝒰)
+    (hu₀_norm : Integrable (fun ω ↦ ‖u₀ (X ω)‖) P)
+    (hInt : ∀ u ∈ 𝒰, Integrable (fun ω ↦ v (X ω) (u (X ω))) P) :
+    HasIntegrableStageGluing P X v 𝒰 := by
+  obtain ⟨h2, h3⟩ := integrable_two_and_three_policy_gluing_of_isTailDecomposable h𝒰_decomp hInt
+  refine ⟨fun s hs u hu ↦ ?_, h2, h3⟩
+  have hmeas : Measurable (fun ω ↦
+      v (X ω) (concatPrefixSuffix hs 0 (suffixVec s hs (u (X ω))))) :=
+    hv_meas.comp (hX.prodMk ((measurable_concatPrefixSuffix_right hs 0).comp
+      ((measurable_suffixVec s hs).comp ((h𝒰_meas u hu).comp hX))))
+  let K : ℝ := C * δ ^ α
+  have hK_nonneg : 0 ≤ K := mul_nonneg hv_hold.2.1 (Real.rpow_nonneg hv_hold.2.2.1.le _)
+  have hdom : Integrable (fun ω ↦ |v (X ω) (concatPrefixSuffix hs
+      (prefixVec s hs (u₀ (X ω))) (suffixVec s hs (u (X ω))))| +
+      (‖u₀ (X ω)‖ / δ + 2) * K) P :=
+    (h2 s hs u₀ hu₀ u hu).abs.add (((hu₀_norm.div_const δ).add (integrable_const 2)).mul_const K)
+  refine hdom.mono' hmeas.aestronglyMeasurable (ae_of_all _ fun ω ↦ ?_)
+  rw [Real.norm_eq_abs]
+  have hbd := localHolder_chain_bound_pi
+    (f := fun w ↦ v (X ω) (concatPrefixSuffix hs w (suffixVec s hs (u (X ω)))))
+    hv_hold.1 hv_hold.2.1 hv_hold.2.2.1 (fun w₁ w₂ hw ↦ by
+      have hw' : dist (concatPrefixSuffix hs w₁ (suffixVec s hs (u (X ω))))
+          (concatPrefixSuffix hs w₂ (suffixVec s hs (u (X ω)))) ≤ δ := by
+        rwa [dist_concatPrefixSuffix_left]
+      simpa only [dist_concatPrefixSuffix_left] using hv_hold.2.2.2 (X ω) _ _ hw')
+    0 (prefixVec s hs (u₀ (X ω)))
+  have hdist_le : dist (0 : Fin (s + 1) → ℝ) (prefixVec s hs (u₀ (X ω))) ≤ ‖u₀ (X ω)‖ := by
+    rw [dist_pi_le_iff (norm_nonneg _)]
+    intro i
+    rw [Real.dist_eq, Pi.zero_apply, zero_sub, abs_neg, prefixVec_apply]
+    simpa only [Real.norm_eq_abs] using norm_le_pi_norm (u₀ (X ω)) ⟨i.1, by omega⟩
+  have hceil : ((⌈dist (0 : Fin (s + 1) → ℝ) (prefixVec s hs (u₀ (X ω))) / δ⌉₊ + 1 : ℕ) : ℝ) ≤
+      ‖u₀ (X ω)‖ / δ + 2 := by
+    have h1 := Nat.ceil_lt_add_one
+      (div_nonneg dist_nonneg hv_hold.2.2.1.le :
+        0 ≤ dist (0 : Fin (s + 1) → ℝ) (prefixVec s hs (u₀ (X ω))) / δ)
+    have h2' : dist (0 : Fin (s + 1) → ℝ) (prefixVec s hs (u₀ (X ω))) / δ ≤ ‖u₀ (X ω)‖ / δ :=
+      div_le_div_of_nonneg_right hdist_le hv_hold.2.2.1.le
+    push_cast
+    linarith
+  have hM_le : ((⌈dist (0 : Fin (s + 1) → ℝ) (prefixVec s hs (u₀ (X ω))) / δ⌉₊ + 1 : ℕ) : ℝ) * K ≤
+      (‖u₀ (X ω)‖ / δ + 2) * K :=
+    mul_le_mul_of_nonneg_right hceil hK_nonneg
+  linarith [abs_sub_abs_le_abs_sub
+    (v (X ω) (concatPrefixSuffix hs 0 (suffixVec s hs (u (X ω)))))
+    (v (X ω) (concatPrefixSuffix hs (prefixVec s hs (u₀ (X ω))) (suffixVec s hs (u (X ω)))))]
+
 /-- Under tail-decomposability of `𝒰`, local Hölder continuity of `v`, and existence of a
 uniformly bounded policy `u₀ ∈ 𝒰`, `HasIntegrableStageGluing` holds whenever every policy in `𝒰`
 is measurable and has a `P`-integrable objective. -/
@@ -181,43 +253,16 @@ theorem hasIntegrableStageGluing_of_bdd_isTailDecomposable {Ω : Type*} [Measura
     (hu₀_bdd : ∀ x i, |u₀ x i| ≤ R)
     (hInt : ∀ u ∈ 𝒰, Integrable (fun ω ↦ v (X ω) (u (X ω))) P) :
     HasIntegrableStageGluing P X v 𝒰 := by
-  obtain ⟨h2, h3⟩ := integrable_two_and_three_policy_gluing_of_isTailDecomposable h𝒰_decomp hInt
-  refine ⟨fun s hs u hu ↦ ?_, h2, h3⟩
   have hR_nonneg : 0 ≤ R :=
     (abs_nonneg (u₀ 0 ⟨0, Nat.zero_lt_succ T⟩)).trans (hu₀_bdd 0 ⟨0, Nat.zero_lt_succ T⟩)
-  let M : ℝ := ((⌈R / δ⌉₊ + 1 : ℕ) : ℝ) * (C * δ ^ α)
-  have hmeas : Measurable (fun ω ↦
-      v (X ω) (concatPrefixSuffix hs 0 (suffixVec s hs (u (X ω))))) :=
-    hv_meas.comp (hX.prodMk ((measurable_concatPrefixSuffix_right hs 0).comp
-      ((measurable_suffixVec s hs).comp ((h𝒰_meas u hu).comp hX))))
-  refine ((h2 s hs u₀ hu₀ u hu).abs.add (integrable_const M)).mono'
-    hmeas.aestronglyMeasurable (ae_of_all _ fun ω ↦ ?_)
-  rw [Real.norm_eq_abs, Pi.add_apply]
-  have hdist : dist (0 : Fin (s + 1) → ℝ) (prefixVec s hs (u₀ (X ω))) ≤ R :=
-    (dist_pi_le_iff hR_nonneg).mpr fun i ↦ by
-      rw [Real.dist_eq]
-      change |(0 : ℝ) - u₀ (X ω) ⟨i.1, by omega⟩| ≤ R
-      rw [zero_sub, abs_neg]
-      exact hu₀_bdd (X ω) ⟨i.1, by omega⟩
-  have hbd := localHolder_chain_bound_pi
-    (f := fun w ↦ v (X ω) (concatPrefixSuffix hs w (suffixVec s hs (u (X ω)))))
-    hv_hold.1 hv_hold.2.1 hv_hold.2.2.1 (fun w₁ w₂ hw ↦ by
-      have hw' : dist (concatPrefixSuffix hs w₁ (suffixVec s hs (u (X ω))))
-          (concatPrefixSuffix hs w₂ (suffixVec s hs (u (X ω)))) ≤ δ := by
-        rwa [dist_concatPrefixSuffix_left]
-      simpa only [dist_concatPrefixSuffix_left] using hv_hold.2.2.2 (X ω) _ _ hw')
-    0 (prefixVec s hs (u₀ (X ω)))
-  have hceil : ((⌈dist (0 : Fin (s + 1) → ℝ) (prefixVec s hs (u₀ (X ω))) / δ⌉₊ + 1 : ℕ) : ℝ) ≤
-      ((⌈R / δ⌉₊ + 1 : ℕ) : ℝ) := by
-    exact_mod_cast Nat.succ_le_succ
-      (Nat.ceil_mono (div_le_div_of_nonneg_right hdist hv_hold.2.2.1.le))
-  have hM_le : ((⌈dist (0 : Fin (s + 1) → ℝ) (prefixVec s hs (u₀ (X ω))) / δ⌉₊ + 1 : ℕ) : ℝ) *
-      (C * δ ^ α) ≤ M :=
-    mul_le_mul_of_nonneg_right hceil
-      (mul_nonneg hv_hold.2.1 (Real.rpow_nonneg hv_hold.2.2.1.le _))
-  linarith [abs_sub_abs_le_abs_sub
-    (v (X ω) (concatPrefixSuffix hs 0 (suffixVec s hs (u (X ω)))))
-    (v (X ω) (concatPrefixSuffix hs (prefixVec s hs (u₀ (X ω))) (suffixVec s hs (u (X ω)))))]
+  refine hasIntegrableStageGluing_of_integrable_norm_isTailDecomposable hX hv_meas hv_hold
+    h𝒰_decomp h𝒰_meas u₀ hu₀ ?_ hInt
+  refine (integrable_const R).mono' ((h𝒰_meas u₀ hu₀).comp hX).norm.aestronglyMeasurable
+    (ae_of_all _ fun ω ↦ ?_)
+  rw [Real.norm_of_nonneg (norm_nonneg _), pi_norm_le_iff_of_nonneg hR_nonneg]
+  intro i
+  rw [Real.norm_eq_abs]
+  exact hu₀_bdd (X ω) i
 
 /-- Substituting `u` up to stage `t` and `x` from `t + 1` onward matches appending `x_{t+1}` to
 `strictPrefixVec (t + 1) ht1 u`. -/
@@ -457,7 +502,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {T : ℕ} {P : Measure Ω} [IsP
 
 include hX hv_meas hv_hold hB h𝒰_ne h𝒰_na
 
-/-- **Upper bound from Figure 2 (`\label{fig:Diagram}`)**: for any feasible nonanticipative policy
+/-- **Upper bound from Figure 2**: for any feasible nonanticipative policy
 `u ∈ 𝒰` (`U = u ∘ X`), $\boldsymbol{v}_t^U \le \mathbb{E}[v(X, U) \mid X_{:t}]$ $P$-a.s. -/
 theorem valueProcessLittle_ae_le_condExp {t : ℕ} (ht : t ≤ T)
     (hInt0 : ∀ u' ∈ 𝒰, Integrable
@@ -514,7 +559,7 @@ theorem valueProcessLittle_ae_le_condExp {t : ℕ} (ht : t ≤ T)
   rw [valueProcessLittle_def, Function.comp_apply, hg_eq]
   exact (h1 (g (prefixVec t ht (X ω)))).trans_eq h2
 
-/-- **Theorem 4.9 first identity (`\label{thm:8}`, `\label{eq:18}`)**: for any feasible policy
+/-- **Theorem 4.9 first identity (Eq. (4.11))**: for any feasible policy
 `u ∈ 𝒰` (`U = u ∘ X`), $\boldsymbol{V}_t^U$ equals the conditional essential infimum of
 $v_t(X_{:t}, U_{:t-1}, \tilde{u}_t(X_{:t}))$ over $\tilde{u} \in \mathcal{U}$. -/
 theorem thm8_first_eq {t : ℕ} (ht : t ≤ T)
@@ -534,7 +579,7 @@ theorem thm8_first_eq {t : ℕ} (ht : t ≤ T)
         (fun w hw ↦ (h𝒰_na w hw).measurable) ht hInt0 hv_hold hB).mono fun _ hx ↦ hx _⟩
     ((h𝒰_na u hu).isNonanticipative_comp X)
 
-/-- Almost-everywhere comparison $\boldsymbol{V}_t^U \le \boldsymbol{v}_t^U$ from `\label{eq:18}`.
+/-- Almost-everywhere comparison $\boldsymbol{V}_t^U \le \boldsymbol{v}_t^U$ from Eq. (4.11).
 -/
 theorem valueProcessBig_ae_le_valueProcessLittle {t : ℕ} (ht : t ≤ T)
     (hInt0 : ∀ u' ∈ 𝒰, Integrable

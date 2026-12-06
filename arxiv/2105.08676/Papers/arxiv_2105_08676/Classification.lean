@@ -35,6 +35,7 @@ vertex.
   `exists_connected_isProperlyQTColorable_embedding`,
   `not_exists_forbiddenSubgraph_characterization`,
   `not_exists_forbiddenInducedSubgraph_characterization`,
+  `exists_counterexample_literal_cor_noColouring`,
   `not_isProperlyQTColorable_iff`,
   `isUniquelyQTColorable_iff_existsUnique_isProperConnectedModule`
 - `uniqueQTPathTriangle`, `isUniquelyQTColorable_uniqueQTPathTriangle`,
@@ -46,19 +47,20 @@ vertex.
 ## Source correspondence
 
 Corresponds to `QT2EC_Publication_ArXiV_May_18,_2021.tex`:
-- Section 2, lines 437–464: `IsProperConnectedModule`, `inducedEdges`,
+- Section 2, lines 437–464 (Lemma 2.10): `IsProperConnectedModule`, `inducedEdges`,
   `minClosedEdges_subset_inducedEdges_of_isModule`, `minClosedEdges_subset_inducedEdges`.
-- Section 2, lines 468–642 (`\label{lem:noteveryec}`, Figures
-  `fig:AllECs2` and `fig:AllECs3`): `closedNhdEdgeSubgraph`, `avoidNhdGraph`,
-  `edgeVertices_minClosedEdges_ne_of_ne`, `ssubset_edgeVertices_of_two_classes`.
-- Section 2, lines 646–705:
+- Section 2, lines 468–642 (Lemma 2.11, Corollary 2.12, Figures 3 and 4):
+  `closedNhdEdgeSubgraph`, `avoidNhdGraph`, `edgeVertices_minClosedEdges_ne_of_ne`,
+  `ssubset_edgeVertices_of_two_classes`.
+- Section 2, lines 646–705 (Theorem 2.13, Corollary 2.14):
   `isProperlyQTColorable_iff_exists_isProperConnectedModule`,
   `isProperlyQTColorable_iff_exists_connected_module_ncard`,
   `exists_connected_isProperlyQTColorable_embedding`,
   `exists_fin_connected_isProperlyQTColorable_embedding`,
   `not_exists_forbiddenSubgraph_characterization`,
   `not_exists_forbiddenInducedSubgraph_characterization`.
-- Section 2, lines 718–783:
+- Section 2, lines 718–783 (Corollary 2.15, Theorem 2.16):
+  `exists_counterexample_literal_cor_noColouring`,
   `not_isProperlyQTColorable_iff`,
   `isUniquelyQTColorable_iff_existsUnique_isProperConnectedModule`,
   `isUniquelyQTColorable_iff_existsUnique_connected_module_ncard`.
@@ -66,13 +68,16 @@ Corresponds to `QT2EC_Publication_ArXiV_May_18,_2021.tex`:
   `connected_uniqueQTPathTriangle`, `isUniquelyQTColorable_uniqueQTPathTriangle`,
   `existsUnique_isProperConnectedModule_uniqueQTPathTriangle`,
   `unique_properConnectedModule_uniqueQTPathTriangle_eq`.
-- Section 2, lines 799–844: `not_isProperlyQTColorable_edgeSubgraph_minClosedEdges`,
+- Section 2, lines 799–844 (Theorems 2.17, 2.18, Corollary 2.19):
+  `not_isProperlyQTColorable_edgeSubgraph_minClosedEdges`,
   `minClosedEdges_eq_of_mem_edges_of_length_eq_dist`, `classVertices`, `HasExclusiveVertex`,
   `subsingleton_hasExclusiveVertex_of_connected`.
 
 ## Formalization Notes
 
-None.
+See `README.md#formalization-notes` for the omitted connectedness hypothesis in Corollary 2.15
+(`QT2EC_Publication_ArXiV_May_18,_2021.tex`, lines 718–720), witnessed on `K₂ ⊔ K₁` by
+`exists_counterexample_literal_cor_noColouring` and resolved by `not_isProperlyQTColorable_iff`.
 -/
 
 public section
@@ -666,6 +671,66 @@ theorem exists_fin_connected_isProperlyQTColorable_embedding {m : ℕ}
   exact ⟨m + 3, G, φ.connected_iff.mp (connected_embeddedProperQTGraph J),
     (iso_isProperlyQTColorable_iff φ).mp (isProperlyQTColorable_embeddedProperQTGraph J),
     ⟨φ.toEmbedding.comp (SimpleGraph.Embedding.joinInl.comp SimpleGraph.Embedding.joinInl)⟩⟩
+
+/-- Verified source discrepancy on the literal wording of Corollary 2.15
+(`QT2EC_Publication_ArXiV_May_18,_2021.tex`, lines 718–720): without the connectedness hypothesis
+`G.Connected`, the disconnected graph `K₂ ⊔ K₁` on `Fin 3` is not properly quasi-transitively
+`2`-edge-colourable (it has only one edge), yet `S = {0, 1}` induces a proper connected subgraph
+with nonempty edge set such that no vertex `u ∉ S` is adjacent to any vertex of `S`. -/
+theorem exists_counterexample_literal_cor_noColouring :
+    ∃ (G : SimpleGraph (Fin 3)),
+      ¬ G.Connected ∧
+      ¬ IsProperlyQTColorable G ∧
+      ¬ (∀ S : Set (Fin 3), S ≠ Set.univ → (G.induce S).Connected →
+          (G.induce S).edgeSet.Nonempty →
+          ∃ u ∉ S, (∃ v ∈ S, G.Adj u v) ∧ (∃ w ∈ S, ¬ G.Adj u w)) := by
+  let G : SimpleGraph (Fin 3) :=
+    { Adj := fun a b ↦ (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 0)
+      symm := ⟨fun _ _ h ↦ h.elim (fun ⟨h1, h2⟩ ↦ Or.inr ⟨h2, h1⟩)
+        (fun ⟨h1, h2⟩ ↦ Or.inl ⟨h2, h1⟩)⟩
+      loopless := ⟨fun _ h ↦ by rcases h with ⟨rfl, h⟩ | ⟨rfl, h⟩ <;> simp at h⟩ }
+  have hadj01 : G.Adj 0 1 := Or.inl ⟨rfl, rfl⟩
+  have hnot_conn : ¬ G.Connected := fun hconn ↦ by
+    have hwalk : ∀ {x y : Fin 3}, G.Walk x y → (x = 0 ∨ x = 1) → (y = 0 ∨ y = 1) := by
+      intro x y p hx
+      induction p with
+      | nil => exact hx
+      | @cons a b c hab _ ih =>
+        apply ih
+        rcases hab with ⟨_, rfl⟩ | ⟨_, rfl⟩
+        · exact Or.inr rfl
+        · exact Or.inl rfl
+    obtain ⟨p⟩ := hconn 0 2
+    rcases hwalk p (Or.inl rfl) with h | h <;> simp at h
+  have hnot_col : ¬ IsProperlyQTColorable G := by
+    rintro ⟨c, _, hnt⟩; apply hnt; intro e f
+    have heq : ∀ d : G.edgeSet, d = ⟨s(0, 1), hadj01⟩ := by
+      rintro ⟨z, hz⟩; induction z using Sym2.ind with | _ a b =>
+      rcases (hz : G.Adj a b) with ⟨ha, hb⟩ | ⟨ha, hb⟩
+      · have h0 : a = 0 := ha; have h1 : b = 1 := hb
+        subst h0 h1; rfl
+      · have h1 : a = 1 := ha; have h0 : b = 0 := hb
+        subst h1 h0; exact Subtype.ext Sym2.eq_swap
+    rw [heq e, heq f]
+  refine ⟨G, hnot_conn, hnot_col, fun h ↦ ?_⟩
+  let S : Set (Fin 3) := {0, 1}
+  have hne : S ≠ Set.univ := fun heq ↦ by
+    have h2 : (2 : Fin 3) ∈ S := heq ▸ Set.mem_univ 2
+    rcases h2 with h2 | h2 <;> simp at h2
+  have hconnS : (G.induce S).Connected := by
+    refine ⟨fun ⟨x, hx⟩ ⟨y, hy⟩ ↦ ?_⟩
+    have h01 : (G.induce S).Adj ⟨0, Or.inl rfl⟩ ⟨1, Or.inr rfl⟩ := hadj01
+    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
+    · exact SimpleGraph.Reachable.refl _
+    · exact h01.reachable
+    · exact h01.symm.reachable
+    · exact SimpleGraph.Reachable.refl _
+  have hedgeS : (G.induce S).edgeSet.Nonempty :=
+    ⟨s(⟨0, Or.inl rfl⟩, ⟨1, Or.inr rfl⟩), hadj01⟩
+  obtain ⟨u, huS, ⟨v, hvS, huv⟩, _⟩ := h S hne hconnS hedgeS
+  rcases huv with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · exact huS (Or.inl rfl)
+  · exact huS (Or.inr rfl)
 
 /-- A connected graph `G` is not properly quasi-transitively `2`-edge-colourable if and only if
 for every induced proper connected subgraph `G.induce S` with nonempty edge set, some vertex

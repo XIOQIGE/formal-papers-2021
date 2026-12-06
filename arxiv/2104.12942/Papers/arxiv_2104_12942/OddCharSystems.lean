@@ -10,14 +10,19 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2104_12942.OddCharHalfPow
+public import Mathlib.Algebra.Field.Defs
+public import Mathlib.Data.Nat.ModEq
+public import Mathlib.Data.Nat.Prime.Defs
+public import Mathlib.SetTheory.Cardinal.Finite
 
-import Mathlib.RingTheory.AdjoinRoot
 import Mathlib.Data.Nat.PadicValNat
+import Mathlib.RingTheory.AdjoinRoot
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import PaperLib.FieldTheory.Finite.PowerGcd
+import Papers.arxiv_2104_12942.OddCharHelpers
 import TauCeti.FieldTheory.Finite.FrobeniusFixed
 
 /-!
@@ -50,19 +55,19 @@ odd-characteristic finite fields $\mathbb{F}_{p^m}$:
 ## Source correspondence
 
 - `main.tex` (Section 4):
-  - `\label{system1}`: `SystemI`, `SystemII`, `SystemIII`, `SystemIV`,
+  - Eq. (5): `SystemI`, `SystemII`, `SystemIII`, `SystemIV`,
     `systemISolCount`, `systemIISolCount`, `systemIIISolCount`, `systemIVSolCount`.
-  - `\label{lem:ddf}`: `systemISolCount_eq_zero_or_four`, `systemIISolCount_eq_zero_or_four`,
+  - Lemma 14: `systemISolCount_eq_zero_or_four`, `systemIISolCount_eq_zero_or_four`,
     `systemIIISolCount_eq_zero_or_four`, `systemIVSolCount_eq_zero_or_four`,
     `systemSolCount_eq_zero_of_eq_pm_one`.
-  - `\label{eq:daddf}`: `systems_mutually_exclusive`.
+  - Lemma 15: `systems_mutually_exclusive`.
 
 ## Formalization Notes
 
 None in this module (see `Papers/arxiv_2104_12942/Errata.lean` for paper-level errata items).
 -/
 
-@[expose] public section
+public section
 
 open scoped Polynomial
 
@@ -76,6 +81,7 @@ section SystemsItoIV
 
 /-- System (I) over $K^\times \times K^\times$:
 $x^2 + y^2 = 1$ and $x^{p^k + 1} - y^{p^k + 1} = -b^{(p^k + 1)/2}$. -/
+@[expose, nolint defsWithUnderscore]
 def SystemI (p k : ℕ) {K : Type*} [Field K] (b : K) (xy : Kˣ × Kˣ) : Prop :=
   (xy.1 : K) ^ 2 + (xy.2 : K) ^ 2 = 1 ∧
     (xy.1 : K) ^ (p ^ k + 1) - (xy.2 : K) ^ (p ^ k + 1) = -b ^ ((p ^ k + 1) / 2)
@@ -89,6 +95,7 @@ theorem systemI_def (p k : ℕ) {K : Type*} [Field K] (b : K) (xy : Kˣ × Kˣ) 
 
 /-- System (II) over $K^\times \times K^\times$:
 $x^2 - y^2 = 1$ and $x^{p^k + 1} + y^{p^k + 1} = -b^{(p^k + 1)/2}$. -/
+@[expose, nolint defsWithUnderscore]
 def SystemII (p k : ℕ) {K : Type*} [Field K] (b : K) (xy : Kˣ × Kˣ) : Prop :=
   (xy.1 : K) ^ 2 - (xy.2 : K) ^ 2 = 1 ∧
     (xy.1 : K) ^ (p ^ k + 1) + (xy.2 : K) ^ (p ^ k + 1) = -b ^ ((p ^ k + 1) / 2)
@@ -102,6 +109,7 @@ theorem systemII_def (p k : ℕ) {K : Type*} [Field K] (b : K) (xy : Kˣ × Kˣ)
 
 /-- System (III) over $K^\times \times K^\times$:
 $x^2 - y^2 = -1$ and $x^{p^k + 1} + y^{p^k + 1} = b^{(p^k + 1)/2}$. -/
+@[expose, nolint defsWithUnderscore]
 def SystemIII (p k : ℕ) {K : Type*} [Field K] (b : K) (xy : Kˣ × Kˣ) : Prop :=
   (xy.1 : K) ^ 2 - (xy.2 : K) ^ 2 = -1 ∧
     (xy.1 : K) ^ (p ^ k + 1) + (xy.2 : K) ^ (p ^ k + 1) = b ^ ((p ^ k + 1) / 2)
@@ -115,6 +123,7 @@ theorem systemIII_def (p k : ℕ) {K : Type*} [Field K] (b : K) (xy : Kˣ × Kˣ
 
 /-- System (IV) over $K^\times \times K^\times$:
 $x^2 + y^2 = -1$ and $x^{p^k + 1} - y^{p^k + 1} = b^{(p^k + 1)/2}$. -/
+@[expose, nolint defsWithUnderscore]
 def SystemIV (p k : ℕ) {K : Type*} [Field K] (b : K) (xy : Kˣ × Kˣ) : Prop :=
   (xy.1 : K) ^ 2 + (xy.2 : K) ^ 2 = -1 ∧
     (xy.1 : K) ^ (p ^ k + 1) - (xy.2 : K) ^ (p ^ k + 1) = b ^ ((p ^ k + 1) / 2)
@@ -127,6 +136,7 @@ theorem systemIV_def (p k : ℕ) {K : Type*} [Field K] (b : K) (xy : Kˣ × Kˣ)
   rfl
 
 /-- Number of solutions $(x, y) \in (K^\times)^2$ to System (I). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def systemISolCount (p k : ℕ) {K : Type*} [Field K] (b : K) : ℕ :=
   Nat.card { xy : Kˣ × Kˣ // SystemI p k b xy }
 
@@ -136,6 +146,7 @@ theorem systemISolCount_def (p k : ℕ) {K : Type*} [Field K] (b : K) :
   rfl
 
 /-- Number of solutions $(x, y) \in (K^\times)^2$ to System (II). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def systemIISolCount (p k : ℕ) {K : Type*} [Field K] (b : K) : ℕ :=
   Nat.card { xy : Kˣ × Kˣ // SystemII p k b xy }
 
@@ -145,6 +156,7 @@ theorem systemIISolCount_def (p k : ℕ) {K : Type*} [Field K] (b : K) :
   rfl
 
 /-- Number of solutions $(x, y) \in (K^\times)^2$ to System (III). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def systemIIISolCount (p k : ℕ) {K : Type*} [Field K] (b : K) : ℕ :=
   Nat.card { xy : Kˣ × Kˣ // SystemIII p k b xy }
 
@@ -154,6 +166,7 @@ theorem systemIIISolCount_def (p k : ℕ) {K : Type*} [Field K] (b : K) :
   rfl
 
 /-- Number of solutions $(x, y) \in (K^\times)^2$ to System (IV). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def systemIVSolCount (p k : ℕ) {K : Type*} [Field K] (b : K) : ℕ :=
   Nat.card { xy : Kˣ × Kˣ // SystemIV p k b xy }
 

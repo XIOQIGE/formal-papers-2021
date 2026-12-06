@@ -46,7 +46,7 @@ Mildly Overparameterized Neural Networks* (`arXiv:2104.11895v1`), formalized on
   `0 < deriv ℓ 0` made explicit on `LossAssumptions`) and intended-domain non-vacuity witnesses.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -56,10 +56,10 @@ open MeasureTheory Metric Set Filter Topology TauCeti.Probability
 namespace Papers.arxiv_2104_11895
 
 /-- Real sign taking `-1`, `0`, or `1` as used in Section 2 and Appendices C–H. -/
-def sgn (r : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def sgn (r : ℝ) : ℝ :=
   if r > 0 then 1 else if r < 0 then -1 else 0
 
-lemma sgn_def (r : ℝ) : sgn r = if r > 0 then 1 else if r < 0 then -1 else 0 := rfl
+lemma sgn_def (r : ℝ) : sgn r = if r > 0 then 1 else if r < 0 then -1 else 0 := by rw [sgn]
 
 @[simp] lemma sgn_zero : sgn 0 = 0 := by simp [sgn]
 
@@ -78,9 +78,9 @@ lemma sgn_sq_eq_one {r : ℝ} (hr : r ≠ 0) : sgn r ^ 2 = 1 := by
   rcases lt_or_gt_of_ne hr with h | h <;> simp [sgn, h, not_lt.mpr h.le]
 
 /-- Rectified Linear Unit `(z)_+ = max z 0`. -/
-def relu (z : ℝ) : ℝ := max z 0
+@[expose, nolint defsWithUnderscore] def relu (z : ℝ) : ℝ := max z 0
 
-lemma relu_def (z : ℝ) : relu z = max z 0 := rfl
+lemma relu_def (z : ℝ) : relu z = max z 0 := by rw [relu]
 
 @[simp] lemma relu_zero : relu 0 = 0 := by simp [relu]
 
@@ -123,9 +123,9 @@ lemma mul_relu_mul_eq_mul_abs (a z : ℝ) :
 
 /-- Binary classification sign convention returning `-1`, `0`, or `1` (`sgn(z)` in Section 2).
 Any point with `f(x_i) = 0` disagrees with `y_i ∈ {-1, 1}` so `0 ≤ -(y_i * f(x_i))`. -/
-def classSign (z : ℝ) : ℝ := sgn z
+@[expose, nolint defsWithUnderscore] def classSign (z : ℝ) : ℝ := sgn z
 
-lemma classSign_def (z : ℝ) : classSign z = sgn z := rfl
+lemma classSign_def (z : ℝ) : classSign z = sgn z := by rw [classSign]
 
 lemma neg_mul_nonneg_of_ne_classSign {y z : ℝ} (hy : y = 1 ∨ y = -1) (h : y ≠ classSign z) :
     0 ≤ -(y * z) := by
@@ -142,15 +142,16 @@ lemma neg_mul_nonneg_of_ne_classSign {y z : ℝ} (hy : y = 1 ∨ y = -1) (h : y 
 
 /-- Hadamard product `x ⊙ φ` of an input vector `x : EuclideanSpace ℝ (Fin d)` and a binary
 mask vector `φ : Fin d → ℝ` (with entries in `{0, 1}`). -/
+@[expose, nolint defsWithUnderscore]
 def maskProd {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) (φ : Fin d → ℝ) :
     EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (fun k ↦ x k * φ k)
 
 lemma maskProd_def {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) (φ : Fin d → ℝ) :
-    maskProd x φ = WithLp.toLp 2 (fun k ↦ x k * φ k) := rfl
+    maskProd x φ = WithLp.toLp 2 (fun k ↦ x k * φ k) := by rw [maskProd]
 
 @[simp] lemma maskProd_apply {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) (φ : Fin d → ℝ) (k : Fin d) :
-    maskProd x φ k = x k * φ k := rfl
+    maskProd x φ k = x k * φ k := by rw [maskProd_def]
 
 @[simp] lemma maskProd_ones {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
     maskProd x (fun _ ↦ 1) = x := by
@@ -193,9 +194,9 @@ lemma isPeriodicMaskSeries_mod {d r : ℕ} {φ : ℕ → Fin d → ℝ}
   exact hstep (j / p) (j % p)
 
 /-- Fully connected network mask series `φ_k = 1_d` (`r = d`, period `1`). -/
-def fnnMasks (d : ℕ) : ℕ → Fin d → ℝ := fun _ _ ↦ 1
+@[expose, nolint defsWithUnderscore] def fnnMasks (d : ℕ) : ℕ → Fin d → ℝ := fun _ _ ↦ 1
 
-@[simp] lemma fnnMasks_apply (d j : ℕ) (k : Fin d) : fnnMasks d j k = 1 := rfl
+@[simp] lemma fnnMasks_apply (d j : ℕ) (k : Fin d) : fnnMasks d j k = 1 := by rw [fnnMasks]
 
 lemma isPeriodicMaskSeries_fnnMasks {d : ℕ} (hd : 1 ≤ d) :
     IsPeriodicMaskSeries d d (fnnMasks d) where
@@ -207,7 +208,7 @@ lemma isPeriodicMaskSeries_fnnMasks {d : ℕ} (hd : 1 ≤ d) :
     simp [fnnMasks]
 
 /-- Convolutional network mask series of filter size `r` (`1 ≤ r ≤ d`), period `d - r + 1`. -/
-def cnnMasks (d r : ℕ) : ℕ → Fin d → ℝ := fun j k ↦
+@[expose, nolint defsWithUnderscore] def cnnMasks (d r : ℕ) : ℕ → Fin d → ℝ := fun j k ↦
   let s := j % (d - r + 1)
   if s ≤ k.1 ∧ k.1 ≤ s + r - 1 then 1 else 0
 
@@ -244,49 +245,61 @@ lemma isPeriodicMaskSeries_cnnMasks {d r : ℕ} (hr1 : 1 ≤ r) (hrd : r ≤ d) 
   /-- Hidden-layer weight vectors `w = (w_1, ..., w_m) ∈ (ℝ^d)^m`. -/
   w : Fin m → EuclideanSpace ℝ (Fin d)
 
+attribute [nolint defsWithUnderscore] NetParams.a NetParams.w
+
+@[nolint defsWithUnderscore]
 instance {d m : ℕ} : Add (NetParams d m) where
   add θ₁ θ₂ := ⟨θ₁.a + θ₂.a, θ₁.w + θ₂.w⟩
 
+@[nolint defsWithUnderscore]
 instance {d m : ℕ} : Sub (NetParams d m) where
   sub θ₁ θ₂ := ⟨θ₁.a - θ₂.a, θ₁.w - θ₂.w⟩
 
+@[nolint defsWithUnderscore]
 instance {d m : ℕ} : Zero (NetParams d m) where
   zero := ⟨0, 0⟩
 
+@[nolint defsWithUnderscore]
 instance {d m : ℕ} : Neg (NetParams d m) where
   neg θ := ⟨-θ.a, -θ.w⟩
 
+@[nolint defsWithUnderscore]
 instance {d m : ℕ} : SMul ℝ (NetParams d m) where
   smul c θ := ⟨c • θ.a, c • θ.w⟩
 
 /-- Canonical Euclidean `ℓ₂` norm squared on parameter vector `θ = (a, w)`. -/
+@[expose, nolint defsWithUnderscore]
 def NetParams.normSq {d m : ℕ} (θ : NetParams d m) : ℝ :=
   ∑ j : Fin m, (θ.a j ^ 2 + ‖θ.w j‖ ^ 2)
 
 lemma NetParams.normSq_def {d m : ℕ} (θ : NetParams d m) :
-    θ.normSq = ∑ j : Fin m, (θ.a j ^ 2 + ‖θ.w j‖ ^ 2) := rfl
+    θ.normSq = ∑ j : Fin m, (θ.a j ^ 2 + ‖θ.w j‖ ^ 2) := by rw [NetParams.normSq]
 
 lemma NetParams.normSq_nonneg {d m : ℕ} (θ : NetParams d m) : 0 ≤ θ.normSq :=
   Finset.sum_nonneg fun _ _ ↦ add_nonneg (sq_nonneg _) (sq_nonneg _)
 
 /-- Canonical Euclidean norm equivalence `NetParams d m ↔ WithLp 2 (EuclideanSpace ℝ (Fin m) ×
 PiLp 2 (fun _ : Fin m ↦ EuclideanSpace ℝ (Fin d)))` for topology and calculus. -/
+@[expose, nolint defsWithUnderscore]
 def NetParams.toProd {d m : ℕ} (θ : NetParams d m) :
     WithLp 2 (EuclideanSpace ℝ (Fin m) × PiLp 2 (fun _ : Fin m ↦ EuclideanSpace ℝ (Fin d))) :=
   WithLp.toLp 2 (WithLp.toLp 2 θ.a, WithLp.toLp 2 θ.w)
 
 /-- Inverse of `NetParams.toProd`, unpacking an `L²`-product vector into `NetParams d m`. -/
+@[expose, nolint defsWithUnderscore]
 def NetParams.ofProd {d m : ℕ}
     (p : WithLp 2 (EuclideanSpace ℝ (Fin m) × PiLp 2 (fun _ : Fin m ↦ EuclideanSpace ℝ (Fin d)))) :
     NetParams d m :=
   ⟨p.ofLp.1.ofLp, p.ofLp.2.ofLp⟩
 
 @[simp] lemma NetParams.ofProd_toProd {d m : ℕ} (θ : NetParams d m) :
-    NetParams.ofProd θ.toProd = θ := rfl
+    NetParams.ofProd θ.toProd = θ := by
+  rw [NetParams.ofProd, NetParams.toProd]
 
 @[simp] lemma NetParams.toProd_ofProd {d m : ℕ}
     (p : WithLp 2 (EuclideanSpace ℝ (Fin m) × PiLp 2 (fun _ : Fin m ↦ EuclideanSpace ℝ (Fin d)))) :
-    (NetParams.ofProd p).toProd = p := rfl
+    (NetParams.ofProd p).toProd = p := by
+  rw [NetParams.toProd, NetParams.ofProd]
 
 lemma NetParams.norm_toProd_sq {d m : ℕ} (θ : NetParams d m) :
     ‖θ.toProd‖ ^ 2 = θ.normSq := by
@@ -301,6 +314,7 @@ lemma NetParams.norm_toProd_sq {d m : ℕ} (θ : NetParams d m) :
   rw [hprod, h2, h1]
   simp only [Real.norm_eq_abs, sq_abs, Finset.sum_add_distrib]
 
+@[nolint defsWithUnderscore]
 instance {d m : ℕ} : TopologicalSpace (NetParams d m) :=
   TopologicalSpace.induced NetParams.toProd inferInstance
 
@@ -308,13 +322,14 @@ lemma NetParams.isInducing_toProd {d m : ℕ} :
     Topology.IsInducing (NetParams.toProd (d := d) (m := m)) := ⟨rfl⟩
 
 /-- Single-hidden-layer ReLU neural network output `f(x; θ) = ∑ j, a_j (⟪w_j, x ⊙ φ_j⟫)_+`. -/
+@[expose, nolint defsWithUnderscore]
 def reluNet {d m : ℕ} (φ : ℕ → Fin d → ℝ) (θ : NetParams d m)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ j : Fin m, θ.a j * relu ⟪θ.w j, maskProd x (φ j.1)⟫_ℝ
 
 lemma reluNet_def {d m : ℕ} (φ : ℕ → Fin d → ℝ) (θ : NetParams d m)
     (x : EuclideanSpace ℝ (Fin d)) :
-    reluNet φ θ x = ∑ j : Fin m, θ.a j * relu ⟪θ.w j, maskProd x (φ j.1)⟫_ℝ := rfl
+    reluNet φ θ x = ∑ j : Fin m, θ.a j * relu ⟪θ.w j, maskProd x (φ j.1)⟫_ℝ := by rw [reluNet]
 
 private lemma continuous_fin_sum {X : Type*} [TopologicalSpace X] {m : ℕ}
     (f : Fin m → X → ℝ) (hf : ∀ j, Continuous (f j)) :
@@ -362,13 +377,16 @@ lemma continuous_reluNet_input {d m : ℕ} (φ : ℕ → Fin d → ℝ) (θ : Ne
   exact (EuclideanSpace.equiv (Fin d) ℝ).symm.continuous.comp hk
 
 /-- Regularizer `V(θ; λ) = (1/2) ∑ j, λ_j (a_j^2 + ‖w_j‖^2)` (Eq. 1 & Eq. 3). -/
+@[expose, nolint defsWithUnderscore]
 def regularizer {d m : ℕ} (lam : Fin m → ℝ) (θ : NetParams d m) : ℝ :=
   (1 / 2 : ℝ) * ∑ j : Fin m, lam j * (θ.a j ^ 2 + ‖θ.w j‖ ^ 2)
 
 lemma regularizer_def {d m : ℕ} (lam : Fin m → ℝ) (θ : NetParams d m) :
-    regularizer lam θ = (1 / 2 : ℝ) * ∑ j : Fin m, lam j * (θ.a j ^ 2 + ‖θ.w j‖ ^ 2) := rfl
+    regularizer lam θ = (1 / 2 : ℝ) * ∑ j : Fin m, lam j * (θ.a j ^ 2 + ‖θ.w j‖ ^ 2) := by
+  rw [regularizer]
 
 /-- Regularized empirical loss `L_n(θ; λ)` on dataset `{(x_i, y_i)}`. -/
+@[expose, nolint defsWithUnderscore]
 def empiricalLoss {d n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ) (lam : Fin m → ℝ)
     (θ : NetParams d m) : ℝ :=
@@ -378,22 +396,25 @@ lemma empiricalLoss_def {d n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d �
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ) (lam : Fin m → ℝ)
     (θ : NetParams d m) :
     empiricalLoss ℓ φ x y lam θ =
-      (∑ i : Fin n, ℓ (-(y i * reluNet φ θ (x i)))) + regularizer lam θ := rfl
+      (∑ i : Fin n, ℓ (-(y i * reluNet φ θ (x i)))) + regularizer lam θ := by rw [empiricalLoss]
 
 /-- Balanced parameterization `Θ = (a, (a_j u_j)_j)` with unit vectors `u`. -/
+@[expose, nolint defsWithUnderscore]
 def mkBalancedParams {d m : ℕ} (a : Fin m → ℝ)
     (u : Fin m → EuclideanSpace ℝ (Fin d)) : NetParams d m :=
   ⟨a, fun j ↦ a j • u j⟩
 
 @[simp] lemma mkBalancedParams_a {d m : ℕ} (a : Fin m → ℝ)
-    (u : Fin m → EuclideanSpace ℝ (Fin d)) : (mkBalancedParams a u).a = a := rfl
+    (u : Fin m → EuclideanSpace ℝ (Fin d)) :
+    (mkBalancedParams a u).a = a := by rw [mkBalancedParams]
 
 @[simp] lemma mkBalancedParams_w {d m : ℕ} (a : Fin m → ℝ)
     (u : Fin m → EuclideanSpace ℝ (Fin d)) (j : Fin m) :
-    (mkBalancedParams a u).w j = a j • u j := rfl
+    (mkBalancedParams a u).w j = a j • u j := by rw [mkBalancedParams]
 
 /-- Balanced regularized empirical loss `L_n(a; u, λ)` when `w_j = a_j u_j`, `‖u_j‖ = 1`
 (Appendices C–F). -/
+@[expose, nolint defsWithUnderscore]
 def balancedEmpiricalLoss {d n m : ℕ} (ℓ : ℝ → ℝ) (φ : ℕ → Fin d → ℝ)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ) (lam : Fin m → ℝ)
     (u : Fin m → EuclideanSpace ℝ (Fin d)) (a : Fin m → ℝ) : ℝ :=
@@ -421,6 +442,7 @@ lemma balancedEmpiricalLoss_eq_empiricalLoss {d n m : ℕ} (ℓ : ℝ → ℝ) (
   ring
 
 /-- Empirical misclassification rate `R_n(θ; f) = (1/n) ∑ 1{y_i ≠ sgn(f(x_i; θ))}`. -/
+@[expose, nolint defsWithUnderscore]
 def trainingError {d n m : ℕ} (φ : ℕ → Fin d → ℝ)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ) (θ : NetParams d m) : ℝ :=
   if n = 0 then 0 else
@@ -430,7 +452,7 @@ lemma trainingError_def {d n m : ℕ} (φ : ℕ → Fin d → ℝ)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ) (θ : NetParams d m) :
     trainingError φ x y θ = if n = 0 then 0 else
       ((Finset.univ.filter fun i : Fin n ↦ y i ≠ classSign (reluNet φ θ (x i))).card : ℝ) /
-        (n : ℝ) := rfl
+        (n : ℝ) := by rw [trainingError]
 
 lemma trainingError_nonneg {d n m : ℕ} (φ : ℕ → Fin d → ℝ)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ) (θ : NetParams d m) :
@@ -440,6 +462,7 @@ lemma trainingError_nonneg {d n m : ℕ} (φ : ℕ → Fin d → ℝ)
 /-- Test misclassification probability `P(Y ≠ sgn(f(X; θ)))`.
 Notice `P(Y f(X; θ) < 0) ≤ testError P φ θ` holds unconditionally via
 `testErrorStrict_le_testError`. -/
+@[expose, nolint defsWithUnderscore]
 def testError {d m : ℕ} (P : Measure (EuclideanSpace ℝ (Fin d) × ℝ)) (φ : ℕ → Fin d → ℝ)
     (θ : NetParams d m) : ℝ :=
   P.real {xy : EuclideanSpace ℝ (Fin d) × ℝ | xy.2 ≠ classSign (reluNet φ θ xy.1)}
@@ -447,7 +470,8 @@ def testError {d m : ℕ} (P : Measure (EuclideanSpace ℝ (Fin d) × ℝ)) (φ 
 lemma testError_def {d m : ℕ} (P : Measure (EuclideanSpace ℝ (Fin d) × ℝ))
     (φ : ℕ → Fin d → ℝ) (θ : NetParams d m) :
     testError P φ θ =
-      P.real {xy : EuclideanSpace ℝ (Fin d) × ℝ | xy.2 ≠ classSign (reluNet φ θ xy.1)} := rfl
+      P.real {xy : EuclideanSpace ℝ (Fin d) × ℝ | xy.2 ≠ classSign (reluNet φ θ xy.1)} := by
+  rw [testError]
 
 lemma testErrorStrict_le_testError {d m : ℕ} (P : Measure (EuclideanSpace ℝ (Fin d) × ℝ))
     [IsFiniteMeasure P] (φ : ℕ → Fin d → ℝ) (θ : NetParams d m) :
@@ -465,6 +489,7 @@ lemma testErrorStrict_le_testError {d m : ℕ} (P : Measure (EuclideanSpace ℝ 
 
 /-- Hypothesis class `ℋ_φ` (Eq. 2): single-layer ReLU networks with `∑ |a_j| = 1` and
 `‖w_j‖ = 1` for every neuron. -/
+@[expose, nolint defsWithUnderscore]
 def teacherClass {d : ℕ} (φ : ℕ → Fin d → ℝ) : Set (EuclideanSpace ℝ (Fin d) → ℝ) :=
   {h | ∃ (M : ℕ) (a : Fin M → ℝ) (w : Fin M → EuclideanSpace ℝ (Fin d)),
     1 ≤ M ∧ (∑ j : Fin M, |a j| = 1) ∧ (∀ j : Fin M, ‖w j‖ = 1) ∧
@@ -490,29 +515,21 @@ lemma abs_le_one_of_mem_teacherClass {d : ℕ} {φ : ℕ → Fin d → ℝ}
     _ = 1 := by simp [ha]
 
 /-- **Assumption 1 (`assumption::loss-1`)**: univariate loss `ℓ : ℝ → ℝ` is convex,
-nondecreasing, twice continuously differentiable (`ContDiff ℝ 2 ℓ`), both `ℓ` and `ℓ'` are
-`1`-Lipschitz, `0 ≤ ℓ z` for all `z`, `0 < deriv ℓ 0`, and `deriv ℓ z ≤ exp (a * z)` for some
-`a > 0`. (The paper uses `ℓ ≥ 0` and `ℓ'(0) > 0` in L528, L570, L1009, L1078, L1254, L1990.) -/
+nondecreasing, twice differentiable (`Differentiable ℝ ℓ` and `Differentiable ℝ (deriv ℓ)`), both
+`ℓ` and `ℓ'` are `1`-Lipschitz, `0 ≤ ℓ z` for all `z`, `0 < deriv ℓ 0`, and
+`deriv ℓ z ≤ exp (a * z)` for some `a > 0`. (The paper uses `ℓ ≥ 0` and `ℓ'(0) > 0` in
+L528, L570, L1009, L1078, L1254, L1619, L1990.) -/
 structure LossAssumptions (ℓ : ℝ → ℝ) (a : ℝ) : Prop where
   a_pos : 0 < a
   convex : ConvexOn ℝ Set.univ ℓ
   monotone : Monotone ℓ
-  contDiff_two : ContDiff ℝ 2 ℓ
+  differentiable : Differentiable ℝ ℓ
+  deriv_differentiable : Differentiable ℝ (deriv ℓ)
   nonneg : ∀ z, 0 ≤ ℓ z
   deriv_zero_pos : 0 < deriv ℓ 0
   lipschitz : LipschitzWith 1 ℓ
   deriv_lipschitz : LipschitzWith 1 (deriv ℓ)
   deriv_le_exp : ∀ z, deriv ℓ z ≤ Real.exp (a * z)
-
-lemma LossAssumptions.differentiable {ℓ : ℝ → ℝ} {a : ℝ} (h : LossAssumptions ℓ a) :
-    Differentiable ℝ ℓ :=
-  h.contDiff_two.differentiable (by decide)
-
-lemma LossAssumptions.deriv_differentiable {ℓ : ℝ → ℝ} {a : ℝ} (h : LossAssumptions ℓ a) :
-    Differentiable ℝ (deriv ℓ) := by
-  have hc1 : ContDiff ℝ 1 (deriv ℓ) :=
-    ((contDiff_succ_iff_deriv (n := 1)).mp h.contDiff_two).2.2
-  exact hc1.differentiable (by decide)
 
 lemma LossAssumptions.deriv_nonneg {ℓ : ℝ → ℝ} {a : ℝ} (h : LossAssumptions ℓ a) (z : ℝ) :
     0 ≤ deriv ℓ z :=
@@ -662,7 +679,7 @@ structure TelgarskyAssumptions {d : ℕ} (P : Measure (EuclideanSpace ℝ (Fin d
 
 /-- Canonical scaled logistic loss `ℓ(z) = (1/4) log(1 + exp(4z))` satisfying all fields of
 `LossAssumptions` with `a = 4`. -/
-def scaledLogisticLoss (z : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def scaledLogisticLoss (z : ℝ) : ℝ :=
   (1 / 4 : ℝ) * Real.log (1 + Real.exp (4 * z))
 
 lemma lossAssumptions_scaledLogisticLoss : LossAssumptions scaledLogisticLoss 4 := by
@@ -700,16 +717,14 @@ lemma lossAssumptions_scaledLogisticLoss : LossAssumptions scaledLogisticLoss 4 
     apply monotone_of_deriv_nonneg
     · exact fun z ↦ (hdiff2 z).differentiableAt
     · intro z; rw [(hdiff2 z).deriv]; positivity
-  refine ⟨by norm_num, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨by norm_num, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · refine MonotoneOn.convexOn_of_deriv convex_univ ?_ ?_ fun x _ y _ hxy ↦ hderiv_mono hxy
     · exact Continuous.continuousOn (continuous_iff_continuousAt.mpr fun z ↦
         (hdiff1 z).differentiableAt.continuousAt)
     · exact fun z _ ↦ (hdiff1 z).differentiableAt.differentiableWithinAt
   · apply monotone_of_deriv_nonneg (fun z ↦ (hdiff1 z).differentiableAt) hderiv_nn
-  · have h1 : ContDiff ℝ 2 (fun t : ℝ ↦ 4 * t) := contDiff_const.mul contDiff_id
-    have h2 : ContDiff ℝ 2 (fun t : ℝ ↦ 1 + Real.exp (4 * t)) :=
-      contDiff_const.add h1.exp
-    exact contDiff_const.mul (ContDiff.log h2 fun t ↦ by positivity)
+  · exact fun z ↦ (hdiff1 z).differentiableAt
+  · exact fun z ↦ (hdiff2 z).differentiableAt
   · intro z
     dsimp [scaledLogisticLoss]
     refine mul_nonneg (by norm_num) (Real.log_nonneg ?_)

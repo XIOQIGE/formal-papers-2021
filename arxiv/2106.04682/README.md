@@ -10,14 +10,10 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 All formalization items below refer strictly to the compiled LaTeX source of
 Aryan Deshwal, Syrine Belakaria, and Janardhan Rao Doppa, *"Bayesian Optimization over Hybrid
-Spaces"* (`arXiv:2106.04682v1`, `main.tex` and its `\input`ed
-sections). Routine formalization hypotheses left implicit in the paper (such as $m + n \ge 1$,
-$\sigma_j \neq 0$, and $\theta_{m+n} \neq 0$) are stated explicitly in the Lean theorem signatures
-and are not listed as discrepancies.
+Spaces"* (`arXiv:2106.04682v1`, `main.tex` and its `\input`ed sections).
 
 1. **Continuous heat-equation prefactor in dimension $D \neq 2$
-   (`files/technical_section.tex:18-24`, Section 4.1, Equations (4.1)–(4.2),
-   `` and ``)**:
+   (`files/technical_section.tex:18-24`, Section 4.1, Equations (4.1)–(4.2))**:
    - **Source statement (`arXiv:2106.04682v1`)**: Equation (4.1) defines the continuous RBF
      kernel on $\mathbb{R}^D$ as $k(x, x') = \frac{1}{2\pi\sigma^2} e^{-\|x - x'\|^2 / (2\sigma^2)}$,
      and Equation (4.2) states that $k_{x_0}(x, t) = k(x, x')$ with $x' = x_0$ and
@@ -36,14 +32,14 @@ and are not listed as discrepancies.
      $\partial_t k_{x_0}(0, 1/2) = -\pi^{-1}$ whereas
      $\Delta k_{x_0}(0, 1/2) = -(2\pi)^{-1}$. The dimension-normalized kernel
      `Papers.arxiv_2106_04682.continuousHeatKernel` solves the heat equation in every finite
-     dimension (`Papers.arxiv_2106_04682.hasDerivAt_heatKernel_sub`) and coincides identically
+     dimension (`Papers.arxiv_2106_04682.hasDerivAt_heatKernel_sub`,
+     `Papers.arxiv_2106_04682.hasDerivAt_continuousHeatKernel`) and coincides identically
      with `Papers.arxiv_2106_04682.rbfKernel` in dimension $D = 2$
      (`Papers.arxiv_2106_04682.continuousHeatKernel_eq_rbfKernel_two`,
      `Papers.arxiv_2106_04682.hasDerivAt_rbfKernel_two`).
 
 2. **Missing $1/2$ normalization factor in the 1D binary discrete diffusion kernel
-   (`files/technical_section.tex:50-56`, Section 4.2, Equation (4.6),
-   ``)**:
+   (`files/technical_section.tex:50-56`, Section 4.2, Equation (4.6))**:
    - **Source statement (`arXiv:2106.04682v1`)**: From $k(V, V) = \exp(-\beta L(G))$
      (Equation (4.4)), Equation (4.6) writes the 1-dimensional binary discrete diffusion kernel on
      $\{0, 1\}$ as $k(x_d, x_d') = 1 - e^{-2\beta}$ for $x_d \neq x_d'$ and $1 + e^{-2\beta}$ for
@@ -92,11 +88,11 @@ and are not listed as discrepancies.
      `Papers.arxiv_2106_04682.additiveHybridKernel_three_dim_example`.
 
 4. **Missing $2^{-m}$ normalization factor in the Walsh eigenvector expansion
-   (`files/technical_section.tex:150-154`, Section 4.4, Proof of Proposition 2,
-   Equations (4.16)–(4.17))**:
-   - **Source statement (`arXiv:2106.04682v1`)**: In the proof of Proposition 2
-     (``), the eigenvectors of the hypercube graph Laplacian
-     $L(Q_m)$ are written as $\phi_i[x_d] = (-1)^{w^T x_d}$ and the kernel expansion is written as
+   (`files/technical_section.tex:148-154`, Section 4.4, Proof of Proposition 2,
+   Equations (4.15)–(4.17))**:
+   - **Source statement (`arXiv:2106_04682v1`)**: In the proof of Proposition 2, the eigenvectors of
+     the hypercube graph Laplacian $L(Q_m)$ are written as $\phi_i[x_d] = (-1)^{w^T x_d}$ and the
+     kernel expansion is written as
      $k(x_d, x_d') = \sum_{i=1}^{2^n} (-1)^{w^T x_d} \exp(-\beta \pi_i) (-1)^{w^T x_d'}$ (also
      using $n$ in place of $m$ for the number of discrete variables).
    - **Mathematical note**: On $\{0, 1\}^m$, the Walsh vectors $v_w(x) = (-1)^{w^T x}$ have
@@ -111,6 +107,22 @@ and are not listed as discrepancies.
      equals $2^m \cdot \exp(-\beta L(Q_m))_{x, x} \neq \exp(-\beta L(Q_m))_{x, x}$ (with strictly
      positive diagonal entry). The normalized Walsh expansion is proved in
      `Papers.arxiv_2106_04682.graphDiffusionMatrix_hypercubeGraph_eq_walsh_sum`.
+
+5. **Explicit nondegeneracy hypotheses in Theorem 4.1
+   (`files/technical_section.tex:160-175`, Section 4.4, Theorem 4.1)**:
+   - **Source statement (`arXiv:2106.04682v1`)**: Theorem 4.1 states that the additive hybrid
+     diffusion kernel is universal on $\mathcal{X}_c \times \mathcal{X}_d$ without explicitly
+     listing $m + n \ge 1$, $\theta_{m+n} \neq 0$, or $\sigma_j \neq 0$ in the theorem box, though
+     its proof relies on the top-order $(m+n)$-th interaction term and well-defined RBF base
+     kernels.
+   - **Lean witnesses and explicit hypotheses**: In `Papers/arxiv_2106_04682/HybridUniversality.lean`,
+     `isUniversalKernel_additiveHybridKernel`, `isUniversalKernel_additiveHybridKernel_bool`,
+     `isUniversalKernel_additiveHybridKernel_cont_bool`, and `additiveHybridKernel_isStrictlyPosDef`
+     state the three nondegeneracy hypotheses `1 ≤ m + n`, `θ (m + n) ≠ 0`, and `∀ j, σ j ≠ 0`
+     explicitly. All three are shown to be sharp (universality fails if any one is dropped) in
+     `not_isUniversalKernel_additiveHybridKernel_zero_dim`,
+     `not_isUniversalKernel_additiveHybridKernel_zero_top`, and
+     `not_isUniversalKernel_additiveHybridKernel_zero_sigma`.
 
 ## Source & Attribution
 
@@ -127,11 +139,11 @@ and are not listed as discrepancies.
 - **Disclaimer of Warranties**: The original paper and this adaptation are provided without
   warranties of any kind (see Section 5 of CC BY 4.0 at
   <https://creativecommons.org/licenses/by/4.0/legalcode>).
-- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2106_04682.lean`
-  and `Papers/arxiv_2106_04682/*.lean`) and its accompanying documentation (`README.md`,
-  `## Formalization Notes`) are an AI-generated formalization adapted from the source preprint, translating and
-  formalizing the mathematical statements and proofs into Lean 4. No endorsement by or affiliation
-  with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2106_04682/*.lean`)
+  and its accompanying documentation (`README.md`, `## Formalization Notes`) are an AI-generated
+  formalization adapted from the source preprint, translating and formalizing the mathematical
+  statements and proofs into Lean 4. No endorsement by or affiliation with the original authors or
+  copyright holders is implied.
 
 ## Scope & Mathematical Summary
 
@@ -144,12 +156,13 @@ domain definitions in `arXiv:2106.04682v1`:
 1. **Continuous diffusion (RBF) kernel (`ContinuousDiffusion.lean`)**:
    - Defines `rbfKernel σ x x' = (2πσ²)⁻¹ exp (-‖x - x'‖² / (2σ²))` on any real inner-product space
      `E` and `continuousHeatKernel σ x x' = TauCeti.heatKernel (σ² / 2) (x - x')`.
-   - Proves the heat-equation PDE (`hasDerivAt_heatKernel_sub` in general dimension $D$, and
-     `hasDerivAt_rbfKernel_two` in dimension $D = 2$), positive semidefiniteness
-     (`rbfKernel_posSemidef`), strict positive definiteness (`rbfKernel_isStrictlyPosDef`), and
-     universal approximation on arbitrary compact subsets $\mathcal{X}_c \subseteq \mathbb{R}^n$
-     for all $\sigma \neq 0$ (Proposition 1, `isUniversalKernel_rbfKernel_of_isCompact`,
-     `isUniversalKernel_rbfKernel`, `exists_linearCombination_rbfKernel_dist_lt`).
+   - Proves the heat-equation PDE (`hasDerivAt_heatKernel_sub`, `hasDerivAt_continuousHeatKernel`
+     in general dimension $D$, and `hasDerivAt_rbfKernel_two` in dimension $D = 2$), positive
+     semidefiniteness (`rbfKernel_posSemidef`), strict positive definiteness
+     (`rbfKernel_isStrictlyPosDef`), and universal approximation on arbitrary compact subsets
+     $\mathcal{X}_c \subseteq \mathbb{R}^n$ for all $\sigma \neq 0$ (Proposition 1,
+     `isUniversalKernel_rbfKernel_of_isCompact`, `isUniversalKernel_rbfKernel`,
+     `exists_linearCombination_rbfKernel_dist_lt`).
 2. **Graph diffusion matrices and Hamming box factorization (`GraphDiffusion.lean`)**:
    - Defines `graphDiffusionMatrix G β = exp (-β • L(G))`, proves its matrix ODEs
      (`hasDerivAt_exp_smul_lapMatrix`, `hasDerivAt_graphDiffusionMatrix`), spectral decomposition
@@ -162,7 +175,7 @@ domain definitions in `arXiv:2106.04682v1`:
      (`piHammingGraph_eq_piBoxProd`, `graphDiffusionMatrix_piHammingGraph_eq_prod`).
 3. **Discrete diffusion kernel, Walsh diagonalization, and discrete universality
    (`DiscreteDiffusion.lean`)**:
-   - Defines the normalized multi-category discrete diffusion kernel `discreteDiffusionKernel`
+   - Defines the normalized multi-coordinate discrete diffusion kernel `discreteDiffusionKernel`
      (with binary specialization `discreteDiffusionKernel_bool_apply`) and proves strict positive
      definiteness (`discreteDiffusionKernel_posDef`) for arbitrary `β : Fin m → ℝ`.
    - Diagonalizes the hypercube Laplacian `SimpleGraph.hypercubeGraph m` in the Walsh–Hadamard
@@ -188,16 +201,20 @@ domain definitions in `arXiv:2106.04682v1`:
      `β : Fin m → ℝ` and `∀ j, σ j ≠ 0` (Theorem 4.1, `isUniversalKernel_additiveHybridKernel`,
      `isUniversalKernel_additiveHybridKernel_bool`,
      `isUniversalKernel_additiveHybridKernel_cont_bool`), together with a non-vacuous
-     intended-domain witness (`hybo_intended_domain_witness`) and sharpness witness for
-     $\theta_{m+n} = 0$ (`not_isUniversalKernel_additiveHybridKernel_zero_top`).
+     intended-domain witness (`hybo_intended_domain_witness`) and sharpness witnesses for
+     `1 ≤ m + n`, `θ (m + n) ≠ 0`, and `∀ j, σ j ≠ 0`
+     (`not_isUniversalKernel_additiveHybridKernel_zero_dim`,
+     `not_isUniversalKernel_additiveHybridKernel_zero_top`,
+     `not_isUniversalKernel_additiveHybridKernel_zero_sigma`).
 6. **GP surrogate posterior, HyBO loop, and Appendix B.1 benchmarks (`HyBOAlgorithm.lean`)**:
    - Formalizes the Gaussian process Gram matrix (`gpGramMatrix`, `gpGramMatrix_posDef`,
      `gpGramMatrix_posDef_of_isStrictlyPosDef`), posterior mean (`gpPosteriorMean`), posterior
      variance and its nonnegativity (`gpPosteriorVar`, `gpPosteriorVar_nonneg`), marginalized
      acquisition integral (`marginalizedAF`, `marginalizedAF_const`), alternating acquisition step
-     (`hyboAlternatingStep`), iterative HyBO dataset trajectory (`hyboRun`), incumbent tracking and
-     monotonicity (`hyboBestValue`, `hyboBestPair`, `hyboBestPoint`, `hyboBestValue_mono`), and the
-     six real-world benchmark domains and analytical objectives in Appendix B.1.
+     (`hyboAlternatingStep`), iterative HyBO dataset trajectory with per-iteration discrete seeds
+     `seedDisc : ℕ → Xd` (`hyboRun`), incumbent tracking and monotonicity (`hyboBestValue`,
+     `hyboBestPair`, `hyboBestPoint`, `hyboBestValue_mono`), and the six real-world benchmark
+     domains and analytical objectives in Appendix B.1.
 
 Standard nondegeneracy assumptions left tacit in the paper ($m + n \ge 1$, $\theta_{m+n} \neq 0$,
 $\sigma_j \neq 0$) are stated explicitly in the Lean theorem hypotheses; no sign restriction on
@@ -209,19 +226,19 @@ evaluations rather than mathematical theorems.
 
 All declarations below reside in `namespace Papers.arxiv_2106_04682`.
 
-| Source location (the source archive) | Module | Key Lean declarations |
+| Source location | Module | Key Lean declarations |
 |:--- |:--- |:--- |
-| §2 & Algorithm 1 (`files/related_work.tex:17-43`, ``) | `HyBOAlgorithm.lean` | `gpGramMatrix`, `gpGramMatrix_posDef`, `gpGramMatrix_posDef_of_isStrictlyPosDef`, `gpPosteriorMean`, `gpPosteriorVar`, `gpPosteriorVar_nonneg`, `hyboAlternatingStep`, `hyboRun`, `hyboBestValue`, `hyboBestPoint`, `hyboBestValue_mono` |
-| §4.1, Eq. (4.1)–(4.2) (`files/technical_section.tex:18-24`, ``, ``) | `ContinuousDiffusion.lean` | `rbfKernel`, `continuousHeatKernel`, `continuousHeatKernel_eq_rbfKernel_two`, `hasDerivAt_heatKernel_sub`, `hasDerivAt_rbfKernel_two`, `rbfKernel_posSemidef`, `rbfKernel_isStrictlyPosDef`, `rbfKernel_heat_equation_erratum` |
-| §4.2, Eq. (4.3)–(4.6) (`files/technical_section.tex:33-57`, ``, ``, ``) | `GraphDiffusion.lean` | `graphDiffusionMatrix`, `hasDerivAt_exp_smul_lapMatrix`, `hasDerivAt_graphDiffusionMatrix`, `graphDiffusionMatrix_spectral`, `graphDiffusionMatrix_posDef`, `graphDiffusionMatrix_top_apply`, `graphDiffusionMatrix_top_two_apply`, `piHammingGraph_eq_piBoxProd`, `graphDiffusionMatrix_piHammingGraph_eq_prod`, `binary_dd_closed_form_erratum` |
-| §4.2, Eq. (4.7)–(4.8) (`files/technical_section.tex:61-66`, ``) | `DiscreteDiffusion.lean` | `discreteDiffusionKernel`, `discreteDiffusionKernel_bool_apply`, `discreteDiffusionKernel_eq_mul_prod_graphDiffusionMatrix`, `discreteDiffusionKernel_posDef` |
-| §4.3, Eq. (4.9)–(4.11) (`files/technical_section.tex:80-92`, ``, ``) | `AdditiveKernel.lean` | `discreteCoordKernel`, `rbfCoordKernel`, `baseKernel`, `unweightedAdditiveKernel`, `powerSumKernel`, `additiveOrderKernel`, `additiveHybridKernel`, `unweightedAdditiveKernel_newtonGirard`, `additiveOrderKernel_newtonGirard`, `additiveHybridKernel_posSemidef`, `weighted_newton_girard_erratum` |
-| §4.3, Eq. (4.12) (`files/technical_section.tex:103`, ``) | `HyBOAlgorithm.lean` | `marginalizedAF`, `marginalizedAF_def`, `marginalizedAF_const` |
-| §4.4, Proposition 1 (`files/technical_section.tex:120-122`, ``) | `ContinuousDiffusion.lean` | `isUniversalKernel_rbfKernel_of_isCompact`, `isUniversalKernel_rbfKernel`, `exists_linearCombination_rbfKernel_dist_lt` |
-| §4.4, Proposition 2 & Eq. (4.13)–(4.17) (`files/technical_section.tex:129-156`, ``, ``) | `DiscreteDiffusion.lean` | `lapMatrix_mulVec_walshVec`, `graphDiffusionMatrix_hypercubeGraph_eq_walsh_sum`, `graphDiffusionMatrix_hypercubeGraph_rkhs_inner`, `span_graphDiffusionMatrix_hypercubeGraph_eq_span_walshVec`, `isUniversalKernel_iff_forall_exists_linearCombination`, `isUniversalKernel_graphDiffusionMatrix`, `isUniversalKernel_discreteDiffusionKernel`, `isUniversalKernel_discreteDiffusionKernel_bool`, `exists_coeffs_eq_linearCombination_discreteDiffusionKernel`, `unnormalized_walsh_diffusion_erratum` |
-| §4.4, Theorem 4.1 & Lemma 4.2 (`files/technical_section.tex:160-175`, ``, ``) | `HybridUniversality.lean` | `isUniversalKernel_tensorProd`, `additiveHybridKernel_isStrictlyPosDef`, `isUniversalKernel_additiveHybridKernel`, `isUniversalKernel_additiveHybridKernel_bool`, `isUniversalKernel_additiveHybridKernel_cont_bool`, `not_isUniversalKernel_additiveHybridKernel_zero_top`, `hybo_intended_domain_witness` |
+| §2 & Algorithm 1 (`files/related_work.tex:17-43`) | `HyBOAlgorithm.lean` | `gpGramMatrix`, `gpGramMatrix_posDef`, `gpGramMatrix_posDef_of_isStrictlyPosDef`, `gpPosteriorMean`, `gpPosteriorVar`, `gpPosteriorVar_nonneg`, `hyboAlternatingStep`, `hyboRun`, `hyboBestValue`, `hyboBestPoint`, `hyboBestValue_mono` |
+| §4.1, Eq. (4.1)–(4.2) (`files/technical_section.tex:18-24`) | `ContinuousDiffusion.lean` | `rbfKernel`, `continuousHeatKernel`, `continuousHeatKernel_eq_rbfKernel_two`, `hasDerivAt_heatKernel_sub`, `hasDerivAt_continuousHeatKernel`, `hasDerivAt_rbfKernel_two`, `rbfKernel_posSemidef`, `rbfKernel_isStrictlyPosDef`, `rbfKernel_heat_equation_erratum` |
+| §4.2, Eq. (4.3)–(4.6) (`files/technical_section.tex:33-57`) | `GraphDiffusion.lean` | `graphDiffusionMatrix`, `hasDerivAt_exp_smul_lapMatrix`, `hasDerivAt_graphDiffusionMatrix`, `graphDiffusionMatrix_spectral`, `graphDiffusionMatrix_posDef`, `graphDiffusionMatrix_top_apply`, `graphDiffusionMatrix_top_two_apply`, `piHammingGraph_eq_piBoxProd`, `graphDiffusionMatrix_piHammingGraph_eq_prod`, `binary_dd_closed_form_erratum` |
+| §4.2, Eq. (4.7)–(4.8) (`files/technical_section.tex:61-66`) | `DiscreteDiffusion.lean` | `discreteDiffusionKernel`, `discreteDiffusionKernel_bool_apply`, `discreteDiffusionKernel_eq_mul_prod_graphDiffusionMatrix`, `discreteDiffusionKernel_posDef` |
+| §4.3, Eq. (4.9)–(4.11) (`files/technical_section.tex:80-92`) | `AdditiveKernel.lean` | `discreteCoordKernel`, `rbfCoordKernel`, `baseKernel`, `unweightedAdditiveKernel`, `powerSumKernel`, `additiveOrderKernel`, `additiveHybridKernel`, `unweightedAdditiveKernel_newtonGirard`, `additiveOrderKernel_newtonGirard`, `additiveHybridKernel_posSemidef`, `weighted_newton_girard_erratum` |
+| §4.3, Eq. (4.12) (`files/technical_section.tex:103`) | `HyBOAlgorithm.lean` | `marginalizedAF`, `marginalizedAF_def`, `marginalizedAF_const` |
+| §4.4, Proposition 1 (`files/technical_section.tex:120-122`) | `ContinuousDiffusion.lean` | `isUniversalKernel_rbfKernel_of_isCompact`, `isUniversalKernel_rbfKernel`, `exists_linearCombination_rbfKernel_dist_lt` |
+| §4.4, Proposition 2 & Eq. (4.13)–(4.17) (`files/technical_section.tex:129-156`) | `DiscreteDiffusion.lean` | `lapMatrix_mulVec_walshVec`, `graphDiffusionMatrix_hypercubeGraph_eq_walsh_sum`, `graphDiffusionMatrix_hypercubeGraph_rkhs_inner`, `span_graphDiffusionMatrix_hypercubeGraph_eq_span_walshVec`, `isUniversalKernel_iff_forall_exists_linearCombination`, `isUniversalKernel_graphDiffusionMatrix`, `isUniversalKernel_discreteDiffusionKernel`, `isUniversalKernel_discreteDiffusionKernel_bool`, `exists_coeffs_eq_linearCombination_discreteDiffusionKernel`, `unnormalized_walsh_diffusion_erratum` |
+| §4.4, Theorem 4.1 & Lemma 4.2 (`files/technical_section.tex:160-175`) | `HybridUniversality.lean` | `isUniversalKernel_tensorProd`, `additiveHybridKernel_isStrictlyPosDef`, `isUniversalKernel_additiveHybridKernel`, `isUniversalKernel_additiveHybridKernel_bool`, `isUniversalKernel_additiveHybridKernel_cont_bool`, `not_isUniversalKernel_additiveHybridKernel_zero_dim`, `not_isUniversalKernel_additiveHybridKernel_zero_top`, `not_isUniversalKernel_additiveHybridKernel_zero_sigma`, `hybo_intended_domain_witness` |
 | Appendix A.1 (`files/appendix.tex:5-17`, 3D running example) | `AdditiveKernel.lean` | `additiveHybridKernel_three_dim_example`, `paperNaiveRecKernel`, `weighted_newton_girard_erratum` |
-| Appendix B.1 (`files/appendix.tex:22-87`, Table 4 ``, benchmarks 1–6) | `HyBOAlgorithm.lean` | `pressureVesselDomain`, `pressureVesselObj`, `weldedBeamDomain`, `weldedBeamObj`, `speedReducerDomain`, `speedReducerObj`, `robotPushingDomain`, `environmentalCalibrationDomain`, `hpoDomain` |
+| Appendix B.1 (`files/appendix.tex:22-87`, Table 4, benchmarks 1–6) | `HyBOAlgorithm.lean` | `pressureVesselDomain`, `pressureVesselObj`, `weldedBeamDomain`, `weldedBeamObj`, `speedReducerDomain`, `speedReducerObj`, `robotPushingDomain`, `environmentalCalibrationDomain`, `hpoDomain` |
 
 ## Module Layout
 
@@ -231,13 +248,13 @@ All declarations below reside in `namespace Papers.arxiv_2106_04682`.
 | `Papers/arxiv_2106_04682/GraphDiffusion.lean` | Graph diffusion matrix, ODEs, spectral form, complete-graph closed form, and Hamming box factorization |
 | `Papers/arxiv_2106_04682/DiscreteDiffusion.lean` | Normalized discrete diffusion kernel, Walsh–Hadamard spectral expansion, RKHS inner product, and discrete universality (Proposition 2) |
 | `Papers/arxiv_2106_04682/AdditiveKernel.lean` | Coordinate base kernels, additive hybrid diffusion kernel, Newton–Girard recurrence, Appendix A.1 3D example, and weighted-recurrence formalization note witness |
-| `Papers/arxiv_2106_04682/HybridUniversality.lean` | Tensor-product universality (Lemma 4.2), hybrid universality (Theorem 4.1), strict positive definiteness, sharpness witness, and non-vacuous intended-domain witness |
+| `Papers/arxiv_2106_04682/HybridUniversality.lean` | Tensor-product universality (Lemma 4.2), hybrid universality (Theorem 4.1), strict positive definiteness, sharpness witnesses, and non-vacuous intended-domain witness |
 | `Papers/arxiv_2106_04682/HyBOAlgorithm.lean` | GP Gram system, posterior mean & nonnegative variance, marginalized acquisition, HyBO loop, incumbent tracking, and Appendix B.1 benchmarks |
-| `Papers/arxiv_2106_04682.lean` | Umbrella module re-exporting all submodules under `Papers/arxiv_2106_04682/` |
 
 ## Verification
 
 - `lake build`
 - `lake exe runLinter --no-build`
-- `lake env .lake/build/bin/module-system 'Papers.arxiv_2106_04682'`
+- `lake exe module-system Papers.arxiv_2106_04682.*`
+- `python3 .lake/packages/PaperLib/scripts/pre_commit.py`
 - See [Formalization Notes](#formalization-notes) for compiled-source statement discrepancies and Lean witnesses.

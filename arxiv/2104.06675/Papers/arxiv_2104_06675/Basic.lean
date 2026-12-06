@@ -91,7 +91,7 @@ including:
   `Papers.arxiv_2104_06675.sub_le_dualGap`, `Papers.arxiv_2104_06675.dualGap_eq_zero_iff_isMinOn`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped Gradient InnerProductSpace
@@ -104,6 +104,7 @@ variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
 
 /-- Linear Minimization Oracle (LMO) optimality predicate: `v` lies in `C` and minimizes
 `x ↦ ⟪d, x⟫_ℝ` over `C`. -/
+@[expose, nolint defsWithUnderscore]
 def IsLinearMin (C : Set X) (d v : X) : Prop :=
   v ∈ C ∧ ∀ x ∈ C, ⟪d, v⟫_ℝ ≤ ⟪d, x⟫_ℝ
 
@@ -174,6 +175,7 @@ variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
 /-- Trajectory predicate for Algorithm 2.1 (standard Frank–Wolfe): starting from `x 0 ∈ C`, each
 iteration computes an LMO atom `v t` for `g (x t)` over `C` and sets
 `x (t + 1) = x t + γ t • (v t - x t)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsVanillaFWSeq (C : Set X) (g : X → X) (γ : ℕ → ℝ) (x v : ℕ → X) : Prop :=
   x 0 ∈ C ∧ ∀ t : ℕ, IsLinearMin C (g (x t)) (v t) ∧ x (t + 1) = x t + γ t • (v t - x t)
 
@@ -254,6 +256,7 @@ section DualGap
 variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
 
 /-- The Frank–Wolfe gap (or dual gap) `⟪g x, x - v⟫_ℝ` at iterate `x` and LMO atom `v`. -/
+@[expose, nolint defsWithUnderscore]
 def dualGap (g : X → X) (x v : X) : ℝ := ⟪g x, x - v⟫_ℝ
 
 /-- Definitional unfolding of `dualGap`. -/

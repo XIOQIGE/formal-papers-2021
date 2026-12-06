@@ -71,9 +71,9 @@ of Carvajal-Rubio, Sánchez-Torres, Defoort, Djemai, and Loukianov (`arXiv:2105.
   (`directStateMulLoopActual_sub_directStateMulCount`). At $n = 0$ the stated formula gives $-1$,
   and at $n = 2$ it gives $4 < 6 = N_{M3}(2)$ while the actual loop performs $7 > 6$
   multiplications.
-- Section III.C total complexity (`\eqref{eq:time_Shaw}`, `conference_041818.tex:460`) is
+- Section III.C Shaw–Traub total complexity (`conference_041818.tex:458–462`) is
   documented in `Papers/arxiv_2105_00126/TimeComplexity.lean`; full details for all four
-  discrepancies appear in `Papers/arxiv_2105_00126/README.md`.
+  discrepancies appear in `README.md`.
 -/
 
 public section
@@ -131,7 +131,7 @@ private lemma sum_range_succ_tri_rat (n : ℕ) :
 /-! ### Section III.A: Direct State Evaluation ($N_{A1}, N_{M1}, T_1$) -/
 
 /-- Row-wise addition/subtraction count in row `i` (`k = n - i`) of direct state evaluation
-`\eqref{eq:direct_eval_pol1}`: `k + 1` summand additions/subtractions plus `k` additions. -/
+(`conference_041818.tex:240–245`): `k + 1` summand additions/subtractions plus `k` additions. -/
 def directStateRowAddCount (k : ℕ) : ℕ := 2 * k + 1
 /-- Definitional formula for `directStateRowAddCount`. -/
 theorem directStateRowAddCount_def (k : ℕ) : directStateRowAddCount k = 2 * k + 1 := by rfl
@@ -173,7 +173,7 @@ theorem directStateAddCount_eq_sum_range (n : ℕ) :
   rw [directStateAddCount_def, sum_range_succ_two_mul_sub_add_one]; push_cast; ring
 
 /-- Actual row-wise multiplication count in row `i` (`k = n - i`) of direct state evaluation
-`\eqref{eq:direct_eval_pol1}`: `k` multiplications for $\phi_{j-i+1} z_{j,k}$ ($\phi_1 = 1$
+(`conference_041818.tex:240–245`): `k` multiplications for $\phi_{j-i+1} z_{j,k}$ ($\phi_1 = 1$
 elided) plus `p` multiplications for $\bar{b}^\ast r_0^p$ for $p = 0, \dots, k$. -/
 def directStateRowMulCountActual (k : ℕ) : ℕ := k + ∑ p ∈ Finset.range (k + 1), p
 /-- Definitional formula for `directStateRowMulCountActual`. -/
@@ -221,10 +221,10 @@ theorem six_dvd_directStateMulNum_int (n : ℕ) :
       ((n : ℤ) ^ 3 - (n : ℤ)) + 6 * ((n : ℤ) ^ 2 - 1) := by ring
   rw [hrew]; exact dvd_add (six_dvd_int_cube_sub_self n) (dvd_mul_right 6 _)
 
-/-- In `ℕ`, $n^3 + 6 n^2 - n - 6$ is divisible by `6` for every `n : ℕ`. -/
-theorem six_dvd_directStateMulNum (n : ℕ) : 6 ∣ n ^ 3 + 6 * n ^ 2 - n - 6 := by
+/-- In `ℕ`, $n^3 + 6 n^2 - n - 6$ is divisible by `6` for every `1 ≤ n` (guarding `Nat.sub`). -/
+theorem six_dvd_directStateMulNum {n : ℕ} (hn : 1 ≤ n) : 6 ∣ n ^ 3 + 6 * n ^ 2 - n - 6 := by
   rcases n with _ | m
-  · simp
+  · omega
   · have hm : m + 1 + 6 ≤ (m + 1) ^ 3 + 6 * (m + 1) ^ 2 := by
       have := Nat.le_self_pow (by decide : 3 ≠ 0) (m + 1)
       have := Nat.one_le_pow 2 (m + 1) (Nat.succ_pos m); linarith
@@ -458,7 +458,7 @@ theorem directPoly_benchmarks (m : ℕ) :
 /-! ### Section III.B: Horner State & Half-Horner Polynomial Counts -/
 
 /-- Row-wise operation count in row `i` (`k = n - i`) of Horner state evaluation
-(`\eqref{eq:Horner_1_1}`, `\eqref{eq:Horner_1_2}`): `k` additions and `k` multiplications for
+(`conference_041818.tex:327-341`): `k` additions and `k` multiplications for
 the $\phi z$ sum ($\phi_1 = 1$ elided), `NumericalAnalysis.hornerOpCount k` Horner operations,
 `1` combining addition/subtraction, and `1` assignment. -/
 def hornerStateRowOpLoop (k : ℕ) : ℕ :=
@@ -708,9 +708,9 @@ theorem halfHornerPoly_benchmarks (m : ℕ) :
 
 /-! ### Section III.B–III.C: Full-Horner ($T_5$) & Modified Shaw–Traub ($T_6$) -/
 
-/-- Full-Horner operation counter (`\eqref{eq:Horner_2}`, `2 ≤ n`): initialization (`6`), loop
-`n - 2` steps (`12 * (n - 2)`), terminal step (`12`), and `10` iteration-level ops over `3`
-Halley iterations plus `43` auxiliary operations. -/
+/-- Full-Horner operation counter (`conference_041818.tex:383-399`, `2 ≤ n`):
+initialization (`6`), loop `n - 2` steps (`12 * (n - 2)`), terminal step (`12`), and `10`
+iteration-level ops over `3` Halley iterations plus `43` auxiliary operations. -/
 def fullHornerPolyOpLoop (n : ℕ) : ℕ := 3 * (6 + 12 * (n - 2) + 12 + 10) + 43
 /-- Definitional formula for `fullHornerPolyOpLoop`. -/
 theorem fullHornerPolyOpLoop_def (n : ℕ) :
@@ -739,27 +739,30 @@ theorem fullHornerPolyTimeComplexity_benchmarks :
       fullHornerPolyTimeComplexity 10 = 415 ∧ fullHornerPolyTimeComplexity 30 = 1135 := by
   norm_num [fullHornerPolyTimeComplexity_def]
 
-/-- Multiplications and divisions per Halley iteration in modified Shaw–Traub (`\eqref{eq:Shaw}`):
-`n - 1` powers, `n` initial column products, `1` for $T_0^0$, and `3` output ops. -/
+/-- Multiplications and divisions per Halley iteration in modified Shaw–Traub
+(`conference_041818.tex:437-446`): `n - 1` powers, `n` initial column products, `1` for $T_0^0$,
+and `3` output ops. -/
 def shawTraubIterMuls (n : ℕ) : ℕ := (n - 1) + n + 1 + 3
 /-- Definitional formula for `shawTraubIterMuls`. -/
 theorem shawTraubIterMuls_def (n : ℕ) : shawTraubIterMuls n = (n - 1) + n + 1 + 3 := by rfl
 
-/-- Additions/subtractions per Halley iteration in modified Shaw–Traub (`\eqref{eq:Shaw}`): `1`
-for $T_n^{-1} = a_0 \pm b_k$ and `3n` table recurrences. -/
+/-- Additions/subtractions per Halley iteration in modified Shaw–Traub
+(`conference_041818.tex:437-446`): `1` for $T_n^{-1} = a_0 \pm b_k$ and `3n` table
+recurrences. -/
 def shawTraubIterAdds (n : ℕ) : ℕ := 1 + 3 * n
 /-- Definitional formula for `shawTraubIterAdds`. -/
 theorem shawTraubIterAdds_def (n : ℕ) : shawTraubIterAdds n = 1 + 3 * n := by rfl
 
-/-- Variable assignments per Halley iteration in modified Shaw–Traub (`\eqref{eq:Shaw}`), after
-eliminating diagonal copies $T_1^1, T_2^2$: `n + (n + 1) + 1 + 3n + 3 = 5n + 5`. -/
+/-- Variable assignments per Halley iteration in modified Shaw–Traub
+(`conference_041818.tex:437-446`), after eliminating diagonal copies $T_1^1, T_2^2$:
+`n + (n + 1) + 1 + 3n + 3 = 5n + 5`. -/
 def shawTraubIterAssigns (n : ℕ) : ℕ := n + (n + 1) + 1 + 3 * n + 3
 /-- Definitional formula for `shawTraubIterAssigns`. -/
 theorem shawTraubIterAssigns_def (n : ℕ) :
     shawTraubIterAssigns n = n + (n + 1) + 1 + 3 * n + 3 := by rfl
 
-/-- Loop operation counter for modified Shaw–Traub (`\eqref{eq:Shaw}`) over `3` Halley
-iterations plus `43` auxiliary operations. -/
+/-- Loop operation counter for modified Shaw–Traub (`conference_041818.tex:437-446`) over `3`
+Halley iterations plus `43` auxiliary operations. -/
 def shawTraubPolyOpLoop (n : ℕ) : ℕ :=
   3 * (shawTraubIterMuls n + shawTraubIterAdds n + shawTraubIterAssigns n) + 43
 /-- Definitional formula for `shawTraubPolyOpLoop`. -/

@@ -8,6 +8,7 @@ provided without warranties (see https://creativecommons.org/licenses/by/4.0/leg
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
 no endorsement by the original authors is implied. See README.md. -/
 
+public import PaperLib.MeasureTheory.Function.FamilyEssInf
 public import Mathlib.Probability.ConditionalExpectation
 public import Mathlib.Probability.Kernel.Composition.MapComap
 
@@ -18,18 +19,21 @@ import Mathlib.Probability.Kernel.MeasurableIntegral
 
 This module formalizes Sections 5.1–5.2 of Paul Dommel and Alois Pichler,
 *Foundations of Multistage Stochastic Programming* (`arXiv:2102.07464v1`), covering lag-$\ell$
-additive multistage objectives (`\label{eq:50}`), discounted residual value functions
-(`\label{eq:57}`), the additive Bellman recursion (`\label{eq:54}`), and finite-horizon
-Markov decision process (MDP) backward induction (`\label{eq:51-2}`, `\label{eq:51-1}`,
-Remark 5.1).
+additive multistage objectives (Eq. (5.1)), discounted residual value functions
+(Eq. (5.2)), the additive Bellman recursion (Eq. (5.3)), and
+finite-horizon Markov decision process (MDP) backward induction (Eqs. (5.4)–(5.5) /
+Eq. (5.4), Eq. (5.5), Remark 5.1).
 
 ## Main declarations
 
 - **Lag-$\ell$ additive objectives and residual values**: `additiveObjective`,
   `HasLagDependence`, `residualValue`, `residualValue_zero`, `residualValue_mul_pow`,
   `residualValue_additiveObjective_eq_tail`, `condExp_value_eq_pastCost_add_residualValue`,
+  `additiveBellman_le_of_le_condExp_familyEssInf`,
+  `additiveBellman_eq_of_eq_condExp_familyEssInf`,
   `additiveBellman_le_of_le_condExp`, `additiveBellman_eq_of_eq_condExp`,
-  `additiveBellman_le_of_le_measure`, `additiveBellman_eq_of_eq_measure`.
+  `additiveBellman_le_of_le_measure`, `additiveBellman_eq_of_eq_measure`,
+  `not_additiveBellman_le_of_neg_gamma`, `not_additiveBellman_eq_of_neg_gamma`.
 - **Finite-horizon MDP backward induction**: `mdpAdditiveObjective`,
   `hasLagDependence_mdpCost`, `mdpBackwardValue`, `mdpBackwardValue_recurrence`,
   `mdpActionBackwardValue`, `mdpActionBackwardValue_recurrence`.
@@ -39,12 +43,15 @@ Remark 5.1).
 Source file: `dynamicEquations2021Feb.tex` (`arXiv:2102.07464v1`,
 Sections 5.1–5.2):
 
-- Section 5.1 (`\label{sec:Additive}`, `\label{eq:50}`, `\label{eq:57}`,
-  `\label{eq:54}`): `additiveObjective`, `HasLagDependence`, `residualValue`,
+- Section 5.1 (Section 5, Eq. (5.1), Eq. (5.2),
+  Eq. (5.3)): `additiveObjective`, `HasLagDependence`, `residualValue`,
   `residualValue_zero`, `residualValue_mul_pow`, `residualValue_additiveObjective_eq_tail`,
-  `condExp_value_eq_pastCost_add_residualValue`, `additiveBellman_le_of_le_condExp`,
-  `additiveBellman_eq_of_eq_condExp`.
-- Section 5.2 (`\label{eq:51-2}`, `\label{eq:51-1}`, Remark 5.1): `mdpAdditiveObjective`,
+  `condExp_value_eq_pastCost_add_residualValue`,
+  `additiveBellman_le_of_le_condExp_familyEssInf`,
+  `additiveBellman_eq_of_eq_condExp_familyEssInf`,
+  `additiveBellman_le_of_le_condExp`, `additiveBellman_eq_of_eq_condExp`,
+  `additiveBellman_le_of_le_measure`, `additiveBellman_eq_of_eq_measure`.
+- Section 5.2 (Eq. (5.4), Eq. (5.5), Remark 5.1): `mdpAdditiveObjective`,
   `hasLagDependence_mdpCost`, `mdpBackwardValue`, `mdpBackwardValue_recurrence`,
   `mdpActionBackwardValue`, `mdpActionBackwardValue_recurrence`.
 -/
@@ -196,7 +203,7 @@ theorem value_eq_pastCost_add_pow_mul_residualValue {T : ℕ} {S A : Type*} {γ 
   linarith
 
 /-- For the constant-in-stage full additive objective $V_t = v$, the residual value $\tilde{V}_t$
-equals the future discounted tail sum $\sum_{i \ge t} \gamma^{i - t} c_i(x, u)$ (equation (5.3)
+equals the future discounted tail sum $\sum_{i \ge t} \gamma^{i - t} c_i(x, u)$ (Eq. (5.2)
 integrand identity). -/
 theorem residualValue_additiveObjective_eq_tail {T : ℕ} {S A : Type*} {γ : ℝ} (hγ : γ ≠ 0)
     (c : Fin T → (Fin (T + 1) → S) → (Fin T → A) → ℝ)
@@ -326,10 +333,152 @@ theorem condExp_value_eq_pastCost_add_residualValue {Ω S A : Type*} {mΩ : Meas
   filter_upwards [hlin] with ω hω
   simpa only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hcond_S] using hω
 
+private lemma condExp_familyEssInf_value_eq_pastCost_add_residualValue {Ω S A : Type*}
+    {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P] {m : MeasurableSpace Ω}
+    (hm : m ≤ mΩ) [MeasurableSpace S] [Nonempty A] {T ℓ t : ℕ} (ht : t < T)
+    {γ : ℝ} (hγ : γ ≠ 0) (hγt : 0 < γ ^ t) (X : Ω → Fin (T + 1) → S) (u : Fin T → A)
+    (c : Fin T → (Fin (T + 1) → S) → (Fin T → A) → ℝ)
+    (V : ℕ → (Fin (T + 1) → S) → (Fin T → A) → ℝ)
+    (hc_lag : HasLagDependence ℓ c)
+    (hX : ∀ j : Fin (T + 1), j.1 ≤ t → Measurable[m] (fun ω ↦ X ω j))
+    (hc_meas : ∀ i : Fin T, i.1 < t → Measurable (fun x ↦ c i x u))
+    (hc_int : ∀ i : Fin T, i.1 < t → Integrable (fun ω ↦ c i (X ω) u) P)
+    (hV_int : ∀ a : A, Integrable (fun ω ↦ V (t + 1) (X ω) (Function.update u ⟨t, ht⟩ a)) P)
+    (hbdd : ∃ L : Ω → ℝ, AEMeasurable L P ∧ ∀ a : A,
+      L ≤ᵐ[P] P[fun ω' ↦ c ⟨t, ht⟩ (X ω') (Function.update u ⟨t, ht⟩ a) +
+        γ * residualValue γ c V (t + 1) (X ω') (Function.update u ⟨t, ht⟩ a) | m]) :
+    familyEssInf P {Z : Ω → ℝ | ∃ a : A,
+      Z = P[fun ω' ↦ V (t + 1) (X ω') (Function.update u ⟨t, ht⟩ a) | m]} =ᵐ[P]
+      fun ω ↦ (∑ i : Fin T with i.1 < t, γ ^ i.1 * c i (X ω) u) +
+        γ ^ t * familyEssInf P {Z : Ω → ℝ | ∃ a : A,
+          Z = P[fun ω' ↦ c ⟨t, ht⟩ (X ω') (Function.update u ⟨t, ht⟩ a) +
+            γ * residualValue γ c V (t + 1) (X ω') (Function.update u ⟨t, ht⟩ a) | m]} ω := by
+  let S_past : Ω → ℝ := fun ω ↦ ∑ i : Fin T with i.1 < t, γ ^ i.1 * c i (X ω) u
+  let ℱ_V : Set (Ω → ℝ) := {Z | ∃ a : A,
+    Z = P[fun ω' ↦ V (t + 1) (X ω') (Function.update u ⟨t, ht⟩ a) | m]}
+  let ℱ_R : Set (Ω → ℝ) := {Z | ∃ a : A,
+    Z = P[fun ω' ↦ c ⟨t, ht⟩ (X ω') (Function.update u ⟨t, ht⟩ a) +
+      γ * residualValue γ c V (t + 1) (X ω') (Function.update u ⟨t, ht⟩ a) | m]}
+  have hS_meas_m : Measurable[m] S_past :=
+    (stronglyMeasurable_pastCost (m := m) P γ hc_lag hX hc_meas).measurable
+  have hS_meas : Measurable[mΩ] S_past := Measurable.mono hS_meas_m hm le_rfl
+  obtain ⟨a₀⟩ := ‹Nonempty A›
+  have hℱ_V_ne : ℱ_V.Nonempty := ⟨_, a₀, rfl⟩
+  have hℱ_R_ne : ℱ_R.Nonempty := ⟨_, a₀, rfl⟩
+  have hℱ_V_meas : ∀ Z ∈ ℱ_V, AEMeasurable Z P := by
+    rintro _ ⟨_, rfl⟩
+    exact (stronglyMeasurable_condExp.measurable.mono hm le_rfl).aemeasurable
+  have hℱ_R_meas : ∀ Z ∈ ℱ_R, AEMeasurable Z P := by
+    rintro _ ⟨_, rfl⟩
+    exact (stronglyMeasurable_condExp.measurable.mono hm le_rfl).aemeasurable
+  obtain ⟨L, hL_meas, hL_le⟩ := hbdd
+  have hℱ_R_bdd : ∃ L' : Ω → ℝ, AEMeasurable L' P ∧ ∀ Z ∈ ℱ_R, L' ≤ᵐ[P] Z :=
+    ⟨L, hL_meas, by rintro _ ⟨a, rfl⟩; exact hL_le a⟩
+  have hℱ_V_bdd : ∃ L' : Ω → ℝ, AEMeasurable L' P ∧ ∀ Z ∈ ℱ_V, L' ≤ᵐ[P] Z := by
+    refine ⟨S_past + fun ω ↦ γ ^ t * L ω,
+      (@Measurable.aemeasurable _ _ mΩ _ _ _ hS_meas).add (hL_meas.const_mul (γ ^ t)), ?_⟩
+    rintro _ ⟨a, rfl⟩
+    have hce := condExp_value_eq_pastCost_add_residualValue hm ht hγ X u c V
+      hc_lag hX hc_meas hc_int a (hV_int a)
+    filter_upwards [hL_le a, hce] with ω hLω hceω
+    rw [Pi.add_apply, hceω]
+    gcongr
+  refine EventuallyLE.antisymm ?_ ?_
+  · have hsub_le : (fun ω ↦ (familyEssInf P ℱ_V ω - S_past ω) / γ ^ t) ≤ᵐ[P]
+        familyEssInf P ℱ_R := by
+      refine ae_le_familyEssInf hℱ_R_ne hℱ_R_meas hℱ_R_bdd
+        (((measurable_familyEssInf P ℱ_V).sub hS_meas).div_const (γ ^ t)).aemeasurable ?_
+      rintro _ ⟨a, rfl⟩
+      have hce := condExp_value_eq_pastCost_add_residualValue hm ht hγ X u c V
+        hc_lag hX hc_meas hc_int a (hV_int a)
+      have hle := familyEssInf_ae_le hℱ_V_meas hℱ_V_bdd ⟨a, rfl⟩
+      filter_upwards [hle, hce] with ω hleω hceω
+      rw [div_le_iff₀ hγt, mul_comm]
+      linarith
+    filter_upwards [hsub_le] with ω hω
+    dsimp only [S_past] at hω ⊢
+    rw [div_le_iff₀ hγt, mul_comm] at hω
+    linarith
+  · have hsum_aem : AEMeasurable
+        (fun ω ↦ S_past ω + γ ^ t * familyEssInf P ℱ_R ω) P :=
+      (@Measurable.aemeasurable _ _ mΩ _ _ _ hS_meas).add
+        ((measurable_familyEssInf P ℱ_R).aemeasurable.const_mul (γ ^ t))
+    refine ae_le_familyEssInf hℱ_V_ne hℱ_V_meas hℱ_V_bdd hsum_aem ?_
+    rintro _ ⟨a, rfl⟩
+    have hce := condExp_value_eq_pastCost_add_residualValue hm ht hγ X u c V
+      hc_lag hX hc_meas hc_int a (hV_int a)
+    have hle := familyEssInf_ae_le hℱ_R_meas hℱ_R_bdd ⟨a, rfl⟩
+    filter_upwards [hle, hce] with ω hleω hceω
+    rw [hceω]
+    gcongr
+
+/-- Additive Bellman inequality (Eq. (5.3)) via conditional expectations
+`P[· | m]` and `familyEssInf` over an arbitrary (possibly uncountable) nonempty action space $A$,
+for any $\gamma \ne 0$ with $\gamma^t > 0$ (in particular all $\gamma > 0$, or $\gamma < 0$ at
+even stages $t$). -/
+theorem additiveBellman_le_of_le_condExp_familyEssInf {Ω S A : Type*} {mΩ : MeasurableSpace Ω}
+    {P : Measure Ω} [IsProbabilityMeasure P] {m : MeasurableSpace Ω} (hm : m ≤ mΩ)
+    [MeasurableSpace S] [Nonempty A] {T ℓ t : ℕ} (ht : t < T)
+    {γ : ℝ} (hγ : γ ≠ 0) (hγt : 0 < γ ^ t) (X : Ω → Fin (T + 1) → S) (u : Fin T → A)
+    (c : Fin T → (Fin (T + 1) → S) → (Fin T → A) → ℝ)
+    (V : ℕ → (Fin (T + 1) → S) → (Fin T → A) → ℝ)
+    (hc_lag : HasLagDependence ℓ c)
+    (hX : ∀ j : Fin (T + 1), j.1 ≤ t → Measurable[m] (fun ω ↦ X ω j))
+    (hc_meas : ∀ i : Fin T, i.1 < t → Measurable (fun x ↦ c i x u))
+    (hc_int : ∀ i : Fin T, i.1 < t → Integrable (fun ω ↦ c i (X ω) u) P)
+    (hV_int : ∀ a : A, Integrable (fun ω ↦ V (t + 1) (X ω) (Function.update u ⟨t, ht⟩ a)) P)
+    (hbdd : ∃ L : Ω → ℝ, AEMeasurable L P ∧ ∀ a : A,
+      L ≤ᵐ[P] P[fun ω' ↦ c ⟨t, ht⟩ (X ω') (Function.update u ⟨t, ht⟩ a) +
+        γ * residualValue γ c V (t + 1) (X ω') (Function.update u ⟨t, ht⟩ a) | m])
+    (hBellman :
+      familyEssInf P {Z : Ω → ℝ | ∃ a : A,
+        Z = P[fun ω' ↦ V (t + 1) (X ω') (Function.update u ⟨t, ht⟩ a) | m]} ≤ᵐ[P]
+        fun ω ↦ V t (X ω) u) :
+    familyEssInf P {Z : Ω → ℝ | ∃ a : A,
+      Z = P[fun ω' ↦ c ⟨t, ht⟩ (X ω') (Function.update u ⟨t, ht⟩ a) +
+        γ * residualValue γ c V (t + 1) (X ω') (Function.update u ⟨t, ht⟩ a) | m]} ≤ᵐ[P]
+      fun ω ↦ residualValue γ c V t (X ω) u := by
+  have hcongr := condExp_familyEssInf_value_eq_pastCost_add_residualValue hm ht hγ hγt X u c V
+    hc_lag hX hc_meas hc_int hV_int hbdd
+  filter_upwards [hcongr, hBellman] with ω hω_eq hω_le
+  rw [hω_eq] at hω_le
+  rw [residualValue_def, le_div_iff₀ hγt, mul_comm]
+  linarith
+
+/-- Additive Bellman equality (Eq. (5.3) with equality) via conditional
+expectations `P[· | m]` and `familyEssInf` over an arbitrary (possibly uncountable) nonempty
+action space $A$, for any $\gamma \ne 0$ with $\gamma^t > 0$. -/
+theorem additiveBellman_eq_of_eq_condExp_familyEssInf {Ω S A : Type*} {mΩ : MeasurableSpace Ω}
+    {P : Measure Ω} [IsProbabilityMeasure P] {m : MeasurableSpace Ω} (hm : m ≤ mΩ)
+    [MeasurableSpace S] [Nonempty A] {T ℓ t : ℕ} (ht : t < T)
+    {γ : ℝ} (hγ : γ ≠ 0) (hγt : 0 < γ ^ t) (X : Ω → Fin (T + 1) → S) (u : Fin T → A)
+    (c : Fin T → (Fin (T + 1) → S) → (Fin T → A) → ℝ)
+    (V : ℕ → (Fin (T + 1) → S) → (Fin T → A) → ℝ)
+    (hc_lag : HasLagDependence ℓ c)
+    (hX : ∀ j : Fin (T + 1), j.1 ≤ t → Measurable[m] (fun ω ↦ X ω j))
+    (hc_meas : ∀ i : Fin T, i.1 < t → Measurable (fun x ↦ c i x u))
+    (hc_int : ∀ i : Fin T, i.1 < t → Integrable (fun ω ↦ c i (X ω) u) P)
+    (hV_int : ∀ a : A, Integrable (fun ω ↦ V (t + 1) (X ω) (Function.update u ⟨t, ht⟩ a)) P)
+    (hbdd : ∃ L : Ω → ℝ, AEMeasurable L P ∧ ∀ a : A,
+      L ≤ᵐ[P] P[fun ω' ↦ c ⟨t, ht⟩ (X ω') (Function.update u ⟨t, ht⟩ a) +
+        γ * residualValue γ c V (t + 1) (X ω') (Function.update u ⟨t, ht⟩ a) | m])
+    (hBellman : (fun ω ↦ V t (X ω) u) =ᵐ[P]
+      familyEssInf P {Z : Ω → ℝ | ∃ a : A,
+        Z = P[fun ω' ↦ V (t + 1) (X ω') (Function.update u ⟨t, ht⟩ a) | m]}) :
+    (fun ω ↦ residualValue γ c V t (X ω) u) =ᵐ[P]
+      familyEssInf P {Z : Ω → ℝ | ∃ a : A,
+        Z = P[fun ω' ↦ c ⟨t, ht⟩ (X ω') (Function.update u ⟨t, ht⟩ a) +
+          γ * residualValue γ c V (t + 1) (X ω') (Function.update u ⟨t, ht⟩ a) | m]} := by
+  have hcongr := condExp_familyEssInf_value_eq_pastCost_add_residualValue hm ht hγ hγt X u c V
+    hc_lag hX hc_meas hc_int hV_int hbdd
+  filter_upwards [hcongr, hBellman] with ω hω_eq hω_eqV
+  rw [residualValue_def, hω_eqV, hω_eq, add_sub_cancel_left, mul_comm,
+    mul_div_cancel_right₀ _ hγt.ne']
+
 private lemma condExp_iInf_value_eq_pastCost_add_residualValue {Ω S A : Type*}
     {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P] {m : MeasurableSpace Ω}
     (hm : m ≤ mΩ) [MeasurableSpace S] [Countable A] [Nonempty A] {T ℓ t : ℕ} (ht : t < T)
-    {γ : ℝ} (hγ : 0 < γ) (X : Ω → Fin (T + 1) → S) (u : Fin T → A)
+    {γ : ℝ} (hγ : γ ≠ 0) (hγt : 0 < γ ^ t) (X : Ω → Fin (T + 1) → S) (u : Fin T → A)
     (c : Fin T → (Fin (T + 1) → S) → (Fin T → A) → ℝ)
     (V : ℕ → (Fin (T + 1) → S) → (Fin T → A) → ℝ)
     (hc_lag : HasLagDependence ℓ c)
@@ -350,10 +499,9 @@ private lemma condExp_iInf_value_eq_pastCost_add_residualValue {Ω S A : Type*}
         (∑ i : Fin T with i.1 < t, γ ^ i.1 * c i (X ω) u) +
           γ ^ t * P[fun ω' ↦ c ⟨t, ht⟩ (X ω') (Function.update u ⟨t, ht⟩ a) +
             γ * residualValue γ c V (t + 1) (X ω') (Function.update u ⟨t, ht⟩ a) | m] ω :=
-    ae_all_iff.mpr fun a ↦ condExp_value_eq_pastCost_add_residualValue hm ht hγ.ne' X u c V
+    ae_all_iff.mpr fun a ↦ condExp_value_eq_pastCost_add_residualValue hm ht hγ X u c V
       hc_lag hX hc_meas hc_int a (hV_int a)
   filter_upwards [hae_all, hbdd] with ω hω_eq hω_bdd
-  have hpow_pos : 0 < γ ^ t := pow_pos hγ t
   have hcongr :
       (⨅ a : A, P[fun ω' ↦ V (t + 1) (X ω') (Function.update u ⟨t, ht⟩ a) | m] ω) =
         ⨅ a : A, ((∑ i : Fin T with i.1 < t, γ ^ i.1 * c i (X ω) u) +
@@ -367,18 +515,16 @@ private lemma condExp_iInf_value_eq_pastCost_add_residualValue {Ω S A : Type*}
     obtain ⟨M, hM⟩ := hω_bdd
     refine ⟨γ ^ t * M, ?_⟩
     rintro _ ⟨a, rfl⟩
-    exact mul_le_mul_of_nonneg_left (hM ⟨a, rfl⟩) hpow_pos.le
-  rw [← real_const_add_ciInf hbdd_mul, Real.mul_iInf_of_nonneg hpow_pos.le]
+    exact mul_le_mul_of_nonneg_left (hM ⟨a, rfl⟩) hγt.le
+  rw [← real_const_add_ciInf hbdd_mul, Real.mul_iInf_of_nonneg hγt.le]
 
-/-- Additive Bellman inequality (equation (5.4)) with Mathlib conditional expectations `P[· | m]`
-over a countable nonempty action space: subtracting the $\mathcal{F}_t$-measurable accumulated
-past costs and dividing by $\gamma^t > 0$ transforms
-$V_t \ge \inf_{u_t} \mathbb{E}[V_{t+1} \mid \mathcal{F}_t]$ into
-$\tilde{V}_t \ge \inf_{u_t} \mathbb{E}[c_{t+1} + \gamma \tilde{V}_{t+1} \mid \mathcal{F}_t]$. -/
+/-- Additive Bellman inequality (Eq. (5.3)) with pointwise infimum over
+Mathlib conditional expectations `P[· | m]` for a countable nonempty action space $A$,
+$\gamma \ne 0$, and $\gamma^t > 0$ (covering all $\gamma > 0$ and $\gamma < 0$ at even $t$). -/
 theorem additiveBellman_le_of_le_condExp {Ω S A : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} [IsProbabilityMeasure P] {m : MeasurableSpace Ω} (hm : m ≤ mΩ)
     [MeasurableSpace S] [Countable A] [Nonempty A] {T ℓ t : ℕ} (ht : t < T)
-    {γ : ℝ} (hγ : 0 < γ) (X : Ω → Fin (T + 1) → S) (u : Fin T → A)
+    {γ : ℝ} (hγ : γ ≠ 0) (hγt : 0 < γ ^ t) (X : Ω → Fin (T + 1) → S) (u : Fin T → A)
     (c : Fin T → (Fin (T + 1) → S) → (Fin T → A) → ℝ)
     (V : ℕ → (Fin (T + 1) → S) → (Fin T → A) → ℝ)
     (hc_lag : HasLagDependence ℓ c)
@@ -396,19 +542,20 @@ theorem additiveBellman_le_of_le_condExp {Ω S A : Type*} {mΩ : MeasurableSpace
       (⨅ a : A, P[fun ω' ↦ c ⟨t, ht⟩ (X ω') (Function.update u ⟨t, ht⟩ a) +
         γ * residualValue γ c V (t + 1) (X ω') (Function.update u ⟨t, ht⟩ a) | m] ω) ≤
           residualValue γ c V t (X ω) u := by
-  have hcongr := condExp_iInf_value_eq_pastCost_add_residualValue hm ht hγ X u c V
+  have hcongr := condExp_iInf_value_eq_pastCost_add_residualValue hm ht hγ hγt X u c V
     hc_lag hX hc_meas hc_int hV_int hbdd
   filter_upwards [hcongr, hBellman] with ω hω_eq hω_le
   rw [hω_eq] at hω_le
-  rw [residualValue_def, le_div_iff₀ (pow_pos hγ t), mul_comm]
+  rw [residualValue_def, le_div_iff₀ hγt, mul_comm]
   linarith
 
-/-- Additive Bellman equality (equation (5.4) with equality) via Mathlib conditional expectations
-`P[· | m]` over a countable nonempty action space when $\gamma > 0$. -/
+/-- Additive Bellman equality (Eq. (5.3) with equality) via pointwise infimum
+over Mathlib conditional expectations `P[· | m]` for a countable nonempty action space $A$ when
+$\gamma \ne 0$ and $\gamma^t > 0$. -/
 theorem additiveBellman_eq_of_eq_condExp {Ω S A : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} [IsProbabilityMeasure P] {m : MeasurableSpace Ω} (hm : m ≤ mΩ)
     [MeasurableSpace S] [Countable A] [Nonempty A] {T ℓ t : ℕ} (ht : t < T)
-    {γ : ℝ} (hγ : 0 < γ) (X : Ω → Fin (T + 1) → S) (u : Fin T → A)
+    {γ : ℝ} (hγ : γ ≠ 0) (hγt : 0 < γ ^ t) (X : Ω → Fin (T + 1) → S) (u : Fin T → A)
     (c : Fin T → (Fin (T + 1) → S) → (Fin T → A) → ℝ)
     (V : ℕ → (Fin (T + 1) → S) → (Fin T → A) → ℝ)
     (hc_lag : HasLagDependence ℓ c)
@@ -426,14 +573,14 @@ theorem additiveBellman_eq_of_eq_condExp {Ω S A : Type*} {mΩ : MeasurableSpace
       residualValue γ c V t (X ω) u =
         ⨅ a : A, P[fun ω' ↦ c ⟨t, ht⟩ (X ω') (Function.update u ⟨t, ht⟩ a) +
           γ * residualValue γ c V (t + 1) (X ω') (Function.update u ⟨t, ht⟩ a) | m] ω := by
-  have hcongr := condExp_iInf_value_eq_pastCost_add_residualValue hm ht hγ X u c V
+  have hcongr := condExp_iInf_value_eq_pastCost_add_residualValue hm ht hγ hγt X u c V
     hc_lag hX hc_meas hc_int hV_int hbdd
   filter_upwards [hcongr, hBellman] with ω hω_eq hω_eqV
   rw [residualValue_def, hω_eqV, hω_eq, add_sub_cancel_left, mul_comm,
-    mul_div_cancel_right₀ _ (pow_pos hγ t).ne']
+    mul_div_cancel_right₀ _ hγt.ne']
 
 private lemma measure_inf_value_eq_pastCost_add_residualValue {S A : Type*} [MeasurableSpace S]
-    [Nonempty A] {T ℓ t : ℕ} (ht : t < T) {γ : ℝ} (hγ : 0 < γ)
+    [Nonempty A] {T ℓ t : ℕ} (ht : t < T) {γ : ℝ} (hγ : γ ≠ 0) (hγt : 0 < γ ^ t)
     (μ : Measure S) [IsProbabilityMeasure μ]
     (x : Fin (T + 1) → S) (u : Fin T → A)
     (c : Fin T → (Fin (T + 1) → S) → (Fin T → A) → ℝ)
@@ -461,14 +608,13 @@ private lemma measure_inf_value_eq_pastCost_add_residualValue {S A : Type*} [Mea
   let S_past : ℝ := ∑ i : Fin T with i.1 < t, γ ^ i.1 * c i x u
   let x' : S → Fin (T + 1) → S := Function.update x ⟨t + 1, Nat.succ_lt_succ ht⟩
   let u' : A → Fin T → A := Function.update u ⟨t, ht⟩
-  have hpow_pos : 0 < γ ^ t := pow_pos hγ t
   have hint_eq : ∀ a : A, (∫ y : S, V (t + 1) (x' y) (u' a) ∂μ) = S_past +
       γ ^ t * ∫ y : S, (c ⟨t, ht⟩ (x' y) (u' a) + γ * residualValue γ c V (t + 1) (x' y) (u' a))
         ∂μ := fun a ↦ by
     have hpt : (fun y : S ↦ V (t + 1) (x' y) (u' a)) = fun y : S ↦ S_past + γ ^ t *
         (c ⟨t, ht⟩ (x' y) (u' a) + γ * residualValue γ c V (t + 1) (x' y) (u' a)) := by
       ext y
-      have hsplit := value_eq_pastCost_add_pow_mul_residualValue hγ.ne' c V ht (x' y) (u' a)
+      have hsplit := value_eq_pastCost_add_pow_mul_residualValue hγ c V ht (x' y) (u' a)
       have hpast : (∑ i : Fin T with i.1 < t, γ ^ i.1 * c i (x' y) (u' a)) = S_past := by
         refine Finset.sum_congr rfl fun i hi ↦ ?_
         have hci := hc_lag.eq_of_prefix_eq (Finset.mem_filter.mp hi).2
@@ -482,7 +628,7 @@ private lemma measure_inf_value_eq_pastCost_add_residualValue {S A : Type*} [Mea
     have hR_eq : (fun y : S ↦ c ⟨t, ht⟩ (x' y) (u' a) +
         γ * residualValue γ c V (t + 1) (x' y) (u' a)) =
         fun y : S ↦ (γ ^ t)⁻¹ * (V (t + 1) (x' y) (u' a) - S_past) := by
-      ext y; have hω := congrFun hpt y; field_simp [hpow_pos.ne']; linarith
+      ext y; have hω := congrFun hpt y; field_simp [hγt.ne']; linarith
     have hR_int : Integrable (fun y : S ↦ c ⟨t, ht⟩ (x' y) (u' a) +
         γ * residualValue γ c V (t + 1) (x' y) (u' a)) μ := by
       rw [hR_eq]; exact ((hV_int a).sub (integrable_const S_past)).const_mul (γ ^ t)⁻¹
@@ -497,15 +643,15 @@ private lemma measure_inf_value_eq_pastCost_add_residualValue {S A : Type*} [Mea
     obtain ⟨M, hM⟩ := hbdd
     exact ⟨γ ^ t * M, by
       rintro _ ⟨a, rfl⟩
-      exact mul_le_mul_of_nonneg_left (hM ⟨a, rfl⟩) hpow_pos.le⟩
-  rw [← real_const_add_ciInf hbdd_mul, Real.mul_iInf_of_nonneg hpow_pos.le]
+      exact mul_le_mul_of_nonneg_left (hM ⟨a, rfl⟩) hγt.le⟩
+  rw [← real_const_add_ciInf hbdd_mul, Real.mul_iInf_of_nonneg hγt.le]
 
-/-- Pathwise / regular conditional probability form of the additive Bellman inequality (equation
-(5.4)) for an arbitrary (possibly uncountable) nonempty action space $A$: integrating over $X_{t+1}$
-against a conditional probability measure $\mu$ given the realized history $x_{:t}$ and past
-decisions $u_{:t-1}$. -/
+/-- Pathwise / regular conditional probability form of the additive Bellman inequality (Eq. (5.3))
+for an arbitrary (possibly uncountable) nonempty action space $A$ and any $\gamma \ne 0$ with
+$\gamma^t > 0$: integrating over $X_{t+1}$ against a conditional probability measure $\mu$ given the
+realized history $x_{:t}$ and past decisions $u_{:t-1}$. -/
 theorem additiveBellman_le_of_le_measure {S A : Type*} [MeasurableSpace S]
-    [Nonempty A] {T ℓ t : ℕ} (ht : t < T) {γ : ℝ} (hγ : 0 < γ)
+    [Nonempty A] {T ℓ t : ℕ} (ht : t < T) {γ : ℝ} (hγ : γ ≠ 0) (hγt : 0 < γ ^ t)
     (μ : Measure S) [IsProbabilityMeasure μ] (x : Fin (T + 1) → S) (u : Fin T → A)
     (c : Fin T → (Fin (T + 1) → S) → (Fin T → A) → ℝ)
     (V : ℕ → (Fin (T + 1) → S) → (Fin T → A) → ℝ) (hc_lag : HasLagDependence ℓ c)
@@ -523,15 +669,16 @@ theorem additiveBellman_le_of_le_measure {S A : Type*} [MeasurableSpace S]
         (Function.update u ⟨t, ht⟩ a) +
       γ * residualValue γ c V (t + 1) (Function.update x ⟨t + 1, Nat.succ_lt_succ ht⟩ y)
         (Function.update u ⟨t, ht⟩ a)) ∂μ) ≤ residualValue γ c V t x u := by
-  have hcongr := measure_inf_value_eq_pastCost_add_residualValue ht hγ μ x u c V hc_lag hV_int hbdd
+  have hcongr := measure_inf_value_eq_pastCost_add_residualValue ht hγ hγt μ x u c V hc_lag
+    hV_int hbdd
   rw [hcongr] at hBellman
-  rw [residualValue_def, le_div_iff₀ (pow_pos hγ t), mul_comm]
+  rw [residualValue_def, le_div_iff₀ hγt, mul_comm]
   linarith
 
-/-- Pathwise / regular conditional probability equality form of equation (5.4) for an arbitrary
-nonempty action space $A$. -/
+/-- Pathwise / regular conditional probability equality form of Eq. (5.3) (Eq. (5.3)) for an
+arbitrary nonempty action space $A$ and any $\gamma \ne 0$ with $\gamma^t > 0$. -/
 theorem additiveBellman_eq_of_eq_measure {S A : Type*} [MeasurableSpace S]
-    [Nonempty A] {T ℓ t : ℕ} (ht : t < T) {γ : ℝ} (hγ : 0 < γ)
+    [Nonempty A] {T ℓ t : ℕ} (ht : t < T) {γ : ℝ} (hγ : γ ≠ 0) (hγt : 0 < γ ^ t)
     (μ : Measure S) [IsProbabilityMeasure μ] (x : Fin (T + 1) → S) (u : Fin T → A)
     (c : Fin T → (Fin (T + 1) → S) → (Fin T → A) → ℝ)
     (V : ℕ → (Fin (T + 1) → S) → (Fin T → A) → ℝ) (hc_lag : HasLagDependence ℓ c)
@@ -548,19 +695,132 @@ theorem additiveBellman_eq_of_eq_measure {S A : Type*} [MeasurableSpace S]
       (c ⟨t, ht⟩ (Function.update x ⟨t + 1, Nat.succ_lt_succ ht⟩ y) (Function.update u ⟨t, ht⟩ a) +
         γ * residualValue γ c V (t + 1) (Function.update x ⟨t + 1, Nat.succ_lt_succ ht⟩ y)
           (Function.update u ⟨t, ht⟩ a)) ∂μ := by
-  have hcongr := measure_inf_value_eq_pastCost_add_residualValue ht hγ μ x u c V hc_lag hV_int hbdd
+  have hcongr := measure_inf_value_eq_pastCost_add_residualValue ht hγ hγt μ x u c V hc_lag
+    hV_int hbdd
   rw [residualValue_def, hBellman, hcongr, add_sub_cancel_left, mul_comm,
-    mul_div_cancel_right₀ _ (pow_pos hγ t).ne']
+    mul_div_cancel_right₀ _ hγt.ne']
+
+/-- Sharpness counterexample for negative discount factor $\gamma \in (-1, 0)$ at odd stage
+$t = 1$ in Eq. (5.3) (Eq. (5.3), inequality): with $T = 2$, $t = 1$, $\gamma = -1/2$,
+$c \equiv 0$, $V_1 \equiv 2$, and $V_2 \equiv 1$, we have $\inf_a \mathbb{E}[V_2] = 1 \le 2 = V_1$,
+yet $\inf_a \mathbb{E}[c_1 + \gamma \tilde{V}_2] = -2 > -4 = \tilde{V}_1$. -/
+theorem not_additiveBellman_le_of_neg_gamma :
+    let T : ℕ := 2
+    let t : ℕ := 1
+    let ht : t < T := by omega
+    let γ : ℝ := -1 / 2
+    let μ : Measure Unit := Measure.dirac ()
+    let x : Fin (T + 1) → Unit := fun _ ↦ ()
+    let u : Fin T → Bool := fun _ ↦ false
+    let c : Fin T → (Fin (T + 1) → Unit) → (Fin T → Bool) → ℝ := fun _ _ _ ↦ 0
+    let V : ℕ → (Fin (T + 1) → Unit) → (Fin T → Bool) → ℝ := fun s _ _ ↦ if s = 1 then 2 else 1
+    γ ∈ Set.Ioo (-1 : ℝ) 1 ∧ HasLagDependence 0 c ∧
+      (⨅ a : Bool, ∫ y : Unit, V (t + 1) (Function.update x ⟨t + 1, Nat.succ_lt_succ ht⟩ y)
+        (Function.update u ⟨t, ht⟩ a) ∂μ) ≤ V t x u ∧
+      ¬ (⨅ a : Bool, ∫ y : Unit, (c ⟨t, ht⟩ (Function.update x ⟨t + 1, Nat.succ_lt_succ ht⟩ y)
+          (Function.update u ⟨t, ht⟩ a) +
+        γ * residualValue γ c V (t + 1) (Function.update x ⟨t + 1, Nat.succ_lt_succ ht⟩ y)
+          (Function.update u ⟨t, ht⟩ a)) ∂μ) ≤ residualValue γ c V t x u := by
+  intro T t ht γ μ x u c V
+  refine ⟨⟨by norm_num, by norm_num⟩, fun _ _ _ _ _ _ _ ↦ rfl, ?_, ?_⟩
+  · have h1 : (⨅ a : Bool, ∫ y : Unit, V (t + 1)
+        (Function.update x ⟨t + 1, Nat.succ_lt_succ ht⟩ y)
+        (Function.update u ⟨t, ht⟩ a) ∂μ) = 1 := by
+      simp [V, μ, t]
+    have h2 : V t x u = 2 := by simp [V, t]
+    linarith
+  · have hres1 : residualValue γ c V t x u = -4 := by
+      simp only [residualValue_def, V, c, t, γ]
+      norm_num
+    have hres2 : ∀ x' u', residualValue γ c V (t + 1) x' u' = 4 := by
+      intro x' u'
+      simp only [residualValue_def, V, c, t, γ]
+      norm_num
+    have hinf : (⨅ a : Bool, ∫ y : Unit,
+        (c ⟨t, ht⟩ (Function.update x ⟨t + 1, Nat.succ_lt_succ ht⟩ y)
+          (Function.update u ⟨t, ht⟩ a) +
+        γ * residualValue γ c V (t + 1) (Function.update x ⟨t + 1, Nat.succ_lt_succ ht⟩ y)
+          (Function.update u ⟨t, ht⟩ a)) ∂μ) = -2 := by
+      simp_rw [hres2]
+      simp [c, γ, μ]
+      norm_num
+    rw [hinf, hres1]
+    norm_num
+
+/-- Sharpness counterexample for negative discount factor $\gamma \in (-1, 0)$ at odd stage
+$t = 1$ in Eq. (5.3) (Eq. (5.3), equality): with $T = 2$, $t = 1$, $\gamma = -1/2$, $c \equiv
+0$, $V_1 \equiv -1$, and $V_2(x, u) = \text{if } u_1 \text{ then } 1 \text{ else } -1$, we have
+$V_1 = \inf_a \mathbb{E}[V_2] = -1$, yet
+$\tilde{V}_1 = 2 \ne -2 = \inf_a \mathbb{E}[c_1 + \gamma \tilde{V}_2]$. -/
+theorem not_additiveBellman_eq_of_neg_gamma :
+    let T : ℕ := 2
+    let t : ℕ := 1
+    let ht : t < T := by omega
+    let γ : ℝ := -1 / 2
+    let μ : Measure Unit := Measure.dirac ()
+    let x : Fin (T + 1) → Unit := fun _ ↦ ()
+    let u : Fin T → Bool := fun _ ↦ false
+    let c : Fin T → (Fin (T + 1) → Unit) → (Fin T → Bool) → ℝ := fun _ _ _ ↦ 0
+    let V : ℕ → (Fin (T + 1) → Unit) → (Fin T → Bool) → ℝ := fun s _ u' ↦
+      if s = 1 then -1 else if u' ⟨1, by omega⟩ then 1 else -1
+    γ ∈ Set.Ioo (-1 : ℝ) 1 ∧ HasLagDependence 0 c ∧
+      V t x u = (⨅ a : Bool, ∫ y : Unit, V (t + 1)
+        (Function.update x ⟨t + 1, Nat.succ_lt_succ ht⟩ y)
+        (Function.update u ⟨t, ht⟩ a) ∂μ) ∧
+      residualValue γ c V t x u ≠ (⨅ a : Bool, ∫ y : Unit,
+        (c ⟨t, ht⟩ (Function.update x ⟨t + 1, Nat.succ_lt_succ ht⟩ y)
+          (Function.update u ⟨t, ht⟩ a) +
+        γ * residualValue γ c V (t + 1) (Function.update x ⟨t + 1, Nat.succ_lt_succ ht⟩ y)
+          (Function.update u ⟨t, ht⟩ a)) ∂μ) := by
+  intro T t ht γ μ x u c V
+  refine ⟨⟨by norm_num, by norm_num⟩, fun _ _ _ _ _ _ _ ↦ rfl, ?_, ?_⟩
+  · have hV1 : V t x u = -1 := by simp [V, t]
+    have hint : ∀ a : Bool, (∫ y : Unit, V (t + 1)
+        (Function.update x ⟨t + 1, Nat.succ_lt_succ ht⟩ y)
+        (Function.update u ⟨t, ht⟩ a) ∂μ) = if a then 1 else -1 := fun a ↦ by
+      simp [V, μ, t]
+    have hinf : (⨅ a : Bool, ∫ y : Unit, V (t + 1)
+        (Function.update x ⟨t + 1, Nat.succ_lt_succ ht⟩ y)
+        (Function.update u ⟨t, ht⟩ a) ∂μ) = -1 := by
+      simp_rw [hint]
+      refine le_antisymm ?_ (le_ciInf fun a ↦ by cases a <;> norm_num)
+      exact (ciInf_le (Set.Finite.bddBelow (Set.finite_range _)) false).trans_eq (by norm_num)
+    rw [hV1, hinf]
+  · have hres1 : residualValue γ c V t x u = 2 := by
+      simp only [residualValue_def, V, c, t, γ]
+      norm_num
+    have hres2 : ∀ x' a, residualValue γ c V (t + 1) x' (Function.update u ⟨t, ht⟩ a) =
+        if a then 4 else -4 := by
+      intro x' a
+      simp only [residualValue_def, V, c, t, γ]
+      cases a <;> simp <;> norm_num
+    have hint : ∀ a : Bool, (∫ y : Unit,
+        (c ⟨t, ht⟩ (Function.update x ⟨t + 1, Nat.succ_lt_succ ht⟩ y)
+          (Function.update u ⟨t, ht⟩ a) +
+        γ * residualValue γ c V (t + 1) (Function.update x ⟨t + 1, Nat.succ_lt_succ ht⟩ y)
+          (Function.update u ⟨t, ht⟩ a)) ∂μ) = if a then -2 else 2 := fun a ↦ by
+      simp_rw [hres2 _ a]
+      cases a <;> simp [c, γ, μ] <;> norm_num
+    have hinf : (⨅ a : Bool, ∫ y : Unit,
+        (c ⟨t, ht⟩ (Function.update x ⟨t + 1, Nat.succ_lt_succ ht⟩ y)
+          (Function.update u ⟨t, ht⟩ a) +
+        γ * residualValue γ c V (t + 1) (Function.update x ⟨t + 1, Nat.succ_lt_succ ht⟩ y)
+          (Function.update u ⟨t, ht⟩ a)) ∂μ) = -2 := by
+      simp_rw [hint]
+      refine le_antisymm ?_ (le_ciInf fun a ↦ by cases a <;> norm_num)
+      exact (ciInf_le (Set.Finite.bddBelow (Set.finite_range _)) true).trans_eq (by norm_num)
+    rw [hres1, hinf]
+    norm_num
 
 end LagAdditive
 
 section FiniteHorizonMDP
 
-/-! ### Section 5.2: Markov Decision Processes (lag $\ell = 1$, equations (5.5), (5.6), Remark 5.1)
+/-! ### Section 5.2: Markov Decision Processes (lag $\ell = 1$, Eqs. (5.4)–(5.5), Remark 5.1)
 -/
 
 /-- Finite-horizon MDP additive objective $v(x, u) = \sum_{t=0}^{T-1} \gamma^t
-c_t(x_t, x_{t+1}, u_t)$ (equation (5.2) / `eq:51-2`). -/
+c_t(x_t, x_{t+1}, u_t)$ (Eq. (5.4) / `eq:51-2`). -/
 def mdpAdditiveObjective {T : ℕ} {S A : Type*} (γ : ℝ)
     (c : Fin T → S → S → A → ℝ) (x : Fin (T + 1) → S) (u : Fin T → A) : ℝ :=
   ∑ t : Fin T, γ ^ t.1 * c t (x t.castSucc) (x t.succ) (u t)

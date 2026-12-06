@@ -29,16 +29,16 @@ Formalizes Section 4.6 (Schmeidler's theorem and connectedness of $\Delta_1(X)$)
     connectedness of `TauCeti.WassersteinSpace 1 X` under `w1Topology X`.
   - `isTVSAffineOn_of_isTVSWeaklyAffineOn_of_continuous`,
     `isDeltaOneAffineOn_of_isDeltaOneWeaklyAffineOn_of_isW1ContinuousOn`,
-    `isAffinePreorder_of_isWeaklyAffine_of_isW1Continuous`: Lemma 6.1 (`\label{walemma}`),
+    `isAffinePreorder_of_isWeaklyAffine_of_isW1Continuous`: Lemma 6.1,
     showing every weakly affine continuous preorder on a convex set in a topological vector space
     (and in particular on $\Delta_1(X)$) is affine.
   - `IsAffineCore`, `affineCore`, `affineCore_isPreorder`, `affineCore_isWeaklyAffine`,
     `affineCore_isW1Continuous`, `affineCore_isAffinePreorder`, `affineCore_isAffineCore`:
-    Proposition 6.2 (`\label{affprop}`), establishing existence and explicit characterization of
+    Proposition 6.2, establishing existence and explicit characterization of
     the affine core of any $W_1$-continuous preorder on $\Delta_1(X)$.
 - **Axioms**: standard Lean axioms only.
 - **Source correspondence**: Section 4.6 (`main.tex:1254-1257`) and Section 6.1
-  (`main.tex:1485-1578`, `\label{walemma}`, `\label{affprop}`).
+  (`main.tex:1485-1578`, Lemma 6.1, Proposition 6.2).
 - **Source discrepancies**: None.
 -/
 
@@ -282,7 +282,7 @@ end W1Connected
 
 end DeltaOneConnected
 
-/-! ### 3. Lemma 6.1 (`\label{walemma}`, `main.tex:1506-1537`) -/
+/-! ### 3. Lemma 6.1 (`main.tex:1506-1537`) -/
 
 section Lemma6_1
 
@@ -460,7 +460,7 @@ theorem isAffinePreorder_of_isWeaklyAffine_of_isW1Continuous
 
 end Lemma6_1
 
-/-! ### 4. Affine Core and Proposition 6.2 (`\label{affprop}`, `main.tex:1487-1578`) -/
+/-! ### 4. Affine Core and Proposition 6.2 (`main.tex:1487-1578`) -/
 
 section AffineCoreSection
 
@@ -637,5 +637,7 @@ theorem isAffineCore_iff_eq_affineCore
 end Prop6_2
 
 end AffineCoreSection
+
+attribute [nolint defsWithUnderscore] IsAffineCore affineCore
 
 end Papers.arxiv_2104_11205

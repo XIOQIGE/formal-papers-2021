@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lyuben Lichev, "The giant component after
-   percolation of product graphs", arXiv:2103.07325v1, https://arxiv.org/abs/2103.07325, DOI:
+   percolation of product graphs", arXiv:2103.07325v2, https://arxiv.org/abs/2103.07325, DOI:
    https://doi.org/10.1002/jgt.22758. Original paper copyright (c) 2021 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,14 +10,16 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2103_07325.SlicePercolation
+public import Papers.arxiv_2103_07325.Defs
+
+import Papers.arxiv_2103_07325.SlicePercolation
 
 /-!
 # Open-Cluster Closure, Distance Shells, and Subcritical Shell Decay
 
 Formalization of the open-cluster closure, BFS distance-shell exploration process, and subcritical
 distance-shell expectation decay bounds from Section 3 of Lyuben Lichev,
-*The giant component after percolation of product graphs* (`arXiv:2103.07325v1`,
+*The giant component after percolation of product graphs* (`arXiv:2103.07325v2`,
 `main.tex`, lines 280–294), proved under standard Lean axioms.
 
 ## Main declarations
@@ -36,7 +38,7 @@ distance-shell expectation decay bounds from Section 3 of Lyuben Lichev,
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2103.07325v1`): Section 3 (lines 280–294).
+- `main.tex` (`arXiv:2103.07325v2`): Section 3 (lines 280–294).
 
 ## Formalization Notes
 
@@ -59,6 +61,7 @@ variable {W : Type*}
 /-- The open-cluster closure $\overline{U}(\omega)$ of a seed vertex set `U : Set W` in
 `H.bondOpenGraph ω`, consisting of all vertices reachable in `H.bondOpenGraph ω` from at least one
 vertex of `U`. -/
+@[nolint defsWithUnderscore]
 def bondClusterClosure (H : SimpleGraph W) (U : Set W) (ω : H.edgeSet → Bool) : Set W :=
   {x : W | ∃ u ∈ U, (H.bondOpenGraph ω).Reachable u x}
 
@@ -91,6 +94,7 @@ theorem bondCluster_subset_bondClusterClosure {H : SimpleGraph W} {U : Set W}
 /-- Iterated open exterior distance-shell process $U_k(\omega)$ around `U : Set W` in
 `H.bondOpenGraph ω`, with $U_0(\omega) = N_{H_\omega}(U)$ and
 $U_{k+1}(\omega) = N_{H_\omega}(U_k(\omega)) \setminus (U \cup \bigcup_{j < k+1} U_j(\omega))$. -/
+@[nolint defsWithUnderscore]
 def bondDistShell (H : SimpleGraph W) (U : Set W) (k : ℕ) (ω : H.edgeSet → Bool) : Set W :=
   (Nat.rec (motive := fun _ ↦ Set W × Set W)
     (extNeighborSet (H.bondOpenGraph ω) U, U ∪ extNeighborSet (H.bondOpenGraph ω) U)

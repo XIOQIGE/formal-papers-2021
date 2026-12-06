@@ -16,13 +16,13 @@ public import Papers.arxiv_2107_00853.LinearPrecoding
 # Transmit Wiener Filter Optimality and WRZF Precoding
 
 Formalization of receiver-scaled Transmit Wiener Filter MSE optimality for RZF
-(`\eqref{prob_constr_opt}`) and Wiener Filter Zero-Forcing (WRZF, `\eqref{WRZF}`), following
+(Eq. (35)) and Wiener Filter Zero-Forcing (WRZF, Eq. (36)), following
 Sections 2.2.3–2.2.4 (lines 589–613) of Bobrov, Chinyaev, Kuznetsov, Lu, Minenkov, Troshin,
 Yudakov, and Zaev (`arXiv:2107.00853v6`).
 
 ## Main declarations
 
-- **Transmit Wiener Filter optimality for RZF (`\eqref{prob_constr_opt}`)**:
+- **Transmit Wiener Filter optimality for RZF (Eq. (35))**:
   `Papers.arxiv_2107_00853.mseObjective_receiverScaled_eq`,
   `Papers.arxiv_2107_00853.truncRightSing_ne_zero`,
   `Papers.arxiv_2107_00853.rzfPrecoder_wiener_optimal`,
@@ -39,30 +39,30 @@ Yudakov, and Zaev (`arXiv:2107.00853v6`).
 ## Source correspondence
 
 Corresponds to `interacttfssample_cond.tex` (`arXiv:2107.00853v6`):
-- Section 2.2.3 (Remark 4 and `\eqref{prob_constr_opt}`, lines 589–596, where `v6` changed
-  `\eqref{prob_constr_opt}` from `W_{RZF}(F)` to `W_{RZF}(V)`): `mseObjective_receiverScaled_eq`,
+- Section 2.2.3 (Remark 4 and Eq. (35), lines 589–596, where `v6` changed
+  Eq. (35) from `W_{RZF}(F)` to `W_{RZF}(V)`): `mseObjective_receiverScaled_eq`,
   `rzfPrecoder_wiener_optimal` (reduced channel `F = Ũ * H`),
   `rzfPrecoder_reduced_wiener_optimal` (general receiver filter `G * H = Ṽ`), and
   `rzfPrecoder_reduced_channel_wiener_optimal` (direct `v6` reduced-channel `Ṽ` formulation with
   `G = I`).
-- Section 2.2.4 (`\eqref{WRZF}`, lines 599–613): `wrzfRegParam`, `wrzfMatrix`, `wrzfPrecoder`,
+- Section 2.2.4 (Eq. (36), lines 599–613): `wrzfRegParam`, `wrzfMatrix`, `wrzfPrecoder`,
   `wrzfPerAntennaPrecoder`, and `wrzfPrecoder_wiener_optimal` under Conjugate Detection
   (Theorem 2.2) and effective noise covariance `σ² S̃⁻²` (Corollary 2.3).
 
 ## Formalization notes
 
-In `v6`, Remark 4 `\eqref{prob_constr_opt}` (lines 589–596) was updated from `W_{RZF}(F)` to
+In `v6`, Remark 4 (Eq. (35), lines 589–596) was updated from `W_{RZF}(F)` to
 `W_{RZF}(V)` under the assumption `G H = V` (Remark 4 line 594 still writes `G = U`, whereas
-`U H = S V`). In both `\eqref{prob_constr_opt}` (lines 591–593) and the unnumbered WRZF optimization
+`U H = S V`). In both Eq. (35) (lines 591–593) and the unnumbered WRZF optimization
 problem (lines 607–613), the Transmit Wiener Filter formulation omits the explicit scalar receiver
 equalization factor `μ⁻¹` inside `𝔼[‖μ⁻¹ G (H W x + n) - x‖^2]` (and omits `σ²` in the stated
 noise covariance `R_n = S⁻²` on line 601 and `𝔼[n nᴴ] = S⁻²` on line 612, whereas `σ²` appears
-in `\eqref{WRZF}` on line 604 and Corollary 2.3). See `Papers/arxiv_2107_00853/README.md`
+in Eq. (36) on line 604 and Corollary 2.3). See `Papers/arxiv_2107_00853/README.md`
 `## Formalization Notes` and `NormalizationErrata.lean` for the formal counterexample
 `errata_prob_constr_opt_literal`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2107_00853
 
@@ -211,7 +211,7 @@ private lemma truncSingMatrix_mul_truncRightSing_ne_zero {K T : ℕ} {R L : Fin 
   rw [hmul] at hrow
   exact (mul_eq_zero.mp hrow).resolve_left (Complex.ofReal_ne_zero.mpr (hs kl.1 kl.2))
 
-/-- Transmit Wiener Filter optimality of RZF (`\eqref{prob_constr_opt}`): under reduced channel
+/-- Transmit Wiener Filter optimality of RZF (Eq. (35)): under reduced channel
 `F = Ũ * H = S̃ * Ṽ`, `rzfPrecoder F (L σ² / P) P` with scalar receiver scaling `μOpt⁻¹`
 minimizes the receiver-scaled MSE objective over all `(W, μ)` satisfying `HasTotalPower W P`
 and `0 < μ`. -/
@@ -257,7 +257,7 @@ theorem rzfPrecoder_wiener_optimal {K T : ℕ} {R L : Fin K → ℕ}
     rw [hNormSq, mul_comm (σ ^ 2)]
   simpa only [hGH, hLam] using hOpt
 
-/-- Transmit Wiener Filter optimality of RZF for `W_RZF(Ṽ)` (`v6` `\eqref{prob_constr_opt}`):
+/-- Transmit Wiener Filter optimality of RZF for `W_RZF(Ṽ)` (`v6` Eq. (35)):
 given any receiver filter `G` satisfying `G * H = Ṽ` and `‖G‖ ^ 2 = totalAntennas L`,
 `rzfPrecoder Ṽ (L σ² / P) P` with scalar receiver scaling `μOpt⁻¹` minimizes the receiver-scaled
 MSE objective over all `(W, μ)` satisfying `HasTotalPower W P` and `0 < μ`. -/
@@ -296,7 +296,7 @@ theorem rzfPrecoder_reduced_wiener_optimal {K T : ℕ} {R L : Fin K → ℕ}
     rw [hG_norm, mul_comm (σ ^ 2)]
   simpa only [hGH, hLam] using hOpt
 
-/-- Direct `v6` `\eqref{prob_constr_opt}` Transmit Wiener Filter optimality of `W_RZF(Ṽ)` on the
+/-- Direct `v6` Eq. (35) Transmit Wiener Filter optimality of `W_RZF(Ṽ)` on the
 reduced channel `Ṽ = truncRightSing V hLR` with identity receiver filter `G = 1`:
 `rzfPrecoder Ṽ (L σ² / P) P` with scalar receiver scaling `μOpt⁻¹` minimizes the receiver-scaled
 MSE objective `mseObjective ((μ⁻¹ : ℂ) • 1) Ṽ W σ` over all `(W, μ)` satisfying
@@ -350,7 +350,8 @@ theorem rzfPrecoder_reduced_channel_wiener_optimal {K T : ℕ} {R L : Fin K → 
   simpa only [Matrix.one_mul, hLam] using hOpt
 
 /-- Scalar regularization parameter `λ = (σ² / P) tr(S̃⁻²)` for Wiener Filter Zero-Forcing
-(`\eqref{WRZF}`). -/
+(Eq. (36)). -/
+@[expose]
 noncomputable def wrzfRegParam {ιL : Type*} [Fintype ιL] (s : ιL → ℝ) (σ P : ℝ) : ℝ :=
   (σ ^ 2 / P) * ∑ l : ιL, (s l ^ 2)⁻¹
 
@@ -365,6 +366,7 @@ theorem wrzfRegParam_apply {ιL : Type*} [Fintype ιL] (s : ιL → ℝ) (σ P :
 
 /-- Unnormalized Wiener Filter Zero-Forcing (WRZF) precoding matrix
 `W_WRZF^0(V, S) = rzfMatrix V ((σ² / P) tr(S⁻²))`. -/
+@[expose]
 noncomputable def wrzfMatrix {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     (V : Matrix ιL (Fin T) ℂ) (s : ιL → ℝ) (σ P : ℝ) : Matrix (Fin T) ιL ℂ :=
   rzfMatrix V (wrzfRegParam s σ P)
@@ -380,7 +382,8 @@ theorem wrzfMatrix_apply {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     (V : Matrix ιL (Fin T) ℂ) (s : ιL → ℝ) (σ P : ℝ) (t : Fin T) (l : ιL) :
     wrzfMatrix V s σ P t l = rzfMatrix V (wrzfRegParam s σ P) t l := rfl
 
-/-- Total-power normalized WRZF precoding matrix (`\eqref{WRZF}`). -/
+/-- Total-power normalized WRZF precoding matrix (Eq. (36)). -/
+@[expose]
 noncomputable def wrzfPrecoder {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     (V : Matrix ιL (Fin T) ℂ) (s : ιL → ℝ) (σ P : ℝ) : Matrix (Fin T) ιL ℂ :=
   totalPowerNormalize (wrzfMatrix V s σ P) P
@@ -398,6 +401,7 @@ theorem wrzfPrecoder_apply {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : �
       (totalPowerScale (wrzfMatrix V s σ P) P : ℂ) * wrzfMatrix V s σ P t l := rfl
 
 /-- Per-antenna normalized WRZF precoding matrix. -/
+@[expose]
 noncomputable def wrzfPerAntennaPrecoder {ιL : Type*} [Fintype ιL] [DecidableEq ιL] {T : ℕ}
     [NeZero T] (V : Matrix ιL (Fin T) ℂ) (s : ιL → ℝ) (σ P : ℝ) : Matrix (Fin T) ιL ℂ :=
   perAntennaNormalize (wrzfMatrix V s σ P) P

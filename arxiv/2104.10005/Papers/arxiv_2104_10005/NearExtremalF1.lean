@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vojtech Dvorak, Ohad Klein, "Probability
-   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005,
+   Mass of Rademacher Sums Beyond One Standard Deviation", arXiv:2104.10005v2,
    https://arxiv.org/abs/2104.10005, DOI: https://doi.org/10.1137/21m1428212. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -15,9 +15,9 @@ public import Papers.arxiv_2104_10005.NearExtremalF1Uniform
 import Mathlib.Tactic
 
 /-!
-# Near-Extremal `7 / 64` Analysis: Family `F₁(10⁻⁹)` Non-Uniform Case and Proposition 6.2
+# Near-Extremal `7 / 64` Analysis: Family `F₁(10⁻⁹)` Non-Uniform Case and Proposition 6.3
 
-This module completes the formalization of Section 6.1 of `arXiv:2104.10005`
+This module completes the formalization of Section 6.1 of `arXiv:2104.10005v2`
 under standard Lean axioms, building on the uniform-case analysis in `NearExtremalF1Uniform` and
 parameterized only by the three numerical lower bounds `D(0.34, 1.42)`, `D(0.43, 1.42)`, and
 `Pr[X ≥ 1] ≥ 3 / 32`:
@@ -31,18 +31,18 @@ parameterized only by the three numerical lower bounds `D(0.34, 1.42)`, `D(0.43,
   - `claim_f1_lastingredient`: `a₃ - a_{k₀ - 1} ≤ 2 δ`.
   - `f1_nonuniform_endgame`: contradiction in both `a₂ ∉ (2 a_{k₀ - 1} - 8 δ, 2 a_{k₀ - 1} + 8 δ)`
     and `a₂ ∈ (2 a_{k₀ - 1} - 8 δ, 2 a_{k₀ - 1} + 8 δ)` (`k₀ ∈ {7..14}`).
-- **Headline proposition**: `prop_firstpart_of_D` (Proposition `\label{firstpart}`).
+- **Headline proposition**: `prop_firstpart_of_D` (Proposition 6.3).
 
 ## Source correspondence
 
 - `editedarxivjune.tex`:
-  - Section 6.1, Proposition 6.2 (`\label{firstpart}`, lines 1104–1106): `prop_firstpart_of_D`.
-  - Section 6.1, Claim (`\label{threequartercor}`, lines 1228–1230): `claim_f1_threequartercor`.
-  - Section 6.1, Claim (lines 1251–1257): `claim_f1_sum_a3_to_a6_lt`.
-  - Section 6.1, Claim (`\label{exampletwo}`, lines 1260–1276): `claim_f1_exampletwo`.
-  - Section 6.1, Claim (`\label{nothingtoosmall}`, lines 1297–1303): `claim_f1_nothingtoosmall`.
-  - Section 6.1, Claim (`\label{p2p3}`, lines 1305–1320): `claim_f1_p2p3`.
-  - Section 6.1, Claim (`\label{lastingredient}`, lines 1322–1337): `claim_f1_lastingredient`.
+  - Section 6.1, Proposition 6.3 (lines 1104–1106): `prop_firstpart_of_D`.
+  - Section 6.1, Claim 6.8 (lines 1228–1230): `claim_f1_threequartercor`.
+  - Section 6.1, Claim 6.9 (lines 1251–1257): `claim_f1_sum_a3_to_a6_lt`.
+  - Section 6.1, Claim 6.10 (lines 1260–1276): `claim_f1_exampletwo`.
+  - Section 6.1, Claim 6.11 (lines 1297–1303): `claim_f1_nothingtoosmall`.
+  - Section 6.1, Claim 6.12 (lines 1305–1320): `claim_f1_p2p3`.
+  - Section 6.1, Claim 6.13 (lines 1322–1337): `claim_f1_lastingredient`.
   - Section 6.1, Non-uniform case endgame (lines 1339–1343): `f1_nonuniform_endgame`.
 -/
 
@@ -55,7 +55,7 @@ open scoped Finset
 
 /-! ### Section 6.1: Non-Uniform Case (`20 δ < a₂ - a_{k₀ - 1}`) -/
 
-/-- Claim (`\label{threequartercor}`, Section 6.1): in the non-uniform case
+/-- Claim 6.8 (Section 6.1): in the non-uniform case
 `20 δ < a₂ - a_{k₀ - 1}`, we have `3 / 4 ≤ tailP1`. -/
 theorem claim_f1_threequartercor {n : ℕ} {a : Fin n → ℝ}
     (hF1 : InFamilyF1 (1 / 10 ^ 9) a)
@@ -137,7 +137,7 @@ theorem claim_f1_sum_a3_to_a6_lt {n : ℕ} {a : Fin n → ℝ}
     rcases (inFamilyF1_iff _ a).mp hF1 with ⟨_, _, hsum, _⟩; exact hsum)
   linarith
 
-/-- Claim (`\label{exampletwo}`, Section 6.1): if `6 ≤ k₀`, `a₂ + a₃ + a₄ + a₅ < 1 + 2 δ`, and
+/-- Claim 6.10 (Section 6.1): if `6 ≤ k₀`, `a₂ + a₃ + a₄ + a₅ < 1 + 2 δ`, and
 the small-weight tail variance is `< δ / 1000`, then `a₆` is big (`7 ≤ k₀`). -/
 theorem claim_f1_exampletwo {n : ℕ} {a : Fin n → ℝ}
     (hF1 : InFamilyF1 (1 / 10 ^ 9) a)
@@ -204,7 +204,7 @@ theorem claim_f1_exampletwo {n : ℕ} {a : Fin n → ℝ}
   nlinarith only [hsplit, htail6, ha0_lt, ha0_pos, ha1_eq, h23_sq, h45_sq, hprod45, hA_bound,
     hδ0, hδ]
 
-/-- Claim (`\label{nothingtoosmall}`, Section 6.1): if `7 ≤ k₀`, tail variance `< δ / 1000`, and
+/-- Claim 6.11 (Section 6.1): if `7 ≤ k₀`, tail variance `< δ / 1000`, and
 `Pr[|X| ≥ 1] < 7 / 32`, then `7 / 100 ≤ a₃`. -/
 theorem claim_f1_nothingtoosmall {n : ℕ} {a : Fin n → ℝ}
     (hF1 : InFamilyF1 (1 / 10 ^ 9) a)
@@ -283,7 +283,7 @@ theorem claim_f1_nothingtoosmall {n : ℕ} {a : Fin n → ℝ}
   have hp3_nn : 0 ≤ tailP3 h2 a := by rw [tailP3_apply]; exact cubeProb_nonneg _
   linarith
 
-/-- Claim (`\label{p2p3}`, Section 6.1): if `7 ≤ k₀` and `7 / 100 ≤ a₃`, then
+/-- Claim 6.12 (Section 6.1): if `7 ≤ k₀` and `7 / 100 ≤ a₃`, then
 `3 / 64 ≤ tailP2` and `3 / 64 ≤ tailP3`. -/
 theorem claim_f1_p2p3 {n : ℕ} {a : Fin n → ℝ}
     (hF1 : InFamilyF1 (1 / 10 ^ 9) a)
@@ -451,7 +451,7 @@ theorem claim_f1_p2p3 {n : ℕ} {a : Fin n → ℝ}
           exact le_trans (by linarith) (neg_le_abs _)
   exact ⟨hp3.trans (tailP3_le_tailP2 h2 ha.antitone), hp3⟩
 
-/-- Claim (`\label{lastingredient}`, Section 6.1): if `7 ≤ k₀`, `3 / 64 ≤ tailP2`,
+/-- Claim 6.13 (Section 6.1): if `7 ≤ k₀`, `3 / 64 ≤ tailP2`,
 `3 / 64 ≤ tailP3`, and `Pr[|X| ≥ 1] < 7 / 32`, then `a₃ - a_{k₀ - 1} ≤ 2 δ`. -/
 theorem claim_f1_lastingredient {n : ℕ} {a : Fin n → ℝ}
     (hF1 : InFamilyF1 (1 / 10 ^ 9) a)
@@ -1056,9 +1056,9 @@ theorem f1_nonuniform_endgame {n : ℕ} {a : Fin n → ℝ}
       linarith
     linarith
 
-/-! ### Section 6.1: Proposition `\label{firstpart}` -/
+/-! ### Section 6.1: Proposition 6.3 -/
 
-/-- Proposition 6.2 (`\label{firstpart}`, Section 6.1): for every weight collection `a` in
+/-- Proposition 6.3 (Section 6.1): for every weight collection `a` in
 `F₁(10⁻⁹)`, we have `7 / 64 ≤ Pr[X ≥ 1]`, given the three DP / Oleszkiewicz lower bounds. -/
 theorem prop_firstpart_of_D {n : ℕ} {a : Fin n → ℝ}
     (hF1 : InFamilyF1 (1 / 10 ^ 9) a)

@@ -19,14 +19,14 @@ public import Papers.arxiv_2105_05446.AdaptiveParametersAndRollouts
 
 This module formalizes the linear stability polynomials, Dahlquist test-equation derivations,
 boundedness and non-$A$-stability theorems, exact nonpositive real stability intervals,
-positive real stability lobes, and imaginary-reach separation witnesses from Figure 1 (``)
-and Table 1 (``) of Samala Rathan and Deepit Shah, *Construction and comparative
+positive real stability lobes, and imaginary-reach separation witnesses from Figure 1
+(`Stability.eps`) and Table 1 of Samala Rathan and Deepit Shah, *Construction and comparative
 study of Euler method with adaptive IQ and IMQ-RBFs*
 (`arXiv:2105.05446`, `Adaptive-Euler.tex`).
 
 ## Main declarations
 
-* **Stability polynomials and degrees (``, ``)**:
+* **Stability polynomials and un-truncated/modified Dahlquist factors (Figure 1, Table 1)**:
   `Papers.arxiv_2105_05446.eulerStabilityPoly`,
   `Papers.arxiv_2105_05446.natDegree_eulerStabilityPoly`,
   `Papers.arxiv_2105_05446.eulerStabilityPoly_eval_eq_forwardEulerTableau`,
@@ -34,16 +34,22 @@ study of Euler method with adaptive IQ and IMQ-RBFs*
   `Papers.arxiv_2105_05446.imqStabilityPoly`,
   `Papers.arxiv_2105_05446.natDegree_imqStabilityPoly`,
   `Papers.arxiv_2105_05446.iqStabilityPoly`,
-  `Papers.arxiv_2105_05446.natDegree_iqStabilityPoly`.
+  `Papers.arxiv_2105_05446.natDegree_iqStabilityPoly`,
+  `Papers.arxiv_2105_05446.imqDahlquistAmpReal`,
+  `Papers.arxiv_2105_05446.modImqDahlquistPoly`,
+  `Papers.arxiv_2105_05446.iqDahlquistAmp`,
+  `Papers.arxiv_2105_05446.modIqDahlquistPoly`.
 * **Dahlquist test-equation derivations**:
   `Papers.arxiv_2105_05446.eulerNonautoStep_dahlquist_eq`,
   `Papers.arxiv_2105_05446.imqParamC1_dahlquist`,
   `Papers.arxiv_2105_05446.iqParamC1_dahlquist`,
   `Papers.arxiv_2105_05446.modImqEulerStep_dahlquist_eq`,
+  `Papers.arxiv_2105_05446.imqEulerStep_dahlquist_eq`,
   `Papers.arxiv_2105_05446.imqEulerStep_dahlquist_sub_le`,
   `Papers.arxiv_2105_05446.modIqEulerStep_dahlquist_eq`,
-  `Papers.arxiv_2105_05446.iqEulerStep_dahlquist_eq`.
-* **Stability regions, intervals, and imaginary-reach witnesses (``)**:
+  `Papers.arxiv_2105_05446.iqEulerStep_dahlquist_eq`,
+  `Papers.arxiv_2105_05446.iqEulerStep_dahlquist_eq_amp`.
+* **Stability regions, intervals, and imaginary-reach witnesses (Figure 1)**:
   `Papers.arxiv_2105_05446.isBounded_stabilityRegion_euler`,
   `Papers.arxiv_2105_05446.isBounded_stabilityRegion_imq`,
   `Papers.arxiv_2105_05446.isBounded_stabilityRegion_iq`,
@@ -61,6 +67,10 @@ study of Euler method with adaptive IQ and IMQ-RBFs*
   `Papers.arxiv_2105_05446.real_nonpos_stabilityRegion_iq_eq`,
   `Papers.arxiv_2105_05446.pos_mem_stabilityRegion_iq`,
   `Papers.arxiv_2105_05446.real_stabilityInterval_ssubset`,
+  `Papers.arxiv_2105_05446.imqDahlquistAmpReal_nonpos_stability_ssubset`,
+  `Papers.arxiv_2105_05446.modImqDahlquistPoly_nonpos_stability_ssubset`,
+  `Papers.arxiv_2105_05446.iqDahlquistAmp_nonpos_stability_ssubset`,
+  `Papers.arxiv_2105_05446.modIqDahlquistPoly_nonpos_stability_ssubset`,
   `Papers.arxiv_2105_05446.imq_imaginary_reach_witness`,
   `Papers.arxiv_2105_05446.iq_imaginary_reach_witness`,
   `Papers.arxiv_2105_05446.stability_intervals_sanity`.
@@ -68,17 +78,40 @@ study of Euler method with adaptive IQ and IMQ-RBFs*
 ## Source correspondence
 
 `Adaptive-Euler.tex`:
-* Figure 1 (``) and Table 1 (``): `eulerStabilityPoly`,
+* Figure 1 (`Stability.eps`, lines 544–549) and Table 1 (line 553): `eulerStabilityPoly`,
   `imqStabilityPoly`, `iqStabilityPoly`, `eulerStabilityPoly_eval_eq_forwardEulerTableau`,
-  `modImqEulerStep_dahlquist_eq`, `imqEulerStep_dahlquist_sub_le`,
+  `imqDahlquistAmpReal`, `modImqDahlquistPoly`, `iqDahlquistAmp`, `modIqDahlquistPoly`,
+  `modImqEulerStep_dahlquist_eq`, `imqEulerStep_dahlquist_eq`, `imqEulerStep_dahlquist_sub_le`,
   `modIqEulerStep_dahlquist_eq`, `iqEulerStep_dahlquist_eq`,
   `stabilityRegion_euler_eq_closedBall`, `real_mem_stabilityRegion_euler_iff`,
   `real_mem_stabilityRegion_imq_iff`, `real_mem_stabilityRegion_iq_iff`,
-  `real_stabilityInterval_ssubset`, `imq_imaginary_reach_witness`, `iq_imaginary_reach_witness`.
+  `real_stabilityInterval_ssubset`, `imqDahlquistAmpReal_nonpos_stability_ssubset`,
+  `modImqDahlquistPoly_nonpos_stability_ssubset`, `iqDahlquistAmp_nonpos_stability_ssubset`,
+  `modIqDahlquistPoly_nonpos_stability_ssubset`, `imq_imaginary_reach_witness`,
+  `iq_imaginary_reach_witness`.
 
 ## Formalization Notes
 
-None.
+* Figure 1 (`Stability.eps`, lines 543–549 of `Adaptive-Euler.tex`) omits explicit amplification
+  formulas in the TeX text. Its plotted curves correspond to the degree-$3$ Taylor-truncated
+  amplification polynomials `imqStabilityPoly` ($1 + z + z^2/2 - z^3/2$) and `iqStabilityPoly`
+  ($1 + z + z^2/2 - z^3/4$) restricted to $\mathrm{Re}\, z \le 0$ (matching the Figure 1 real-axis
+  crossings at $-1$ and $1 - \sqrt{5} \approx -1.236$ and imaginary reaches $\approx 1.06$ and
+  $\approx 1.23$, while omitting the detached positive-real stability lobes witnessed by
+  `pos_mem_stabilityRegion_imq` and `pos_mem_stabilityRegion_iq`).
+* Applying the un-truncated schemes (`imqEulerStep`, `iqEulerStep`) and modified polynomial schemes
+  (`modImqEulerStep`, `modIqEulerStep`) to the Dahlquist test equation $u' = \lambda u$ with C1
+  shape parameters $\varepsilon^2 = -\lambda^2$ (IMQ) and $\varepsilon^2 = -\lambda^2 / 2$ (IQ)
+  retains $O(z^4)$ / $O(z^5)$ remainder terms (`imqEulerStep_dahlquist_eq`,
+  `modImqEulerStep_dahlquist_eq`, `iqEulerStep_dahlquist_eq`, `modIqEulerStep_dahlquist_eq`).
+  Consequently, in the non-singular RBF regime ($1 + \varepsilon^2 h^2 > 0$, and $[-2, 0]$ for
+  `modIqDahlquistPoly`), their nonpositive real stability sets are strictly smaller than the
+  truncated intervals $[-1, 0]$ and $[1 - \sqrt{5}, 0]$ (for instance, $-3/4$ and $-1$ already lie
+  outside the un-truncated IMQ and IQ stability sets, respectively), proved in
+  `imqDahlquistAmpReal_nonpos_stability_ssubset`,
+  `modImqDahlquistPoly_nonpos_stability_ssubset`,
+  `iqDahlquistAmp_nonpos_stability_ssubset`, and
+  `modIqDahlquistPoly_nonpos_stability_ssubset`.
 -/
 
 public section
@@ -187,6 +220,80 @@ theorem iqStabilityPoly_eval (z : ℂ) :
 theorem natDegree_iqStabilityPoly : iqStabilityPoly.natDegree = 3 := by
   rw [iqStabilityPoly_def]
   exact natDegree_cubic_poly (by norm_num)
+
+/-- Un-truncated real Dahlquist amplification factor
+$((1 - z^2) z + 1) / \sqrt{1 - z^2}$ for `imqEulerStep` with C1 shape parameter
+$\varepsilon^2 = -\lambda^2$ ($z = h \lambda$). -/
+noncomputable def imqDahlquistAmpReal (z : ℝ) : ℝ :=
+  ((1 - z ^ 2) * z + 1) / Real.sqrt (1 - z ^ 2)
+
+/-- Definitional unfolding of `imqDahlquistAmpReal`. -/
+theorem imqDahlquistAmpReal_def :
+    imqDahlquistAmpReal = fun z : ℝ ↦ ((1 - z ^ 2) * z + 1) / Real.sqrt (1 - z ^ 2) := by rfl
+
+/-- Evaluation formula for `imqDahlquistAmpReal`. -/
+@[simp, grind =]
+theorem imqDahlquistAmpReal_apply (z : ℝ) :
+    imqDahlquistAmpReal z = ((1 - z ^ 2) * z + 1) / Real.sqrt (1 - z ^ 2) := by rfl
+
+/-- Complex degree-$5$ Dahlquist amplification polynomial
+$1 + z + \frac{1}{2} z^2 - \frac{1}{2} z^3 - \frac{1}{2} z^5$
+for `modImqEulerStep` with C1 shape parameter $\varepsilon^2 = -\lambda^2$. -/
+noncomputable def modImqDahlquistPoly : Polynomial ℂ :=
+  imqStabilityPoly - Polynomial.C (1 / 2 : ℂ) * Polynomial.X ^ 5
+
+/-- Definitional unfolding of `modImqDahlquistPoly`. -/
+theorem modImqDahlquistPoly_def :
+    modImqDahlquistPoly =
+      imqStabilityPoly - Polynomial.C (1 / 2 : ℂ) * Polynomial.X ^ 5 := by rfl
+
+/-- Evaluation formula for `modImqDahlquistPoly`. -/
+@[simp, grind =]
+theorem modImqDahlquistPoly_eval (z : ℂ) :
+    modImqDahlquistPoly.eval z = 1 + z + z ^ 2 / 2 - z ^ 3 / 2 - z ^ 5 / 2 := by
+  rw [modImqDahlquistPoly_def, Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C,
+    Polynomial.eval_pow, Polynomial.eval_X, imqStabilityPoly_eval]
+  ring
+
+/-- Un-truncated complex rational Dahlquist amplification function
+$(z (1 - z^2/2)(2 - z^2/2) + 2) / (2 (1 - z^2/2))$ for `iqEulerStep` with C1 shape
+parameter $\varepsilon^2 = -\lambda^2 / 2$ ($z = h \lambda$). -/
+noncomputable def iqDahlquistAmp (z : ℂ) : ℂ :=
+  (z * (1 - z ^ 2 / 2) * (2 - z ^ 2 / 2) + 2) / (2 * (1 - z ^ 2 / 2))
+
+/-- Definitional unfolding of `iqDahlquistAmp`. -/
+theorem iqDahlquistAmp_def :
+    iqDahlquistAmp = fun z : ℂ ↦
+      (z * (1 - z ^ 2 / 2) * (2 - z ^ 2 / 2) + 2) / (2 * (1 - z ^ 2 / 2)) := by rfl
+
+/-- Evaluation formula for `iqDahlquistAmp`. -/
+@[simp, grind =]
+theorem iqDahlquistAmp_apply (z : ℂ) :
+    iqDahlquistAmp z =
+      (z * (1 - z ^ 2 / 2) * (2 - z ^ 2 / 2) + 2) / (2 * (1 - z ^ 2 / 2)) := by rfl
+
+/-- Complex degree-$7$ Dahlquist amplification polynomial
+$1 + z + \frac{1}{2} z^2 - \frac{1}{4} z^3 - \frac{1}{4} z^5 + \frac{1}{16} z^7$
+for `modIqEulerStep` with C1 shape parameter $\varepsilon^2 = -\lambda^2 / 2$. -/
+noncomputable def modIqDahlquistPoly : Polynomial ℂ :=
+  iqStabilityPoly - Polynomial.C (1 / 4 : ℂ) * Polynomial.X ^ 5 +
+    Polynomial.C (1 / 16 : ℂ) * Polynomial.X ^ 7
+
+/-- Definitional unfolding of `modIqDahlquistPoly`. -/
+theorem modIqDahlquistPoly_def :
+    modIqDahlquistPoly =
+      iqStabilityPoly - Polynomial.C (1 / 4 : ℂ) * Polynomial.X ^ 5 +
+        Polynomial.C (1 / 16 : ℂ) * Polynomial.X ^ 7 := by rfl
+
+/-- Evaluation formula for `modIqDahlquistPoly`. -/
+@[simp, grind =]
+theorem modIqDahlquistPoly_eval (z : ℂ) :
+    modIqDahlquistPoly.eval z =
+      1 + z + z ^ 2 / 2 - z ^ 3 / 4 - z ^ 5 / 4 + z ^ 7 / 16 := by
+  rw [modIqDahlquistPoly_def, Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_mul,
+    Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_C, Polynomial.eval_pow,
+    Polynomial.eval_pow, Polynomial.eval_X, iqStabilityPoly_eval]
+  ring
 
 /-! ### 2. Dahlquist Test-Equation Derivations -/
 
@@ -317,7 +424,40 @@ theorem iqEulerStep_dahlquist_eq {lam h : ℝ} (hne : 1 - (h * lam) ^ 2 / 2 ≠ 
   field_simp [hne, hne2]
   ring
 
-/-! ### 3. Boundedness, Non-$A$-Stability, and Exact Stability Intervals (``) -/
+/-- Exact Dahlquist amplification identity for un-truncated `imqEulerStep`:
+`imqEulerStep` with $\varepsilon^2 = -\lambda^2$ multiplies `u` by
+`imqDahlquistAmpReal (h * lam)`. -/
+theorem imqEulerStep_dahlquist_eq (lam h t u : ℝ) :
+    imqEulerStep (fun _ y ↦ lam * y) (-lam ^ 2) h t u =
+      imqDahlquistAmpReal (h * lam) * u := by
+  rw [imqEulerStep_apply, imqDahlquistAmpReal_apply]
+  rw [show 1 + (-lam ^ 2) * h ^ 2 = 1 - (h * lam) ^ 2 by ring]
+  ring
+
+/-- Exact complex-rational Dahlquist amplification identity for un-truncated `iqEulerStep`:
+whenever `1 - (h * lam) ^ 2 / 2 ≠ 0`, `iqEulerStep` multiplies `u` by
+`(iqDahlquistAmp ((h * lam : ℝ) : ℂ)).re`. -/
+theorem iqEulerStep_dahlquist_eq_amp {lam h : ℝ} (hne : 1 - (h * lam) ^ 2 / 2 ≠ 0) (t u : ℝ) :
+    iqEulerStep (fun _ y ↦ lam * y) (-lam ^ 2 / 2) h t u =
+      (iqDahlquistAmp ((h * lam : ℝ) : ℂ)).re * u := by
+  set z : ℝ := h * lam
+  have hcast :
+      iqDahlquistAmp (z : ℂ) =
+        (((z * (1 - z ^ 2 / 2) * (2 - z ^ 2 / 2) + 2) /
+          (2 * (1 - z ^ 2 / 2)) : ℝ) : ℂ) := by
+    rw [iqDahlquistAmp_apply]
+    push_cast
+    ring
+  have hne2 : 2 - z ^ 2 ≠ 0 := fun h0 ↦ hne (by dsimp only [z]; linarith)
+  have hrat :
+      (z * (1 - z ^ 2 / 2) * (2 - z ^ 2 / 2) + 2) / (2 * (1 - z ^ 2 / 2)) =
+        (1 + z + z ^ 2 / 2 - z ^ 3 / 4) + z ^ 4 / (4 * (1 - z ^ 2 / 2)) := by
+    field_simp [hne, hne2]
+    ring
+  rw [show ((h * lam : ℝ) : ℂ) = (z : ℂ) from rfl, hcast, Complex.ofReal_re, hrat,
+    iqEulerStep_dahlquist_eq hne, iqStabilityPoly_eval_re]
+
+/-! ### 3. Boundedness, Non-$A$-Stability, and Exact Stability Intervals (Figure 1) -/
 
 /-- Boundedness of the Forward Euler linear stability region. -/
 theorem isBounded_stabilityRegion_euler :
@@ -506,6 +646,193 @@ theorem real_stabilityInterval_ssubset :
   · intro hsub
     have hmem : (-3 / 2 : ℝ) ∈ Set.Icc (1 - Real.sqrt 5) 0 := hsub ⟨by norm_num, by norm_num⟩
     linarith [hmem.1]
+
+/-- The nonpositive real stability set of the un-truncated IMQ Dahlquist amplification factor
+`imqDahlquistAmpReal` (with nonsingular denominator $1 - x^2 > 0$) is strictly smaller than
+`[-1, 0]`, witnessed by `-3 / 4 ∈ [-1, 0]` (where `|imqDahlquistAmpReal (-3 / 4)| > 1`). -/
+theorem imqDahlquistAmpReal_nonpos_stability_ssubset :
+    {x : ℝ | x ≤ 0 ∧ 0 < 1 - x ^ 2 ∧ |imqDahlquistAmpReal x| ≤ 1} ⊂ Set.Icc (-1 : ℝ) 0 := by
+  refine ⟨fun x hx ↦ ?_, fun hsub ↦ ?_⟩
+  · have hx_sq : x ^ 2 < 1 := by linarith [hx.2.1]
+    have hx_ge : -1 ≤ x := by nlinarith
+    exact ⟨hx_ge, hx.1⟩
+  · have hmem := hsub (by norm_num : (-3 / 4 : ℝ) ∈ Set.Icc (-1 : ℝ) 0)
+    have hval : imqDahlquistAmpReal (-3 / 4) =
+        (43 / 64 : ℝ) / Real.sqrt (7 / 16) := by
+      rw [imqDahlquistAmpReal_apply]
+      norm_num
+    have hsq_lt : (Real.sqrt (7 / 16)) ^ 2 = 7 / 16 := Real.sq_sqrt (by norm_num)
+    have hs_pos : 0 < Real.sqrt (7 / 16) := Real.sqrt_pos.mpr (by norm_num)
+    have hle1 : (43 / 64 : ℝ) ≤ Real.sqrt (7 / 16) := by
+      have hle : |imqDahlquistAmpReal (-3 / 4)| ≤ 1 := hmem.2.2
+      rw [hval, abs_div, abs_of_pos (by norm_num), abs_of_pos hs_pos, div_le_one hs_pos] at hle
+      exact hle
+    have hsq_ge : (43 / 64 : ℝ) ^ 2 ≤ (Real.sqrt (7 / 16)) ^ 2 :=
+      pow_le_pow_left₀ (by norm_num) hle1 2
+    rw [hsq_lt] at hsq_ge
+    norm_num at hsq_ge
+
+private lemma real_mem_Icc_imq_of_nonpos_le_one {x : ℝ} (hx0 : x ≤ 0)
+    (hle1 : 1 + x + x ^ 2 / 2 - x ^ 3 / 2 ≤ 1) : x ∈ Set.Icc (-1 : ℝ) 0 := by
+  have hpoly_le : |1 + x + x ^ 2 / 2 - x ^ 3 / 2| ≤ 1 := by
+    by_contra hnot
+    rw [not_le, lt_abs] at hnot
+    rcases hnot with hgt | hlt
+    · linarith
+    · have hlt2 : x < -1 := by
+        by_contra hxge
+        push Not at hxge
+        have hmem' := (real_mem_stabilityRegion_imq_iff hx0).mpr ⟨hxge, hx0⟩
+        rw [Dahlquist.mem_stabilityRegion_iff, imqStabilityPoly_eval,
+          show (1 : ℂ) + (x : ℂ) + (x : ℂ) ^ 2 / 2 - (x : ℂ) ^ 3 / 2 =
+            ((1 + x + x ^ 2 / 2 - x ^ 3 / 2 : ℝ) : ℂ) by push_cast; ring,
+          Complex.norm_real, Real.norm_eq_abs, abs_le] at hmem'
+        linarith
+      have hpoly : 1 < 1 + x + x ^ 2 / 2 - x ^ 3 / 2 := by
+        have hid : 1 + x + x ^ 2 / 2 - x ^ 3 / 2 - 1 = x * (x + 1) * (2 - x) / 2 := by ring
+        have hpos : 0 < x * (x + 1) * (2 - x) / 2 := by
+          have h1 : 0 < x * (x + 1) := mul_pos_of_neg_of_neg (by linarith) (by linarith)
+          have h2 : 0 < 2 - x := by linarith
+          positivity
+        linarith
+      linarith
+  have hmem_imq : (x : ℂ) ∈ Dahlquist.stabilityRegion imqStabilityPoly.eval := by
+    rw [Dahlquist.mem_stabilityRegion_iff, imqStabilityPoly_eval,
+      show (1 : ℂ) + (x : ℂ) + (x : ℂ) ^ 2 / 2 - (x : ℂ) ^ 3 / 2 =
+        ((1 + x + x ^ 2 / 2 - x ^ 3 / 2 : ℝ) : ℂ) by push_cast; ring,
+      Complex.norm_real, Real.norm_eq_abs]
+    exact hpoly_le
+  exact (real_mem_stabilityRegion_imq_iff hx0).mp hmem_imq
+
+private lemma real_mem_Icc_iq_of_nonpos_le_one {x : ℝ} (hx0 : x ≤ 0)
+    (hle1 : 1 + x + x ^ 2 / 2 - x ^ 3 / 4 ≤ 1) : x ∈ Set.Icc (1 - Real.sqrt 5) 0 := by
+  have hpoly_le : |1 + x + x ^ 2 / 2 - x ^ 3 / 4| ≤ 1 := by
+    by_contra hnot
+    rw [not_le, lt_abs] at hnot
+    rcases hnot with hgt | hlt
+    · linarith
+    · have hlt_root : x < 1 - Real.sqrt 5 := by
+        by_contra hxge
+        push Not at hxge
+        have hmem' := (real_mem_stabilityRegion_iq_iff hx0).mpr ⟨hxge, hx0⟩
+        rw [Dahlquist.mem_stabilityRegion_iff, iqStabilityPoly_eval,
+          show (1 : ℂ) + (x : ℂ) + (x : ℂ) ^ 2 / 2 - (x : ℂ) ^ 3 / 4 =
+            ((1 + x + x ^ 2 / 2 - x ^ 3 / 4 : ℝ) : ℂ) by push_cast; ring,
+          Complex.norm_real, Real.norm_eq_abs, abs_le] at hmem'
+        linarith
+      have hsqrt5_sq : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
+      have hid : 1 - (1 + x + x ^ 2 / 2 - x ^ 3 / 4) =
+          -(x * (x - (1 - Real.sqrt 5))) * ((1 + Real.sqrt 5 - x) / 4) := by
+        nlinarith [hsqrt5_sq]
+      have hneg : 1 - (1 + x + x ^ 2 / 2 - x ^ 3 / 4) < 0 := by
+        rw [hid]
+        have h1 : 0 < x * (x - (1 - Real.sqrt 5)) :=
+          mul_pos_of_neg_of_neg (by linarith [sqrt5_bounds.2.1]) (by linarith)
+        have h2 : 0 < (1 + Real.sqrt 5 - x) / 4 := by
+          linarith [Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 5)]
+        nlinarith
+      linarith
+  have hmem_iq : (x : ℂ) ∈ Dahlquist.stabilityRegion iqStabilityPoly.eval := by
+    rw [Dahlquist.mem_stabilityRegion_iff, iqStabilityPoly_eval,
+      show (1 : ℂ) + (x : ℂ) + (x : ℂ) ^ 2 / 2 - (x : ℂ) ^ 3 / 4 =
+        ((1 + x + x ^ 2 / 2 - x ^ 3 / 4 : ℝ) : ℂ) by push_cast; ring,
+      Complex.norm_real, Real.norm_eq_abs]
+    exact hpoly_le
+  exact (real_mem_stabilityRegion_iq_iff hx0).mp hmem_iq
+
+/-- The nonpositive real stability set of the degree-$5$ modified IMQ Dahlquist polynomial
+`modImqDahlquistPoly` is strictly smaller than `[-1, 0]`, witnessed by `-1 ∈ [-1, 0]` (where
+`modImqDahlquistPoly.eval (-1) = 3 / 2`). -/
+theorem modImqDahlquistPoly_nonpos_stability_ssubset :
+    {x : ℝ | x ≤ 0 ∧ (x : ℂ) ∈ Dahlquist.stabilityRegion modImqDahlquistPoly.eval} ⊂
+      Set.Icc (-1 : ℝ) 0 := by
+  refine ⟨fun x hx ↦ ?_, fun hsub ↦ ?_⟩
+  · rcases hx with ⟨hx0, hmem⟩
+    rw [Dahlquist.mem_stabilityRegion_iff, modImqDahlquistPoly_eval,
+      show (1 : ℂ) + (x : ℂ) + (x : ℂ) ^ 2 / 2 - (x : ℂ) ^ 3 / 2 - (x : ℂ) ^ 5 / 2 =
+        ((1 + x + x ^ 2 / 2 - x ^ 3 / 2 - x ^ 5 / 2 : ℝ) : ℂ) by push_cast; ring,
+      Complex.norm_real, Real.norm_eq_abs, abs_le] at hmem
+    have hx5 : 0 ≤ -(x ^ 5 / 2) := by
+      have h : x ^ 5 ≤ 0 := Odd.pow_nonpos (by decide) hx0
+      linarith
+    exact real_mem_Icc_imq_of_nonpos_le_one hx0 (by linarith [hmem.2])
+  · have hmem := hsub (by norm_num : (-1 : ℝ) ∈ Set.Icc (-1 : ℝ) 0)
+    have hst := hmem.2
+    rw [Dahlquist.mem_stabilityRegion_iff, modImqDahlquistPoly_eval,
+      show (1 : ℂ) + ((-1 : ℝ) : ℂ) + ((-1 : ℝ) : ℂ) ^ 2 / 2 - ((-1 : ℝ) : ℂ) ^ 3 / 2 -
+          ((-1 : ℝ) : ℂ) ^ 5 / 2 = ((3 / 2 : ℝ) : ℂ) by push_cast; norm_num,
+      Complex.norm_real, Real.norm_eq_abs] at hst
+    norm_num at hst
+
+/-- In the non-singular collocation regime $1 - x^2 / 2 > 0$, the nonpositive real stability
+set of the un-truncated IQ Dahlquist amplification function `iqDahlquistAmp` is strictly smaller
+than `[1 - √5, 0]`, witnessed by `-1 ∈ [1 - √5, 0]` (where `iqDahlquistAmp (-1) = 5 / 4`). -/
+theorem iqDahlquistAmp_nonpos_stability_ssubset :
+    {x : ℝ | x ≤ 0 ∧ 0 < 1 - x ^ 2 / 2 ∧ (x : ℂ) ∈ Dahlquist.stabilityRegion iqDahlquistAmp} ⊂
+      Set.Icc (1 - Real.sqrt 5) 0 := by
+  refine ⟨fun x hx ↦ ?_, fun hsub ↦ ?_⟩
+  · rcases hx with ⟨hx0, hden, hmem⟩
+    have hcast :
+        iqDahlquistAmp (x : ℂ) =
+          (((x * (1 - x ^ 2 / 2) * (2 - x ^ 2 / 2) + 2) /
+            (2 * (1 - x ^ 2 / 2)) : ℝ) : ℂ) := by
+      rw [iqDahlquistAmp_apply]
+      push_cast
+      ring
+    rw [Dahlquist.mem_stabilityRegion_iff, hcast, Complex.norm_real, Real.norm_eq_abs, abs_le]
+      at hmem
+    have hden2 : 2 - x ^ 2 ≠ 0 := by linarith
+    have hdiff :
+        (x * (1 - x ^ 2 / 2) * (2 - x ^ 2 / 2) + 2) / (2 * (1 - x ^ 2 / 2)) =
+          1 + x + x ^ 2 / 2 - x ^ 3 / 4 + x ^ 4 / (4 * (1 - x ^ 2 / 2)) := by
+      field_simp [hden.ne', hden2]
+      ring
+    have hnonneg : 0 ≤ x ^ 4 / (4 * (1 - x ^ 2 / 2)) := by positivity
+    exact real_mem_Icc_iq_of_nonpos_le_one hx0 (by linarith [hmem.2])
+  · have hmem := hsub (by exact ⟨by linarith [sqrt5_bounds.2.1], by norm_num⟩ :
+      (-1 : ℝ) ∈ Set.Icc (1 - Real.sqrt 5) 0)
+    have hst := hmem.2.2
+    rw [Dahlquist.mem_stabilityRegion_iff, iqDahlquistAmp_apply,
+      show (((-1 : ℝ) : ℂ) * (1 - ((-1 : ℝ) : ℂ) ^ 2 / 2) * (2 - ((-1 : ℝ) : ℂ) ^ 2 / 2) + 2) /
+          (2 * (1 - ((-1 : ℝ) : ℂ) ^ 2 / 2)) = ((5 / 4 : ℝ) : ℂ) by push_cast; norm_num,
+      Complex.norm_real, Real.norm_eq_abs] at hst
+    norm_num at hst
+
+/-- On $[-2, 0]$, the nonpositive real stability set of the degree-$7$ modified IQ Dahlquist
+polynomial `modIqDahlquistPoly` is strictly smaller than `[1 - √5, 0]`, witnessed by
+`-11 / 10 ∈ [1 - √5, 0]` (where `‖modIqDahlquistPoly.eval (-11 / 10)‖ > 1`). -/
+theorem modIqDahlquistPoly_nonpos_stability_ssubset :
+    {x : ℝ | -2 ≤ x ∧ x ≤ 0 ∧
+      (x : ℂ) ∈ Dahlquist.stabilityRegion modIqDahlquistPoly.eval} ⊂
+      Set.Icc (1 - Real.sqrt 5) 0 := by
+  refine ⟨fun x hx ↦ ?_, fun hsub ↦ ?_⟩
+  · rcases hx with ⟨hx2, hx0, hmem⟩
+    rw [Dahlquist.mem_stabilityRegion_iff, modIqDahlquistPoly_eval,
+      show (1 : ℂ) + (x : ℂ) + (x : ℂ) ^ 2 / 2 - (x : ℂ) ^ 3 / 4 -
+          (x : ℂ) ^ 5 / 4 + (x : ℂ) ^ 7 / 16 =
+        ((1 + x + x ^ 2 / 2 - x ^ 3 / 4 - x ^ 5 / 4 + x ^ 7 / 16 : ℝ) : ℂ) by
+        push_cast; ring,
+      Complex.norm_real, Real.norm_eq_abs, abs_le] at hmem
+    have hrem : 0 ≤ -(x ^ 5 / 4) + x ^ 7 / 16 := by
+      have hid : -(x ^ 5 / 4) + x ^ 7 / 16 = (-(x ^ 5)) * ((4 - x ^ 2) / 16) := by ring
+      have hx5_nn : 0 ≤ -(x ^ 5) := by
+        have h : x ^ 5 ≤ 0 := Odd.pow_nonpos (by decide) hx0
+        linarith
+      have hx2_le : x ^ 2 ≤ 4 := by nlinarith
+      rw [hid]
+      exact mul_nonneg hx5_nn (by linarith)
+    exact real_mem_Icc_iq_of_nonpos_le_one hx0 (by linarith [hmem.2])
+  · have hmem := hsub (by exact ⟨by linarith [sqrt5_bounds.1], by norm_num⟩ :
+      (-11 / 10 : ℝ) ∈ Set.Icc (1 - Real.sqrt 5) 0)
+    have hst := hmem.2.2
+    rw [Dahlquist.mem_stabilityRegion_iff, modIqDahlquistPoly_eval,
+      show (1 : ℂ) + ((-11 / 10 : ℝ) : ℂ) + ((-11 / 10 : ℝ) : ℂ) ^ 2 / 2 -
+          ((-11 / 10 : ℝ) : ℂ) ^ 3 / 4 - ((-11 / 10 : ℝ) : ℂ) ^ 5 / 4 +
+          ((-11 / 10 : ℝ) : ℂ) ^ 7 / 16 =
+        ((1 + (-11 / 10 : ℝ) + (-11 / 10 : ℝ) ^ 2 / 2 - (-11 / 10 : ℝ) ^ 3 / 4 -
+          (-11 / 10 : ℝ) ^ 5 / 4 + (-11 / 10 : ℝ) ^ 7 / 16 : ℝ) : ℂ) by push_cast; ring,
+      Complex.norm_real, Real.norm_eq_abs] at hst
+    norm_num at hst
 
 /-! ### 4. Imaginary-Reach Separation Witnesses and Sanity Check (``) -/
 

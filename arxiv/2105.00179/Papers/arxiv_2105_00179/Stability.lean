@@ -12,7 +12,10 @@ no endorsement by the original author or copyright holder is implied.
 See README.md.
 -/
 
+public import Papers.arxiv_2105_00179.Defs
+public import Papers.arxiv_2105_00179.Preliminary
 public import Papers.arxiv_2105_00179.Recurrence
+import Papers.arxiv_2105_00179.QRAndBenchmark
 
 /-!
 # Hyers–Ulam Stability of Isometries on Bounded Euclidean Domains
@@ -31,14 +34,14 @@ radial-dilation benchmark witness.
   `IsJungCoeffSystem.coord_sub_le_on_bounded_domain`: deduction `1 ≤ d` from
   `standardFrame n ⊆ D ⊆ Metric.closedBall 0 d` (`n ≥ 1`) and coordinatewise bound
   `|x_j - (P (f x))_j| ≤ ((2 + ∑_{i ≤ j} c_{ji}) d + 4 + ∑_{i ≤ j} c_{ji}) ε` in orthogonal
-  triangular coordinates (`\label{eq:2021-1-5an}`–`\label{eq:x1-x1'n}`).
+  triangular coordinates (eqs. (4.1)–(4.7), main.tex:1581-1692).
 * `IsJungCoeffSystem.exists_orthogonal_approx_bounded`,
   `IsJungCoeffSystem.exists_isometry_approx_bounded`: orthogonal-matrix and general-isometry
   approximation bounds on bounded domains relative to any `IsJungCoeffSystem ε c`.
 * `exists_orthogonal_approx_on_bounded_domain`, `exists_isometry_approx_on_bounded_domain`,
   `exists_isometry_approx_of_lt_inv_jungSigma`, `exists_isometry_approx_closedBall`,
   `exists_exact_coeff_isometry_approx_on_bounded_domain`: stability theorems
-  (`\label{thm:ndtheorem}`) for `n ≥ 3` and
+  (Theorem 4.1, main.tex:1532) for `n ≥ 3` and
   `0 < ε < jungEpsUpperBound _ (jungCoeff n) = 1 / jungSigma (jungCoeff n)` using both
   `jungCoeff n` and the exact smallest-integer recurrence `jungExactCoeff n ε`.
 * `exists_hyers_ulam_stability_of_standardFrame_subset_closedBall`,
@@ -50,7 +53,7 @@ radial-dilation benchmark witness.
   `exists_isometry_approx_closedBall_four`, `jungStabilityConst_jungCoeff_five`,
   `exists_isometry_approx_closedBall_five`: explicit coefficient tables and closed-ball stability
   bounds in `ℝ⁴` (`√(1076 d² + 2376 d + 1316) < 33 d + 37`) and `ℝ⁵`
-  (`√(1976 d² + 4296 d + 2340) < 45 d + 49`) (`\label{ex:1}`–`\label{ex:4}`).
+  (`√(1976 d² + 4296 d + 2340) < 45 d + 49`) (Examples 5.1–5.4, main.tex:1752-1906).
 * `radial_dilation_closedBall_stability_witness`: concrete non-isometric `ε`-isometry witness
   instantiating all hypotheses of `exists_isometry_approx_on_bounded_domain` simultaneously for
   every `n ≥ 3` and `d ≥ 1`.
@@ -66,7 +69,7 @@ namespace Papers.arxiv_2105_00179
 
 /-- Explicit Euclidean stability factor
 `√(∑_{i : Fin n} (((2 + ∑_{j ≤ i} c_{ij}) * d + 4 + ∑_{j ≤ i} c_{ij})^2))` associated with an
-`n × n` natural-number coefficient matrix `c` and radius bound `d` (`\label{thm:ndtheorem}`). -/
+`n × n` natural-number coefficient matrix `c` and radius bound `d` (Theorem 4.1, main.tex:1532). -/
 noncomputable def jungStabilityConst {n : ℕ} (c : Fin n → Fin n → ℕ) (d : ℝ) : ℝ :=
   Real.sqrt
     (∑ i : Fin n,
@@ -173,7 +176,7 @@ private lemma inner_single_one_right {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) 
     exact False.elim (hj (Finset.mem_univ j))
 
 /-- Coordinatewise approximation bound in orthogonal triangular coordinates
-(`\label{eq:2021-1-5an}`–`\label{eq:x1-x1'n}`): for `n ≥ 2`,
+(eqs. (4.1)–(4.7), main.tex:1581-1692): for `n ≥ 2`,
 `standardFrame n ⊆ D ⊆ Metric.closedBall 0 d`, `0 < ε < jungEpsUpperBound hn c`, an admissible
 `IsJungCoeffSystem ε c`, and a `Metric.IsRoughIsometricEmbedding ε` map
 `f : D → EuclideanSpace ℝ (Fin n)` fixing `0` whose basis images satisfy
@@ -391,7 +394,7 @@ theorem IsJungCoeffSystem.exists_isometry_approx_bounded {n : ℕ} (hn : 2 ≤ n
   refine ⟨fun x ↦ Matrix.toEuclideanLin Q x.1, ?_, hbound⟩
   exact (isometry_toEuclideanLin_of_mem_orthogonalGroup hQ).comp isometry_subtype_coe
 
-/-- **Orthogonal approximation on bounded domains (`jungCoeff` form, `\label{thm:ndtheorem}`)**:
+/-- **Orthogonal approximation on bounded domains (`jungCoeff` form, Theorem 4.1, main.tex:1532)**:
 for `n ≥ 3`, `standardFrame n ⊆ D ⊆ Metric.closedBall 0 d`,
 `0 < ε < jungEpsUpperBound _ (jungCoeff n)`, and any `Metric.IsRoughIsometricEmbedding ε`
 `f : D → EuclideanSpace ℝ (Fin n)` fixing `0`, there exists an orthogonal matrix `Q` such that
@@ -407,8 +410,8 @@ theorem exists_orthogonal_approx_on_bounded_domain {n : ℕ} (hn : 3 ≤ n) {d :
   (isJungCoeffSystem_jungCoeff (by omega) hε_pos hε_lt).exists_orthogonal_approx_bounded
     (by omega) hD_frame hD_ball hf0 hf hε_pos hε_lt
 
-/-- **Hyers–Ulam stability of isometries on bounded Euclidean domains (`\label{thm:ndtheorem}`)**:
-for `n ≥ 3`, `standardFrame n ⊆ D ⊆ Metric.closedBall 0 d`,
+/-- **Hyers–Ulam stability of isometries on bounded Euclidean domains** (Theorem 4.1,
+main.tex:1532): for `n ≥ 3`, `standardFrame n ⊆ D ⊆ Metric.closedBall 0 d`,
 `0 < ε < jungEpsUpperBound _ (jungCoeff n)`, and any `Metric.IsRoughIsometricEmbedding ε`
 `f : D → EuclideanSpace ℝ (Fin n)` fixing `0`, there exists an isometry
 `U : D → EuclideanSpace ℝ (Fin n)` satisfying
@@ -425,7 +428,7 @@ theorem exists_isometry_approx_on_bounded_domain {n : ℕ} (hn : 3 ≤ n) {d : �
     (by omega) hD_frame hD_ball hf0 hf hε_pos hε_lt
 
 /-- Simplified-threshold specialization of `exists_isometry_approx_on_bounded_domain` under
-`0 < ε < 1 / jungSigma (jungCoeff n)` for `n ≥ 3` (`\label{thm:ndtheorem}`). -/
+`0 < ε < 1 / jungSigma (jungCoeff n)` for `n ≥ 3` (Theorem 4.1, main.tex:1532). -/
 theorem exists_isometry_approx_of_lt_inv_jungSigma {n : ℕ} (hn : 3 ≤ n) {d : ℝ}
     {D : Set (EuclideanSpace ℝ (Fin n))} (hD_frame : standardFrame n ⊆ D)
     (hD_ball : D ⊆ Metric.closedBall 0 d) {ε : ℝ} {f : D → EuclideanSpace ℝ (Fin n)}
@@ -451,7 +454,7 @@ theorem exists_isometry_approx_closedBall {n : ℕ} (hn : 3 ≤ n) {d : ℝ} (hd
   exists_isometry_approx_of_lt_inv_jungSigma hn (standardFrame_subset_closedBall hd)
     Set.Subset.rfl hf0 hf hε_pos hε_lt
 
-/-- Exact-recurrence instantiation of Theorem 4.1 (`\label{thm:ndtheorem}`): for `3 ≤ n` and
+/-- Exact-recurrence instantiation of Theorem 4.1 (main.tex:1532): for `3 ≤ n` and
 `0 < ε < 1 / jungSigma (jungCoeff n)`, every `Metric.IsRoughIsometricEmbedding ε` `f` fixing `0`
 on `D` (`standardFrame n ⊆ D ⊆ Metric.closedBall 0 d`) is within
 `jungStabilityConst (jungExactCoeff n ε) d * ε` of an isometry `U : D → EuclideanSpace ℝ (Fin n)`
@@ -552,7 +555,8 @@ theorem hasIsometryHyersUlamStabilityOn_of_standardFrame_subset_closedBall {n : 
 /-! ### 3. Explicit evaluations and stability bounds in dimensions `4` and `5` -/
 
 /-- Explicit evaluation of all ten lower-triangular entries of `jungCoeff 4`, together with
-`jungSigma (jungCoeff 4) = 90` and `jungEpsUpperBound _ (jungCoeff 4) = 1 / 90` (`\label{ex:1}`). -/
+`jungSigma (jungCoeff 4) = 90` and `jungEpsUpperBound _ (jungCoeff 4) = 1 / 90`
+(Example 5.1, main.tex:1752). -/
 theorem jungCoeff_four_values :
     jungCoeff 4 0 0 = 1 ∧
     jungCoeff 4 1 0 = 4 ∧ jungCoeff 4 1 1 = 3 ∧
@@ -570,8 +574,8 @@ theorem jungCoeff_four_values :
   · rw [jungCoeff_of_lt (by decide)]; exact jungSubdiag_two
 
 /-- Explicit evaluation of all fifteen lower-triangular entries of `jungCoeff 5`, together with
-`jungSigma (jungCoeff 5) = 115` and `jungEpsUpperBound _ (jungCoeff 5) =
-  1 / 115` (`\label{ex:2}`). -/
+`jungSigma (jungCoeff 5) = 115` and `jungEpsUpperBound _ (jungCoeff 5) = 1 / 115`
+(Example 5.2, main.tex:1828). -/
 theorem jungCoeff_five_values :
     jungCoeff 5 0 0 = 1 ∧
     jungCoeff 5 1 0 = 4 ∧ jungCoeff 5 1 1 = 3 ∧
@@ -601,8 +605,8 @@ private lemma sum_Iic_jungCoeff_eq_sum_univ {n : ℕ} (i : Fin n) :
   simp [jungCoeff_of_gt hij]
 
 /-- In dimension `n = 4`, for `d ≥ 1`, `jungStabilityConst (jungCoeff 4) d` equals
-`√(1076 * d^2 + 2376 * d + 1316)` and is strictly bounded above by `33 * d +
-  37` (`\label{ex:3}`). -/
+`√(1076 * d^2 + 2376 * d + 1316)` and is strictly bounded above by `33 * d + 37`
+(Example 5.3, main.tex:1876). -/
 theorem jungStabilityConst_jungCoeff_four {d : ℝ} (hd : 1 ≤ d) :
     jungStabilityConst (jungCoeff 4) d = Real.sqrt (1076 * d ^ 2 + 2376 * d + 1316) ∧
       Real.sqrt (1076 * d ^ 2 + 2376 * d + 1316) < 33 * d + 37 := by
@@ -631,7 +635,7 @@ theorem jungStabilityConst_jungCoeff_four {d : ℝ} (hd : 1 ≤ d) :
       < Real.sqrt ((33 * d + 37) ^ 2) := Real.sqrt_lt_sqrt (by positivity) hsq_lt
     _ = 33 * d + 37 := Real.sqrt_sq hrhs_pos.le
 
-/-- **Hyers–Ulam stability on closed balls in `ℝ⁴`** (`\label{ex:3}`): for `d ≥ 1`,
+/-- **Hyers–Ulam stability on closed balls in `ℝ⁴`** (Example 5.3, main.tex:1876): for `d ≥ 1`,
 `0 < ε < 1 / 90`, and any `Metric.IsRoughIsometricEmbedding ε`
 `f : Metric.closedBall 0 d → EuclideanSpace ℝ (Fin 4)` fixing `0`, there exists an isometry
 `U : Metric.closedBall 0 d → EuclideanSpace ℝ (Fin 4)` such that for every `x` in the closed ball,
@@ -656,8 +660,8 @@ theorem exists_isometry_approx_closedBall_four {d : ℝ} (hd : 1 ≤ d) {ε : �
   simpa [hconst_eq] using hU_approx x
 
 /-- In dimension `n = 5`, for `d ≥ 1`, `jungStabilityConst (jungCoeff 5) d` equals
-`√(1976 * d^2 + 4296 * d + 2340)` and is strictly bounded above by `45 * d +
-  49` (`\label{ex:4}`). -/
+`√(1976 * d^2 + 4296 * d + 2340)` and is strictly bounded above by `45 * d + 49`
+(Example 5.4, main.tex:1906). -/
 theorem jungStabilityConst_jungCoeff_five {d : ℝ} (hd : 1 ≤ d) :
     jungStabilityConst (jungCoeff 5) d = Real.sqrt (1976 * d ^ 2 + 4296 * d + 2340) ∧
       Real.sqrt (1976 * d ^ 2 + 4296 * d + 2340) < 45 * d + 49 := by
@@ -691,7 +695,7 @@ theorem jungStabilityConst_jungCoeff_five {d : ℝ} (hd : 1 ≤ d) :
       < Real.sqrt ((45 * d + 49) ^ 2) := Real.sqrt_lt_sqrt (by positivity) hsq_lt
     _ = 45 * d + 49 := Real.sqrt_sq hrhs_pos.le
 
-/-- **Hyers–Ulam stability on closed balls in `ℝ⁵`** (`\label{ex:4}`): for `d ≥ 1`,
+/-- **Hyers–Ulam stability on closed balls in `ℝ⁵`** (Example 5.4, main.tex:1906): for `d ≥ 1`,
 `0 < ε < 1 / 115`, and any `Metric.IsRoughIsometricEmbedding ε`
 `f : Metric.closedBall 0 d → EuclideanSpace ℝ (Fin 5)` fixing `0`, there exists an isometry
 `U : Metric.closedBall 0 d → EuclideanSpace ℝ (Fin 5)` such that for every `x` in the closed ball,

@@ -34,9 +34,9 @@ Formalizes Sections 3.1–3.4 of Ok & Weaver, *Lipschitz Bernoulli utility funct
   `AdmitsBernoulliUtilityOn`, `AdmitsContinuousBoundedBernoulliUtilityOn`,
   `AdmitsContinuousBoundedBernoulliUtility`, `IsBernoulliMultiUtilityOn`,
   `IsBernoulliMultiUtility`, `IsLipZeroMultiUtility`, `IsLipschitzMultiUtility`.
-- **Source correspondence**: Section 3.1 (lines 492–570, `\label{basiclemma}`, minimum-support
+- **Source correspondence**: Section 3.1 (lines 492–570, Lemma 3.1, minimum-support
   counterexample on `{1, ..., n}` for `n ≥ 2`), Section 3.2 (lines 571–580), and Sections 3.3–3.4
-  (lines 581–635, `\label{bernoulli}`, `\label{multiorder}`).
+  (lines 581–635, eq. (12), eq. (13)).
 - **Source discrepancies**: None.
 -/
 
@@ -1386,5 +1386,16 @@ end DeltaOneMultiUtility
 end MultiUtility
 
 end BernoulliUtilities
+
+attribute [nolint defsWithUnderscore]
+  AdmitsBernoulliUtilityOn AdmitsContinuousBoundedBernoulliUtility
+  AdmitsContinuousBoundedBernoulliUtilityOn EquivPart IsAffineOn IsAffinePreorder
+  IsBernoulliMultiUtility IsBernoulliMultiUtilityOn IsBernoulliUtilityOn IsDeltaOneAffineOn
+  IsDeltaOneConvex IsDeltaOnePairConvex IsDeltaOneWeaklyAffineOn IsDeltaOneWeaklyContinuousOn
+  IsLipZeroMultiUtility IsLipschitzMultiUtility IsPreorderOn IsProbAffine IsProbConvex
+  IsProbPairConvex IsProbWeaklyAffine IsTVSAffineOn IsTVSWeaklyAffineOn IsTotalOn
+  IsW1ContinuousOn IsW1ContinuousPreorder IsWeaklyAffine IsWeaklyAffineOn IsWeaklyContinuous
+  IsWeaklyContinuousOn StrictPart deltaOneWeakTopology discreteMetricSpace minSupp
+  minSuppDeltaOnePreorder minSuppPreorder probMix w1Topology
 
 end Papers.arxiv_2104_11205

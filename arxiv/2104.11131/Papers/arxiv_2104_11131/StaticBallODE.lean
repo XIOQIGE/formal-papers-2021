@@ -11,9 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2104_11131.PowerLawDefs
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
+import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -53,11 +55,11 @@ lives in `StaticBallGlobal.lean`.
 ## Source correspondence
 
 - `Power_law_revision.tex` (`arXiv:2104.11131v1`):
-  ``, ``, ``, and the ODE engine for
-  ``, ``, ``.
+  eqs. `(1.1)`, `(1.2)`, `(1.3)`, and the ODE engine for
+  Theorems 1–3 (`svktheo`, `johntheo`, `hadtheo`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2104_11131
 
@@ -72,7 +74,7 @@ noncomputable def enclosedMass (K : ℝ) (δ : ℝ → ℝ) (r : ℝ) : ℝ :=
   4 * Real.pi * ∫ s in (0 : ℝ)..r, K * δ s * s ^ 2
 
 theorem enclosedMass_def (K : ℝ) (δ : ℝ → ℝ) (r : ℝ) :
-    enclosedMass K δ r = 4 * Real.pi * ∫ s in (0 : ℝ)..r, K * δ s * s ^ 2 := rfl
+    enclosedMass K δ r = 4 * Real.pi * ∫ s in (0 : ℝ)..r, K * δ s * s ^ 2 := by rfl
 
 @[simp]
 theorem enclosedMass_zero (K : ℝ) (δ : ℝ → ℝ) : enclosedMass K δ 0 = 0 := by
@@ -85,7 +87,7 @@ noncomputable def meanDensityRatio (δ : ℝ → ℝ) (r : ℝ) : ℝ :=
 
 theorem meanDensityRatio_def (δ : ℝ → ℝ) (r : ℝ) :
     meanDensityRatio δ r =
-      if r = 0 then δ 0 else 3 / r ^ 3 * ∫ s in (0 : ℝ)..r, δ s * s ^ 2 := rfl
+      if r = 0 then δ 0 else 3 / r ^ 3 * ∫ s in (0 : ℝ)..r, δ s * s ^ 2 := by rfl
 
 @[simp]
 theorem meanDensityRatio_zero (δ : ℝ → ℝ) : meanDensityRatio δ 0 = δ 0 := by
@@ -463,14 +465,12 @@ vanishing radial pressure at the free boundary $r = R$, solving Euler equilibriu
 structure IsRegularStaticBall (pRad pTan : ℝ → ℝ → ℝ) (G K ρc R : ℝ) (δ : ℝ → ℝ) : Prop where
   /-- Strictly positive ball radius $R > 0$. -/
   radius_pos : 0 < R
-  /-- Density ratio $\delta$ is continuous on $[0, R]$. -/
-  continuousOn : ContinuousOn δ (Set.Icc 0 R)
+  /-- Density ratio $\delta$ is $C^1$ (continuously differentiable) on $[0, R]$. -/
+  contDiffOn : ContDiffOn ℝ 1 δ (Set.Icc 0 R)
   /-- Strictly positive density ratio on $[0, R]$. -/
   pos : ∀ r ∈ Set.Icc 0 R, 0 < δ r
   /-- Prescribed central density $\rho(0) = \mathcal{K}\delta(0) = \rho_c$. -/
   center_density : K * δ 0 = ρc
-  /-- Differentiability of $\delta$ in the interior $(0, R)$. -/
-  differentiableAt : ∀ r ∈ Set.Ioo 0 R, DifferentiableAt ℝ δ r
   /-- Spherically symmetric static Euler equilibrium equation `(1.1)` on $(0, R)$. -/
   euler_eq : ∀ r ∈ Set.Ioo 0 R,
     deriv (fun s ↦ pRad (δ s) (meanDensityRatio δ s)) r =
@@ -480,6 +480,18 @@ structure IsRegularStaticBall (pRad pTan : ℝ → ℝ → ℝ) (G K ρc R : ℝ
   prad_pos : ∀ r ∈ Set.Ico 0 R, 0 < pRad (δ r) (meanDensityRatio δ r)
   /-- Free-boundary condition $p_{\mathrm{rad}}(R) = 0$. -/
   prad_boundary : pRad (δ R) (meanDensityRatio δ R) = 0
+
+/-- Density ratio $\delta$ of a regular static ball is continuous on $[0, R]$. -/
+theorem IsRegularStaticBall.continuousOn {pRad pTan : ℝ → ℝ → ℝ} {G K ρc R : ℝ} {δ : ℝ → ℝ}
+    (h : IsRegularStaticBall pRad pTan G K ρc R δ) : ContinuousOn δ (Set.Icc 0 R) :=
+  h.contDiffOn.continuousOn
+
+/-- Density ratio $\delta$ of a regular static ball is differentiable in the interior $(0, R)$. -/
+theorem IsRegularStaticBall.differentiableAt {pRad pTan : ℝ → ℝ → ℝ} {G K ρc R : ℝ} {δ : ℝ → ℝ}
+    (h : IsRegularStaticBall pRad pTan G K ρc R δ) :
+    ∀ r ∈ Set.Ioo 0 R, DifferentiableAt ℝ δ r := fun r hr ↦
+  (h.contDiffOn.differentiableOn one_ne_zero r (Set.Ioo_subset_Icc_self hr)).differentiableAt
+    (Icc_mem_nhds hr.1 hr.2)
 
 /-- A strongly regular static self-gravitating elastic ball: a regular static ball satisfying the
 strict hyperbolicity condition $\partial_\delta \widehat{p}_{\mathrm{rad}}(\delta(r),\eta(r)) > 0$

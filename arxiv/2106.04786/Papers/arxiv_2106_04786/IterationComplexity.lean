@@ -45,17 +45,17 @@ proved under standard Lean axioms:
 
 - `SGPMNonMon4Junho2021.tex` (`arXiv:2106.04786v1`), Section 5.2
   (`SubSec:IterCompArm`, lines 720–811):
-  - Assumption **A3**, `\eqref{eq;taumin}`, `` (lines 724–764):
+  - Assumption **A3**, Eq. (39), Lemma 19 (`SGPMNonMon4Junho2021.tex:724–764`):
     `tauMinConst`, `tauMinConst_pos`, `tauMinConst_le_tau`.
-  - `` (lines 768–789): `stationarity_residual_sum_le`,
+  - Theorem 20 (`SGPMNonMon4Junho2021.tex:768–789`): `stationarity_residual_sum_le`,
     `min_stationarity_residual_le`.
-  - `` (lines 793–810): `min_obj_sub_optimalValue_le_metricGrowth`,
+  - Theorem 21 (`SGPMNonMon4Junho2021.tex:793–810`): `min_obj_sub_optimalValue_le_metricGrowth`,
     `min_obj_sub_optimalValue_le`.
 
 ## Formalization Notes
 
-- Section 5.2 (``, line 793, proof step at line 803): the proof replaces
-  $\|x^{k+1} - x^*\|_{D_k}^2$ from Lemma `` by $\|x^{k+1} - x^*\|_{D_{k+1}}^2$ to
+- Section 5.2 (Theorem 21 at `SGPMNonMon4Junho2021.tex:793`, proof step at line 803): the proof
+  replaces $\|x^{k+1} - x^*\|_{D_k}^2$ from Lemma 14 by $\|x^{k+1} - x^*\|_{D_{k+1}}^2$ to
   telescope the sum over $k = 0, \ldots, N - 1$. Without controlling metric growth between $D_k$
   and $D_{k+1}$, the printed $\mathcal{O}(1 / N)$ constant fails for trajectories with
   $D_k \in \mathcal{D}_\mu$ (see `ComplexityCounterexamples.lean`). Theorem
@@ -80,6 +80,7 @@ section StepsizeBound
 /-- Positive stepsize lower bound
 $\tau_{\min} := \min\{1, \underline{\omega}(1 - \sigma) / (\alpha_{\max} \mu L)\}$ associated with
 inexact scaled gradient parameters `p` and gradient Lipschitz constant `L`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tauMinConst (p : InexProjSGPParameters) (L : ℝ) : ℝ :=
   min 1 (p.omegaLo * (1 - p.sigma) / (p.alphaMax * p.mu * L))
 
@@ -97,7 +98,7 @@ theorem tauMinConst_pos {p : InexProjSGPParameters} (hp : p.IsAdmissible) {L : �
 /-- Upper bound `tauMinConst p L ≤ 1`. -/
 theorem tauMinConst_le_one (p : InexProjSGPParameters) (L : ℝ) : tauMinConst p L ≤ 1 := by
   rw [tauMinConst_def]
-  exact min_le_left _ _
+  exact min_le_left 1 (p.omegaLo * (1 - p.sigma) / (p.alphaMax * p.mu * L))
 
 private lemma inner_gradient_le_neg_inv_mu_alphaMax {traj : InexProjSGPTrajectory n}
     {f : EuclideanSpace ℝ (Fin n) → ℝ} {C : Set (EuclideanSpace ℝ (Fin n))}
@@ -333,9 +334,10 @@ private lemma weighted_obj_sub_optimalValue_step_le {traj : InexProjSGPTrajector
     dsimp only [w]
     rw [Finset.prod_range_succ, mul_inv, mul_assoc, inv_mul_cancel₀ (by linarith [hη_nn k]),
       mul_one]
-  have hxk := h.weightedNorm_sub_succ_sq_le hC_ne hC_closed hC_conv hA1 hxStar.1 k
-  have hconv := convexOn_add_inner_gradient_le hf_conv (h.x_mem hC_conv k) hxStar.1
-    (hdiff (traj.x k) (h.x_mem hC_conv k))
+  have hxk := h.weightedNorm_sub_succ_sq_le hC_ne hC_closed hC_conv hA1
+    (mem_solutionSet_iff.mp hxStar).1 k
+  have hconv := convexOn_add_inner_gradient_le hf_conv (h.x_mem hC_conv k)
+    (mem_solutionSet_iff.mp hxStar).1 (hdiff (traj.x k) (h.x_mem hC_conv k))
   have hgrad_neg : ⟪gradient f (traj.x k), xStar - traj.x k⟫_ℝ ≤
       -(f (traj.x k) - optimalValue f C) := by linarith
   have hcoeff_le : 2 * p.alphaMin * tauMinConst p L ≤ 2 * traj.alpha k * traj.tau k :=

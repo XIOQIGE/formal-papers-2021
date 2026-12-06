@@ -38,7 +38,7 @@ Ayush Kumar Tewari, *Fundamental Theorem of Projective Geometry over Semirings*
 * `CollineationAut`, `SemilinearAut`, `scalarSubgroup`, and `ProjectiveSemilinearAut`: the
   automorphism group of projective space, the semilinear automorphism group `π(V)`, its normal
   scalar subgroup isomorphic to `kˣ`, and the quotient `Pπ(V)`.
-* `thm_alternatefund`: the group isomorphism
+* `thmAlternatefund`: the group isomorphism
   `CollineationAut k (Fin n → k) ≃* ProjectiveSemilinearAut k (Fin n → k)` for every field `k`
   and `3 ≤ n`.
 
@@ -619,8 +619,7 @@ def toCollineationAut : SemilinearAut k V →* CollineationAut k V where
 
 /-- Action of `toCollineationAut` on the underlying equivalence. -/
 @[simp] theorem toCollineationAut_toEquiv (g : SemilinearAut k V) :
-    (toCollineationAut k V g).toEquiv = Projectivization.semilinearMapEquiv g.linearEquiv := by
-  rfl
+    (toCollineationAut k V g).toEquiv = Projectivization.semilinearMapEquiv g.linearEquiv := by rfl
 
 /-- For `2 ≤ Module.rank k V`, the kernel of `toCollineationAut k V` is `scalarSubgroup k V`. -/
 theorem ker_toCollineationAut (h2 : 2 ≤ Module.rank k V) :
@@ -673,26 +672,24 @@ noncomputable def collineationAutEquivProjectiveSemilinearAut (h3 : 3 ≤ Module
 @[simp] theorem collineationAutEquivProjectiveSemilinearAut_symm_mk (h3 : 3 ≤ Module.rank k V)
     (g : SemilinearAut k V) :
     (collineationAutEquivProjectiveSemilinearAut k V h3).symm
-        (QuotientGroup.mk g) = toCollineationAut k V g := by
-  rfl
+        (QuotientGroup.mk g) = toCollineationAut k V g := by rfl
 
 end ProjectiveGroups
 
 /-- **Alternate Fundamental Theorem of Projective Geometry**: For any field `k` and `n ≥ 3`, the
 group of collineations `Aut(ℙ k (Fin n → k))` is isomorphic to the projective semilinear
 automorphism group `Pπ(kⁿ)`. -/
-noncomputable def thm_alternatefund (k : Type*) [Field k] {n : ℕ} (hn : 3 ≤ n) :
+noncomputable def thmAlternatefund (k : Type*) [Field k] {n : ℕ} (hn : 3 ≤ n) :
     CollineationAut k (Fin n → k) ≃* ProjectiveSemilinearAut k (Fin n → k) :=
   collineationAutEquivProjectiveSemilinearAut k (Fin n → k) (by
     rw [rank_fun', Fintype.card_fin]
     exact_mod_cast hn)
 
-/-- The inverse of `thm_alternatefund` maps the coset of `g` to
+/-- The inverse of `thmAlternatefund` maps the coset of `g` to
 `toCollineationAut k (Fin n → k) g`. -/
 @[simp] theorem thm_alternatefund_symm_mk (k : Type*) [Field k] {n : ℕ} (hn : 3 ≤ n)
     (g : SemilinearAut k (Fin n → k)) :
-    (thm_alternatefund k hn).symm (QuotientGroup.mk g) =
-      toCollineationAut k (Fin n → k) g := by
-  rfl
+    (thmAlternatefund k hn).symm (QuotientGroup.mk g) =
+      toCollineationAut k (Fin n → k) g := by rfl
 
 end Papers.arxiv_2108_01918

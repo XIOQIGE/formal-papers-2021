@@ -30,48 +30,48 @@ Hermitian adjacency matrices of mixed graphs* (`arXiv:2103.13632`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2103.13632».InHermitianGainSet`: membership of a complex matrix in
+- `Papers.arxiv_2103_13632.InHermitianGainSet`: membership of a complex matrix in
   $\mathcal{H}_n(\Gamma)$ for a subgroup `Γ : Subgroup Circle`.
-- `Papers.«arxiv-2103.13632».matrixGraph`: the underlying simple graph $G_A$ of a matrix `A`.
-- `Papers.«arxiv-2103.13632».walkGain`, `Papers.«arxiv-2103.13632».realGain`,
-  `Papers.«arxiv-2103.13632».IsBalanced`: walk gains, real gains, and balanced gain matrices.
-- `Papers.«arxiv-2103.13632».switchMatrix`, `Papers.«arxiv-2103.13632».switchApply`,
-  `Papers.«arxiv-2103.13632».IsSwitchingEquiv`: diagonal switching matrices and equivalence.
-- `Papers.«arxiv-2103.13632».spectrumMultiset`, `Papers.«arxiv-2103.13632».IsCospectral`:
+- `Papers.arxiv_2103_13632.matrixGraph`: the underlying simple graph $G_A$ of a matrix `A`.
+- `Papers.arxiv_2103_13632.walkGain`, `Papers.arxiv_2103_13632.realGain`,
+  `Papers.arxiv_2103_13632.IsBalanced`: walk gains, real gains, and balanced gain matrices.
+- `Papers.arxiv_2103_13632.switchMatrix`, `Papers.arxiv_2103_13632.switchApply`,
+  `Papers.arxiv_2103_13632.IsSwitchingEquiv`: diagonal switching matrices and equivalence.
+- `Papers.arxiv_2103_13632.spectrumMultiset`, `Papers.arxiv_2103_13632.IsCospectral`:
   eigenvalue multiset and cospectrality via characteristic polynomials.
-- `Papers.«arxiv-2103.13632».IsMaximalForest`, `Papers.«arxiv-2103.13632».uniqueForestPath`,
-  `Papers.«arxiv-2103.13632».fundamentalCycleOfForest`: maximal forests and fundamental cycles.
-- `Papers.«arxiv-2103.13632».exists_switching_eq_one_on_forest`,
-  `Papers.«arxiv-2103.13632».switching_eq_one_on_forest_unique`: forest normalization and
+- `Papers.arxiv_2103_13632.IsMaximalForest`, `Papers.arxiv_2103_13632.uniqueForestPath`,
+  `Papers.arxiv_2103_13632.fundamentalCycleOfForest`: maximal forests and fundamental cycles.
+- `Papers.arxiv_2103_13632.exists_switching_eq_one_on_forest`,
+  `Papers.arxiv_2103_13632.switching_eq_one_on_forest_unique`: forest normalization and
   componentwise uniqueness up to a scalar multiple.
-- `Papers.«arxiv-2103.13632».isSwitchingEquiv_iff_forall_fundamentalCycle`,
-  `Papers.«arxiv-2103.13632».forall_fundamentalCycle_walkGain_eq_iff_forall_cycle`,
-  `Papers.«arxiv-2103.13632».isSwitchingEquiv_of_eq_on_non_bridges`,
-  `Papers.«arxiv-2103.13632».isSwitchingEquiv_of_isAcyclic`: fundamental-cycle
+- `Papers.arxiv_2103_13632.isSwitchingEquiv_iff_forall_fundamentalCycle`,
+  `Papers.arxiv_2103_13632.forall_fundamentalCycle_walkGain_eq_iff_forall_cycle`,
+  `Papers.arxiv_2103_13632.isSwitchingEquiv_of_eq_on_non_bridges`,
+  `Papers.arxiv_2103_13632.isSwitchingEquiv_of_isAcyclic`: fundamental-cycle
   characterizations and bridge/forest corollaries.
-- `Papers.«arxiv-2103.13632».IsChordlessCycle`,
-  `Papers.«arxiv-2103.13632».isSwitchingEquiv_iff_forall_chordlessCycle`: chordless-cycle
+- `Papers.arxiv_2103_13632.IsChordlessCycle`,
+  `Papers.arxiv_2103_13632.isSwitchingEquiv_iff_forall_chordlessCycle`: chordless-cycle
   characterization of switching equivalence.
-- `Papers.«arxiv-2103.13632».isSwitchingEquiv_neg_iff_isBipartite`,
-  `Papers.«arxiv-2103.13632».not_isSwitchingEquiv_neg_of_bot`,
-  `Papers.«arxiv-2103.13632».spectrumMultiset_symm_of_isBipartite`,
-  `Papers.«arxiv-2103.13632».c3MixedMatrix`: bipartite switching equivalence with `-A`,
+- `Papers.arxiv_2103_13632.isSwitchingEquiv_neg_iff_isBipartite`,
+  `Papers.arxiv_2103_13632.not_isSwitchingEquiv_neg_of_bot`,
+  `Papers.arxiv_2103_13632.spectrumMultiset_symm_of_isBipartite`,
+  `Papers.arxiv_2103_13632.c3MixedMatrix`: bipartite switching equivalence with `-A`,
   sharpness when `-1 ∉ Γ`, spectral symmetry about zero, and the mixed triangle example.
 
 ## Source correspondence
 
-- Lemma `\label{1}` (`main.tex:138`): `exists_switching_eq_one_on_forest`,
+- Lemma 2.1 (`main.tex:138`): `exists_switching_eq_one_on_forest`,
   `exists_switchingEquiv_eq_one_on_forest`, `switching_eq_one_on_forest_unique`.
-- Theorem `\label{sweq}` (`main.tex:168`): `isSwitchingEquiv_iff_forall_fundamentalCycle`.
-- Corollary `\label{weight}` (`main.tex:182`):
+- Theorem 2.2 (`main.tex:168`): `isSwitchingEquiv_iff_forall_fundamentalCycle`.
+- Corollary 2.3 (`main.tex:182`):
   `forall_fundamentalCycle_walkGain_eq_iff_forall_cycle`.
-- Non-cut-edge and forest corollaries (`main.tex:191`, `main.tex:194`):
+- Corollaries 2.4 and 2.5 (`main.tex:191`, `main.tex:194`):
   `isSwitchingEquiv_of_eq_on_non_bridges`, `isSwitchingEquiv_of_isAcyclic`.
-- Chordless-cycle theorem (`main.tex:197`): `isSwitchingEquiv_iff_forall_chordlessCycle`.
-- Bipartiteness theorem (`main.tex:205`): `isSwitchingEquiv_neg_iff_isBipartite` (with
+- Theorem 2.6 (`main.tex:197`): `isSwitchingEquiv_iff_forall_chordlessCycle`.
+- Theorem 2.7 (`main.tex:205`): `isSwitchingEquiv_neg_iff_isBipartite` (with
   explicit hypothesis `-1 ∈ Γ`) and counterexample `not_isSwitchingEquiv_neg_of_bot`.
-- Corollary `\label{EigSymZero}` (`main.tex:210`): `spectrumMultiset_symm_of_isBipartite`.
-- Figure `\label{figure1}` (`main.tex:215`): `c3MixedMatrix` and its spectral symmetry lemmas.
+- Corollary 2.8 (`main.tex:210`): `spectrumMultiset_symm_of_isBipartite`.
+- Figure 1 (`main.tex:215`): `c3MixedMatrix` and its spectral symmetry lemmas.
 
 ## Formalization notes
 
@@ -84,7 +84,7 @@ adjacency matrix of `K_2` is bipartite and belongs to $\mathcal{H}_2(\{1\})$, ye
 switching equivalent to `-A` over `⊥` (`not_isSwitchingEquiv_neg_of_bot`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_13632
 
@@ -225,13 +225,13 @@ variable {V : Type*} {G : SimpleGraph V}
 
 /-- The gain $\zeta_A(w)$ of a walk `w` in `G` with respect to a complex matrix `A`, defined as
 the product of matrix entries along the directed edges of `w`. -/
-def walkGain (A : Matrix V V ℂ) : ∀ {u v : V}, G.Walk u v → ℂ
+@[expose] def walkGain (A : Matrix V V ℂ) : ∀ {u v : V}, G.Walk u v → ℂ
   | _, _, .nil => 1
   | _, _, .cons (u := a) (v := b) _ p => A a b * walkGain A p
 
 /-- The real gain $\Re_A(w)$ of a walk `w` with respect to `A`, equal to the real part of
 `walkGain A w`. -/
-def realGain (A : Matrix V V ℂ) {u v : V} (w : G.Walk u v) : ℝ :=
+@[expose] def realGain (A : Matrix V V ℂ) {u v : V} (w : G.Walk u v) : ℝ :=
   (walkGain A w).re
 
 theorem realGain_def (A : Matrix V V ℂ) {u v : V} (w : G.Walk u v) :
@@ -372,7 +372,7 @@ variable {V : Type*}
 
 /-- The diagonal switching matrix $D(\theta)$ associated to a switching function
 `θ : V → Γ`. -/
-def switchMatrix [DecidableEq V] {Γ : Subgroup Circle} (θ : V → Γ) : Matrix V V ℂ :=
+@[expose] def switchMatrix [DecidableEq V] {Γ : Subgroup Circle} (θ : V → Γ) : Matrix V V ℂ :=
   Matrix.diagonal (fun v ↦ (θ v : ℂ))
 
 theorem switchMatrix_def [DecidableEq V] {Γ : Subgroup Circle} (θ : V → Γ) :
@@ -381,7 +381,7 @@ theorem switchMatrix_def [DecidableEq V] {Γ : Subgroup Circle} (θ : V → Γ) 
 
 /-- Applying the diagonal switching `θ : V → Γ` to a matrix `A` yields
 $D(\theta)^{-1} A D(\theta)$. -/
-noncomputable def switchApply [Fintype V] [DecidableEq V] {Γ : Subgroup Circle}
+@[expose] noncomputable def switchApply [Fintype V] [DecidableEq V] {Γ : Subgroup Circle}
     (θ : V → Γ) (A : Matrix V V ℂ) : Matrix V V ℂ :=
   (switchMatrix θ)⁻¹ * A * switchMatrix θ
 
@@ -561,7 +561,7 @@ theorem isSwitchingEquiv_equivalence [Fintype V] [DecidableEq V] (Γ : Subgroup 
   ⟨IsSwitchingEquiv.refl, IsSwitchingEquiv.symm, IsSwitchingEquiv.trans⟩
 
 /-- The real eigenvalue multiset $\mathrm{Sp}(A)$ of a Hermitian matrix `A`. -/
-noncomputable def spectrumMultiset [Fintype V] [DecidableEq V] {A : Matrix V V ℂ}
+@[expose] noncomputable def spectrumMultiset [Fintype V] [DecidableEq V] {A : Matrix V V ℂ}
     (hA : A.IsHermitian) : Multiset ℝ :=
   Finset.univ.val.map hA.eigenvalues
 
@@ -621,14 +621,14 @@ variable {V : Type*}
 
 /-- A subgraph `F` of `G` is a maximal forest of `G` if `F ≤ G`, `F` is acyclic, and `F` has
 the same reachability relation as `G`. -/
-def IsMaximalForest (G F : SimpleGraph V) : Prop :=
+@[expose] def IsMaximalForest (G F : SimpleGraph V) : Prop :=
   F ≤ G ∧ F.IsAcyclic ∧ F.Reachable = G.Reachable
 
 theorem isMaximalForest_def {G F : SimpleGraph V} :
     IsMaximalForest G F ↔ F ≤ G ∧ F.IsAcyclic ∧ F.Reachable = G.Reachable :=
   Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isMaximalForest_iff {G F : SimpleGraph V} :
     IsMaximalForest G F ↔ F ≤ G ∧ F.IsAcyclic ∧ F.Reachable = G.Reachable :=
   Iff.rfl
@@ -640,7 +640,7 @@ theorem exists_isMaximalForest (G : SimpleGraph V) : ∃ F, IsMaximalForest G F 
 
 /-- The unique path in a maximal forest `F` of `G` between two `G`-reachable vertices `u` and
 `v`. -/
-noncomputable def uniqueForestPath {G F : SimpleGraph V} (hF : IsMaximalForest G F)
+@[expose] noncomputable def uniqueForestPath {G F : SimpleGraph V} (hF : IsMaximalForest G F)
     {u v : V} (h : G.Reachable u v) : F.Walk u v :=
   (hF.2.2 ▸ h).exists_isPath.choose
 
@@ -660,7 +660,8 @@ theorem uniqueForestPath_unique {G F : SimpleGraph V} (hF : IsMaximalForest G F)
 
 /-- The fundamental cycle $C_F(e)$ of `G` associated to a maximal forest `F` and a non-forest
 edge `u ~ v`, oriented as the edge `v ~ u` followed by the unique `F`-path from `u` to `v`. -/
-noncomputable def fundamentalCycleOfForest {G F : SimpleGraph V} (hF : IsMaximalForest G F)
+@[expose] noncomputable def fundamentalCycleOfForest
+    {G F : SimpleGraph V} (hF : IsMaximalForest G F)
     {u v : V} (huv : G.Adj u v) (_hnf : ¬ F.Adj u v) : G.Walk v v :=
   SimpleGraph.Walk.cons huv.symm ((uniqueForestPath hF huv.reachable).mapLe hF.1)
 
@@ -1256,7 +1257,7 @@ section FigureOneExample
 /-- The Hermitian adjacency matrix of the mixed triangle $C_3^\phi$ (with one directed edge
 `0 → 1` of weight `I` and two undirected edges `1 — 2`, `2 — 0` of weight `1`), showing that
 spectral symmetry about zero does not imply bipartiteness. -/
-def c3MixedMatrix : Matrix (Fin 3) (Fin 3) ℂ :=
+@[expose] def c3MixedMatrix : Matrix (Fin 3) (Fin 3) ℂ :=
   Matrix.of fun i j ↦
     match i.1, j.1 with
     | 0, 1 => I
@@ -1347,5 +1348,9 @@ theorem spectrumMultiset_symm_c3MixedMatrix :
     c3MixedMatrix_isHermitian).mp charpoly_neg_c3MixedMatrix
 
 end FigureOneExample
+
+attribute [nolint defsWithUnderscore] InHermitianGainSet IsBalanced IsChordlessCycle IsCospectral
+  IsMaximalForest IsSwitchingEquiv c3MixedMatrix fundamentalCycleOfForest matrixGraph realGain
+  spectrumMultiset switchApply switchMatrix uniqueForestPath walkGain
 
 end Papers.arxiv_2103_13632
