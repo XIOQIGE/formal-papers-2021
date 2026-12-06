@@ -33,12 +33,12 @@ Formalizes Sections 2, 3, and 4 (`main.tex`, lines 206–283) of Ahmed Bouzalmat
 - `Papers.arxiv_2104_04875.seqA_two_pow_succ_modEq_two`: $A_{2^n + 1} \equiv 2 \pmod{F_n}$ for
   prime $F_n$ with $n \ge 2$.
 - `Papers.arxiv_2104_04875.fermat_prime_imp_exists_dvd_seqA`: forward direction of the main
-  characterization (``, repaired with $n \ge 2$): if $F_n$ is prime ($n \ge 2$),
+  characterization (Theorem 2.3, repaired with $n \ge 2$): if $F_n$ is prime ($n \ge 2$),
   then there exists $1 < q < 2^n$ with $F_n \mid A_q$.
 - `Papers.arxiv_2104_04875.fermatLucasDivisibilityHypothesis_iff_seqA`,
   `Papers.arxiv_2104_04875.fermat_prime_iff_exists_dvd_seqA_of_conjecture`: equivalence of
-  `LucasSequence.FermatLucasDivisibilityHypothesis` with the `seqA` converse and the conditional
-  biconditional characterization (``, `main.tex:209–218`).
+  `LucasSequence.FermatLucasDivisibilityConjecture` with the `seqA` converse and the conditional
+  biconditional characterization (Theorem 2.3, `main.tex:209–218`).
 - `Papers.arxiv_2104_04875.exists_dvd_seqA_iff_contracted`,
   `Papers.arxiv_2104_04875.exists_dvd_seqA_iff_modEq_zero`,
   `Papers.arxiv_2104_04875.fermat_prime_imp_contracted`,
@@ -72,16 +72,16 @@ Formalizes Sections 2, 3, and 4 (`main.tex`, lines 206–283) of Ahmed Bouzalmat
 
 ## Source correspondence
 
-- `main.tex:209–218` (``): `fermat_prime_imp_exists_dvd_seqA`,
+- `main.tex:209–218` (Theorem 2.3): `fermat_prime_imp_exists_dvd_seqA`,
   `fermat_prime_iff_exists_dvd_seqA_of_conjecture`, `exists_dvd_seqA_iff_contracted`,
   `exists_dvd_seqA_iff_modEq_zero`, `fermat_prime_imp_contracted`, `fermat_prime_imp_modEq_zero`,
   `fermat_prime_iff_contracted_of_conjecture`, `fermat_prime_iff_modEq_zero_of_conjecture`,
   `fermat_not_prime_of_forall_not_dvd_seqA`.
 - `main.tex:219–235`: `congruenceSet`, `seqA_two_pow_succ_modEq_two`, `congruenceSet_nonempty`,
   `four_le_sInf_congruenceSet`, `sInf_congruenceSet_le`.
-- `main.tex:240–262`: `fermatNumber_lt_seqA_lt_fermatNumber_succ`,
+- `main.tex:240–262` (Proposition 3.4): `fermatNumber_lt_seqA_lt_fermatNumber_succ`,
   `fermatNumber_seqA_interleave`, `fermatNumber_le_seqA_iff`, `sInf_fermatNumber_le_seqA`.
-- `main.tex:263–271`: `fermatNumber_lt_seqA_of_dvd`, `le_of_fermatNumber_dvd_seqA`,
+- `main.tex:263–271` (Lemma 3.5): `fermatNumber_lt_seqA_of_dvd`, `le_of_fermatNumber_dvd_seqA`,
   `lt_two_pow_of_fermatNumber_dvd_seqA`, `bounds_of_fermatNumber_dvd_seqA`,
   `bounds_of_seqA_modEq_zero`, `eq_of_fermatNumber_dvd_seqA`,
   `fermat_prime_exists_dvd_seqA_bounds`, `fermat_prime_existsUnique_dvd_seqA_bounds`,
@@ -92,24 +92,24 @@ Formalizes Sections 2, 3, and 4 (`main.tex`, lines 206–283) of Ahmed Bouzalmat
 
 ## Formalization notes
 
-- Both `` (`main.tex:209–213`) and the sharpened index-bound lemma
-  (`main.tex:266–271`) require $n \ge 2$: for $n = 0$ ($F_0 = 3$), $3 \mid A_1 = 6$ gives $q = 1$,
+- Both Theorem 2.3 (`main.tex:209–213`) and the sharpened index-bound lemma (Lemma 3.5,
+  `main.tex:266–271`) require $n \ge 2$: for $n = 0$ ($F_0 = 3$), $3 \mid A_1 = 6$ gives $q = 1$,
   which violates $1 < q < 2^0 = 1$ (and for $n = 1$, $F_1 = 5$ satisfies $A_1 \equiv 1 \pmod 5$
   and $A_q \equiv 4 \pmod 5$ for all $q \ge 2$, so $5 \nmid A_q$ for every $q \ge 1$).
-- On `main.tex:233`, the proof of `` checks only $m \notin \{1, 2\}$ (giving
+- On `main.tex:233`, the proof of Theorem 2.3 checks only $m \notin \{1, 2\}$ (giving
   $m \ge 3$ and $q = m - 2 \ge 1$); `four_le_sInf_congruenceSet` also excludes $m = 3$
   ($A_3 - 2 = 1152 = 2^7 \cdot 3^2$ is coprime to $F_n$), yielding $m \ge 4$ and $q = m - 2 > 1$.
-- The converse of `` is stated as an equivalence on `main.tex:210` and explicitly
+- The converse of Theorem 2.3 is stated as an equivalence on `main.tex:210` and explicitly
   noted as an open conjecture on `main.tex:218`; it is formalized via the canonical hypothesis
-  `LucasSequence.FermatLucasDivisibilityHypothesis`.
+  `LucasSequence.FermatLucasDivisibilityConjecture`.
+- Proposition 3.4 (`main.tex:240–246`) carries an explicit `1 ≤ n` hypothesis matching the
+  positive-integer indexing of $(A_n)_{n \ge 1}$ (`main.tex:160`) and the proof base case $n = 1$
+  (`main.tex:246`).
 -/
 
 public section
 
 open PaperLib
-
-abbrev PaperLib.LucasSequence.FermatLucasDivisibilityHypothesis :=
-  PaperLib.LucasSequence.FermatLucasDivisibilityConjecture
 
 namespace Papers.arxiv_2104_04875
 
@@ -280,15 +280,14 @@ theorem fermat_prime_imp_exists_dvd_seqA {n : ℕ} (hn : 2 ≤ n)
   rw [hsq] at hadd2
   exact ⟨q, hq_gt1, hq_lt, hp_int.dvd_of_dvd_pow hadd2⟩
 
-/-- Equivalence between `LucasSequence.FermatLucasDivisibilityHypothesis` and the `seqA`
+/-- Equivalence between `LucasSequence.FermatLucasDivisibilityConjecture` and the `seqA`
 divisibility converse stating that for every $n \ge 2$, if $F_n \mid A_q$ for some
 $1 < q < 2^n$, then $F_n$ is prime. -/
 theorem fermatLucasDivisibilityHypothesis_iff_seqA :
-    LucasSequence.FermatLucasDivisibilityHypothesis ↔
+    LucasSequence.FermatLucasDivisibilityConjecture ↔
       ∀ n : ℕ, 2 ≤ n →
         (∃ q : ℕ, 1 < q ∧ q < 2 ^ n ∧ (Nat.fermatNumber n : ℤ) ∣ seqA q) →
         (Nat.fermatNumber n).Prime := by
-  dsimp only [LucasSequence.FermatLucasDivisibilityHypothesis]
   rw [LucasSequence.fermatLucasDivisibilityConjecture_iff]
   constructor
   · intro h n hn ⟨q, hq1, hq2, hdvd⟩
@@ -299,10 +298,10 @@ theorem fermatLucasDivisibilityHypothesis_iff_seqA :
     refine h n hn ⟨k + 1, by omega, by omega, ?_⟩
     rwa [seqA_succ_eq_lucasV]
 
-/-- Assuming `LucasSequence.FermatLucasDivisibilityHypothesis`, for every $n \ge 2$, the $n$-th
+/-- Assuming `LucasSequence.FermatLucasDivisibilityConjecture`, for every $n \ge 2$, the $n$-th
 Fermat number $F_n$ is prime if and only if there exists $1 < q < 2^n$ such that $F_n \mid A_q$. -/
 theorem fermat_prime_iff_exists_dvd_seqA_of_conjecture
-    (hconj : LucasSequence.FermatLucasDivisibilityHypothesis) {n : ℕ} (hn : 2 ≤ n) :
+    (hconj : LucasSequence.FermatLucasDivisibilityConjecture) {n : ℕ} (hn : 2 ≤ n) :
     (Nat.fermatNumber n).Prime ↔
       ∃ q : ℕ, 1 < q ∧ q < 2 ^ n ∧ (Nat.fermatNumber n : ℤ) ∣ seqA q :=
   ⟨fermat_prime_imp_exists_dvd_seqA hn,
@@ -615,20 +614,20 @@ theorem fermat_prime_imp_modEq_zero {n : ℕ} (hn : 2 ≤ n) (hp : (Nat.fermatNu
   (exists_dvd_seqA_iff_modEq_zero hn).mp (fermat_prime_imp_exists_dvd_seqA hn hp)
 
 /-- Conditional biconditional characterization under
-`LucasSequence.FermatLucasDivisibilityHypothesis`: for every $n \ge 2$, $F_n$ is prime iff there
+`LucasSequence.FermatLucasDivisibilityConjecture`: for every $n \ge 2$, $F_n$ is prime iff there
 exist $1 \le q \le 2^n$ and $k \in \mathbb{N}$ such that $A_q = k F_n$. -/
 theorem fermat_prime_iff_contracted_of_conjecture
-    (hconj : LucasSequence.FermatLucasDivisibilityHypothesis) {n : ℕ} (hn : 2 ≤ n) :
+    (hconj : LucasSequence.FermatLucasDivisibilityConjecture) {n : ℕ} (hn : 2 ≤ n) :
     (Nat.fermatNumber n).Prime ↔
       ∃ q k : ℕ, 1 ≤ q ∧ q ≤ 2 ^ n ∧ seqA q = (k : ℤ) * (Nat.fermatNumber n : ℤ) :=
   (fermat_prime_iff_exists_dvd_seqA_of_conjecture hconj hn).trans
     (exists_dvd_seqA_iff_contracted hn)
 
 /-- Conditional biconditional characterization under
-`LucasSequence.FermatLucasDivisibilityHypothesis`: for every $n \ge 2$, $F_n$ is prime iff there
+`LucasSequence.FermatLucasDivisibilityConjecture`: for every $n \ge 2$, $F_n$ is prime iff there
 exists $1 \le q \le 2^n$ such that $A_q \equiv 0 \pmod{F_n}$. -/
 theorem fermat_prime_iff_modEq_zero_of_conjecture
-    (hconj : LucasSequence.FermatLucasDivisibilityHypothesis) {n : ℕ} (hn : 2 ≤ n) :
+    (hconj : LucasSequence.FermatLucasDivisibilityConjecture) {n : ℕ} (hn : 2 ≤ n) :
     (Nat.fermatNumber n).Prime ↔
       ∃ q : ℕ, 1 ≤ q ∧ q ≤ 2 ^ n ∧ seqA q ≡ 0 [ZMOD (Nat.fermatNumber n : ℤ)] :=
   (fermat_prime_iff_exists_dvd_seqA_of_conjecture hconj hn).trans

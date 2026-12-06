@@ -52,14 +52,14 @@ Lovász `(g, f)`-factor relaxation criterion for `H` to be quasi-Eulerian.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2101.11165v1`, Section 4 ``,
+* `main.tex` (`arXiv:2101.11165v1`, Section 4 *"A sufficient condition"*,
   lines 218–303):
-  * `main.tex:226-232` (``): imported via
+  * `main.tex:226-232` (`Theorem 4.1`): imported via
     `Graph.hasGFParityFactor_iff_lovasz` and `Graph.hasFFactor_of_tutte` from
     `PaperLib.Combinatorics.GraphFactor.LovaszParityFactor`.
   * `main.tex:237, 243`: `loopCount`, `AugEdge`, `augmentedLeviGraph`, `augmentedLeviDelete`, and
     `relaxCap`.
-  * `main.tex:236-302` (``, Proposition 4.2):
+  * `main.tex:236-302` (`Proposition 4.2`):
     `isQuasiEulerian_of_no_cutEdges_of_forall_two_mul_div_le` (proved unconditionally with respect
     to connectivity in the `S = ∅, #T = 1` case by bounding `q(∅, {e}) ≤ 1` directly from
     `¬ H.IsCutEdge e`, and handling `k = 3` directly from cut-edge-freeness alongside the `4 ≤ k`

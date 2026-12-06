@@ -57,13 +57,13 @@ with a Chebyshev Product Identity* (`arXiv:2101.00325`):
 
 ## Source correspondence
 
-* `ex_article.tex` (`arXiv:2101.00325`): Section 1 (Equation (1),
-  lines 60–62; , lines 64–66), Subsection 3.1 (lines 150–152), and Section 4
+* `ex_article.tex` (`arXiv:2101.00325`): Section 1 (Equation (1.1),
+  lines 60–62; Equation (1.2), lines 64–66), Subsection 3.1 (lines 150–152), and Section 4
   (lines 153–161).
 
 ## Formalization Notes
 
-* In  (line 65 of `ex_article.tex`), the summand is printed as
+* In Equation (1.2) (line 65 of `ex_article.tex`), the summand is printed as
   `(z^{(i)})^T f(A) z_i` with `z^{(i)}` written as `z_i` in the right factor; both factors
   refer to the `i`-th probing vector `z^{(i)}`.
 -/

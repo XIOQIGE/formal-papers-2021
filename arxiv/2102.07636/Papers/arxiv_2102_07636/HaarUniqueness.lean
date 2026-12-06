@@ -136,6 +136,9 @@ compact multiplicative Lie group `Circle`.
   `integrateAway μ I f` unchanged.
 - `Papers.arxiv_2102_07636.integrateAway_union`: Fubini's theorem for `integrateAway` over
   disjoint finite index sets `I` and `J`.
+- `Papers.arxiv_2102_07636.integrateAway_union_counterexample_without_integrable`: concrete
+  counterexample on `Fin 2 → ℝ` with Lebesgue measure showing that `integrateAway_union` fails
+  without the slice Bochner-integrability hypothesis.
 - `Papers.arxiv_2102_07636.circlePositiveCompact`: the canonical positive compact subset
   `Set.univ` of the compact Lie group `Circle`.
 - `Papers.arxiv_2102_07636.circle_haarMeasure_witness`: concrete non-vacuity witness on `Circle`
@@ -148,52 +151,67 @@ compact multiplicative Lie group `Circle`.
 
 ## Source correspondence
 
-- Section 6 (``, lines 980–997):
+- Section 6 (`haar.tex:980-997`):
   - Coincidence of product and Borel `σ`-algebras and measurability of group operations on a
-    second-countable group (lines 987–993) ↔ `prod_borelSpace`,
+    second-countable group (`haar.tex:987-993`) ↔ `prod_borelSpace`,
     `measurable_mul_of_secondCountable`, `measurable_inv_of_secondCountable`.
-  - `σ`-finiteness of regular measures on second-countable locally compact groups (lines 995–996)
-    ↔ `sigmaFinite_of_regular`.
-- Section 6, Lemma 9 (``, lines 998–1020):
+  - `σ`-finiteness of regular measures on second-countable locally compact groups
+    (`haar.tex:995-996`) ↔ `sigmaFinite_of_regular`.
+- Section 6, Lemma 9 (`haar.tex:998-1020`):
   - Transformations `S`, `S⁻¹`, `R`, `T` and factorization `T = S⁻¹ ∘ R ∘ S ∘ R`
-    (lines 998–1004, 1016–1019) ↔ `shearS`, `shearS_def`, `shearS_apply`, `shearSInv`,
+    (`haar.tex:998-1004, 1016-1019`) ↔ `shearS`, `shearS_def`, `shearS_apply`, `shearSInv`,
     `shearSInv_def`, `shearSInv_apply`, `swapR`, `swapR_def`, `swapR_apply`, `swapR_eq_swap`,
     `shearT`, `shearT_def`, `shearT_apply`, `shearS_comp_shearSInv`, `shearSInv_comp_shearS`,
     `shearT_eq_comp`, `shearT_eq_comp_apply`.
-  - Measure preservation of `S` and `T` (lines 1001–1019) ↔ `measurePreserving_shearS`,
+  - Measure preservation of `S` and `T` (`haar.tex:1001-1019`) ↔ `measurePreserving_shearS`,
     `measurePreserving_shearSInv`, `measurePreserving_swapR`, `measurePreserving_shearT`,
     `map_shearS_prod`, `map_shearT_prod`, `measurePreserving_shearS_regular`,
     `measurePreserving_shearT_regular`, `map_shearS_prod_regular`, `map_shearT_prod_regular`,
     `shearS_and_shearT_preserve_prod_regular`.
-- Section 6, Lemma 10 (``, lines 1025–1049):
-  - Right translation preimage identity and positivity of `μ(A⁻¹)` and `μ(Ax)` (lines 1025–1045)
-    ↔ `preimage_mul_right_inv_eq_mul_singleton`, `preimage_mul_right_eq_mul_inv_singleton`,
-    `measure_inv_pos_of_pos`, `measure_mul_right_singleton_pos`, `measure_preimage_mul_right_pos`.
-  - Measurability of `x ↦ μ(Ax)` (lines 1029, 1046–1049) ↔
+- Section 6, Lemma 10 (`haar.tex:1025-1049`):
+  - Right translation preimage identity and positivity of `μ(A⁻¹)` and `μ(Ax)`
+    (`haar.tex:1025-1045`) ↔ `preimage_mul_right_inv_eq_mul_singleton`,
+    `preimage_mul_right_eq_mul_inv_singleton`, `measure_inv_pos_of_pos`,
+    `measure_mul_right_singleton_pos`, `measure_preimage_mul_right_pos`.
+  - Measurability of `x ↦ μ(Ax)` (`haar.tex:1029, 1046-1049`) ↔
     `measurable_measure_mul_right_singleton`, `measurable_measure_preimage_mul_right`.
-- Section 6, Lemma 11 (``, lines 1053–1073):
-  - Positivity and finiteness `0 < ν(Ky) < ∞` for compact `K` (lines 1060–1062) ↔
+- Section 6, Lemma 11 (`haar.tex:1053-1073`):
+  - Positivity and finiteness `0 < ν(Ky) < ∞` for compact `K` (`haar.tex:1060-1062`) ↔
     `measure_mul_right_compact_pos_and_lt_top`.
-  - Integral transformation identity (lines 1053–1058, 1063–1072) ↔
+  - Integral transformation identity (`haar.tex:1053-1058, 1063-1072`) ↔
     `left_invariant_lintegral_div_measure`, `left_invariant_lintegral_div_preimage_measure`.
-- Section 6, Theorem 12 (``, lines 1077–1098):
-  - Prose uniqueness theorem for regular left-invariant measures (lines 1077–1080) ↔
+- Section 6, Theorem 12 (`haar.tex:1077-1098`):
+  - Prose uniqueness theorem for regular left-invariant measures (`haar.tex:1077-1080`) ↔
     `haar_unique_of_regular`, `haar_unique_of_regular_eq_one`.
-  - Code listing uniqueness theorem for `σ`-finite left-invariant measures (lines 1081–1085) ↔
+  - Code listing uniqueness theorem for `σ`-finite left-invariant measures (`haar.tex:1081-1085`) ↔
     `haar_measure_unique`, `haarMeasure_unique`.
   - Intended-domain non-vacuity checks on `Circle` and `Equiv.Perm (Fin 3)` ↔
     `circlePositiveCompact`, `circle_haarMeasure_witness`, `permFin3_nonabelian_haar_witness`.
-- Section 7 (``, lines 1161–1196):
-  - Finitary product measure `measure.pi` (lines 1161–1170) ↔ `measurePi`, `measurePi_def`,
+- Section 7 (`haar.tex:1161-1196`):
+  - Finitary product measure `measure.pi` (`haar.tex:1161-1170`) ↔ `measurePi`, `measurePi_def`,
     `measurePi_pi`.
   - Marginal integration `integrate_away` and Fubini's theorem `integrate_away_union`
-    (lines 1180–1195) ↔ `lintegrateAway`, `lintegrateAway_def`, `lintegrateAway_empty`,
+    (`haar.tex:1180-1195`) ↔ `lintegrateAway`, `lintegrateAway_def`, `lintegrateAway_empty`,
     `lintegrateAway_union`, `integrateAway`, `integrateAway_def`, `integrateAway_empty`,
-    `integrateAway_congr`, `integrateAway_update_of_mem`, `integrateAway_union`.
+    `integrateAway_congr`, `integrateAway_update_of_mem`, `integrateAway_union`,
+    `integrateAway_union_counterexample_without_integrable`.
 
 ## Formalization Notes
 
-None.
+- `arXiv:2102.07636v1` describes the Haar measure uniqueness proof and finitary product measure
+  development incorporated into `mathlib` (`haar.tex:167, 980-1119, 1161-1170`). Accordingly,
+  Lemma 9, Lemma 10, Lemma 11, Theorem 12, `measurePi`, and `lintegrateAway` in this module recall
+  and wrap the corresponding kernel-checked Mathlib4 declarations rather than re-proving them from
+  scratch, while `integrateAway` and its lemmas (`haar.tex:1180-1195`) are implemented directly.
+- In Section 7 (`haar.tex:1184-1195`, following the note at `haar.tex:270` on abbreviated display
+  snippets), the display statement of `integrate_away_union` omits typeclass and integrability
+  hypotheses. `integrateAway_union` explicitly includes `[∀ i, SigmaFinite (μ i)]` and slice
+  Bochner-integrability `hf` over `I ∪ J`, and `integrateAway_empty` explicitly includes
+  `[CompleteSpace E]` (reflecting Section 3's standing assumption at `haar.tex:434-435, 443` that
+  $E$ is a Banach space, since Mathlib4 totalizes the Bochner integral to `0` on incomplete spaces).
+  `integrateAway_union_counterexample_without_integrable` witnesses that `integrateAway_union`
+  fails on `Fin 2 → ℝ` with Lebesgue measure if the slice Bochner-integrability hypothesis `hf` is
+  omitted.
 -/
 
 public section
@@ -371,9 +389,9 @@ theorem map_shearT_prod {G : Type*} [Group G] [MeasurableSpace G] [MeasurableMul
     Measure.map shearT (μ.prod ν) = μ.prod ν :=
   (measurePreserving_shearT μ ν).map_eq
 
-/-- On a second-countable locally compact topological group `G`, the shear transformation `shearS`
-is measure-preserving for the product `μ.prod ν` of any regular Borel measure `μ` and
-left-invariant regular Borel measure `ν`. -/
+/-- **Lemma 9** (`haar.tex:1001-1005`): on a second-countable locally compact topological group
+`G`, the shear transformation `shearS` is measure-preserving for the product `μ.prod ν` of any
+regular Borel measure `μ` and left-invariant regular Borel measure `ν`. -/
 theorem measurePreserving_shearS_regular {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [SecondCountableTopology G] [LocallyCompactSpace G]
     [MeasurableSpace G] [BorelSpace G]
@@ -381,9 +399,9 @@ theorem measurePreserving_shearS_regular {G : Type*} [Group G] [TopologicalSpace
     MeasurePreserving shearS (μ.prod ν) (μ.prod ν) :=
   measurePreserving_prod_mul μ ν
 
-/-- On a second-countable locally compact topological group `G`, the transformation `shearT` is
-measure-preserving for the product `μ.prod ν` of any two left-invariant regular Borel measures `μ`
-and `ν`. -/
+/-- **Lemma 9** (`haar.tex:1001-1005`): on a second-countable locally compact topological group
+`G`, the transformation `shearT` is measure-preserving for the product `μ.prod ν` of any two
+left-invariant regular Borel measures `μ` and `ν`. -/
 theorem measurePreserving_shearT_regular {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [SecondCountableTopology G] [LocallyCompactSpace G]
     [MeasurableSpace G] [BorelSpace G]
@@ -391,8 +409,9 @@ theorem measurePreserving_shearT_regular {G : Type*} [Group G] [TopologicalSpace
     MeasurePreserving shearT (μ.prod ν) (μ.prod ν) :=
   measurePreserving_mul_prod_inv μ ν
 
-/-- Pushforward invariance `S_*(μ × ν) = μ × ν` for a regular measure `μ` and left-invariant
-regular measure `ν` on a second-countable locally compact group. -/
+/-- **Lemma 9** (`haar.tex:1001-1005`): pushforward invariance `S_*(μ × ν) = μ × ν` for a
+regular measure `μ` and left-invariant regular measure `ν` on a second-countable locally compact
+group. -/
 theorem map_shearS_prod_regular {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [SecondCountableTopology G] [LocallyCompactSpace G]
     [MeasurableSpace G] [BorelSpace G]
@@ -400,8 +419,8 @@ theorem map_shearS_prod_regular {G : Type*} [Group G] [TopologicalSpace G]
     Measure.map shearS (μ.prod ν) = μ.prod ν :=
   (measurePreserving_shearS_regular μ ν).map_eq
 
-/-- Pushforward invariance `T_*(μ × ν) = μ × ν` for left-invariant regular measures `μ` and `ν` on
-a second-countable locally compact group. -/
+/-- **Lemma 9** (`haar.tex:1001-1005`): pushforward invariance `T_*(μ × ν) = μ × ν` for
+left-invariant regular measures `μ` and `ν` on a second-countable locally compact group. -/
 theorem map_shearT_prod_regular {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [SecondCountableTopology G] [LocallyCompactSpace G]
     [MeasurableSpace G] [BorelSpace G]
@@ -409,8 +428,9 @@ theorem map_shearT_prod_regular {G : Type*} [Group G] [TopologicalSpace G]
     Measure.map shearT (μ.prod ν) = μ.prod ν :=
   (measurePreserving_shearT_regular μ ν).map_eq
 
-/-- Combined pushforward invariance `S_*(μ × ν) = μ × ν = T_*(μ × ν)` for left-invariant regular
-measures `μ` and `ν` on a second-countable locally compact group. -/
+/-- **Lemma 9** (`haar.tex:1001-1005`): combined pushforward invariance
+`S_*(μ × ν) = μ × ν = T_*(μ × ν)` for left-invariant regular measures `μ` and `ν` on a
+second-countable locally compact group. -/
 theorem shearS_and_shearT_preserve_prod_regular {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [SecondCountableTopology G] [LocallyCompactSpace G]
     [MeasurableSpace G] [BorelSpace G]
@@ -434,8 +454,8 @@ theorem preimage_mul_right_eq_mul_inv_singleton {G : Type*} [Group G] (A : Set G
   ext z
   simp
 
-/-- If `μ` is a left-invariant regular measure on a second-countable locally compact group `G` and
-`0 < μ A`, then `0 < μ A⁻¹`. -/
+/-- **Lemma 10** (`haar.tex:1025-1030`): if `μ` is a left-invariant regular measure on a
+second-countable locally compact group `G` and `0 < μ A`, then `0 < μ A⁻¹`. -/
 theorem measure_inv_pos_of_pos {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [SecondCountableTopology G] [LocallyCompactSpace G]
     [MeasurableSpace G] [BorelSpace G]
@@ -444,8 +464,9 @@ theorem measure_inv_pos_of_pos {G : Type*} [Group G] [TopologicalSpace G]
   rw [pos_iff_ne_zero, Ne, measure_inv_null μ]
   exact pos_iff_ne_zero.mp hA
 
-/-- If `μ` is a left-invariant regular measure on a second-countable locally compact group `G` and
-`0 < μ A`, then `0 < μ (A * {x})` for every `x : G`. -/
+/-- **Lemma 10** (`haar.tex:1025-1030`): if `μ` is a left-invariant regular measure on a
+second-countable locally compact group `G` and `0 < μ A`, then `0 < μ (A * {x})` for every
+`x : G`. -/
 theorem measure_mul_right_singleton_pos {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [SecondCountableTopology G] [LocallyCompactSpace G]
     [MeasurableSpace G] [BorelSpace G]
@@ -454,8 +475,9 @@ theorem measure_mul_right_singleton_pos {G : Type*} [Group G] [TopologicalSpace 
   rw [← preimage_mul_right_inv_eq_mul_singleton, pos_iff_ne_zero]
   exact measure_mul_right_ne_zero μ (pos_iff_ne_zero.mp hA) x⁻¹
 
-/-- If `μ` is a left-invariant regular measure on a second-countable locally compact group `G` and
-`0 < μ A`, then `0 < μ ((fun z ↦ z * x) ⁻¹' A)` for every `x : G`. -/
+/-- **Lemma 10** (`haar.tex:1025-1030`, preimage form): if `μ` is a left-invariant regular measure
+on a second-countable locally compact group `G` and `0 < μ A`, then
+`0 < μ ((fun z ↦ z * x) ⁻¹' A)` for every `x : G`. -/
 theorem measure_preimage_mul_right_pos {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [SecondCountableTopology G] [LocallyCompactSpace G]
     [MeasurableSpace G] [BorelSpace G]
@@ -464,8 +486,9 @@ theorem measure_preimage_mul_right_pos {G : Type*} [Group G] [TopologicalSpace G
   rw [pos_iff_ne_zero]
   exact measure_mul_right_ne_zero μ (pos_iff_ne_zero.mp hA) x
 
-/-- For any regular measure `μ` on a second-countable locally compact group `G` and
-any measurable set `A`, the right-translation measure function `x ↦ μ (A * {x})` is measurable. -/
+/-- **Lemma 10** (`haar.tex:1025-1030`): for any regular measure `μ` on a second-countable locally
+compact group `G` and any measurable set `A`, the right-translation measure function
+`x ↦ μ (A * {x})` is measurable. -/
 theorem measurable_measure_mul_right_singleton {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [SecondCountableTopology G] [LocallyCompactSpace G]
     [MeasurableSpace G] [BorelSpace G]
@@ -474,8 +497,9 @@ theorem measurable_measure_mul_right_singleton {G : Type*} [Group G] [Topologica
   simp_rw [← preimage_mul_right_inv_eq_mul_singleton]
   exact (measurable_measure_mul_right μ hA).comp measurable_inv
 
-/-- For any regular measure `μ` on a second-countable locally compact group `G` and
-any measurable set `A`, the function `x ↦ μ ((fun z ↦ z * x) ⁻¹' A)` is measurable. -/
+/-- **Lemma 10** (`haar.tex:1025-1030`, preimage form): for any regular measure `μ` on a
+second-countable locally compact group `G` and any measurable set `A`, the function
+`x ↦ μ ((fun z ↦ z * x) ⁻¹' A)` is measurable. -/
 theorem measurable_measure_preimage_mul_right {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [SecondCountableTopology G] [LocallyCompactSpace G]
     [MeasurableSpace G] [BorelSpace G]
@@ -487,7 +511,7 @@ theorem measurable_measure_preimage_mul_right {G : Type*} [Group G] [Topological
 
 /-- If `ν` is a left-invariant regular measure on a second-countable locally compact group `G` and
 `K ⊆ G` is compact with `0 < ν K`, then every right translate `K * {y}` has strictly positive and
-finite `ν`-measure: `0 < ν (K * {y}) ∧ ν (K * {y}) < ⊤`. -/
+finite `ν`-measure (`haar.tex:1060-1062`): `0 < ν (K * {y}) ∧ ν (K * {y}) < ⊤`. -/
 theorem measure_mul_right_compact_pos_and_lt_top {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [SecondCountableTopology G] [LocallyCompactSpace G]
     [MeasurableSpace G] [BorelSpace G]
@@ -496,10 +520,10 @@ theorem measure_mul_right_compact_pos_and_lt_top {G : Type*} [Group G] [Topologi
     0 < ν (K * {y}) ∧ ν (K * {y}) < ⊤ :=
   ⟨measure_mul_right_singleton_pos ν hνK y, (hK.mul isCompact_singleton).measure_lt_top⟩
 
-/-- **Halmos's Integral Transformation Lemma** (pointwise set-product form): Let `μ` and `ν` be
-left-invariant regular measures on a second-countable locally compact Hausdorff group `G`, let
-`K ⊆ G` be compact with `0 < ν K`, and let `f : G → ℝ≥0∞` be measurable. Then
-`μ K * ∫⁻ y, f y⁻¹ / ν (K * {y}) ∂ν = ∫⁻ x, f x ∂μ`. -/
+/-- **Lemma 11** (Halmos's integral transformation lemma, pointwise set-product form,
+`haar.tex:1053-1058`): let `μ` and `ν` be left-invariant regular measures on a second-countable
+locally compact Hausdorff group `G`, let `K ⊆ G` be compact with `0 < ν K`, and let
+`f : G → ℝ≥0∞` be measurable. Then `μ K * ∫⁻ y, f y⁻¹ / ν (K * {y}) ∂ν = ∫⁻ x, f x ∂μ`. -/
 theorem left_invariant_lintegral_div_measure {G : Type*} [Group G] [TopologicalSpace G]
     [T2Space G] [IsTopologicalGroup G] [SecondCountableTopology G] [LocallyCompactSpace G]
     [MeasurableSpace G] [BorelSpace G]
@@ -511,9 +535,10 @@ theorem left_invariant_lintegral_div_measure {G : Type*} [Group G] [TopologicalS
   exact measure_lintegral_div_measure μ ν hK.isClosed.measurableSet hνK.ne' hK.measure_lt_top.ne
     f hf
 
-/-- **Halmos's Integral Transformation Lemma** (right-multiplication preimage form): Let `μ` and
-`ν` be left-invariant regular measures on a second-countable locally compact Hausdorff group `G`,
-let `K ⊆ G` be compact with `0 < ν K`, and let `f : G → ℝ≥0∞` be measurable. Then
+/-- **Lemma 11** (Halmos's integral transformation lemma, right-multiplication preimage form,
+`haar.tex:1053-1058`): let `μ` and `ν` be left-invariant regular measures on a second-countable
+locally compact Hausdorff group `G`, let `K ⊆ G` be compact with `0 < ν K`, and let
+`f : G → ℝ≥0∞` be measurable. Then
 `μ K * ∫⁻ y, f y⁻¹ / ν ((fun z ↦ z * y⁻¹) ⁻¹' K) ∂ν = ∫⁻ x, f x ∂μ`. -/
 theorem left_invariant_lintegral_div_preimage_measure {G : Type*} [Group G] [TopologicalSpace G]
     [T2Space G] [IsTopologicalGroup G] [SecondCountableTopology G] [LocallyCompactSpace G]
@@ -524,10 +549,10 @@ theorem left_invariant_lintegral_div_preimage_measure {G : Type*} [Group G] [Top
     μ K * ∫⁻ y, f y⁻¹ / ν ((fun z ↦ z * y⁻¹) ⁻¹' K) ∂ν = ∫⁻ x, f x ∂μ :=
   measure_lintegral_div_measure μ ν hK.isClosed.measurableSet hνK.ne' hK.measure_lt_top.ne f hf
 
-/-- **Uniqueness of the Haar Measure** (for regular left-invariant measures): On a
-second-countable locally compact topological group `G`, any left-invariant regular Borel measure
-`ν` is a scalar multiple of the normalized Haar measure `haarMeasure K₀`, specifically
-`ν = ν K₀ • haarMeasure K₀`. -/
+/-- **Theorem 12** (uniqueness of the Haar measure, regular prose formulation,
+`haar.tex:1077-1080`): on a second-countable locally compact topological group `G`, any
+left-invariant regular Borel measure `ν` is a scalar multiple of the normalized Haar measure
+`haarMeasure K₀`, specifically `ν = ν K₀ • haarMeasure K₀`. -/
 theorem haar_unique_of_regular {G : Type*} [Group G] [TopologicalSpace G]
     [LocallyCompactSpace G] [SecondCountableTopology G] [IsTopologicalGroup G]
     [MeasurableSpace G] [BorelSpace G]
@@ -536,10 +561,10 @@ theorem haar_unique_of_regular {G : Type*} [Group G] [TopologicalSpace G]
   rw [haarMeasure_eq_mathlib_haarMeasure]
   exact MeasureTheory.Measure.haarMeasure_unique ν K₀
 
-/-- **Uniqueness of the Haar Measure** (relative to any normalized left-invariant regular measure):
-On a second-countable locally compact topological group `G`, if `μ` and `ν` are left-invariant
-regular Borel measures and `μ K₀ = 1` for a compact set `K₀` with nonempty interior, then
-`ν = ν K₀ • μ`. -/
+/-- **Theorem 12** (uniqueness of the Haar measure relative to any normalized regular measure,
+`haar.tex:1077-1080`): on a second-countable locally compact topological group `G`, if `μ` and `ν`
+are left-invariant regular Borel measures and `μ K₀ = 1` for a compact set `K₀` with nonempty
+interior, then `ν = ν K₀ • μ`. -/
 theorem haar_unique_of_regular_eq_one {G : Type*} [Group G] [TopologicalSpace G]
     [LocallyCompactSpace G] [SecondCountableTopology G] [IsTopologicalGroup G]
     [MeasurableSpace G] [BorelSpace G]
@@ -552,10 +577,10 @@ theorem haar_unique_of_regular_eq_one {G : Type*} [Group G] [TopologicalSpace G]
   rw [hμ_eq]
   exact haar_unique_of_regular ν K₀
 
-/-- **Uniqueness of the Haar Measure** (for `σ`-finite measures satisfying `isLeftInvariant`): On a
-second-countable topological group `G` equipped with its Borel `σ`-algebra, any `σ`-finite measure
-`μ` satisfying `isLeftInvariant (fun A ↦ μ A)` satisfies `μ = μ K₀ • haarMeasure K₀` for every
-`K₀ : PositiveCompacts G`. -/
+/-- **Theorem 12** (uniqueness of the Haar measure, `σ`-finite `isLeftInvariant` code formulation,
+`haar.tex:1081-1085`): on a second-countable topological group `G` equipped with its Borel
+`σ`-algebra, any `σ`-finite measure `μ` satisfying `isLeftInvariant (fun A ↦ μ A)` satisfies
+`μ = μ K₀ • haarMeasure K₀` for every `K₀ : PositiveCompacts G`. -/
 theorem haar_measure_unique {G : Type*} [Group G] [TopologicalSpace G]
     [SecondCountableTopology G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
     (μ : Measure G) [SigmaFinite μ] (hμ : isLeftInvariant (fun A ↦ μ A))
@@ -565,9 +590,9 @@ theorem haar_measure_unique {G : Type*} [Group G] [TopologicalSpace G]
   rw [haarMeasure_eq_mathlib_haarMeasure]
   exact MeasureTheory.Measure.haarMeasure_unique μ K₀
 
-/-- **Uniqueness of the Haar Measure** (typeclass form for `σ`-finite left-invariant measures): On
-a second-countable topological group `G` equipped with its Borel `σ`-algebra, any `σ`-finite
-left-invariant measure `μ` satisfies `μ = μ K₀ • haarMeasure K₀`. -/
+/-- **Theorem 12** (uniqueness of the Haar measure, typeclass form for `σ`-finite left-invariant
+measures, `haar.tex:1081-1085`): on a second-countable topological group `G` equipped with its Borel
+`σ`-algebra, any `σ`-finite left-invariant measure `μ` satisfies `μ = μ K₀ • haarMeasure K₀`. -/
 theorem haarMeasure_unique {G : Type*} [Group G] [TopologicalSpace G]
     [SecondCountableTopology G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
     (μ : Measure G) [SigmaFinite μ] [μ.IsMulLeftInvariant] (K₀ : PositiveCompacts G) :
@@ -578,7 +603,7 @@ theorem haarMeasure_unique {G : Type*} [Group G] [TopologicalSpace G]
 /-! ### Section 7: Finitary product measures and `integrateAway` -/
 
 /-- Finitary product measure on the dependent product space `∀ i : ι, X i` over a finite index type
-`ι`. -/
+`ι` (Section 7, `haar.tex:1161-1170`). -/
 noncomputable def measurePi {ι : Type*} [Fintype ι] {X : ι → Type*}
     [∀ i, MeasurableSpace (X i)] (μ : ∀ i, Measure (X i)) :
     Measure (∀ i, X i) :=
@@ -600,7 +625,8 @@ theorem measurePi_pi {ι : Type*} [Fintype ι] {X : ι → Type*}
 
 /-- Marginal lower Lebesgue integration `lintegrateAway μ I f`, which integrates a function
 `f : (∀ i, π i) → ℝ≥0∞` over the variables indexed by `I : Finset ι` with respect to the product
-measure of `μ`, returning a function on `∀ i, π i` that is constant on the coordinates in `I`. -/
+measure of `μ`, returning a function on `∀ i, π i` that is constant on the coordinates in `I`
+(Section 7, `haar.tex:1180-1195`). -/
 noncomputable def lintegrateAway {ι : Type*} [DecidableEq ι] {π : ι → Type*}
     [∀ i, MeasurableSpace (π i)] (μ : ∀ i, Measure (π i)) (I : Finset ι)
     (f : (∀ i, π i) → ℝ≥0∞) : (∀ i, π i) → ℝ≥0∞ :=
@@ -621,9 +647,10 @@ theorem lintegrateAway_empty {ι : Type*} [DecidableEq ι] {π : ι → Type*}
     lintegrateAway μ ∅ f = f :=
   MeasureTheory.lmarginal_empty μ f
 
-/-- Tonelli's theorem for finitary product measures via `lintegrateAway`: for disjoint finite sets
-of variables `I` and `J` and a measurable function `f : (∀ i, π i) → ℝ≥0∞`, integrating away
-`I ∪ J` equals integrating away `J` followed by integrating away `I`. -/
+/-- Tonelli's theorem for finitary product measures via `lintegrateAway` (Section 7,
+`haar.tex:1190-1195`): for disjoint finite sets of variables `I` and `J` and a measurable function
+`f : (∀ i, π i) → ℝ≥0∞`, integrating away `I ∪ J` equals integrating away `J` followed by
+integrating away `I`. -/
 theorem lintegrateAway_union {ι : Type*} [DecidableEq ι] {π : ι → Type*}
     [∀ i, MeasurableSpace (π i)] (μ : ∀ i, Measure (π i)) [∀ i, SigmaFinite (μ i)]
     (f : (∀ i, π i) → ℝ≥0∞) (hf : Measurable f) (I J : Finset ι) (hIJ : Disjoint I J) :
@@ -633,7 +660,7 @@ theorem lintegrateAway_union {ι : Type*} [DecidableEq ι] {π : ι → Type*}
 /-- Marginal Bochner integration `integrateAway μ I f`, which integrates a Banach-space-valued
 function `f : (∀ i, π i) → E` over the variables in `I : Finset ι` with respect to the product
 measure `Measure.pi (fun i : I ↦ μ i)` and returns a function `(∀ i, π i) → E` constant in the
-variables in `I`. -/
+variables in `I` (Section 7, `haar.tex:1180-1189`). -/
 noncomputable def integrateAway {ι : Type*} [DecidableEq ι] {π : ι → Type*}
     [∀ i, MeasurableSpace (π i)] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (μ : ∀ i, Measure (π i)) (I : Finset ι) (f : (∀ i, π i) → E) (x : ∀ i, π i) : E :=
@@ -648,7 +675,8 @@ theorem integrateAway_def {ι : Type*} [DecidableEq ι] {π : ι → Type*}
   rfl
 
 /-- Integrating away the empty set of variables with `integrateAway` returns `f` when `E` is a
-Banach space. -/
+Banach space (`[CompleteSpace E]`, matching the standing Banach-space assumption at
+`haar.tex:434-435, 443`). -/
 @[simp, grind =]
 theorem integrateAway_empty {ι : Type*} [DecidableEq ι] {π : ι → Type*}
     [∀ i, MeasurableSpace (π i)] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -684,10 +712,11 @@ theorem integrateAway_update_of_mem {ι : Type*} [DecidableEq ι] {π : ι → T
   have hne : j ≠ i := fun h ↦ hj (h ▸ hi)
   exact Function.update_of_ne hne y x
 
-/-- **Fubini's Theorem for Finitary Product Measures via `integrateAway`**: For `σ`-finite
-component measures `μ i`, disjoint finite sets of variables `I` and `J`, and a function
-`f : (∀ i, π i) → E` whose slices over `I ∪ J` are Bochner integrable, integrating away `I ∪ J` is
-equal to integrating away `J` followed by integrating away `I`. -/
+/-- **Fubini's Theorem for Finitary Product Measures via `integrateAway`** (Section 7,
+`haar.tex:1190-1195`): for `σ`-finite component measures `μ i`, disjoint finite sets of variables
+`I` and `J`, and a function `f : (∀ i, π i) → E` whose slices over `I ∪ J` are Bochner
+integrable, integrating away `I ∪ J` is equal to integrating away `J` followed by integrating away
+`I`. -/
 theorem integrateAway_union {ι : Type*} [DecidableEq ι] {π : ι → Type*}
     [∀ i, MeasurableSpace (π i)] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (μ : ∀ i, Measure (π i)) [∀ i, SigmaFinite (μ i)]
@@ -716,6 +745,164 @@ theorem integrateAway_union {ι : Type*} [DecidableEq ι] {π : ι → Type*}
     _ = integrateAway μ I (integrateAway μ J f) x := by
         simp_rw [integrateAway, e, Function.updateFinset_updateFinset hIJ]
         rfl
+
+/-- Counterexample showing that the slice Bochner-integrability hypothesis `hf` in
+`integrateAway_union` cannot be omitted from the abbreviated Section 7 display snippet
+(`haar.tex:1193-1195`): on `Fin 2 → ℝ` with Lebesgue measure (`volume`), for `I = {0}` and
+`J = {1}`, there exists a measurable function `f : (Fin 2 → ℝ) → ℝ` such that
+`integrateAway (fun _ ↦ volume) (I ∪ J) f ≠`
+`integrateAway (fun _ ↦ volume) I (integrateAway (fun _ ↦ volume) J f)`. -/
+theorem integrateAway_union_counterexample_without_integrable :
+    ∃ (f : (Fin 2 → ℝ) → ℝ),
+      Measurable f ∧
+      Disjoint ({0} : Finset (Fin 2)) ({1} : Finset (Fin 2)) ∧
+      integrateAway (fun _ : Fin 2 ↦ (volume : Measure ℝ)) ({0} ∪ {1}) f ≠
+        integrateAway (fun _ : Fin 2 ↦ (volume : Measure ℝ)) {0}
+          (integrateAway (fun _ : Fin 2 ↦ (volume : Measure ℝ)) {1} f) := by
+  classical
+  let μ : Fin 2 → Measure ℝ := fun _ ↦ volume
+  let I : Finset (Fin 2) := {0}
+  let J : Finset (Fin 2) := {1}
+  let f : (Fin 2 → ℝ) → ℝ := fun x ↦
+    if x 0 ∈ Set.Icc (0 : ℝ) 1 then (if x 1 ∈ Set.Icc (0 : ℝ) 1 then 1 else 0)
+    else if x 0 ∈ Set.Ioc (1 : ℝ) 2 then 1 else 0
+  refine ⟨f, ?_, by decide, ?_⟩
+  · refine Measurable.ite (measurableSet_Icc.preimage (measurable_pi_apply 0)) ?_ ?_
+    · exact Measurable.ite (measurableSet_Icc.preimage (measurable_pi_apply 1))
+        measurable_const measurable_const
+    · exact Measurable.ite (measurableSet_Ioc.preimage (measurable_pi_apply 0))
+        measurable_const measurable_const
+  · intro h_eq
+    have h0 := congrFun h_eq (0 : Fin 2 → ℝ)
+    have h_not_int :
+        ¬ Integrable (fun y : (i : ↥(I ∪ J)) → ℝ ↦
+            f (Function.updateFinset (0 : Fin 2 → ℝ) (I ∪ J) y))
+          (Measure.pi fun i : ↥(I ∪ J) ↦ μ i) := by
+      intro hint
+      let S : Set ((i : ↥(I ∪ J)) → ℝ) :=
+        Set.pi Set.univ fun i : ↥(I ∪ J) ↦ if i.1 = 0 then Set.Ioc (1 : ℝ) 2 else Set.univ
+      have hS_meas : MeasurableSet S := by
+        refine MeasurableSet.univ_pi fun i ↦ ?_
+        split_ifs <;> [exact measurableSet_Ioc; exact MeasurableSet.univ]
+      have hS_vol : (Measure.pi fun i : ↥(I ∪ J) ↦ μ i) S = ⊤ := by
+        rw [Measure.pi_pi]
+        have h0_mem : (0 : Fin 2) ∈ I ∪ J := by simp [I]
+        have h1_mem : (1 : Fin 2) ∈ I ∪ J := by simp [J]
+        have h01 : (⟨0, h0_mem⟩ : ↥(I ∪ J)) ≠ ⟨1, h1_mem⟩ := by simp
+        have h_univ : (Finset.univ : Finset ↥(I ∪ J)) = {⟨0, h0_mem⟩, ⟨1, h1_mem⟩} := by
+          ext ⟨a, ha⟩
+          fin_cases a <;> simp [Subtype.ext_iff]
+        rw [h_univ, Finset.prod_pair h01]
+        simp only [μ, ite_true, Fin.isValue, one_ne_zero, ite_false]
+        have h_univ_top : (volume : Measure ℝ) Set.univ = ⊤ := by simp
+        rw [h_univ_top, ENNReal.mul_top]
+        simp [Real.volume_Ioc]
+      have h_le :
+          (Measure.pi fun i : ↥(I ∪ J) ↦ μ i) S ≤
+            ∫⁻ y : (i : ↥(I ∪ J)) → ℝ,
+              ‖f (Function.updateFinset (0 : Fin 2 → ℝ) (I ∪ J) y)‖ₑ
+              ∂Measure.pi fun i : ↥(I ∪ J) ↦ μ i := by
+        calc
+          (Measure.pi fun i : ↥(I ∪ J) ↦ μ i) S
+            = ∫⁻ _ in S, (1 : ℝ≥0∞) ∂Measure.pi fun i : ↥(I ∪ J) ↦ μ i := by
+              rw [setLIntegral_const, one_mul]
+          _ ≤ ∫⁻ y in S, ‖f (Function.updateFinset (0 : Fin 2 → ℝ) (I ∪ J) y)‖ₑ
+                ∂Measure.pi fun i : ↥(I ∪ J) ↦ μ i := by
+              refine setLIntegral_mono' hS_meas fun y hy ↦ ?_
+              have h0_mem : (0 : Fin 2) ∈ I ∪ J := by simp [I]
+              have hy0 : y ⟨0, h0_mem⟩ ∈ Set.Ioc (1 : ℝ) 2 := by
+                simpa [S] using hy ⟨0, h0_mem⟩ (Set.mem_univ _)
+              have hnot : y ⟨0, h0_mem⟩ ∉ Set.Icc (0 : ℝ) 1 := by
+                intro hcc
+                linarith [hy0.1, hcc.2]
+              have hupd0 : Function.updateFinset (0 : Fin 2 → ℝ) (I ∪ J) y 0 =
+                  y ⟨0, h0_mem⟩ := by
+                simp [Function.updateFinset_def, h0_mem]
+              have hf1 : f (Function.updateFinset (0 : Fin 2 → ℝ) (I ∪ J) y) = 1 := by
+                dsimp only [f]
+                rw [hupd0]
+                split_ifs
+                rfl
+              rw [hf1]
+              simp
+          _ ≤ ∫⁻ y, ‖f (Function.updateFinset (0 : Fin 2 → ℝ) (I ∪ J) y)‖ₑ
+                ∂Measure.pi fun i : ↥(I ∪ J) ↦ μ i :=
+              setLIntegral_le_lintegral S _
+      rw [hS_vol, top_le_iff] at h_le
+      exact hint.2.ne h_le
+    have h_lhs : integrateAway μ (I ∪ J) f (0 : Fin 2 → ℝ) = 0 :=
+      MeasureTheory.integral_undef h_not_int
+    have h_inner : ∀ x : Fin 2 → ℝ,
+        integrateAway μ J f x = if x 0 ∈ Set.Icc (0 : ℝ) 1 then 1 else 0 := by
+      intro x
+      let eJ := (MeasurableEquiv.piUnique fun _ : ({1} : Finset (Fin 2)) ↦ ℝ).symm
+      have hmpJ : MeasurePreserving eJ volume (Measure.pi fun j : J ↦ μ j) :=
+        (MeasureTheory.measurePreserving_piUnique fun j : ({1} : Finset (Fin 2)) ↦ μ j).symm
+      rw [integrateAway_def, ← hmpJ.integral_comp eJ.measurableEmbedding]
+      have h_upd : ∀ r : ℝ,
+          Function.updateFinset x J (eJ r) = Function.update x 1 r := by
+        intro r
+        ext k
+        fin_cases k
+        · have h0not : (0 : Fin 2) ∉ J := by simp [J]
+          simp [Function.updateFinset_def, h0not]
+        · have h1mem : (1 : Fin 2) ∈ J := by simp [J]
+          simp [Function.updateFinset_def, h1mem, eJ]
+      simp_rw [h_upd]
+      rcases Classical.em (x 0 ∈ Set.Icc (0 : ℝ) 1) with hx0 | hx0
+      · have h_ind : (fun r : ℝ ↦ f (Function.update x 1 r)) =
+            (Set.Icc (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ)) := by
+          ext r
+          rw [Set.indicator_apply]
+          dsimp only [f]
+          rw [Function.update_of_ne (by decide : (0 : Fin 2) ≠ 1), Function.update_self]
+          split_ifs <;> rfl
+        have h_ite : (if x 0 ∈ Set.Icc (0 : ℝ) 1 then (1 : ℝ) else 0) = 1 := by
+          split_ifs
+          rfl
+        rw [h_ite, h_ind, integral_indicator measurableSet_Icc, setIntegral_const,
+          Real.volume_real_Icc_of_le zero_le_one]
+        norm_num
+      · have h_ite : (if x 0 ∈ Set.Icc (0 : ℝ) 1 then (1 : ℝ) else 0) = 0 := by
+          split_ifs
+          rfl
+        rw [h_ite]
+        rcases Classical.em (x 0 ∈ Set.Ioc (1 : ℝ) 2) with hx0' | hx0'
+        · have h_const : (fun r : ℝ ↦ f (Function.update x 1 r)) = fun _ ↦ (1 : ℝ) := by
+            ext r
+            dsimp only [f]
+            rw [Function.update_of_ne (by decide : (0 : Fin 2) ≠ 1)]
+            split_ifs
+            rfl
+          rw [h_const, integral_const]
+          simp [measureReal_def]
+        · have h_zero : (fun r : ℝ ↦ f (Function.update x 1 r)) = fun _ ↦ (0 : ℝ) := by
+            ext r
+            dsimp only [f]
+            rw [Function.update_of_ne (by decide : (0 : Fin 2) ≠ 1)]
+            split_ifs
+            rfl
+          rw [h_zero, integral_zero]
+    have h_rhs : integrateAway μ I (integrateAway μ J f) (0 : Fin 2 → ℝ) = 1 := by
+      let eI := (MeasurableEquiv.piUnique fun _ : ({0} : Finset (Fin 2)) ↦ ℝ).symm
+      have hmpI : MeasurePreserving eI volume (Measure.pi fun i : I ↦ μ i) :=
+        (MeasureTheory.measurePreserving_piUnique fun i : ({0} : Finset (Fin 2)) ↦ μ i).symm
+      rw [integrateAway_def, ← hmpI.integral_comp eI.measurableEmbedding]
+      have h_fn :
+          (fun r : ℝ ↦
+            integrateAway μ J f (Function.updateFinset (0 : Fin 2 → ℝ) I (eI r))) =
+          (Set.Icc (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ)) := by
+        ext r
+        rw [h_inner]
+        have h0mem : (0 : Fin 2) ∈ I := by simp [I]
+        have hupd0 : Function.updateFinset (0 : Fin 2 → ℝ) I (eI r) 0 = r := by
+          simp [Function.updateFinset_def, h0mem, eI]
+        rw [hupd0, Set.indicator_apply]
+      rw [h_fn, integral_indicator measurableSet_Icc, setIntegral_const,
+        Real.volume_real_Icc_of_le zero_le_one]
+      norm_num
+    rw [h_lhs, h_rhs] at h0
+    norm_num at h0
 
 /-! ### Concrete intended-domain non-vacuity witnesses -/
 

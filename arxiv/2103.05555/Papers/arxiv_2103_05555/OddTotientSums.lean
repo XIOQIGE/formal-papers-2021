@@ -61,14 +61,14 @@ lower-bound construction for $L^p$ maximal moments of quadratic Weyl sums (`arXi
 ## Source correspondence
 
 - `main.tex` (`arXiv:2103.05555v1`, Section 2):
-  - `` (odd Möbius identity):
+  - Lemma 6 (`main.tex:295-302`, odd Möbius identity):
     `Papers.arxiv_2103_05555.hasSum_odd_moebius_div_sq`,
     `Papers.arxiv_2103_05555.tsum_odd_moebius_div_sq`.
-  - `` (i): `Papers.arxiv_2103_05555.sum_odd_totient_sub_le`,
+  - Lemma 6(i) (`main.tex:261-265`): `Papers.arxiv_2103_05555.sum_odd_totient_sub_le`,
     `Papers.arxiv_2103_05555.exists_sum_odd_totient_sub_le`.
-  - `` (ii): `Papers.arxiv_2103_05555.sum_odd_totient_div_rpow_ge_of_le`,
+  - Lemma 6(ii) (`main.tex:266-271`): `Papers.arxiv_2103_05555.sum_odd_totient_div_rpow_ge_of_le`,
     `Papers.arxiv_2103_05555.sum_odd_totient_div_rpow_ge`.
-  - `` (iii): `Papers.arxiv_2103_05555.sum_odd_totient_div_sq_ge_of_le`,
+  - Lemma 6(iii) (`main.tex:272-276`): `Papers.arxiv_2103_05555.sum_odd_totient_div_sq_ge_of_le`,
     `Papers.arxiv_2103_05555.sum_odd_totient_div_sq_ge`.
 
 ## Formalization Notes
@@ -76,7 +76,7 @@ lower-bound construction for $L^p$ maximal moments of quadratic Weyl sums (`arXi
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_05555
 

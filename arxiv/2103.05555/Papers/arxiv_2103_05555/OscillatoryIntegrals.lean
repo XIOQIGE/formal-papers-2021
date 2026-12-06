@@ -46,21 +46,22 @@ and lower bounds for `Papers.arxiv_2103_05555.quadOscIntegral`:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2103.05555v1`):
-  - `` (repaired): `Papers.arxiv_2103_05555.integral_stdExp_sq_eq`,
+  - Lemma 4 (`main.tex:224-249`, repaired): `Papers.arxiv_2103_05555.integral_stdExp_sq_eq`,
     `Papers.arxiv_2103_05555.integral_stdExp_mul_sq_eq`.
-  - ``: `Papers.arxiv_2103_05555.norm_quadOscIntegral_le`.
-  - Section 4, `\eqref{eq1.6}`: `Papers.arxiv_2103_05555.norm_quadOscIntegral_sub_sq_ge`.
+  - Lemma 5 (`main.tex:251-258`): `Papers.arxiv_2103_05555.norm_quadOscIntegral_le`.
+  - Section 4, Eq. (1.6) (`main.tex:173, 418-427`):
+    `Papers.arxiv_2103_05555.norm_quadOscIntegral_sub_sq_ge`.
 
 ## Formalization Notes
 
-- In `` (`arXiv:2103.05555v1`), the main term of
+- In Lemma 4 (`main.tex:224-229`, `arXiv:2103.05555v1`), the main term of
   $\int_{-X}^X e(A\gamma^2)\,d\gamma$ is stated as $1/(2\sqrt{A})$ instead of
   $(1+i)/(2\sqrt{A})$, because doubling $\int_0^Y e(x^2)\,dx$ adds two copies of $e(1/8)$ rather
   than $e(1/8) + e(-1/8)$. The error constant $7/12$ remains valid, and the Section 4 lower bound
-  `\eqref{eq1.6}` continues to hold because $|(1+i)/2| = 1/\sqrt{2} > 1/2$.
+  Eq. (1.6) continues to hold because $|(1+i)/2| = 1/\sqrt{2} > 1/2$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_05555
 

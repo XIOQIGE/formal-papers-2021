@@ -27,8 +27,8 @@ import Papers.arxiv_2103_05555.UpperBound
 # Sharp Lower Bound and Main Two-Sided Estimate for Quadratic Weyl Sums (`arXiv:2103.05555v1`)
 
 This module formalizes the lower bounds in Section 1 ($p > 4$) and Section 4 ($1 \le p \le 4$,
-``) and combines them with `UpperBound` to prove the main theorem
-(`\begin{thm*}`, `\eqref{eq1.2}`) of Roger Baker, *$L^p$ maximal estimates for quadratic Weyl sums*
+`main.tex:366-431`) and combines them with `UpperBound` to prove the main theorem
+(unnumbered Theorem, Eq. (1.2)) of Roger Baker, *$L^p$ maximal estimates for quadratic Weyl sums*
 (`arXiv:2103.05555v1`):
 
 - `Papers.arxiv_2103_05555.lowerArcInterval`: the major-arc interval
@@ -56,24 +56,28 @@ This module formalizes the lower bounds in Section 1 ($p > 4$) and Section 4 ($1
 - `main.tex` (`arXiv:2103.05555v1`):
   - Section 1 ($p > 4$ lower bound on $[0, 10^{-6} N^{-1}]$, line 142):
     `Papers.arxiv_2103_05555.quadWeylMaxMoment_ge_lower`.
-  - Section 4 (`J(q, a_1)`, `v(x)`, `\eqref{eq1.4}`, `\eqref{eq4.1}`--`\eqref{eq4.5}`,
+  - Section 4 (`J(q, a_1)`, `v(x)`, Eq. (1.4), Eqs. (4.1)--(4.5),
     lines 368--431): `Papers.arxiv_2103_05555.lowerArcInterval`,
     `Papers.arxiv_2103_05555.lowerPhaseTime`,
     `Papers.arxiv_2103_05555.lowerArcInterval_subset_Ioc`,
     `Papers.arxiv_2103_05555.pairwiseDisjoint_lowerArcInterval`,
     `Papers.arxiv_2103_05555.norm_quadWeylSum_lowerPhaseTime_ge`,
     `Papers.arxiv_2103_05555.quadWeylMaxMoment_ge_lower`.
-  - Section 1 Main Theorem (`\begin{thm*}`, `\eqref{eq1.2}`, lines 124--140):
+  - Section 1 Main Theorem (unnumbered Theorem, Eq. (1.2), lines 124--140):
     `Papers.arxiv_2103_05555.quadWeylMaxMoment_order_of_magnitude`.
 
 ## Formalization Notes
 
-None (in `\eqref{eq1.6}` / Section 4, the lower bound $|I(\beta_1, -\beta_1/N)| \ge N / 11$ holds
-via `Papers.arxiv_2103_05555.norm_quadOscIntegral_sub_sq_ge` using the repaired Fresnel
-asymptotic `Papers.arxiv_2103_05555.integral_stdExp_mul_sq_eq`).
+- In Eq. (1.6) / Section 4, the lower bound $|I(\beta_1, -\beta_1/N)| \ge N / 11$ holds
+  via `Papers.arxiv_2103_05555.norm_quadOscIntegral_sub_sq_ge` using the repaired Fresnel
+  asymptotic `Papers.arxiv_2103_05555.integral_stdExp_mul_sq_eq`.
+- `Papers.arxiv_2103_05555.quadWeylMaxMoment_ge_lower` and
+  `Papers.arxiv_2103_05555.quadWeylMaxMoment_order_of_magnitude` state `2 ≤ N` explicitly:
+  because $\log 1 = 0$, at $N = 1$ and $p = 4$ we have $M_4(1) = 1 > 0 = 1^{a(4)} (\log 1)^{b(4)}$,
+  so $N \ge 2$ is required for the unified bound in Eq. (1.2).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_05555
 
@@ -87,7 +91,7 @@ noncomputable def lowerArcInterval (N q : ℕ) (a₁ : ℤ) : Set ℝ :=
 /-- Definitional formula for `Papers.arxiv_2103_05555.lowerArcInterval`. -/
 theorem lowerArcInterval_def (N q : ℕ) (a₁ : ℤ) :
     lowerArcInterval N q a₁ =
-      Set.Icc ((a₁ : ℝ) / q + 15 / (N : ℝ)) ((a₁ : ℝ) / q + 16 / (N : ℝ)) :=
+      Set.Icc ((a₁ : ℝ) / q + 15 / (N : ℝ)) ((a₁ : ℝ) / q + 16 / (N : ℝ)) := by
   rfl
 
 /-- Rational phase shift $v(x) = 1/q - (x - a_1/q)/N$ on $J(q, a_1)$. -/
@@ -96,7 +100,7 @@ noncomputable def lowerPhaseTime (N q : ℕ) (a₁ : ℤ) (x : ℝ) : ℝ :=
 
 /-- Definitional formula for `Papers.arxiv_2103_05555.lowerPhaseTime`. -/
 theorem lowerPhaseTime_def (N q : ℕ) (a₁ : ℤ) (x : ℝ) :
-    lowerPhaseTime N q a₁ x = 1 / (q : ℝ) - (x - (a₁ : ℝ) / q) / (N : ℝ) :=
+    lowerPhaseTime N q a₁ x = 1 / (q : ℝ) - (x - (a₁ : ℝ) / q) / (N : ℝ) := by
   rfl
 
 /-- Each major-arc interval $J(q, a_1)$ lies inside $(0, 1]$ when $N \ge 256$,
@@ -204,7 +208,7 @@ theorem pairwiseDisjoint_lowerArcInterval {N : ℕ} (hN : 1 ≤ N)
   have hsub2 : (36 : ℝ) / N - 1 / N = 35 / N := by ring
   linarith [show (0 : ℝ) < 35 / (N : ℝ) by positivity, hsep, hdiff_lt, hsub2]
 
-/-- Pointwise lower bound on $J(q, a_1)$ (`\eqref{eq4.3}`): for $N \ge 10^{12}$, odd $q$ with
+/-- Pointwise lower bound on $J(q, a_1)$ (Eq. (4.3)): for $N \ge 10^{12}$, odd $q$ with
 $3 \le q \le N^{1/2}/6$, $1 \le a_1 \le q$, and $x \in J(q, a_1)$, we have
 $v(x) \in [0, 1]$ and $|S(x, v(x))| \ge \frac{1}{22} N q^{-1/2}$. -/
 theorem norm_quadWeylSum_lowerPhaseTime_ge {N q : ℕ} (hN : 10 ^ 12 ≤ N) (hq3 : 3 ≤ q)
@@ -333,7 +337,7 @@ theorem norm_quadWeylSum_lowerPhaseTime_ge {N q : ℕ} (hN : 10 ^ 12 ≤ N) (hq3
   refine ⟨hv_mem, ?_⟩
   linarith [hmaj.trans (herr_le.trans herr_main), hmain_ge, htri]
 
-/-! ### Lower bounds for $1 \le p \le 4$ and $p > 4$, and main theorem `\eqref{eq1.2}` -/
+/-! ### Lower bounds for $1 \le p \le 4$ and $p > 4$, and main theorem Eq. (1.2) -/
 
 private lemma card_coprime_Icc_eq_totient {q : ℕ} (hq : 2 ≤ q) :
     ((Finset.Icc 1 q).filter (fun a ↦ Nat.Coprime a q)).card = q.totient := by
@@ -684,7 +688,7 @@ private lemma quadWeylMaxMoment_ge_lower_large {p : ℝ} (hp : 1 ≤ p) :
   · exact quadWeylMaxMoment_ge_lower_of_le_four hp hp4
   · exact quadWeylMaxMoment_ge_lower_of_gt_four hp4
 
-/-- Sharp lower bound for the $L^p$ maximal moment of quadratic Weyl sums (`\eqref{eq1.2}`,
+/-- Sharp lower bound for the $L^p$ maximal moment of quadratic Weyl sums (Eq. (1.2),
 Sections 1 and 4): for every real $p \ge 1$, there exists $C > 0$ depending only on $p$ such that
 for all $N \ge 2$, $C N^{a(p)} (\log N)^{b(p)} \le M_p(N)$. -/
 theorem quadWeylMaxMoment_ge_lower {p : ℝ} (hp : 1 ≤ p) :
@@ -726,7 +730,7 @@ theorem quadWeylMaxMoment_ge_lower {p : ℝ} (hp : 1 ≤ p) :
             exact mul_le_mul_of_nonneg_right (min_le_right _ _) hden_pos.le
       _ ≤ quadWeylMaxMoment p N := hmul
 
-/-- Main theorem (`\begin{thm*}`, `\eqref{eq1.2}`): for every real $p \ge 1$, there exist
+/-- Main theorem (unnumbered Theorem, Eq. (1.2)): for every real $p \ge 1$, there exist
 positive constants $c_1, c_2 > 0$ depending only on $p$ such that for all $N \ge 2$,
 $c_1 N^{a(p)} (\log N)^{b(p)} \le M_p(N) \le c_2 N^{a(p)} (\log N)^{b(p)}$. -/
 theorem quadWeylMaxMoment_order_of_magnitude {p : ℝ} (hp : 1 ≤ p) :

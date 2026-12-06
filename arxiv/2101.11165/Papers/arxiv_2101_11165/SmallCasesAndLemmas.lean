@@ -53,34 +53,34 @@ Lean axioms.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2101.11165`):
-  - `` (`main.tex:133-138`): `not_isCutEdge_of_isLCovering_two`
+  - `Lemma 3.1` (`main.tex:133-138`): `not_isCutEdge_of_isLCovering_two`
     (established for all `k`, generalizing `4 ≤ k`).
-  - `` (`main.tex:142-161`):
+  - `Lemma 3.2` (`main.tex:142-161`):
     `choose_two_card_verts_le_card_edges_mul_choose_two`, `two_le_degree_of_card_verts_gt`,
     `two_mul_div_le_card_edges_of_isLCovering_two`.
-  - `` (`main.tex:165-176`):
+  - `Lemma 3.3` (`main.tex:165-176`):
     `admitsEulerTour_of_forall_two_le_inter_of_exists_three_le_inter`,
     `isEulerian_of_forall_two_le_inter_of_exists_three_le_inter`.
-  - `` (`main.tex:180-187`):
+  - `Corollary 3.4` (`main.tex:180-187`):
     `three_le_card_edges_of_isLCovering_two_four_six`,
     `admitsEulerTour_of_isLCovering_two_smallCases`,
     `isEulerian_of_isLCovering_two_smallCases`,
     `exists_counterexample_smallCases_without_two_le_edges`.
-  - `` (`main.tex:192-215`): `extremalTuple`, `extremalTuple_sum_and_ge`,
+  - `Lemma 3.5` (`main.tex:192-215`): `extremalTuple`, `extremalTuple_sum_and_ge`,
     `sum_choose_two_extremalTuple`, `isMaxOn_sum_choose_two_extremalTuple`,
     `sum_choose_two_le_of_sum_eq_of_forall_ge`.
 
 ## Formalization Notes
 
-- `` (`main.tex:180-187`, `arXiv:2101.11165`): the statement of the
+- `Corollary 3.4` (`main.tex:180-187`, `arXiv:2101.11165`): the statement of the
   small-order corollary omits the hypothesis `2 ≤ #H.edges`, which is invoked in the proof when
-  applying `` to the `#H.verts ≤ 2 * k - 3` case. For `k = 4` and
+  applying `Lemma 3.3` to the `#H.verts ≤ 2 * k - 3` case. For `k = 4` and
   `#H.verts = 4`, the single-edge `4`-uniform hypergraph on `4` vertices is a `2`-covering
   `4`-hypergraph with `#H.verts = 4 ≤ 2 * 4 - 3 = 5`, yet `#H.edges = 1` so it is not Eulerian
   (`exists_counterexample_smallCases_without_two_le_edges`). By contrast, the
   `(k, #H.verts) = (4, 6)` branch automatically forces `3 ≤ #H.edges`
   (`three_le_card_edges_of_isLCovering_two_four_six`). Note also that in the proof of
-  `` (`main.tex:137`), a multi-hypergraph with `2 ≤ #H.edges` may still
+  `Lemma 3.1` (`main.tex:137`), a multi-hypergraph with `2 ≤ #H.edges` may still
   satisfy `k = #H.verts` via parallel copies of `H.verts`, in which case a second edge still
   reconnects all vertices after deleting `e`.
 -/

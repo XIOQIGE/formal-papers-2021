@@ -10,9 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2101_11165.SmallCasesAndLemmas
-public import Papers.arxiv_2101_11165.SufficientCondition
-
+public import PaperLib.Combinatorics.Hypergraph.Eulerian
+import Papers.arxiv_2101_11165.SmallCasesAndLemmas
+import Papers.arxiv_2101_11165.SufficientCondition
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -59,12 +59,12 @@ and assemble the full `2 ≤ ℓ < k` characterization assuming
 ## Source correspondence
 
 * `main.tex` (`arXiv:2101.11165`):
-  * `` (`main.tex:69-71`, citing `\cite{SW1}` = `arXiv:2101.04561`):
+  * `Theorem 1.1` (`main.tex:69-71`, citing `[SW1]` = `arXiv:2101.04561`):
     `admitsEulerTour_iff_two_le_card_edges_of_isLCovering_pred`,
     `isEulerian_iff_two_le_card_edges_of_isLCovering_pred`.
-  * `` (`main.tex:311-395`):
+  * `Theorem 5.1` (`main.tex:311-395`):
     `isQuasiEulerian_of_isLCovering_two`, `admitsEulerFamily_of_isLCovering_two`.
-  * `` (`main.tex:77-79, 399-419`):
+  * `Theorem 1.2` (`main.tex:77-79, 399-419`):
     `shrunkHypergraph`, `isLCovering_shrunkHypergraph`, `isQuasiEulerian_of_shrunkHypergraph`,
     `isQuasiEulerian_iff_two_le_card_edges_of_le_sub_two`,
     `admitsEulerFamily_iff_two_le_card_edges_of_le_sub_two`,
@@ -72,8 +72,8 @@ and assemble the full `2 ≤ ℓ < k` characterization assuming
 
 ## Formalization Notes
 
-None in Section 5 (`` from Section 3 is invoked at `main.tex:316, 318` only
-under the explicit hypothesis `2 ≤ #H.edges` of ``).
+None in Section 5 (`Corollary 3.4` from Section 3 is invoked at `main.tex:316, 318` only
+under the explicit hypothesis `2 ≤ #H.edges` of `Theorem 5.1`).
 -/
 
 public section

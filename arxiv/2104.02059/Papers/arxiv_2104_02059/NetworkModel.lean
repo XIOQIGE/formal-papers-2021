@@ -66,8 +66,7 @@ Spectrum Sharing"* (`arXiv:2104.02059v1`).
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2104.02059v1`), Section III
-(``, lines 96–165):
+Anchored to `main.tex` (`arXiv:2104.02059v1`), Section III (`main.tex:96–165`):
 
 - Slotted multi-channel ALOHA transmission probability $p_T = K / N$ (`main.tex:98–100`):
   `alohaTransProb`, `alohaTransProb_pos`, `alohaTransProb_lt_one`, `one_sub_alohaTransProb_pos`,
@@ -76,17 +75,17 @@ Anchored to `main.tex` (`arXiv:2104.02059v1`), Section III
   (`main.tex:108–112, 179`): `actionLoad`, `channelLoad`, `sum_actionLoad_eq`,
   `actionLoad_zero_add_sum_channelLoad`, `IsCollisionFree`,
   `isCollisionFree_iff_channelLoad_eq_one`, `ackObs`, `sum_ackObs_le_card_channels`.
-- Definition 1 (``, eq. (1), `main.tex:114–119`): `UserHistory`,
+- Definition 1 (eq. (1), `main.tex:114–119`): `UserHistory`,
   `userHistoryAt`, `UserHistory.take`, `userHistoryAt_take`.
-- Definition 2 (``, eq. (2), `main.tex:121–130`): `channelSINR`,
+- Definition 2 (eq. (2), `main.tex:121–130`): `channelSINR`,
   `channelThroughput`, `instUtility`, `instUtility_eq_of_isCollisionFree`,
   `instUtility_eq_zero_of_action_zero`, `instUtility_eq_zero_of_collision`,
   `instUtility_eq_ackObs_mul`, `instUtility_nonneg`, `instUtility_pos_of_isCollisionFree`.
-- Definitions 3 & 4 (``, eq. (3), `main.tex:132–138`; ``, eq. (4),
+- Definitions 3 & 4 (eq. (3), `main.tex:132–138`; eq. (4),
   `main.tex:139–145`): `expectedUtility`, `expectedUtility_def`, `expectedUtility_single`,
   `expectedUtility_update_eq_sum`, `expectedUtility_nonneg`,
   `expectedUtility_eq_sum_channel_prod`, `expectedUtility_of_assigned_channel_aloha`.
-- Definitions 5 & 6 (``, eq. (5), `main.tex:146–151`; ``, eq. (6),
+- Definitions 5 & 6 (eq. (5), `main.tex:146–151`; eq. (6),
   `main.tex:153–160`): `accDiscountedReward`, `stationaryAccReward`,
   `stationaryAccReward_eq_geom_sum_mul`, `IsRandomAccessNE`,
   `isRandomAccessNE_iff_isMixedNashEquilibrium`, `exists_isRandomAccessNE`.
@@ -406,7 +405,7 @@ theorem sum_ackObs_le_card_channels {N K : ℕ} (a : Fin N → Fin (K + 1)) :
       ≤ ∑ _k : Fin K, (1 : ℝ) := Finset.sum_le_sum fun k _ ↦ hchannel k
     _ = (K : ℝ) := by simp
 
-/-! ### 2. Definition 1: User History (``, eq. (1)) -/
+/-! ### 2. Definition 1: User History (eq. (1)) -/
 
 @[expose] section
 
@@ -475,7 +474,7 @@ theorem userHistoryAt_take {N K : ℕ} (traj : ℕ → Fin N → Fin (K + 1)) (n
     (userHistoryAt traj n t).take s hs = userHistoryAt traj n s := by
   rfl
 
-/-! ### 3. Definition 2: Instantaneous Utility Function (``, eq. (2)) -/
+/-! ### 3. Definition 2: Instantaneous Utility Function (eq. (2)) -/
 
 /-- Signal-to-noise ratio $\mathrm{SINR}_{n,k} = \frac{P_n |h_n(k)|^2}{\sigma_n^2}$ of user $n$ on
 channel $k$, where $P_n$ is transmission power, $h_n(k) \in \mathbb{C}$ is complex channel gain,

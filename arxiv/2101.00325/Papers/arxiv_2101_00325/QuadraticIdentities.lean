@@ -61,7 +61,7 @@ $z^{\mathsf{T}} p(A) z$ with a symmetric matrix $A$:
 ## Source correspondence
 
 * `ex_article.tex` (`arXiv:2101.00325`): Section 2 (monomial
-  folding), Section 3 (, Chebyshev product identity, and quadratic-form
+  folding), Section 3 (Equation (3.1), Chebyshev product identity, and quadratic-form
   Chebyshev identities).
 
 ## Formalization Notes

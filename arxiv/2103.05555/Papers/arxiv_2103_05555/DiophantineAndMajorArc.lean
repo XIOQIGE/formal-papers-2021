@@ -52,9 +52,9 @@ sum `Papers.arxiv_2103_05555.quadWeylSum`:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2103.05555v1`):
-  - ``:
+  - Lemma 1 (`main.tex:185-197`):
     `Papers.arxiv_2103_05555.exists_rat_approx_of_norm_quadWeylSum_ge`.
-  - `` (and major-arc approximation `\eqref{eq1.3}`):
+  - Lemma 2 (`main.tex:199-208`, and major-arc approximation Eq. (1.3)):
     `Papers.arxiv_2103_05555.norm_quadWeylSum_sub_major_approx_le`.
 
 ## Formalization Notes
@@ -62,7 +62,7 @@ sum `Papers.arxiv_2103_05555.quadWeylSum`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_05555
 

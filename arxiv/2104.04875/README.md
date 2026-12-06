@@ -16,8 +16,8 @@ numbers* (`arXiv:2104.04875v1`, https://arxiv.org/abs/2104.04875).
 ## Conditional Hypotheses
 
 - **Explicit conjecture/preprint hypotheses (not kernel axioms):**
-  `LucasSequence.FermatLucasDivisibilityHypothesis`
-  (`PaperLib.NumberTheory.LucasSequence.TwoPowIterates`, proved equivalent to the `seqA`
+  `PaperLib.LucasSequence.FermatLucasDivisibilityConjecture`
+  (`PaperLib.NumberTheory.LucasLehmer.TwoPowIterates`, proved equivalent to the `seqA`
   converse in `Papers.arxiv_2104_04875.fermatLucasDivisibilityHypothesis_iff_seqA`) — open
   converse conjecture explicitly flagged on `main.tex:218`, used by
   `Papers.arxiv_2104_04875.fermat_prime_iff_exists_dvd_seqA_of_conjecture`,
@@ -28,7 +28,7 @@ numbers* (`arXiv:2104.04875v1`, https://arxiv.org/abs/2104.04875).
 
 - **Unconditional results**: Every result proved in the preprint is formalized under standard Lean
   axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `megatheorem` axioms.
-- **Open converse conjecture (`main.tex:209–218`)**: Theorem 2.3 (``) states a
+- **Open converse conjecture (`main.tex:209–218`)**: Theorem 2.3 (`main.tex:209–213`) states a
   biconditional characterization of prime Fermat numbers, and `main.tex:218` explicitly notes that
   only the forward implication is proved in the preprint while the converse remains an open
   conjecture. Accordingly, the forward implication (`fermat_prime_imp_exists_dvd_seqA`), its
@@ -37,12 +37,12 @@ numbers* (`arXiv:2104.04875v1`, https://arxiv.org/abs/2104.04875).
   `exists_dvd_seqA_iff_modEq_zero`) are proved unconditionally under standard Lean axioms, and the
   full biconditionals (`fermat_prime_iff_exists_dvd_seqA_of_conjecture`,
   `fermat_prime_iff_contracted_of_conjecture`, `fermat_prime_iff_modEq_zero_of_conjecture`) are
-  stated conditionally on `LucasSequence.FermatLucasDivisibilityHypothesis`.
+  stated conditionally on `PaperLib.LucasSequence.FermatLucasDivisibilityConjecture`.
 - **Small-index boundary condition ($n \ge 2$)**: As documented with compiling counterexamples
   below under `## Formalization Notes` and in `Examples.lean`, the quadratic-residue congruence
-  $2^{(F_n - 1)/2} \equiv 1 \pmod{F_n}$ underlying Lemma 1.2 (``), Theorem 2.3
-  (``), and Lemma 3.5 requires $n \ge 2$ ($F_n \equiv 1 \pmod 8$), failing for
-  $n = 0$ ($F_0 = 3$) and $n = 1$ ($F_1 = 5$).
+  $2^{(F_n - 1)/2} \equiv 1 \pmod{F_n}$ underlying Lemma 1.2 (`main.tex:189–192`), Theorem 2.3
+  (`main.tex:209–213`), and Lemma 3.5 (`main.tex:266–271`) requires $n \ge 2$ ($F_n \equiv 1 \pmod 8$),
+  failing for $n = 0$ ($F_0 = 3$) and $n = 1$ ($F_1 = 5$).
 - **Positive-integer indexing ($n \ge 1$)**: Throughout the preprint, $(A_n)_{n \ge 1}$
   (`main.tex:160`), $(S_n)_{n \ge 1}$ (`main.tex:280`), and Proposition 3.4 (`main.tex:240–246`,
   base case $F_1 = 5 < A_1 = 6 < F_2 = 17$) are indexed over $\mathbb{Z}_{\ge 1}$; Lean theorems on
@@ -71,7 +71,7 @@ numbers* (`arXiv:2104.04875v1`, https://arxiv.org/abs/2104.04875).
      `Papers/arxiv_2104_04875/Preliminaries.lean` use ring divisibility
      $(m : \mathbb{Z}[\sqrt{2}]) \mid (x - y)$.
 
-2. **Lower bound $n \ge 2$ in Lemma 1.2 (``, `main.tex:189–204`, `arXiv:2104.04875v1`)**:
+2. **Lower bound $n \ge 2$ in Lemma 1.2 (`main.tex:189–204`, `arXiv:2104.04875v1`)**:
    Lemma 1.2 states that for any prime Fermat number $p = F_n$, $u^p \equiv u \pmod p$ in
    $\mathbb{Z}[\sqrt{2}]$, where $u = 3 + 2\sqrt{2}$. In the proof (`main.tex:196–203`), passing
    from $2^{2^{n+1}} \equiv 1 \pmod p$ to $2^{(p-1)/2} = 2^{2^{2^n - 1}} \equiv 1 \pmod p$ requires
@@ -89,7 +89,7 @@ numbers* (`arXiv:2104.04875v1`, https://arxiv.org/abs/2104.04875).
      `Papers.arxiv_2104_04875.unitV_pow_fermat_modEq` in
      `Papers/arxiv_2104_04875/Preliminaries.lean` include the hypothesis `2 ≤ n`.
 
-3. **Lower bound $n \ge 2$ in Theorem 2.3 (``, `main.tex:209–218`) and Lemma 3.5
+3. **Lower bound $n \ge 2$ in Theorem 2.3 (`main.tex:209–218`) and Lemma 3.5
    (`main.tex:266–271`, `arXiv:2104.04875v1`)**:
    Theorem 2.3 asserts that $F_n$ is prime only if there exists $1 < q < 2^n$ (or $1 \le q \le 2^n$
    in the contracted display on `main.tex:216`, and $n \le q < 2^n$ with $q \ge 1$ in Lemma 3.5 on
@@ -128,15 +128,14 @@ numbers* (`arXiv:2104.04875v1`, https://arxiv.org/abs/2104.04875).
 
 - `Nat.fermatNumber` (`Mathlib.NumberTheory.Fermat`) for Fermat numbers $F_n = 2^{2^n} + 1$.
 - `Zsqrtd 2` (`ℤ√2`, `Mathlib.NumberTheory.Zsqrtd.Basic`) for the quadratic ring $\mathbb{Z}[\sqrt{2}]$.
-- `LucasSequence.lucasV` and `LucasSequence.halfLucasVTwoPow`
-  (`PaperLib.NumberTheory.LucasSequence.Basic`,
-  `PaperLib.NumberTheory.LucasSequence.TwoPowIterates`) for the companion Lucas realization
+- `LinearRecurrence.lucasV` and `LucasSequence.halfLucasVTwoPow`
+  (`PaperLib.Algebra.LinearRecurrence.Lucas`,
+  `PaperLib.NumberTheory.LucasLehmer.TwoPowIterates`) for the companion Lucas realization
   $A_{n+1} = V_{2^n}(6, 1)$ and $S_{n+1} = S_n^{(3)}$ (`seqA_succ_eq_lucasV`,
   `seqS_succ_eq_halfLucasVTwoPow`).
 
 ## Module Map
 
-- `Papers/arxiv_2104_04875.lean`: top-level umbrella module re-exporting all modules of the paper.
 - `Papers/arxiv_2104_04875/Preliminaries.lean`: Section 1 — the sequence $(A_n)_{n \ge 1}$
   (`seqA`), strict monotonicity (`seqA_strictMonoOn`), parity (`even_seqA`), companion Lucas bridge
   (`seqA_succ_eq_lucasV`, `seqA_eq_lucasV`), conjugate units $u = 3 + 2\sqrt{2}$ and

@@ -16,7 +16,6 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 public import Mathlib.MeasureTheory.Measure.Dirac.Def
-public import Mathlib.Probability.ProbabilityMassFunction.Basic
 public import PaperLib.Statistics.Asymptotic.MEstimator
 
 /-!
@@ -91,41 +90,42 @@ theorem areNeighboringDatabases_def {n : ℕ} {𝒟 : Type*} (D D' : Fin n → �
 theorem areNeighboringDatabases_iff {n : ℕ} {𝒟 : Type*} {D D' : Fin n → 𝒟} :
     AreNeighboringDatabases D D' ↔ ∃ i : Fin n, ∀ j : Fin n, j ≠ i → D j = D' j := by exact Iff.rfl
 
-/-- A randomized mechanism `M : (Fin n → 𝒟) → PMF 𝒴` satisfies `(ε, δ)`-differential privacy
-if for all neighboring datasets `D, D'` and every measurable output event `S`,
-`ℙ[M(D) ∈ S] ≤ exp(ε) * ℙ[M(D') ∈ S] + δ`. -/
+/-- A randomized mechanism `M : (Fin n → 𝒟) → Measure 𝒴` satisfies `(ε, δ)`-differential
+privacy if each `M D` is a probability measure and for all neighboring datasets `D, D'` and
+every measurable output event `S`, `ℙ[M(D) ∈ S] ≤ exp(ε) * ℙ[M(D') ∈ S] + δ`. -/
 def IsApproxDiffPrivate {n : ℕ} {𝒟 𝒴 : Type*} [MeasurableSpace 𝒴]
-    (ε δ : ℝ) (M : (Fin n → 𝒟) → PMF 𝒴) : Prop :=
-  ∀ D D' : Fin n → 𝒟, AreNeighboringDatabases D D' → ∀ S : Set 𝒴, MeasurableSet S →
-    (M D).toMeasure S ≤ ENNReal.ofReal (Real.exp ε) * (M D').toMeasure S + ENNReal.ofReal δ
+    (ε δ : ℝ) (M : (Fin n → 𝒟) → Measure 𝒴) : Prop :=
+  (∀ D : Fin n → 𝒟, IsProbabilityMeasure (M D)) ∧
+    ∀ D D' : Fin n → 𝒟, AreNeighboringDatabases D D' → ∀ S : Set 𝒴, MeasurableSet S →
+      M D S ≤ ENNReal.ofReal (Real.exp ε) * M D' S + ENNReal.ofReal δ
 
 /-- Unfolding lemma for `IsApproxDiffPrivate`. -/
 theorem isApproxDiffPrivate_def {n : ℕ} {𝒟 𝒴 : Type*} [MeasurableSpace 𝒴]
-    (ε δ : ℝ) (M : (Fin n → 𝒟) → PMF 𝒴) :
+    (ε δ : ℝ) (M : (Fin n → 𝒟) → Measure 𝒴) :
     IsApproxDiffPrivate ε δ M =
-  ∀ D D' : Fin n → 𝒟, AreNeighboringDatabases D D' → ∀ S : Set 𝒴, MeasurableSet S →
-    (M D).toMeasure S ≤
-      ENNReal.ofReal (Real.exp ε) * (M D').toMeasure S + ENNReal.ofReal δ := by
+      ((∀ D : Fin n → 𝒟, IsProbabilityMeasure (M D)) ∧
+        ∀ D D' : Fin n → 𝒟, AreNeighboringDatabases D D' → ∀ S : Set 𝒴, MeasurableSet S →
+          M D S ≤ ENNReal.ofReal (Real.exp ε) * M D' S + ENNReal.ofReal δ) := by
   rfl
 
 /-- Characterization of `IsApproxDiffPrivate`. -/
-@[simp, grind =]
 theorem isApproxDiffPrivate_iff {n : ℕ} {𝒟 𝒴 : Type*} [MeasurableSpace 𝒴]
-    {ε δ : ℝ} {M : (Fin n → 𝒟) → PMF 𝒴} :
+    {ε δ : ℝ} {M : (Fin n → 𝒟) → Measure 𝒴} :
     IsApproxDiffPrivate ε δ M ↔
-      ∀ D D' : Fin n → 𝒟, AreNeighboringDatabases D D' → ∀ S : Set 𝒴, MeasurableSet S →
-        (M D).toMeasure S ≤
-          ENNReal.ofReal (Real.exp ε) * (M D').toMeasure S + ENNReal.ofReal δ := by
+      (∀ D : Fin n → 𝒟, IsProbabilityMeasure (M D)) ∧
+        ∀ D D' : Fin n → 𝒟, AreNeighboringDatabases D D' → ∀ S : Set 𝒴, MeasurableSet S →
+          M D S ≤ ENNReal.ofReal (Real.exp ε) * M D' S + ENNReal.ofReal δ := by
   exact Iff.rfl
 
-/-- A randomized mechanism satisfies pure `ε`-differential privacy when `δ = 0`. -/
+/-- A randomized mechanism `M : (Fin n → 𝒟) → Measure 𝒴` satisfies pure `ε`-differential
+privacy when `δ = 0`. -/
 def IsPureDiffPrivate {n : ℕ} {𝒟 𝒴 : Type*} [MeasurableSpace 𝒴]
-    (ε : ℝ) (M : (Fin n → 𝒟) → PMF 𝒴) : Prop :=
+    (ε : ℝ) (M : (Fin n → 𝒟) → Measure 𝒴) : Prop :=
   IsApproxDiffPrivate ε 0 M
 
 /-- Unfolding lemma for `IsPureDiffPrivate`. -/
 theorem isPureDiffPrivate_def {n : ℕ} {𝒟 𝒴 : Type*} [MeasurableSpace 𝒴]
-    (ε : ℝ) (M : (Fin n → 𝒟) → PMF 𝒴) :
+    (ε : ℝ) (M : (Fin n → 𝒟) → Measure 𝒴) :
     IsPureDiffPrivate ε M = IsApproxDiffPrivate ε 0 M := by rfl
 
 /-- The global sensitivity `GS_f = sup_{D ~ D'} ‖f(D) - f(D')‖` of a query `f` into a seminormed

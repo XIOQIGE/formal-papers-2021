@@ -47,14 +47,17 @@ Collaborative Spectrum Sharing"* (`arXiv:2104.02059v1`).
   `alohaProbSucc_div_eq`, `alohaProbSucc_strictAntiOn`, `alohaProbColl_strictMonoOn`,
   `isLeastLoadedIn_iff_max_alohaProbSucc`.
 - **Distributed Double Q-learning target update (Section IV-B & IV-D, Algorithm 2)**:
-  `IsGreedyAction`, `doubleQTarget`, `doubleQTarget_sync_eq_max`, `doubleQ_eval_le_max`.
+  `IsGreedyAction`, `doubleQTarget`, `doubleQTarget_sync_eq_max`, `doubleQ_eval_le_max`,
+  `doubleQ_eval_lt_max_of_not_isGreedyAction`, `doubleQTarget_le_singleQTarget`.
 - **ALOHA load estimation (Section IV-C, Equations 11–12)**: `alohaSuccessRatio`, `estimatedLoad`,
   `estimatedLoad_eq_of_ratio_eq`, `estimatedLoad_eq_of_ratio_mem_Ico`, `estimatedLoad_self`,
   `estimatedLoad_anti_of_le`, `one_le_estimatedLoad`.
 - **Computational complexity and simulation regimes (Section IV-E & Section V, Equation 13 &
   Tables I–II)**: `topMSelectionComplexity`, `dqnStepComplexity`, `d3rlStepComplexity`,
   `d3rlTrainingComplexity`, `topMSelectionComplexity_tableI_50`,
-  `topMSelectionComplexity_tableI_25`, `d3rlStepComplexity_tableII_50`.
+  `topMSelectionComplexity_tableI_25`, `d3rlStepComplexity_eight_eq_two_add`,
+  `d3rlStepComplexity_tableI_50_diff`, `d3rlStepComplexity_tableII_50` (asymptotic `IsBigO` /
+  `IsTheta` bounds are in `Papers/arxiv_2104_02059/Complexity.lean`).
 - **Top-$M$ equalized-utility game and congestion equilibrium (Section I & Section IV)**:
   `pureChannelLoad`, `otherChannelLoad`, `topMEqualizedUtility`,
   `isBestResponseOn_topMEqualizedUtility_iff_isLeastLoadedIn`, `quadraticLoadSum`,
@@ -67,25 +70,23 @@ Collaborative Spectrum Sharing"* (`arXiv:2104.02059v1`).
 
 Anchored to `main.tex` (`arXiv:2104.02059v1`):
 
-- Section I (``, lines 76–83, 162–165, 358): top-$M$ strategy restriction, equalized
+- Section I (`main.tex:76–83, 162–165, 358`): top-$M$ strategy restriction, equalized
   best-$M$ channel utility intuition, least-loaded channel selection, and balanced-load equilibrium.
-- Section IV-A & Figure 1 (``, ``, lines 169–185): dueling value and
+- Section IV-A & Figure 1 (`main.tex:169–185`): dueling value and
   advantage decomposition (`duelingQValue`, `centeredDuelingQValue`).
-- Section IV-B, Algorithm 1, Figure 2, & Equation (7) (``, ``,
-  lines 186–218): top-$M$ selection and least-loaded mixed strategy (`IsTopMChannelSet`,
+- Section IV-B, Algorithm 1, Figure 2, & Equation (7) (`main.tex:186–218`):
+  top-$M$ selection and least-loaded mixed strategy (`IsTopMChannelSet`,
   `topMChannelFinset`, `IsLeastLoadedIn`, `selectLeastLoadedChannel`, `d3rlStrategy`).
-- Section IV-B, Equations (8)–(10) (``, ``, ``,
-  lines 220–229): ALOHA outcome probabilities (`alohaProbNT`, `alohaProbSucc`, `alohaProbColl`,
-  `alohaOutcomeSimplex`).
-- Section IV-B & IV-D, Algorithm 2 (lines 230–264, 283–285): Double Q-learning target update
+- Section IV-B, Equations (8)–(10) (`main.tex:220–229`): ALOHA outcome probabilities
+  (`alohaProbNT`, `alohaProbSucc`, `alohaProbColl`, `alohaOutcomeSimplex`).
+- Section IV-B & IV-D, Algorithm 2 (`main.tex:230–264, 283–285`): Double Q-learning target update
   (`IsGreedyAction`, `doubleQTarget`, `doubleQTarget_sync_eq_max`, `doubleQ_eval_le_max`).
-- Section IV-C, Equations (11)–(12) (``, ``, lines 265–282):
+- Section IV-C, Equations (11)–(12) (`main.tex:265–282`):
   ALOHA load estimation (`alohaSuccessRatio`, `estimatedLoad`, `estimatedLoad_eq_of_ratio_eq`,
   `estimatedLoad_eq_of_ratio_mem_Ico`).
-- Section IV-E & Section V, Equation (13) & Tables I–II (``, ``,
-  ``, ``, lines 286–340): computational complexity and simulation
-  parameter regimes (`topMSelectionComplexity`, `dqnStepComplexity`, `d3rlStepComplexity`,
-  `d3rlTrainingComplexity`).
+- Section IV-E & Section V, Equation (13) & Tables I–II (`main.tex:286–340`):
+  computational complexity and simulation parameter regimes (`topMSelectionComplexity`,
+  `dqnStepComplexity`, `d3rlStepComplexity`, `d3rlTrainingComplexity`).
 -/
 
 public section
@@ -204,7 +205,10 @@ section TopMSelectionAndStrategy
 
 /-- A channel subset $S \subseteq \mathrm{Fin}\, K$ is a top-$M$ channel set with respect to
 action values $Q : \mathrm{Fin}\, K \to \mathbb{R}$ if $|S| = M$ and every selected channel
-$a \in S$ has $Q$-value at least as large as every unselected channel $b \notin S$. -/
+$a \in S$ has $Q$-value at least as large as every unselected channel $b \notin S$.
+Here $\mathrm{Fin}\, K$ indexes the $K$ active transmission channels $\{1, \dots, K\}$
+(`a.succ : Fin (K + 1)`), excluding the silent action $0$ in `main.tex:202`, matching
+Equation (7) (`main.tex:211–217`) and Section III (`main.tex:137`). -/
 def IsTopMChannelSet {K : ℕ} (Q : Fin K → ℝ) (M : ℕ) (S : Finset (Fin K)) : Prop :=
   S.card = M ∧ ∀ a ∈ S, ∀ b ∉ S, Q b ≤ Q a
 
@@ -790,17 +794,18 @@ theorem doubleQTarget_sync_eq_max {α : Type*} [DecidableEq α] (Q Q1_tilde : α
   rw [doubleQTarget_self]
   linarith [hmax a]
 
-/-- **Double Q-learning overestimation-bias bound**: evaluating the $\tilde{Q}_1$-selected action
-$a_{\max}$ using the second estimator $\tilde{Q}_2$ never exceeds $\tilde{Q}_2$'s own maximum value
-$\tilde{Q}_2(a_{2,\max})$. -/
+/-- **Deterministic pointwise dominance for Double Q-learning evaluation**: evaluating the
+$\tilde{Q}_1$-selected action $a_{\max}$ under the fixed second network $\tilde{Q}_2$ never
+exceeds $\tilde{Q}_2$'s own maximum value $\tilde{Q}_2(a_{2,\max})$. Note that `main.tex` cites
+Hasselt et al. without stating or proving a stochastic expectation theorem over estimation noise. -/
 theorem doubleQ_eval_le_max {α : Type*} {Q2_tilde : α → ℝ} (a_max : α) {a2_max : α}
     (h2 : IsGreedyAction Q2_tilde a2_max) :
     Q2_tilde a_max ≤ Q2_tilde a2_max :=
   h2 a_max
 
-/-- Strict overestimation reduction: whenever the $\tilde{Q}_1$-greedy action $a_{\max}$ is not
-simultaneously greedy for $\tilde{Q}_2$, the Double Q-learning evaluation $\tilde{Q}_2(a_{\max})$ is
-strictly smaller than the single-network maximum $\tilde{Q}_2(a_{2,\max})$. -/
+/-- Strict pointwise dominance: whenever the $\tilde{Q}_1$-greedy action $a_{\max}$ is not
+simultaneously greedy for the fixed second network $\tilde{Q}_2$, the Double Q-learning evaluation
+$\tilde{Q}_2(a_{\max})$ is strictly smaller than $\tilde{Q}_2(a_{2,\max})$. -/
 theorem doubleQ_eval_lt_max_of_not_isGreedyAction {α : Type*} {Q2_tilde : α → ℝ} {a_max a2_max : α}
     (h2 : IsGreedyAction Q2_tilde a2_max) (hnot : ¬ IsGreedyAction Q2_tilde a_max) :
     Q2_tilde a_max < Q2_tilde a2_max := by
@@ -956,8 +961,8 @@ end LoadEstimation
 
 section ComplexityAndSimulation
 
-/-- Per-step operation count $K \lfloor \log_2 M \rfloor$ for selecting the $M$ best channels out of
-$K$ channels (`main.tex:287`, $O(K \log M)$). -/
+/-- Leading-order per-step operation count $K \lfloor \log_2 M \rfloor$ modeling the $O(K \log M)$
+top-$M$ channel selection complexity in `main.tex:287`. -/
 def topMSelectionComplexity (K M : ℕ) : ℕ :=
   K * Nat.log2 M
 
@@ -966,8 +971,9 @@ theorem topMSelectionComplexity_def (K M : ℕ) :
     topMSelectionComplexity K M = K * Nat.log2 M := by
   rfl
 
-/-- Per-step DQN multiplication count $K n + (N_L - 1) n^2$ for an $N_L$-layer network with input
-size $K$ and hidden layer width $n$ (Equation 13, ``). -/
+/-- Leading-order per-step DQN multiplication count $K n + (N_L - 1) n^2$ for an $N_L$-layer
+network ($N_L \ge 1$) with input size $K$ and hidden layer width $n$, modeling the
+$O(K n + (N_L - 1) n^2)$ forward/backward cost in Equation (13) (`main.tex:289–293`). -/
 def dqnStepComplexity (K N_L n : ℕ) : ℕ :=
   K * n + (N_L - 1) * n ^ 2
 
@@ -976,8 +982,9 @@ theorem dqnStepComplexity_def (K N_L n : ℕ) :
     dqnStepComplexity K N_L n = K * n + (N_L - 1) * n ^ 2 := by
   rfl
 
-/-- Combined per-step computational complexity $K n + (N_L - 1) n^2 + K \lfloor \log_2 M \rfloor$
-of one D3RL forward/backward and top-$M$ selection step. -/
+/-- Combined leading-order per-step operation count
+$K n + (N_L - 1) n^2 + K \lfloor \log_2 M \rfloor$ of one D3RL forward/backward and top-$M$
+selection step. -/
 def d3rlStepComplexity (K M N_L n : ℕ) : ℕ :=
   dqnStepComplexity K N_L n + topMSelectionComplexity K M
 
@@ -986,8 +993,10 @@ theorem d3rlStepComplexity_def (K M N_L n : ℕ) :
     d3rlStepComplexity K M N_L n = dqnStepComplexity K N_L n + topMSelectionComplexity K M := by
   rfl
 
-/-- Total training phase computational complexity per user over $R$ iterations, $E$ episodes, and
-$T$ time steps: $R E T (K n + (N_L - 1) n^2 + K \lfloor \log_2 M \rfloor)$ (`main.tex:295–297`). -/
+/-- Leading-order total training phase operation count per user over $R$ iterations, $E$
+episodes, and $T$ time steps:
+$R E T (K n + (N_L - 1) n^2 + K \lfloor \log_2 M \rfloor)$, modeling
+$O(R E T (K n + (N_L - 1) n^2 + K \log M))$ in `main.tex:294–297`. -/
 def d3rlTrainingComplexity (R E T K M N_L n : ℕ) : ℕ :=
   R * E * T * (K * n + (N_L - 1) * n ^ 2 + K * Nat.log2 M)
 
@@ -1069,9 +1078,23 @@ theorem topMSelectionComplexity_tableI_25 :
       topMSelectionComplexity 25 4, topMSelectionComplexity 25 8) = (25, 25, 50, 75) := by
   decide
 
-/-- Increasing $M = 2$ to $M = 8$ in the Table I & Table II regime ($K = 50$, $N_L = 100$,
-$n = 100$, $R = 10000$, $E = 16$, $T = 100$) adds only $100$ selection operations to a per-step
-DQN cost of $995{,}000$ multiplications (`main.tex:358`). -/
+/-- Parametric overhead increment between $M = 2$ and $M = 8$ for arbitrary $(K, N_L, n)$:
+increasing $M = 2$ to $M = 8$ adds exactly $2 K$ selection operations (`main.tex:358`). -/
+theorem d3rlStepComplexity_eight_eq_two_add (K N_L n : ℕ) :
+    d3rlStepComplexity K 8 N_L n = d3rlStepComplexity K 2 N_L n + 2 * K := by
+  simp only [d3rlStepComplexity, topMSelectionComplexity,
+    show Nat.log2 8 = 3 by decide, show Nat.log2 2 = 1 by decide]
+  ring
+
+/-- In the Table I regime $K = 50$ (`main.tex:311`), increasing $M = 2$ to $M = 8$ adds exactly
+$100$ selection operations to the per-step cost for any $(N_L, n)$ (`main.tex:358`). -/
+theorem d3rlStepComplexity_tableI_50_diff (N_L n : ℕ) :
+    d3rlStepComplexity 50 8 N_L n = d3rlStepComplexity 50 2 N_L n + 100 := by
+  simpa using d3rlStepComplexity_eight_eq_two_add 50 N_L n
+
+/-- Illustrative numerical evaluation of per-step complexity at $K = 50$ (Table I, `main.tex:311`)
+with assumed $N_L = 100$ and $n = 100$ (note that Table II, `main.tex:330–332`, lists $100$ LSTM,
+$10$ advantage, and $10$ value layers without specifying a uniform layer width $n$). -/
 @[simp]
 theorem d3rlStepComplexity_tableII_50 :
     (dqnStepComplexity 50 100 100, d3rlStepComplexity 50 2 100 100,

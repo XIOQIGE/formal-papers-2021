@@ -76,16 +76,21 @@ compiling Lean counterexample on genuine order-$l$ $g$-metric spaces `(ℝ, GMet
 - **Amended formalization (`Preliminaries.lean`, `Specializations.lean`)**:
   `Papers.arxiv_2103_05527.isGMetric_two_iff_mustafaSims` establishes that $G$ induces an
   order-$2$ $g$-metric if and only if $G$ is a symmetric Mustafa–Sims $G$-metric
-  ($G(x, x, y) = G(y, y, x)$ for all $x, y$), and Section 3's specializations in
-  `Specializations.lean` (`Papers.arxiv_2103_05527.isStatisticallyConvergentTo_of_convergesTo_of_symm`,
-  `Papers.arxiv_2103_05527.isStatisticallyConvergentTo_unique_of_symm`,
-  `Papers.arxiv_2103_05527.statisticallyConvergent_tfae_of_symm`,
-  `Papers.arxiv_2103_05527.statisticallyConvergent_tfae_tuple_of_symm`,
-  `Papers.arxiv_2103_05527.exists_convergent_subseq_of_isStatisticallyConvergentTo_of_symm`,
-  `Papers.arxiv_2103_05527.isStatisticallyCauchy_of_isStatisticallyConvergentTo_of_symm`,
-  `Papers.arxiv_2103_05527.isComplete_of_isStatisticallyComplete_of_symm`, and
-  `Papers.arxiv_2103_05527.isStatisticallyComplete_realMaxThreeMetric`) transfer all main theorems
-  cleanly to every symmetric Mustafa–Sims $G$-metric space.
+  ($G(x, x, y) = G(y, y, x)$ for all $x, y$). Nevertheless, Section 3's conclusion—that all
+  statistical convergence results of Section 2 apply to Mustafa–Sims $G$-metric spaces—still
+  holds unconditionally for **all** (even asymmetric) Mustafa–Sims $G$-metric spaces via the
+  induced metric `toMustafaSimsMetricSpace`
+  (`Papers.arxiv_2103_05527.mustafaSims_isStatisticallyConvergentTo_iff_metric`,
+  `Papers.arxiv_2103_05527.mustafaSims_isStatisticallyCauchy_iff_metric`,
+  `Papers.arxiv_2103_05527.mustafaSims_isStatisticallyConvergentTo_of_convergesTo`,
+  `Papers.arxiv_2103_05527.mustafaSims_isStatisticallyConvergentTo_unique`,
+  `Papers.arxiv_2103_05527.mustafaSims_statisticallyConvergent_tfae`,
+  `Papers.arxiv_2103_05527.mustafaSims_statisticallyConvergent_tfae_tuple`,
+  `Papers.arxiv_2103_05527.mustafaSims_exists_convergent_subseq_of_isStatisticallyConvergentTo`,
+  `Papers.arxiv_2103_05527.mustafaSims_isStatisticallyCauchy_of_isStatisticallyConvergentTo`, and
+  `Papers.arxiv_2103_05527.mustafaSims_isComplete_of_isStatisticallyComplete`), with the
+  `*_of_symm` specializations and `Papers.arxiv_2103_05527.isStatisticallyComplete_realMaxThreeMetric`
+  also provided for symmetric $G$-metrics.
 
 ### 3. Sum-of-Pairs Upper Index Typo (Theorem 1.1(4))
 
@@ -180,13 +185,15 @@ documented with compiling Lean counterexamples on `(ℝ, GMetric.supDist l)` and
   (`Papers.arxiv_2103_05527.isStatisticallyConvergentTo_iff_increasing`,
   `Papers.arxiv_2103_05527.isStatisticallyCauchy_iff_increasing`,
   `Papers.arxiv_2103_05527.isStatisticallyDenseSet_iff_increasing`).
-- **Order-$2$ $g$-metric equivalence and symmetric $G$-metrics (Definition 1.2 and Section 3)**:
+- **Order-$2$ $g$-metric equivalence and Mustafa–Sims $G$-metrics (Definition 1.2 and Section 3)**:
   Definition 1.2 (line 93) and Section 3 (lines 383–384) describe general Mustafa–Sims $G$-metrics
   as equivalent to order-$2$ $g$-metrics; because `(g3)` forces $g(x, x, y) = g(y, y, x)$,
   order-$2$ $g$-metrics correspond precisely to symmetric Mustafa–Sims $G$-metrics
   (`Papers.arxiv_2103_05527.isGMetric_two_iff_mustafaSims`), while asymmetric Mustafa–Sims
   $G$-metrics fail to be order-$2$ $g$-metrics
-  (`Papers.arxiv_2103_05527.mustafaSims_asymmetric_counterexample`).
+  (`Papers.arxiv_2103_05527.mustafaSims_asymmetric_counterexample`). Nevertheless, all Section 2
+  statistical convergence results hold unconditionally for **all** (even asymmetric) Mustafa–Sims
+  $G$-metric spaces (`Papers.arxiv_2103_05527.mustafaSims_*`).
 - **Minor Section 1 and proof typography**: Theorem 1.1(4) sums over `Fin (l + 1)` rather than the
   unbound symbol $n$; Theorem 1.1(7) carries the implicit range $1 \le s \le l$ and missing closing
   parenthesis; and Definition 1.3(1) uses indexed coordinates $(x_{i_1}, \dots, x_{i_l})$.
@@ -197,6 +204,5 @@ documented with compiling Lean counterexamples on `(ℝ, GMetric.supDist l)` and
 |:--- |:--- |:--- |
 | Section 1, Def. 1.1–1.3, Thm. 1.1 (lines 58–129) | `Preliminaries.lean` | `IsMustafaSimsGMetric`, `IsGMetric`, `isGMetric_one_iff`, `isGMetric_two_iff_mustafaSims`, `structural_inequalities`, `ConvergesTo`, `IsCauchySeq`, `IsComplete`, `realMaxThreeMetric`, `supDist_one_real_eq`, `convergesTo_ex2_1_iff` |
 | Section 2, Def. 2.1–2.7, Thm. 2.1–2.4, Ex. 2.1, Cor. 2.1–2.2 (lines 132–380) | `MainResults.lean` | `HasAsymptoticDensity`, `HasTupleDensity`, `HasIncreasingDensity`, `IsStatisticallyConvergentTo`, `IsStatisticallyCauchy`, `IsStatisticallyDenseSet`, `IsStatisticallyDenseSubseq`, `IsStatisticallyComplete`, `isStatisticallyConvergentTo_of_convergesTo`, `ex2_1_isStatisticallyConvergentTo`, `ex2_1_not_convergesTo`, `isStatisticallyConvergentTo_unique`, `statisticallyConvergent_tfae`, `statisticallyConvergent_tfae_tuple`, `exists_convergent_subseq_of_isStatisticallyConvergentTo`, `isStatisticallyCauchy_of_isStatisticallyConvergentTo`, `isComplete_of_isStatisticallyComplete` |
-| Section 3 specializations & witnesses (lines 382–385) | `Specializations.lean` | `supDist_statisticallyConvergent_iff`, `supDist_statisticallyCauchy_iff`, `metricSpace_statisticallyConvergent_iff`, `metricSpace_statisticallyCauchy_iff`, `metricSpace_statisticallyComplete_iff`, `isStatisticallyConvergentTo_one_iff`, `isStatisticallyComplete_supDist_real`, `statisticallyConvergent_tfae_of_symm`, `isStatisticallyConvergentTo_unique_of_symm`, `isStatisticallyCauchy_of_isStatisticallyConvergentTo_of_symm`, `isComplete_of_isStatisticallyComplete_of_symm`, `isStatisticallyComplete_realMaxThreeMetric`, `intended_domain_joint_witness`, `intended_domain_symm_gmetric_witness` |
+| Section 3 specializations & witnesses (lines 382–385) | `Specializations.lean` | `supDist_statisticallyConvergent_iff`, `supDist_statisticallyCauchy_iff`, `metricSpace_statisticallyConvergent_iff`, `metricSpace_statisticallyCauchy_iff`, `metricSpace_statisticallyComplete_iff`, `isStatisticallyConvergentTo_one_iff`, `isStatisticallyComplete_supDist_real`, `mustafaSims_isStatisticallyConvergentTo_of_convergesTo`, `mustafaSims_isStatisticallyConvergentTo_unique`, `mustafaSims_statisticallyConvergent_tfae`, `mustafaSims_statisticallyConvergent_tfae_tuple`, `mustafaSims_exists_convergent_subseq_of_isStatisticallyConvergentTo`, `mustafaSims_isStatisticallyCauchy_of_isStatisticallyConvergentTo`, `mustafaSims_isComplete_of_isStatisticallyComplete`, `statisticallyConvergent_tfae_of_symm`, `isStatisticallyConvergentTo_unique_of_symm`, `isStatisticallyCauchy_of_isStatisticallyConvergentTo_of_symm`, `isComplete_of_isStatisticallyComplete_of_symm`, `isStatisticallyComplete_realMaxThreeMetric`, `intended_domain_joint_witness`, `intended_domain_symm_gmetric_witness`, `intended_domain_asym_mustafaSims_witness` |
 | Source discrepancy counterexamples | `Errata.lean` | `HasRawDensity`, `IsRawStatisticallyConvergentTo`, `raw_delta_univ_ne_one`, `raw_thm2_1_counterexample`, `raw_ex2_1_counterexample`, `raw_fixed_eps_nonunique`, `mustafaSims_asymmetric_counterexample`, `raw_thm1_1_part4_counterexample`, `raw_thm1_1_part7_counterexample`, `raw_thm1_1_part7_zero_counterexample` |
-| Umbrella re-export | `Papers/arxiv_2103_05527.lean` | Re-exports `Preliminaries`, `MainResults`, `Specializations`, and `Errata` |

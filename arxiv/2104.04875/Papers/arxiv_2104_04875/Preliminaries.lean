@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Algebra.LinearRecurrence.Lucas
 public import PaperLib.NumberTheory.LucasLehmer.TwoPowIterates
 public import Mathlib.Data.Int.ModEq
 public import Mathlib.Data.Nat.ModEq
@@ -36,7 +37,7 @@ Formalizes Section 1 (`main.tex`, lines 154–204) of Ahmed Bouzalmat and Ahmed 
 - `Papers.arxiv_2104_04875.unitU`, `Papers.arxiv_2104_04875.unitV`: the conjugate units
   $u = 3 + 2\sqrt{2}$ and $v = 3 - 2\sqrt{2}$ in `ℤ√2`.
 - `Papers.arxiv_2104_04875.seqA_succ_eq_pow_add_pow`: closed form $A_{n+1} = u^{2^n} + v^{2^n}$
-  for all $n \ge 0$ (``).
+  for all $n \ge 0$ (Proposition 1.1).
 - `Papers.arxiv_2104_04875.ZsqrtdModEq`: congruence modulo an integer in `ℤ√2`, with its
   coordinatewise characterization `zsqrtdModEq_iff_re_im`.
 - `Papers.arxiv_2104_04875.two_pow_half_pred_fermat_modEq_one`: modular power identity
@@ -44,15 +45,15 @@ Formalizes Section 1 (`main.tex`, lines 154–204) of Ahmed Bouzalmat and Ahmed 
 - `Papers.arxiv_2104_04875.unitU_pow_fermat_modEq`,
   `Papers.arxiv_2104_04875.unitV_pow_fermat_modEq`: Frobenius congruences
   $u^{F_n} \equiv u \pmod{F_n}$ and $v^{F_n} \equiv v \pmod{F_n}$ for prime $F_n$ with $n \ge 2$
-  (``, repaired with $n \ge 2$).
+  (Lemma 1.2, repaired with $n \ge 2$).
 
 ## Source correspondence
 
 - `main.tex:160–170`: `seqA`, `seqA_strictMonoOn`, `even_seqA`, `seqA_succ_eq_lucasV`, `unitU`,
   `unitV`, `unitU_add_unitV`, `unitU_mul_unitV`.
-- `main.tex:171–176` (``): `seqA_succ_eq_pow_add_pow`.
+- `main.tex:171–176` (Proposition 1.1): `seqA_succ_eq_pow_add_pow`.
 - `main.tex:177–188`: `ZsqrtdModEq`, `zsqrtdModEq_iff_re_im`.
-- `main.tex:189–204` (``): `two_pow_half_pred_fermat_modEq_one`,
+- `main.tex:189–204` (Lemma 1.2): `two_pow_half_pred_fermat_modEq_one`,
   `zsqrtd_pow_prime_modEq`, `zsqrtd_pow_fermat_modEq`, `unitU_pow_fermat_modEq`,
   `unitV_pow_fermat_modEq`.
 
@@ -61,17 +62,13 @@ Formalizes Section 1 (`main.tex`, lines 154–204) of Ahmed Bouzalmat and Ahmed 
 - On `main.tex:180`, the congruence relation $x \equiv y \pmod p$ in $\mathbb{Z}[\sqrt{2}]$ is
   written with $k \in \mathbb{Z}$ instead of $k \in \mathbb{Z}[\sqrt{2}]$, whereas lines 183–187
   give the intended coordinatewise equivalence $a \equiv a' \pmod p \land b \equiv b' \pmod p$.
-- The congruence $u^{F_n} \equiv u \pmod{F_n}$ (``, `main.tex:189–204`) fails for
+- The congruence $u^{F_n} \equiv u \pmod{F_n}$ (Lemma 1.2, `main.tex:189–204`) fails for
   $n = 0$ ($F_0 = 3$) and $n = 1$ ($F_1 = 5$) because the exponent inequality $n + 1 \le 2^n - 1$
   relating $2^{2^{n+1}}$ to $2^{(F_n - 1)/2} = 2^{2^{2^n - 1}}$ holds iff $n \ge 2$. Counterexamples
   are proved in `Papers.arxiv_2104_04875.Examples`.
 -/
 
 public section
-
-namespace PaperLib.LucasSequence
-export _root_.LinearRecurrence (lucasV)
-end PaperLib.LucasSequence
 
 open PaperLib
 
@@ -113,7 +110,7 @@ theorem seqA_succ {n : ℕ} (hn : 1 ≤ n) : seqA (n + 1) = (seqA n) ^ 2 - 2 := 
 /-- Identification of $A_{n+1}$ ($n \ge 0$) with the dyadic companion Lucas sequence
 $V_{2^n}(6, 1)$. -/
 theorem seqA_succ_eq_lucasV (n : ℕ) :
-    seqA (n + 1) = LucasSequence.lucasV (6 : ℤ) 1 (2 ^ n) := by
+    seqA (n + 1) = LinearRecurrence.lucasV (6 : ℤ) 1 (2 ^ n) := by
   induction n with
   | zero => simp
   | succ k ih =>
@@ -122,7 +119,7 @@ theorem seqA_succ_eq_lucasV (n : ℕ) :
 /-- Identification of $A_n$ ($n \ge 1$) with the dyadic companion Lucas sequence
 $V_{2^{n-1}}(6, 1)$. -/
 theorem seqA_eq_lucasV {n : ℕ} (hn : 1 ≤ n) :
-    seqA n = LucasSequence.lucasV (6 : ℤ) 1 (2 ^ (n - 1)) := by
+    seqA n = LinearRecurrence.lucasV (6 : ℤ) 1 (2 ^ (n - 1)) := by
   have h := seqA_succ_eq_lucasV (n - 1)
   rwa [Nat.sub_add_cancel hn] at h
 

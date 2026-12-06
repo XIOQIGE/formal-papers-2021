@@ -11,13 +11,15 @@ module
 -/
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
+public import Mathlib.RingTheory.Polynomial.Chebyshev
 public import Papers.arxiv_2101_00325.StandardBasis
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
+import Papers.arxiv_2101_00325.QuadraticIdentities
 
 /-!
 # Two-Sided Quadratic-Form Evaluation in the Chebyshev Basis
 
-Formalization of Sections 3 and 4 (, ) of Eric
+Formalization of Sections 3 and 4 (Algorithm 2) of Eric
 Hallman, *Faster Stochastic Trace Estimation with a Chebyshev Product Identity*
 (`arXiv:2101.00325`):
 
@@ -59,14 +61,13 @@ Hallman, *Faster Stochastic Trace Estimation with a Chebyshev Product Identity*
 ## Source correspondence
 
 * `ex_article.tex` (`arXiv:2101.00325`): Section 1 (line 69),
-  Section 3 (, , , lines
-  100–148), and Section 4 (line 160).
+  Section 3 (Equations (3.1)–(3.3) and Algorithm 2, lines 100–148), and Section 4 (line 160).
 
 ## Formalization Notes
 
-* In  (line 142 of `ex_article.tex`), `z_j = 2(A z_{i-1}) - z_{j-2}`
+* In Algorithm 2 (line 142 of `ex_article.tex`), `z_j = 2(A z_{i-1}) - z_{j-2}`
   misprints loop variable `j` as `i`; it refers to `z_{j-1}`.
-* In  (lines 137–140), initialization unconditionally computes `z_1 = A z_0`
+* In Algorithm 2 (lines 137–140), initialization unconditionally computes `z_1 = A z_0`
   and accesses `α_1, α_2`, requiring `n ≥ 2` (`twoSidedChebyshevLoopFinalState`, with boundary
   counterexamples at `n = 0, 1`), while `twoSidedChebyshevEval` handles `n = 0` (`0` matvecs)
   and `n = 1` (`1` matvec).
@@ -258,60 +259,70 @@ theorem oneSidedChebyshevAlgMatvecs_eq (A : Matrix d d R) (z₀ : d → R) (n : 
     oneSidedChebyshevAlgMatvecs A z₀ n α = n :=
   runOneSidedChebyshev_matvecs A z₀ α n
 
-/-- Two-vector Chebyshev recurrence state `(zPrev, zCurr, acc, matvecs)` storing only
-`z_{j-1} = T_{j-1}(A) z_0` and `z_j = T_j(A) z_0`. -/
+/-- Two-vector Chebyshev recurrence state `(zPrev, zCurr, ζ₀, ζ₁, acc, matvecs)` storing only
+`z_{j-1} = T_{j-1}(A) z_0` and `z_j = T_j(A) z_0`, together with the precomputed scalars
+`ζ₀ = z_0 · z_0` and `ζ₁ = z_0 · z_1`. -/
 @[ext] structure TwoSidedChebyshevState (d R : Type*) where
   /-- Previous Chebyshev vector `z_{j-1}` stored in memory. -/
   zPrev : d → R
   /-- Current Chebyshev vector `z_j` stored in memory. -/
   zCurr : d → R
+  /-- Precomputed scalar `ζ₀ = z_0 · z_0`. -/
+  ζ₀ : R
+  /-- Precomputed scalar `ζ₁ = z_0 · z_1 = z_0 · (A z_0)`. -/
+  ζ₁ : R
   /-- Accumulated quadratic-form sum `s`. -/
   acc : R
   /-- Total number of matrix-vector products performed so far. -/
   matvecs : ℕ
 
 /-- Initialization of the two-sided Chebyshev loop (`j = 1`, for `n ≥ 2`): computes `z_1 = A z_0`
-(`1` matvec), `ζ_0 = z_0 · z_0`, `ζ_1 = z_0 · z_1`, and
-`s = α_0 ζ_0 + α_1 ζ_1 + α_2 (2 (z_1 · z_1) - ζ_0)`. -/
+(`1` matvec), `ζ₀ = z_0 · z_0`, `ζ₁ = z_0 · z_1`, and
+`s = α_0 ζ₀ + α_1 ζ₁ + α_2 (2 (z_1 · z_1) - ζ₀)`. -/
 def initChebyshevLoopState (A : Matrix d d R) (z₀ : d → R) (α : ℕ → R) :
     TwoSidedChebyshevState d R :=
   let z₁ := A *ᵥ z₀; let ζ₀ := z₀ ⬝ᵥ z₀; let ζ₁ := z₀ ⬝ᵥ z₁
-  { zPrev := z₀, zCurr := z₁, acc := α 0 * ζ₀ + α 1 * ζ₁ + α 2 * (2 * (z₁ ⬝ᵥ z₁) - ζ₀),
+  { zPrev := z₀, zCurr := z₁, ζ₀ := ζ₀, ζ₁ := ζ₁,
+    acc := α 0 * ζ₀ + α 1 * ζ₁ + α 2 * (2 * (z₁ ⬝ᵥ z₁) - ζ₀),
     matvecs := 1 }
 
 /-- Definitional unfolding of `initChebyshevLoopState`. -/
 lemma initChebyshevLoopState_def (A : Matrix d d R) (z₀ : d → R) (α : ℕ → R) :
     initChebyshevLoopState A z₀ α =
       let z₁ := A *ᵥ z₀; let ζ₀ := z₀ ⬝ᵥ z₀; let ζ₁ := z₀ ⬝ᵥ z₁
-      { zPrev := z₀, zCurr := z₁, acc := α 0 * ζ₀ + α 1 * ζ₁ + α 2 * (2 * (z₁ ⬝ᵥ z₁) - ζ₀),
+      { zPrev := z₀, zCurr := z₁, ζ₀ := ζ₀, ζ₁ := ζ₁,
+        acc := α 0 * ζ₀ + α 1 * ζ₁ + α 2 * (2 * (z₁ ⬝ᵥ z₁) - ζ₀),
         matvecs := 1 } := by rfl
 
 /-- Single iteration `j` (`2 ≤ j ≤ ceilHalf n`) of the two-sided Chebyshev loop:
-computes `z_j = 2 (A z_{j-1}) - z_{j-2}` (`1` matvec), adds `α_{2j-1} (2 (z_{j-1} · z_j) - ζ_1)`,
-and unless `n = 2j - 1` adds `α_{2j} (2 (z_j · z_j) - ζ_0)`. -/
-def twoSidedChebyshevStep (A : Matrix d d R) (z₀ : d → R) (n : ℕ) (α : ℕ → R)
+computes `z_j = 2 (A z_{j-1}) - z_{j-2}` (`1` matvec), adds `α_{2j-1} (2 (z_{j-1} · z_j) - ζ₁)`
+using cached `st.ζ₁`, and unless `n = 2j - 1` adds `α_{2j} (2 (z_j · z_j) - ζ₀)` using cached
+`st.ζ₀`. -/
+def twoSidedChebyshevStep (A : Matrix d d R) (n : ℕ) (α : ℕ → R)
     (st : TwoSidedChebyshevState d R) (j : ℕ) : TwoSidedChebyshevState d R :=
-  let ζ₀ := z₀ ⬝ᵥ z₀; let ζ₁ := z₀ ⬝ᵥ (A *ᵥ z₀)
   let zNext := 2 • (A *ᵥ st.zCurr) - st.zPrev
-  let sOdd := st.acc + α (2 * j - 1) * (2 * (st.zCurr ⬝ᵥ zNext) - ζ₁)
-  let sFinal := if n = 2 * j - 1 then sOdd else sOdd + α (2 * j) * (2 * (zNext ⬝ᵥ zNext) - ζ₀)
-  { zPrev := st.zCurr, zCurr := zNext, acc := sFinal, matvecs := st.matvecs + 1 }
+  let sOdd := st.acc + α (2 * j - 1) * (2 * (st.zCurr ⬝ᵥ zNext) - st.ζ₁)
+  let sFinal :=
+    if n = 2 * j - 1 then sOdd else sOdd + α (2 * j) * (2 * (zNext ⬝ᵥ zNext) - st.ζ₀)
+  { zPrev := st.zCurr, zCurr := zNext, ζ₀ := st.ζ₀, ζ₁ := st.ζ₁,
+    acc := sFinal, matvecs := st.matvecs + 1 }
 
 /-- Definitional unfolding of `twoSidedChebyshevStep`. -/
-lemma twoSidedChebyshevStep_def (A : Matrix d d R) (z₀ : d → R) (n : ℕ) (α : ℕ → R)
+lemma twoSidedChebyshevStep_def (A : Matrix d d R) (n : ℕ) (α : ℕ → R)
     (st : TwoSidedChebyshevState d R) (j : ℕ) :
-    twoSidedChebyshevStep A z₀ n α st j =
-      let ζ₀ := z₀ ⬝ᵥ z₀; let ζ₁ := z₀ ⬝ᵥ (A *ᵥ z₀)
+    twoSidedChebyshevStep A n α st j =
       let zNext := 2 • (A *ᵥ st.zCurr) - st.zPrev
-      let sOdd := st.acc + α (2 * j - 1) * (2 * (st.zCurr ⬝ᵥ zNext) - ζ₁)
-      let sFinal := if n = 2 * j - 1 then sOdd else sOdd + α (2 * j) * (2 * (zNext ⬝ᵥ zNext) - ζ₀)
-      { zPrev := st.zCurr, zCurr := zNext, acc := sFinal, matvecs := st.matvecs + 1 } := by rfl
+      let sOdd := st.acc + α (2 * j - 1) * (2 * (st.zCurr ⬝ᵥ zNext) - st.ζ₁)
+      let sFinal :=
+        if n = 2 * j - 1 then sOdd else sOdd + α (2 * j) * (2 * (zNext ⬝ᵥ zNext) - st.ζ₀)
+      { zPrev := st.zCurr, zCurr := zNext, ζ₀ := st.ζ₀, ζ₁ := st.ζ₁,
+        acc := sFinal, matvecs := st.matvecs + 1 } := by rfl
 
 /-- Execute `k` loop iterations `j = 2, 3, ..., k + 1` of the two-sided Chebyshev algorithm. -/
 def runTwoSidedChebyshevLoop (A : Matrix d d R) (z₀ : d → R) (n : ℕ) (α : ℕ → R) :
     ℕ → TwoSidedChebyshevState d R
   | 0 => initChebyshevLoopState A z₀ α
-  | k + 1 => twoSidedChebyshevStep A z₀ n α (runTwoSidedChebyshevLoop A z₀ n α k) (k + 2)
+  | k + 1 => twoSidedChebyshevStep A n α (runTwoSidedChebyshevLoop A z₀ n α k) (k + 2)
 
 /-- Final state of the two-sided Chebyshev loop after `j = 2, ..., ceilHalf n` (for `n ≥ 2`). -/
 def twoSidedChebyshevLoopFinalState (A : Matrix d d R) (z₀ : d → R) (n : ℕ) (α : ℕ → R) :
@@ -349,6 +360,17 @@ theorem runTwoSidedChebyshevLoop_matvecs (A : Matrix d d R) (z₀ : d → R) (n 
   induction k with
   | zero => simp [runTwoSidedChebyshevLoop, initChebyshevLoopState]
   | succ k ih => simp [runTwoSidedChebyshevLoop, twoSidedChebyshevStep_def, ih]
+
+/-- Cached scalar invariants preserved after `k` loop iterations: `ζ₀ = z₀ · z₀` and
+`ζ₁ = z₀ · (A z₀)`. -/
+theorem runTwoSidedChebyshevLoop_scalars (A : Matrix d d R) (z₀ : d → R) (n : ℕ) (α : ℕ → R)
+    (k : ℕ) :
+    (runTwoSidedChebyshevLoop A z₀ n α k).ζ₀ = z₀ ⬝ᵥ z₀ ∧
+      (runTwoSidedChebyshevLoop A z₀ n α k).ζ₁ = z₀ ⬝ᵥ (A *ᵥ z₀) := by
+  induction k with
+  | zero => simp [runTwoSidedChebyshevLoop, initChebyshevLoopState]
+  | succ k ih =>
+    simpa [runTwoSidedChebyshevLoop, twoSidedChebyshevStep_def] using ih
 
 /-- For `n = 0`, the unguarded Algorithm 2 loop `twoSidedChebyshevLoopFinalState` still performs
 `1` matrix-vector product (`z_1 = A z_0`), exceeding `ceilHalf 0 = 0`. -/
@@ -514,7 +536,7 @@ theorem oneSidedChebyshevEval_eq_dotProduct_aeval (A : Matrix d d R) (z₀ : d �
   rw [map_mul, Polynomial.aeval_C, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul,
     Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
 
-/-- Term-by-term correspondence for even-degree updates ( in Algorithm 2):
+/-- Term-by-term correspondence for even-degree updates (Line 9 in Algorithm 2):
 for symmetric `A`, $\alpha_{2j} (2 (z_j \cdot z_j) - \zeta_0)$ equals the one-sided term
 $\alpha_{2j} (z_0 \cdot T_{2j}(A) z_0)$, where $z_j = T_j(A) z_0$ and $\zeta_0 = z_0 \cdot z_0$. -/
 theorem chebyshevEvenUpdate_eq_oneSidedTerm {A : Matrix d d R} (hA : A.IsSymm) (z₀ : d → R)
@@ -525,7 +547,7 @@ theorem chebyshevEvenUpdate_eq_oneSidedTerm {A : Matrix d d R} (hA : A.IsSymm) (
       α (2 * j) * (z₀ ⬝ᵥ ((Polynomial.aeval A (T R ((2 * j : ℕ) : ℤ))) *ᵥ z₀)) := by
   dsimp only; rw [dotProduct_chebyshevT_two_mul_mulVec hA j z₀]
 
-/-- Term-by-term correspondence for odd-degree updates ( in Algorithm 2):
+/-- Term-by-term correspondence for odd-degree updates (Line 7 in Algorithm 2):
 for symmetric `A`, $\alpha_{2j+1} (2 (z_j \cdot z_{j+1}) - \zeta_1)$ equals the one-sided term
 $\alpha_{2j+1} (z_0 \cdot T_{2j+1}(A) z_0)$, where $z_j = T_j(A) z_0$, $z_{j+1} = T_{j+1}(A) z_0$,
 and $\zeta_1 = z_0 \cdot (A z_0)$. -/
@@ -580,6 +602,8 @@ theorem runTwoSidedChebyshevLoop_acc_eq {A : Matrix d d R} (hA : A.IsSymm) (z₀
     have hk_bound : 2 * k + 3 ≤ n := by have hceil := (two_mul_ceilHalf_bounds n).2; omega
     have hzPrev := (runTwoSidedChebyshevLoop_vectors A z₀ n α k).1
     have hzCurr := (runTwoSidedChebyshevLoop_vectors A z₀ n α k).2
+    have hζ0 := (runTwoSidedChebyshevLoop_scalars A z₀ n α k).1
+    have hζ1 := (runTwoSidedChebyshevLoop_scalars A z₀ n α k).2
     have hnext : 2 • (A *ᵥ ((Polynomial.aeval A (T R ((k + 1 : ℕ) : ℤ))) *ᵥ z₀)) -
           (Polynomial.aeval A (T R (k : ℤ))) *ᵥ z₀ =
         (Polynomial.aeval A (T R ((k + 2 : ℕ) : ℤ))) *ᵥ z₀ :=
@@ -592,8 +616,8 @@ theorem runTwoSidedChebyshevLoop_acc_eq {A : Matrix d d R} (hA : A.IsSymm) (z₀
       have hidx : 2 * (k + 2) - 1 = 2 * k + 3 := by omega
       have hidx2 : 2 * (k + 1) + 1 = 2 * k + 3 := by omega
       rw [hidx, ← hidx2]; exact chebyshevOddUpdate_eq_oneSidedTerm hA z₀ α (k + 1)
-    simp only [runTwoSidedChebyshevLoop, twoSidedChebyshevStep_def, hzPrev, hzCurr, hnext,
-      ih hk_le]
+    simp only [runTwoSidedChebyshevLoop, twoSidedChebyshevStep_def, hzPrev, hzCurr, hζ0, hζ1,
+      hnext, ih hk_le]
     by_cases hstop : n = 2 * (k + 2) - 1
     · have hmin1 : min (n + 1) (2 * k + 3) = 2 * k + 3 := by omega
       have hmin2 : min (n + 1) (2 * (k + 1) + 3) = (2 * k + 3) + 1 := by omega

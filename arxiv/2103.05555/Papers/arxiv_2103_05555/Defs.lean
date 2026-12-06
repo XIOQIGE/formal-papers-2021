@@ -57,8 +57,8 @@ This module introduces the primary analytic and arithmetic objects from Roger Ba
 
 - `main.tex` (`arXiv:2103.05555v1`):
   - Abstract & Section 1 (`M_p(N)`): `Papers.arxiv_2103_05555.quadWeylMaxMoment`.
-  - `` exponents (`a(p)`, `b(p)`): `Papers.arxiv_2103_05555.upperExponent`,
-    `Papers.arxiv_2103_05555.logExponent`.
+  - Unnumbered Theorem (Eq. (1.2)) exponents (`a(p)`, `b(p)`):
+    `Papers.arxiv_2103_05555.upperExponent`, `Papers.arxiv_2103_05555.logExponent`.
   - Section 1 (`S(x, t)`, `t(x)`, `S(q, a)`, `I(\beta)`): `Papers.arxiv_2103_05555.quadWeylSum`,
     `Papers.arxiv_2103_05555.quadWeylMax`, `Papers.arxiv_2103_05555.maxPhaseTime`,
     `Papers.arxiv_2103_05555.quadModSum`,
@@ -70,7 +70,7 @@ None in the definitions themselves (on line 148, the displayed formula for $|S(x
 variable $t$ in $n^2$; the intended expression is $n x + n^2 t$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_05555
 
@@ -84,7 +84,7 @@ noncomputable def quadWeylSum (N : ℕ) (x t : ℝ) : ℂ :=
 theorem quadWeylSum_def (N : ℕ) (x t : ℝ) :
     quadWeylSum N x t =
       ∑ n ∈ Finset.Icc 1 N, CircleMethod.stdExp ((n : ℝ) * x + (n : ℝ) ^ 2 * t) :=
-  rfl
+  by rfl
 
 /-- At $N = 0$, the quadratic Weyl sum `Papers.arxiv_2103_05555.quadWeylSum 0 x t` vanishes. -/
 @[simp, grind =]
@@ -173,7 +173,7 @@ noncomputable def quadWeylMax (N : ℕ) (x : ℝ) : ℝ :=
 /-- Definitional formula for `Papers.arxiv_2103_05555.quadWeylMax`. -/
 theorem quadWeylMax_def (N : ℕ) (x : ℝ) :
     quadWeylMax N x = sSup ((fun t : ℝ ↦ ‖quadWeylSum N x t‖) '' Set.Icc (0 : ℝ) 1) :=
-  rfl
+  by rfl
 
 /-- At $N = 0$, the maximal quadratic Weyl sum vanishes identically. -/
 @[simp, grind =]
@@ -257,7 +257,7 @@ noncomputable def maxPhaseTime (N : ℕ) (x : ℝ) : ℝ :=
 theorem maxPhaseTime_def (N : ℕ) (x : ℝ) :
     maxPhaseTime N x =
       sInf {t ∈ Set.Icc (0 : ℝ) 1 | ‖quadWeylSum N x t‖ = quadWeylMax N x} :=
-  rfl
+  by rfl
 
 private lemma maxPhaseTime_set_props (N : ℕ) (x : ℝ) :
     IsClosed {t ∈ Set.Icc (0 : ℝ) 1 | ‖quadWeylSum N x t‖ = quadWeylMax N x} ∧
@@ -292,7 +292,7 @@ noncomputable def quadWeylMaxMoment (p : ℝ) (N : ℕ) : ℝ :=
 /-- Definitional formula for `Papers.arxiv_2103_05555.quadWeylMaxMoment`. -/
 theorem quadWeylMaxMoment_def (p : ℝ) (N : ℕ) :
     quadWeylMaxMoment p N = ∫ x in (0 : ℝ)..1, quadWeylMax N x ^ p :=
-  rfl
+  by rfl
 
 /-- At $N = 0$ and $p > 0$, `Papers.arxiv_2103_05555.quadWeylMaxMoment p 0` vanishes. -/
 @[simp, grind =]
@@ -339,7 +339,7 @@ theorem quadModSum_def (q : ℕ) (a₁ a₂ : ℤ) :
     quadModSum q a₁ a₂ =
       ∑ y ∈ Finset.Icc 1 q,
         CircleMethod.stdExp (((y : ℝ) * (a₁ : ℝ) + (y : ℝ) ^ 2 * (a₂ : ℝ)) / q) :=
-  rfl
+  by rfl
 
 /-- At modulus $q = 0$, `Papers.arxiv_2103_05555.quadModSum 0 a₁ a₂` vanishes. -/
 @[simp, grind =]
@@ -377,7 +377,7 @@ noncomputable def quadOscIntegral (N : ℕ) (β₁ β₂ : ℝ) : ℂ :=
 /-- Definitional formula for `Papers.arxiv_2103_05555.quadOscIntegral`. -/
 theorem quadOscIntegral_def (N : ℕ) (β₁ β₂ : ℝ) :
     quadOscIntegral N β₁ β₂ = ∫ γ in (0 : ℝ)..N, CircleMethod.stdExp (β₁ * γ + β₂ * γ ^ 2) :=
-  rfl
+  by rfl
 
 /-- At $N = 0$, `Papers.arxiv_2103_05555.quadOscIntegral 0 β₁ β₂` vanishes. -/
 @[simp, grind =]
@@ -406,7 +406,7 @@ noncomputable def upperExponent (p : ℝ) : ℝ :=
 /-- Definitional formula for `Papers.arxiv_2103_05555.upperExponent`. -/
 theorem upperExponent_def (p : ℝ) :
     upperExponent p = if p ≤ 4 then 3 * p / 4 else p - 1 :=
-  rfl
+  by rfl
 
 /-- Evaluation of `Papers.arxiv_2103_05555.upperExponent` for $p \le 4$. -/
 @[simp, grind =]
@@ -435,7 +435,7 @@ noncomputable def logExponent (p : ℝ) : ℕ :=
 
 /-- Definitional formula for `Papers.arxiv_2103_05555.logExponent`. -/
 theorem logExponent_def (p : ℝ) : logExponent p = if p = 4 then 1 else 0 :=
-  rfl
+  by rfl
 
 /-- At $p = 4$, `Papers.arxiv_2103_05555.logExponent 4 = 1`. -/
 @[simp, grind =]

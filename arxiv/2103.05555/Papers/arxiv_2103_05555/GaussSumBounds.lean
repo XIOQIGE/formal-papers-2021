@@ -56,10 +56,10 @@ quadratic modular sum `Papers.arxiv_2103_05555.quadModSum q a₁ a₂` ($S(q, a_
 ## Source correspondence
 
 - `main.tex` (`arXiv:2103.05555v1`):
-  - `` (part (i)): `Papers.arxiv_2103_05555.quadModSum_eq_genQuadGaussSum`,
+  - Lemma 3(i) (`main.tex:210-212`): `Papers.arxiv_2103_05555.quadModSum_eq_genQuadGaussSum`,
     `Papers.arxiv_2103_05555.norm_quadModSum_le_sqrt_two_mul`,
     `Papers.arxiv_2103_05555.norm_quadModSum_le`.
-  - `` (part (ii), generalized by omitting the unused hypothesis
+  - Lemma 3(ii) (`main.tex:214-222`, generalized by omitting the unused hypothesis
     $(q, a_1) = 1$): `Papers.arxiv_2103_05555.quadModSum_one_of_odd_mod_four_eq_one`,
     `Papers.arxiv_2103_05555.quadModSum_one_of_odd_mod_four_eq_three`,
     `Papers.arxiv_2103_05555.quadModSum_one_of_odd`,
@@ -71,7 +71,7 @@ quadratic modular sum `Papers.arxiv_2103_05555.quadModSum q a₁ a₂` ($S(q, a_
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_05555
 

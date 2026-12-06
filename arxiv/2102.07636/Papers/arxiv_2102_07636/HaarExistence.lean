@@ -162,64 +162,67 @@ inverted measure `invMeasure μ` and the construction of a right Haar measure.
 
 ## Source correspondence
 
-- Section 5 (``, lines 760–825):
-  - Left invariance snippet and preimage/image translation identity (lines 780–791) ↔
+- Section 5 (`haar.tex:760-825`):
+  - Left invariance snippet and preimage/image translation identity (`haar.tex:780-791`) ↔
     `isLeftInvariant`, `isLeftInvariant_def`, `isLeftInvariant_iff_isMulLeftInvariant`,
     `preimage_mul_left_eq_image_inv_mul`, `measurableSet_preimage_mul_left`.
-  - Regular measure structure and equality characterizations (lines 792–808) ↔
+  - Regular measure structure and equality characterizations (`haar.tex:792-808`) ↔
     `regular_lt_top_of_isCompact`, `regular_outer_le`, `regular_outer_eq`, `regular_inner_le`,
     `regular_inner_eq`.
-  - Finite covering by left translates and covering index `(K : V)` (lines 809–825) ↔
+  - Finite covering by left translates and covering index `(K : V)` (`haar.tex:809-825`) ↔
     `exists_finite_mul_left_cover`, `index`, `index_def`, `index_eq_haar_index`, `index_empty`.
-- Section 5, Weighted pre-Haar function and Lemma 4 (``,
-  lines 826–844):
-  - Definition of `prehaar` (lines 829–831) ↔ `prehaar`, `prehaar_def`,
+- Section 5, Weighted pre-Haar function and Lemma 4 (`haar.tex:826-844`):
+  - Definition of `prehaar` (`haar.tex:829-831`) ↔ `prehaar`, `prehaar_def`,
     `prehaar_eq_haar_prehaar`, `translateCompact`, `coe_translateCompact`.
-  - Lemma 4, Item 1 (line 836) ↔ `index_le_mul`.
-  - Lemma 4, Item 2 (line 837) ↔ `prehaar_nonneg`, `prehaar_le_index`, `prehaar_mem_Icc`.
-  - Lemma 4, Item 3 (line 838) ↔ `prehaar_self`.
-  - Lemma 4, Item 4 (line 839) ↔ `prehaar_translate`.
-  - Lemma 4, Item 5 (line 840) ↔ `prehaar_mono`.
-  - Lemma 4, Item 6 (lines 841–842) ↔ `prehaar_sup_le`, `prehaar_sup_eq`.
-- Section 5, Product space, Tychonoff compactness, and Lemma 5 (``,
-  lines 846–905):
-  - Product space `haar_product` and Tychonoff compactness (lines 852–862) ↔ `haarProduct`,
+  - Lemma 4, Item 1 (`haar.tex:836`) ↔ `index_le_mul`.
+  - Lemma 4, Item 2 (`haar.tex:837`) ↔ `prehaar_nonneg`, `prehaar_le_index`, `prehaar_mem_Icc`.
+  - Lemma 4, Item 3 (`haar.tex:838`) ↔ `prehaar_self`.
+  - Lemma 4, Item 4 (`haar.tex:839`) ↔ `prehaar_translate`.
+  - Lemma 4, Item 5 (`haar.tex:840`) ↔ `prehaar_mono`.
+  - Lemma 4, Item 6 (`haar.tex:841-842`) ↔ `prehaar_sup_le`, `prehaar_sup_eq`.
+- Section 5, Product space, Tychonoff compactness, and Lemma 5 (`haar.tex:846-905`):
+  - Product space `haar_product` and Tychonoff compactness (`haar.tex:852-862`) ↔ `haarProduct`,
     `haarProduct_def`, `haarProduct_eq_haar_haarProduct`, `isCompact_haarProduct`,
     `prehaar_mem_haarProduct`.
   - Neighborhood closures `cl_prehaar`, nonemptiness of intersection, and `chaar`
-    (lines 864–889) ↔ `clPrehaar`, `clPrehaar_def`, `clPrehaar_eq_haar_clPrehaar`,
+    (`haar.tex:864-889`) ↔ `clPrehaar`, `clPrehaar_def`, `clPrehaar_eq_haar_clPrehaar`,
     `nonempty_Inter_cl_prehaar`, `chaar`, `chaar_eq_haar_chaar`, `chaar_mem_haarProduct`,
     `chaar_mem_clPrehaar`.
-  - Lemma 5, Item 1 (line 895) ↔ `chaar_nonneg`, `chaar_empty`, `chaar_self`.
-  - Lemma 5, Item 2 (line 896) ↔ `chaar_translate`.
-  - Lemma 5, Item 3 (line 897) ↔ `chaar_mono`.
-  - Lemma 5, Item 4 (lines 898–899) ↔ `chaar_sup_le`, `chaar_sup_eq_of_isClosed`, `chaar_sup_eq`.
-- Section 5, Content, inner content, outer measure, and Theorem 6 (``,
-  lines 906–950):
-  - Inner content and its properties (lines 911–919) ↔ `innerContent`, `innerContent_eq`,
+  - Lemma 5, Item 1 (`haar.tex:895`) ↔ `chaar_nonneg`, `chaar_empty`, `chaar_self`.
+  - Lemma 5, Item 2 (`haar.tex:896`) ↔ `chaar_translate`.
+  - Lemma 5, Item 3 (`haar.tex:897`) ↔ `chaar_mono`.
+  - Lemma 5, Item 4 (`haar.tex:898-899`) ↔ `chaar_sup_le`, `chaar_sup_eq_of_isClosed`,
+    `chaar_sup_eq`.
+- Section 5, Content, inner content, outer measure, and Theorem 6 (`haar.tex:906-950`):
+  - Inner content and its properties (`haar.tex:911-919`) ↔ `innerContent`, `innerContent_eq`,
     `innerContent_mono`, `innerContent_iSup_nat`, `innerContent_of_isCompact_isOpen`.
-  - Outer measure from a content and Halmos compact bounds (lines 920–933) ↔
+  - Outer measure from a content and Halmos compact bounds (`haar.tex:920-933`) ↔
     `content_outerMeasure_eq_iInf`, `content_outerMeasure_opens`,
     `content_outerMeasure_interior_le`, `le_content_outerMeasure_compacts`,
     `content_outerMeasure_sandwich`.
   - Haar outer measure, Carathéodory measurability of Borel sets, and normalized left Haar
-    measure (lines 934–944) ↔ `haarOuterMeasure`, `haar_borel_le_caratheodory`, `haarMeasure`,
+    measure (`haar.tex:934-944`) ↔ `haarOuterMeasure`, `haar_borel_le_caratheodory`, `haarMeasure`,
     `haarMeasure_eq_mathlib_haarMeasure`, `haarMeasure_eq_smul_toMeasure`.
-  - Theorem 6 (lines 946–949) ↔ `haarMeasure_isMulLeftInvariant`, `haarMeasure_isLeftInvariant`,
-    `haarMeasure_regular`, `haarMeasure_self`, `haarMeasure_isLeftInvariant_regular_and_normalized`.
-- Section 5, Theorem 7 (``, lines 955–962):
-  - Theorem 7, Item 1 (line 958) ↔ `regular_leftInvariant_measure_pos_of_isOpen`.
-  - Theorem 7, Item 2 (lines 959–960) ↔ `regular_leftInvariant_lintegral_pos_of_continuous`.
-- Section 5, Inverted measure and Theorem 8 (``, lines 964–979):
-  - Definition of `μ̌` (line 967) ↔ `invMeasure`, `invMeasure_eq_inv`, `invMeasure_apply`.
-  - Theorem 8, Item 1 (line 971) ↔ `invMeasure_involutive`, `invMeasure_invMeasure`.
-  - Theorem 8, Item 2 (line 972) ↔ `isMulRightInvariant_invMeasure_iff`.
-  - Theorem 8, Item 3 (line 973) ↔ `regular_invMeasure_iff`.
-  - Right Haar measure corollary (lines 977–978) ↔ `invMeasure_haarMeasure_isRightHaar`.
+  - Theorem 6 (`haar.tex:946-949`) ↔ `haarMeasure_isMulLeftInvariant`,
+    `haarMeasure_isLeftInvariant`, `haarMeasure_regular`, `haarMeasure_self`,
+    `haarMeasure_isLeftInvariant_regular_and_normalized`.
+- Section 5, Theorem 7 (`haar.tex:955-962`):
+  - Theorem 7, Item 1 (`haar.tex:958`) ↔ `regular_leftInvariant_measure_pos_of_isOpen`.
+  - Theorem 7, Item 2 (`haar.tex:959-960`) ↔ `regular_leftInvariant_lintegral_pos_of_continuous`.
+- Section 5, Inverted measure and Theorem 8 (`haar.tex:964-979`):
+  - Definition of `μ̌` (`haar.tex:967`) ↔ `invMeasure`, `invMeasure_eq_inv`, `invMeasure_apply`.
+  - Theorem 8, Item 1 (`haar.tex:971`) ↔ `invMeasure_involutive`, `invMeasure_invMeasure`.
+  - Theorem 8, Item 2 (`haar.tex:972`) ↔ `isMulRightInvariant_invMeasure_iff`.
+  - Theorem 8, Item 3 (`haar.tex:973`) ↔ `regular_invMeasure_iff`.
+  - Right Haar measure corollary (`haar.tex:977-978`) ↔ `invMeasure_haarMeasure_isRightHaar`.
 
 ## Formalization Notes
 
-None.
+- `arXiv:2102.07636v1` describes the Haar measure existence construction that was incorporated into
+  `mathlib` (`haar.tex:167, 760-979`). Accordingly, `index`, `prehaar`, `haarProduct`,
+  `clPrehaar`, `chaar`, `innerContent`, `haarOuterMeasure`, `haarMeasure`, `invMeasure`, Lemma 4,
+  Lemma 5, Theorem 6, Theorem 7, and Theorem 8 in this module alias and recall the corresponding
+  kernel-checked Mathlib4 declarations rather than re-proving them from scratch.
 -/
 
 public section
@@ -368,62 +371,67 @@ theorem coe_translateCompact {G : Type*} [Group G] [TopologicalSpace G] [IsTopol
     (translateCompact x K : Set G) = (fun h ↦ x * h) '' (K : Set G) := by
   rfl
 
-/-- Submultiplicativity of the covering index: `(K : U) ≤ (K : K₀) * (K₀ : U)` for any compact
-set `K`, compact set with nonempty interior `K₀`, and set `U` with nonempty interior. -/
+/-- **Lemma 4, Item 1** (`haar.tex:832-836`): submultiplicativity of the covering index,
+`(K : U) ≤ (K : K₀) * (K₀ : U)` for any compact set `K`, compact set with nonempty interior `K₀`,
+and set `U` with nonempty interior. -/
 theorem index_le_mul {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (K₀ : PositiveCompacts G) (K : Compacts G) {U : Set G} (hU : (interior U).Nonempty) :
     index (K : Set G) U ≤ index (K : Set G) K₀ * index (K₀ : Set G) U :=
   MeasureTheory.Measure.haar.le_index_mul K₀ K hU
 
-/-- The weighted pre-Haar approximation `prehaar K₀ U K` is nonnegative. -/
+/-- **Lemma 4, Item 2** (`haar.tex:832-837`): the weighted pre-Haar approximation `prehaar K₀ U K`
+is nonnegative. -/
 theorem prehaar_nonneg {G : Type*} [Group G] [TopologicalSpace G]
     (K₀ : PositiveCompacts G) {U : Set G} (K : Compacts G) :
     0 ≤ prehaar K₀ U K :=
   MeasureTheory.Measure.haar.prehaar_nonneg K₀ K
 
-/-- The weighted pre-Haar approximation `prehaar K₀ U K` is bounded above by `(K : K₀)` whenever
-`U` has nonempty interior. -/
+/-- **Lemma 4, Item 2** (`haar.tex:832-837`): the weighted pre-Haar approximation `prehaar K₀ U K`
+is bounded above by `(K : K₀)` whenever `U` has nonempty interior. -/
 theorem prehaar_le_index {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (K₀ : PositiveCompacts G) {U : Set G} (K : Compacts G) (hU : (interior U).Nonempty) :
     prehaar K₀ U K ≤ index (K : Set G) K₀ :=
   MeasureTheory.Measure.haar.prehaar_le_index K₀ K hU
 
-/-- For any set `U` with nonempty interior, `prehaar K₀ U K` lies in the closed interval
-`[0, (K : K₀)]`. -/
+/-- **Lemma 4, Item 2** (`haar.tex:832-837`): for any set `U` with nonempty interior,
+`prehaar K₀ U K` lies in the closed interval `[0, (K : K₀)]`. -/
 theorem prehaar_mem_Icc {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (K₀ : PositiveCompacts G) {U : Set G} (K : Compacts G) (hU : (interior U).Nonempty) :
     prehaar K₀ U K ∈ Set.Icc (0 : ℝ) (index (K : Set G) K₀) :=
   ⟨prehaar_nonneg K₀ K, prehaar_le_index K₀ K hU⟩
 
-/-- The weighted pre-Haar approximation is normalized so that `prehaar K₀ U K₀ = 1` whenever `U`
-has nonempty interior. -/
+/-- **Lemma 4, Item 3** (`haar.tex:832-838`): the weighted pre-Haar approximation is normalized so
+that `prehaar K₀ U K₀ = 1` whenever `U` has nonempty interior. -/
 theorem prehaar_self {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (K₀ : PositiveCompacts G) {U : Set G} (hU : (interior U).Nonempty) :
     prehaar K₀ U K₀.toCompacts = 1 :=
   MeasureTheory.Measure.haar.prehaar_self hU
 
-/-- The weighted pre-Haar approximation is invariant under left translation of `K` by `x : G`. -/
+/-- **Lemma 4, Item 4** (`haar.tex:832-839`): the weighted pre-Haar approximation is invariant
+under left translation of `K` by `x : G`. -/
 theorem prehaar_translate {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (K₀ : PositiveCompacts G) {U : Set G} (hU : (interior U).Nonempty) (x : G) (K : Compacts G) :
     prehaar K₀ U (translateCompact x K) = prehaar K₀ U K :=
   MeasureTheory.Measure.haar.is_left_invariant_prehaar hU x K
 
-/-- Monotonicity of `prehaar`: if `K ⊆ K'`, then `prehaar K₀ U K ≤ prehaar K₀ U K'`. -/
+/-- **Lemma 4, Item 5** (`haar.tex:832-840`): monotonicity of `prehaar`: if `K ⊆ K'`, then
+`prehaar K₀ U K ≤ prehaar K₀ U K'`. -/
 theorem prehaar_mono {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (K₀ : PositiveCompacts G) {U : Set G} (hU : (interior U).Nonempty)
     {K K' : Compacts G} (h : (K : Set G) ⊆ K') :
     prehaar K₀ U K ≤ prehaar K₀ U K' :=
   MeasureTheory.Measure.haar.prehaar_mono hU h
 
-/-- Subadditivity of `prehaar` on binary unions of compact sets:
-`prehaar K₀ U (K ⊔ K') ≤ prehaar K₀ U K + prehaar K₀ U K'`. -/
+/-- **Lemma 4, Item 6** (`haar.tex:832-842`): subadditivity of `prehaar` on binary unions of
+compact sets: `prehaar K₀ U (K ⊔ K') ≤ prehaar K₀ U K + prehaar K₀ U K'`. -/
 theorem prehaar_sup_le {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (K₀ : PositiveCompacts G) {U : Set G} (K K' : Compacts G) (hU : (interior U).Nonempty) :
     prehaar K₀ U (K ⊔ K') ≤ prehaar K₀ U K + prehaar K₀ U K' :=
   MeasureTheory.Measure.haar.prehaar_sup_le K K' hU
 
-/-- Additivity of `prehaar` on separated compact sets: if `K * U⁻¹` and `K' * U⁻¹` are disjoint,
-then `prehaar K₀ U (K ⊔ K') = prehaar K₀ U K + prehaar K₀ U K'`. -/
+/-- **Lemma 4, Item 6** (`haar.tex:832-842`): additivity of `prehaar` on separated compact sets:
+if `K * U⁻¹` and `K' * U⁻¹` are disjoint, then
+`prehaar K₀ U (K ⊔ K') = prehaar K₀ U K + prehaar K₀ U K'`. -/
 theorem prehaar_sup_eq {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (K₀ : PositiveCompacts G) {U : Set G} {K K' : Compacts G}
     (hU : (interior U).Nonempty) (h : Disjoint ((K : Set G) * U⁻¹) ((K' : Set G) * U⁻¹)) :
@@ -514,51 +522,57 @@ theorem chaar_mem_clPrehaar {G : Type*} [Group G] [TopologicalSpace G] [IsTopolo
     chaar K₀ ∈ clPrehaar K₀ V :=
   MeasureTheory.Measure.haar.chaar_mem_clPrehaar K₀ V
 
-/-- `chaar K₀` is nonnegative on every compact set `K`. -/
+/-- **Lemma 5, Item 1** (`haar.tex:891-895`): `chaar K₀` is nonnegative on every compact set `K`. -/
 theorem chaar_nonneg {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (K₀ : PositiveCompacts G) (K : Compacts G) :
     0 ≤ chaar K₀ K :=
   MeasureTheory.Measure.haar.chaar_nonneg K₀ K
 
-/-- `chaar K₀` vanishes on the empty compact set `⊥`. -/
+/-- **Lemma 5, Item 1** (`haar.tex:891-895`): `chaar K₀` vanishes on the empty compact set `⊥`. -/
 theorem chaar_empty {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (K₀ : PositiveCompacts G) :
     chaar K₀ ⊥ = 0 :=
   MeasureTheory.Measure.haar.chaar_empty K₀
 
-/-- `chaar K₀` is normalized so that `chaar K₀ K₀ = 1`. -/
+/-- **Lemma 5, Item 1** (`haar.tex:891-895`): `chaar K₀` is normalized so that
+`chaar K₀ K₀ = 1`. -/
 theorem chaar_self {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (K₀ : PositiveCompacts G) :
     chaar K₀ K₀.toCompacts = 1 :=
   MeasureTheory.Measure.haar.chaar_self K₀
 
-/-- `chaar K₀` is invariant under left translation of a compact set `K` by `x : G`. -/
+/-- **Lemma 5, Item 2** (`haar.tex:891-896`): `chaar K₀` is invariant under left translation of a
+compact set `K` by `x : G`. -/
 theorem chaar_translate {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (K₀ : PositiveCompacts G) (x : G) (K : Compacts G) :
     chaar K₀ (translateCompact x K) = chaar K₀ K :=
   MeasureTheory.Measure.haar.is_left_invariant_chaar x K
 
-/-- Monotonicity of `chaar K₀`: if `K ⊆ K'`, then `chaar K₀ K ≤ chaar K₀ K'`. -/
+/-- **Lemma 5, Item 3** (`haar.tex:891-897`): monotonicity of `chaar K₀`: if `K ⊆ K'`, then
+`chaar K₀ K ≤ chaar K₀ K'`. -/
 theorem chaar_mono {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (K₀ : PositiveCompacts G) {K K' : Compacts G} (h : (K : Set G) ⊆ K') :
     chaar K₀ K ≤ chaar K₀ K' :=
   MeasureTheory.Measure.haar.chaar_mono h
 
-/-- Subadditivity of `chaar K₀`: `chaar K₀ (K ⊔ K') ≤ chaar K₀ K + chaar K₀ K'`. -/
+/-- **Lemma 5, Item 4** (`haar.tex:891-898`): subadditivity of `chaar K₀`:
+`chaar K₀ (K ⊔ K') ≤ chaar K₀ K + chaar K₀ K'`. -/
 theorem chaar_sup_le {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (K₀ : PositiveCompacts G) (K K' : Compacts G) :
     chaar K₀ (K ⊔ K') ≤ chaar K₀ K + chaar K₀ K' :=
   MeasureTheory.Measure.haar.chaar_sup_le K K'
 
-/-- Additivity of `chaar K₀` on disjoint compact sets when the second compact set is closed. -/
+/-- **Lemma 5, Item 4** (`haar.tex:891-899`): additivity of `chaar K₀` on disjoint compact sets
+when the second compact set is closed. -/
 theorem chaar_sup_eq_of_isClosed {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] (K₀ : PositiveCompacts G) {K K' : Compacts G}
     (h : Disjoint (K : Set G) K') (hK' : IsClosed (K' : Set G)) :
     chaar K₀ (K ⊔ K') = chaar K₀ K + chaar K₀ K' :=
   MeasureTheory.Measure.haar.chaar_sup_eq h hK'
 
-/-- Additivity of `chaar K₀` on disjoint compact sets in a Hausdorff topological group:
-if `Disjoint (K : Set G) K'`, then `chaar K₀ (K ⊔ K') = chaar K₀ K + chaar K₀ K'`. -/
+/-- **Lemma 5, Item 4** (`haar.tex:891-899`): additivity of `chaar K₀` on disjoint compact sets
+in a Hausdorff topological group: if `Disjoint (K : Set G) K'`, then
+`chaar K₀ (K ⊔ K') = chaar K₀ K + chaar K₀ K'`. -/
 theorem chaar_sup_eq {G : Type*} [Group G] [TopologicalSpace G] [T2Space G]
     [IsTopologicalGroup G] (K₀ : PositiveCompacts G) {K K' : Compacts G}
     (h : Disjoint (K : Set G) K') :
@@ -666,34 +680,37 @@ theorem haarMeasure_eq_smul_toMeasure {G : Type*} [Group G] [TopologicalSpace G]
   rw [Content.measure_apply _ K₀.isCompact.isClosed.measurableSet]
   rfl
 
-/-- The left Haar measure `haarMeasure K₀` is left-invariant under multiplication. -/
+/-- **Theorem 6** (`haar.tex:946-949`): the left Haar measure `haarMeasure K₀` is left-invariant
+under multiplication. -/
 instance haarMeasure_isMulLeftInvariant {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] (K₀ : PositiveCompacts G) :
     (haarMeasure K₀).IsMulLeftInvariant :=
   MeasureTheory.Measure.isMulLeftInvariant_haarMeasure K₀
 
-/-- The left Haar measure `haarMeasure K₀` satisfies the set-function predicate
-`isLeftInvariant`. -/
+/-- **Theorem 6** (`haar.tex:946-949`): the left Haar measure `haarMeasure K₀` satisfies the
+set-function predicate `isLeftInvariant`. -/
 theorem haarMeasure_isLeftInvariant {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] (K₀ : PositiveCompacts G) :
     isLeftInvariant (fun A ↦ haarMeasure K₀ A) := by
   intro g A _hA
   exact measure_preimage_mul (haarMeasure K₀) g A
 
-/-- The left Haar measure `haarMeasure K₀` is a regular measure. -/
+/-- **Theorem 6** (`haar.tex:946-949`): the left Haar measure `haarMeasure K₀` is a regular
+measure. -/
 instance haarMeasure_regular {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] (K₀ : PositiveCompacts G) :
     (haarMeasure K₀).Regular :=
   MeasureTheory.Measure.regular_haarMeasure
 
-/-- The left Haar measure `haarMeasure K₀` assigns measure `1` to the reference set `K₀`. -/
+/-- **Theorem 6** (`haar.tex:946-949`): the left Haar measure `haarMeasure K₀` assigns measure `1`
+to the reference set `K₀`. -/
 theorem haarMeasure_self {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] (K₀ : PositiveCompacts G) :
     haarMeasure K₀ K₀ = 1 :=
   MeasureTheory.Measure.haarMeasure_self
 
-/-- Existence and main properties of the left Haar measure: `haarMeasure K₀` is a left-invariant
-regular measure on `G` satisfying `haarMeasure K₀ K₀ = 1`. -/
+/-- **Theorem 6** (`haar.tex:946-949`): existence and main properties of the left Haar measure:
+`haarMeasure K₀` is a left-invariant regular measure on `G` satisfying `haarMeasure K₀ K₀ = 1`. -/
 theorem haarMeasure_isLeftInvariant_regular_and_normalized {G : Type*} [Group G]
     [TopologicalSpace G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
     (K₀ : PositiveCompacts G) :
@@ -704,8 +721,9 @@ theorem haarMeasure_isLeftInvariant_regular_and_normalized {G : Type*} [Group G]
 
 /-! ### Properties of nonzero left-invariant regular measures -/
 
-/-- If `μ` is a nonzero left-invariant regular measure on a topological group `G`, then every
-nonempty open set `U` has strictly positive measure `0 < μ U`. -/
+/-- **Theorem 7, Item 1** (`haar.tex:955-958`): if `μ` is a nonzero left-invariant regular measure
+on a topological group `G`, then every nonempty open set `U` has strictly positive measure
+`0 < μ U`. -/
 theorem regular_leftInvariant_measure_pos_of_isOpen {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
     (μ : Measure G) [μ.IsMulLeftInvariant] [μ.Regular] (hμ : μ ≠ 0)
@@ -713,9 +731,10 @@ theorem regular_leftInvariant_measure_pos_of_isOpen {G : Type*} [Group G] [Topol
     0 < μ U :=
   (measure_pos_iff_nonempty_of_isMulLeftInvariant hμ hU).mpr hne
 
-/-- If `μ` is a nonzero left-invariant regular measure on a topological group `G` and
-`f : G → ℝ` is a nonnegative continuous function that is not identically zero, then the lower
-Lebesgue integral `∫⁻ x, ENNReal.ofReal (f x) ∂μ` is strictly positive. -/
+/-- **Theorem 7, Item 2** (`haar.tex:955-962`): if `μ` is a nonzero left-invariant regular measure
+on a topological group `G` and `f : G → ℝ` is a nonnegative continuous function that is not
+identically zero, then the lower Lebesgue integral `∫⁻ x, ENNReal.ofReal (f x) ∂μ` is strictly
+positive. -/
 theorem regular_leftInvariant_lintegral_pos_of_continuous {G : Type*} [Group G]
     [TopologicalSpace G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
     (μ : Measure G) [μ.IsMulLeftInvariant] [μ.Regular] (hμ : μ ≠ 0)
@@ -741,7 +760,7 @@ theorem regular_leftInvariant_lintegral_pos_of_continuous {G : Type*} [Group G]
 
 /-! ### Inverted measure `μ̌` and right Haar measure -/
 
-/-- The inverted measure `μ̌` on a group `G`, defined by `μ̌(A) = μ(A⁻¹)`. -/
+/-- The inverted measure `μ̌` on a group `G`, defined by `μ̌(A) = μ(A⁻¹)` (`haar.tex:967`). -/
 noncomputable def invMeasure {G : Type*} [Group G] [MeasurableSpace G]
     (μ : Measure G) : Measure G :=
   μ.inv
@@ -751,27 +770,29 @@ theorem invMeasure_eq_inv {G : Type*} [Group G] [MeasurableSpace G] (μ : Measur
     invMeasure μ = μ.inv := by
   rfl
 
-/-- Evaluation of `invMeasure μ` on any set `A`: `invMeasure μ A = μ A⁻¹`. -/
+/-- Evaluation of `invMeasure μ` on any set `A`: `invMeasure μ A = μ A⁻¹` (`haar.tex:967`). -/
 @[simp, grind =]
 theorem invMeasure_apply {G : Type*} [Group G] [MeasurableSpace G] [MeasurableInv G]
     (μ : Measure G) (A : Set G) :
     invMeasure μ A = μ A⁻¹ :=
   MeasureTheory.Measure.inv_apply μ A
 
-/-- The operation `μ ↦ invMeasure μ` is involutive. -/
+/-- **Theorem 8, Item 1** (`haar.tex:969-971`): the operation `μ ↦ invMeasure μ` is
+involutive. -/
 theorem invMeasure_involutive {G : Type*} [Group G] [MeasurableSpace G] [MeasurableInv G] :
     Function.Involutive (invMeasure (G := G)) :=
   MeasureTheory.Measure.inv_inv
 
-/-- Applying `invMeasure` twice returns the original measure `μ`. -/
+/-- **Theorem 8, Item 1** (`haar.tex:969-971`): applying `invMeasure` twice returns the original
+measure `μ`. -/
 @[simp, grind =]
 theorem invMeasure_invMeasure {G : Type*} [Group G] [MeasurableSpace G] [MeasurableInv G]
     (μ : Measure G) :
     invMeasure (invMeasure μ) = μ :=
   MeasureTheory.Measure.inv_inv μ
 
-/-- A measure `μ` is left-invariant if and only if its inverted measure `invMeasure μ` is
-right-invariant. -/
+/-- **Theorem 8, Item 2** (`haar.tex:969-972`): a measure `μ` is left-invariant if and only if its
+inverted measure `invMeasure μ` is right-invariant. -/
 theorem isMulRightInvariant_invMeasure_iff {G : Type*} [Group G] [MeasurableSpace G]
     [MeasurableMul G] [MeasurableInv G] (μ : Measure G) :
     (invMeasure μ).IsMulRightInvariant ↔ μ.IsMulLeftInvariant := by
@@ -782,15 +803,16 @@ theorem isMulRightInvariant_invMeasure_iff {G : Type*} [Group G] [MeasurableSpac
   · intro h
     exact @Measure.inv.instIsMulRightInvariant G _ _ _ _ μ h
 
-/-- A measure `μ` on a topological group is regular if and only if its inverted measure
-`invMeasure μ` is regular. -/
+/-- **Theorem 8, Item 3** (`haar.tex:969-973`): a measure `μ` on a topological group is regular if
+and only if its inverted measure `invMeasure μ` is regular. -/
 theorem regular_invMeasure_iff {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     [MeasurableSpace G] [BorelSpace G] (μ : Measure G) :
     (invMeasure μ).Regular ↔ μ.Regular :=
   MeasureTheory.regular_inv_iff
 
-/-- If `μ = haarMeasure K₀` is the left Haar measure on `G`, then `invMeasure (haarMeasure K₀)`
-is a right Haar measure on `G`: it is nonzero, regular, and right-invariant. -/
+/-- **Theorem 8 corollary** (`haar.tex:977-978`): if `μ = haarMeasure K₀` is the left Haar measure
+on `G`, then `invMeasure (haarMeasure K₀)` is a right Haar measure on `G`: it is nonzero, regular,
+and right-invariant. -/
 theorem invMeasure_haarMeasure_isRightHaar {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] (K₀ : PositiveCompacts G) :
     invMeasure (haarMeasure K₀) ≠ 0 ∧

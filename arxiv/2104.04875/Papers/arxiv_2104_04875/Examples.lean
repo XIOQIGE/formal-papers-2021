@@ -25,8 +25,7 @@ Introduction and Section 1 (`main.tex`, lines 140–159) of Ahmed Bouzalmat and 
 *A new characterization of prime Fermat's numbers* (`arXiv:2104.04875v1`), verifies explicit
 non-vacuity witnesses for all known prime Fermat numbers with $n \ge 2$ ($F_2 = 17$, $F_3 = 257$,
 $F_4 = 65537$), verifies the compositeness stopping test on $F_5 = 4294967297$, and proves the
-boundary counterexamples documented in `Papers/arxiv_2104_04875/README.md`
-(`## Formalization Notes`).
+boundary counterexamples documented in `README.md` (`## Formalization Notes`).
 
 ## Main declarations
 
@@ -55,7 +54,7 @@ boundary counterexamples documented in `Papers/arxiv_2104_04875/README.md`
 - `Papers.arxiv_2104_04875.not_unitU_pow_fermat_zero_modEq`,
   `Papers.arxiv_2104_04875.not_unitU_pow_fermat_one_modEq`,
   `Papers.arxiv_2104_04875.not_forall_fermat_prime_unitU_pow_modEq`: boundary counterexamples
-  at $n = 0$ and $n = 1$ and universal negation for `` (`main.tex:189–192`).
+  at $n = 0$ and $n = 1$ and universal negation for Lemma 1.2 (`main.tex:189–192`).
 - `Papers.arxiv_2104_04875.fermatNumber_zero_dvd_seqA_one`,
   `Papers.arxiv_2104_04875.not_exists_dvd_seqA_fermat_zero`,
   `Papers.arxiv_2104_04875.not_exists_dvd_seqA_bounds_fermat_zero`,
@@ -64,8 +63,8 @@ boundary counterexamples documented in `Papers/arxiv_2104_04875/README.md`
   `Papers.arxiv_2104_04875.not_exists_dvd_seqA_bounds_fermat_one`,
   `Papers.arxiv_2104_04875.not_forall_fermat_prime_exists_dvd_seqA`,
   `Papers.arxiv_2104_04875.not_forall_fermat_prime_exists_dvd_seqA_bounds`: boundary witnesses,
-  counterexamples at $n = 0$ and $n = 1$, and universal negations for ``
-  (`main.tex:209–216`) and `main.tex:266–271`.
+  counterexamples at $n = 0$ and $n = 1$, and universal negations for Theorem 2.3
+  (`main.tex:209–216`) and Lemma 3.5 (`main.tex:266–271`).
 - `Papers.arxiv_2104_04875.not_exists_int_mul_of_zsqrtdModEq`,
   `Papers.arxiv_2104_04875.not_forall_zsqrtdModEq_iff_exists_int_mul`: counterexample and
   universal negation showing that scalar-integer divisibility $\exists k \in \mathbb{Z},\,
@@ -80,7 +79,7 @@ boundary counterexamples documented in `Papers/arxiv_2104_04875/README.md`
   `not_prime_fermatNumber_five`.
 - `main.tex:180–185`: `not_exists_int_mul_of_zsqrtdModEq`,
   `not_forall_zsqrtdModEq_iff_exists_int_mul`.
-- `main.tex:189–204` (``): `unitU_pow_fermat_two_modEq`,
+- `main.tex:189–204` (Lemma 1.2): `unitU_pow_fermat_two_modEq`,
   `not_unitU_pow_fermat_zero_modEq`, `not_unitU_pow_fermat_one_modEq`,
   `not_forall_fermat_prime_unitU_pow_modEq`.
 - `main.tex:209–218, 266–271`: `fermatNumber_two_dvd_seqA_two`,
@@ -96,8 +95,8 @@ boundary counterexamples documented in `Papers/arxiv_2104_04875/README.md`
 ## Formalization notes
 
 Provides compiling Lean counterexamples and universal negations for the boundary discrepancies at
-$n = 0$ and $n = 1$ and the scalar-vs-ring congruence typo on `main.tex:180`; see
-`Papers/arxiv_2104_04875/README.md` (`## Formalization Notes`).
+$n = 0$ and $n = 1$ and the scalar-vs-ring congruence typo on `main.tex:180`; see `README.md`
+(`## Formalization Notes`).
 -/
 
 public section

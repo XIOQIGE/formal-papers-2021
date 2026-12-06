@@ -11,7 +11,9 @@ module
 -/
 
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
-public import Papers.arxiv_2101_00325.QuadraticIdentities
+public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import Mathlib.LinearAlgebra.Matrix.Symmetric
+import Papers.arxiv_2101_00325.QuadraticIdentities
 
 /-!
 # Two-Sided Quadratic-Form Evaluation in the Standard Polynomial Basis
@@ -70,11 +72,11 @@ Estimation with a Chebyshev Product Identity* (`arXiv:2101.00325`):
 ## Source correspondence
 
 * `ex_article.tex` (`arXiv:2101.00325`): Section 1 (one-sided
-  evaluation, line 69) and Section 2 and  (lines 80–97).
+  evaluation, line 69) and Section 2 and Algorithm 1 (lines 80–97).
 
 ## Formalization Notes
 
-* In  (lines 91–92 of `ex_article.tex`), the loop body prints
+* In Algorithm 1 (lines 91–92 of `ex_article.tex`), the loop body prints
   `z_j = A z_{i-1}` and `s = s + \alpha_{2j-1} z_{j-1}^T z_i` with loop index `j` misprinted as `i`;
   both refer to the loop variable `j` (`z_j = A z_{j-1}` and `z_{j-1}^T z_j`).
 -/

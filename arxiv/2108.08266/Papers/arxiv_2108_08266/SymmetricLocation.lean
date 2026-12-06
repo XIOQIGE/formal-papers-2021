@@ -61,7 +61,7 @@ for Differential Privacy* (`arXiv:2108.08266v1`):
 
 From `main.tex` (`arXiv:2108.08266v1`):
 
-- `\label{corol_sym}`, `\label{app.cor}` (lines 324–328, 699–713):
+- Corollary 1 & Appendix A.2 (lines 324–328, 699–713):
   `corol_sym_counterexample`, `corol_sym_repaired_of_tendsto_zero_l1_identifiable`,
   `tendsto_robhytEstimator_symmetricLocation_of_tendsto_zero`,
   `tendsto_robhytEstimator_symmetricLocation_of_atTop`,
@@ -69,8 +69,8 @@ From `main.tex` (`arXiv:2108.08266v1`):
 
 ## Formalization Notes
 
-In Appendix A.2 (`\label{app.cor}`, lines 702–711), the proof of `\label{corol_sym}` drops the
-absolute value from `|s_i(θ)|^3 / k` in `\label{app.prop}` (line 691) and claims that
+In Appendix A.2 (lines 702–711), the proof of Corollary 1 drops the
+absolute value from `|s_i(θ)|^3 / k` in Appendix A.1 (line 691) and claims that
 distributional symmetry of `s(θ; d_i)` makes the `L_2`-vs-RobHyt discrepancy `O_p(1 / (k_n √n))`
 so that `θ̂ →^P θ₀` whenever `k_n ≥ x_n` with `x_n → 0` and `√n x_n → ∞`. As `k_n → 0`, the
 rescaled objective `ρ_{k_n}(z) / k_n` converges uniformly to `|z|` rather than `z^2`, so `θ̂`

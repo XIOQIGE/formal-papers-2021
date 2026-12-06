@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2109.13422"
+  description: "Lean 4 formalization of \"Hat guessing number and guaranteed subgraphs\" (arXiv:2109.13422)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Hat guessing number and guaranteed subgraphs"
+    authors:
+      - "Peter Bradshaw"
+    id: "https://arxiv.org/abs/2109.13422"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2109.13422"
+    source_category: "arxiv"
+    arxiv: "2109.13422"
+    arxiv_version: "v2"
+    submitted_date: "2021-09-27"
+    updated_date: "2024-01-05"
+    note: "source_tarball_sha256=86c86b7b9b98309bb479765d47fa0e737ec26d9e30d915914b5d90ed1f1a7659"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

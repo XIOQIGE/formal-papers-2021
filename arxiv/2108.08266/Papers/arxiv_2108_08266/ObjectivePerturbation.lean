@@ -17,8 +17,11 @@ public import PaperLib.Statistics.LinearModel.MultipleOLS
 
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Topology.MetricSpace.ProperSpace
 
@@ -38,6 +41,7 @@ Statistics for Differential Privacy*, `arXiv:2108.08266v1`).
   `Papers.arxiv_2108_08266.areNeighboringDatabases_symm`,
   `Papers.arxiv_2108_08266.IsApproxDiffPrivate.mono`,
   `Papers.arxiv_2108_08266.IsPureDiffPrivate.isApproxDiffPrivate`,
+  `Papers.arxiv_2108_08266.isPureDiffPrivate_const`,
   `Papers.arxiv_2108_08266.localSensitivity_le_globalSensitivity`,
   `Papers.arxiv_2108_08266.empiricalMean`,
   `Papers.arxiv_2108_08266.globalSensitivity_empiricalMean_le`,
@@ -64,29 +68,34 @@ Statistics for Differential Privacy*, `arXiv:2108.08266v1`).
   `Papers.arxiv_2108_08266.isL2Estimator_linearScore_iff_eq_multipleOlsEstimate`,
   `Papers.arxiv_2108_08266.logisticLink`,
   `Papers.arxiv_2108_08266.logisticScore`,
-  `Papers.arxiv_2108_08266.logisticRegressionPerturbedSetup`:
+  `Papers.arxiv_2108_08266.logisticRegressionConvexRadius`,
+  `Papers.arxiv_2108_08266.convexOn_robhytLoss_logisticScore_closedBall`,
+  `Papers.arxiv_2108_08266.logisticRegressionPerturbedSetup`,
+  `Papers.arxiv_2108_08266.logisticRegressionClosedBallSetup`:
   concrete linear and logistic regression instantiations.
 
 ## Source correspondence
 
 From `main.tex` (`arXiv:2108.08266v1`):
 
-- `\label{sec.rob_dp_link}` (lines 189–200): `areNeighboringDatabases_refl`,
+- Section 2 (lines 189–200): `areNeighboringDatabases_refl`,
   `areNeighboringDatabases_symm`, `IsApproxDiffPrivate.mono`,
-  `IsPureDiffPrivate.isApproxDiffPrivate`, `localSensitivity_le_globalSensitivity`,
-  `globalSensitivity_empiricalMean_le`, `globalSensitivity_empiricalMean_robhytPsi_le`.
-- `\label{eq:contamination-model}` (lines 206–238, 273–276):
+  `IsPureDiffPrivate.isApproxDiffPrivate`, `isPureDiffPrivate_const`,
+  `localSensitivity_le_globalSensitivity`, `globalSensitivity_empiricalMean_le`,
+  `globalSensitivity_empiricalMean_robhytPsi_le`.
+- Equation (1) (lines 206–238, 273–276):
   `isProbabilityMeasure_contaminationModel`, `sensitivityCurveMeasure_eq`, `scalarMEstimatorIF`,
   `grossErrorSensitivity_scalarMEstimatorIF_robhyt_le`, `hasInfluenceFunction_linearFunctional`.
-- `\label{def_pert_mest}` & `\label{eq_pertmest}` & `\label{KiferAlgorithm}` (lines 353–397):
+- Definition 2, Equation (6), & Algorithm 1 (lines 353–397):
   `hasFDerivAt_robhytLoss_comp`, `norm_fderiv_robhytLoss_comp_le`,
   `hasFDerivAt_fderiv_robhytLoss_comp`, `norm_fderiv_fderiv_robhytLoss_comp_le`,
   `strongConvexOn_perturbedRobhytObjective`,
   `PerturbedMEstimationSetup.eq_of_isPerturbedMEstimator`,
   `PerturbedMEstimationSetup.existsUnique_isPerturbedMEstimator`.
-- `\label{sec.app_sim}` (lines 408–560): `linearScore`, `linearRegressionPerturbedSetup`,
+- Section 4 (lines 408–560): `linearScore`, `linearRegressionPerturbedSetup`,
   `isL2Estimator_linearScore_iff_eq_multipleOlsEstimate`, `logisticLink`, `logisticScore`,
-  `logisticRegressionPerturbedSetup`.
+  `logisticRegressionConvexRadius`, `convexOn_robhytLoss_logisticScore_closedBall`,
+  `logisticRegressionPerturbedSetup`, `logisticRegressionClosedBallSetup`.
 -/
 
 public section
@@ -114,28 +123,42 @@ theorem areNeighboringDatabases_symm {n : ℕ} {𝒟 : Type*} {D D' : Fin n → 
 /-- Monotonicity of `(ε, δ)`-differential privacy with respect to larger privacy budgets
 `ε ≤ ε'` and failure probabilities `δ ≤ δ'`. -/
 theorem IsApproxDiffPrivate.mono {n : ℕ} {𝒟 𝒴 : Type*} [MeasurableSpace 𝒴]
-    {ε ε' δ δ' : ℝ} {M : (Fin n → 𝒟) → PMF 𝒴}
+    {ε ε' δ δ' : ℝ} {M : (Fin n → 𝒟) → Measure 𝒴}
     (hM : IsApproxDiffPrivate ε δ M) (hε : ε ≤ ε') (hδ : δ ≤ δ') :
     IsApproxDiffPrivate ε' δ' M := by
   rw [isApproxDiffPrivate_iff] at hM ⊢
-  intro D D' hDD' S hS
+  refine ⟨hM.1, fun D D' hDD' S hS ↦ ?_⟩
   have h1 : ENNReal.ofReal (Real.exp ε) ≤ ENNReal.ofReal (Real.exp ε') :=
     ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr hε)
   have h2 : ENNReal.ofReal δ ≤ ENNReal.ofReal δ' := ENNReal.ofReal_le_ofReal hδ
   calc
-    (M D).toMeasure S ≤ ENNReal.ofReal (Real.exp ε) * (M D').toMeasure S + ENNReal.ofReal δ :=
-      hM D D' hDD' S hS
-    _ ≤ ENNReal.ofReal (Real.exp ε') * (M D').toMeasure S + ENNReal.ofReal δ' :=
+    M D S ≤ ENNReal.ofReal (Real.exp ε) * M D' S + ENNReal.ofReal δ :=
+      hM.2 D D' hDD' S hS
+    _ ≤ ENNReal.ofReal (Real.exp ε') * M D' S + ENNReal.ofReal δ' :=
       add_le_add (mul_le_mul_of_nonneg_right h1 zero_le) h2
 
 /-- Any pure `ε`-differentially private mechanism is `(ε, δ)`-differentially private for every
 `δ ≥ 0`. -/
 theorem IsPureDiffPrivate.isApproxDiffPrivate {n : ℕ} {𝒟 𝒴 : Type*} [MeasurableSpace 𝒴]
-    {ε : ℝ} {M : (Fin n → 𝒟) → PMF 𝒴}
+    {ε : ℝ} {M : (Fin n → 𝒟) → Measure 𝒴}
     (hM : IsPureDiffPrivate ε M) {δ : ℝ} (hδ : 0 ≤ δ) :
     IsApproxDiffPrivate ε δ M := by
   rw [isPureDiffPrivate_def] at hM
   exact hM.mono le_rfl hδ
+
+/-- Any data-independent probability measure `μ : Measure 𝒴` (discrete or continuous) defines a
+pure `ε`-differentially private mechanism for every `ε ≥ 0`. -/
+theorem isPureDiffPrivate_const {n : ℕ} {𝒟 𝒴 : Type*} [MeasurableSpace 𝒴]
+    (μ : Measure 𝒴) [IsProbabilityMeasure μ] {ε : ℝ} (hε : 0 ≤ ε) :
+    IsPureDiffPrivate ε (fun _ : Fin n → 𝒟 ↦ μ) := by
+  rw [isPureDiffPrivate_def, isApproxDiffPrivate_iff]
+  refine ⟨fun _ ↦ inferInstance, fun _ _ _ S _ ↦ ?_⟩
+  have h1 : (1 : ℝ≥0∞) ≤ ENNReal.ofReal (Real.exp ε) := by
+    simpa using ENNReal.ofReal_le_ofReal (Real.one_le_exp hε)
+  calc
+    μ S = 1 * μ S + ENNReal.ofReal 0 := by simp
+    _ ≤ ENNReal.ofReal (Real.exp ε) * μ S + ENNReal.ofReal 0 :=
+      add_le_add (mul_le_mul_of_nonneg_right h1 zero_le) le_rfl
 
 /-- Nonnegativity of local sensitivity at any reference dataset. -/
 theorem localSensitivity_nonneg {n : ℕ} {𝒟 E : Type*} [SeminormedAddCommGroup E]
@@ -940,17 +963,240 @@ theorem norm_fderiv_fderiv_robhytLoss_logisticScore_le {p : ℕ} {k R : ℝ} (hk
           (mul_le_mul_of_nonneg_left hD2s hk.le)
     _ = (1 / 8 + k / 4) * R ^ 2 := by ring
 
-/-- Concrete `PerturbedMEstimationSetup` instantiation for logistic regression on any nonempty
-convex domain `Θ` where each component loss `β ↦ ρ_k(y - η(⟪x, β⟫))` is convex, with covariate
-bound `‖x‖ ≤ R` (`R > 0`), gradient bound `ξ_k = (k / 4) * R`, and Hessian bound
-`λ_k = (1 / 8 + k / 4) * R^2` (Section 4.2). -/
+/-- Explicit radius `r > 0` around the origin on which every binary-response (`y ∈ {0, 1}`)
+logistic RobHyt loss `β ↦ ρ_k(y - η(⟪x, β⟫))` with `‖x‖ ≤ R` is convex. -/
+noncomputable def logisticRegressionConvexRadius (R k : ℝ) : ℝ :=
+  min (1 / R) ((4 / (k * R)) * (Real.cosh (2 / k))⁻¹ ^ 2 *
+    (logisticLink 1 * (1 - logisticLink 1)))
+
+/-- Unfolding lemma for `logisticRegressionConvexRadius`. -/
+theorem logisticRegressionConvexRadius_def (R k : ℝ) :
+    logisticRegressionConvexRadius R k =
+      min (1 / R) ((4 / (k * R)) * (Real.cosh (2 / k))⁻¹ ^ 2 *
+        (logisticLink 1 * (1 - logisticLink 1))) := by rfl
+
+/-- Positivity of `logisticRegressionConvexRadius R k` for `R > 0` and `k > 0`. -/
+theorem logisticRegressionConvexRadius_pos {R k : ℝ} (hR : 0 < R) (hk : 0 < k) :
+    0 < logisticRegressionConvexRadius R k := by
+  rw [logisticRegressionConvexRadius_def]
+  refine lt_min (by positivity) ?_
+  have h1 : 0 < logisticLink 1 * (1 - logisticLink 1) :=
+    mul_pos (logisticLink_pos 1) (sub_pos.mpr (logisticLink_lt_one 1))
+  have h2 : 0 < (Real.cosh (2 / k))⁻¹ ^ 2 := sq_pos_of_pos (inv_pos.mpr (Real.cosh_pos _))
+  positivity
+
+private lemma logisticLink_neg (t : ℝ) : logisticLink (-t) = 1 - logisticLink t := by
+  rw [logisticLink_def, logisticLink_def, Real.exp_neg]
+  have hexp : 0 < Real.exp t := Real.exp_pos t
+  field_simp
+  ring
+
+private lemma strictMono_logisticLink : StrictMono logisticLink := by
+  refine strictMono_of_deriv_pos fun t ↦ ?_
+  rw [(hasDerivAt_logisticLink t).deriv]
+  exact mul_pos (logisticLink_pos t) (sub_pos.mpr (logisticLink_lt_one t))
+
+private lemma abs_one_sub_two_mul_logisticLink_le (t : ℝ) :
+    |1 - 2 * logisticLink t| ≤ (1 / 2) * |t| := by
+  let h : ℝ → ℝ := fun u ↦ 1 - 2 * logisticLink u
+  have hh0 : h 0 = 0 := by
+    simp only [h, logisticLink_def, Real.exp_zero]
+    norm_num
+  have hh_deriv : ∀ u : ℝ, HasDerivAt h (-2 * deriv logisticLink u) u := by
+    intro u
+    have hu : HasDerivAt logisticLink (deriv logisticLink u) u := by
+      rw [(hasDerivAt_logisticLink u).deriv]
+      exact hasDerivAt_logisticLink u
+    have hc := (hu.const_mul 2).const_sub 1
+    simpa [h, neg_mul] using hc
+  have hh_bound : ∀ u ∈ convexHull ℝ ({0, t} : Set ℝ),
+      ‖-2 * deriv logisticLink u‖ ≤ (1 / 2 : ℝ) := by
+    intro u _
+    rw [Real.norm_eq_abs, abs_mul, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+    linarith [abs_deriv_logisticLink_le u]
+  have hmvt := convex_segment 0 t |>.norm_image_sub_le_of_norm_deriv_le
+    (fun u _ ↦ (hh_deriv u).differentiableAt)
+    (fun u hu ↦ by
+      rw [(hh_deriv u).deriv]
+      exact hh_bound u (by simpa [segment_eq_image'] using hu))
+    (right_mem_segment ℝ 0 t) (left_mem_segment ℝ 0 t)
+  rw [hh0, zero_sub, zero_sub, norm_neg, norm_neg, Real.norm_eq_abs, Real.norm_eq_abs] at hmvt
+  exact hmvt
+
+private lemma convexOn_robhytLoss_logisticLink_Icc {k y : ℝ} (hk : 0 < k)
+    (hy : y = 0 ∨ y = 1) :
+    ConvexOn ℝ (Set.Icc (-min 1 ((4 / k) * (Real.cosh (2 / k))⁻¹ ^ 2 *
+        (logisticLink 1 * (1 - logisticLink 1))))
+      (min 1 ((4 / k) * (Real.cosh (2 / k))⁻¹ ^ 2 *
+        (logisticLink 1 * (1 - logisticLink 1)))))
+      (fun t ↦ robhytLoss k (y - logisticLink t)) := by
+  set M : ℝ := min 1 ((4 / k) * (Real.cosh (2 / k))⁻¹ ^ 2 *
+    (logisticLink 1 * (1 - logisticLink 1)))
+  have hM_nonneg : 0 ≤ M := by
+    have h1 : 0 < logisticLink 1 * (1 - logisticLink 1) :=
+      mul_pos (logisticLink_pos 1) (sub_pos.mpr (logisticLink_lt_one 1))
+    have h2 : 0 < (Real.cosh (2 / k))⁻¹ ^ 2 := sq_pos_of_pos (inv_pos.mpr (Real.cosh_pos _))
+    exact le_min zero_le_one (by positivity)
+  let f : ℝ → ℝ := fun t ↦ robhytLoss k (y - logisticLink t)
+  let f' : ℝ → ℝ := fun t ↦
+    -robhytPsi k (y - logisticLink t) * (logisticLink t * (1 - logisticLink t))
+  let f'' : ℝ → ℝ := fun t ↦
+    logisticLink t * (1 - logisticLink t) *
+      (robhytSecondDeriv k (y - logisticLink t) * (logisticLink t * (1 - logisticLink t)) -
+        robhytPsi k (y - logisticLink t) * (1 - 2 * logisticLink t))
+  have hf_cont : Continuous f := by
+    have hlink_cont : Continuous logisticLink :=
+      continuous_iff_continuousAt.mpr fun t ↦ (hasDerivAt_logisticLink t).continuousAt
+    exact (differentiable_robhytLoss hk.ne').continuous.comp (continuous_const.sub hlink_cont)
+  have hf'_deriv : ∀ t : ℝ, HasDerivAt f (f' t) t := by
+    intro t
+    have hsub := (hasDerivAt_logisticLink t).const_sub y
+    have hcomp := (hasDerivAt_robhytLoss hk.ne' (y - logisticLink t)).comp t hsub
+    have hval : robhytPsi k (y - logisticLink t) *
+        -(logisticLink t * (1 - logisticLink t)) = f' t := by
+      dsimp [f']
+      ring
+    rwa [hval] at hcomp
+  have hf''_deriv : ∀ t : ℝ, HasDerivAt f' (f'' t) t := by
+    intro t
+    have hsub := (hasDerivAt_logisticLink t).const_sub y
+    have hpsi : HasDerivAt (fun u ↦ -robhytPsi k (y - logisticLink u))
+        (robhytSecondDeriv k (y - logisticLink t) * (logisticLink t * (1 - logisticLink t))) t := by
+      have h1 := ((hasDerivAt_robhytPsi hk.ne' (y - logisticLink t)).comp t hsub).neg
+      have h1val : -(robhytSecondDeriv k (y - logisticLink t) *
+          -(logisticLink t * (1 - logisticLink t))) =
+          robhytSecondDeriv k (y - logisticLink t) *
+            (logisticLink t * (1 - logisticLink t)) := by
+        ring
+      rwa [h1val] at h1
+    have hderiv_fun : HasDerivAt (fun u ↦ logisticLink u * (1 - logisticLink u))
+        (logisticLink t * (1 - logisticLink t) * (1 - 2 * logisticLink t)) t := by
+      have hd := hasDerivAt_deriv_logisticLink t
+      have hfun : deriv logisticLink = fun u ↦ logisticLink u * (1 - logisticLink u) :=
+        funext fun u ↦ (hasDerivAt_logisticLink u).deriv
+      rwa [hfun] at hd
+    have hmul := hpsi.mul hderiv_fun
+    have hval : robhytSecondDeriv k (y - logisticLink t) * (logisticLink t * (1 - logisticLink t)) *
+          (logisticLink t * (1 - logisticLink t)) +
+        (-robhytPsi k (y - logisticLink t)) *
+          (logisticLink t * (1 - logisticLink t) * (1 - 2 * logisticLink t)) = f'' t := by
+      dsimp [f'']
+      ring
+    rwa [hval] at hmul
+  refine convexOn_of_hasDerivWithinAt2_nonneg (convex_Icc (-M) M) hf_cont.continuousOn
+    (fun t _ ↦ (hf'_deriv t).hasDerivWithinAt)
+    (fun t _ ↦ (hf''_deriv t).hasDerivWithinAt)
+    (fun t ht ↦ ?_)
+  have ht_icc := interior_subset ht
+  have ht_abs : |t| ≤ M := abs_le.mpr ⟨ht_icc.1, ht_icc.2⟩
+  have ht_one : |t| ≤ 1 := ht_abs.trans (min_le_left _ _)
+  have ht_rad : |t| ≤ (4 / k) * (Real.cosh (2 / k))⁻¹ ^ 2 *
+      (logisticLink 1 * (1 - logisticLink 1)) :=
+    ht_abs.trans (min_le_right _ _)
+  have h_pos_link : 0 < logisticLink t * (1 - logisticLink t) :=
+    mul_pos (logisticLink_pos t) (sub_pos.mpr (logisticLink_lt_one t))
+  have ht_ge : -1 ≤ t := (abs_le.mp ht_one).1
+  have ht_le : t ≤ 1 := (abs_le.mp ht_one).2
+  have hlink_lo : 1 - logisticLink 1 ≤ logisticLink t := by
+    rw [← logisticLink_neg 1]
+    exact strictMono_logisticLink.monotone ht_ge
+  have hlink_hi : logisticLink t ≤ logisticLink 1 :=
+    strictMono_logisticLink.monotone ht_le
+  have hquad_lb : logisticLink 1 * (1 - logisticLink 1) ≤
+      logisticLink t * (1 - logisticLink t) := by
+    nlinarith
+  have hy_abs : |y - logisticLink t| ≤ 1 := by
+    have hp0 := logisticLink_pos t
+    have hp1 := logisticLink_lt_one t
+    rcases hy with rfl | rfl
+    · rw [zero_sub, abs_neg, abs_of_pos hp0]
+      exact hp1.le
+    · rw [abs_of_pos (sub_pos.mpr hp1)]
+      linarith
+  have hcosh_le : Real.cosh ((2 / k) * (y - logisticLink t)) ≤ Real.cosh (2 / k) := by
+    rw [Real.cosh_le_cosh, abs_mul, abs_of_pos (by positivity : 0 < 2 / k)]
+    exact mul_le_of_le_one_right (by positivity) hy_abs
+  have h2deriv_lb : 2 * (Real.cosh (2 / k))⁻¹ ^ 2 ≤
+      robhytSecondDeriv k (y - logisticLink t) := by
+    rw [robhytSecondDeriv_def]
+    have hinv : (Real.cosh (2 / k))⁻¹ ≤ (Real.cosh ((2 / k) * (y - logisticLink t)))⁻¹ :=
+      inv_anti₀ (Real.cosh_pos _) hcosh_le
+    have hsq : (Real.cosh (2 / k))⁻¹ ^ 2 ≤ (Real.cosh ((2 / k) * (y - logisticLink t)))⁻¹ ^ 2 :=
+      pow_le_pow_left₀ (inv_nonneg.mpr (Real.cosh_pos _).le) hinv 2
+    linarith
+  have hterm1 : 2 * (Real.cosh (2 / k))⁻¹ ^ 2 * (logisticLink 1 * (1 - logisticLink 1)) ≤
+      robhytSecondDeriv k (y - logisticLink t) * (logisticLink t * (1 - logisticLink t)) := by
+    refine mul_le_mul h2deriv_lb hquad_lb ?_ ?_
+    · exact (mul_pos (logisticLink_pos 1) (sub_pos.mpr (logisticLink_lt_one 1))).le
+    · exact (robhytSecondDeriv_pos k _).le
+  have hterm2 : |robhytPsi k (y - logisticLink t) * (1 - 2 * logisticLink t)| ≤
+      2 * (Real.cosh (2 / k))⁻¹ ^ 2 * (logisticLink 1 * (1 - logisticLink 1)) := by
+    rw [abs_mul]
+    calc
+      |robhytPsi k (y - logisticLink t)| * |1 - 2 * logisticLink t|
+          ≤ k * ((1 / 2) * |t|) :=
+            mul_le_mul (abs_robhytPsi_le hk.le _) (abs_one_sub_two_mul_logisticLink_le t)
+              (abs_nonneg _) hk.le
+      _ = (k / 2) * |t| := by ring
+      _ ≤ (k / 2) * ((4 / k) * (Real.cosh (2 / k))⁻¹ ^ 2 *
+            (logisticLink 1 * (1 - logisticLink 1))) :=
+          mul_le_mul_of_nonneg_left ht_rad (by positivity)
+      _ = 2 * (Real.cosh (2 / k))⁻¹ ^ 2 * (logisticLink 1 * (1 - logisticLink 1)) := by
+          field_simp [hk.ne']
+          ring
+  have hbrack : 0 ≤ robhytSecondDeriv k (y - logisticLink t) *
+        (logisticLink t * (1 - logisticLink t)) -
+      robhytPsi k (y - logisticLink t) * (1 - 2 * logisticLink t) := by
+    linarith [(abs_le.mp hterm2).2]
+  exact mul_nonneg h_pos_link.le hbrack
+
+/-- Local convexity of the logistic RobHyt loss `β ↦ ρ_k(y - η(⟪x, β⟫))` on the closed ball
+`closedBall 0 (logisticRegressionConvexRadius R k)` for every `R > 0`, `k > 0`, bounded covariates
+`‖x‖ ≤ R`, and binary responses `y ∈ {0, 1}` (Section 4.2). -/
+theorem convexOn_robhytLoss_logisticScore_closedBall {p : ℕ} {R k : ℝ}
+    (hR : 0 < R) (hk : 0 < k) {d : EuclideanSpace ℝ (Fin p) × ℝ}
+    (hx : ‖d.1‖ ≤ R) (hy : d.2 = 0 ∨ d.2 = 1) :
+    ConvexOn ℝ (Metric.closedBall (0 : EuclideanSpace ℝ (Fin p))
+        (logisticRegressionConvexRadius R k))
+      (fun β ↦ robhytLoss k (logisticScore β d)) := by
+  set r := logisticRegressionConvexRadius R k
+  set M := min 1 ((4 / k) * (Real.cosh (2 / k))⁻¹ ^ 2 *
+    (logisticLink 1 * (1 - logisticLink 1)))
+  have hconv_1d := convexOn_robhytLoss_logisticLink_Icc hk hy
+  refine ⟨convex_closedBall 0 r, fun β₁ hβ₁ β₂ hβ₂ a b ha hb hab ↦ ?_⟩
+  have hR_mul : R * r = M := by
+    rw [show r = logisticRegressionConvexRadius R k by rfl, logisticRegressionConvexRadius_def,
+      mul_min_of_nonneg _ _ hR.le]
+    congr 1
+    · field_simp [hR.ne']
+    · field_simp [hR.ne', hk.ne']
+  have hmem : ∀ β ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin p)) r,
+      inner ℝ d.1 β ∈ Set.Icc (-M) M := by
+    intro β hβ
+    have hnorm : ‖β‖ ≤ r := by simpa [Metric.mem_closedBall, dist_zero_right] using hβ
+    have habs : |inner ℝ d.1 β| ≤ M := calc
+      |inner ℝ d.1 β| ≤ ‖d.1‖ * ‖β‖ := abs_real_inner_le_norm d.1 β
+      _ ≤ R * r := mul_le_mul hx hnorm (norm_nonneg β) hR.le
+      _ = M := hR_mul
+    exact abs_le.mp habs
+  have hlin : inner ℝ d.1 (a • β₁ + b • β₂) =
+      a * inner ℝ d.1 β₁ + b * inner ℝ d.1 β₂ := by
+    rw [inner_add_right, real_inner_smul_right, real_inner_smul_right]
+  simp only [logisticScore_apply, smul_eq_mul]
+  rw [hlin]
+  exact hconv_1d.2 (hmem β₁ hβ₁) (hmem β₂ hβ₂) ha hb hab
+
+/-- Concrete `PerturbedMEstimationSetup` instantiation for binary-response logistic regression
+(`y ∈ {0, 1}`) on any nonempty convex domain `Θ` where each component loss `β ↦ ρ_k(y - η(⟪x, β⟫))`
+is convex, with covariate bound `‖x‖ ≤ R` (`R > 0`), gradient bound `ξ_k = (k / 4) * R`, and Hessian
+bound `λ_k = (1 / 8 + k / 4) * R^2` (Section 4.2). -/
 noncomputable def logisticRegressionPerturbedSetup (p : ℕ) {R eps k : ℝ}
     (hR : 0 < R) (heps : 0 < eps) (hk : 0 < k)
     (Θ_set : Set (EuclideanSpace ℝ (Fin p))) (hΘ : Convex ℝ Θ_set) (hΘ_ne : Θ_set.Nonempty)
-    (hconv : ∀ d : {d : EuclideanSpace ℝ (Fin p) × ℝ // ‖d.1‖ ≤ R},
+    (hconv : ∀ d : {d : EuclideanSpace ℝ (Fin p) × ℝ // ‖d.1‖ ≤ R ∧ (d.2 = 0 ∨ d.2 = 1)},
       ConvexOn ℝ Θ_set (fun β ↦ robhytLoss k (logisticScore β d.1))) :
     PerturbedMEstimationSetup (EuclideanSpace ℝ (Fin p))
-      {d : EuclideanSpace ℝ (Fin p) × ℝ // ‖d.1‖ ≤ R} where
+      {d : EuclideanSpace ℝ (Fin p) × ℝ // ‖d.1‖ ≤ R ∧ (d.2 = 0 ∨ d.2 = 1)} where
   eps := eps
   k := k
   domain := Θ_set
@@ -964,7 +1210,78 @@ noncomputable def logisticRegressionPerturbedSetup (p : ℕ) {R eps k : ℝ}
   loss_convex := hconv
   xiK_pos := by positivity
   lamK_pos := by positivity
-  grad_bound := fun d β _ ↦ norm_fderiv_robhytLoss_logisticScore_le hk d.2 β
-  hess_bound := fun d β _ ↦ norm_fderiv_fderiv_robhytLoss_logisticScore_le hk d.2 β
+  grad_bound := fun d β _ ↦ norm_fderiv_robhytLoss_logisticScore_le hk d.2.1 β
+  hess_bound := fun d β _ ↦ norm_fderiv_fderiv_robhytLoss_logisticScore_le hk d.2.1 β
+
+/-- Unconditional `PerturbedMEstimationSetup` instantiation for binary-response logistic regression
+on the non-singleton closed ball `closedBall 0 (logisticRegressionConvexRadius R k)` for every
+`p : ℕ`, `R > 0`, `ε > 0`, and `k > 0` (Section 4.2). -/
+noncomputable def logisticRegressionClosedBallSetup (p : ℕ) {R eps k : ℝ}
+    (hR : 0 < R) (heps : 0 < eps) (hk : 0 < k) :
+    PerturbedMEstimationSetup (EuclideanSpace ℝ (Fin p))
+      {d : EuclideanSpace ℝ (Fin p) × ℝ // ‖d.1‖ ≤ R ∧ (d.2 = 0 ∨ d.2 = 1)} :=
+  logisticRegressionPerturbedSetup p hR heps hk
+    (Metric.closedBall (0 : EuclideanSpace ℝ (Fin p)) (logisticRegressionConvexRadius R k))
+    (convex_closedBall 0 _)
+    ⟨0, Metric.mem_closedBall_self (logisticRegressionConvexRadius_pos hR hk).le⟩
+    (fun d ↦ convexOn_robhytLoss_logisticScore_closedBall hR hk d.2.1 d.2.2)
+
+/-- Unfolding lemma for `logisticRegressionClosedBallSetup`. -/
+theorem logisticRegressionClosedBallSetup_def (p : ℕ) {R eps k : ℝ}
+    (hR : 0 < R) (heps : 0 < eps) (hk : 0 < k) :
+    logisticRegressionClosedBallSetup p hR heps hk =
+      logisticRegressionPerturbedSetup p hR heps hk
+        (Metric.closedBall (0 : EuclideanSpace ℝ (Fin p)) (logisticRegressionConvexRadius R k))
+        (convex_closedBall 0 _)
+        ⟨0, Metric.mem_closedBall_self (logisticRegressionConvexRadius_pos hR hk).le⟩
+        (fun d ↦ convexOn_robhytLoss_logisticScore_closedBall hR hk d.2.1 d.2.2) := by
+  rfl
+
+/-- Non-vacuity witness for `logisticRegressionClosedBallSetup` (and
+`logisticRegressionPerturbedSetup`): for every dimension `p ≥ 1`, `R > 0`, `ε > 0`, `k > 0`,
+sample size `n ≥ 1`, perturbation vector `b_k`, and binary-response dataset `d`, the closed-ball
+domain contains two distinct points and admits a unique Perturbed M-Estimator `θ̂_DP`. -/
+theorem logisticRegressionClosedBallSetup_nonvacuous {p : ℕ} (hp : 1 ≤ p) {R eps k : ℝ}
+    (hR : 0 < R) (heps : 0 < eps) (hk : 0 < k) {n : ℕ} (hn : 1 ≤ n)
+    (b_k : EuclideanSpace ℝ (Fin p))
+    (d : Fin n → {d : EuclideanSpace ℝ (Fin p) × ℝ // ‖d.1‖ ≤ R ∧ (d.2 = 0 ∨ d.2 = 1)}) :
+    (∃ β₁ ∈ (logisticRegressionClosedBallSetup p hR heps hk).domain,
+        ∃ β₂ ∈ (logisticRegressionClosedBallSetup p hR heps hk).domain, β₁ ≠ β₂) ∧
+      (∃! θ_dp : EuclideanSpace ℝ (Fin p),
+        IsPerturbedMEstimator (logisticRegressionClosedBallSetup p hR heps hk).domain k
+          (opmDelta eps ((1 / 8 + k / 4) * R ^ 2)) b_k (fun β obs ↦ logisticScore β obs.1)
+          d θ_dp) := by
+  have hr : 0 < logisticRegressionConvexRadius R k := logisticRegressionConvexRadius_pos hR hk
+  let e₀ : EuclideanSpace ℝ (Fin p) :=
+    WithLp.toLp 2 (fun i : Fin p ↦ if i.1 = 0 then (1 : ℝ) else 0)
+  have he₀_norm : ‖e₀‖ = 1 := by
+    have hsq : ∑ i : Fin p, ‖if i.1 = 0 then (1 : ℝ) else 0‖ ^ 2 = 1 := by
+      rw [Finset.sum_eq_single (⟨0, hp⟩ : Fin p)]
+      · simp
+      · intro j _ hj
+        have hj0 : j.1 ≠ 0 := fun h ↦ hj (Fin.ext h)
+        simp [hj0]
+      · simp
+    rw [EuclideanSpace.norm_eq]
+    simpa [e₀] using congrArg Real.sqrt hsq
+  let β₂ : EuclideanSpace ℝ (Fin p) := (logisticRegressionConvexRadius R k) • e₀
+  have hβ₂_mem : β₂ ∈ (logisticRegressionClosedBallSetup p hR heps hk).domain := by
+    change β₂ ∈ Metric.closedBall 0 (logisticRegressionConvexRadius R k)
+    rw [Metric.mem_closedBall, dist_zero_right, norm_smul, Real.norm_of_nonneg hr.le, he₀_norm,
+      mul_one]
+  have hβ₂_ne : (0 : EuclideanSpace ℝ (Fin p)) ≠ β₂ := by
+    intro heq
+    have hnorm := congrArg norm heq
+    rw [norm_zero, norm_smul, Real.norm_of_nonneg hr.le, he₀_norm, mul_one] at hnorm
+    exact hr.ne hnorm
+  refine ⟨⟨0, Metric.mem_closedBall_self hr.le, β₂, hβ₂_mem, hβ₂_ne⟩, ?_⟩
+  have hcont : ∀ i : Fin n,
+      Continuous (fun β ↦ (logisticRegressionClosedBallSetup p hR heps hk).score β (d i)) := by
+    intro i
+    have hlink_cont : Continuous logisticLink :=
+      continuous_iff_continuousAt.mpr fun t ↦ (hasDerivAt_logisticLink t).continuousAt
+    exact continuous_const.sub (hlink_cont.comp ((innerSL ℝ (d i).1.1).continuous))
+  exact (logisticRegressionClosedBallSetup p hR heps hk).existsUnique_isPerturbedMEstimator
+    Metric.isClosed_closedBall hn b_k d hcont
 
 end Papers.arxiv_2108_08266

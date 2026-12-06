@@ -53,8 +53,8 @@ Investigation of Robust Statistics for Differential Privacy*, `arXiv:2108.08266v
 
 ### 2. Additional Regularity Hypotheses for Proposition 1 (Section 3.1 & Appendix A.1)
 
-- **Compiled Location**: Section 3.1, Proposition 1 (lines 313–319) and Appendix A.1
-  (lines 663–697) of `main.tex` (`arXiv:2108.08266v1`).
+- **Compiled Location**: Section 3.1, Proposition 1 (lines 316–320) and Appendix A.1
+  (lines 649–697) of `main.tex` (`arXiv:2108.08266v1`).
 - **Note**: Direct Newey–McFadden consistency under Assumptions (A1)–(A4) is formalized in
   `Papers.arxiv_2108_08266.tendsto_robhytEstimator_of_assumptions`. In Proposition 1, deriving
   uniform convergence in probability (Assumption (A4)) from Assumptions (A1)–(A3) together with
@@ -79,17 +79,22 @@ Investigation of Robust Statistics for Differential Privacy*, `arXiv:2108.08266v
 
 ### 4. Convexity Hypothesis for Logistic Regression in Algorithm 1 (Section 4.2 & Remark 3)
 
-- **Compiled Location**: Section 4, Remark 3 (lines 423–425) and Section 4.2 (lines 534–552) of
+- **Compiled Location**: Section 4, Remark 3 (lines 404–406) and Section 4.2 (lines 537–560) of
   `main.tex` (`arXiv:2108.08266v1`).
 - **Note**: In `Papers/arxiv_2108_08266/ObjectivePerturbation.lean`, the gradient and Hessian
   operator-norm sensitivity bounds for the logistic RobHyt loss
   (`norm_fderiv_robhytLoss_logisticScore_le` and `norm_fderiv_fderiv_robhytLoss_logisticScore_le`)
   hold unconditionally for bounded covariates `‖x‖ ≤ R`. However, because `logisticScore` is
   nonlinear in the regression parameter `β`, the composite loss `β ↦ ρ_k(y - η(x^T β))` is not
-  convex on `Set.univ` for unrestricted responses `y`. Accordingly,
-  `Papers.arxiv_2108_08266.logisticRegressionPerturbedSetup` makes Algorithm 1's component-loss
-  convexity requirement explicit via the hypothesis `hconv` over `{d // ‖d.1‖ ≤ R}`, consistent
-  with the optimization-convergence caveat noted in Remark 3.
+  globally convex on `ℝ^p` even for binary responses `y ∈ {0, 1}`. Accordingly,
+  `Papers.arxiv_2108_08266.logisticRegressionPerturbedSetup` restricts responses to binary values
+  `y ∈ {0, 1}` (`{d : EuclideanSpace ℝ (Fin p) × ℝ // ‖d.1‖ ≤ R ∧ (d.2 = 0 ∨ d.2 = 1)}`) as in
+  Section 4.2 (lines 545–549) and makes component-loss convexity on `Θ_set` explicit via `hconv`,
+  consistent with the optimization-convergence caveat noted in Remark 3. Local convexity is proved
+  unconditionally on `closedBall 0 (logisticRegressionConvexRadius R k)` in
+  `convexOn_robhytLoss_logisticScore_closedBall`, yielding the non-singleton instantiation
+  `logisticRegressionClosedBallSetup` and non-vacuity witness
+  `logisticRegressionClosedBallSetup_nonvacuous`.
 
 ## Source & Attribution
 
@@ -131,9 +136,8 @@ instantiations in Sections 2–4 and Appendix A of `arXiv:2108.08266v1` are form
 
 | Module | Source Coverage | Key Declarations |
 |:--- |:--- |:--- |
-| [`Papers.arxiv_2108_08266`](Papers/arxiv_2108_08266/) | Top-level export | Re-exports all five leaf modules below |
 | [`Defs.lean`](Papers/arxiv_2108_08266/Defs.lean) | Sections 2, 3.1, 3.2; Definitions 1–2; Algorithm 1 | `AreNeighboringDatabases`, `IsApproxDiffPrivate`, `IsPureDiffPrivate`, `globalSensitivity`, `localSensitivity`, `contaminationModel`, `HasInfluenceFunction`, `grossErrorSensitivity`, `robhytLoss`, `robhytPsi`, `robhytSecondDeriv`, `robhytThirdDeriv`, `IsRobhytEstimator`, `perturbedRobhytObjective`, `IsPerturbedMEstimator`, `PerturbedMEstimationSetup` |
 | [`RobHytCalculus.lean`](Papers/arxiv_2108_08266/RobHytCalculus.lean) | Section 3.1 (Definition 1, Remark 1) & Appendix A.1 | `hasDerivAt_robhytLoss`, `hasDerivAt_robhytPsi`, `hasDerivAt_robhytSecondDeriv`, `contDiff_robhytLoss`, `abs_robhytPsi_lt`, `robhytSecondDeriv_pos`, `robhytSecondDeriv_le_two`, `abs_robhytThirdDeriv_le_six`, `strictConvexOn_robhytLoss`, `sq_sub_robhytLoss_nonneg`, `sq_sub_robhytLoss_le_cube`, `robhytLoss_le_linear`, `linear_sub_log_le_robhytLoss`, `tendsto_robhytLoss_atTop`, `tendsto_robhytLoss_div_nhdsGT_zero` |
 | [`Consistency.lean`](Papers/arxiv_2108_08266/Consistency.lean) | Section 3.1 (Assumptions A1–A4, Proposition 1) & Appendix A.1 | `populationL2Risk`, `populationRobhytRisk`, `populationL1Risk`, `HasUniformCriterionConvergence`, `HasUniformRiskConvergence`, `isWellSeparatedMaximizer_neg_populationL2Risk`, `tendsto_robhytEstimator_of_assumptions`, `abs_robhytEmpiricalRisk_sub_l2EmpiricalRisk_le`, `prop_consistency_of_uniformL2_and_cubicBound`, `prop_consistency_of_iid` |
 | [`SymmetricLocation.lean`](Papers/arxiv_2108_08266/SymmetricLocation.lean) | Section 3.1 (Corollary 1) & Appendix A.2 | `ceScore`, `ceDataMeasure`, `ceRateSeq`, `corol_sym_counterexample`, `l1EmpiricalRisk`, `abs_robhytEmpiricalRisk_div_sub_l1EmpiricalRisk_le`, `corol_sym_repaired_of_tendsto_zero_l1_identifiable`, `tendsto_robhytEstimator_symmetricLocation_of_tendsto_zero`, `populationRobhytRisk_symmetricLocation_lt`, `tendsto_robhytEstimator_symmetricLocation_of_atTop`, `gaussianLocation_consistency_witness` |
-| [`ObjectivePerturbation.lean`](Papers/arxiv_2108_08266/ObjectivePerturbation.lean) | Sections 2, 3.2 (Algorithm 1), & 4 | `localSensitivity_le_globalSensitivity`, `globalSensitivity_empiricalMean_le`, `globalSensitivity_empiricalMean_robhytPsi_le`, `scalarMEstimatorIF`, `grossErrorSensitivity_scalarMEstimatorIF_robhyt_le`, `norm_fderiv_robhytLoss_comp_le`, `norm_fderiv_fderiv_robhytLoss_comp_le`, `strongConvexOn_perturbedRobhytObjective`, `PerturbedMEstimationSetup.existsUnique_isPerturbedMEstimator`, `linearRegressionPerturbedSetup`, `isL2Estimator_linearScore_iff_eq_multipleOlsEstimate`, `logisticRegressionPerturbedSetup` |
+| [`ObjectivePerturbation.lean`](Papers/arxiv_2108_08266/ObjectivePerturbation.lean) | Sections 2, 3.2 (Algorithm 1), & 4 | `isPureDiffPrivate_const`, `localSensitivity_le_globalSensitivity`, `globalSensitivity_empiricalMean_le`, `globalSensitivity_empiricalMean_robhytPsi_le`, `scalarMEstimatorIF`, `grossErrorSensitivity_scalarMEstimatorIF_robhyt_le`, `norm_fderiv_robhytLoss_comp_le`, `norm_fderiv_fderiv_robhytLoss_comp_le`, `strongConvexOn_perturbedRobhytObjective`, `PerturbedMEstimationSetup.existsUnique_isPerturbedMEstimator`, `linearRegressionPerturbedSetup`, `isL2Estimator_linearScore_iff_eq_multipleOlsEstimate`, `convexOn_robhytLoss_logisticScore_closedBall`, `logisticRegressionPerturbedSetup`, `logisticRegressionClosedBallSetup`, `logisticRegressionClosedBallSetup_nonvacuous` |

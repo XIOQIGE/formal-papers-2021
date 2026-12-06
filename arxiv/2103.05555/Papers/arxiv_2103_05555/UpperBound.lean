@@ -25,7 +25,7 @@ import Papers.arxiv_2103_05555.OscillatoryIntegrals
 /-!
 # Sharp Upper Bound for $L^p$ Maximal Moments of Quadratic Weyl Sums (`arXiv:2103.05555v1`)
 
-This module formalizes Section 3 (``) of Roger Baker,
+This module formalizes Section 3 (`main.tex:312-365`) of Roger Baker,
 *$L^p$ maximal estimates for quadratic Weyl sums* (`arXiv:2103.05555v1`), establishing
 $M_p(N) \ll_p N^{a(p)} (\log N)^{b(p)}$ for every real $p \ge 1$:
 
@@ -52,18 +52,20 @@ $M_p(N) \ll_p N^{a(p)} (\log N)^{b(p)}$ for every real $p \ge 1$:
   - Definition of $F$ and off-support estimate (lines 314--319):
     `Papers.arxiv_2103_05555.majorSupportSet`,
     `Papers.arxiv_2103_05555.setIntegral_compl_majorSupportSet_le`.
-  - Diophantine sharpening `\eqref{eq3.1}` (lines 321--337):
+  - Diophantine sharpening Eq. (3.1) (lines 321--337):
     `Papers.arxiv_2103_05555.exists_major_arc_of_mem_majorSupportSet`.
   - Major-arc cover, 1D oscillatory integral bound, and $q$-summation
-    `\eqref{eq3.2}`--`\eqref{eq3.6}` and $p = 2$ comparison with $p = 3$ (lines 338--365):
+    Eqs. (3.2)--(3.6) and $p = 2$ comparison with $p = 3$ (lines 338--365):
     `Papers.arxiv_2103_05555.quadWeylMaxMoment_le_upper`.
 
 ## Formalization Notes
 
-None.
+- `Papers.arxiv_2103_05555.quadWeylMaxMoment_le_upper` states `2 ≤ N` explicitly: at $N = 1$ and
+  $p = 4$, $M_4(1) = 1$ whereas $1^{a(4)} (\log 1)^{b(4)} = 0$, so $N \ge 2$ is required for the
+  unified upper bound in Eq. (1.2).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_05555
 
@@ -77,7 +79,7 @@ noncomputable def majorSupportSet (N : ℕ) : Set ℝ :=
 /-- Definitional characterization of `Papers.arxiv_2103_05555.majorSupportSet`. -/
 theorem majorSupportSet_def (N : ℕ) :
     majorSupportSet N =
-      {x ∈ Set.Icc (0 : ℝ) 1 | (N : ℝ) ^ (3 / 4 : ℝ) < ‖quadWeylSum N x (maxPhaseTime N x)‖} :=
+      {x ∈ Set.Icc (0 : ℝ) 1 | (N : ℝ) ^ (3 / 4 : ℝ) < ‖quadWeylSum N x (maxPhaseTime N x)‖} := by
   rfl
 
 /-- Membership characterization for `Papers.arxiv_2103_05555.majorSupportSet`. -/
@@ -158,7 +160,7 @@ theorem majorArcInterval_def (N q : ℕ) (a₁ : ℤ) :
     majorArcInterval N q a₁ =
       Set.Icc
         ((a₁ : ℝ) / q - 512 * (q : ℝ)⁻¹ * (N : ℝ) ^ (-(1 / 2 : ℝ)))
-        ((a₁ : ℝ) / q + 512 * (q : ℝ)⁻¹ * (N : ℝ) ^ (-(1 / 2 : ℝ))) :=
+        ((a₁ : ℝ) / q + 512 * (q : ℝ)⁻¹ * (N : ℝ) ^ (-(1 / 2 : ℝ))) := by
   rfl
 
 /-- Diophantine sharpening on `Papers.arxiv_2103_05555.majorSupportSet`: for sufficiently
@@ -1449,7 +1451,7 @@ private lemma quadWeylMaxMoment_le_upper_large {p : ℝ} (hp : 1 ≤ p) :
               show (3 * (3 : ℝ) / 4) * (2 / 3 : ℝ) = 3 * (2 : ℝ) / 4 by norm_num]
   · exact quadWeylMaxMoment_le_upper_of_ne_two hp hp2
 
-/-- Sharp upper bound for the $L^p$ maximal moment of quadratic Weyl sums (`\eqref{eq1.2}`,
+/-- Sharp upper bound for the $L^p$ maximal moment of quadratic Weyl sums (Eq. (1.2),
 Section 3): for every real $p \ge 1$, there exists $C > 0$ depending only on $p$ such that for all
 $N \ge 2$, $M_p(N) \le C N^{a(p)} (\log N)^{b(p)}$. -/
 theorem quadWeylMaxMoment_le_upper {p : ℝ} (hp : 1 ≤ p) :

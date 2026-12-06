@@ -35,8 +35,7 @@ repaired statement proved in `Papers.arxiv_2103_05555.integral_stdExp_mul_sq_eq`
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2103.05555v1`, ``,
-  lines 224--229):
+- `main.tex` (`arXiv:2103.05555v1`, Lemma 4, `main.tex:224-229`):
   - Counterexamples to the unrepaired printed statement:
     `Papers.arxiv_2103_05555.not_lemma4_unrepaired_at_one_ten`,
     `Papers.arxiv_2103_05555.not_lemma4_unrepaired`.
@@ -44,7 +43,7 @@ repaired statement proved in `Papers.arxiv_2103_05555.integral_stdExp_mul_sq_eq`
 
 ## Formalization Notes
 
-- In `` (`arXiv:2103.05555v1`), the main term of
+- In Lemma 4 (`main.tex:224-229`, `arXiv:2103.05555v1`), the main term of
   $\int_{-X}^X e(A\gamma^2)\,d\gamma$ is stated as $1/(2\sqrt{A})$ instead of
   $(1+i)/(2\sqrt{A})$: doubling the integral over $[0, Y]$ adds two copies of $e(1/8)$ rather
   than $e(1/8) + e(-1/8)$. At $(A, X) = (1, 10)$, comparing the printed formula against
@@ -52,7 +51,7 @@ repaired statement proved in `Papers.arxiv_2103_05555.integral_stdExp_mul_sq_eq`
   contradiction.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2103_05555
 

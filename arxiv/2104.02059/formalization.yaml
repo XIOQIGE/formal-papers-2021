@@ -47,14 +47,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "None; topMSelectionComplexity models O(K log M) via K * Nat.log2 M (see README.md)."
+  divergences: "Minor documented clarifications (see README.md ## Formalization Notes): IsTopMChannelSet restricts to active channels Fin K matching Eq. (7); discrete complexity expressions use Nat.log2 M (bridged to Asymptotics.IsBigO/IsTheta in Complexity.lean); d3rlStepComplexity_tableII_50 uses illustrative N_L = 100, n = 100 alongside parametric d3rlStepComplexity_tableI_50_diff; doubleQ_eval_le_max formalizes deterministic pointwise dominance."
 
 review:
   status: "agent-reviewed"

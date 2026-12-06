@@ -56,10 +56,10 @@ stochastic third-order remainder decomposition; and statistical consistency as `
 
 From `main.tex` (`arXiv:2108.08266v1`):
 
-- `\label{cond_compact}`, `\label{cond_uniconv}`
+- Assumptions (A1)–(A4)
   (lines 307–312): `HasUniformRiskConvergence`, `isWellSeparatedMaximizer_neg_populationL2Risk`,
   `tendsto_robhytEstimator_of_assumptions`.
-- `\label{eq_trianineq}`, `\label{prop.consistency}` (lines 316–320, 649–697):
+- Equation (7) & Proposition 1 (lines 316–320, 649–697):
   `robhyt_populationL2_triangle_ineq`, `l2EmpiricalRisk_sub_robhytEmpiricalRisk_nonneg`,
   `abs_robhytEmpiricalRisk_sub_l2EmpiricalRisk_le`, `prop_consistency_of_uniformL2_and_cubicBound`,
   `prop_consistency_of_iid`.

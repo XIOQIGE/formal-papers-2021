@@ -182,23 +182,23 @@ functions, and Fubini's theorem for the Bochner integral of functions valued in 
 
 ## Source correspondence
 
-* Section 4 (``, lines 536–540):
+* Section 4 (`haar.tex:515-540`):
   `Papers.arxiv_2102_07636.sigmaFinite_iff_countable_union`.
-* Lemma 1 (``, lines 544–574):
-  * Part 1 (``, lines 546–548, 558–564):
+* Lemma 1 (`haar.tex:544-574`):
+  * Lemma 1, Part 1 (`haar.tex:546-548, 558-564`):
     `Papers.arxiv_2102_07636.preimage_iInf_Iio`,
     `Papers.arxiv_2102_07636.preimage_iSup_Ioi`,
     `Papers.arxiv_2102_07636.measurable_iSup_ennreal`,
     `Papers.arxiv_2102_07636.measurable_iInf_ennreal`,
     `Papers.arxiv_2102_07636.measurable_iSup_and_iInf_ennreal`.
-  * Part 2 (``, lines 549–551, 566–567):
+  * Lemma 1, Part 2 (`haar.tex:549-551, 566-567`):
     `Papers.arxiv_2102_07636.measurable_of_tendsto_ennreal_nat`.
-  * Part 3 (``, lines 552–554, 569–574):
+  * Lemma 1, Part 3 (`haar.tex:552-554, 569-574`):
     `Papers.arxiv_2102_07636.measurable_of_tendsto_metric_nat`.
-* Product $\sigma$-algebra, slices, and product measure (lines 576–609):
-  * Lines 576–580: `Papers.arxiv_2102_07636.prod_measurableSpace_eq_sup_comap`,
+* Product $\sigma$-algebra, slices, and product measure (`haar.tex:576-609`):
+  * `haar.tex:576-580`: `Papers.arxiv_2102_07636.prod_measurableSpace_eq_sup_comap`,
     `Papers.arxiv_2102_07636.prod_measurableSpace_eq_generateFrom_rects`.
-  * Lines 584–594: `Papers.arxiv_2102_07636.prodSliceLeft`,
+  * `haar.tex:584-594`: `Papers.arxiv_2102_07636.prodSliceLeft`,
     `Papers.arxiv_2102_07636.prodSliceLeft_def`,
     `Papers.arxiv_2102_07636.mem_prodSliceLeft`,
     `Papers.arxiv_2102_07636.prodSliceRight`,
@@ -208,14 +208,14 @@ functions, and Fubini's theorem for the Bochner integral of functions valued in 
     `Papers.arxiv_2102_07636.measurable_measure_prodSliceLeft`,
     `Papers.arxiv_2102_07636.measurable_measure_prod_mk_right`,
     `Papers.arxiv_2102_07636.measurable_measure_prodSliceRight`.
-  * Equation (1) (``, lines 595–598):
+  * Eq. (1) (`haar.tex:595-598`):
     `Papers.arxiv_2102_07636.prod_apply_prodMk`,
     `Papers.arxiv_2102_07636.prod_apply_sliceLeft`.
-  * Lines 600–609: `Papers.arxiv_2102_07636.prod_rect_eq_mul`,
+  * `haar.tex:600-609`: `Papers.arxiv_2102_07636.prod_rect_eq_mul`,
     `Papers.arxiv_2102_07636.prod_sigmaFinite`,
     `Papers.arxiv_2102_07636.map_swap_prod`,
     `Papers.arxiv_2102_07636.prod_apply_sliceRight`.
-* Slice functions and lower Lebesgue slice integrals (lines 611–614):
+* Slice functions and lower Lebesgue slice integrals (`haar.tex:611-614`):
   `Papers.arxiv_2102_07636.sliceLeft`,
   `Papers.arxiv_2102_07636.sliceLeft_def`,
   `Papers.arxiv_2102_07636.sliceLeft_apply`,
@@ -228,7 +228,7 @@ functions, and Fubini's theorem for the Bochner integral of functions valued in 
   `Papers.arxiv_2102_07636.lintegralSliceSymm`,
   `Papers.arxiv_2102_07636.lintegralSliceSymm_def`,
   `Papers.arxiv_2102_07636.lintegralSliceSymm_apply`.
-* Theorem 2 (``, lines 617–649):
+* Theorem 2 (Tonelli's theorem, `haar.tex:617-649`):
   `Papers.arxiv_2102_07636.ennreal_measurable_induction`,
   `Papers.arxiv_2102_07636.measurable_lintegralSlice`,
   `Papers.arxiv_2102_07636.measurable_lintegralSliceSymm`,
@@ -236,8 +236,8 @@ functions, and Fubini's theorem for the Bochner integral of functions valued in 
   `Papers.arxiv_2102_07636.tonelli_lintegral_prod_symm`,
   `Papers.arxiv_2102_07636.tonelli_lintegral_swap`,
   `Papers.arxiv_2102_07636.tonelli_theorem`.
-* Theorem 3 (``, ``, ``,
-  ``, lines 651–758):
+* Theorem 3 (Fubini's theorem for the Bochner integral, `haar.tex:655-671`) and Eq. (2)
+  (`haar.tex:733-736`, proof `haar.tex:675-758`):
   `Papers.arxiv_2102_07636.integralSlice`,
   `Papers.arxiv_2102_07636.integralSlice_def`,
   `Papers.arxiv_2102_07636.integralSlice_apply`,
@@ -267,7 +267,10 @@ functions, and Fubini's theorem for the Bochner integral of functions valued in 
 
 ## Formalization Notes
 
-None.
+- `arXiv:2102.07636v1` describes the product-measure, Tonelli, and Fubini development that was
+  incorporated into `mathlib` (`haar.tex:165-167, 515-758`). Accordingly, Lemma 1, Eq. (1),
+  Theorem 2, Theorem 3, Eq. (2), and their supporting declarations in this module alias and recall
+  the corresponding kernel-checked Mathlib4 declarations rather than re-proving them from scratch.
 -/
 
 public section
@@ -307,40 +310,42 @@ theorem preimage_iSup_Ioi {X : Type*} (f : ℕ → X → ℝ≥0∞) (a : ℝ≥
   ext x
   simp [lt_iSup_iff]
 
-/-- Given a sequence of measurable functions $f_n : X \to [0, \infty]$ for $n \in \mathbb{N}$,
-their pointwise supremum $x \mapsto \sup_n f_n(x)$ is measurable. -/
+/-- Lemma 1, Part 1 (`haar.tex:544-548`): given a sequence of measurable functions
+$f_n : X \to [0, \infty]$ for $n \in \mathbb{N}$, their pointwise supremum
+$x \mapsto \sup_n f_n(x)$ is measurable. -/
 theorem measurable_iSup_ennreal {X : Type*} [MeasurableSpace X] {f : ℕ → X → ℝ≥0∞}
     (hf : ∀ n, Measurable (f n)) :
     Measurable (fun x ↦ ⨆ n, f n x) :=
   Measurable.iSup hf
 
-/-- Given a sequence of measurable functions $f_n : X \to [0, \infty]$ for $n \in \mathbb{N}$,
-their pointwise infimum $x \mapsto \inf_n f_n(x)$ is measurable. -/
+/-- Lemma 1, Part 1 (`haar.tex:544-548`): given a sequence of measurable functions
+$f_n : X \to [0, \infty]$ for $n \in \mathbb{N}$, their pointwise infimum
+$x \mapsto \inf_n f_n(x)$ is measurable. -/
 theorem measurable_iInf_ennreal {X : Type*} [MeasurableSpace X] {f : ℕ → X → ℝ≥0∞}
     (hf : ∀ n, Measurable (f n)) :
     Measurable (fun x ↦ ⨅ n, f n x) :=
   Measurable.iInf hf
 
-/-- Given a sequence of measurable functions $f_n : X \to [0, \infty]$ for $n \in \mathbb{N}$,
-both their pointwise supremum $x \mapsto \sup_n f_n(x)$ and their pointwise infimum
-$x \mapsto \inf_n f_n(x)$ are measurable. -/
+/-- **Lemma 1, Part 1** (`haar.tex:544-548`): given a sequence of measurable functions
+$f_n : X \to [0, \infty]$ for $n \in \mathbb{N}$, both their pointwise supremum
+$x \mapsto \sup_n f_n(x)$ and their pointwise infimum $x \mapsto \inf_n f_n(x)$ are measurable. -/
 theorem measurable_iSup_and_iInf_ennreal {X : Type*} [MeasurableSpace X] {f : ℕ → X → ℝ≥0∞}
     (hf : ∀ n, Measurable (f n)) :
     Measurable (fun x ↦ ⨆ n, f n x) ∧ Measurable (fun x ↦ ⨅ n, f n x) :=
   ⟨measurable_iSup_ennreal hf, measurable_iInf_ennreal hf⟩
 
-/-- Given a sequence of measurable functions $f_n : X \to [0, \infty]$ for $n \in \mathbb{N}$
-that converge pointwise to a function $g : X \to [0, \infty]$, the limit function $g$ is
-measurable. -/
+/-- **Lemma 1, Part 2** (`haar.tex:549-551`): given a sequence of measurable functions
+$f_n : X \to [0, \infty]$ for $n \in \mathbb{N}$ that converge pointwise to a function
+$g : X \to [0, \infty]$, the limit function $g$ is measurable. -/
 theorem measurable_of_tendsto_ennreal_nat {X : Type*} [MeasurableSpace X]
     {f : ℕ → X → ℝ≥0∞} {g : X → ℝ≥0∞} (hf : ∀ n, Measurable (f n))
     (hlim : ∀ x, Tendsto (fun n ↦ f n x) atTop (𝓝 (g x))) :
     Measurable g :=
   ENNReal.measurable_of_tendsto hf (tendsto_pi_nhds.mpr hlim)
 
-/-- Let $Y$ be a metric space equipped with its Borel $\sigma$-algebra. Given a sequence of
-measurable functions $f_n : X \to Y$ for $n \in \mathbb{N}$ that converge pointwise to a function
-$g : X \to Y$, the limit function $g$ is measurable. -/
+/-- **Lemma 1, Part 3** (`haar.tex:552-554`): let $Y$ be a metric space equipped with its Borel
+$\sigma$-algebra. Given a sequence of measurable functions $f_n : X \to Y$ for $n \in \mathbb{N}$
+that converge pointwise to a function $g : X \to Y$, the limit function $g$ is measurable. -/
 theorem measurable_of_tendsto_metric_nat {X Y : Type*} [MeasurableSpace X]
     [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y]
     {f : ℕ → X → Y} {g : X → Y} (hf : ∀ n, Measurable (f n))
@@ -429,8 +434,8 @@ theorem measurable_measure_prodSliceRight {X Y : Type*} [MeasurableSpace X] [Mea
     Measurable (fun y ↦ μ (prodSliceRight A y)) :=
   measurable_measure_prodMk_right hA
 
-/-- Evaluation of the product measure $\mu \times \nu$ on a measurable set
-$A \subseteq X \times Y$ as the lower Lebesgue integral of the slice measures
+/-- Eq. (1) (`haar.tex:596-598`): evaluation of the product measure $\mu \times \nu$ on a
+measurable set $A \subseteq X \times Y$ as the lower Lebesgue integral of the slice measures
 $\nu(\mathrm{Prod.mk}\;x^{-1}(A))$ with respect to $\mu$. -/
 theorem prod_apply_prodMk {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (μ : Measure X) (ν : Measure Y) [SigmaFinite ν] {A : Set (X × Y)}
@@ -438,8 +443,9 @@ theorem prod_apply_prodMk {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (μ.prod ν) A = ∫⁻ x, ν (Prod.mk x ⁻¹' A) ∂μ :=
   Measure.prod_apply hA
 
-/-- Evaluation of the product measure $\mu \times \nu$ on a measurable set
-$A \subseteq X \times Y$ as $(\mu \times \nu)(A) = \int^- \nu(A_x)\,\mathrm{d}\mu(x)$. -/
+/-- Eq. (1) (`haar.tex:596-598`): evaluation of the product measure $\mu \times \nu$ on a
+measurable set $A \subseteq X \times Y$ as
+$(\mu \times \nu)(A) = \int^- \nu(A_x)\,\mathrm{d}\mu(x)$. -/
 theorem prod_apply_sliceLeft {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (μ : Measure X) (ν : Measure Y) [SigmaFinite ν] {A : Set (X × Y)}
     (hA : MeasurableSet A) :
@@ -567,24 +573,24 @@ theorem ennreal_measurable_induction {Z : Type*} [MeasurableSpace Z]
     P f :=
   Measurable.ennreal_induction h_ind h_add h_iSup hf
 
-/-- For a $\sigma$-finite measure $\nu$ on $Y$ and a measurable function
-$f : X \times Y \to [0, \infty]$, the slice integral function
-$I^-_f(x) = \int^-_Y f(x, y)\,\mathrm{d}\nu(y)$ is measurable. -/
+/-- **Theorem 2** (Tonelli's theorem, measurability part, `haar.tex:617-624`): for a
+$\sigma$-finite measure $\nu$ on $Y$ and a measurable function $f : X \times Y \to [0, \infty]$, the
+slice integral function $I^-_f(x) = \int^-_Y f(x, y)\,\mathrm{d}\nu(y)$ is measurable. -/
 theorem measurable_lintegralSlice {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (ν : Measure Y) [SigmaFinite ν] {f : X × Y → ℝ≥0∞} (hf : Measurable f) :
     Measurable (lintegralSlice ν f) :=
   hf.lintegral_prod_right'
 
-/-- For a $\sigma$-finite measure $\mu$ on $X$ and a measurable function
-$f : X \times Y \to [0, \infty]$, the symmetric slice integral function
-$y \mapsto \int^-_X f(x, y)\,\mathrm{d}\mu(x)$ is measurable. -/
+/-- **Theorem 2** (Tonelli's theorem, symmetric measurability part, `haar.tex:617-624`): for a
+$\sigma$-finite measure $\mu$ on $X$ and a measurable function $f : X \times Y \to [0, \infty]$, the
+symmetric slice integral function $y \mapsto \int^-_X f(x, y)\,\mathrm{d}\mu(x)$ is measurable. -/
 theorem measurable_lintegralSliceSymm {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (μ : Measure X) [SigmaFinite μ] {f : X × Y → ℝ≥0∞} (hf : Measurable f) :
     Measurable (lintegralSliceSymm μ f) :=
   hf.lintegral_prod_left'
 
-/-- Tonelli's theorem (first equality): for $\sigma$-finite measures $\mu$ on $X$ and $\nu$ on $Y$
-and any measurable function $f : X \times Y \to [0, \infty]$,
+/-- **Theorem 2** (Tonelli's theorem, first equality, `haar.tex:617-624`): for $\sigma$-finite
+measures $\mu$ on $X$ and $\nu$ on $Y$ and any measurable function $f : X \times Y \to [0, \infty]$,
 $$\int^-_{X \times Y} f\,\mathrm{d}(\mu \times \nu) =
   \int^-_X \int^-_Y f(x, y)\,\mathrm{d}\nu(y)\,\mathrm{d}\mu(x).$$ -/
 theorem tonelli_lintegral_prod {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
@@ -593,8 +599,8 @@ theorem tonelli_lintegral_prod {X Y : Type*} [MeasurableSpace X] [MeasurableSpac
     ∫⁻ z, f z ∂(μ.prod ν) = ∫⁻ x, ∫⁻ y, f (x, y) ∂ν ∂μ :=
   lintegral_prod f hf.aemeasurable
 
-/-- Tonelli's theorem (second equality): for $\sigma$-finite measures $\mu$ on $X$ and $\nu$ on $Y$
-and any measurable function $f : X \times Y \to [0, \infty]$,
+/-- **Theorem 2** (Tonelli's theorem, second equality, `haar.tex:617-624`): for $\sigma$-finite
+measures $\mu$ on $X$ and $\nu$ on $Y$ and any measurable function $f : X \times Y \to [0, \infty]$,
 $$\int^-_{X \times Y} f\,\mathrm{d}(\mu \times \nu) =
   \int^-_Y \int^-_X f(x, y)\,\mathrm{d}\mu(x)\,\mathrm{d}\nu(y).$$ -/
 theorem tonelli_lintegral_prod_symm {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
@@ -603,19 +609,19 @@ theorem tonelli_lintegral_prod_symm {X Y : Type*} [MeasurableSpace X] [Measurabl
     ∫⁻ z, f z ∂(μ.prod ν) = ∫⁻ y, ∫⁻ x, f (x, y) ∂μ ∂ν :=
   lintegral_prod_symm' f hf
 
-/-- Tonelli's theorem for swapping the order of iterated lower Lebesgue integrals of a measurable
-function $f : X \times Y \to [0, \infty]$ with respect to $\sigma$-finite measures $\mu$ and
-$\nu$. -/
+/-- **Theorem 2** (Tonelli's theorem, integral swap, `haar.tex:617-624`): swapping the order of
+iterated lower Lebesgue integrals of a measurable function $f : X \times Y \to [0, \infty]$ with
+respect to $\sigma$-finite measures $\mu$ and $\nu$. -/
 theorem tonelli_lintegral_swap {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (μ : Measure X) (ν : Measure Y) [SigmaFinite μ] [SigmaFinite ν]
     {f : X × Y → ℝ≥0∞} (hf : Measurable f) :
     (∫⁻ x, ∫⁻ y, f (x, y) ∂ν ∂μ) = ∫⁻ y, ∫⁻ x, f (x, y) ∂μ ∂ν :=
   (tonelli_lintegral_prod μ ν hf).symm.trans (tonelli_lintegral_prod_symm μ ν hf)
 
-/-- Full statement of Tonelli's theorem: for $\sigma$-finite measures $\mu$ on $X$ and $\nu$ on $Y$
-and a measurable function $f : X \times Y \to [0, \infty]$, both inner slice integrals are
-measurable and the lower Lebesgue integral over $\mu \times \nu$ equals both iterated lower
-Lebesgue integrals. -/
+/-- **Theorem 2** (Tonelli's theorem, full statement, `haar.tex:617-624`): for $\sigma$-finite
+measures $\mu$ on $X$ and $\nu$ on $Y$ and a measurable function $f : X \times Y \to [0, \infty]$,
+both inner slice integrals are measurable and the lower Lebesgue integral over $\mu \times \nu$
+equals both iterated lower Lebesgue integrals. -/
 theorem tonelli_theorem {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (μ : Measure X) (ν : Measure Y) [SigmaFinite μ] [SigmaFinite ν]
     {f : X × Y → ℝ≥0∞} (hf : Measurable f) :
@@ -744,12 +750,11 @@ theorem aemeasurable_integralSliceSymm {X Y E : Type*}
     AEMeasurable (integralSliceSymm μ f) ν :=
   (hf.aestronglyMeasurable.prod_swap.integral_prod_right').aemeasurable
 
-/-- Fubini's theorem for the Bochner integral (integrability characterization, second-countable
-Borel formulation): let $E$ be a second-countable normed space equipped with its Borel
-$\sigma$-algebra, and let $f : X \times Y \to E$ be $(\mu \times \nu)$-a.e. measurable. Then $f$
-is $(\mu \times \nu)$-integrable if and only if for $\mu$-almost all $x \in X$ the slice $f_x$ is
-$\nu$-integrable and the slice norm integral $I_{\|f\|}(x) = \int_Y \|f(x, y)\|\,\mathrm{d}\nu(y)$
-is $\mu$-integrable. -/
+/-- **Theorem 3, Part 1** (`haar.tex:655-664`): let $E$ be a second-countable normed space
+equipped with its Borel $\sigma$-algebra, and let $f : X \times Y \to E$ be
+$(\mu \times \nu)$-a.e. measurable. Then $f$ is $(\mu \times \nu)$-integrable if and only if for
+$\mu$-almost all $x \in X$ the slice $f_x$ is $\nu$-integrable and the slice norm integral
+$I_{\|f\|}(x) = \int_Y \|f(x, y)\|\,\mathrm{d}\nu(y)$ is $\mu$-integrable. -/
 theorem fubini_integrable_iff {X Y E : Type*}
     [MeasurableSpace X] [MeasurableSpace Y]
     [NormedAddCommGroup E] [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E]
@@ -760,11 +765,10 @@ theorem fubini_integrable_iff {X Y E : Type*}
         Integrable (integralSlice ν (fun z ↦ ‖f z‖)) μ :=
   integrable_prod_iff hf.aestronglyMeasurable
 
-/-- Fubini's theorem for the Bochner integral (integrability characterization, general
-a.e.-strongly measurable formulation): if $f : X \times Y \to E$ is
-$(\mu \times \nu)$-a.e. strongly measurable, then $f$ is $(\mu \times \nu)$-integrable if and only
-if for $\mu$-almost all $x \in X$ the slice $f_x$ is $\nu$-integrable and
-$I_{\|f\|}(x) = \int_Y \|f(x, y)\|\,\mathrm{d}\nu(y)$ is $\mu$-integrable. -/
+/-- **Theorem 3, Part 1** (a.e.-strongly measurable formulation, `haar.tex:655-664`): if
+$f : X \times Y \to E$ is $(\mu \times \nu)$-a.e. strongly measurable, then $f$ is
+$(\mu \times \nu)$-integrable if and only if for $\mu$-almost all $x \in X$ the slice $f_x$ is
+$\nu$-integrable and $I_{\|f\|}(x) = \int_Y \|f(x, y)\|\,\mathrm{d}\nu(y)$ is $\mu$-integrable. -/
 theorem fubini_integrable_iff_aestronglyMeasurable {X Y E : Type*}
     [MeasurableSpace X] [MeasurableSpace Y] [NormedAddCommGroup E]
     (μ : Measure X) (ν : Measure Y) [SigmaFinite ν]
@@ -774,7 +778,7 @@ theorem fubini_integrable_iff_aestronglyMeasurable {X Y E : Type*}
         Integrable (integralSlice ν (fun z ↦ ‖f z‖)) μ :=
   integrable_prod_iff hf
 
-/-- Symmetric counterpart of the Fubini integrability characterization: if
+/-- Symmetric counterpart of **Theorem 3, Part 1** (`haar.tex:672`): if
 $f : X \times Y \to E$ is $(\mu \times \nu)$-a.e. strongly measurable and $\mu, \nu$ are
 $\sigma$-finite, then $f$ is $(\mu \times \nu)$-integrable if and only if for $\nu$-almost all
 $y \in Y$ the slice $f^y$ is $\mu$-integrable and
@@ -788,7 +792,7 @@ theorem fubini_integrable_iff_symm {X Y E : Type*}
         Integrable (integralSliceSymm μ (fun z ↦ ‖f z‖)) ν :=
   integrable_prod_iff' hf
 
-/-- Symmetric counterpart of the Fubini integrability characterization for a second-countable
+/-- Symmetric counterpart of **Theorem 3, Part 1** (`haar.tex:672`) for a second-countable
 normed space $E$ equipped with its Borel $\sigma$-algebra and a $(\mu \times \nu)$-a.e. measurable
 function $f : X \times Y \to E$. -/
 theorem fubini_integrable_iff_symm_aemeasurable {X Y E : Type*}
@@ -801,10 +805,10 @@ theorem fubini_integrable_iff_symm_aemeasurable {X Y E : Type*}
         Integrable (integralSliceSymm μ (fun z ↦ ‖f z‖)) ν :=
   integrable_prod_iff' hf.aestronglyMeasurable
 
-/-- Induction principle for integrable functions: to prove a statement $P(f)$ for all
-$\tau$-integrable functions $f : Z \to E$ into a normed group $E$, it suffices to show that $P$
-holds for scalar indicator functions $c \chi_A$ of measurable sets $A$ with $\tau(A) < \infty$, is
-closed under addition of disjointly supported integrable functions, is closed under
+/-- Induction principle for integrable functions (`haar.tex:722-731`): to prove a statement $P(f)$
+for all $\tau$-integrable functions $f : Z \to E$ into a normed group $E$, it suffices to show that
+$P$ holds for scalar indicator functions $c \chi_A$ of measurable sets $A$ with $\tau(A) < \infty$,
+is closed under addition of disjointly supported integrable functions, is closed under
 $\tau$-almost-everywhere equality, and defines a closed subset of $L^1(Z, \tau; E)$. -/
 theorem integrable_induction {Z E : Type*} [MeasurableSpace Z] [NormedAddCommGroup E]
     {τ : Measure Z} (P : (Z → E) → Prop)
@@ -820,7 +824,7 @@ theorem integrable_induction {Z E : Type*} [MeasurableSpace Z] [NormedAddCommGro
 
 /-- If $f_1, f_2 : X \times Y \to Z$ are equal $(\mu \times \nu)$-almost everywhere and $\nu$ is
 $\sigma$-finite, then for $\mu$-almost all $x \in X$, the slices $(f_1)_x$ and $(f_2)_x$ are equal
-$\nu$-almost everywhere. -/
+$\nu$-almost everywhere (`haar.tex:749-750`). -/
 theorem ae_slice_ae_eq_of_ae_eq_prod {X Y Z : Type*}
     [MeasurableSpace X] [MeasurableSpace Y]
     {μ : Measure X} {ν : Measure Y} [SigmaFinite ν]
@@ -830,7 +834,7 @@ theorem ae_slice_ae_eq_of_ae_eq_prod {X Y Z : Type*}
 
 /-- If $f_1, f_2 : X \times Y \to E$ are equal $(\mu \times \nu)$-almost everywhere and $\nu$ is
 $\sigma$-finite, then their Bochner slice integrals $I_{f_1}(x)$ and $I_{f_2}(x)$ are equal for
-$\mu$-almost all $x \in X$. -/
+$\mu$-almost all $x \in X$ (`haar.tex:748-751`). -/
 theorem integralSlice_ae_eq_of_ae_eq_prod {X Y E : Type*}
     [MeasurableSpace X] [MeasurableSpace Y]
     [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -855,8 +859,9 @@ theorem continuous_L1_iterated_integral {X Y E : Type*}
     Continuous (fun f : X × Y →₁[μ.prod ν] E ↦ ∫ x, ∫ y, f (x, y) ∂ν ∂μ) :=
   continuous_integral_integral
 
-/-- Fubini's theorem for the Bochner integral (first equality): for $\sigma$-finite measures $\mu$
-on $X$ and $\nu$ on $Y$ and an integrable function $f : X \times Y \to E$ into a Banach space $E$,
+/-- **Theorem 3, Part 2** and **Eq. (2)** (`haar.tex:665-668, 733-736`): for $\sigma$-finite
+measures $\mu$ on $X$ and $\nu$ on $Y$ and an integrable function $f : X \times Y \to E$ into a
+Banach space $E$,
 $$\int_{X \times Y} f\,\mathrm{d}(\mu \times \nu) =
   \int_X \int_Y f(x, y)\,\mathrm{d}\nu(y)\,\mathrm{d}\mu(x).$$ -/
 theorem fubini_integral_prod {X Y E : Type*}
@@ -867,8 +872,8 @@ theorem fubini_integral_prod {X Y E : Type*}
     ∫ z, f z ∂(μ.prod ν) = ∫ x, ∫ y, f (x, y) ∂ν ∂μ :=
   integral_prod f hf
 
-/-- Fubini's theorem for the Bochner integral expressed in terms of the slice integral operator
-$I_f$: for an integrable function $f : X \times Y \to E$,
+/-- **Theorem 3, Part 2** and **Eq. (2)** expressed via the slice integral operator $I_f$
+(`haar.tex:665-674, 733-736`): for an integrable function $f : X \times Y \to E$,
 $$\int_{X \times Y} f\,\mathrm{d}(\mu \times \nu) = \int_X I_f(x)\,\mathrm{d}\mu(x).$$ -/
 theorem fubini_integral_prod_eq_integralSlice {X Y E : Type*}
     [MeasurableSpace X] [MeasurableSpace Y]
@@ -878,8 +883,9 @@ theorem fubini_integral_prod_eq_integralSlice {X Y E : Type*}
     ∫ z, f z ∂(μ.prod ν) = ∫ x, integralSlice ν f x ∂μ :=
   integral_prod f hf
 
-/-- Fubini's theorem for the Bochner integral (second equality): for $\sigma$-finite measures $\mu$
-on $X$ and $\nu$ on $Y$ and an integrable function $f : X \times Y \to E$ into a Banach space $E$,
+/-- **Theorem 3, Part 2** (second equality, `haar.tex:665-668`): for $\sigma$-finite measures
+$\mu$ on $X$ and $\nu$ on $Y$ and an integrable function $f : X \times Y \to E$ into a Banach
+space $E$,
 $$\int_{X \times Y} f\,\mathrm{d}(\mu \times \nu) =
   \int_Y \int_X f(x, y)\,\mathrm{d}\mu(x)\,\mathrm{d}\nu(y).$$ -/
 theorem fubini_integral_prod_symm {X Y E : Type*}
@@ -890,8 +896,8 @@ theorem fubini_integral_prod_symm {X Y E : Type*}
     ∫ z, f z ∂(μ.prod ν) = ∫ y, ∫ x, f (x, y) ∂μ ∂ν :=
   integral_prod_symm f hf
 
-/-- Fubini's theorem for swapping the order of iterated Bochner integrals of a
-$(\mu \times \nu)$-integrable function $f : X \times Y \to E$. -/
+/-- **Theorem 3, Part 2** (integral swap, `haar.tex:665-668`): swapping the order of iterated
+Bochner integrals of a $(\mu \times \nu)$-integrable function $f : X \times Y \to E$. -/
 theorem fubini_integral_swap {X Y E : Type*}
     [MeasurableSpace X] [MeasurableSpace Y]
     [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -900,9 +906,9 @@ theorem fubini_integral_swap {X Y E : Type*}
     (∫ x, ∫ y, f (x, y) ∂ν ∂μ) = ∫ y, ∫ x, f (x, y) ∂μ ∂ν :=
   (fubini_integral_prod μ ν hf).symm.trans (fubini_integral_prod_symm μ ν hf)
 
-/-- Full bundled statement of Fubini's theorem for the Bochner integral of a function
-$f : X \times Y \to E$ into a second-countable Banach space $E$ equipped with its Borel
-$\sigma$-algebra:
+/-- **Theorem 3** (Fubini's theorem for the Bochner integral, full bundled statement,
+`haar.tex:655-671`) for a function $f : X \times Y \to E$ into a second-countable Banach space $E$
+equipped with its Borel $\sigma$-algebra:
 1. If $f$ is $(\mu \times \nu)$-a.e. measurable, then $f$ is $(\mu \times \nu)$-integrable iff
    $f_x$ is $\nu$-integrable for $\mu$-almost all $x$ and $I_{\|f\|}$ is $\mu$-integrable;
    moreover both slice integrals $I_f$ and $y \mapsto \int_X f(x, y)\,\mathrm{d}\mu(x)$ are

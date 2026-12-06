@@ -107,37 +107,36 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2102.07636v1`, Section 2 (``, ``,
-  ``, lines 225–344):
-  - Set image and preimage (lines 275–277): `image_eq_setOf`, `preimage_eq_setOf`.
+* `arXiv:2102.07636v1`, Section 2 (`haar.tex:225-344`):
+  - Set image and preimage (`haar.tex:275-277`): `image_eq_setOf`, `preimage_eq_setOf`.
   - Topological spaces, filters, compactness, local compactness, second-countability, completeness,
-    and topological groups (lines 280–318): `t2_separation`, `isCompact_iff_filter`,
+    and topological groups (`haar.tex:280-318`): `t2_separation`, `isCompact_iff_filter`,
     `clusterPt_iff_neBot`, `isCompact_iff_finite_subcover`, `exists_compact_nhds`,
     `exists_countable_basis`, `complete_cauchy`, `continuous_mul_pair`, `continuous_inv_map`.
-  - Infinite sums (lines 319–329): `hasSum_iff_tendsto`, `hasSum_unique`, `HasSum.tsum_eq`,
+  - Infinite sums (`haar.tex:319-329`): `hasSum_iff_tendsto`, `hasSum_unique`, `HasSum.tsum_eq`,
     `tsum_eq_zero_of_not_summable`.
-  - Normed spaces over $\mathbb{R}$ (lines 334–344): `dist_eq_norm_sub`, `norm_smul_eq`,
+  - Normed spaces over $\mathbb{R}$ (`haar.tex:334-344`): `dist_eq_norm_sub`, `norm_smul_eq`,
     `real_norm_eq_abs`.
-* `arXiv:2102.07636v1`, Section 3 (``, lines 345–514):
-  - $\sigma$-algebras and measurable functions (lines 350–368): `MeasurableSet.empty`,
+* `arXiv:2102.07636v1`, Section 3 (`haar.tex:345-514`):
+  - $\sigma$-algebras and measurable functions (`haar.tex:350-368`): `MeasurableSet.empty`,
     `MeasurableSet.compl`, `MeasurableSet.iUnion`, `measurable_iff_preimage`.
-  - Outer measures, measures, extensionality, and pushforward (lines 372–405):
+  - Outer measures, measures, extensionality, and pushforward (`haar.tex:372-405`):
     `outerMeasure_empty`, `outerMeasure_mono`, `outerMeasure_iUnion_nat`,
     `measure_iUnion_disjoint`, `measure_trimmed`, `measure_ext_of_measurableSet`,
     `pushforwardMeasure`, `pushforwardMeasure_def`, `pushforwardMeasure_apply`.
-  - Simple functions, lower Lebesgue integration, and Monotone Convergence Theorem (lines 406–427):
-    `simpleFunc_lintegral_eq_sum`, `lintegral_simpleFunc_eq_sum`,
+  - Simple functions, lower Lebesgue integration, and Monotone Convergence Theorem
+    (`haar.tex:406-427`): `simpleFunc_lintegral_eq_sum`, `lintegral_simpleFunc_eq_sum`,
     `lintegral_eq_iSup_simpleFunc`, `lintegral_supr`.
-  - Borel $\sigma$-algebra (lines 437–441): `borel_eq_generateFrom_isOpen`,
+  - Borel $\sigma$-algebra (`haar.tex:437-441`): `borel_eq_generateFrom_isOpen`,
     `borel_eq_generateFrom_isClosed`.
-  - Quotient modulo $\mu$-a.e. equivalence $X \to_\mu E$ (lines 443–454):
+  - Quotient modulo $\mu$-a.e. equivalence $X \to_\mu E$ (`haar.tex:443-454`):
     `ae_iff_measure_compl_zero`, `aeEq_iff_measure_ne_zero`, `AEEqFun.mk_eq_mk`.
-  - Integrability and $L^1(X, \mu; E)$ norm (lines 456–476):
+  - Integrability and $L^1(X, \mu; E)$ norm (`haar.tex:456-476`):
     `aemeasurable_iff_exists_measurable_aeEq`,
     `integrable_iff_aestronglyMeasurable_and_lintegral_lt_top`,
     `integrable_iff_aemeasurable_and_lintegral_lt_top`, `L1_norm_eq_lintegral`,
     `ennreal_ofReal_L1_norm_eq_lintegral`.
-  - Bochner integration and Dominated Convergence Theorem (lines 478–511):
+  - Bochner integration and Dominated Convergence Theorem (`haar.tex:478-511`):
     `simpleFunc_integral_eq_sum`, `L1_simpleFunc_dense`, `integral_undef`,
     `lintegral_ofReal_eq_ofReal_integral`, `nonIntegrable_lintegral_top_and_integral_zero`,
     `tendsto_integral_of_dominated_convergence`,
@@ -145,7 +144,11 @@ under standard Lean axioms.
 
 ## Formalization Notes
 
-None.
+- `arXiv:2102.07636v1` describes the measure theory and integration library in `mathlib`
+  (`haar.tex:161-168, 225-514`). Accordingly, the declarations in this module faithfully alias and
+  recall the corresponding upstream Mathlib4 definitions and theorems under
+  `namespace Papers.arxiv_2102_07636`, together with the explicit non-integrable witness
+  `nonIntegrable_lintegral_top_and_integral_zero`.
 -/
 
 public section
