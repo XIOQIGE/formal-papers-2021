@@ -56,5 +56,21 @@ status:
   sorry_count: 0
   sorry_in_definitions: 0
 
+fidelity:
+  divergences: >-
+    The README's Refuted Key Results record that Lemma 1 (main.tex:541-543) of
+    arXiv:2111.05238, which claims that 24 m fresh k_3-bit masks a_ijh give
+    information-theoretic security, fails under TRACE's mask bounds: the
+    modified ciphertext map is deterministically injective, the statistical
+    distance is 1, and passive recovery succeeds with probability 1, witnessed
+    by modifiedTrace_freshSmallMasks_injective,
+    lemma1_refutation_not_perfectlySecret, and
+    lemma1_refutation_exact_recovery. The formalization also records the
+    positive counterpart: full-modulus masks are PerfectlySecret
+    (modifiedTrace_fullModulus_perfectlySecret) but violate Step 3
+    (modifiedTrace_fullModulus_breaks_step3), while fresh k_3-bit masks
+    preserve Step 3 (step3_quadrant_test_fresh_iff). See README, Refuted Key
+    Results and Formalization Notes.
+
 review:
   status: "agent-reviewed"
